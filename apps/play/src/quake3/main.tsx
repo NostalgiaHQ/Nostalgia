@@ -13,6 +13,7 @@ import { loadServer } from "@/lib/quake3/server";
 import { openSession } from "@/lib/quake3/session";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
+import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
 import { backTo, inviteLink } from "../page/back";
 import { playSupport } from "../page/support";
 import { ART } from "./art";
@@ -51,6 +52,7 @@ else {
       picture={mode?.picture ? `${ART}/${mode.picture}.webp` : null}
       setup={readSetup(storage)}
       own={own}
+      licence={ID_LICENCE}
       keep={(setup) => keepSetup(storage, setup)}
       open={(setup, box, canvas) =>
         openSession({

@@ -16,6 +16,7 @@ import type { Quake3Setup } from "@/lib/quake3/setup";
 import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
 import { GameMenu } from "./GameMenu";
 import { JoinCard } from "./JoinCard";
+import { type Licence, LicenceWindow } from "./LicenceWindow";
 import { OwnFileCard } from "./OwnFileCard";
 import css from "./Quake3.module.scss";
 import { OwnFileRow, SetupCard } from "./SetupCard";
@@ -36,6 +37,8 @@ export type Quake3ScreenProps = {
   setup: Quake3Setup;
   /** The file this server's players bring themselves, or null when it sends every file. */
   own: OwnFile | null;
+  /** The licence that has to come with the files the server sends. */
+  licence: Licence;
   /** Keeps the setup for the next game. */
   keep: (setup: Quake3Setup) => void;
   /** Starts the game on `canvas`. Called once. */
@@ -62,7 +65,7 @@ const boxOf = (canvas: HTMLCanvasElement | null): Box => ({
 });
 
 export function Quake3Screen(props: Quake3ScreenProps) {
-  const { server, picture, own, keep, open, look, invite, exit } = props;
+  const { server, picture, own, licence, keep, open, look, invite, exit } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [setup, setSetup] = useState(props.setup);
   /** Where the player's own file is: in this browser, in the page while it is open, or not here yet. */
@@ -70,6 +73,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [box, setBox] = useState<Box>(() => boxOf(null));
   const [menu, setMenu] = useState(false);
+  const [reading, setReading] = useState(false);
   const [hint, setHint] = useState(true);
   const [now, setNow] = useState({ map: server.map, players: server.players });
   const view = useSyncExternalStore(session?.subscribe ?? nothing, session?.snapshot ?? (() => NOT_STARTED));
@@ -119,7 +123,8 @@ export function Quake3Screen(props: Quake3ScreenProps) {
         if (!e.repeat) void toggleFullscreen();
         return;
       }
-      if (e.code !== "Escape") return;
+      // The licence window closes itself on Esc, and the guard above keeps the key from the engine.
+      if (e.code !== "Escape" || reading) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.repeat || !playing || performance.now() - menuSince.current < ONE_PRESS_MS) return;
@@ -128,7 +133,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
     };
     window.addEventListener("keydown", onKey, { capture: true });
     return () => window.removeEventListener("keydown", onKey, { capture: true });
-  }, [session, playing, menu, openMenu, resume]);
+  }, [session, playing, menu, reading, openMenu, resume]);
 
   // The player took the mouse back, or left full screen by themselves: they are after a menu.
   useEffect(() => {
@@ -147,9 +152,10 @@ export function Quake3Screen(props: Quake3ScreenProps) {
   useEffect(() => {
     if (session && !inGame) freeMouse(document);
   }, [session, inGame]);
-  // A new map takes the menu away: it is about the match that ended.
+  // A new map takes the menu away: it is about the match that ended. The game takes the licence window away.
   useEffect(() => {
-    if (!playing) setMenu(false);
+    if (playing) setReading(false);
+    else setMenu(false);
   }, [playing]);
 
   useEffect(() => {
@@ -189,12 +195,18 @@ export function Quake3Screen(props: Quake3ScreenProps) {
               <LogoIcon />
               Frag16
             </span>
-            {!session && (
-              <a className={css.link} href={exit.href}>
-                {exit.label}
-              </a>
-            )}
+            <nav className={css.links}>
+              <button type="button" className={css.link} onClick={() => setReading(true)}>
+                Licence
+              </button>
+              {!session && (
+                <a className={css.link} href={exit.href}>
+                  {exit.label}
+                </a>
+              )}
+            </nav>
           </header>
+          {reading && <LicenceWindow licence={licence} onClose={() => setReading(false)} />}
           <div className={css.hero}>
             <p className={css.status} data-live={view.step !== "ended" || undefined}>
               {session && view.step !== "ended" ? `Joining as ${setup.name}` : `Quake III Arena, ${server.modeName}`}

@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { LicenceText, LicenceWindow } from "./LicenceWindow";
 import { busyWords } from "./OwnFileCard";
 import { megabytes, speedAt, stepState, timeLeft, waited } from "./progress";
 import { sizeNote } from "./SetupRows";
@@ -68,4 +71,20 @@ it("the player's own file fills the bar once over its check and its copy", () =>
     0, 0.5, 0.5, 1,
   ]);
   expect(busyWords({ step: "checking", bytes: 221_000_000 }, 479_493_658).count).toBe("221 of 479 MB");
+});
+
+describe("the licence of the game files", () => {
+  const licence = { title: "AGREEMENT", text: "1. Grant.\n\n2. Prohibitions:\n\na. rent;\n\n\n8. General." };
+
+  it("shows every paragraph of it, in order", () => {
+    expect(renderToStaticMarkup(createElement(LicenceText, licence))).toBe(
+      "<h3>AGREEMENT</h3><p>1. Grant.</p><p>2. Prohibitions:</p><p>a. rent;</p><p>\n8. General.</p>",
+    );
+  });
+
+  it("can be read with the keyboard and closed", () => {
+    const html = renderToStaticMarkup(createElement(LicenceWindow, { licence, onClose: () => {} }));
+    expect(html).toMatch(/tabindex="0" role="region" aria-label="Licence"><h3>AGREEMENT/);
+    expect(html).toContain(">Close</button>");
+  });
 });

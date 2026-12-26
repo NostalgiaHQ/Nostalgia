@@ -14,6 +14,7 @@ import { openSession } from "@/lib/quake3/session";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
 import { ART } from "../../../play/src/quake3/art";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
+import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
 import { EXIT, inviteLink, isLocal } from "../place";
 import { hostGet, loadPlace, type Quake3Place, quake3Place } from "./join";
 
@@ -52,6 +53,7 @@ async function show(place: Quake3Place): Promise<void> {
       picture={mode?.picture ? `${ART}/${mode.picture}.webp` : null}
       setup={readSetup(storage)}
       own={own}
+      licence={ID_LICENCE}
       keep={(setup) => keepSetup(storage, setup)}
       open={(setup, box, canvas) =>
         openSession({

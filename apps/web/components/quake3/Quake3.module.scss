@@ -140,9 +140,16 @@
   }
 }
 
+.links {
+  display: flex;
+  gap: 4px;
+}
+
 .link {
   padding: 8px 14px;
+  border: 0;
   border-radius: 99px;
+  background: none;
   color: var(--text-2);
   text-decoration: none;
 
@@ -666,8 +673,30 @@
   white-space: nowrap;
 }
 
-// ---------- The Esc menu ----------
-.menu {
+// ---------- The licence of the game files ----------
+.words {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--row);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow: auto;
+  overflow-wrap: anywhere;
+
+  h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+  }
+}
+
+// ---------- Windows: the Esc menu and the licence ----------
+.menu,
+.licence {
   inline-size: min(408px, 100vi - 20px);
   max-block-size: calc(100dvb - 20px);
   margin: auto;
@@ -692,6 +721,14 @@
 
   .status {
     font-size: 13.5px;
+  }
+}
+
+.licence {
+  inline-size: min(640px, 100vi - 20px);
+
+  &[open] {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
 }
 
