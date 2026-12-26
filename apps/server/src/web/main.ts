@@ -95,9 +95,10 @@ function counterStrikePlay(id: number, controller: Controller, folder: string | 
   })
 }
 
-/** Quake III Arena's side of a play page: the server, and the packs a player's game needs. */
+/** Quake III Arena's play page: its own page, where the image has it, the server, and the packs a player's game needs. */
 function quake3Play(id: number, controller: Controller): PlayHost {
   return createQuake3Play({
+    page: path.join(__dirname, 'play', 'quake3'),
     where: () => ({ folder: controller.settings().folder, root: serverPaths(data, id).root }),
     running: () => {
       const snapshot = controller.snapshot()
@@ -138,9 +139,7 @@ const server = createWebServer(
 server.listen(port, () =>
   console.log(
     `Frag16 Server: the control page is at http://localhost:${port}/ (port ${port} in the container)` +
-      (fs.existsSync(path.join(__dirname, 'play', 'host.cjs'))
-        ? ', with a play page for each Counter-Strike server.'
-        : '.')
+      (fs.existsSync(path.join(__dirname, 'play', 'host.cjs')) ? ', with a play page for each server.' : '.')
   )
 )
 // The servers that were running when the container stopped start again, before a download that would hold them back.

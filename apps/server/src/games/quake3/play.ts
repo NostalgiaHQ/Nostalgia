@@ -1,7 +1,8 @@
 // A Quake III Arena server's side of the page that plays on it (web/play.ts mounts it at the server's play/): the
 // server as the page shows it (server.json), the packs a player's game needs (files.json) and the packs themselves
 // (files/<name>), which the browser keeps. The game's packets go over the WebTransport bridge (main/direct.ts), with a
-// ticket from play/connect. The page itself is another build's; an image without one answers 404 for it.
+// ticket from play/connect. The page itself is built apart (apps/play, its quake3 folder): this serves its files, and an
+// image without them answers 404 for the page, which keeps the Play button away.
 import fs from 'node:fs'
 import type http from 'node:http'
 import path from 'node:path'
@@ -138,32 +139,68 @@ const json = (res: http.ServerResponse, status: number, value: unknown) =>
 const text = (res: http.ServerResponse, status: number, body: string) =>
   send(res, status, 'text/plain; charset=utf-8', body)
 
-/** Sends a pack: nothing but its tag when the browser already has that copy. */
-function sendPack(
+type SentFile = { file: string; size: number; tag: string }
+
+/** Sends a file: nothing but its tag when the browser already has that copy. */
+function sendFile(
   req: http.IncomingMessage,
   res: http.ServerResponse,
-  pack: { file: string; size: number; tag: string },
+  { file, size, tag }: SentFile,
+  type: string,
   version: string | null
 ): void {
-  const etag = `"${pack.tag}"`
-  const headers = { ...HEADERS, ETag: etag, 'Cache-Control': version === pack.tag ? KEEP : ASK }
+  const etag = `"${tag}"`
+  const headers = { ...HEADERS, ETag: etag, 'Cache-Control': version === tag ? KEEP : ASK }
   if (req.headers['if-none-match'] === etag) {
     res.writeHead(304, headers)
     res.end()
     return
   }
-  res.writeHead(200, { ...headers, 'Content-Type': 'application/octet-stream', 'Content-Length': pack.size })
+  res.writeHead(200, { ...headers, 'Content-Type': type, 'Content-Length': size })
   if (req.method === 'HEAD') {
     res.end()
     return
   }
   // The length is the one already sent, even if the file grows meanwhile.
-  fs.createReadStream(pack.file, { end: Math.max(pack.size - 1, 0) })
+  fs.createReadStream(file, { end: Math.max(size - 1, 0) })
     .on('error', () => res.destroy())
     .pipe(res)
 }
 
+/** What the page is made of. A file of any other kind in its folder is not served. */
+const PAGE_TYPES: Readonly<Record<string, string>> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webp': 'image/webp',
+  // The browser compiles the engine as it arrives only with this type.
+  '.wasm': 'application/wasm'
+}
+
+type PageFile = SentFile & { type: string }
+
+/**
+ * The page's files by their path under play/, with the page itself at ''. They are listed once and only those are
+ * served, so no request reaches the file system by a path of its own.
+ */
+export function pageFiles(dir: string): ReadonlyMap<string, PageFile> {
+  const files = new Map<string, PageFile>()
+  if (!fs.existsSync(path.join(dir, 'index.html'))) return files
+  for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    const type = PAGE_TYPES[path.extname(entry.name)]
+    if (!entry.isFile() || !type) continue
+    const file = path.join(entry.parentPath, entry.name)
+    const stat = fs.statSync(file)
+    const name = path.relative(dir, file).split(path.sep).join('/')
+    files.set(name === 'index.html' ? '' : name, { file, size: stat.size, tag: tagOf(stat), type })
+  }
+  return files
+}
+
 export type Quake3PlayContext = {
+  /** The folder of the page's own files. Without one, or with an empty one, the server has no page to play on. */
+  page?: string
   /** Where the server's packs are now. */
   where(): PackFolders
   /** The server players can join now, or null while it isn't running. */
@@ -172,6 +209,7 @@ export type Quake3PlayContext = {
 
 /** The play page's server side for a Quake III Arena server, mounted at its play/. */
 export function createQuake3Play(context: Quake3PlayContext): PlayHost {
+  const page = context.page ? pageFiles(context.page) : undefined
   return {
     request(req, res, pathname, query) {
       let name: string
@@ -188,9 +226,11 @@ export function createQuake3Play(context: Quake3PlayContext): PlayHost {
         const files = playFiles(context.where())
         return files ? json(res, 200, files) : json(res, 503, { error: 'The server has no game files.' })
       }
+      const own = page?.get(name)
+      if (own) return sendFile(req, res, own, own.type, null)
       const pack = name.startsWith('files/') ? packFile(context.where(), name.slice('files/'.length)) : undefined
       if (!pack) return text(res, 404, 'Not found')
-      sendPack(req, res, pack, query.get('v'))
+      sendFile(req, res, pack, 'application/octet-stream', query.get('v'))
     }
   }
 }

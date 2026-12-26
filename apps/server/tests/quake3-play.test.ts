@@ -9,7 +9,14 @@ import path from 'node:path'
 import test from 'node:test'
 import { defaults } from '../src/games/quake3/config.ts'
 import { CODE_PACK } from '../src/games/quake3/engine.ts'
-import { createQuake3Play, packFile, playFiles, playServer, type Quake3PlayServer } from '../src/games/quake3/play.ts'
+import {
+  createQuake3Play,
+  packFile,
+  pageFiles,
+  playFiles,
+  playServer,
+  type Quake3PlayServer
+} from '../src/games/quake3/play.ts'
 import { createWebServer, type FleetBackend, type ServerBackend } from '../src/web/http.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-play-${name}-`))
@@ -135,7 +142,7 @@ test("a pack in the server's own folder comes before the host's of the same name
   assert.notEqual(packFile(where, CODE_PACK)?.tag, tag, 'same size, written again')
 })
 
-async function serve(running: () => Quake3PlayServer | null, where = folders().where) {
+async function serve(running: () => Quake3PlayServer | null, page?: string, where = folders().where) {
   const ui = temp('ui')
   write(path.join(ui, 'index.html'), '<!doctype html><title>Frag16 Server</title>')
   const backend: ServerBackend = { handlers: {} as ServerBackend['handlers'], server: new EventEmitter() }
@@ -145,7 +152,7 @@ async function serve(running: () => Quake3PlayServer | null, where = folders().w
     server: id => (id === 1 ? backend : undefined),
     first: () => 1
   }
-  const host = createQuake3Play({ where: () => where, running })
+  const host = createQuake3Play({ ...(page ? { page } : {}), where: () => where, running })
   host.connect = () => ({ gamePort: 27960, servicePort: 27023, fingerprints: ['a'.repeat(64)], ticket: 'ticket' })
   const server = createWebServer(fleet, ui, id => (id === 1 ? host : undefined))
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -171,7 +178,7 @@ test("a server's play/ tells the page which server it joins, and gives it a tick
     const origin = new URL(base).origin
     const ticket = await fetch(base + 'connect', { method: 'POST', headers: { origin } })
     assert.equal(((await ticket.json()) as { ticket: string }).ticket, 'ticket')
-    // The page itself is another build's: this image has none, so its Play button stays away.
+    // An image without the page's files: the server's Play button stays away.
     assert.equal((await fetch(base, { method: 'HEAD' })).status, 404)
     assert.equal((await fetch(base + 'index.html')).status, 404)
   } finally {
@@ -219,7 +226,7 @@ test("a server's play/ lists its packs and sends them, once for as long as a pac
     for (const path of ['files/', 'files/q3config.cfg', 'files/..%2Fdemoq3%2Fpak0.pk3', 'files/%', 'files/nope.pk3'])
       assert.ok([400, 404].includes((await fetch(base + path)).status), path)
 
-    const none = await serve(() => SERVER, { folder: temp('empty'), root: where.root })
+    const none = await serve(() => SERVER, undefined, { folder: temp('empty'), root: where.root })
     try {
       assert.equal((await fetch(none.base + 'files.json')).status, 503)
       assert.equal((await fetch(none.base + 'files/pak0.pk3')).status, 404)
@@ -229,4 +236,38 @@ test("a server's play/ lists its packs and sends them, once for as long as a pac
   } finally {
     close()
   }
+})
+
+test("a server's play/ serves the page's own files, and nothing else from its folder", async () => {
+  const page = temp('page')
+  write(path.join(page, 'index.html'), '<!doctype html>')
+  write(path.join(page, 'ioquake3.wasm'), 'wasm')
+  write(path.join(page, 'art', 'q3ffa.webp'), 'picture')
+  write(path.join(page, 'play.js.map'), 'map')
+  const { base, close } = await serve(() => SERVER, page)
+  try {
+    const head = await fetch(base, { method: 'HEAD' })
+    assert.equal(head.status, 200, 'which is how the control page knows to show Play')
+    const index = await fetch(base)
+    assert.equal(index.headers.get('content-type'), 'text/html; charset=utf-8')
+    assert.equal(await index.text(), '<!doctype html>')
+    const again = await fetch(base, { headers: { 'if-none-match': index.headers.get('etag') ?? '' } })
+    assert.equal(again.status, 304)
+    const wasm = await fetch(base + 'ioquake3.wasm')
+    assert.equal(wasm.headers.get('content-type'), 'application/wasm')
+    assert.equal(wasm.headers.get('cache-control'), 'no-cache', 'a new image brings a new engine')
+    assert.equal(await (await fetch(base + 'art/q3ffa.webp')).text(), 'picture')
+    for (const name of ['play.js.map', 'art/', 'art', '..%2Fsecret', 'missing.js'])
+      assert.equal((await fetch(base + name)).status, 404, name)
+    assert.equal((await fetch(base + 'files.json')).status, 200, 'the packs are still there')
+  } finally {
+    close()
+  }
+})
+
+test('a folder without a page gives no files', () => {
+  assert.equal(pageFiles(path.join(temp('none'), 'missing')).size, 0)
+  const half = temp('half')
+  write(path.join(half, 'play.js'))
+  assert.equal(pageFiles(half).size, 0)
 })
