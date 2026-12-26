@@ -10,7 +10,7 @@ import { notes } from '../src/games/cs16/run.ts'
 import { defaults } from '../src/main/config.ts'
 import { cs16, validate } from './cs16.ts'
 import { createController, type Host } from '../src/main/controller.ts'
-import { play, transferQueue, type Game } from '../src/main/direct.ts'
+import { pacer, play, transferQueue, type Game } from '../src/main/direct.ts'
 import {
   addressOf,
   BRIDGE_FILE,
@@ -258,7 +258,14 @@ async function bridged(t: TestContext, peer: string | undefined, game: Partial<G
   server.on('message', (_, remote) => seen.push({ port: remote.port }))
   const session = fakeSession(peer, [packet])
   const whole = { sessions: new Set(), ...game } as Game
-  const done = play(session as never, (server.address() as { port: number }).port, undefined, transferQueue(1), whole)
+  const done = play(
+    session as never,
+    (server.address() as { port: number }).port,
+    undefined,
+    transferQueue(1),
+    pacer(1e6),
+    whole
+  )
   return { done, seen, server }
 }
 

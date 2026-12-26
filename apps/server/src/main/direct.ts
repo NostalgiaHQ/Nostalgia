@@ -36,10 +36,33 @@ export function transferQueue(max: number, timeoutMs?: number) {
   }
 }
 type Transfer = ReturnType<typeof transferQueue>
+
+/**
+ * How fast all downloads together may go, in bytes a second. They leave through the process that carries players'
+ * packets: measured on one computer, eight at full speed held each packet up by 50 ms, and at this rate by nothing. It
+ * is some 134 Mbit/s, which few hosts' connections can send.
+ */
+export const DOWNLOAD_RATE = 16 * 1024 * 1024
+/** Waits shorter than this are left out: a timer can't keep them. */
+const SHORTEST_WAIT_MS = 4
+
+/** Spreads bytes over time at `rate`, whoever sends them: resolves when the next `bytes` may go. */
+export function pacer(rate: number, now: () => number = () => performance.now()) {
+  let free = 0
+  return async (bytes: number): Promise<void> => {
+    const at = now()
+    const wait = free - at
+    free = Math.max(free, at) + (bytes / rate) * 1000
+    if (wait >= SHORTEST_WAIT_MS) await new Promise(resolve => setTimeout(resolve, wait))
+  }
+}
+type Pace = ReturnType<typeof pacer>
+type FileWriter = Pick<WritableStreamDefaultWriter<Uint8Array>, 'write'>
+
 // Keep the prefix and body on the same open file, even if a map pack replaces the path.
 export async function sendFile(
   file: string,
-  writer: Pick<WritableStreamDefaultWriter<Uint8Array>, 'write'>,
+  writer: FileWriter,
   progress: () => void,
   part?: { start: number; end: number }
 ) {
@@ -64,12 +87,7 @@ export async function sendFile(
   }
 }
 
-async function serve(
-  reply: Content,
-  writer: WritableStreamDefaultWriter<Uint8Array>,
-  path: string,
-  progress: () => void
-) {
+async function serve(reply: Content, writer: FileWriter, path: string, progress: () => void) {
   const url = new URL('/' + path, 'http://local')
   const result = await reply(url.pathname.slice(1), url.search)
   if (result.kind === 'missing') {
@@ -84,13 +102,19 @@ async function serve(
   }
 }
 
-async function downloads(session: WebTransportSession, reply: Content, transfer: Transfer) {
+async function downloads(session: WebTransportSession, reply: Content, transfer: Transfer, pace: Pace) {
   const receive = requestReceiver()
   const lanes = await Promise.all(
     Array.from({ length: LANES }, async (_, index) => {
       const stream = await session.createUnidirectionalStream({ sendGroup: null, waitUntilAvailable: true })
-      const writer = stream.getWriter()
-      await writer.write(Uint8Array.of(index))
+      const raw = stream.getWriter()
+      await raw.write(Uint8Array.of(index))
+      const writer: FileWriter = {
+        async write(data) {
+          if (data) await pace(data.length)
+          await raw.write(data)
+        }
+      }
       return { writer, pending: Promise.resolve(), queued: 0 }
     })
   )
@@ -120,10 +144,11 @@ export async function play(
   port: number,
   reply: Content | undefined,
   transfer: Transfer,
+  pace: Pace,
   game: Game
 ) {
   // A local page already serves its content. Only public site sessions need file streams.
-  const download = reply && (await downloads(session, reply, transfer))
+  const download = reply && (await downloads(session, reply, transfer, pace))
   const udp = createSocket('udp4')
   let sent = 0
   const unpack = assembler()
@@ -220,6 +245,7 @@ export async function listenForPlay(
     privKey: identity.privKey
   })
   const transfer = transferQueue(8)
+  const pace = pacer(DOWNLOAD_RATE)
   const limits = createLinkLimits({ total: 320, perAddress: 40 })
   const route = (header: Record<string, string>) => playRoute(header, origin, games)
   server.setRequestCallback(async ({ header }: { header: Record<string, string> }) => ({
@@ -261,7 +287,7 @@ export async function listenForPlay(
       const { game, port } = target
       game.sessions.add(session)
       changed?.(limits.size)
-      void Promise.race([session.closed, play(session, port, target.content, transfer, game)])
+      void Promise.race([session.closed, play(session, port, target.content, transfer, pace, game)])
         .catch(() => {})
         .finally(() => {
           game.sessions.delete(session)

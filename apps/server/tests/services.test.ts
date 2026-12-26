@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { certificates, rotationDue } from '../src/main/certificate.ts'
 import { createServices, servicesPort } from '../src/main/services.ts'
 import { localAccess } from '../src/main/local-play.ts'
-import { type Game, playRoute, sendFile, transferQueue } from '../src/main/direct.ts'
+import { type Game, pacer, playRoute, sendFile, transferQueue } from '../src/main/direct.ts'
 import { downloadUrl } from '../src/main/downloads.ts'
 test('a pinned certificate can rotate repeatedly, with an overlap for the server list', async () => {
   const day = 86400000
@@ -236,6 +236,38 @@ test('two game routes share a live QUIC listener, rotate together and detach ind
     await host.detach(27017)
   }
   await assert.rejects(get('/servers/27016'))
+})
+
+test('downloads share one speed, and what was not used is not saved up', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let now = 0
+  const pace = pacer(1000, () => now)
+  const sent: string[] = []
+  const send = (name: string, bytes: number) => pace(bytes).then(() => sent.push(name))
+  const pass = async (ms: number) => {
+    now += ms
+    t.mock.timers.tick(ms)
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  void send('one', 100)
+  void send('two', 100)
+  void send('three', 100)
+  await pass(0)
+  assert.deepEqual(sent, ['one'])
+  await pass(99)
+  assert.deepEqual(sent, ['one'])
+  await pass(1)
+  assert.deepEqual(sent, ['one', 'two'])
+  await pass(100)
+  assert.deepEqual(sent, ['one', 'two', 'three'])
+  // After a quiet minute the next two still go one after the other.
+  await pass(60_000)
+  void send('four', 100)
+  void send('five', 100)
+  await pass(0)
+  assert.deepEqual(sent.slice(3), ['four'])
+  await pass(100)
+  assert.deepEqual(sent.slice(3), ['four', 'five'])
 })
 
 test('a part of a file is framed as a file of its own, and never reaches past the end', async t => {
