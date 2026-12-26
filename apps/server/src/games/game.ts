@@ -30,6 +30,9 @@ export type FullGameInfo = {
   /** What servers have without it, and with all of it. */
   without: string
   complete: string
+  /** What servers that started before it arrived still run, and what they switch to. */
+  before: string
+  after: string
   /** The button that starts it, also the title of what it opens, and what the host needs for it. */
   label: string
   needs: string

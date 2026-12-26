@@ -33,6 +33,8 @@ export const quake3 = {
     full: {
       without: 'The free demo: four maps.',
       complete: 'The full game, with every map.',
+      before: 'the demo',
+      after: 'the full game',
       label: 'Get the full game',
       needs: 'You need to own Quake III Arena. We can’t supply its files.',
       file: {

@@ -5,7 +5,7 @@ import { $, element, errorMessage } from '../dom.ts'
 import { askLicence } from '../licence.ts'
 import { notify } from '../notify.ts'
 import { fleetApi } from './api.ts'
-import { type FilesAction, gameDataView } from './files-view.ts'
+import { type FilesAction, gameDataView, restartView } from './files-view.ts'
 import { current, type ListData, setFiles, setFleet } from './store.ts'
 import { sendFile, uploadId } from './upload.ts'
 
@@ -120,7 +120,46 @@ function row(id: GameId): Row {
   return { root, text, bar, buttons }
 }
 
+/** Restarts a game's servers that still run on its older files. Its row in #staleRows. */
+function restartRow(id: GameId): HTMLElement {
+  const root = element('div', undefined, 'setting')
+  const words = element('span', undefined, 'name')
+  words.append(element('span'), element('small'))
+  const button = element('button', undefined, 'btn primary')
+  button.type = 'button'
+  button.addEventListener('click', async () => {
+    button.disabled = true
+    try {
+      setFleet(await fleetApi.restartStale(id))
+    } catch (error) {
+      notify(errorMessage(error))
+    } finally {
+      button.disabled = false
+    }
+  })
+  root.append(words, button)
+  return root
+}
+
+const restarts = new Map<GameId, HTMLElement>()
+
+function renderRestarts({ fleet }: ListData): void {
+  let any = false
+  for (const [id, root] of restarts) {
+    const view = restartView(gameOf(id), fleet.servers)
+    root.hidden = !view
+    if (!view) continue
+    any = true
+    $('.name > span', root).textContent = view.title
+    $('small', root).textContent = view.text
+    $('button', root).textContent = view.button
+  }
+  $('#staleRows').hidden = !any
+}
+
 export function init(): void {
+  for (const id of Object.keys(GAMES) as GameId[]) if (gameOf(id).files.full) restarts.set(id, restartRow(id))
+  $('#staleRows').replaceChildren(...restarts.values())
   for (const id of Object.keys(GAMES) as GameId[]) rows.set(id, row(id))
   $('#gameDataRows').replaceChildren(...[...rows.values()].map(item => item.root))
   const input = $<HTMLInputElement>('#fullGameInput')
@@ -142,7 +181,9 @@ export function init(): void {
   })
 }
 
-export function render({ fleet, progress, files }: ListData): void {
+export function render(data: ListData): void {
+  const { fleet, progress, files } = data
+  renderRestarts(data)
   // Another page may have brought the files meanwhile.
   if (shown && step(shown) !== 'none') show()
   for (const [id, { root, text, bar, buttons }] of rows) {

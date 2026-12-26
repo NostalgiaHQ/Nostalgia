@@ -334,6 +334,8 @@ export type FleetServer = {
   listed: boolean
   /** Its engine and the game data are in place, so it can start. */
   ready: boolean
+  /** It runs on older game files than the container has now, and takes those when it restarts. */
+  stale?: true
 }
 
 /** The Docker page's list: every server the container runs, and what they share. */
@@ -370,6 +372,7 @@ export const fleetChannels = [
   'downloadGame',
   'patchGame',
   'cancelUpload',
+  'restartStale',
   'refreshMaps',
   'checkUpdates',
   'seenUpdates'

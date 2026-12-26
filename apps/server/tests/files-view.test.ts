@@ -1,7 +1,7 @@
 // The container's Game files page (src/renderer/docker/files-view.ts): what each game's row says and offers.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { type FilesAction, gameDataView } from '../src/renderer/docker/files-view.ts'
+import { type FilesAction, gameDataView, restartView } from '../src/renderer/docker/files-view.ts'
 import { type Game, GAMES } from '../src/shared/games.ts'
 import type { FullGame, SharedFiles } from '../src/shared/types.ts'
 
@@ -90,4 +90,25 @@ test('a refused file says why, until the next try', () => {
   })
   const complete: SharedFiles = { ...files, fullGame: { step: 'done', busy: false } }
   assert.equal(gameDataView(quake3, complete, { problem }).tone, 'ok', 'another page brought it meanwhile')
+})
+
+test('servers that started before the full game arrived are counted, with who is on them', () => {
+  const server = (stale: boolean, players = 0, game: 'cs16' | 'quake3' = 'quake3') => ({
+    game,
+    players,
+    ...(stale ? { stale: true as const } : {})
+  })
+  assert.equal(restartView(quake3, [server(false), server(true, 3, 'cs16')]), undefined)
+  assert.equal(restartView(cs16, [server(true, 3, 'cs16')]), undefined, 'a game with one version of its files')
+  assert.deepEqual(restartView(quake3, [server(true), server(false, 4)]), {
+    title: '1 server still runs the demo',
+    text: 'It switches to the full game when it restarts.',
+    button: 'Restart it'
+  })
+  assert.deepEqual(restartView(quake3, [server(true, 1), server(true)]), {
+    title: '2 servers still run the demo',
+    text: 'They switch to the full game when they restart. 1 player is on them now.',
+    button: 'Restart both'
+  })
+  assert.equal(restartView(quake3, [server(true), server(true), server(true)])?.button, 'Restart all 3')
 })

@@ -111,6 +111,8 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   served(pack: string | null): { own: string; pack: string | null; packFiles?: string }
   /** What the game's pages get beyond the common snapshot. */
   view(): GameView
+  /** The server runs on older game files than its folder has now, and takes those at its next start. */
+  stale?(): boolean
   /** What the game adds to the status frag16.com's list shows. */
   status?(): GameStatus
   /**

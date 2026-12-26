@@ -137,7 +137,8 @@ export function summary(id: number, controller: Controller): FleetServer {
     bots: online ? (state.bots ?? 0) : 0,
     ...(state.status === 'Failed' && state.error ? { error: state.error } : {}),
     listed: online && controller.listing()?.status === 'listed',
-    ready: controller.installed() && driverOf(settings.game).hasData(settings.folder)
+    ready: controller.installed() && driverOf(settings.game).hasData(settings.folder),
+    ...(controller.stale() ? { stale: true as const } : {})
   }
 }
 
@@ -434,6 +435,20 @@ export function createFleet(options: FleetOptions) {
     cancelUpload: async input => {
       const { game, id } = (input ?? {}) as { game?: unknown; id?: unknown }
       await intakeOf(game).cancel(String(id))
+      return view()
+    },
+    // Those that still run on older files of the game. One that fails to start again says so itself.
+    restartStale: async game => {
+      if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')
+      await Promise.all(
+        serversOf(game)
+          .filter(controller => controller.stale())
+          .map(async controller => {
+            controller.server.log('Restarting on the new game files.')
+            await controller.handlers.stop(undefined)
+            await controller.handlers.start(undefined)
+          })
+      )
       return view()
     },
     refreshMaps: async () => {

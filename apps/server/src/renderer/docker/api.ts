@@ -42,6 +42,7 @@ export const fleetApi = {
   patchGame: (download: GameDownload) => call<Fleet>('patchGame', download),
   cancelUpload: (game: GameId, id: string) => call<Fleet>('cancelUpload', { game, id }),
   upload: uploadPart,
+  restartStale: (game: GameId) => call<Fleet>('restartStale', game),
   refreshMaps: () => call<Fleet>('refreshMaps'),
   downloadGame: (download: GameDownload) => call<Fleet>('downloadGame', download),
   checkUpdates: () => call<Updates>('checkUpdates'),

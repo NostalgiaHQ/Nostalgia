@@ -431,6 +431,29 @@ test('a download of game files names its game', async () => {
   }
 })
 
+test('only the servers of a game that run on its older files are restarted', async () => {
+  const { fleet: instance } = fleet()
+  const calls: string[] = []
+  try {
+    for (const port of [27960, 27961]) await add(instance, { ...draft, name: `Arena ${port}`, mode: 'q3ffa', port })
+    for (const id of [1, 2, 3]) {
+      const controller = instance.get(id)!
+      Object.assign(controller, { stale: () => id !== 3 })
+      controller.handlers.stop = async () => void calls.push(`stop ${id}`)
+      controller.handlers.start = async () => void calls.push(`start ${id}`)
+    }
+    assert.deepEqual(
+      instance.view().servers.map(server => server.stale),
+      [true, true, undefined]
+    )
+    await instance.handlers.restartStale('quake3')
+    assert.deepEqual(calls, ['stop 2', 'start 2'])
+    await assert.rejects(async () => instance.handlers.restartStale('chess'), /Choose a game/)
+  } finally {
+    await instance.close()
+  }
+})
+
 test('the full version of a game comes in from the host, for a game that has one', async () => {
   const { fleet: instance } = fleet()
   const part = { id: 'page-one', at: 0, size: 5, data: Buffer.from('wrong') }

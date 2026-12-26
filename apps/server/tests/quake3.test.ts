@@ -633,9 +633,11 @@ test('a server that runs on the demo stays on it when the full game arrives in i
   })
   run.notes = begin(plan(run.settings, root))
   server.run = { ...run, link: undefined }
+  assert.equal(control.stale?.(), false)
   fullGame(folder)
 
   assert.equal(editionPlayed(run, folder), 'demo')
+  assert.equal(control.stale?.(), true)
   assert.deepEqual(control.view(), { edition: 'demo' })
   assert.deepEqual(control.status?.(), { edition: 'demo' })
   assert.deepEqual(control.maps(run.settings), mapsFor('q3ffa', 'demo'))
@@ -646,6 +648,7 @@ test('a server that runs on the demo stays on it when the full game arrives in i
   assert.deepEqual(changed, [])
 
   server.run = null
+  assert.equal(control.stale?.(), false, 'a stopped server has nothing to restart')
   assert.equal(editionPlayed(null, folder), 'full')
   assert.deepEqual(control.view(), { edition: 'full' })
   assert.deepEqual(control.maps(run.settings), mapsFor('q3ffa'))

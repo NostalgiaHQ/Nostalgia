@@ -69,6 +69,8 @@
         <div class="stack" id="filesList">
         <p class="muted">Every server in this container shares these files.</p>
         <div class="group rows" id="gameDataRows"></div>
+          <!-- Servers that started before a game's full version arrived. -->
+          <div class="group rows" id="staleRows" role="status" hidden></div>
         <div class="group rows">
           <div class="setting"><span class="name">Frag16 map pack<small id="mapPackState" role="status"></small></span><button class="btn" id="refreshMaps" type="button" aria-describedby="mapPackState" title="Download the full pack again for all servers. Running servers switch on restart.">Re-fetch maps</button></div>
         </div>

@@ -449,6 +449,8 @@ export function createController(host: Host) {
     settings: () => settings,
     /** Its place on frag16.com's list while it's online and listed. */
     listing: () => registry.listing(),
+    /** It runs on older game files than its folder has now. */
+    stale: () => control.stale?.() ?? false,
     installed: () => driver.runtime.installed(root),
     installing: () => !!installation,
     /** A download or the game server is running. */

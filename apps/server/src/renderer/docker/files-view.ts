@@ -1,7 +1,7 @@
 // What the container's Game files page says of each game's files, and what the host can do about them. Kept free of the
 // DOM so the rules are unit tested (tests/files-view.test.ts).
 import type { Game } from '../../shared/games.ts'
-import type { Progress, SharedFiles } from '../../shared/types.ts'
+import type { FleetServer, Progress, SharedFiles } from '../../shared/types.ts'
 import { downloadLabel, downloadShare } from '../view.ts'
 
 /** What a button of a game's row does: its own files, its full version, that version's patch, or an end to an upload. */
@@ -65,4 +65,26 @@ export function gameDataView(
   return steam
     ? said({ tone: 'missing', text: download.text, buttons: [{ action: 'download', label: download.label }] })
     : { tone: 'missing', text: `Mount ${files.own} at ${folder}, then reload.`, buttons: [] }
+}
+
+export type RestartView = { title: string; text: string; button: string }
+
+/** The servers of a game that started before its full version arrived, or undefined when there are none. */
+export function restartView(
+  { id, files }: Pick<Game, 'id' | 'files'>,
+  servers: readonly Pick<FleetServer, 'game' | 'stale' | 'players'>[]
+): RestartView | undefined {
+  const { full } = files
+  const stale = servers.filter(server => server.game === id && server.stale)
+  if (!full || !stale.length) return undefined
+  const one = stale.length === 1
+  const players = stale.reduce((sum, server) => sum + server.players, 0)
+  const playing = players
+    ? ` ${players} ${players === 1 ? 'player is' : 'players are'} on ${one ? 'it' : 'them'} now.`
+    : ''
+  return {
+    title: one ? `1 server still runs ${full.before}` : `${stale.length} servers still run ${full.before}`,
+    text: `${one ? 'It switches' : 'They switch'} to ${full.after} when ${one ? 'it restarts' : 'they restart'}.${playing}`,
+    button: one ? 'Restart it' : stale.length === 2 ? 'Restart both' : `Restart all ${stale.length}`
+  }
 }
