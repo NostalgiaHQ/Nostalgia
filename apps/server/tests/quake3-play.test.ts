@@ -1,6 +1,7 @@
 // A Quake III Arena server's side of the page that plays on it: the server as the page shows it, the packs a player's
 // game needs, and those packs over HTTP from the server's play/.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import type { AddressInfo } from 'node:net'
@@ -15,11 +16,14 @@ import {
   pageFiles,
   playFiles,
   playServer,
+  type PackFolders,
   type Quake3PlayServer
 } from '../src/games/quake3/play.ts'
 import { createWebServer, type FleetBackend, type ServerBackend } from '../src/web/http.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-play-${name}-`))
+
+const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
 function write(file: string, text = ''): string {
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -75,7 +79,7 @@ test('the play page joins a server only while it is online, and is told what the
   })
 })
 
-test("a player's game needs every pack the server reads, and nothing else in its folders", () => {
+test("a player's game needs every pack the server reads, and nothing else in its folders", async () => {
   const { where, own } = folders()
   // A pack a host added, named as they liked: the server reads it, so players need it too.
   write(path.join(where.folder, 'demoq3', 'My maps (2).pk3'), 'maps')
@@ -87,7 +91,7 @@ test("a player's game needs every pack the server reads, and nothing else in its
   write(path.join(where.folder, 'demoq3', 'notes.pk3.txt'))
   write(path.join(where.folder, 'demoq3', '.hidden.pk3'))
   write(path.join(where.folder, 'baseq3', 'pak1.pk3'), 'another edition')
-  const files = playFiles(where)
+  const files = await playFiles(where)
   assert.equal(files?.base, 'demoq3')
   assert.deepEqual(
     files?.packs.map(({ name, size }) => [name, size]),
@@ -97,8 +101,8 @@ test("a player's game needs every pack the server reads, and nothing else in its
       [CODE_PACK, 9]
     ]
   )
-  for (const pack of files?.packs ?? []) assert.match(pack.tag, /^[0-9a-z]+-[0-9a-z]+$/)
-  assert.equal(packFile(where, 'pak0.pk3')?.file, path.join(where.folder, 'demoq3', 'pak0.pk3'))
+  assert.equal(files?.packs[1]?.tag, sha256('the demo'))
+  assert.equal((await packFile(where, 'pak0.pk3'))?.file, path.join(where.folder, 'demoq3', 'pak0.pk3'))
   for (const name of [
     'q3config_server.cfg',
     'vm/qagame.qvm',
@@ -113,33 +117,46 @@ test("a player's game needs every pack the server reads, and nothing else in its
     '.pk3',
     ''
   ])
-    assert.equal(packFile(where, name), undefined, name)
+    assert.equal(await packFile(where, name), undefined, name)
 
   // The full game beside the demo is the one the server runs, with its own copy of the game code.
   write(path.join(where.folder, 'baseq3', 'pak0.pk3'), 'the full game')
   assert.deepEqual(
-    playFiles(where)?.packs.map(pack => pack.name),
+    (await playFiles(where))?.packs.map(pack => pack.name),
     ['pak0.pk3', 'pak1.pk3']
   )
-  assert.equal(playFiles(where)?.base, 'baseq3')
-  assert.equal(playFiles({ folder: temp('empty'), root: where.root }), null)
-  assert.equal(playFiles({ folder: '', root: where.root }), null)
+  assert.equal((await playFiles(where))?.base, 'baseq3')
+  assert.equal(await playFiles({ folder: temp('empty'), root: where.root }), null)
+  assert.equal(await playFiles({ folder: '', root: where.root }), null)
 })
 
-test("a pack in the server's own folder comes before the host's of the same name, and a changed pack has a new tag", () => {
+test("a pack in the server's own folder comes before the host's of the same name", async () => {
   const { where, own } = folders()
-  const before = packFile(where, 'pak0.pk3')
+  assert.equal((await packFile(where, 'pak0.pk3'))?.tag, sha256('the demo'))
   write(path.join(own, 'pak0.pk3'), 'the server’s own')
-  const after = packFile(where, 'pak0.pk3')
+  const after = await packFile(where, 'pak0.pk3')
   assert.equal(after?.file, path.join(own, 'pak0.pk3'))
-  assert.notEqual(after?.tag, before?.tag)
-  assert.equal(playFiles(where)?.packs.length, 2, 'listed once')
+  assert.equal(after?.tag, sha256('the server’s own'))
+  assert.equal((await playFiles(where))?.packs.length, 2, 'listed once')
+})
 
-  const code = path.join(own, CODE_PACK)
-  const tag = packFile(where, CODE_PACK)?.tag
-  const later = new Date(fs.statSync(code).mtimeMs + 5000)
-  fs.utimesSync(code, later, later)
-  assert.notEqual(packFile(where, CODE_PACK)?.tag, tag, 'same size, written again')
+test('a pack is known by what it holds: the same on every server, and another once it is written again', async () => {
+  const { where } = folders()
+  const other = folders()
+  const tag = async (at: PackFolders) => (await packFile(at, 'pak0.pk3'))?.tag
+  const file = path.join(where.folder, 'demoq3', 'pak0.pk3')
+  const later = (seconds: number) => {
+    const time = new Date(fs.statSync(file).mtimeMs + seconds * 1000)
+    fs.utimesSync(file, time, time)
+  }
+  assert.equal(await tag(where), await tag(other.where))
+  later(5)
+  assert.equal(await tag(where), sha256('the demo'), 'copied again')
+  write(file, 'THE DEMO')
+  later(10)
+  assert.equal(await tag(where), sha256('THE DEMO'), 'the same size, other contents')
+  fs.rmSync(file)
+  assert.equal(await tag(where), undefined, 'one that went away is only missing')
 })
 
 async function serve(running: () => Quake3PlayServer | null, page?: string, where = folders().where) {
@@ -192,7 +209,7 @@ test("a server's play/ lists its packs and sends them, once for as long as a pac
     const listed = await fetch(base + 'files.json')
     assert.equal(listed.status, 200)
     const files = (await listed.json()) as { base: string; packs: { name: string; size: number; tag: string }[] }
-    assert.deepEqual(files, playFiles(where))
+    assert.deepEqual(files, await playFiles(where))
     const [demo] = files.packs
     assert.ok(demo)
 

@@ -1,6 +1,8 @@
 // The packs (.pk3) a player's game needs, as the server lists them (files.json), and their way to the engine: from this
 // device where it has them, else from the server, kept for the next game. The full game's largest pack is 479 MB, so a
 // pack is held once: it is read into one buffer of its size, which the engine's file system then takes as it is.
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import { z } from "zod";
 
 const Pack = z.object({
@@ -10,7 +12,8 @@ const Pack = z.object({
     .int()
     .positive()
     .max(2 ** 31 - 1),
-  tag: z.string().min(1).max(64),
+  /** Its SHA-256. The site's page keeps packs of many hosts, so none may pass its own off as another's. */
+  tag: z.string().regex(/^[0-9a-f]{64}$/),
 });
 /** files.json: apps/server/src/games/quake3/play.ts PlayFiles. */
 export const PackList = z.object({
@@ -102,6 +105,8 @@ async function download(
   });
   if (!answer.ok || !answer.body) throw failed(`the server answered ${answer.status}`);
   const data = new Uint8Array(pack.size);
+  // Hashed as it arrives: the browser's own digest would need the whole pack in memory twice.
+  const hash = sha256.create();
   let at = 0;
   const reader = answer.body.getReader();
   for (;;) {
@@ -112,10 +117,12 @@ async function download(
       throw failed("it is larger than the server said");
     }
     data.set(value, at);
+    hash.update(value);
     at += value.length;
     arrived(value.length);
   }
   if (at !== data.length) throw failed("the connection ended early");
+  if (bytesToHex(hash.digest()) !== pack.tag) throw failed("it isn't the file the server listed");
   return data;
 }
 

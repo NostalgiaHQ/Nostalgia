@@ -1,8 +1,12 @@
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 import { describe, expect, it } from "vitest";
 import { listPacks, loadPacks, openPackStore, type Pack, type PackProgress, type PackStore } from "./packs";
 
-const PAK0: Pack = { name: "pak0.pk3", size: 6, tag: "6-a" };
-const CODE: Pack = { name: "zz-frag16.pk3", size: 3, tag: "3-b" };
+/** The tag of a pack of `size` bytes, as `server` below sends it. */
+const tagOf = (size: number) => bytesToHex(sha256(new Uint8Array(size).fill(1)));
+const PAK0: Pack = { name: "pak0.pk3", size: 6, tag: tagOf(6) };
+const CODE: Pack = { name: "zz-frag16.pk3", size: 3, tag: tagOf(3) };
 const LIST = { base: "demoq3", packs: [PAK0, CODE] };
 const signal = () => new AbortController().signal;
 
@@ -36,7 +40,9 @@ function server(sizes: Record<string, number>, chunk = 2) {
   };
   return { asked, fetch };
 }
-const WHOLE = { "files/pak0.pk3?v=6-a": 6, "files/zz-frag16.pk3?v=3-b": 3 };
+const PAK0_URL = `files/pak0.pk3?v=${PAK0.tag}`;
+const CODE_URL = `files/zz-frag16.pk3?v=${CODE.tag}`;
+const WHOLE = { [PAK0_URL]: 6, [CODE_URL]: 3 };
 
 async function load(store: PackStore, fetch: (url: string) => Promise<Response>) {
   const installed: [string, number][] = [];
@@ -76,14 +82,25 @@ describe("a game's packs", () => {
   });
 
   it.each([
-    ["cut short", { ...WHOLE, "files/pak0.pk3?v=6-a": 4 }, /ended early/],
-    ["longer than listed", { ...WHOLE, "files/pak0.pk3?v=6-a": 8 }, /larger/],
-    ["gone", { "files/zz-frag16.pk3?v=3-b": 3 }, /answered 404/],
+    ["cut short", { ...WHOLE, [PAK0_URL]: 4 }, /ended early/],
+    ["longer than listed", { ...WHOLE, [PAK0_URL]: 8 }, /larger/],
+    ["gone", { [CODE_URL]: 3 }, /answered 404/],
   ])("fail when one is %s, and aren't kept", async (_what, sizes, why) => {
     const { store, packs } = memory();
     await expect(load(store, server(sizes).fetch)).rejects.toThrow(why);
     expect(packs.size).toBe(0);
   });
+});
+
+it("a pack that isn't the one listed is refused, and never kept for another server", async () => {
+  const { store, packs } = memory();
+  const { fetch } = server({ [PAK0_URL]: 6 });
+  const other = { ...LIST, packs: [{ ...PAK0, tag: tagOf(5) }] };
+  const deps = { store, signal: signal(), progress: () => {} };
+  await expect(loadPacks(other, () => {}, { ...deps, fetch: async () => fetch(PAK0_URL) })).rejects.toThrow(
+    /isn't the file the server listed/,
+  );
+  expect(packs.size).toBe(0);
 });
 
 describe("the server's list", () => {
@@ -95,6 +112,7 @@ describe("the server's list", () => {
     expect(await listPacks(answer(LIST), signal())).toEqual(LIST);
     for (const name of ["../pak0.pk3", ".pk3", "q3config.cfg", "a\\b.pk3"])
       await expect(listPacks(answer({ ...LIST, packs: [{ ...PAK0, name }] }), signal())).rejects.toThrow(/game files/);
+    await expect(listPacks(answer({ ...LIST, packs: [{ ...PAK0, tag: "6-a" }] }), signal())).rejects.toThrow();
     await expect(listPacks(answer({ ...LIST, base: "../x" }), signal())).rejects.toThrow();
     await expect(listPacks(answer({ error: "none" }, 503), signal())).rejects.toThrow();
   });
@@ -119,7 +137,7 @@ describe("the device's own copies", () => {
     const store = await openPackStore(storage);
     await store.put("demoq3", PAK0, new Uint8Array(6));
     await store.put("demoq3", CODE, new Uint8Array(3));
-    await store.put("demoq3", { ...CODE, tag: "3-c" }, new Uint8Array(3));
+    await store.put("demoq3", { ...CODE, tag: tagOf(4) }, new Uint8Array(3));
     expect(kept.size).toBe(2);
     expect(await store.has("demoq3", CODE)).toBe(false);
     expect((await store.get("demoq3", PAK0))?.length).toBe(6);

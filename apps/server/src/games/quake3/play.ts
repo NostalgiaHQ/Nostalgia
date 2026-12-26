@@ -11,6 +11,7 @@ import type { PlayHost } from '../../web/play.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
 import { HOME } from './launch.ts'
 import type { Quake3Mode } from './modes.ts'
+import { packTag } from './pack-tags.ts'
 import type { Edition } from './settings.ts'
 
 /** The server the play page joins, as it shows it. */
@@ -26,7 +27,7 @@ export type Quake3PlayServer = {
   edition: Edition
 }
 
-/** A pack a player's game needs. `tag` changes whenever the file does, so a copy with the same tag is still good. */
+/** A pack a player's game needs. `tag` is its SHA-256: a copy with the same one is the same pack, whichever server sent it. */
 export type PlayPack = { name: string; size: number; tag: string }
 
 /** What files.json answers: the packs, and the folder the game reads them from (its `com_basegame`). */
@@ -72,8 +73,6 @@ function packFolders({ folder, root }: PackFolders): { base: string; folders: st
   return { base, folders: [path.join(root, HOME, base), path.join(folder, base)] }
 }
 
-const tagOf = (stat: fs.Stats): string => `${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}`
-
 /** The pack `name` in the first of `folders` that has it. */
 function findPack(folders: readonly string[], name: string): { file: string; stat: fs.Stats } | undefined {
   if (!PACK_NAME.test(name)) return undefined
@@ -85,8 +84,11 @@ function findPack(folders: readonly string[], name: string): { file: string; sta
   return undefined
 }
 
+/** A file to send, with what changes when its contents do. */
+type SentFile = { file: string; size: number; tag: string }
+
 /** The packs a player's game needs to join the server: every pack the server itself reads, in the order of their names. */
-export function playFiles(where: PackFolders): PlayFiles | null {
+export async function playFiles(where: PackFolders): Promise<PlayFiles | null> {
   const found = packFolders(where)
   if (!found) return null
   const names = new Set<string>()
@@ -99,18 +101,20 @@ export function playFiles(where: PackFolders): PlayFiles | null {
     }
     for (const name of entries) if (PACK_NAME.test(name)) names.add(name)
   }
-  const packs = [...names].toSorted().flatMap(name => {
+  const packs: PlayPack[] = []
+  // One after another: together they would take the disk from the games that run.
+  for (const name of [...names].toSorted()) {
     const pack = findPack(found.folders, name)
-    return pack ? [{ name, size: pack.stat.size, tag: tagOf(pack.stat) }] : []
-  })
+    if (pack) packs.push({ name, size: pack.stat.size, tag: await packTag(pack.file, pack.stat) })
+  }
   return { base: found.base, packs }
 }
 
 /** The file behind a request for the pack `name`, with its tag. */
-export function packFile(where: PackFolders, name: string): { file: string; size: number; tag: string } | undefined {
+export async function packFile(where: PackFolders, name: string): Promise<SentFile | undefined> {
   const found = packFolders(where)
   const pack = found && findPack(found.folders, name)
-  return pack ? { file: pack.file, size: pack.stat.size, tag: tagOf(pack.stat) } : undefined
+  return pack ? { file: pack.file, size: pack.stat.size, tag: await packTag(pack.file, pack.stat) } : undefined
 }
 
 // As Frag16 Server's own pages: not framed by other sites, and responses are what they say they are.
@@ -139,8 +143,6 @@ const json = (res: http.ServerResponse, status: number, value: unknown) =>
 const text = (res: http.ServerResponse, status: number, body: string) =>
   send(res, status, 'text/plain; charset=utf-8', body)
 
-type SentFile = { file: string; size: number; tag: string }
-
 /** Sends a file: nothing but its tag when the browser already has that copy. */
 function sendFile(
   req: http.IncomingMessage,
@@ -166,6 +168,9 @@ function sendFile(
     .on('error', () => res.destroy())
     .pipe(res)
 }
+
+/** The page's own files are the browser's to ask about each time, so their size and time are enough to know them by. */
+const tagOf = (stat: fs.Stats): string => `${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}`
 
 /** What the page is made of. A file of any other kind in its folder is not served. */
 const PAGE_TYPES: Readonly<Record<string, string>> = {
@@ -210,6 +215,26 @@ export type Quake3PlayContext = {
 /** The play page's server side for a Quake III Arena server, mounted at its play/. */
 export function createQuake3Play(context: Quake3PlayContext): PlayHost {
   const page = context.page ? pageFiles(context.page) : undefined
+  async function answer(
+    req: http.IncomingMessage,
+    res: http.ServerResponse,
+    name: string,
+    query: URLSearchParams
+  ): Promise<void> {
+    if (name === 'server.json') {
+      const server = context.running()
+      return server ? json(res, 200, server) : json(res, 503, { error: "The server isn't running." })
+    }
+    if (name === 'files.json') {
+      const files = await playFiles(context.where())
+      return files ? json(res, 200, files) : json(res, 503, { error: 'The server has no game files.' })
+    }
+    const own = page?.get(name)
+    if (own) return sendFile(req, res, own, own.type, null)
+    const pack = name.startsWith('files/') ? await packFile(context.where(), name.slice('files/'.length)) : undefined
+    if (!pack) return text(res, 404, 'Not found')
+    sendFile(req, res, pack, 'application/octet-stream', query.get('v'))
+  }
   return {
     request(req, res, pathname, query) {
       let name: string
@@ -218,19 +243,11 @@ export function createQuake3Play(context: Quake3PlayContext): PlayHost {
       } catch {
         return text(res, 400, 'Bad path')
       }
-      if (name === 'server.json') {
-        const server = context.running()
-        return server ? json(res, 200, server) : json(res, 503, { error: "The server isn't running." })
-      }
-      if (name === 'files.json') {
-        const files = playFiles(context.where())
-        return files ? json(res, 200, files) : json(res, 503, { error: 'The server has no game files.' })
-      }
-      const own = page?.get(name)
-      if (own) return sendFile(req, res, own, own.type, null)
-      const pack = name.startsWith('files/') ? packFile(context.where(), name.slice('files/'.length)) : undefined
-      if (!pack) return text(res, 404, 'Not found')
-      sendFile(req, res, pack, 'application/octet-stream', query.get('v'))
+      answer(req, res, name, query).catch((error: unknown) => {
+        console.error("A player's game file could not be read:", error)
+        if (!res.headersSent) text(res, 500, 'The file could not be read')
+        else res.destroy()
+      })
     }
   }
 }
