@@ -104,7 +104,9 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 .gc:not([aria-current])::before{background:linear-gradient(90deg,rgb(30 35 26/88%),rgb(40 46 35/66%))}
 .gc:not([aria-current]):hover::before{background:linear-gradient(90deg,rgb(16 19 13/86%),rgb(16 19 13/30%))}
 .gc[aria-current]{box-shadow:inset 0 -5px var(--accent),3px 3px 0 rgb(0 0 0/25%)}
-/* C: a head for each block */
+/* C: links to each block, and a head for each */
+.jump{display:flex;flex-wrap:wrap;gap:6px 22px;padding:9px 12px;border-bottom:1px solid var(--lo);font-size:13px;color:var(--text-2)}
+.jump span{display:inline-flex;align-items:center;gap:7px}.jump u{color:var(--accent-text)}
 .gh{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--lo);border-left:5px solid var(--c)}
 .gh b{font:bold 16px var(--title);color:#fff}
 .gh small{color:var(--text-2);font-size:13px}
@@ -140,10 +142,10 @@ footer.w{padding-block:36px 60px}
   <p>Quake III Arena servers will be listed on the site beside Counter-Strike 1.6 ones. Someone looking for one game should never have to read past the other. The mockups work: change the game in A and B. The look, the rows and the filters are today's.</p>
   <div class="sums">
     <a class="sum" href="#a"><h3><span class="l">A</span>One list, a game switch</h3><p>All servers in one table. A switch above it narrows the list to one game.</p></a>
-    <a class="sum best" href="#b"><h3><span class="l">B</span>A page for each game<span class="rec">My pick</span></h3><p>Two picture tabs. Each game has its own address, title, list and joining help.</p></a>
-    <a class="sum" href="#c"><h3><span class="l">C</span>One page, a block for each game</h3><p>Both lists under each other, nothing to click.</p></a>
+    <a class="sum" href="#b"><h3><span class="l">B</span>A page for each game</h3><p>Two picture tabs. Each game has its own address, title, list and joining help.</p></a>
+    <a class="sum best" href="#c"><h3><span class="l">C</span>One page, a block for each game<span class="rec">Chosen</span></h3><p>Both lists under each other, nothing to click.</p></a>
   </div>
-  <div class="boxes" style="grid-template-columns:minmax(0,1fr)"><div class="box"><h3>Why B</h3><p>The two games are joined in different ways, have different modes and maps, and are searched for by different words. A page each lets all of that fit its game, and <code>/servers/</code> stays the Counter-Strike page that links and search engines already know. The live counts on both tabs keep a small Quake list from being missed. The cost: someone who plays both games has to switch pages.</p></div></div>
+  <div class="boxes" style="grid-template-columns:minmax(0,1fr)"><div class="box"><h3>Chosen: C</h3><p>The owner picked C on 26 December 2026. Three things keep a long Counter-Strike list from hiding Quake: links with live counts jump to each block, a block folds away, and choosing a mode shows only that mode’s game.</p></div></div>
 </header>
 <main id="opts"></main>
 <section class="w opt">
@@ -205,13 +207,13 @@ const OPT={
  a:{t:'One list, a game switch',p:'The page opens on every server, busiest first, and each row says which game it is. The switch narrows the list, the modes and the help below. The choice is kept in the address (/servers/?game=quake3).',
   good:'Smallest change. Good for someone who just wants the busiest server.',bad:'Games are mixed until you choose. The page has one title for two games, and help for both.',state:'all',
   draw:g=>`<div class="panel"><div class="ph-head"><b>Internet servers</b>${when}</div><div class="sw">${['all','cs','q3'].map(k=>`<button type="button" data-set="${k}" aria-pressed="${k===g}">${mark(k)}<span>${k==='all'?'All games':GAME[k].name}</span><small>${of(k).length}</small></button>`).join('')}</div>${filters(g)}${table(g,g==='all')}</div>${g==='all'?helpBoth:help(g)}`},
- b:{t:'A page for each game',best:1,p:'The two pictures are links: /servers/ for Counter-Strike 1.6 and /servers/quake3/ for Quake III Arena. Everything under them belongs to one game. The pictures are the ones you picked for the server’s modes.',
+ b:{t:'A page for each game',p:'The two pictures are links: /servers/ for Counter-Strike 1.6 and /servers/quake3/ for Quake III Arena. Everything under them belongs to one game. The pictures are the ones you picked for the server’s modes.',
   good:'Nothing about the other game in the list. Own title and words for search engines. A third game is one more picture.',bad:'The pictures push the list about 150 pixels down. Playing both games means switching.',state:'q3',
   draw:g=>`<div class="games">${['cs','q3'].map(k=>`<button type="button" class="gc" data-set="${k}" ${k===g?'aria-current="page"':''} style="--pic:url(../apps/server/src/assets/art/${GAME[k].pic}.webp)"><b>${GAME[k].name}</b><span><em>${plural(people(k),'player')}</em> on ${plural(of(k).length,'server')}</span></button>`).join('')}</div><div class="panel"><div class="ph-head"><b>${GAME[g].name} servers</b>${when}</div>${filters(g)}${table(g,false)}</div>${help(g)}`},
- c:{t:'One page, a block for each game',p:'Both lists on one page, Counter-Strike first. One search covers both. Each block can be folded away.',
+ c:{t:'One page, a block for each game',best:1,p:'Both lists on one page, Counter-Strike first. One search covers both. Each block can be folded away.',
   good:'Everything is visible without a click while the lists are short.',bad:'Twenty Counter-Strike servers would push Quake off the screen, most of all on a phone. Filters by mode have to serve both games.',state:'all',
-  draw:()=>`<div class="panel"><div class="ph-head"><b>Internet servers</b>${when}</div>${filters('all')}</div>${['cs','q3'].map(k=>`<div class="panel"><div class="gh" data-g="${k}">${mark(k)}<b>${GAME[k].name}</b><small>${plural(people(k),'player')} on ${plural(of(k).length,'server')}</small><button class="b" type="button">Fold ▴</button></div>${table(k,false)}</div>`).join('')}${helpBoth}`}};
-document.querySelector('#opts').innerHTML=Object.entries(OPT).map(([k,o])=>`<section class="w opt" id="${k}"><h2><span class="l">${k.toUpperCase()}</span>${o.t}${o.best?'<span class="rec">My pick</span>':''}</h2><p>${o.p}</p><div class="pc"><span><b>For:</b> ${o.good}</span><span><b class="no">Against:</b> ${o.bad}</span></div>
+  draw:()=>`<div class="panel"><div class="ph-head"><b>Internet servers</b>${when}</div><div class="jump">${['cs','q3'].map(k=>`<span>${mark(k)}<u>${GAME[k].name}</u> ${plural(people(k),'player')}</span>`).join('')}</div>${filters('all')}</div>${['cs','q3'].map(k=>`<div class="panel"><div class="gh" data-g="${k}">${mark(k)}<b>${GAME[k].name}</b><small>${plural(people(k),'player')} on ${plural(of(k).length,'server')}</small><button class="b" type="button">Fold ▴</button></div>${table(k,false)}</div>`).join('')}${helpBoth}`}};
+document.querySelector('#opts').innerHTML=Object.entries(OPT).map(([k,o])=>`<section class="w opt" id="${k}"><h2><span class="l">${k.toUpperCase()}</span>${o.t}${o.best?'<span class="rec">Chosen</span>':''}</h2><p>${o.p}</p><div class="pc"><span><b>For:</b> ${o.good}</span><span><b class="no">Against:</b> ${o.bad}</span></div>
  <div class="frames"><div><p class="cap">Desktop</p><div class="shot"><div class="s" data-o="${k}"></div></div></div><div><p class="cap">Phone (scrolls)</p><div class="shot" tabindex="0" role="region" aria-label="Phone mockup, option ${k.toUpperCase()}"><div class="s ph" data-o="${k}"></div></div></div></div></section>`).join('');
 const views=[...document.querySelectorAll('.s')];
 const draw=k=>views.filter(v=>v.dataset.o===k).forEach(v=>{v.innerHTML=siteBar+`<div class="main">${OPT[k].draw(OPT[k].state)}</div>`});
