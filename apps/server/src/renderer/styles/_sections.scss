@@ -256,6 +256,17 @@
   border-block-start: 1px solid var(--line);
 }
 
+.group-body {
+  padding: 4px 14px 0;
+}
+
+.group-note {
+  margin: 0;
+  padding: 10px 14px 13px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .empty {
   padding: 12px 2px;
   color: var(--muted);

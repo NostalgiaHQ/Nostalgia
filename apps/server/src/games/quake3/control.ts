@@ -27,9 +27,14 @@ export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Se
     status: () => ({ edition: editionIn(host.settings().folder) ?? undefined }),
     site: () =>
       siteContent({
-        where: () => ({ folder: running().folder, root }),
+        // Where players get the files is the host's word from the moment it is saved, not from the next start.
+        where: () => ({ folder: running().folder, root, playerFiles: host.settings().playerFiles }),
         running: () =>
-          playServer({ state: host.server.state, settings: running(), edition: editionIn(running().folder) })
+          playServer({
+            state: host.server.state,
+            settings: { ...running(), playerFiles: host.settings().playerFiles },
+            edition: editionIn(running().folder)
+          })
       }),
     incoming: next => next,
     // The mode is the game type, which the server reads as it starts.

@@ -1,5 +1,5 @@
 // What a Quake III Arena server has beyond the settings every game's server has: its mode and the limits a match ends
-// at. Types only, so pages may import it; config.ts checks them.
+// at. Pages import it, so it holds types and names only; config.ts checks them.
 import type { CommonSettings } from '../../shared/types.ts'
 import type { Quake3Mode } from './modes.ts'
 
@@ -11,11 +11,19 @@ export type Limits = {
   captures: number
 }
 
+/**
+ * Where players get the full game's main pack (pak0.pk3), the one file that is sold: from this server, or each their
+ * own copy. The other packs, and the demo's, always come from the server.
+ */
+export const PLAYER_FILES = ['server', 'own'] as const
+export type PlayerFiles = (typeof PLAYER_FILES)[number]
+
 /** A Quake III Arena server's settings. */
 export type Quake3Settings = CommonSettings & {
   game: 'quake3'
   mode: Quake3Mode
   limits: Limits
+  playerFiles: PlayerFiles
 }
 
 /** The game's files a folder holds: the full game (baseq3) or the free demo (demoq3). */

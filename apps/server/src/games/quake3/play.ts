@@ -6,13 +6,14 @@
 import fs from 'node:fs'
 import type http from 'node:http'
 import path from 'node:path'
+import { MAIN_PACK } from '../../../../../packages/protocol/src/quake3Files.ts'
 import type { SnapshotOf } from '../../shared/types.ts'
 import type { PlayHost } from '../../web/play.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
 import { HOME } from './launch.ts'
 import type { Quake3Mode } from './modes.ts'
 import { packTag } from './pack-tags.ts'
-import type { Edition } from './settings.ts'
+import type { Edition, PlayerFiles, Quake3Settings } from './settings.ts'
 
 /** The server the play page joins, as it shows it. */
 export type Quake3PlayServer = {
@@ -25,16 +26,36 @@ export type Quake3PlayServer = {
   port: number
   /** Which of the game's files the server runs on, so the page can say what the demo lacks. */
   edition: Edition
+  /** Players bring their own copy of the full game's main pack. */
+  ownFiles: boolean
 }
 
 /** A pack a player's game needs. `tag` is its SHA-256: a copy with the same one is the same pack, whichever server sent it. */
-export type PlayPack = { name: string; size: number; tag: string }
+export type PlayPack = {
+  name: string
+  size: number
+  tag: string
+  /** The server doesn't send it: the player's own copy has to have this tag. */
+  own?: true
+}
 
 /** What files.json answers: the packs, and the folder the game reads them from (its `com_basegame`). */
 export type PlayFiles = { base: string; packs: PlayPack[] }
 
 /** Where a server's packs are: the host's game folder, and the server's engine folder. */
 export type PackFolders = { folder: string; root: string }
+
+/** A server's packs, and whether players get the full game's main one from it. */
+export type PackSource = PackFolders & Pick<Quake3Settings, 'playerFiles'>
+
+const ownOnly = (files: PlayerFiles, edition: Edition): boolean => files === 'own' && edition === 'full'
+
+/**
+ * The pack is the full game's main one, by its name or, under another name, by what it holds. File systems that take
+ * PAK0.PK3 for pak0.pk3 make the case of the name mean nothing.
+ */
+const isMainPack = (name: string, tag: string): boolean =>
+  name.toLowerCase() === MAIN_PACK.name || tag === MAIN_PACK.sha256
 
 /** The server the play page may join, from Frag16 Server's snapshot: only while it is online. */
 export function playServer({
@@ -51,7 +72,8 @@ export function playServer({
     players: state.players ?? 0,
     slots: state.slots || settings.slots,
     port: settings.port,
-    edition
+    edition,
+    ownFiles: ownOnly(settings.playerFiles, edition)
   }
 }
 
@@ -66,11 +88,19 @@ const PACK_NAME = /^(?!\.)[^/\\\0-\x1f:*?"<>|]{1,60}\.pk3$/i
  * The folders the server reads its packs from, the one it reads first at the front: its own in the engine folder
  * (with the engine's game code), then the host's copy of the game.
  */
-function packFolders({ folder, root }: PackFolders): { base: string; folders: string[] } | null {
+function packFolders({
+  folder,
+  root,
+  playerFiles
+}: PackSource): { base: string; folders: string[]; ownOnly: boolean } | null {
   const edition = editionIn(folder)
   if (!edition) return null
   const base = BASE_GAME[edition]
-  return { base, folders: [path.join(root, HOME, base), path.join(folder, base)] }
+  return {
+    base,
+    folders: [path.join(root, HOME, base), path.join(folder, base)],
+    ownOnly: ownOnly(playerFiles, edition)
+  }
 }
 
 /** The pack `name` in the first of `folders` that has it. */
@@ -88,7 +118,7 @@ function findPack(folders: readonly string[], name: string): { file: string; sta
 type SentFile = { file: string; size: number; tag: string }
 
 /** The packs a player's game needs to join the server: every pack the server itself reads, in the order of their names. */
-export async function playFiles(where: PackFolders): Promise<PlayFiles | null> {
+export async function playFiles(where: PackSource): Promise<PlayFiles | null> {
   const found = packFolders(where)
   if (!found) return null
   const names = new Set<string>()
@@ -105,16 +135,20 @@ export async function playFiles(where: PackFolders): Promise<PlayFiles | null> {
   // One after another: together they would take the disk from the games that run.
   for (const name of [...names].toSorted()) {
     const pack = findPack(found.folders, name)
-    if (pack) packs.push({ name, size: pack.stat.size, tag: await packTag(pack.file, pack.stat) })
+    if (!pack) continue
+    const tag = await packTag(pack.file, pack.stat)
+    packs.push({ name, size: pack.stat.size, tag, ...(found.ownOnly && isMainPack(name, tag) ? { own: true } : {}) })
   }
   return { base: found.base, packs }
 }
 
-/** The file behind a request for the pack `name`, with its tag. */
-export async function packFile(where: PackFolders, name: string): Promise<SentFile | undefined> {
+/** The file behind a request for the pack `name`, with its tag: none for one players bring themselves. */
+export async function packFile(where: PackSource, name: string): Promise<SentFile | undefined> {
   const found = packFolders(where)
   const pack = found && findPack(found.folders, name)
-  return pack ? { file: pack.file, size: pack.stat.size, tag: await packTag(pack.file, pack.stat) } : undefined
+  if (!pack) return undefined
+  const tag = await packTag(pack.file, pack.stat)
+  return found.ownOnly && isMainPack(name, tag) ? undefined : { file: pack.file, size: pack.stat.size, tag }
 }
 
 // As Frag16 Server's own pages: not framed by other sites, and responses are what they say they are.
@@ -206,8 +240,8 @@ export function pageFiles(dir: string): ReadonlyMap<string, PageFile> {
 export type Quake3PlayContext = {
   /** The folder of the page's own files. Without one, or with an empty one, the server has no page to play on. */
   page?: string
-  /** Where the server's packs are now. */
-  where(): PackFolders
+  /** Where the server's packs are now, and which of them players get. */
+  where(): PackSource
   /** The server players can join now, or null while it isn't running. */
   running(): Quake3PlayServer | null
 }

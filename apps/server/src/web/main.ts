@@ -99,7 +99,15 @@ function counterStrikePlay(id: number, controller: Controller, folder: string | 
 function quake3Play(id: number, controller: Controller): PlayHost {
   return createQuake3Play({
     page: path.join(__dirname, 'play', 'quake3'),
-    where: () => ({ folder: controller.settings().folder, root: serverPaths(data, id).root }),
+    where: () => {
+      const settings = controller.settings()
+      return {
+        folder: settings.folder,
+        root: serverPaths(data, id).root,
+        // A server that changed its game has no players of this one left to send files to.
+        playerFiles: settings.game === 'quake3' ? settings.playerFiles : 'own'
+      }
+    },
     running: () => {
       const snapshot = controller.snapshot()
       return snapshot.game === 'quake3' ? quake3PlayServer(snapshot) : null

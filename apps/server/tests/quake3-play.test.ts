@@ -16,7 +16,7 @@ import {
   pageFiles,
   playFiles,
   playServer,
-  type PackFolders,
+  type PackSource,
   type Quake3PlayServer
 } from '../src/games/quake3/play.ts'
 import { createWebServer, type FleetBackend, type ServerBackend } from '../src/web/http.ts'
@@ -33,7 +33,11 @@ function write(file: string, text = ''): string {
 
 /** The demo in a host's game folder, and an engine folder whose server packed its game code. */
 function folders() {
-  const where = { folder: temp('game'), root: path.join(temp('engine'), 'engine-v1') }
+  const where: PackSource = {
+    folder: temp('game'),
+    root: path.join(temp('engine'), 'engine-v1'),
+    playerFiles: 'server'
+  }
   const own = path.join(where.root, 'home', 'demoq3')
   write(path.join(where.folder, 'demoq3', 'pak0.pk3'), 'the demo')
   write(path.join(own, CODE_PACK), 'game code')
@@ -48,7 +52,8 @@ const SERVER: Quake3PlayServer = {
   players: 2,
   slots: 8,
   port: 27960,
-  edition: 'demo'
+  edition: 'demo',
+  ownFiles: false
 }
 
 test('the play page joins a server only while it is online, and is told what the server says of itself', () => {
@@ -64,7 +69,8 @@ test('the play page joins a server only while it is online, and is told what the
     players: 0,
     slots: 8,
     port: 27961,
-    edition: 'full'
+    edition: 'full',
+    ownFiles: false
   })
   const answered = { status: 'Online', name: 'Live name', map: 'q3dm1', players: 3, slots: 6 } as const
   assert.deepEqual(playServer({ state: answered, settings, edition: 'demo' }), {
@@ -75,7 +81,8 @@ test('the play page joins a server only while it is online, and is told what the
     players: 3,
     slots: 6,
     port: 27961,
-    edition: 'demo'
+    edition: 'demo',
+    ownFiles: false
   })
 })
 
@@ -126,8 +133,37 @@ test("a player's game needs every pack the server reads, and nothing else in its
     ['pak0.pk3', 'pak1.pk3']
   )
   assert.equal((await playFiles(where))?.base, 'baseq3')
-  assert.equal(await playFiles({ folder: temp('empty'), root: where.root }), null)
-  assert.equal(await playFiles({ folder: '', root: where.root }), null)
+  assert.equal(await playFiles({ ...where, folder: temp('empty') }), null)
+  assert.equal(await playFiles({ ...where, folder: '' }), null)
+})
+
+test("a host may have players bring the full game's main pack: it is listed, and never sent under any name", async () => {
+  const { where } = folders()
+  const full = path.join(where.folder, 'baseq3')
+  write(path.join(full, 'pak0.pk3'), 'the full game')
+  write(path.join(full, 'pak1.pk3'), 'the patch')
+  const own: PackSource = { ...where, playerFiles: 'own' }
+  const listed = async (from: PackSource) => (await playFiles(from))?.packs.map(pack => [pack.name, pack.own])
+  assert.deepEqual(await listed(own), [
+    ['pak0.pk3', true],
+    ['pak1.pk3', undefined]
+  ])
+  assert.equal((await playFiles(own))?.packs[0]?.tag, sha256('the full game'), 'what the player’s copy has to be')
+  // Where the file system takes one name for the other, this is the same file.
+  for (const name of ['pak0.pk3', 'PAK0.PK3', 'Pak0.pk3']) assert.equal(await packFile(own, name), undefined, name)
+  assert.ok(await packFile(own, 'pak1.pk3'), 'the rest comes from the server')
+  assert.deepEqual(await listed(where), [
+    ['pak0.pk3', undefined],
+    ['pak1.pk3', undefined]
+  ])
+  assert.ok(await packFile(where, 'pak0.pk3'))
+
+  const settings = { ...defaults('q3ffa'), playerFiles: 'own' as const }
+  const state = { status: 'Online' } as const
+  assert.equal(playServer({ state, settings, edition: 'full' })?.ownFiles, true)
+  assert.equal(playServer({ state, settings, edition: 'demo' })?.ownFiles, false, 'the demo is free to pass on')
+  const demo = folders()
+  assert.ok(await packFile({ ...demo.where, playerFiles: 'own' }, 'pak0.pk3'))
 })
 
 test("a pack in the server's own folder comes before the host's of the same name", async () => {
@@ -143,7 +179,7 @@ test("a pack in the server's own folder comes before the host's of the same name
 test('a pack is known by what it holds: the same on every server, and another once it is written again', async () => {
   const { where } = folders()
   const other = folders()
-  const tag = async (at: PackFolders) => (await packFile(at, 'pak0.pk3'))?.tag
+  const tag = async (at: PackSource) => (await packFile(at, 'pak0.pk3'))?.tag
   const file = path.join(where.folder, 'demoq3', 'pak0.pk3')
   const later = (seconds: number) => {
     const time = new Date(fs.statSync(file).mtimeMs + seconds * 1000)
@@ -243,7 +279,7 @@ test("a server's play/ lists its packs and sends them, once for as long as a pac
     for (const path of ['files/', 'files/q3config.cfg', 'files/..%2Fdemoq3%2Fpak0.pk3', 'files/%', 'files/nope.pk3'])
       assert.ok([400, 404].includes((await fetch(base + path)).status), path)
 
-    const none = await serve(() => SERVER, undefined, { folder: temp('empty'), root: where.root })
+    const none = await serve(() => SERVER, undefined, { ...where, folder: temp('empty') })
     try {
       assert.equal((await fetch(none.base + 'files.json')).status, 503)
       assert.equal((await fetch(none.base + 'files/pak0.pk3')).status, 404)

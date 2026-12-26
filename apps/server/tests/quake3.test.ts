@@ -146,6 +146,12 @@ test('settings are checked: the mode, the limits, and maps the mode offers', () 
   assert.throws(() => validate({ ...made, limits: null }), /frag limit/)
   const { limits: _limits, ...old } = made
   assert.deepEqual(validate(old).limits, defaultLimits('q3ffa'), "settings saved without limits get the mode's own")
+  const { playerFiles, ...older } = made
+  assert.equal(playerFiles, 'server', 'a new server sends its players every file')
+  assert.equal(validate(older).playerFiles, 'server')
+  assert.equal(validate({ ...made, playerFiles: 'own' }).playerFiles, 'own')
+  for (const wrong of ['', 'nobody', null, 1])
+    assert.throws(() => validate({ ...made, playerFiles: wrong }), /where players get the full game/)
   // A mode change takes the server off the maps the new mode lacks, and keeps a rotation going.
   const flags = validate({
     ...made,

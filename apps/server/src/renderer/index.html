@@ -151,7 +151,7 @@
 
             <form class="panel" id="settings" hidden>
               <div class="game-page" id="general" role="tabpanel" aria-label="General">
-                <p class="note" id="live" hidden>The server is running. You can rename it now. Stop it to change the rest.</p>
+                <p class="note" id="live" hidden>The server is running. You can rename it now. Stop it to change its map, players, network or port.</p>
                 <div class="group rows">
                   <label class="setting"><span class="name">Name</span><input class="field" id="serverName" required maxlength="48" autocomplete="off" spellcheck="false"></label>
                   <div class="setting"><span class="name" id="generalMode">Mode</span><button class="btn" id="changeMode" type="button" aria-haspopup="dialog">Change</button></div>
@@ -159,6 +159,13 @@
                   <label class="setting"><span class="name">Most players</span><input class="field short" id="maxPlayers" type="number" min="2" max="32" required></label>
                   <label class="setting" id="accessRow"><span class="name">Who can join<small id="warning" hidden></small></span><select class="field" id="access"><option value="local">This computer only</option><option value="lan">Local network (LAN)</option><option value="internet">Internet, listed publicly</option></select></label>
                   <label class="setting"><span class="name">UDP port</span><input class="field short" id="port" type="number" min="1024" max="65535" required></label>
+                </div>
+                <div data-game="quake3" hidden>
+                  <section class="group" id="playerFiles" aria-labelledby="playerFilesTitle" hidden>
+                    <div class="hdr"><span id="playerFilesTitle">Players’ game files</span><span class="when" id="playerFilesWhen"></span></div>
+                    <div class="group-body" id="playerFilesChoice"></div>
+                    <p class="group-note" id="playerFilesNote" role="status"></p>
+                  </section>
                 </div>
                 <div class="group rows" id="serverActions" hidden>
                   <div class="setting"><span class="name">Duplicate<small>A new server with these settings, on the next free port.</small></span><button class="btn" id="duplicate" type="button">Duplicate</button></div>

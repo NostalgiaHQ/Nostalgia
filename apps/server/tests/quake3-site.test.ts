@@ -16,7 +16,8 @@ const SERVER: Quake3PlayServer = {
   players: 1,
   slots: 8,
   port: 27960,
-  edition: 'demo'
+  edition: 'demo',
+  ownFiles: false
 }
 
 /** A server with one pack that holds `data`. */
@@ -27,7 +28,7 @@ function server(data: Buffer) {
   fs.writeFileSync(pack, data)
   const state: { running: Quake3PlayServer | null } = { running: SERVER }
   const content = siteContent({
-    where: () => ({ folder, root: path.join(folder, 'engine') }),
+    where: () => ({ folder, root: path.join(folder, 'engine'), playerFiles: 'server' }),
     running: () => state.running
   })
   return { content, pack, state, tag: createHash('sha256').update(data).digest('hex') }
@@ -64,4 +65,23 @@ test('a pack goes in parts from where the page asks, and only as the file that w
     assert.deepEqual(await part(search), { kind: 'missing' }, search)
   fs.writeFileSync(pack, 'another file')
   assert.deepEqual(await part(`?v=${tag}&at=0`), { kind: 'missing' })
+})
+
+test("the site's page is told of a pack players bring themselves, and can't get it", async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-quake3-site-own-'))
+  fs.mkdirSync(path.join(folder, 'baseq3'))
+  fs.writeFileSync(path.join(folder, 'baseq3', 'pak0.pk3'), 'the full game')
+  const tag = createHash('sha256').update('the full game').digest('hex')
+  const source: { playerFiles: 'own' | 'server' } = { playerFiles: 'own' }
+  const content = siteContent({
+    where: () => ({ folder, root: path.join(folder, 'engine'), ...source }),
+    running: () => ({ ...SERVER, edition: 'full', ownFiles: true })
+  })
+  assert.deepEqual(await content('files.json', ''), {
+    kind: 'json',
+    body: { base: 'baseq3', packs: [{ name: 'pak0.pk3', size: 13, tag, own: true }] }
+  })
+  assert.deepEqual(await content('files/pak0.pk3', `?v=${tag}&at=0`), { kind: 'missing' })
+  source.playerFiles = 'server'
+  assert.equal((await content('files/pak0.pk3', `?v=${tag}&at=0`)).kind, 'file', 'a saved change counts at once')
 })

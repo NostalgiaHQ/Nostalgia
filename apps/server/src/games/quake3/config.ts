@@ -4,7 +4,7 @@ import { commonSettings } from '../settings.ts'
 import { quake3 } from './game.ts'
 import { ALL_MAPS, fitMaps, startingMaps } from './maps.ts'
 import { isQuake3Mode, type Quake3Mode, quake3Mode } from './modes.ts'
-import type { Limits, Quake3Settings } from './settings.ts'
+import { type Limits, PLAYER_FILES, type PlayerFiles, type Quake3Settings } from './settings.ts'
 
 /** The most each limit can be; each may be 0, for none. */
 export const LIMIT_MAX: Readonly<Limits> = { frags: 999, minutes: 180, captures: 99 }
@@ -38,6 +38,13 @@ export function validateLimits(data: unknown, mode: Quake3Mode): Limits {
   return { frags: limit('frags'), minutes: limit('minutes'), captures: limit('captures') }
 }
 
+/** Where players get the full game, from disk or a page (untrusted). Settings saved without it get the usual one. */
+function validatePlayerFiles(data: unknown): PlayerFiles {
+  const files = PLAYER_FILES.find(known => known === (data === undefined ? 'server' : data))
+  if (!files) throw Error("Choose where players get the full game's files.")
+  return files
+}
+
 /** A new server's settings, running `mode` on the first of the maps it offers. */
 export function defaults(mode: GameMode = 'q3ffa'): Quake3Settings {
   const own = quake3Mode(mode)
@@ -52,7 +59,8 @@ export function defaults(mode: GameMode = 'q3ffa'): Quake3Settings {
     folder: '',
     rotate: false,
     mode: own,
-    limits: defaultLimits(own)
+    limits: defaultLimits(own),
+    playerFiles: 'server'
   }
 }
 
@@ -63,5 +71,11 @@ export function defaults(mode: GameMode = 'q3ffa'): Quake3Settings {
 export function validate(data: Record<string, unknown>): Quake3Settings {
   const common = commonSettings(data, ALL_MAPS)
   if (!isQuake3Mode(data.mode)) throw Error("Choose one of Quake III Arena's modes.")
-  return fitMaps({ game: quake3.id, ...common, mode: data.mode, limits: validateLimits(data.limits, data.mode) })
+  return fitMaps({
+    game: quake3.id,
+    ...common,
+    mode: data.mode,
+    limits: validateLimits(data.limits, data.mode),
+    playerFiles: validatePlayerFiles(data.playerFiles)
+  })
 }
