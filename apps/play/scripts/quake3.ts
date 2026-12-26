@@ -66,7 +66,12 @@ export async function pinnedEngine(cache: string, pin: Quake3EnginePin = QUAKE3_
     const files = join(temp, "files");
     mkdirSync(files);
     execFileSync("tar", ["-xf", join(temp, ARCHIVE), "-C", files]);
-    renameSync(files, folder);
+    try {
+      renameSync(files, folder);
+    } catch (error) {
+      // The other page's build, running at the same time, put the same files there first.
+      if (!existsSync(folder)) throw error;
+    }
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
