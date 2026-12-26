@@ -2,7 +2,7 @@ import { localAccess } from './local-play.ts'
 import type { LocalPlay } from '../../../../packages/protocol/src/webPlay.ts'
 import { desktopPlay } from './desktop-play.ts'
 import { certificates, rotationDue } from './certificate.ts'
-import { directContent } from './web-content.ts'
+import { type Content, directContent } from './web-content.ts'
 import { listenForPlay, type Game } from './direct.ts'
 import { listenOnGamePort, type GamePortHandlers } from './game-port.ts'
 import type { PlayContext } from '../web/play.ts'
@@ -73,7 +73,8 @@ export function createServices(port: number, registry?: string, desktop = !!proc
     gamePort: number,
     host: string,
     handlers: GamePortHandlers,
-    context: PlayContext | undefined,
+    /** What the site's play page may have of this game: its own answers, or the folders Counter-Strike's come from. */
+    site: PlayContext | Content | undefined,
     changed: () => void,
     dockerPlay = false
   ) {
@@ -81,11 +82,14 @@ export function createServices(port: number, registry?: string, desktop = !!proc
       if (routes.has(gamePort)) throw Error('Game port already in use')
       tcp ??= await listenOnGamePort(port, routes, host)
       routes.set(gamePort, handlers)
-      if (context || dockerPlay) {
+      const context = typeof site === 'function' ? undefined : site
+      // The desktop app's listener is a process of its own (desktop-play.ts), which has Counter-Strike's answers only.
+      const content = typeof site === 'function' && !desktop ? site : context && directContent(context)
+      if (content || dockerPlay) {
         try {
           if (desktop && context) single = { gamePort, context }
           games.set(gamePort, {
-            content: context && directContent(context),
+            content,
             local: dockerPlay ? localAccess() : undefined,
             sessions: new Set()
           })

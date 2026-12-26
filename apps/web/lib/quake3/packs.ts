@@ -92,34 +92,36 @@ export async function listPacks(fetch: Fetch, signal: AbortSignal): Promise<Pack
 }
 
 async function download(
-  fetch: Fetch,
+  { fetch, signal, parts }: Pick<PackDeps, "fetch" | "signal" | "parts">,
   pack: Pack,
-  signal: AbortSignal,
   arrived: (bytes: number) => void,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const failed = (why: string) => Error(`${pack.name} didn't download: ${why}.`);
-  // The page keeps the pack itself: the browser's own cache would hold a second copy.
-  const answer = await fetch(`files/${encodeURIComponent(pack.name)}?v=${encodeURIComponent(pack.tag)}`, {
-    cache: "no-store",
-    signal,
-  });
-  if (!answer.ok || !answer.body) throw failed(`the server answered ${answer.status}`);
+  const address = `files/${encodeURIComponent(pack.name)}?v=${encodeURIComponent(pack.tag)}`;
   const data = new Uint8Array(pack.size);
   // Hashed as it arrives: the browser's own digest would need the whole pack in memory twice.
   const hash = sha256.create();
   let at = 0;
-  const reader = answer.body.getReader();
   for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (at + value.length > data.length) {
-      await reader.cancel();
-      throw failed("it is larger than the server said");
+    const from = at;
+    // The page keeps the pack itself: the browser's own cache would hold a second copy.
+    const answer = await fetch(parts ? `${address}&at=${at}` : address, { cache: "no-store", signal });
+    if (!answer.ok || !answer.body) throw failed(`the server answered ${answer.status}`);
+    const reader = answer.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (at + value.length > data.length) {
+        await reader.cancel();
+        throw failed("it is larger than the server said");
+      }
+      data.set(value, at);
+      hash.update(value);
+      at += value.length;
+      arrived(value.length);
     }
-    data.set(value, at);
-    hash.update(value);
-    at += value.length;
-    arrived(value.length);
+    // An empty part ends it too: the server has no more.
+    if (!parts || at === from || at === data.length) break;
   }
   if (at !== data.length) throw failed("the connection ended early");
   if (bytesToHex(hash.digest()) !== pack.tag) throw failed("it isn't the file the server listed");
@@ -131,14 +133,20 @@ export type PackDeps = {
   store: PackStore;
   signal: AbortSignal;
   progress: (progress: PackProgress) => void;
+  /**
+   * The server sends a pack in parts, each asked for from where the last one ended (over the direct connection:
+   * apps/server/src/games/quake3/site.ts). Without it one answer is the whole pack.
+   */
+  parts?: boolean;
 };
 
 /** Every pack of `list`, one after another, each given to `install` as soon as it is whole. */
 export async function loadPacks(
   { base, packs }: PackList,
   install: (pack: Pack, data: Uint8Array<ArrayBuffer>) => void,
-  { fetch, store, signal, progress }: PackDeps,
+  { store, progress, ...from }: PackDeps,
 ): Promise<void> {
+  const { signal } = from;
   const here = await Promise.all(packs.map((pack) => store.has(base, pack)));
   const total = packs.reduce((sum, pack) => sum + pack.size, 0);
   let missing = packs.reduce((sum, pack, i) => sum + (here[i] ? 0 : pack.size), 0);
@@ -152,7 +160,7 @@ export async function loadPacks(
     else {
       // It was here a moment ago: the browser cleared it, or it is cut short.
       if (here[i]) missing += pack.size;
-      data = await download(fetch, pack, signal, (bytes) => {
+      data = await download(from, pack, (bytes) => {
         received += bytes;
         tell(pack.name);
       });

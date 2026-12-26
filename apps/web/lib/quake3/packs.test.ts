@@ -103,6 +103,41 @@ it("a pack that isn't the one listed is refused, and never kept for another serv
   expect(packs.size).toBe(0);
 });
 
+describe("a pack in parts", () => {
+  /** A server that answers with up to four of the pack's bytes from `at` on, or as `answer` says. */
+  function partServer(answer = (at: number) => PAK0.size - at) {
+    const asked: string[] = [];
+    const fetch = async (url: string) => {
+      asked.push(url);
+      const at = Number(new URL(url, "http://host").searchParams.get("at"));
+      return new Response(new Uint8Array(Math.min(4, answer(at))).fill(1));
+    };
+    return { asked, fetch };
+  }
+  const get = (fetch: (url: string) => Promise<Response>, store = memory().store) =>
+    loadPacks({ ...LIST, packs: [PAK0] }, () => {}, {
+      fetch,
+      store,
+      signal: signal(),
+      progress: () => {},
+      parts: true,
+    });
+
+  it("is asked for from where the last part ended, until it is whole", async () => {
+    const { asked, fetch } = partServer();
+    const { store, packs } = memory();
+    await get(fetch, store);
+    expect(asked).toEqual([`${PAK0_URL}&at=0`, `${PAK0_URL}&at=4`]);
+    expect([...packs.values()].map((data) => data.length)).toEqual([6]);
+  });
+
+  it("fails when the server has no more of it, rather than asking for ever", async () => {
+    const { asked, fetch } = partServer((at) => (at ? 0 : 4));
+    await expect(get(fetch)).rejects.toThrow(/ended early/);
+    expect(asked).toHaveLength(2);
+  });
+});
+
 describe("the server's list", () => {
   const answer =
     (body: unknown, status = 200) =>

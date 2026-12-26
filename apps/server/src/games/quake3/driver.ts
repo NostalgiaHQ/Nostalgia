@@ -17,7 +17,6 @@ export const NO_DOWNLOAD =
 
 export const quake3Driver: GameDriver<Quake3Settings, run.Quake3Notes> = {
   engine: 'ioquake3',
-  ownPlayOnly: true,
   runtime: engine,
   canDownload: () => false,
   noDownload: NO_DOWNLOAD,

@@ -180,19 +180,22 @@ export function createController(host: Host) {
   async function serve({ port, lan, listed }: Settings): Promise<void> {
     serving = port
     const { own, packFiles } = served()
-    const context =
-      host.directDir && listed && host.registry && !driver.ownPlayOnly
-        ? {
-            dir: host.directDir,
+    // Only a listed server has anything for frag16.com's play page.
+    const dir = listed && host.registry ? host.directDir : undefined
+    const site = !dir
+      ? undefined
+      : control.site
+        ? control.site()
+        : {
+            dir,
             game: running().folder,
             server: own,
             pack: packFiles,
             running: () => playServer({ state: server.state, settings: running() })
           }
-        : undefined
     const bind = lan ? '0.0.0.0' : '127.0.0.1'
     const open = shared
-      ? await shared.attach(port, bind, routes, context, registry.refresh, host.install === 'docker').then(
+      ? await shared.attach(port, bind, routes, site, registry.refresh, host.install === 'docker').then(
           () => true,
           () => false
         )
@@ -204,7 +207,7 @@ export function createController(host: Host) {
       if (listed) await registry.blocked(tcp)
       return
     }
-    if ((context || host.install === 'docker') && shared && !shared.available(port))
+    if ((site || host.install === 'docker') && shared && !shared.available(port))
       server.log(`Web play is unavailable. Check UDP port ${shared.port} and the server installation.`, 'error')
     updateDownloads()
     if (listed) await registry.online(port, registration)

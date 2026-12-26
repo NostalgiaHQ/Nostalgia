@@ -40,17 +40,20 @@ type Transfer = ReturnType<typeof transferQueue>
 export async function sendFile(
   file: string,
   writer: Pick<WritableStreamDefaultWriter<Uint8Array>, 'write'>,
-  progress: () => void
+  progress: () => void,
+  part?: { start: number; end: number }
 ) {
   const handle = await open(file, 'r')
   try {
-    const { size } = await handle.stat()
+    const whole = (await handle.stat()).size
+    const start = Math.min(part?.start ?? 0, whole)
+    const size = Math.max(0, Math.min(part?.end ?? whole, whole) - start)
     if (size >= MISSING) throw Error('File too large for web play')
     await writer.write(lengthPrefix(size))
     progress()
     if (!size) return
     let remaining = size
-    for await (const chunk of handle.createReadStream({ end: size - 1, autoClose: false })) {
+    for await (const chunk of handle.createReadStream({ start, end: start + size - 1, autoClose: false })) {
       remaining -= chunk.length
       await writer.write(chunk)
       progress()
@@ -72,7 +75,7 @@ async function serve(
   if (result.kind === 'missing') {
     await writer.write(lengthPrefix(MISSING))
   } else if (result.kind === 'file') {
-    await sendFile(result.file, writer, progress)
+    await sendFile(result.file, writer, progress, result.part)
   } else {
     const body = result.kind === 'json' ? Buffer.from(JSON.stringify(result.body)) : result.data
     await writer.write(lengthPrefix(body.length))

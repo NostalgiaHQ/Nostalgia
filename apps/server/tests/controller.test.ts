@@ -7,6 +7,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { defaults } from '../src/main/config.ts'
 import { cs16 } from './cs16.ts'
+import type { Content } from '../src/main/web-content.ts'
 import { createController, type Host } from '../src/main/controller.ts'
 import { ENGINE_PIN } from '../src/main/engine-pin.ts'
 import { build, RELEASE_FILE } from '../src/main/runtime.ts'
@@ -275,7 +276,11 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
       servicePort: 27023,
       fingerprints: undefined
     })
-    assert.equal(attached[0]?.play, undefined, "frag16.com's play page doesn't have the game")
+    // What frag16.com's play page gets: the game's own answers, not Counter-Strike's folders.
+    const site = attached[0]?.play as Content
+    const answer = await site('server.json', '')
+    assert.equal(answer.kind === 'json' && (answer.body as { map: string }).map, 'q3dm17')
+    assert.equal((await site('files/pak0.pk3', '')).kind, 'missing')
 
     // Counter-Strike's own calls are refused, and so is a save that would make it another game's server.
     assert.throws(() => controller.handlers.admins(undefined), /Quake III Arena servers have no admins/)
