@@ -1,10 +1,11 @@
 # Mode pictures
 
-Each game mode has its own full-screen picture. `war3`, `zombie`, `csdm` and `gungame` are final. `classic` and
-`quake3` here are placeholders: the owner turned them down, and they must not ship.
+Each game mode has its own full-screen picture, and all but one are in `apps/server/src/assets/art/`. `q3ctf` (Capture
+the Flag) is still to be painted. `classic` and `quake3` in this folder are old placeholders the owner turned down, and
+they must not ship.
 
-Five pictures are missing: Counter-Strike's Classic and Quake III Arena's four modes. They are painted from the
-briefs below with an image model, in the style of the four final ones.
+`war3`, `zombie`, `csdm` and `gungame` came first and set the style. `classic`, `q3ffa`, `q3tdm` and `q3duel` were painted
+from the briefs below with Z-Image-Turbo, and the owner picked each one.
 
 ## What the four final pictures share
 
