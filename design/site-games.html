@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two games on the server list · design options</title>
+<!-- Three ways frag16.com can keep Counter-Strike 1.6 and Quake III Arena servers apart: A one list with a game switch,
+     B a page for each game, C one page with a block for each game. The script draws every mockup twice from one
+     template (desktop and phone). Servers, players and addresses are invented; the addresses are documentation ranges. -->
+<style>
+:root{color-scheme:dark;--bg:#3e4637;--panel:#4c5844;--panel-2:#56624e;--row:#46503f;--row-hover:#52604a;--hi:#8c9a80;--lo:#292e24;--inner-hi:#6b7a60;--text:#e2e8db;--bright:#fff;--text-2:#cbd3c1;--muted:#a3ad99;--dim:#7f8877;--accent:#c4b550;--accent-text:#d2c35c;--on-accent:#1e2119;--sel:#958831;--good:#a9c76c;--warn:#dca44c;--bad:#d4623f;--team-t:#e0a35f;--team-ct:#8fb6e0;--zombie:#8edb5a;--war3:#b79cf0;
+  --q3:#ff8a66;--q3tdm:#3fd0c0;--q3duel:#e6c14a;--q3ctf:#b48cff;
+  --ui:Tahoma,Verdana,"DejaVu Sans","Segoe UI",sans-serif;--title:Verdana,Tahoma,sans-serif;--mono:"Courier New",Courier,monospace;
+  --bar:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 8px);--bar-full:repeating-linear-gradient(90deg,var(--warn) 0 6px,transparent 6px 8px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#23281f;color:var(--text);font:15px/1.55 var(--ui);overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+.w{max-width:1520px;margin:0 auto;padding-inline:max(3vw,16px)}
+h1{font:bold clamp(26px,3.4vw,40px)/1.1 var(--title);letter-spacing:-.02em;color:#fff}
+h2{font:bold clamp(20px,2.2vw,26px)/1.2 var(--title);color:#fff}
+h3{font:bold 15px/1.3 var(--title);color:#fff}
+.w>p,.opt p,.box p{color:var(--text-2);max-width:82ch}
+header.w{padding-block:clamp(28px,4vw,52px) 0}
+header p{margin-top:12px}
+.sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.sum,.box{display:grid;align-content:start;gap:8px;padding:16px 18px;background:var(--panel);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);color:inherit;text-decoration:none}
+.sum.best{outline:2px solid var(--accent)}
+a.sum:hover{background:var(--panel-2)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.l{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:9px;background:var(--accent);color:var(--on-accent);font:bold 16px var(--title)}
+.rec{display:inline-block;margin-left:8px;padding:1px 8px;background:var(--good);color:var(--on-accent);font:bold 12px/1.6 var(--ui);vertical-align:2px}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.boxes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.box code{font:13px var(--mono);color:#fff;overflow-wrap:anywhere}
+.opt{padding-block:clamp(32px,4vw,56px) 0}
+.opt h2+p{margin-top:10px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;margin-top:12px;font-size:14px;color:var(--text-2);max-width:1100px}
+.pc b{color:var(--good)}.pc b.no{color:var(--warn)}
+.frames{display:grid;grid-template-columns:minmax(0,1080fr) minmax(0,360fr);gap:22px;align-items:start;margin-top:18px}
+.cap{margin-bottom:6px;font-size:13px;color:var(--muted)}
+.shot{border:1px solid #12150f;box-shadow:0 18px 50px -20px rgb(0 0 0/70%);overflow:hidden;background:var(--panel-2)}
+.shot:has(.ph){max-height:760px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--hi) var(--lo)}
+@media (max-width:1000px){.sums,.boxes,.boxes.two,.frames,.pc{grid-template-columns:minmax(0,1fr)}.frames>div:last-child{width:min(390px,100%)}}
+
+/* ---------- The site, as it is today ---------- */
+.s{zoom:var(--z,1);width:1240px;background:var(--panel-2);font:14px/1.5 var(--ui);color:var(--text)}
+.s.ph{width:390px}
+.s :where(button,input,select){font:inherit;color:inherit}
+.s button{cursor:pointer}
+.top{display:flex;align-items:flex-end;gap:18px;padding:10px 20px 0;background:var(--bg);border-bottom:1px solid var(--hi)}
+.brand{padding-bottom:9px;font:bold 19px/1 var(--title);color:#fff}
+.brand em{font-style:normal;color:var(--accent-text)}
+.tabs{display:flex;gap:2px}
+.tabs span{padding:7px 14px;background:var(--panel);border:1px solid;border-color:var(--hi) var(--lo) transparent var(--hi);color:var(--text-2);font-size:13px;white-space:nowrap}
+.tabs .on{position:relative;top:1px;padding-top:9px;background:var(--panel-2);color:var(--accent-text);font-weight:bold}
+.main{display:grid;gap:14px;padding:18px 20px 22px}
+.panel{background:var(--panel);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:3px 3px 0 rgb(0 0 0/25%)}
+.ph-head{display:flex;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid var(--lo);box-shadow:0 1px 0 var(--inner-hi)}
+.ph-head b{font:bold 15px var(--title);color:#fff}
+.ph-head small{margin-left:auto;font-size:12.5px;color:var(--text-2)}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 12px;border-bottom:1px solid var(--lo);box-shadow:0 1px 0 var(--inner-hi);font-size:13px;color:var(--text-2)}
+.filters input[type=search]{flex:1 1 220px;max-width:360px;height:30px;padding:0 8px}
+.filters input[type=search],.filters select{background:var(--bg);border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.filters select{height:30px;padding:0 6px}
+.filters input::placeholder{color:var(--muted)}
+.gm{display:inline-grid;place-items:center;flex:none;width:26px;height:20px;background:#1b2017;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);font:bold 11px/1 var(--title);color:var(--c)}
+[data-g=cs]{--c:var(--team-t)}[data-g=q3]{--c:var(--q3)}[data-g=all]{--c:var(--accent-text)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 220px 230px 150px 96px;align-items:center;gap:14px;padding:9px 12px;border-bottom:1px solid var(--lo);font-size:13.5px}
+.r:nth-child(even){background:var(--row)}
+.r:hover{background:var(--row-hover)}
+.r.h{background:var(--row);font:bold 12px var(--ui);color:var(--muted)}
+.id b{display:block;color:#fff;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:1px 6px 1px 3px;background:var(--bg);border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);font-size:12px;color:var(--text-2);white-space:nowrap}
+.chip svg{width:15px;height:15px}
+.map{display:flex;align-items:center;gap:10px;font:13px var(--mono)}
+.map img,.tile{flex:none;width:76px;height:46px;object-fit:cover;border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.tile{display:grid;place-items:center;background:linear-gradient(rgb(255 138 102/34%) 1px,transparent 0) 0 0/12px 12px,linear-gradient(90deg,rgb(255 138 102/34%) 1px,transparent 0) 0 0/12px 12px,#1b2017;font:bold 10px var(--mono);color:#fff}
+.ad code{font:13px var(--mono);color:var(--text)}
+.ad small{display:block;font-size:12px;color:var(--text-2)}
+.b{padding:2px 9px;background:var(--panel-2);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);font-size:12px;line-height:20px}
+.pl{font-variant-numeric:tabular-nums}
+.pl i{display:block;width:120px;height:9px;margin-top:5px;background:var(--bg);border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.pl i u{display:block;height:100%;background:var(--bar)}.pl.full i u{background:var(--bar-full)}
+.go{min-height:34px;background:var(--accent);border:1px solid;border-color:#efe39a #6e6630 #6e6630 #efe39a;color:var(--on-accent);font-weight:bold;white-space:nowrap}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.help .panel>p{padding:10px 12px 13px;color:var(--text);font-size:13.5px}
+.help code{font:13px var(--mono);color:#fff}
+
+/* A: the switch */
+.sw{display:flex;gap:4px;padding:8px 12px;background:var(--row);border-bottom:1px solid var(--lo)}
+.sw button{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 14px 4px 8px;background:var(--panel-2);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);color:var(--text);font-size:13.5px}
+.sw button:hover{background:var(--row-hover)}
+.sw [aria-pressed=true]{background:var(--sel);border-color:var(--lo) var(--hi) var(--hi) var(--lo);color:#fff;font-weight:bold}
+.sw small{font-size:12.5px;font-weight:normal;opacity:.9}
+/* B: the two games, each a link to its page */
+.games{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gc{position:relative;display:grid;align-content:end;gap:1px;height:136px;padding:12px 16px;overflow:hidden;text-align:left;background:#1b2017 var(--pic) 50% var(--y,30%)/cover;border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:3px 3px 0 rgb(0 0 0/25%)}
+.gc::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(16 19 13/86%),rgb(16 19 13/45%) 60%,rgb(16 19 13/20%))}
+.gc>*{position:relative}
+.gc b{font:bold 21px/1.2 var(--title);color:#fff}
+.gc span{color:#e2e8db;font-size:13.5px}
+.gc em{font-style:normal;font-weight:bold;color:var(--accent-text)}
+.gc:not([aria-current])::before{background:linear-gradient(90deg,rgb(30 35 26/88%),rgb(40 46 35/66%))}
+.gc:not([aria-current]):hover::before{background:linear-gradient(90deg,rgb(16 19 13/86%),rgb(16 19 13/30%))}
+.gc[aria-current]{box-shadow:inset 0 -5px var(--accent),3px 3px 0 rgb(0 0 0/25%)}
+/* C: a head for each block */
+.gh{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--lo);border-left:5px solid var(--c)}
+.gh b{font:bold 16px var(--title);color:#fff}
+.gh small{color:var(--text-2);font-size:13px}
+.gh .b{margin-left:auto}
+
+/* Phone */
+.ph .top{flex-wrap:wrap;gap:4px 12px;padding-inline:10px}
+.ph .tabs{width:100%}.ph .tabs span{padding:9px 11px}
+.ph .main{padding:12px 10px 18px}
+.ph .ph-head small{font-size:12px}
+.ph .filters input[type=search]{flex-basis:100%;max-width:none;height:40px}
+.ph .filters select{height:40px}
+.ph .r.h{display:none}
+.ph .r{grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:"id map" "ad ad" "pl go";gap:10px 6px;padding:12px}
+.ph .id{grid-area:id}.ph .map{grid-area:map;flex-direction:column;gap:3px;font-size:12px}
+.ph .ad{grid-area:ad;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}.ph .pl{grid-area:pl}.ph .go{grid-area:go;min-height:38px}
+.ph .help{grid-template-columns:1fr}
+.ph .sw{padding:8px;gap:3px}.ph .sw button{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:7px 3px;min-height:62px;font-size:12px;line-height:1.2}
+.ph .games{gap:8px}.ph .gc{height:112px;padding:9px 10px}.ph .gc b{font-size:15px}.ph .gc span{font-size:12px}
+.ph .gh{flex-wrap:wrap}.ph .gh small{flex-basis:100%;order:3}
+
+.menus{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:14px;margin-top:4px}
+.menu{padding:3px;background:var(--panel);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:3px 3px 0 rgb(0 0 0/30%);font-size:13px}
+.menu span{display:block;padding:7px 10px}.menu span:first-child{background:var(--sel);color:#fff}
+.menu small{display:block;margin:3px;padding:6px 7px 3px;border-top:1px solid var(--lo);font-size:12px;color:var(--text-2)}
+@media (max-width:560px){.menus{grid-template-columns:1fr}}
+footer.w{padding-block:36px 60px}
+</style>
+</head>
+<body>
+<header class="w">
+  <h1>Two games on the server list</h1>
+  <p>Quake III Arena servers will be listed on the site beside Counter-Strike 1.6 ones. Someone looking for one game should never have to read past the other. The mockups work: change the game in A and B. The look, the rows and the filters are today's.</p>
+  <div class="sums">
+    <a class="sum" href="#a"><h3><span class="l">A</span>One list, a game switch</h3><p>All servers in one table. A switch above it narrows the list to one game.</p></a>
+    <a class="sum best" href="#b"><h3><span class="l">B</span>A page for each game<span class="rec">My pick</span></h3><p>Two picture tabs. Each game has its own address, title, list and joining help.</p></a>
+    <a class="sum" href="#c"><h3><span class="l">C</span>One page, a block for each game</h3><p>Both lists under each other, nothing to click.</p></a>
+  </div>
+  <div class="boxes" style="grid-template-columns:minmax(0,1fr)"><div class="box"><h3>Why B</h3><p>The two games are joined in different ways, have different modes and maps, and are searched for by different words. A page each lets all of that fit its game, and <code>/servers/</code> stays the Counter-Strike page that links and search engines already know. The live counts on both tabs keep a small Quake list from being missed. The cost: someone who plays both games has to switch pages.</p></div></div>
+</header>
+<main id="opts"></main>
+<section class="w opt">
+  <h2>The same in every option</h2>
+  <div class="boxes two">
+    <div class="box"><h3>What Play offers</h3>
+      <div class="menus">
+        <div><p class="cap">Counter-Strike 1.6, as today</p><div class="menu"><span>Play on web</span><span>Play on downloaded client</span><small>No client yet? Download Frag16 ▸</small></div></div>
+        <div><p class="cap">Quake III Arena</p><div class="menu"><span>Play on web</span><span>Copy the address for ioquake3</span><small>Needs your own copy of the same game files.</small></div></div>
+      </div>
+      <p>Our desktop client plays Counter-Strike only, so a Quake server doesn't offer it.</p></div>
+    <div class="box"><h3>Quake's maps and modes</h3><p>Quake maps show as name tiles, as Counter-Strike maps without a picture do now. Real map pictures can come later. The four modes get small icons of their own, drawn here for the first time: Free for all, Team Deathmatch, Tournament and Capture the Flag.</p></div>
+    <div class="box"><h3>Clients people already have</h3><p>The released desktop client refuses the whole list if one server has a mode it doesn't know. So <code>/api/servers</code> must keep answering with Counter-Strike servers only, and the site asks for Quake's separately. This is part of step 5 in all three options.</p></div>
+    <div class="box"><h3>Before a Quake server can show Play on web here</h3><p>The site's public play page carries game files for Counter-Strike only. Quake's part of it is still to be built in step 5. Playing from the host's own page is built already.</p></div>
+  </div>
+</section>
+<footer class="w"><p>Not in these mockups: the home page, which still speaks of Counter-Strike only, and the new name. Both can follow once you've picked. All servers and numbers are invented.</p></footer>
+<script>
+const ICON={
+ classic:'<path fill="var(--team-t)" d="M8 1.5H2.5v6.2c0 3.1 2.2 5.4 5.5 6.8z"/><path fill="var(--team-ct)" d="M8 1.5h5.5v6.2c0 3.1-2.2 5.4-5.5 6.8z"/>',
+ zombie:'<path fill="var(--zombie)" d="M3 4h2v5H3zM6 2h2v7H6zM9 3h2v6H9zM12 6h2v2h-1v2h-1zM3 8h9v3H3zM5 11h6v2H5z"/><path fill="var(--team-t)" opacity=".55" d="M1 13h14v2H1z"/>',
+ war3:'<path fill="var(--war3)" d="M7 1h2v1h1v8H6V2h1zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z"/><path fill="var(--accent-text)" d="M13 1h1v1h-1zM12 2h3v1h-3zM13 3h1v1h-1z"/>',
+ gungame:'<path fill="var(--good)" d="M1 12h4v3H1zM5 9h4v6H5zM9 6h3v9H9z"/><path fill="var(--accent-text)" d="M12 3h3v12h-3z"/>',
+ q3ffa:'<path fill="var(--q3)" d="M7 1h2v4H7zM7 11h2v4H7zM1 7h4v2H1zM11 7h4v2h-4zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2z"/><path fill="var(--bright)" d="M7 7h2v2H7z"/>',
+ q3tdm:'<path fill="var(--q3tdm)" d="M1 3h3v3H1zM1 7h5v6H1z"/><path fill="var(--warn)" d="M12 3h3v3h-3zM10 7h5v6h-5z"/>',
+ q3duel:'<path fill="var(--q3duel)" d="M2 2h2v2H2zM4 4h2v2H4zM6 6h4v4H6zM10 10h2v2h-2zM12 12h2v2h-2zM12 2h2v2h-2zM10 4h2v2h-2zM4 10h2v2H4zM2 12h2v2H2z"/>',
+ q3ctf:'<path fill="var(--text-2)" d="M3 1h2v14H3z"/><path fill="var(--q3ctf)" d="M5 2h8v2h-1v2h1v2H5z"/>'};
+const MODE={classic:'Classic',zombie:'Zombie Plague',war3:'Warcraft 3',gungame:'GunGame',q3ffa:'Free for all',q3tdm:'Team Deathmatch',q3duel:'Tournament',q3ctf:'Capture the Flag'};
+const GAME={cs:{name:'Counter-Strike 1.6',tag:'CS',pic:'classic',modes:['classic','zombie','war3','gungame']},q3:{name:'Quake III Arena',tag:'Q3',pic:'q3ffa',modes:['q3ffa','q3tdm','q3duel','q3ctf']}};
+const LIST=[
+ ['cs','Dust 2 only, day and night','classic','de_dust2','203.0.113.24:27015',14,0,20],
+ ['q3','The Longest Yard, all day','q3ffa','q3dm17','198.51.100.7:27960',8,0,8],
+ ['cs','Zombie Plague · Vilnius','zombie','zm_dust2','203.0.113.80:27015',11,0,24],
+ ['cs','Frozen Throne, level 10 races','war3','de_inferno','203.0.113.101:27016',9,2,16],
+ ['q3','Friday duels','q3duel','q3tourney2','198.51.100.40:27960',4,0,8],
+ ['cs','Arms race','gungame','aim_map','192.0.2.15:27015',5,3,16],
+ ['q3','Red against blue','q3tdm','q3dm7','198.51.100.91:27961',2,0,12]];
+const EXACT=new Set(['de_dust2','de_inferno','aim_map']);
+const mark=g=>`<span class="gm" data-g="${g}" aria-hidden="true">${g==='all'?'★':GAME[g].tag}</span>`;
+const of=g=>LIST.filter(s=>g==='all'||s[0]===g);
+const people=g=>of(g).reduce((n,s)=>n+s[5],0);
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const row=(s,both)=>{const[g,name,mode,map,ad,n,bots,slots]=s;const at=n+bots;return `<div class="r">
+ <div class="id"><b>${name}</b><span class="chips">${both?`<span class="chip">${mark(g)}${GAME[g].name}</span>`:''}<span class="chip"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${ICON[mode]}</svg>${MODE[mode]}</span></span></div>
+ <div class="map">${EXACT.has(map)?`<img src="../apps/site/public/maps/${map}.thumb.jpg" alt="">`:`<span class="tile" aria-hidden="true">${map}</span>`}<span>${map}</span></div>
+ <div class="ad"><span><code>${ad}</code> <button class="b" type="button">Copy</button></span></div>
+ <div class="pl${at>=slots?' full':''}">${n}${bots?` + ${bots} bots`:''} / ${slots}<i><u style="width:${at/slots*100}%"></u></i></div>
+ <button class="b go" type="button">▶ Play ▾</button></div>`};
+const table=(g,both)=>`<div><div class="r h"><span>Server / Mode</span><span>Map</span><span>Address</span><span>Players ▼</span><span></span></div>${of(g).map(s=>row(s,both)).join('')}</div>`;
+const filters=g=>`<div class="filters"><input type="search" placeholder="Search servers, maps or modes" aria-label="Search (drawn only)"><label>Mode <select><option>All modes</option>${(g==='all'?[...GAME.cs.modes,...GAME.q3.modes]:GAME[g].modes).map(m=>`<option>${MODE[m]}</option>`).join('')}</select></label><label><input type="checkbox"> Hide empty</label><label><input type="checkbox"> Hide full</label></div>`;
+const siteBar=`<div class="top"><span class="brand">FRAG<em>16</em></span><div class="tabs"><span>Home</span><span class="on">Servers</span><span>Downloads</span><span>Docs</span></div></div>`;
+const JOIN={cs:"Press <b>Play</b> to play in this tab or open Frag16's game client. Any Xash3D client joins too: copy the address and type <code>connect</code> and the address in its console.",
+ q3:'Press <b>Play</b> to play in this tab, with nothing to install. Or copy the address and type <code>connect</code> and the address in ioquake3.'};
+const HOST={cs:'Choose <b>Internet, listed publicly</b> and forward the game port. It shows up here once the site reaches it.',q3:'Add a Quake III Arena server in your container and list it publicly. It is announced here and on ioquake3’s own server list.'};
+const help=g=>`<div class="help"><div class="panel"><div class="ph-head"><b>Join a ${g==='q3'?'Quake III Arena':'Counter-Strike'} server</b></div><p>${JOIN[g]}</p></div><div class="panel"><div class="ph-head"><b>List your server</b></div><p>${HOST[g]}</p></div></div>`;
+const helpBoth=`<div class="help"><div class="panel"><div class="ph-head">${mark('cs')}<b>Join in Counter-Strike</b></div><p>${JOIN.cs}</p></div><div class="panel"><div class="ph-head">${mark('q3')}<b>Join in Quake III Arena</b></div><p>${JOIN.q3}</p></div></div>`;
+const when='<small>Checked every 3 minutes</small>';
+const OPT={
+ a:{t:'One list, a game switch',p:'The page opens on every server, busiest first, and each row says which game it is. The switch narrows the list, the modes and the help below. The choice is kept in the address (/servers/?game=quake3).',
+  good:'Smallest change. Good for someone who just wants the busiest server.',bad:'Games are mixed until you choose. The page has one title for two games, and help for both.',state:'all',
+  draw:g=>`<div class="panel"><div class="ph-head"><b>Internet servers</b>${when}</div><div class="sw">${['all','cs','q3'].map(k=>`<button type="button" data-set="${k}" aria-pressed="${k===g}">${mark(k)}<span>${k==='all'?'All games':GAME[k].name}</span><small>${of(k).length}</small></button>`).join('')}</div>${filters(g)}${table(g,g==='all')}</div>${g==='all'?helpBoth:help(g)}`},
+ b:{t:'A page for each game',best:1,p:'The two pictures are links: /servers/ for Counter-Strike 1.6 and /servers/quake3/ for Quake III Arena. Everything under them belongs to one game. The pictures are the ones you picked for the server’s modes.',
+  good:'Nothing about the other game in the list. Own title and words for search engines. A third game is one more picture.',bad:'The pictures push the list about 150 pixels down. Playing both games means switching.',state:'q3',
+  draw:g=>`<div class="games">${['cs','q3'].map(k=>`<button type="button" class="gc" data-set="${k}" ${k===g?'aria-current="page"':''} style="--pic:url(../apps/server/src/assets/art/${GAME[k].pic}.webp)"><b>${GAME[k].name}</b><span><em>${plural(people(k),'player')}</em> on ${plural(of(k).length,'server')}</span></button>`).join('')}</div><div class="panel"><div class="ph-head"><b>${GAME[g].name} servers</b>${when}</div>${filters(g)}${table(g,false)}</div>${help(g)}`},
+ c:{t:'One page, a block for each game',p:'Both lists on one page, Counter-Strike first. One search covers both. Each block can be folded away.',
+  good:'Everything is visible without a click while the lists are short.',bad:'Twenty Counter-Strike servers would push Quake off the screen, most of all on a phone. Filters by mode have to serve both games.',state:'all',
+  draw:()=>`<div class="panel"><div class="ph-head"><b>Internet servers</b>${when}</div>${filters('all')}</div>${['cs','q3'].map(k=>`<div class="panel"><div class="gh" data-g="${k}">${mark(k)}<b>${GAME[k].name}</b><small>${plural(people(k),'player')} on ${plural(of(k).length,'server')}</small><button class="b" type="button">Fold ▴</button></div>${table(k,false)}</div>`).join('')}${helpBoth}`}};
+document.querySelector('#opts').innerHTML=Object.entries(OPT).map(([k,o])=>`<section class="w opt" id="${k}"><h2><span class="l">${k.toUpperCase()}</span>${o.t}${o.best?'<span class="rec">My pick</span>':''}</h2><p>${o.p}</p><div class="pc"><span><b>For:</b> ${o.good}</span><span><b class="no">Against:</b> ${o.bad}</span></div>
+ <div class="frames"><div><p class="cap">Desktop</p><div class="shot"><div class="s" data-o="${k}"></div></div></div><div><p class="cap">Phone (scrolls)</p><div class="shot" tabindex="0" role="region" aria-label="Phone mockup, option ${k.toUpperCase()}"><div class="s ph" data-o="${k}"></div></div></div></div></section>`).join('');
+const views=[...document.querySelectorAll('.s')];
+const draw=k=>views.filter(v=>v.dataset.o===k).forEach(v=>{v.innerHTML=siteBar+`<div class="main">${OPT[k].draw(OPT[k].state)}</div>`});
+const fit=()=>views.forEach(v=>v.style.setProperty('--z',v.parentElement.clientWidth/(v.classList.contains('ph')?390:1240)));
+Object.keys(OPT).forEach(draw);fit();addEventListener('resize',fit);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const v=b.closest('.s'),k=v.dataset.o;OPT[k].state=b.dataset.set;draw(k);v.querySelector(`[data-set="${b.dataset.set}"]`).focus({preventScroll:true})});
+</script>
+</body>
+</html>
