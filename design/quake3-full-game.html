@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quake III Arena: getting the full game · design</title>
-<!-- How a host gets Quake III Arena's full game into a Docker server, and what players' browsers get. Two decisions for
-     the owner: how the host signs in to Steam (1) and where a player's copy comes from (2). The mockups are the Game
-     files page of the container's settings, in the glass look; the buttons over them switch the state. Nothing here is
-     built. Sizes are from .cache/quake3/research and the handoff; the Steam route has not been run with an account. -->
+<!-- How a host gets Quake III Arena's full game into a Docker server, and how a player gets theirs. The owner decided on
+     26 December 2026: everything happens in the server's own page (no terminal), and each server sets where its
+     players' copy comes from. The buttons over each mockup switch its state. Nothing here is built. The Steam route has
+     not been run with an account that owns the game. The QR code is a drawing. -->
 <style>
 :root{color-scheme:light dark;--pg:light-dark(#f3f3f0,#0c0d10);--ink:light-dark(#17181a,#fafafa);--soft:light-dark(#44474c,#c9c9d1);--rule:light-dark(rgb(0 0 0/14%),rgb(255 255 255/14%));--paper:light-dark(#fff,#15161a);--tint:light-dark(rgb(0 0 0/5%),rgb(255 255 255/8%));--gold:light-dark(#6c5d00,#d2c35c);--ok:light-dark(#0f7a4c,#4ade9b);--no:light-dark(#a3400a,#fbbf24)}
 *{box-sizing:border-box;min-width:0}
@@ -63,12 +63,24 @@ code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhe
 .src small{color:var(--muted);font-size:13.5px}
 .cmd{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;background:rgb(0 0 0/42%);font:13px/1.5 ui-monospace,Menlo,monospace}
 .cmd code{flex:1}
-.term{padding:12px 14px;border-radius:10px;background:rgb(0 0 0/55%);color:#d6d6dc;font:12.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap}
 .bar{display:block;height:6px;margin-top:9px;border-radius:9px;background:rgb(255 255 255/16%);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--good)}
 .lic{height:120px;overflow:auto;padding:12px 14px;border-radius:10px;background:rgb(0 0 0/36%);font-size:13px;color:#d6d6dc}
 .end{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
-@container (max-width:640px){.win{grid-template-columns:minmax(0,1fr)}.side{display:none}.two{grid-template-columns:1fr}.cmd{flex-wrap:wrap}}
+.win.one{grid-template-columns:minmax(0,1fr);max-width:620px;min-height:0}
+.set input[type=radio]{width:20px;height:20px;margin:0;accent-color:#fafafa}
+label.set{cursor:pointer}
+.qr{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:center}
+.qr ol{padding-left:1.2em;margin-bottom:10px}.qr p+p{margin-top:10px}
+.code{aspect-ratio:1;border:12px solid #fff;border-radius:10px;background:#fff;display:grid;grid-template-columns:repeat(25,1fr)}
+.code i{background:#111}
+.fields{display:grid;gap:11px;max-width:360px}
+.fields label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.fields input{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgb(255 255 255/7%);color:#fafafa;font:inherit}
+.fields input::placeholder{color:#a5a5ae}
+.drop{display:grid;justify-items:center;gap:11px;padding:24px;border:1.5px dashed rgb(255 255 255/34%);border-radius:14px;background:var(--row)}
+.where{display:grid;gap:6px}.where small{color:var(--muted);font-size:13.5px}
+@container (max-width:640px){.win{grid-template-columns:minmax(0,1fr)}.side{display:none}.two{grid-template-columns:1fr}.cmd{flex-wrap:wrap}.qr{grid-template-columns:minmax(0,1fr)}.code{max-width:200px;width:100%}}
 @media (max-width:860px){.steps,.cards,.cards.two{grid-template-columns:minmax(0,1fr)}}
 table{width:100%;margin-top:18px;border-collapse:collapse;font-size:15px}
 th,td{padding:10px 14px 10px 0;border-top:1px solid var(--rule);text-align:left;vertical-align:top;color:var(--soft)}
@@ -80,13 +92,14 @@ footer{padding-block:40px 64px}
 <body>
 <header class="w">
   <h1>Quake III Arena: getting the full game</h1>
-  <p class="t">A new Quake server works at once on the free demo, with four maps. This is the way from there to the full game, without us ever hosting files that are sold. Nothing here is built. Two decisions are yours: how a host signs in to Steam, and where a player's copy comes from.</p>
+  <p class="t">A new Quake server works at once on the free demo, with four maps. From there the host gets the full game in the server's own page, with no terminal, and decides where players' copies come from. We never host files that are sold. Nothing here is built.</p>
   <ol class="steps">
     <li><b>Start on the demo.</b> 47 MB, one button. The server can be played right away.</li>
-    <li><b>Bring the main file.</b> <code>pak0.pk3</code>, 479 MB, from the host's Steam account or their own copy.</li>
-    <li><b>Add id's free patch.</b> Eight small files, 26 MB. Steam's copy should have them. If any is missing, the container downloads id's own installer after the host accepts its licence.</li>
-    <li><b>Check, then switch.</b> Every file is compared with its known SHA-256. The servers move to the full game when they next start.</li>
+    <li><b>Bring the main file.</b> <code>pak0.pk3</code>, 479 MB: from Steam with a QR code, or uploaded.</li>
+    <li><b>Add id's free patch.</b> Eight small files. If any is missing, the container downloads id's own installer after the host accepts its licence.</li>
+    <li><b>Check, then switch.</b> Every file is compared with its known SHA-256. Servers move to the full game when they next start.</li>
   </ol>
+  <div class="card" style="margin-top:14px"><h3>Why not without an account, as Counter-Strike?</h3><p>Valve gives Counter-Strike's <b>server</b> files to anyone, so no account is needed. Quake III Arena has no such free package. Steam sells it as one paid game, and only the demo was ever free. I found no official place that gives the full game away. So "download on click" means the host's own Steam account, and "bring the file" covers GOG and CD copies.</p></div>
 </header>
 
 <section class="w">
@@ -98,37 +111,44 @@ footer{padding-block:40px 64px}
 </section>
 
 <section class="w">
-  <h2>Decision 1: how the host signs in to Steam</h2>
-  <p class="t">Counter-Strike's server files come from Steam without an account. Quake III Arena is a paid game, so Steam only gives it to someone who owns it and signs in.</p>
-  <div class="cards">
-    <div class="card best"><h3>A. In the host's terminal<span class="tag">My pick</span></h3><p>The page shows one command to copy. Steam's own tool asks for the password and the Steam Guard code. The page notices when the files arrive.</p><p class="p"><b>For:</b> our software never sees the password. Hosts already use the same kind of command to get the admin setup code.</p><p class="m"><b>Against:</b> needs a terminal on the host's machine.</p></div>
-    <div class="card"><h3>B. A form on the page</h3><p>Name, password and Steam Guard code are typed into the control page and passed to Steam's tool.</p><p class="p"><b>For:</b> no terminal.</p><p class="m"><b>Against:</b> a Steam password passes through our page, which many hosts open over plain HTTP. I advise against it.</p></div>
-    <div class="card"><h3>C. No Steam sign-in</h3><p>The host only uploads <code>pak0.pk3</code>, or mounts a folder that has it.</p><p class="p"><b>For:</b> the least to build, and it works for Steam, GOG and CD copies.</p><p class="m"><b>Against:</b> the host has to install the game somewhere and find the file. This isn't the fetching you asked for.</p></div>
+  <h2>Signing in to Steam, inside the page</h2>
+  <div class="cards two">
+    <div class="card best"><h3>First: a QR code<span class="tag">Suggested</span></h3><p>The host scans the code with the Steam app on their phone and approves. No password is typed anywhere, so none can leak. A tool made for this, DepotDownloader (GPL-2.0), does the sign-in and the download.</p></div>
+    <div class="card"><h3>Second: name and password</h3><p>For a host without the phone app. The password goes to the same tool, once, and is never saved or logged. The page refuses to take it over plain HTTP from another machine, where others on the network could read it.</p></div>
   </div>
-  <p class="t">I would build A with C's upload beside it, as in the mockup: the upload covers everyone A doesn't.</p>
 </section>
 
 <section class="w">
-  <h2>Decision 2: where a player's copy comes from</h2>
-  <p class="t">To play in the browser on a full-game server, the player's browser needs <code>pak0.pk3</code> too. I found nothing from id Software that allows a host to pass it on. The retail licence itself has not been read, and this is not legal advice.</p>
-  <div class="cards two">
-    <div class="card best"><h3>A. The player brings their own, once<span class="tag">My pick</span></h3><p>The play page asks for <code>pak0.pk3</code> the first time, checks it, and keeps it in that browser. The free patch files come from the host. Demo servers ask for nothing.</p><p class="p"><b>For:</b> nobody hands out a sold game. The host doesn't upload 479 MB for each new player.</p><p class="m"><b>Against:</b> only people who own the game can join full-game servers, and finding the file is a chore. Most visitors will play on demo servers.</p></div>
-    <div class="card"><h3>B. The host's server sends it to every player</h3><p>As the demo works now, and as both projects you showed me do it. The unreleased code on this branch would already do this for a host who mounts the full game, so choosing A means changing it before release.</p><p class="p"><b>For:</b> anyone joins with one click.</p><p class="m"><b>Against:</b> a public server gives a sold game to anyone who opens its page, and our software does the sending. Each new player also costs the host 479 MB of upload.</p></div>
-  </div>
-  <p class="t">The site's server list would mark each Quake server Demo or Full game either way, so nobody finds out after pressing Play.</p>
+  <h2>Where players get the full game</h2>
+  <p class="t">A setting of each server that runs the full game, under Manage, General:</p>
+  <div class="stage" style="margin-top:18px"><div class="win one"><div class="pane"><h3>Players’ game files</h3>
+    <div class="grp" id="from"><label class="set"><input type="radio" name="from" value="own" checked><span>Players bring their own copy<small>The play page asks for their pak0.pk3 and keeps it in their browser. Nothing for you to send.</small></span></label>
+    <label class="set"><input type="radio" name="from" value="host"><span>This server sends it<small>Players join with one click. Each new player downloads 479 MB from you.</small></span></label></div>
+    <p class="muted" id="fromNote" role="status"></p></div></div></div>
+  <p class="t">I would start new servers on "bring their own": I found nothing from id Software that lets a host pass the full game on, so sending it should be something a host chooses, not something that happens by itself. The retail licence has not been read, and this is not legal advice.</p>
+</section>
+
+<section class="w">
+  <h2>What a player sees on such a server</h2>
+  <p class="t">Only when the server asks for their own copy, and only until the file is in. Choose a moment:</p>
+  <div class="pills" id="pstates"></div>
+  <div class="stage"><div class="win one"><div class="pane" id="ppane" aria-live="polite"></div></div></div>
+  <p class="note" id="pnote"></p>
 </section>
 
 <section class="w">
   <h2>What is known and what isn't</h2>
   <div class="scroll"><table>
     <tr><th>Known</th><td>The full game's server doesn't start unless <code>pak0</code> to <code>pak8</code> are all there. The sizes and SHA-256 of all nine are known.</td></tr>
-    <tr><th>Known</th><td>The Docker image already has Steam's tool, for Counter-Strike. The desktop app can't make Quake servers, so this is for Docker only.</td></tr>
-    <tr><th>Not tried</th><td>The Steam download itself. It needs an account that owns the game, so you or a tester would have to run it once. How long Steam remembers the sign-in is also unknown.</td></tr>
+    <tr><th>Known</th><td>The Docker image has Valve’s tool for Counter-Strike, but it can’t show a QR code. DepotDownloader would be added beside it, about 32 MB. The desktop app can't make Quake servers, so this is for Docker only.</td></tr>
+    <tr><th>Known</th><td>The unreleased code on this branch sends every file it has to players, the full game included. The setting has to exist before a release.</td></tr>
+    <tr><th>Not tried</th><td>The Steam download itself. It needs an account that owns the game, so you or a tester would have to scan the code once. The game stays in the container, so the sign-in need not be remembered.</td></tr>
+    <tr><th>Limit</th><td>A browser keeps files for each web address apart. A player brings their file once for each host’s own page, and once for all servers they play through our site.</td></tr>
     <tr><th>Not certain</th><td>The patch's licence allows free, non-commercial copies, but its text speaks of the demo. That's why each host downloads the patch and accepts the licence, and we don't host it. Whether a host may send the patch files on to players rests on the same reading.</td></tr>
     <tr><th>Not tried</th><td>A 479 MB file in the browser's storage, on a computer or a phone. The demo's 47 MB file is the largest so far.</td></tr>
   </table></div>
 </section>
-<footer class="w"><p class="t">Order of work once you decide: the upload and the file check, then the patch, then Steam in the terminal, then the play page's part.</p></footer>
+<footer class="w"><p class="t">Order of work: the setting and the player’s own file, the upload and the file check, the patch, then Steam.</p></footer>
 <script>
 const pack='<div class="grp"><div class="set"><span>Counter-Strike 1.6<small class="ok">Installed. Every Counter-Strike 1.6 server uses them.</small></span></div>';
 const q=(text,tone,extra='')=>pack+`<div class="set"><span>Quake III Arena<small class="${tone}">${text}</small>${extra}</span>`;
@@ -136,17 +156,33 @@ const head='<h3>Game files</h3>';
 const back='<button class="btn" type="button" data-go="demo">Back</button>';
 const S={
  demo:['On the demo',head+'<p class="muted">Every server in this container shares these files.</p>'+q('The free demo: four maps.','')+'<button class="btn pri" type="button" data-go="choose">Get the full game</button></div></div>','The demo stays installed and playable until the full game is complete.'],
- choose:['Choose a source','<h3>Get the full game</h3><p class="muted">You need to own Quake III Arena. We can’t supply its files.</p><div class="two"><div class="src"><b>I have it on Steam</b><small>Download it into this container with your Steam account. About 510 MB.</small><button class="btn pri" type="button" data-go="steam">Use Steam</button></div><div class="src"><b>I have the files</b><small>Upload <code>pak0.pk3</code> from the game’s <code>baseq3</code> folder. Steam, GOG and CD copies all have it.</small><button class="btn" type="button" data-go="patch">Choose pak0.pk3</button></div></div><div class="end">'+back+'</div>','Someone who mounts a folder with the game in it never sees this step: the files are found by themselves.'],
- steam:['Steam sign-in','<h3>Sign in to Steam</h3><p class="muted">Run this on the machine that runs the container. Steam asks for your password and Steam Guard code there. This page never sees them.</p><div class="cmd"><code>docker exec -it frag16-server quake3-from-steam</code><button class="btn" type="button">Copy</button></div><div class="term" aria-label="What the terminal shows">Your Steam account name: ▂\npassword:\nSteam Guard code:\nDownloading Quake III Arena…</div><p class="muted" role="status">Waiting for the download to start…</p><div class="end">'+back+'</div>','Decision 1, option A. The command’s name is a placeholder and follows the rename. The terminal text is a sketch: the real words are Steam’s.'],
+ choose:['Choose a source','<h3>Get the full game</h3><p class="muted">You need to own Quake III Arena. We can’t supply its files.</p><div class="two"><div class="src"><b>I have it on Steam</b><small>Sign in with the Steam app on your phone. About 510 MB.</small><button class="btn pri" type="button" data-go="steam">Use Steam</button></div><div class="src"><b>I have the files</b><small>Upload <code>pak0.pk3</code> from the game’s <code>baseq3</code> folder. Steam, GOG and CD copies all have it.</small><button class="btn" type="button" data-go="patch">Choose pak0.pk3</button></div></div><div class="end">'+back+'</div>','Someone who mounts a folder with the game in it never sees this step: the files are found by themselves.'],
+ steam:['Steam: QR code','<h3>Sign in to Steam</h3><div class="qr"><div class="code" role="img" aria-label="A drawn example of a sign-in QR code"></div><div><ol><li>Open the Steam app on your phone.</li><li>Choose Steam Guard, then scan this code.</li><li>Approve the sign-in.</li></ol><p class="muted">Your account must own Quake III Arena. We never see your password.</p><p role="status">Waiting for your phone…</p></div></div><div class="end"><button class="btn" type="button" data-go="pass">Use name and password</button>'+back+'</div>','Steam changes the code now and then, and the page follows. The download starts by itself after the approval.'],
+ pass:['Steam: password','<h3>Sign in to Steam</h3><p class="muted">Used once for this download, never saved.</p><div class="fields"><label>Account name<input autocomplete="off"></label><label>Password<input type="password" autocomplete="off"></label><label>Steam Guard code<input inputmode="text" autocomplete="one-time-code" placeholder="If Steam asks for one"></label></div><div class="end"><button class="btn" type="button" data-go="steam">Use a QR code</button><button class="btn pri" type="button" data-go="load">Sign in and download</button></div>','Over plain HTTP from another machine, this form is replaced by a line that says why, and the QR code stays.'],
  load:['Downloading',head+'<p class="muted">Every server in this container shares these files.</p>'+q('Downloading from Steam: 312 of 513 MB','','<span class="bar"><i style="width:61%"></i></span>')+'<button class="btn" type="button" data-go="demo">Stop</button></div></div>','Progress as Counter-Strike’s download shows it today. Demo servers keep running.'],
  patch:['The free patch','<h3>One more download</h3><p class="muted">The full game also needs id Software’s free 1.32 patch: 31 MB, straight from id’s installer. Please read its licence.</p><div class="lic" tabindex="0" role="region" aria-label="Licence"><b>LIMITED USE SOFTWARE LICENSE AGREEMENT</b><br><br>This Limited Use Software License Agreement (the “Agreement”) is a legal agreement between you, the end-user, and Id Software, Inc. (“ID”)…<br><br>The whole text is shown here, unchanged.</div><div class="end">'+back+'<button class="btn pri" type="button" data-go="done">Accept and download</button></div>','Shown only when patch files are missing: always after a CD copy or an upload of pak0.pk3 alone, and after Steam only if its copy turns out to lack them.'],
  done:['Done',head+'<p class="muted">Every server in this container shares these files.</p>'+q('The full game. All nine files checked.','ok')+'</div></div><div class="grp"><div class="set"><span>2 servers still run the demo<small>They switch to the full game when they restart.</small></span><button class="btn pri" type="button">Restart both</button></div></div>','All the full game’s maps now show in each server’s map list.'],
  wrong:['A wrong file',head+'<p class="muted">Every server in this container shares these files.</p>'+q('That pak0.pk3 isn’t the full game’s: it is the demo’s. Look for one of about 479 MB.','warn')+'<button class="btn pri" type="button" data-go="choose">Try again</button></div></div>','The check names the usual mistakes: the demo’s file, or a download that was cut short. The demo servers aren’t touched.']};
 const $=s=>document.querySelector(s);
-const show=k=>{$('#pane').innerHTML=S[k][1];$('#note').textContent=S[k][2];document.querySelectorAll('#states button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===k))};
+// A drawing that looks like a QR code and reads as nothing.
+const qr=()=>{const n=25,eye=(x,y)=>[[0,0],[18,0],[0,18]].some(([a,b])=>x>=a&&x<a+7&&y>=b&&y<b+7&&(Math.max(Math.abs(x-a-3),Math.abs(y-b-3))!==2)),near=(x,y)=>[[0,0],[17,0],[0,17]].some(([a,b])=>x>=a&&x<a+8&&y>=b&&y<b+8);let h='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)h+=(near(x,y)?eye(x,y):(x*7+y*13+x*y*3)%5<2)?'<i></i>':'<span></span>';return h};
+const show=k=>{$('#pane').innerHTML=S[k][1];const code=$('#pane .code');if(code)code.innerHTML=qr();$('#note').textContent=S[k][2];document.querySelectorAll('#states button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===k))};
 $('#states').innerHTML=Object.entries(S).map(([k,[t]])=>`<button type="button" data-go="${k}">${t}</button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const inside=b.closest('#pane');show(b.dataset.go);if(inside)$(`#states [data-go="${b.dataset.go}"]`).focus({preventScroll:true})});
 show('choose');
+const paths='<div class="where"><b>Where is it?</b><small>Steam on Windows</small><div class="cmd"><code>C:\\Program Files (x86)\\Steam\\steamapps\\common\\Quake 3 Arena\\baseq3</code><button class="btn" type="button">Copy</button></div><small>GOG or another install: the <code>baseq3</code> folder where the game is. A CD: <code>Quake3/baseq3</code>.</small></div>';
+const P={
+ ask:['First visit','<h3>This server runs the full game</h3><p class="muted">Add your own copy of one file, <code>pak0.pk3</code>, and play. This browser keeps it for next time.</p><div class="drop"><b>Drop pak0.pk3 here</b><button class="btn pri" type="button" data-p="copy">Choose the file</button></div>'+paths+'<div class="end"><button class="btn" type="button">Install it from Steam</button><button class="btn" type="button">Play on a demo server</button></div>','“Install it from Steam” opens Steam on the player’s computer at Quake III Arena. Someone who doesn’t own the game is offered servers that need nothing.'],
+ copy:['Checking','<h3>Checking your file</h3><p class="muted">Copying it into this browser. It isn’t sent anywhere.</p><span class="bar"><i style="width:46%"></i></span><p role="status">221 of 479 MB</p>','The file stays on the player’s computer. The host’s server only sends the small free files.'],
+ bad:['Wrong file','<h3>That isn’t the full game’s file</h3><p class="muted">It is the demo’s pak0.pk3 (47 MB). The full game’s is about 479 MB.</p><div class="drop"><b>Drop pak0.pk3 here</b><button class="btn pri" type="button" data-p="copy">Choose another file</button></div>'+paths,'Also said here: a file cut short, and a browser with too little space left.'],
+ ready:['Next visits','<h3>Friday duels</h3><p class="muted">q3tourney4 · 3 of 8 players</p><div class="grp"><div class="set"><span>Your game files<small class="ok">pak0.pk3 is in this browser.</small></span><button class="btn" type="button" data-p="ask">Remove</button></div></div><div class="end"><button class="btn pri" type="button">Play</button></div>','The usual play page, with one more line. A server that sends the files skips straight to this.']};
+const pshow=k=>{$('#ppane').innerHTML=P[k][1];$('#pnote').textContent=P[k][2];document.querySelectorAll('#pstates button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===k))};
+$('#pstates').innerHTML=Object.entries(P).map(([k,[t]])=>`<button type="button" data-p="${k}">${t}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const inside=b.closest('#ppane');pshow(b.dataset.p);if(inside)$(`#pstates [data-p="${b.dataset.p}"]`).focus({preventScroll:true})});
+pshow('ask');
+const NOTE={own:'The play page explains where to find the file.',host:'Choose this only if you have the right to share the game with your players.'};
+const from=()=>{$('#fromNote').textContent=NOTE[$('#from input:checked').value]};
+$('#from').addEventListener('change',from);from();
 </script>
 </body>
 </html>
