@@ -9,7 +9,8 @@ import { backTo, inviteLink, leaveNote } from "./back";
 import { Offline } from "./Offline";
 import { PICTURES } from "./pictures";
 import { profileStorage } from "./profiles";
-import { countPlayers, loadServer, renameLegacyKeys, SERVER_ID, playSupport } from "./server";
+import { countPlayers, loadServer, renameLegacyKeys, SERVER_ID } from "./server";
+import { playSupport } from "./support";
 
 /** The page's storage, or null where the browser refuses it (some private windows throw on access). */
 function pageStorage(): Storage | null {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { adminKeyName } from "../../../web/lib/game/adminKey";
 import { defaultSetup, writeSetup } from "../../../web/lib/game/setup/setup";
-import { countPlayers, loadServer, loadSetup, playerName, renameLegacyKeys, playSupport } from "./server";
+import { countPlayers, loadServer, loadSetup, playerName, renameLegacyKeys } from "./server";
+import { playSupport } from "./support";
 
 const server = { name: "My server", map: "de_dust2", players: 3, slots: 12, amxx: true, port: 27015 };
 const answer = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });

@@ -57,19 +57,6 @@ export async function countPlayers(
   return { players, slots, map };
 }
 
-export function playSupport(secure: boolean, supported: boolean): ServerLoad | undefined {
-  if (!secure)
-    return {
-      kind: "offline",
-      message: "Web play needs HTTPS. On the computer running Docker, you can also open this page through localhost.",
-    };
-  if (!supported)
-    return {
-      kind: "offline",
-      message: "Web play needs a browser with WebTransport support. Update your browser or use the downloaded client.",
-    };
-}
-
 export const NAME_KEY = "frag16.play.name";
 
 /** What the page kept in the browser while Frag16 Server was called Outpost, and where it keeps it now. */
