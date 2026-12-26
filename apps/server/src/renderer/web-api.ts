@@ -10,6 +10,7 @@ import {
 } from '../shared/types.ts'
 import { copyText } from './dom.ts'
 import { pageRoot } from './page-root.ts'
+import { playPages } from './play-pages.ts'
 import { pageAddress } from './view.ts'
 import { openStream, type Stream } from './web-stream.ts'
 
@@ -76,13 +77,7 @@ export function connect(id: number): Promise<Snapshot> {
   return call<Snapshot>('snapshot')
 }
 
-/** Whether this image has the play page: every server has it or none does. Asked once. */
-let playable: Promise<boolean> | undefined
-const hasPlayPage = (base: string): Promise<boolean> =>
-  (playable ??= fetch(`${base}play/`, { method: 'HEAD' }).then(
-    response => response.ok,
-    () => false
-  ))
+const hasPlayPage = playPages(url => fetch(url, { method: 'HEAD' }).then(response => response.ok))
 
 export const webApi = {
   mac: false,

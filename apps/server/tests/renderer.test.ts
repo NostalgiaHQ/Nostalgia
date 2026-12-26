@@ -50,6 +50,7 @@ import {
   toggle,
   uptime
 } from '../src/renderer/view.ts'
+import { playPages } from '../src/renderer/play-pages.ts'
 import { setupView, showSetup } from '../src/renderer/setup-view.ts'
 import { GAMES } from '../src/shared/games.ts'
 import { needsSetup } from '../src/renderer/store.ts'
@@ -824,4 +825,23 @@ test('the engine row installs, updates when the build is outdated, and waits for
   assert.equal(engineView(old, { ...idle, other: true }).button?.disabled, true)
   assert.deepEqual(engineView(old, { ...idle, downloading: true }).button, { label: 'Updating…', disabled: true })
   assert.deepEqual(engineView(none, { ...idle, downloading: true }).button, { label: 'Installing…', disabled: true })
+})
+
+test('each server is asked whether it has a play page, once: one game has it and another has none', async () => {
+  const asked: string[] = []
+  let offline = true
+  const has = playPages(async url => {
+    asked.push(url)
+    if (url.includes('/servers/3/') && offline) throw Error('offline')
+    return url.includes('/servers/1/')
+  })
+  assert.equal(await has('/servers/1/'), true)
+  assert.equal(await has('/servers/2/'), false, "a server without one doesn't borrow the first server's answer")
+  assert.deepEqual(await Promise.all([has('/servers/1/'), has('/servers/2/')]), [true, false])
+  assert.deepEqual(asked, ['/servers/1/play/', '/servers/2/play/'])
+  // A request that failed says nothing about the server, so it is made again.
+  assert.equal(await has('/servers/3/'), false)
+  offline = false
+  assert.equal(await has('/servers/3/'), false)
+  assert.equal(asked.filter(url => url === '/servers/3/play/').length, 2)
 })
