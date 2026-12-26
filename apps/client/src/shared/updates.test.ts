@@ -53,7 +53,7 @@ describe("which releases change the game", () => {
   });
 
   it("leaves out Frag16 Server, its play page, the site and the web play page", () => {
-    for (const scope of ["server", "outpost", "play", "site", "browser-client", "registry", "dev-bridge"])
+    for (const scope of ["server", "play", "site", "browser-client", "registry", "dev-bridge"])
       expect(forGame(note(scope)), scope).toBe(false);
   });
 

@@ -8,7 +8,6 @@ import { channels } from '../shared/types.ts'
 import * as amxx from '../games/cs16/amxx.ts'
 import { type Controller, createController } from './controller.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'
-import { legacyUserData, moveLegacyUserData } from './legacy.ts'
 import { PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createServices, servicesPort } from './services.ts'
 import { registryUrl } from './registry.ts'
@@ -90,9 +89,6 @@ function handle(channel: string, action: (arg: unknown) => unknown): void {
 }
 
 function configure() {
-  // An install from before the rename to Frag16 Server keeps its engine and settings.
-  const legacy = legacyUserData(app.getPath('appData'), app.getPath('userData'), app.getName())
-  if (legacy) moveLegacyUserData(legacy, app.getPath('userData'))
   controller = createController({
     root: path.join(app.getPath('userData'), 'engine-v1'),
     file: path.join(app.getPath('userData'), 'server.json'),

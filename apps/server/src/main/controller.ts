@@ -17,7 +17,6 @@ import type { Channel, GameControl, Log } from '../games/driver.ts'
 import { defaults, lanAddress, saveAndRefresh, saveSettings, validate } from './config.ts'
 import type { SharedGameData } from './game-data.ts'
 import { driverOf } from './games.ts'
-import { renameLegacyFiles } from './legacy.ts'
 import { createClientFiles } from './client-files.ts'
 import { createDownloads, downloadUrl } from './downloads.ts'
 import type { createServices } from './services.ts'
@@ -93,7 +92,6 @@ export function createController(host: Host) {
     })
   let mounted: string | null | undefined
   const pack = (): string | null => (mounted === undefined ? packs.current() : mounted)
-  renameLegacyFiles(root)
   let settings: Settings = defaults()
   const server = new Server(next => control.plan(next), pack)
   /** The settings as the file had them and as they were checked, when it had any. */

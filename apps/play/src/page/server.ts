@@ -4,7 +4,6 @@
 import { guestNick, ReportedMode } from "@frag16/protocol";
 import { z } from "zod";
 import type { GameServerInfo } from "@/components/game/GameScreen";
-import { adminKeyName } from "../../../web/lib/game/adminKey";
 import { usablePicture } from "../../../web/lib/game/setup/profileStore";
 import { type PlaySetup, readSetup } from "../../../web/lib/game/setup/setup";
 import type { SlotCount } from "../../../web/lib/game/slotWait";
@@ -58,29 +57,6 @@ export async function countPlayers(
 }
 
 export const NAME_KEY = "frag16.play.name";
-
-/** What the page kept in the browser while Frag16 Server was called Outpost, and where it keeps it now. */
-const LEGACY_KEYS: readonly (readonly [string, string])[] = [
-  ["outpost.play.name", NAME_KEY],
-  ["outpost.adminKey.outpost", adminKeyName(SERVER_ID)],
-];
-
-/**
- * Moves the player's name and admin secret from Outpost's keys to the new ones, so the player keeps their name and the
- * server still knows them as its admin. A key the page has already set under the new name stays.
- */
-export function renameLegacyKeys(storage: Storage | null): void {
-  for (const [from, to] of LEGACY_KEYS) {
-    try {
-      const value = storage?.getItem(from);
-      if (value == null) continue;
-      if (storage!.getItem(to) === null) storage!.setItem(to, value);
-      storage!.removeItem(from);
-    } catch {
-      // Refused storage: nothing was kept to move.
-    }
-  }
-}
 
 /** The player's name: the one this browser was given before, or a new guest name it keeps. */
 export function playerName(storage: Storage | null, random: () => number = Math.random): string {

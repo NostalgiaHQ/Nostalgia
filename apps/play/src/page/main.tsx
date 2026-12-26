@@ -9,7 +9,7 @@ import { backTo, inviteLink, leaveNote } from "./back";
 import { Offline } from "./Offline";
 import { PICTURES } from "./pictures";
 import { profileStorage } from "./profiles";
-import { countPlayers, loadServer, renameLegacyKeys, SERVER_ID } from "./server";
+import { countPlayers, loadServer, SERVER_ID } from "./server";
 import { playSupport } from "./support";
 
 /** The page's storage, or null where the browser refuses it (some private windows throw on access). */
@@ -39,7 +39,6 @@ function watchProfiles(onChange: () => void): () => void {
   return () => window.removeEventListener("storage", onStorage);
 }
 
-renameLegacyKeys(pageStorage());
 const exit: GameExit = backTo(location.search);
 const root = createRoot(document.getElementById("root")!);
 const unsupported = playSupport(window.isSecureContext, typeof WebTransport !== "undefined");

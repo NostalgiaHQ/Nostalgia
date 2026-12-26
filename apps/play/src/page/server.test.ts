@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { adminKeyName } from "../../../web/lib/game/adminKey";
 import { defaultSetup, writeSetup } from "../../../web/lib/game/setup/setup";
-import { countPlayers, loadServer, loadSetup, playerName, renameLegacyKeys } from "./server";
+import { countPlayers, loadServer, loadSetup, playerName } from "./server";
 import { playSupport } from "./support";
 
 const server = { name: "My server", map: "de_dust2", players: 3, slots: 12, amxx: true, port: 27015 };
@@ -77,27 +76,6 @@ describe("the play page's start", () => {
     expect(first).toBe("Guest5500");
     expect(playerName(storage, () => 0.1)).toBe(first);
     expect(playerName(null, () => 0)).toBe("Guest1000");
-  });
-
-  it("keeps the name and admin secret this browser had while the server was called Outpost", () => {
-    const values = new Map<string, string>([
-      ["outpost.play.name", "Viper"],
-      ["outpost.adminKey.outpost", "A".repeat(22)],
-    ]);
-    const storage = {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => void values.set(key, value),
-      removeItem: (key: string) => void values.delete(key),
-    } as Storage;
-    renameLegacyKeys(storage);
-    expect(playerName(storage, () => 0.5)).toBe("Viper");
-    expect(values.get(adminKeyName("server"))).toBe("A".repeat(22));
-    expect([...values.keys()].some((key) => key.startsWith("outpost."))).toBe(false);
-
-    values.set("outpost.play.name", "Older");
-    renameLegacyKeys(storage);
-    expect(playerName(storage)).toBe("Viper");
-    expect(() => renameLegacyKeys(null)).not.toThrow();
   });
 
   it("reads the setup the page kept before player profiles, with the name and picture", () => {

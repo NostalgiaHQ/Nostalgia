@@ -7,8 +7,6 @@ import type { GameId } from '../shared/games.ts'
 
 /** A file the image build writes beside its engine, naming what it installed. */
 export const STAMP = '.frag16-engine'
-/** The stamp's name before Frag16 Server was renamed from Outpost. */
-export const LEGACY_STAMP = '.outpost-engine'
 
 /**
  * The image's engine for a server of `game`, from the folder the image keeps each game's in. Counter-Strike's is always
@@ -25,9 +23,6 @@ const read = (file: string) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf
 export function seedEngine(seed: string, root: string): boolean {
   const stamp = read(path.join(seed, STAMP))
   if (stamp === undefined) throw Error(`The engine in ${seed} has no ${STAMP}.`)
-  // A volume from before the rename has the same engine under the old stamp: no need to copy it again.
-  const legacy = path.join(root, LEGACY_STAMP)
-  if (fs.existsSync(legacy) && !fs.existsSync(path.join(root, STAMP))) fs.renameSync(legacy, path.join(root, STAMP))
   if (read(path.join(root, STAMP)) === stamp) return false
   // The stamp goes last, so a copy that stops halfway is made again at the next start.
   fs.cpSync(seed, root, {
