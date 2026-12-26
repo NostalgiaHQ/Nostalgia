@@ -1,0 +1,9 @@
+// The glass look's shared patterns, with no output of their own.
+
+/// A sheet of glass over a picture: a card, a dock, a window.
+@mixin glass {
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--line);
+  box-shadow: var(--lift);
+}

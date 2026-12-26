@@ -1,4 +1,5 @@
-// Shared patterns, with no output of their own.
+// Shared patterns, with no output of their own. `glass` comes from the shared glass look.
+@forward '@frag16/theme/scss/glass/mixins';
 
 /// Phones and narrow browser windows. The desktop window is never this narrow (main.ts).
 @mixin phone {
@@ -28,11 +29,4 @@
   background-image: var(--scene);
   background-position: center;
   background-size: $size;
-}
-
-@mixin glass {
-  background: var(--glass);
-  backdrop-filter: var(--blur);
-  border: 1px solid var(--line);
-  box-shadow: var(--lift);
 }

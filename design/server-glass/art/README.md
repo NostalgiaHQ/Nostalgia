@@ -78,4 +78,5 @@ into `apps/server/src/assets/art/`.
 ## When a picture arrives
 
 Add its name to `Picture` in `apps/server/src/games/game.ts`, put the WebP in `apps/server/src/assets/art/`, and set
-`picture` on its mode in the game's `game.ts`. Then match the mode's accent in `styles/_tokens.scss` to the picture.
+`picture` on its mode in the game's `game.ts`. Then match the mode's accent in
+`packages/theme/scss/glass/_tokens.scss` to the picture.

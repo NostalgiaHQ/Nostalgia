@@ -1,6 +1,7 @@
 // Frag16 Server's stylesheet: frosted glass over the game mode's picture (design/server-glass.html), for the desktop
 // window, the Docker page and its sign-in. The style follows Holm (github.com/man15h/holm, MIT); the code is ours.
-// Built to app.css by scripts/build.ts. Colours live in _tokens.scss alone.
+// Built to app.css by scripts/build.ts. Colours live in the token files alone:
+// the glass look's shared ones (@frag16/theme/scss/glass/tokens) and the few of our own in _tokens.scss.
 @use 'sass:meta';
 @use 'tokens';
 @use 'base';
