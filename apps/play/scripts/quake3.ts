@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import {
   QUAKE3_ENGINE_PIN,
   QUAKE3_ENGINE_RELEASES,
+  QUAKE3_ENGINE_REPOSITORY,
   quake3BackupFolder,
   type Quake3EnginePin,
 } from "../../server/src/games/quake3/engine-pin.ts";
@@ -72,11 +73,25 @@ export async function pinnedEngine(cache: string, pin: Quake3EnginePin = QUAKE3_
   return folder;
 }
 
-/** Copies what the page's bundle doesn't make into `out`: the page, the engine and the modes' pictures. */
+/** The engine's licence beside it, with where its source code is, as the licence asks of whoever passes it on. */
+export const LICENCE_FILE = "ioquake3.LICENSE.txt";
+
+/** What LICENCE_FILE says, from the GNU GPL's text (`licence`) and the release the engine is from. */
+export const licenceText = (licence: string, { release }: Pick<Quake3EnginePin, "release">): string =>
+  `ioquake3.js and ioquake3.wasm are ioquake3, a free program under the GNU General Public License below.
+Their source code: https://github.com/${QUAKE3_ENGINE_REPOSITORY}/tree/${release}
+
+${licence}`;
+
+/** Copies what the page's bundle doesn't make into `out`: the page, the engine with its licence, and the modes' pictures. */
 export async function copyQuake3Page(repo: string, out: string): Promise<void> {
   const engine = process.env[ENGINE_ENV] || (await pinnedEngine(join(repo, ".cache", "vendor")));
   checkEngine(engine);
   for (const file of ENGINE_FILES) copyFileSync(join(engine, file), join(out, file));
+  // A build of one's own has none, and isn't passed on.
+  const licence = join(engine, "COPYING.txt");
+  if (existsSync(licence))
+    writeFileSync(join(out, LICENCE_FILE), licenceText(readFileSync(licence, "utf8"), QUAKE3_ENGINE_PIN));
   copyFileSync(join(repo, "apps", "play", "src", "quake3", "index.html"), join(out, "index.html"));
   for (const { picture } of quake3.modes) {
     if (!picture) continue;

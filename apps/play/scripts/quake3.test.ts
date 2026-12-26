@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkEngine, ENGINE_FILES, pinnedEngine } from "./quake3";
+import { checkEngine, ENGINE_FILES, licenceText, pinnedEngine } from "./quake3";
 
 const folder = (script: string, files: readonly string[] = ENGINE_FILES) => {
   const at = mkdtempSync(join(tmpdir(), "frag16-quake3-engine-"));
@@ -16,6 +16,12 @@ describe("the browser engine the page is built with", () => {
     expect(() => checkEngine(folder(hooks))).not.toThrow();
     expect(() => checkEngine(folder("Module.netSend Module.netRecv"))).toThrow(/no Module\.nextCommand/);
     expect(() => checkEngine(folder(hooks, ["ioquake3.js"]))).toThrow(/no ioquake3\.wasm/);
+  });
+
+  it("goes out with its licence and the address of the source it was built from", () => {
+    const text = licenceText("GNU GENERAL PUBLIC LICENSE", { release: "engine-2027-01-20" });
+    expect(text).toContain("https://github.com/NostalgiaHQ/Nostalgia-ioquake3/tree/engine-2027-01-20\n");
+    expect(text).toMatch(/GNU GENERAL PUBLIC LICENSE$/);
   });
 
   it("is taken from the cache once it is there, by its release", async () => {
