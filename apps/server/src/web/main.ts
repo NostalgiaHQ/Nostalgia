@@ -23,6 +23,7 @@ import { hasGameData } from '../games/cs16/game-folder.ts'
 import type { GameId } from '../shared/games.ts'
 import { PACK_FILES, PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createQuake3Play, playServer as quake3PlayServer } from '../games/quake3/play.ts'
+import { editionPlayed } from '../games/quake3/run.ts'
 import { createServices, servicesPort } from '../main/services.ts'
 import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
@@ -104,6 +105,7 @@ function quake3Play(id: number, controller: Controller): PlayHost {
       return {
         folder: settings.folder,
         root: serverPaths(data, id).root,
+        edition: editionPlayed(controller.server.run, settings.folder),
         // A server that changed its game has no players of this one left to send files to.
         playerFiles: settings.game === 'quake3' ? settings.playerFiles : 'own'
       }

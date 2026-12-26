@@ -1,10 +1,10 @@
 // Quake III Arena's part of a server's controller: which maps its files have, and what its pages are told.
 import path from 'node:path'
 import type { ControlHost, GameControl } from '../driver.ts'
-import { editionIn } from './game-folder.ts'
 import { checkData, modeProblem, plan } from './launch.ts'
 import { mapsFor } from './maps.ts'
 import { playServer } from './play.ts'
+import { editionPlayed } from './run.ts'
 import type { Quake3Settings } from './settings.ts'
 import { siteContent } from './site.ts'
 
@@ -18,22 +18,28 @@ export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Se
     const started = host.server.run?.settings
     return started?.game === 'quake3' ? started : host.settings()
   }
+  const edition = (folder = running().folder) => editionPlayed(host.server.run, folder)
   return {
     plan: settings => plan(settings, root),
-    maps: settings => mapsFor(settings.mode, editionIn(settings.folder)),
-    checkMap: (settings, map) => checkData(settings.folder, map),
+    maps: settings => mapsFor(settings.mode, edition(settings.folder)),
+    checkMap: (settings, map) => checkData(settings.folder, map, edition(settings.folder)),
     served: () => ({ own: path.join(root, SERVED), pack: null }),
-    view: () => ({ edition: editionIn(host.settings().folder) }),
-    status: () => ({ edition: editionIn(host.settings().folder) ?? undefined }),
+    view: () => ({ edition: edition() }),
+    status: () => ({ edition: edition() ?? undefined }),
     site: () =>
       siteContent({
         // Where players get the files is the host's word from the moment it is saved, not from the next start.
-        where: () => ({ folder: running().folder, root, playerFiles: host.settings().playerFiles }),
+        where: () => ({
+          folder: running().folder,
+          root,
+          edition: edition(),
+          playerFiles: host.settings().playerFiles
+        }),
         running: () =>
           playServer({
             state: host.server.state,
             settings: { ...running(), playerFiles: host.settings().playerFiles },
-            edition: editionIn(running().folder)
+            edition: edition()
           })
       }),
     incoming: next => next,

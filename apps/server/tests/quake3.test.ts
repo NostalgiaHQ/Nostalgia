@@ -37,10 +37,20 @@ import { ALL_MAPS, DEMO_MAPS, mapGroups, mapsFor, startingMaps } from '../src/ga
 import { formatLimit, limitSteps, limitUnused, stepLimit } from '../src/games/quake3/options.ts'
 import { pk3 } from '../src/games/quake3/pk3.ts'
 import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3/query.ts'
-import { changeMap, configure, online, type Quake3Run, rotate, WARNING } from '../src/games/quake3/run.ts'
+import {
+  begin,
+  changeMap,
+  configure,
+  editionPlayed,
+  online,
+  type Quake3Run,
+  rotate,
+  WARNING
+} from '../src/games/quake3/run.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
 import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
 import { tar } from '../src/main/runtime.ts'
+import { Server } from '../src/main/server.ts'
 import { modeOf, withMode } from '../src/shared/games.ts'
 import { imageEngine, seedEngine, STAMP } from '../src/web/seed.ts'
 
@@ -556,7 +566,7 @@ function running(extra: Partial<Quake3Settings> = {}) {
   const changed: string[] = []
   const run: Quake3Run = {
     settings: settings({ folder: gameFolder('demo'), ...extra }),
-    notes: quake3Driver.begin({ file: '', args: [], options: { cwd: '', env: {} } }),
+    notes: begin({ args: ['+set', 'com_basegame', 'demoq3'] }),
     link: { send: line => sent.push(line) }
   }
   const tools: RunTools = { log: message => logged.push(message), changeMap: map => changed.push(map) }
@@ -585,6 +595,46 @@ test("a map change goes to a map of the server's mode that its files have", () =
   assert.throws(() => changeMap(run, 'q3ctf1'), /Choose a map this server offers/)
   assert.throws(() => changeMap(run, 'q3dm6'), /not in the demo/)
   assert.throws(() => changeMap(run, 'q3dm17; quit'), /Choose a map this server offers/)
+})
+
+test('a server that runs on the demo stays on it when the full game arrives in its folder', () => {
+  const { root } = engineFolder()
+  const { run, logged, changed, tools } = running()
+  const { folder } = run.settings
+  const server = new Server(() => plan(run.settings, root))
+  const control = quake3Driver.control({
+    root,
+    bundle: null,
+    pack: () => null,
+    dir: root,
+    server,
+    settings: () => run.settings,
+    save: next => next,
+    snapshot: () => assert.fail('it needs no snapshot'),
+    changed: () => {},
+    download: () => assert.fail('it downloads nothing')
+  })
+  run.notes = begin(plan(run.settings, root))
+  server.run = { ...run, link: undefined }
+  write(path.join(folder, 'baseq3', 'pak0.pk3'))
+
+  assert.equal(editionPlayed(run, folder), 'demo')
+  assert.deepEqual(control.view(), { edition: 'demo' })
+  assert.deepEqual(control.status?.(), { edition: 'demo' })
+  assert.deepEqual(control.maps(run.settings), mapsFor('q3ffa', 'demo'))
+  assert.throws(() => control.checkMap(run.settings, 'q3dm6'), /not in the demo/, 'a save for the running server')
+  assert.throws(() => changeMap(run, 'q3dm6'), /not in the demo/)
+  rotate(run, { next: 'q3dm6', until: 600_000, players: 1 }, tools, 590_000)
+  assert.match(logged.at(-1) ?? '', /not in the demo/)
+  assert.deepEqual(changed, [])
+
+  server.run = null
+  assert.equal(editionPlayed(null, folder), 'full')
+  assert.deepEqual(control.view(), { edition: 'full' })
+  assert.deepEqual(control.maps(run.settings), mapsFor('q3ffa'))
+  control.checkMap(run.settings, 'q3dm6')
+  const next = plan(run.settings, root)
+  assert.equal(editionPlayed({ ...run, notes: begin(next) }, folder), 'full', 'its next start is on it')
 })
 
 test('players get the time since they were first seen, and those who left are forgotten', () => {

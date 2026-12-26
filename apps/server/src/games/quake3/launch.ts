@@ -6,15 +6,17 @@ import { installed, packCode, serverFile } from './engine.ts'
 import { BASE_GAME, editionIn, PACK } from './game-folder.ts'
 import { DEMO_MAPS } from './maps.ts'
 import { GAME_TYPES } from './modes.ts'
-import type { Quake3Settings } from './settings.ts'
+import type { Edition, Quake3Settings } from './settings.ts'
 
 /** The folder in the engine folder that the server writes to, and reads its game code from. */
 export const HOME = 'home'
 
-/** Checks the game's files are in `folder`, and that they have `map`. */
-export function checkData(folder: string, map: string): void {
+/**
+ * Checks the game's files are in `folder`, and that they have `map`. `edition` is the one a running server plays, which
+ * the folder may have outgrown.
+ */
+export function checkData(folder: string, map: string, edition: Edition | null = editionIn(folder)): void {
   if (!folder) throw Error('Choose the folder with the game files first, under Game files.')
-  const edition = editionIn(folder)
   if (!edition) {
     throw Error(
       `Missing ${BASE_GAME.full}/${PACK} (the full game) or ${BASE_GAME.demo}/${PACK} (the demo). ` +

@@ -36,6 +36,7 @@ function folders() {
   const where: PackSource = {
     folder: temp('game'),
     root: path.join(temp('engine'), 'engine-v1'),
+    edition: 'demo',
     playerFiles: 'server'
   }
   const own = path.join(where.root, 'home', 'demoq3')
@@ -126,19 +127,20 @@ test("a player's game needs every pack the server reads, and nothing else in its
   ])
     assert.equal(await packFile(where, name), undefined, name)
 
-  // The full game beside the demo is the one the server runs, with its own copy of the game code.
+  // The full game beside the demo changes nothing for players of a server that still plays the demo.
   write(path.join(where.folder, 'baseq3', 'pak0.pk3'), 'the full game')
+  assert.deepEqual(await playFiles(where), files)
+  const full = await playFiles({ ...where, edition: 'full' })
   assert.deepEqual(
-    (await playFiles(where))?.packs.map(pack => pack.name),
+    full?.packs.map(pack => pack.name),
     ['pak0.pk3', 'pak1.pk3']
   )
-  assert.equal((await playFiles(where))?.base, 'baseq3')
-  assert.equal(await playFiles({ ...where, folder: temp('empty') }), null)
-  assert.equal(await playFiles({ ...where, folder: '' }), null)
+  assert.equal(full?.base, 'baseq3')
+  assert.equal(await playFiles({ ...where, edition: null }), null)
 })
 
 test("a host may have players bring the full game's main pack: it is listed, and never sent under any name", async () => {
-  const { where } = folders()
+  const where: PackSource = { ...folders().where, edition: 'full' }
   const full = path.join(where.folder, 'baseq3')
   write(path.join(full, 'pak0.pk3'), 'the full game')
   write(path.join(full, 'pak1.pk3'), 'the patch')
@@ -279,7 +281,7 @@ test("a server's play/ lists its packs and sends them, once for as long as a pac
     for (const path of ['files/', 'files/q3config.cfg', 'files/..%2Fdemoq3%2Fpak0.pk3', 'files/%', 'files/nope.pk3'])
       assert.ok([400, 404].includes((await fetch(base + path)).status), path)
 
-    const none = await serve(() => SERVER, undefined, { ...where, folder: temp('empty') })
+    const none = await serve(() => SERVER, undefined, { ...where, folder: temp('empty'), edition: null })
     try {
       assert.equal((await fetch(none.base + 'files.json')).status, 503)
       assert.equal((await fetch(none.base + 'files/pak0.pk3')).status, 404)

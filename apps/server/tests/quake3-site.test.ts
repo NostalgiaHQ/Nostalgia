@@ -28,7 +28,7 @@ function server(data: Buffer) {
   fs.writeFileSync(pack, data)
   const state: { running: Quake3PlayServer | null } = { running: SERVER }
   const content = siteContent({
-    where: () => ({ folder, root: path.join(folder, 'engine'), playerFiles: 'server' }),
+    where: () => ({ folder, root: path.join(folder, 'engine'), edition: 'demo', playerFiles: 'server' }),
     running: () => state.running
   })
   return { content, pack, state, tag: createHash('sha256').update(data).digest('hex') }
@@ -74,7 +74,7 @@ test("the site's page is told of a pack players bring themselves, and can't get 
   const tag = createHash('sha256').update('the full game').digest('hex')
   const source: { playerFiles: 'own' | 'server' } = { playerFiles: 'own' }
   const content = siteContent({
-    where: () => ({ folder, root: path.join(folder, 'engine'), ...source }),
+    where: () => ({ folder, root: path.join(folder, 'engine'), edition: 'full', ...source }),
     running: () => ({ ...SERVER, edition: 'full', ownFiles: true })
   })
   assert.deepEqual(await content('files.json', ''), {

@@ -9,7 +9,7 @@ import path from 'node:path'
 import { MAIN_PACK } from '../../../../../packages/protocol/src/quake3Files.ts'
 import type { SnapshotOf } from '../../shared/types.ts'
 import type { PlayHost } from '../../web/play.ts'
-import { BASE_GAME, editionIn } from './game-folder.ts'
+import { BASE_GAME } from './game-folder.ts'
 import { HOME } from './launch.ts'
 import type { Quake3Mode } from './modes.ts'
 import { packTag } from './pack-tags.ts'
@@ -42,8 +42,8 @@ export type PlayPack = {
 /** What files.json answers: the packs, and the folder the game reads them from (its `com_basegame`). */
 export type PlayFiles = { base: string; packs: PlayPack[] }
 
-/** Where a server's packs are: the host's game folder, and the server's engine folder. */
-export type PackFolders = { folder: string; root: string }
+/** Where a server's packs are: the host's game folder, the server's engine folder, and the edition it plays. */
+export type PackFolders = { folder: string; root: string; edition: Edition | null }
 
 /** A server's packs, and whether players get the full game's main one from it. */
 export type PackSource = PackFolders & Pick<Quake3Settings, 'playerFiles'>
@@ -91,9 +91,9 @@ const PACK_NAME = /^(?!\.)[^/\\\0-\x1f:*?"<>|]{1,60}\.pk3$/i
 function packFolders({
   folder,
   root,
+  edition,
   playerFiles
 }: PackSource): { base: string; folders: string[]; ownOnly: boolean } | null {
-  const edition = editionIn(folder)
   if (!edition) return null
   const base = BASE_GAME[edition]
   return {

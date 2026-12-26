@@ -2,13 +2,16 @@
 // it may change to, the rotation, and how long each player has been on. The driver passes these to main/server.ts,
 // which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
-import type { GameRun, RunTools } from '../driver.ts'
+import type { GameRun, Launch, RunTools } from '../driver.ts'
+import { BASE_GAME, editionIn } from './game-folder.ts'
 import { checkData } from './launch.ts'
 import { mapsFor } from './maps.ts'
-import type { Limits, Quake3Settings } from './settings.ts'
+import type { Edition, Limits, Quake3Settings } from './settings.ts'
 
 /** What Quake III Arena remembers about a running server. */
 export type Quake3Notes = {
+  /** The files it started with. The full game may arrive in its folder meanwhile: it plays that from its next start. */
+  edition: Edition | null
   /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
   seen: Map<string, number>
   /** The map change players were told of, so they are told once. */
@@ -17,7 +20,20 @@ export type Quake3Notes = {
 
 export type Quake3Run = GameRun<Quake3Settings, Quake3Notes>
 
-export const begin = (): Quake3Notes => ({ seen: new Map() })
+/** The edition a server's command line starts it on. */
+function editionOf({ args }: Pick<Launch, 'args'>): Edition | null {
+  const base = args[args.indexOf('com_basegame') + 1]
+  return (['full', 'demo'] as const).find(edition => BASE_GAME[edition] === base) ?? null
+}
+
+export const begin = (launch: Pick<Launch, 'args'>): Quake3Notes => ({ edition: editionOf(launch), seen: new Map() })
+
+/** The edition a server plays: while it runs, the one it started with, and otherwise the one `folder` holds. */
+export function editionPlayed(run: GameRun | null, folder: string): Edition | null {
+  // A server has no notes until its command line is made.
+  const notes = run?.settings.game === 'quake3' ? (run.notes as Quake3Notes | undefined) : undefined
+  return notes?.edition ?? editionIn(folder)
+}
 
 /** How long before a rotation's map change the players are told, in milliseconds. */
 export const WARNING = 30_000
@@ -40,7 +56,7 @@ export function configure(run: Quake3Run, next: Quake3Settings, rotationChanged:
 
 export function changeMap(run: Quake3Run, map: string): string {
   if (!mapsFor(run.settings.mode).includes(map)) throw Error('Choose a map this server offers.')
-  checkData(run.settings.folder, map)
+  checkData(run.settings.folder, map, run.notes.edition)
   return 'map ' + map
 }
 
@@ -79,7 +95,7 @@ export function rotate(
       notes.announced = undefined
       tools.changeMap(next)
     } else if (until - now <= WARNING && players > 0 && notes.announced !== change) {
-      checkData(run.settings.folder, next)
+      checkData(run.settings.folder, next, notes.edition)
       notes.announced = change
       run.link?.send(`say Next map: ${next}, in ${Math.ceil((until - now) / 1000)} seconds.`)
     }
