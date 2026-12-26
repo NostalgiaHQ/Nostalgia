@@ -17,6 +17,8 @@ import {
   type ServerBackend,
   staticFile
 } from '../src/web/http.ts'
+import { UPLOAD_PART } from '../src/shared/upload.ts'
+import type { UploadPart } from '../src/shared/types.ts'
 import { LEGACY_STAMP, seedEngine, STAMP } from '../src/web/seed.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-${name}-`))
@@ -28,7 +30,8 @@ const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-${n
 async function serve(
   handlers: Partial<ServerBackend['handlers']> = {},
   list: Partial<FleetBackend['handlers']> = {},
-  admin?: AdminLock
+  admin?: AdminLock,
+  upload?: FleetBackend['upload']
 ) {
   const ui = temp('ui')
   fs.writeFileSync(path.join(ui, 'index.html'), '<!doctype html><title>A server</title>')
@@ -39,7 +42,8 @@ async function serve(
     handlers: list as FleetBackend['handlers'],
     events: new EventEmitter(),
     server: id => (id === 1 ? backend : undefined),
-    first: () => 1
+    first: () => 1,
+    ...(upload ? { upload } : {})
   }
   fs.writeFileSync(path.join(ui, 'login.html'), '<html data-root="ROOT/">Unlock admin</html>')
   const server = createWebServer(fleet, ui, undefined, admin)
@@ -500,6 +504,62 @@ test('a call takes 64 KiB, and the advertisement picture 1 MiB', async () => {
     assert.equal(got, 256 * 1024)
     assert.equal((await post(base + '/servers/1/api/advertPicture', { data: 'x'.repeat(2 * 1024 * 1024) })).status, 413)
     assert.equal((await post(base + '/servers/1/api/command', { data: 'x'.repeat(256 * 1024) })).status, 413)
+  } finally {
+    close()
+  }
+})
+
+test("a game file comes in parts from the container's own page, and from nowhere else", async () => {
+  const taken: [string, UploadPart][] = []
+  const { base, close } = await serve({}, {}, undefined, async (game, part) => {
+    if (part.at > 0) throw Error('Choose the file again.')
+    taken.push([game, part])
+    return { received: part.data.length }
+  })
+  const send = async (query: string, body: Uint8Array<ArrayBuffer>, headers: Record<string, string> = {}, at = '') => {
+    const response = await fetch(`${base}${at}/api/upload?${query}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', ...headers },
+      body
+    })
+    return { status: response.status, body: (await response.json().catch(() => null)) as unknown }
+  }
+  const bytes = new Uint8Array([0, 255, 10, 13])
+  try {
+    assert.deepEqual(await send('game=quake3&id=page-one&at=0&size=9', bytes), {
+      status: 200,
+      body: { result: { received: 4 } }
+    })
+    assert.equal(taken[0]?.[0], 'quake3')
+    assert.deepEqual(
+      { ...taken[0]?.[1], data: [...(taken[0]?.[1].data ?? [])] },
+      {
+        id: 'page-one',
+        at: 0,
+        size: 9,
+        data: [...bytes]
+      }
+    )
+    assert.deepEqual((await send('game=quake3&id=page-one&at=4&size=9', bytes)).body, {
+      error: 'Choose the file again.'
+    })
+    for (const query of [
+      '',
+      'id=page-one&at=0',
+      'id=../../x&at=0&size=9',
+      'id=page-one&at=-1&size=9',
+      'id=page-one&at=1e3&size=9'
+    ])
+      assert.equal((await send(query, bytes)).status, 400, query)
+    const good = 'game=quake3&id=page-one&at=0&size=9'
+    assert.equal((await send(good, bytes, { 'Sec-Fetch-Site': 'cross-site' })).status, 403)
+    assert.equal((await send(good, bytes, { Origin: 'https://elsewhere.example' })).status, 403)
+    assert.equal((await send(good, bytes, { 'Content-Type': 'text/plain' })).status, 415)
+    assert.equal((await send(good, new Uint8Array(UPLOAD_PART + 1))).status, 413)
+    assert.equal((await send(good, new Uint8Array(UPLOAD_PART))).status, 200)
+    assert.equal((await send(good, bytes, {}, '/servers/1')).status, 404, "a server's own page has no uploads")
+    assert.equal((await fetch(`${base}/api/upload?${good}`)).status, 405)
+    assert.equal(taken.length, 2)
   } finally {
     close()
   }

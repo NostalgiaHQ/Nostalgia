@@ -1,6 +1,6 @@
 // The licence window: a licence the host reads and accepts before a download starts, in its owner's words. The answer is
 // the call's to pass on, as the main process downloads nothing without it.
-import type { GameFiles } from '../shared/games.ts'
+import type { GameDownloadInfo } from '../shared/games.ts'
 import { $, element } from './dom.ts'
 import { closable, openWindow } from './windows.ts'
 
@@ -23,7 +23,7 @@ function init(): void {
 }
 
 /** Asks the host to accept the licence of a download, if it has one. */
-export async function askLicence({ label, source, licence }: GameFiles['download']): Promise<Accepted> {
+export async function askLicence({ label, source, licence }: GameDownloadInfo): Promise<Accepted> {
   if (!licence) return {}
   init()
   // Another part of the page asked first: that question goes away unanswered.

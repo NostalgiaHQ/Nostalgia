@@ -6,6 +6,7 @@ import { control } from './control.ts'
 import { downloadDemo } from './demo.ts'
 import { engine } from './engine.ts'
 import { hasGameData } from './game-folder.ts'
+import { createIntake } from './intake.ts'
 import { modeProblem, plan } from './launch.ts'
 import { query, queryPlayers } from './query.ts'
 import * as run from './run.ts'
@@ -17,6 +18,7 @@ export const quake3Driver: GameDriver<Quake3Settings, run.Quake3Notes> = {
   // The free demo. The full game is sold, so the host brings it.
   canDownload: () => true,
   download: (_steam, ...rest) => downloadDemo(...rest),
+  fullGame: host => createIntake(host),
   control,
   problem: modeProblem,
   defaults,

@@ -19,7 +19,8 @@ import type {
   ServerEdit,
   ServerStatus,
   Settings,
-  SharedFiles
+  SharedFiles,
+  UploadPart
 } from '../shared/types.ts'
 import { createAdvertStore } from './advert-store.ts'
 import { defaults, savedGame, validate } from './config.ts'
@@ -27,7 +28,7 @@ import { type Controller, createController, type Host } from './controller.ts'
 import { createPackStore } from './pack-store.ts'
 import { createGameData, type SharedGameData } from './game-data.ts'
 import { driverOf } from './games.ts'
-import type { GameDriver } from '../games/driver.ts'
+import type { FullGameIntake, GameDriver, Log } from '../games/driver.ts'
 import { createUpdates } from './updates.ts'
 
 /** The most servers one container runs: as many as frag16.com lists from one address. */
@@ -250,9 +251,27 @@ export function createFleet(options: FleetOptions) {
     if (!shared) throw Error('Choose a game this version of Frag16 Server runs.')
     return shared
   }
+  /** The full version of each game that has one its host brings. */
+  const intakes = new Map<GameId, FullGameIntake>(
+    GAME_IDS.flatMap(game => {
+      const intake = driverOf(game).fullGame?.({
+        folder: folder(game),
+        changed: refresh,
+        progress: value => events.emit('progress', { game, progress: value } satisfies GameProgress)
+      })
+      return intake ? [[game, intake] as const] : []
+    })
+  )
+  const intakeOf = (game: unknown): FullGameIntake => {
+    const intake = isGameId(game) ? intakes.get(game) : undefined
+    if (!intake) throw Error('Choose a game whose full version this container can take in.')
+    return intake
+  }
   const files = (game: GameId): SharedFiles => {
     const shared = dataOf(game)
+    const fullGame = intakes.get(game)?.view()
     return {
+      ...(fullGame ? { fullGame } : {}),
       found: driverOf(game).hasData(folder(game)),
       steam: shared.steam,
       downloading: shared.downloading(),
@@ -380,6 +399,19 @@ export function createFleet(options: FleetOptions) {
     adverts.clean()
   }
 
+  /** Runs a download of a game's files. The console of the game's first server shows it, as the container's log does. */
+  async function logged(game: GameId, task: (log: Log) => Promise<void>): Promise<Fleet> {
+    const first = serversOf(game)[0]
+    const log: Log = first ? first.server.log.bind(first.server) : () => {}
+    try {
+      await task(log)
+    } catch (error) {
+      log(message(error), 'error')
+      throw error
+    }
+    return view()
+  }
+
   const handlers: Record<FleetChannel, (arg: unknown) => unknown> = {
     servers: () => view(),
     addServer: input => change(() => add(input)),
@@ -387,19 +419,21 @@ export function createFleet(options: FleetOptions) {
     removeServer: input => change(() => erase(input)),
     startServer: input => target(input).handlers.start(undefined),
     stopServer: input => target(input).handlers.stop(undefined),
-    // The console of the game's first server shows the download, as the container's log does.
     downloadGame: async input => {
       const { game, licence } = (input ?? {}) as Partial<Record<keyof GameDownload, unknown>>
       if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')
       requireLicence(game, licence)
-      const first = serversOf(game)[0]
-      const log = first ? first.server.log.bind(first.server) : () => {}
-      try {
-        await dataOf(game).download(log)
-      } catch (error) {
-        log(message(error), 'error')
-        throw error
-      }
+      return logged(game, log => dataOf(game).download(log))
+    },
+    patchGame: async input => {
+      const { game, licence } = (input ?? {}) as Partial<Record<keyof GameDownload, unknown>>
+      const intake = intakeOf(game)
+      requireLicence(game as GameId, licence, 'patch')
+      return logged(game as GameId, log => intake.finish(log))
+    },
+    cancelUpload: async input => {
+      const { game, id } = (input ?? {}) as { game?: unknown; id?: unknown }
+      await intakeOf(game).cancel(String(id))
       return view()
     },
     refreshMaps: async () => {
@@ -438,6 +472,8 @@ export function createFleet(options: FleetOptions) {
     view,
     ids: () => [...ids],
     get: (id: number) => controllers.get(id),
+    /** Takes a part of the main file of a game's full version, from a page. */
+    upload: async (game: string, part: UploadPart) => intakeOf(game).part(part),
     resume,
     /** Stops every server and the download, and resolves once all have ended. */
     close: async () => {
@@ -445,6 +481,7 @@ export function createFleet(options: FleetOptions) {
       updates.stop()
       await Promise.allSettled([
         ...[...gameData.values()].map(shared => shared.close()),
+        ...[...intakes.values()].map(intake => intake.close()),
         packs.close(),
         ...[...controllers.values()].map(controller => controller.close())
       ])

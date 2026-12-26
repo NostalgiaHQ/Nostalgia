@@ -401,7 +401,13 @@ test("each game's files have their folder in the container, which a server's set
     assert.equal(JSON.parse(fs.readFileSync(path.join(data, 'servers/2/server.json'), 'utf8')).folder, folder('cs16'))
     assert.deepEqual(instance.view().gameData, {
       cs16: { found: false, steam: false, downloading: false, folder: folder('cs16') },
-      quake3: { found: false, steam: true, downloading: false, folder: folder('quake3') }
+      quake3: {
+        found: false,
+        steam: true,
+        downloading: false,
+        folder: folder('quake3'),
+        fullGame: { step: 'none', busy: false }
+      }
     })
     gameFiles(folder('cs16'))
     assert.equal(instance.view().gameData.cs16.found, true)
@@ -420,6 +426,25 @@ test('a download of game files names its game', async () => {
         /Choose a game/
       )
     }
+  } finally {
+    await instance.close()
+  }
+})
+
+test('the full version of a game comes in from the host, for a game that has one', async () => {
+  const { fleet: instance } = fleet()
+  const part = { id: 'page-one', at: 0, size: 5, data: Buffer.from('wrong') }
+  try {
+    await assert.rejects(instance.upload('cs16', part), /Choose a game whose full version/)
+    await assert.rejects(instance.upload('toString', part), /Choose a game whose full version/)
+    await assert.rejects(instance.upload('quake3', part), /That isn’t the full game’s pak0\.pk3/)
+    const patch = async (input: unknown) => instance.handlers.patchGame(input)
+    await assert.rejects(patch({ game: 'cs16' }), /Choose a game whose full version/)
+    await assert.rejects(patch({ game: 'quake3' }), /Accept the licence/)
+    await assert.rejects(patch({ game: 'quake3', licence: 'id-limited-use' }), /Add pak0\.pk3 first/)
+    const after = (await instance.handlers.cancelUpload({ game: 'quake3', id: 'page-one' })) as Fleet
+    assert.deepEqual(after.gameData.quake3.fullGame, { step: 'none', busy: false })
+    assert.equal(after.gameData.cs16.fullGame, undefined)
   } finally {
     await instance.close()
   }

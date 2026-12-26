@@ -12,12 +12,14 @@ import type { GameMode } from '../shared/modes.ts'
 import type {
   channels,
   CommonSettings,
+  FullGame,
   LogLevel,
   Player,
   Progress,
   ServerInfo,
   ServerState,
-  Snapshot
+  Snapshot,
+  UploadPart
 } from '../shared/types.ts'
 
 /**
@@ -132,6 +134,29 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   handlers: Partial<Record<Channel, (arg: unknown) => unknown>>
 }
 
+/** What the full version of a game gets from the container that takes it in. */
+export type FullGameHost = {
+  /** The game's folder. */
+  folder: string
+  /** What the container has of it changed. */
+  changed: () => void
+  /** The progress of a download, then null when it ends. */
+  progress: (value: Progress | null) => void
+}
+
+/** The full version of a game on its way into its folder, from the host. */
+export type FullGameIntake = {
+  view(): FullGame
+  /** Takes one part of the main file a page uploads, and says how much of it is here. The next part starts there. */
+  part(part: UploadPart): Promise<{ received: number }>
+  /** Drops the upload with this id, if it is still coming in. */
+  cancel(id: string): Promise<void>
+  /** Downloads the free patch the main file needs, whose licence the host has accepted. */
+  finish(log: Log): Promise<void>
+  /** Drops what is still coming in, and resolves once it has ended. */
+  close(): Promise<void>
+}
+
 export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> = {
   /** The engine's name, as the log says it. */
   engine: string
@@ -148,6 +173,8 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
     signal: AbortSignal,
     progress: (value: Progress | null) => void
   ): Promise<void>
+  /** Takes in the full version, for a game whose free files are what `download` brings. */
+  fullGame?(host: FullGameHost): FullGameIntake
   /** Its part of a server's controller. */
   control(host: ControlHost<S>): GameControl<S>
   /** Why a new server with these settings can't run in this build (`bundle`: what it ships beside the engine). */

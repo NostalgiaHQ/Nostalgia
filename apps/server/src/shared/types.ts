@@ -205,8 +205,21 @@ export type Listing = { status: 'checking' | 'listed' | 'problem'; text: string 
  * Steam), and whether they are downloading now. */
 export type GameData = { found: boolean; steam: boolean; downloading: boolean }
 
+/**
+ * How far a container is with the full version of a game whose free files it can download: none of it, its main file
+ * with the free patch still to come (`busy` while that downloads), or all of it. The host brings the main file.
+ */
+export type FullGame = { step: 'none' | 'patch' | 'done'; busy: boolean }
+
+/** A part of the main file a page uploads, from byte `at` of `size`. `id` tells one upload from another. */
+export type UploadPart = { id: string; at: number; size: number; data: Uint8Array }
+
 /** A game's own files in a container: their state, and the folder every server of the game reads them from. */
-export type SharedFiles = GameData & { folder: string }
+export type SharedFiles = GameData & {
+  folder: string
+  /** Only for a game with a full version that the host brings. */
+  fullGame?: FullGame
+}
 
 /** The files of a game to download into a container, and the id of the licence its host accepted for them, if any. */
 export type GameDownload = { game: GameId; licence?: string }
@@ -355,6 +368,8 @@ export const fleetChannels = [
   'startServer',
   'stopServer',
   'downloadGame',
+  'patchGame',
+  'cancelUpload',
   'refreshMaps',
   'checkUpdates',
   'seenUpdates'

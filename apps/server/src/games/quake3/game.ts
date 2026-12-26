@@ -29,6 +29,13 @@ export const quake3 = {
       starting: 'Starting the download…',
       source: "The demo is free. It comes straight from a public copy of id Software's download server.",
       licence: ID_LICENCE
+    },
+    patch: {
+      label: 'Add the free patch',
+      text: "pak0.pk3 is here and checked. The full game also needs id Software's free 1.32 patch, 31 MB.",
+      starting: 'Starting the download…',
+      source: "The full game also needs id Software's free 1.32 patch: 31 MB, straight from id's own installer.",
+      licence: ID_LICENCE
     }
   },
   modes: [

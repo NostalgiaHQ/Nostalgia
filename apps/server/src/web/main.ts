@@ -140,6 +140,7 @@ const server = createWebServer(
     handlers: fleet.handlers,
     events: fleet.events,
     server: id => fleet.get(id),
+    upload: fleet.upload,
     first: () => fleet.ids()[0]
   },
   path.join(__dirname, 'web'),
