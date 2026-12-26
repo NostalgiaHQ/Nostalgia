@@ -123,9 +123,7 @@
 // The modes' accents, and the scene for one without a picture.
 [data-mode="classic"] {
   --accent: #f0b35a;
-  --scene:
-    radial-gradient(90% 80% at 74% 30%, rgb(255 214 150 / 85%), transparent 62%),
-    linear-gradient(#2b5b93, #a87c4c 52%, #2a1c10);
+  --scene: none;
 }
 
 [data-mode="war3"] {

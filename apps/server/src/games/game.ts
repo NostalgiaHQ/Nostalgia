@@ -8,7 +8,7 @@ import type { CommonSettings } from '../shared/types.ts'
 export type Section = 'terminal' | 'roster' | 'rotation' | 'rules' | 'bots' | 'plugins' | 'admins' | 'general'
 
 /** Full-screen pictures, by file name in src/assets/art. */
-export type Picture = 'war3' | 'zombie' | 'csdm' | 'gungame'
+export type Picture = 'classic' | 'war3' | 'zombie' | 'csdm' | 'gungame'
 
 export type ModeInfo = {
   id: GameMode

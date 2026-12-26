@@ -5,7 +5,7 @@ import { mapGroups } from './maps.ts'
 import { inMode, modeOf } from './modes.ts'
 import type { Cs16Settings } from './settings.ts'
 
-const mode = (id: GameMode, text: string, picture: Picture | null): ModeInfo => ({
+const mode = (id: GameMode, text: string, picture: Picture): ModeInfo => ({
   id,
   name: MODE_NAMES[id],
   text,
@@ -28,7 +28,7 @@ export const cs16 = {
     }
   },
   modes: [
-    mode('classic', 'Bombs and hostages', null),
+    mode('classic', 'Bombs and hostages', 'classic'),
     mode('war3', 'Races and ultimates', 'war3'),
     mode('zombie', 'Outlast the infection', 'zombie'),
     mode('csdm', 'Back in a second', 'csdm'),
