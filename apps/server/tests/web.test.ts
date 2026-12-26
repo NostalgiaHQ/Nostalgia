@@ -15,7 +15,8 @@ import {
   legacyPlay,
   sameOrigin,
   type ServerBackend,
-  staticFile
+  staticFile,
+  unseen
 } from '../src/web/http.ts'
 import { UPLOAD_PART } from '../src/shared/upload.ts'
 import type { UploadPart } from '../src/shared/types.ts'
@@ -560,6 +561,34 @@ test("a game file comes in parts from the container's own page, and from nowhere
     assert.equal((await send(good, bytes, {}, '/servers/1')).status, 404, "a server's own page has no uploads")
     assert.equal((await fetch(`${base}/api/upload?${good}`)).status, 405)
     assert.equal(taken.length, 2)
+  } finally {
+    close()
+  }
+})
+
+test('a password is taken over HTTPS or on the machine itself, and nowhere else', async () => {
+  for (const origin of ['https://game.example', 'http://localhost:8080', 'http://127.0.0.1:8080', 'http://[::1]:8080'])
+    assert.equal(unseen({ origin }), true, origin)
+  for (const origin of ['http://192.168.1.5:8080', 'http://localhost.example', 'http://127.0.0.1.example', 'null', ''])
+    assert.equal(unseen({ origin }), false, origin)
+  assert.equal(unseen({}), false)
+
+  const taken: unknown[] = []
+  const take = (arg: unknown) => void taken.push(arg)
+  const { base, close } = await serve({}, { steamPassword: take, steamCode: take, steamQr: take })
+  try {
+    const refused = (await (
+      await post(
+        base + '/api/steamPassword',
+        { password: 'secret' },
+        { Origin: 'http://192.168.1.5', 'X-Forwarded-Host': '192.168.1.5' }
+      )
+    ).json()) as { error?: string }
+    assert.match(refused.error ?? '', /over HTTPS/)
+    assert.deepEqual(taken, [])
+    await post(base + '/api/steamPassword', 'one', { Origin: base })
+    await post(base + '/api/steamQr', 'two')
+    assert.deepEqual(taken, ['one', 'two'])
   } finally {
     close()
   }

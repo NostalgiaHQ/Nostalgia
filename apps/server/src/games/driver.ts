@@ -6,6 +6,7 @@ import type { AdvertStore } from '../main/advert-store.ts'
 import type { ConsoleKind } from '../main/console.ts'
 import type { GameStatus } from '../main/registry.ts'
 import type { Server } from '../main/server.ts'
+import type { SteamDownload } from '../main/steam-download.ts'
 import type { Content } from '../main/web-content.ts'
 import type { GameView } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
@@ -144,6 +145,8 @@ export type FullGameHost = {
   changed: () => void
   /** The progress of a download, then null when it ends. */
   progress: (value: Progress | null) => void
+  /** The tool that downloads a host's own games from Steam (main/depot-tool.ts), where this host has it. */
+  steamTool?: readonly string[]
 }
 
 /** The full version of a game on its way into its folder, from the host. */
@@ -155,6 +158,8 @@ export type FullGameIntake = {
   cancel(id: string): Promise<void>
   /** Downloads the free patch the main file needs, whose licence the host has accepted. */
   finish(log: Log): Promise<void>
+  /** Brings the host's own copy from Steam, where the container can. */
+  steam?: SteamDownload
   /** Drops what is still coming in, and resolves once it has ended. */
   close(): Promise<void>
 }

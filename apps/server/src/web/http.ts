@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { playOrigin } from '../main/local-play.ts'
-import { channels, fleetChannels, type UploadPart } from '../shared/types.ts'
+import { channels, fleetChannels, secretChannels, type UploadPart } from '../shared/types.ts'
 import type { Channel } from '../main/controller.ts'
 import type { FleetChannel } from '../main/fleet.ts'
 import { UPLOAD_PART, UPLOAD_PATH } from '../shared/upload.ts'
@@ -74,6 +74,17 @@ export function sameOrigin(headers: Headers): boolean {
   } catch {
     return false
   }
+}
+
+/**
+ * Whether nobody on the way could read what a page sends: it came over HTTPS, if only as far as a reverse proxy, or
+ * from the machine itself. Browsers call the same pages secure contexts. The page's own address says which, as Docker
+ * hides the sender's.
+ */
+export function unseen({ origin }: Headers): boolean {
+  if (!origin || !URL.canParse(origin)) return false
+  const { protocol, hostname } = new URL(origin)
+  return protocol === 'https:' || /^(?:localhost|.+\.localhost|127(?:\.\d+){3}|\[::1\])$/.test(hostname)
 }
 
 /** The file under `ui` a request path names (`index` for the folder itself), or undefined for one outside it. */
@@ -178,6 +189,8 @@ async function call(
   if (!names.includes(name)) return json(res, 404, { error: 'No such call.' })
   if (!sameOrigin(req.headers)) return json(res, 403, { error: "Calls come from this server's own page." })
   if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { error: 'Send JSON.' })
+  if ((secretChannels as readonly string[]).includes(name) && !unseen(req.headers))
+    return json(res, 200, { error: 'Open this page over HTTPS, or on the machine itself, to send a password.' })
   const text = await body(req, LIMITS[name])
   if (text === undefined) return json(res, 413, { error: 'Too large.' })
   if (access?.aborted) return json(res, 401, { error: 'Sign in again.' })

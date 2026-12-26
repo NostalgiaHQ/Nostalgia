@@ -14,6 +14,12 @@ export function writeProblem(folder: string, error: unknown): Error {
   return error instanceof Error ? error : Error(String(error))
 }
 
+/** Throws unless the disk of `folder`, which exists, has room for `size` more bytes. */
+export function checkRoom(folder: string, size: number): void {
+  const { bavail, bsize } = fs.statfsSync(folder)
+  if (bavail * bsize < size) throw Object.assign(Error('No room.'), { code: 'ENOSPC' })
+}
+
 /** A new folder for one arrival, named after what arrives. What an earlier one left there is cleared away. */
 export function openIncoming(folder: string, name: string): string {
   const incoming = path.join(folder, INCOMING, name)

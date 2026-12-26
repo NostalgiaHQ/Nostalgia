@@ -601,3 +601,27 @@ test('a container runs servers of two games, each on its own files and its own e
     await again.close()
   }
 })
+
+test('a page can sign in to Steam only where the container has the tool, and for a game with a full version', async () => {
+  const without = fleet()
+  const tool = fleet({ steamTool: [process.execPath, '-e', 'setInterval(() => {}, 1000)'] })
+  const start = async (instance: typeof tool.fleet, game: unknown) => instance.handlers.steamQr(game) as Promise<Fleet>
+  const steamOf = (view: Fleet) => view.gameData.quake3.fullGame?.steam
+  try {
+    assert.equal(steamOf(without.fleet.view()), undefined)
+    await assert.rejects(start(without.fleet, 'quake3'), /can’t download from Steam/)
+    assert.deepEqual(steamOf(tool.fleet.view()), { step: 'idle' })
+    for (const game of ['cs16', 'another', undefined]) await assert.rejects(start(tool.fleet, game), /full version/)
+    // Answered at once, with the sign-in going on.
+    assert.deepEqual(steamOf(await start(tool.fleet, 'quake3')), { step: 'starting' })
+    await assert.rejects(async () => tool.fleet.handlers.steamCode({ game: 'quake3', code: 'AB12C' }), /isn’t asking/)
+    const stopped = (await tool.fleet.handlers.steamStop('quake3')) as Fleet
+    assert.deepEqual(steamOf(stopped), { step: 'idle' })
+    await assert.rejects(
+      async () => tool.fleet.handlers.steamPassword({ game: 'quake3', name: 'me', password: '' }),
+      /^Error: Enter your Steam password\.$/
+    )
+  } finally {
+    await Promise.all([without.fleet.close(), tool.fleet.close()])
+  }
+})

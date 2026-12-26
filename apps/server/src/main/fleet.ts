@@ -29,6 +29,7 @@ import { createPackStore } from './pack-store.ts'
 import { createGameData, type SharedGameData } from './game-data.ts'
 import { driverOf } from './games.ts'
 import type { FullGameIntake, GameDriver, Log } from '../games/driver.ts'
+import { steamAccount, steamCode, type SteamDownload } from './steam-download.ts'
 import { createUpdates } from './updates.ts'
 
 /** The most servers one container runs: as many as frag16.com lists from one address. */
@@ -151,6 +152,8 @@ export type FleetOptions = {
   webPort: number
   /** SteamCMD, where this host can download the game data with it. */
   steam?: readonly string[]
+  /** DepotDownloader, where this host can download a game its host owns with it (main/depot-tool.ts). */
+  steamTool?: readonly string[]
   /** What each server's controller gets from the host, beyond its own folders and what the fleet shares. */
   host: Omit<Host, 'root' | 'file' | 'steam' | 'changed' | 'updates' | 'gameData' | 'folder' | 'packs' | 'portProblem'>
   /** Puts the image's engine for `game` in a server's engine folder, as it opens or is added. */
@@ -258,7 +261,8 @@ export function createFleet(options: FleetOptions) {
       const intake = driverOf(game).fullGame?.({
         folder: folder(game),
         changed: refresh,
-        progress: value => events.emit('progress', { game, progress: value } satisfies GameProgress)
+        progress: value => events.emit('progress', { game, progress: value } satisfies GameProgress),
+        ...(options.steamTool ? { steamTool: options.steamTool } : {})
       })
       return intake ? [[game, intake] as const] : []
     })
@@ -267,6 +271,16 @@ export function createFleet(options: FleetOptions) {
     const intake = isGameId(game) ? intakes.get(game) : undefined
     if (!intake) throw Error('Choose a game whose full version this container can take in.')
     return intake
+  }
+  /** A page's call about Steam: the download from there of the game it names, and the fleet once `task` has run. */
+  const withSteam = async (
+    game: unknown,
+    task: (steam: SteamDownload, log: Log) => void | Promise<void>
+  ): Promise<Fleet> => {
+    const { steam } = intakeOf(game)
+    if (!steam) throw Error('This container can’t download from Steam with an account.')
+    await task(steam, logOf(game as GameId))
+    return view()
   }
   const files = (game: GameId): SharedFiles => {
     const shared = dataOf(game)
@@ -400,10 +414,15 @@ export function createFleet(options: FleetOptions) {
     adverts.clean()
   }
 
-  /** Runs a download of a game's files. The console of the game's first server shows it, as the container's log does. */
-  async function logged(game: GameId, task: (log: Log) => Promise<void>): Promise<Fleet> {
+  /** Where a download of a game's files is told: the console of the game's first server, and so the container's log. */
+  function logOf(game: GameId): Log {
     const first = serversOf(game)[0]
-    const log: Log = first ? first.server.log.bind(first.server) : () => {}
+    return first ? first.server.log.bind(first.server) : () => {}
+  }
+
+  /** Runs a download of a game's files, and tells how it went. */
+  async function logged(game: GameId, task: (log: Log) => Promise<void>): Promise<Fleet> {
+    const log = logOf(game)
     try {
       await task(log)
     } catch (error) {
@@ -437,6 +456,15 @@ export function createFleet(options: FleetOptions) {
       await intakeOf(game).cancel(String(id))
       return view()
     },
+    // The sign-ins answer at once. Every page then follows `fullGame.steam`.
+    steamQr: game => withSteam(game, (steam, log) => steam.start(log)),
+    steamPassword: input =>
+      withSteam((input as { game?: unknown } | null)?.game, (steam, log) => steam.start(log, steamAccount(input))),
+    steamCode: input => {
+      const { game, code } = (input ?? {}) as { game?: unknown; code?: unknown }
+      return withSteam(game, steam => steam.code(steamCode(code)))
+    },
+    steamStop: game => withSteam(game, steam => steam.stop()),
     // Those that still run on older files of the game. One that fails to start again says so itself.
     restartStale: async game => {
       if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')

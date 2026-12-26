@@ -7,6 +7,8 @@
 //   FRAG16_MAP_PACK  Frag16's map pack (default /opt/frag16-server/map-pack)
 //   FRAG16_WEB_PORT  the web server's TCP port, which no game server may take (default 8080)
 //   FRAG16_STEAMCMD  SteamCMD, for downloading the game data (default /opt/steamcmd/steamcmd.sh, where the image has it)
+//   FRAG16_STEAM_TOOL DepotDownloader, for downloading a game the host owns on Steam (default
+//                    /opt/depotdownloader/DepotDownloader, where the image has it)
 //   FRAG16_GAME_DATA set to steam to download Counter-Strike's missing game data at start, for hosts that never open
 //                    the page
 //   FRAG16_LISTED    set to 0 to keep the server off Xash3D's master servers and frag16.com's list (listed by default)
@@ -42,6 +44,7 @@ const quake3Seed = process.env.FRAG16_QUAKE3_SEED ?? '/opt/frag16-server/quake3-
 const port = Number(process.env.FRAG16_WEB_PORT ?? 8080)
 if (port === servicesPort()) throw Error('Use different ports for FRAG16_SERVICES_PORT and FRAG16_WEB_PORT.')
 const steamcmd = process.env.FRAG16_STEAMCMD ?? '/opt/steamcmd/steamcmd.sh'
+const steamTool = process.env.FRAG16_STEAM_TOOL ?? '/opt/depotdownloader/DepotDownloader'
 const pack = packAt(process.env.FRAG16_MAP_PACK ?? path.join('/opt/frag16-server', PACK_FOLDER))
 
 /** Each server's play page, made the first time it's asked for. */
@@ -58,6 +61,7 @@ const fleet = createFleet({
   folder,
   webPort: port,
   steam: fs.existsSync(steamcmd) ? [steamcmd] : undefined,
+  steamTool: fs.existsSync(steamTool) ? [steamTool] : undefined,
   host: {
     bundle: amxx.supported ? (process.env.FRAG16_AMXX ?? path.join('/opt/frag16-server', amxx.bundleName)) : null,
     pack,

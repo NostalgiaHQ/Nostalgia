@@ -209,7 +209,25 @@ export type GameData = { found: boolean; steam: boolean; downloading: boolean }
  * How far a container is with the full version of a game whose free files it can download: none of it, its main file
  * with the free patch still to come (`busy` while that downloads), or all of it. The host brings the main file.
  */
-export type FullGame = { step: 'none' | 'patch' | 'done'; busy: boolean }
+export type FullGame = {
+  step: 'none' | 'patch' | 'done'
+  busy: boolean
+  /** The host's own copy on its way from Steam, in a container that can fetch it. */
+  steam?: SteamState
+}
+
+/**
+ * A sign-in to Steam and the download after it. `qr` has the rows of the code to scan (`1` for a dark square), `code`
+ * waits for a Steam Guard code, and `confirm` for the host's yes in the Steam app. `idle` says why the last one failed.
+ */
+export type SteamState =
+  | { step: 'idle'; problem?: string }
+  | { step: 'starting' | 'confirm' | 'downloading' | 'checking' }
+  | { step: 'qr'; rows: string[] }
+  | { step: 'code'; from: 'app' | 'email'; wrong: boolean }
+
+/** A sign-in with a Steam account, for a game's full version. */
+export type SteamPassword = { game: GameId; name: string; password: string; code?: string }
 
 /** A part of the main file a page uploads, from byte `at` of `size`. `id` tells one upload from another. */
 export type UploadPart = { id: string; at: number; size: number; data: Uint8Array }
@@ -372,8 +390,15 @@ export const fleetChannels = [
   'downloadGame',
   'patchGame',
   'cancelUpload',
+  'steamQr',
+  'steamPassword',
+  'steamCode',
+  'steamStop',
   'restartStale',
   'refreshMaps',
   'checkUpdates',
   'seenUpdates'
 ] as const
+
+/** The calls that carry a secret: only over HTTPS, or from the machine the container runs on. */
+export const secretChannels: readonly (typeof fleetChannels)[number][] = ['steamPassword', 'steamCode']
