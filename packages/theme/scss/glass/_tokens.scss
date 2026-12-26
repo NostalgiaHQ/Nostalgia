@@ -146,12 +146,10 @@
   --scene: none;
 }
 
-// Quake III Arena's modes have no pictures: each has a scene in its own colour.
+// Quake III Arena's modes. One without a picture has a scene in its own colour.
 [data-mode="q3ffa"] {
   --accent: #ff6b4a;
-  --scene:
-    radial-gradient(90% 80% at 72% 28%, rgb(255 122 72 / 75%), transparent 60%),
-    linear-gradient(#3a0f0a, #6b2413 52%, #140606);
+  --scene: none;
 }
 
 [data-mode="q3tdm"] {
@@ -163,9 +161,7 @@
 
 [data-mode="q3duel"] {
   --accent: #e6c14a;
-  --scene:
-    radial-gradient(90% 80% at 72% 28%, rgb(240 200 90 / 70%), transparent 60%),
-    linear-gradient(#2c2206, #5c4712 52%, #120d04);
+  --scene: none;
 }
 
 [data-mode="q3ctf"] {

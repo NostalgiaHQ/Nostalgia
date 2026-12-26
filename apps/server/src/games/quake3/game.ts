@@ -1,11 +1,16 @@
 // Quake III Arena as the pages show it. Its main-process side is driver.ts.
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
-import type { Game, ModeInfo } from '../game.ts'
+import type { Game, ModeInfo, Picture } from '../game.ts'
 import { mapGroups } from './maps.ts'
 import { type Quake3Mode, quake3Mode } from './modes.ts'
 import type { Quake3Settings } from './settings.ts'
 
-const mode = (id: Quake3Mode, text: string): ModeInfo => ({ id, name: MODE_NAMES[id], text, picture: null })
+const mode = (id: Quake3Mode, text: string, picture: Picture | null): ModeInfo => ({
+  id,
+  name: MODE_NAMES[id],
+  text,
+  picture
+})
 
 export const quake3 = {
   id: 'quake3',
@@ -23,10 +28,10 @@ export const quake3 = {
     }
   },
   modes: [
-    mode('q3ffa', 'Everyone for themselves'),
-    mode('q3tdm', 'Two teams, most frags'),
-    mode('q3duel', 'One on one, winner stays'),
-    mode('q3ctf', 'Bring their flag home')
+    mode('q3ffa', 'Everyone for themselves', 'q3ffa'),
+    mode('q3tdm', 'Two teams, most frags', null),
+    mode('q3duel', 'One on one, winner stays', 'q3duel'),
+    mode('q3ctf', 'Bring their flag home', null)
   ],
   mapGroups: (maps: readonly string[]) => mapGroups(maps),
   modeOf: (settings: Quake3Settings) => settings.mode,
