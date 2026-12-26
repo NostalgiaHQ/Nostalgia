@@ -2,7 +2,7 @@
 // Cron runs the heartbeat every minute.
 import { connect } from "cloudflare:sockets";
 import { REGISTRY_PATH } from "@frag16/protocol";
-import { type Deps, handle } from "./api";
+import { type Deps, handle, listAddress } from "./api";
 import { sweep } from "./heartbeat";
 import { cryptoRandom } from "./ids";
 import type { Db } from "./store";
@@ -32,7 +32,7 @@ export default {
     // The list changes every few minutes and every visitor asks for it: Cloudflare's cache answers most of them.
     if (request.method === "GET" && url.pathname === REGISTRY_PATH) {
       const cache = caches.default;
-      const key = new Request(url.origin + REGISTRY_PATH);
+      const key = new Request(listAddress(url));
       const cached = await cache.match(key);
       if (cached) return cached;
       const response = await handle(request, deps(env));

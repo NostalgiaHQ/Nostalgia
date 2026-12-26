@@ -75,7 +75,7 @@ describe("server app and registry", () => {
     const listener = await listenForStatus(port, () => status);
     cleanups.push(() => listener.close());
     const result = await probe(nodeDial, "127.0.0.1", port, "abcdefghijklmnopqrstuvwx");
-    expect(result).toEqual({ ok: true, status: { nonce: "abcdefghijklmnopqrstuvwx", ...status } });
+    expect(result).toEqual({ ok: true, status: { nonce: "abcdefghijklmnopqrstuvwx", game: "cs16", ...status } });
   });
 
   it("knows every mode the app reports, by the same ids", async () => {

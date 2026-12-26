@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { RegisterResponse, ServerList, type StatusReply } from "@frag16/protocol";
-import { countryOf, type Deps, handle, isPrivate } from "./api";
+import { GameServerList, RegisterResponse, ServerList, type StatusReply } from "@frag16/protocol";
+import { countryOf, type Deps, handle, isPrivate, listAddress } from "./api";
 import { findByAddress, MAX_PER_IP } from "./store";
 import { memoryDb } from "./testing/db";
 import { type Answer, fakeDial, httpJson, nonceOf } from "./testing/socket";
@@ -13,6 +13,7 @@ const status = (nonce: string): StatusReply => ({
   players: 3,
   bots: 2,
   slots: 16,
+  game: "cs16",
   mode: "zombie",
   version: "0.1.0",
 });
@@ -154,6 +155,31 @@ describe("GET /api/servers", () => {
     ]);
     // Nothing secret leaves the registry.
     expect(JSON.stringify(list)).not.toMatch(/token|hash/);
+  });
+
+  it("keeps Quake III Arena's servers for those who ask for every game", async () => {
+    const { deps } = setup((request) => {
+      const quake = { game: "quake3", mode: "q3duel", edition: "demo", map: "q3tourney2", name: "Duels" } as const;
+      const port = /:(\d+)\r\n/.exec(request)?.[1];
+      return httpJson({ ...status(nonceOf(request)), ...(port === "27960" ? quake : {}) });
+    });
+    for (const port of [27015, 27960]) expect((await handle(post({ port }), deps)).status).toBe(201);
+    const get = async (query: string) =>
+      (await handle(new Request(`https://frag16.com/api/servers${query}`), deps)).json();
+    // What a released desktop client asks, and checks.
+    expect(ServerList.parse(await get("")).servers.map((server) => server.name)).toEqual(["Frag16 Classic"]);
+    const all = GameServerList.parse(await get("?games=all")).servers;
+    expect(all.map((server) => [server.name, server.game, server.mode])).toEqual([
+      ["Duels", "quake3", "q3duel"],
+      ["Frag16 Classic", "cs16", "zombie"],
+    ]);
+  });
+
+  it("caches the two lists apart, and no others", () => {
+    const address = (query: string) => listAddress(new URL(`https://frag16.com/api/servers${query}`));
+    expect(address("")).toBe("https://frag16.com/api/servers");
+    expect(address("?games=all")).toBe("https://frag16.com/api/servers?games=all");
+    expect(address("?bust=1")).toBe("https://frag16.com/api/servers");
   });
 
   it("answers other paths and methods plainly", async () => {

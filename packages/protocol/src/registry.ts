@@ -25,8 +25,16 @@ export const REREGISTER_INTERVAL = 30 * 60;
 /** A one-time value the registry sends with each check; the reply must carry it back. */
 export const Nonce = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 
+/** Add to REGISTRY_PATH for every game's servers. Without it the list has Counter-Strike's only (see ServerList). */
+export const ALL_GAMES_QUERY = "?games=all";
+
+/** The games a listed server can run, by the ids its status reply names them with. An id is never renamed or reused. */
+export const LISTED_GAMES = ["cs16", "quake3"] as const;
+export const ListedGame = z.enum(LISTED_GAMES);
+export type ListedGame = z.infer<typeof ListedGame>;
+
 /**
- * The game modes a Frag16 Server runs, by the ids its status reply names them with: classic, Zombie Plague, and
+ * Counter-Strike's game modes, by the ids a server's status reply names them with: classic, Zombie Plague, and
  * Warcraft 3 Frozen Throne. Servers since 0.1.0 send these, so an id is never renamed or reused; a new mode is added at
  * the end.
  */
@@ -36,11 +44,23 @@ export type GameMode = z.infer<typeof GameMode>;
 
 /** A listed server's mode when it sent none, or one this registry doesn't know yet (a newer release's). */
 export const UNKNOWN_MODE = "unknown";
-/** A mode on the list: one of GAME_MODES, or UNKNOWN_MODE. */
+/** A mode on Counter-Strike's list: one of GAME_MODES, or UNKNOWN_MODE. */
 export const ListedMode = z.enum([...GAME_MODES, UNKNOWN_MODE]);
 export type ListedMode = z.infer<typeof ListedMode>;
-/** A mode as a server reports it: one that's missing or unknown reads as UNKNOWN_MODE, and the server is still listed. */
+
+/** Quake III Arena's modes, as GAME_MODES are Counter-Strike's: free for all, team deathmatch, tournament and flags. */
+export const QUAKE3_MODES = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] as const;
+export const ListedQuake3Mode = z.enum([...QUAKE3_MODES, UNKNOWN_MODE]);
+export type ListedQuake3Mode = z.infer<typeof ListedQuake3Mode>;
+
+/** Which of Quake III Arena's files a server runs on: the free demo's, or the full game's. */
+export const Edition = z.enum(["demo", "full"]);
+export type Edition = z.infer<typeof Edition>;
+
+/** A mode as a Counter-Strike server's play page reports it: one that's missing or unknown reads as UNKNOWN_MODE. */
 export const ReportedMode = ListedMode.catch(UNKNOWN_MODE);
+/** A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list. */
+export const ReportedGameMode = z.enum([...GAME_MODES, ...QUAKE3_MODES, UNKNOWN_MODE]).catch(UNKNOWN_MODE);
 
 const Port = z.int().min(1024).max(65535);
 const services = {
@@ -93,12 +113,15 @@ export const StatusReply = z.object({
   players: z.int().min(0).max(64),
   bots: z.int().min(0).max(64),
   slots: z.int().min(1).max(64),
-  mode: ReportedMode,
+  /** Servers from before there was a second game send none. */
+  game: ListedGame.default("cs16"),
+  mode: ReportedGameMode,
+  edition: Edition.optional().catch(undefined),
   version: z.string().max(32),
 });
 export type StatusReply = z.infer<typeof StatusReply>;
 
-/** One server in GET /api/servers. Times are in milliseconds. */
+/** One Counter-Strike server in GET /api/servers. Times are in milliseconds. */
 export const ListedServer = z.object({
   ...services,
   id: z.string(),
@@ -120,8 +143,26 @@ export const ListedServer = z.object({
 });
 export type ListedServer = z.infer<typeof ListedServer>;
 
+/**
+ * GET /api/servers: Counter-Strike's servers. Released desktop clients and play pages check the whole reply against
+ * this, so one server with a mode they don't know would cost them the list: another game's servers never go in it.
+ */
 export const ServerList = z.object({
   servers: z.array(ListedServer),
   generatedAt: z.number(),
 });
 export type ServerList = z.infer<typeof ServerList>;
+
+/** One server in GET /api/servers?games=all, told apart by its game. */
+export const ListedGameServer = z.discriminatedUnion("game", [
+  ListedServer.extend({ game: z.literal("cs16") }),
+  ListedServer.extend({ game: z.literal("quake3"), mode: ListedQuake3Mode, edition: Edition.optional() }),
+]);
+export type ListedGameServer = z.infer<typeof ListedGameServer>;
+
+/** GET /api/servers?games=all: every game's servers. */
+export const GameServerList = z.object({
+  servers: z.array(ListedGameServer),
+  generatedAt: z.number(),
+});
+export type GameServerList = z.infer<typeof GameServerList>;
