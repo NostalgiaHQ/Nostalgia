@@ -3,17 +3,14 @@
 // (games/<id>/modes.ts); shared/games.ts asks the game for a server's mode (modeOf).
 
 /**
- * The game modes frag16.com lists, by the ids it knows them by (`GAME_MODES` in packages/protocol). Released servers
- * send them, so an id is never renamed; a new mode goes at the end, there first.
+ * Each game's modes, by the ids frag16.com's list knows them by (`GAME_MODES` and `QUAKE3_MODES` in packages/protocol).
+ * Released servers send them, so an id is never renamed; a new mode goes at the end of its game's, there first.
  */
-export const LISTED_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame'] as const
-export type ListedMode = (typeof LISTED_MODES)[number]
+export const CS16_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame'] as const
+export const QUAKE3_MODES = ['q3ffa', 'q3tdm', 'q3duel', 'q3ctf'] as const
 
-/**
- * Every mode a server can run: those frag16.com lists, then Quake III Arena's, which it doesn't know. A server of a
- * game it doesn't list stays off its list (the driver's `unlisted`).
- */
-export const GAME_MODES = [...LISTED_MODES, 'q3ffa', 'q3tdm', 'q3duel', 'q3ctf'] as const
+/** Every mode a server can run. */
+export const GAME_MODES = [...CS16_MODES, ...QUAKE3_MODES] as const
 export type GameMode = (typeof GAME_MODES)[number]
 /** Each mode's name, as the page shows it. */
 export const MODE_NAMES: Readonly<Record<GameMode, string>> = {

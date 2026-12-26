@@ -618,8 +618,8 @@ test('the rotation tells the players once, half a minute ahead, then changes the
   assert.equal(run.mapSince, due.until + 1)
 })
 
-test("frag16.com has no place for Quake III Arena, and its files are the host's to bring", async () => {
-  assert.equal(quake3Driver.unlisted, true)
+test("frag16.com's play page doesn't have Quake III Arena, and its files are the host's to bring", async () => {
+  assert.equal(quake3Driver.ownPlayOnly, true)
   assert.equal(quake3Driver.canDownload(['steamcmd']), false)
   assert.match(NO_DOWNLOAD, /Copy baseq3 from your own copy of the game, or demoq3 from the free demo/)
   await assert.rejects(

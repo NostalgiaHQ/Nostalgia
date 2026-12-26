@@ -4,6 +4,7 @@
 import type { SpawnOptions } from 'node:child_process'
 import type { AdvertStore } from '../main/advert-store.ts'
 import type { ConsoleKind } from '../main/console.ts'
+import type { GameStatus } from '../main/registry.ts'
 import type { Server } from '../main/server.ts'
 import type { GameView } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
@@ -107,6 +108,8 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   served(pack: string | null): { own: string; pack: string | null; packFiles?: string }
   /** What the game's pages get beyond the common snapshot. */
   view(): GameView
+  /** What the game adds to the status frag16.com's list shows. */
+  status?(): GameStatus
   /** Settings were read from disk and checked; true writes the checked ones back, as after an upgrade of their form. */
   loaded?(previous: Record<string, unknown>, settings: S): boolean
   /** A page's save, checked as settings: the ones to save, or an error for what the page may not change. */
@@ -126,8 +129,11 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
 export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> = {
   /** The engine's name, as the log says it. */
   engine: string
-  /** frag16.com's list has no place for this game's servers, so they stay off it and have no web play from it. */
-  unlisted?: boolean
+  /**
+   * frag16.com's play page doesn't have this game: its listed servers are played from the host's own page, and nothing
+   * is offered to the site's.
+   */
+  ownPlayOnly?: boolean
   runtime: GameEngine
   /** This host can download the game's own files: `steam` is SteamCMD, where it has it. */
   canDownload(steam?: readonly string[]): boolean

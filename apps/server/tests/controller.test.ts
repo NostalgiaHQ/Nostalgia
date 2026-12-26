@@ -221,9 +221,23 @@ test('only a server set to be listed goes on frag16.com, while it is online', as
   }
 })
 
-test('a server of a game frag16.com has no place for stays off its list, and its snapshot names its game', async () => {
+test('a Quake III Arena server is listed with its game, but offers the site no play page of its own', async () => {
   const registry = await fakeRegistry()
-  const arena = host({ registry: registry.url, version: '0.1.0' })
+  // The shared listener, as the controller calls it: it keeps what it was given.
+  const attached: { status: () => unknown; play: unknown }[] = []
+  const services = {
+    port: 27023,
+    attach: (_port: number, _bind: string, routes: { status: () => unknown }, play: unknown) => {
+      attached.push({ status: routes.status, play })
+      return Promise.resolve()
+    },
+    detach: () => Promise.resolve(),
+    available: () => true,
+    registration: () => ({ servicePort: 27023, fingerprints: undefined }),
+    localPlay: () => undefined,
+    finished: () => Promise.resolve()
+  } as unknown as Parameters<typeof createController>[0]['services']
+  const arena = host({ registry: registry.url, version: '0.1.0', services, directDir: os.tmpdir() })
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-quake3-'))
   fs.mkdirSync(path.join(folder, 'demoq3'))
   fs.writeFileSync(path.join(folder, 'demoq3', 'pak0.pk3'), '')
@@ -245,9 +259,23 @@ test('a server of a game frag16.com has no place for stays off its list, and its
     )
 
     controller.server.update('Online', { name: 'Arena', map: 'q3dm17', players: 0, bots: 0, slots: 8 })
-    await new Promise(resolve => setTimeout(resolve, 50))
-    assert.deepEqual(registry.methods, [], 'the registry is never asked')
-    assert.equal(controller.snapshot().listing, undefined)
+    await until(() => controller.snapshot().listing?.status === 'listed')
+    assert.deepEqual(registry.methods, ['POST'])
+    assert.equal(attached.length, 1)
+    assert.deepEqual(attached[0]?.status(), {
+      name: 'Arena',
+      map: 'q3dm17',
+      players: 0,
+      bots: 0,
+      slots: 8,
+      game: 'quake3',
+      mode: 'q3ffa',
+      edition: 'demo',
+      version: '0.1.0',
+      servicePort: 27023,
+      fingerprints: undefined
+    })
+    assert.equal(attached[0]?.play, undefined, "frag16.com's play page doesn't have the game")
 
     // Counter-Strike's own calls are refused, and so is a save that would make it another game's server.
     assert.throws(() => controller.handlers.admins(undefined), /Quake III Arena servers have no admins/)

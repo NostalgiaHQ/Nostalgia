@@ -17,6 +17,7 @@ export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Se
     checkMap: (settings, map) => checkData(settings.folder, map),
     served: () => ({ own: path.join(root, SERVED), pack: null }),
     view: () => ({ edition: editionIn(host.settings().folder) }),
+    status: () => ({ edition: editionIn(host.settings().folder) ?? undefined }),
     incoming: next => next,
     // The mode is the game type, which the server reads as it starts.
     startup: settings => settings.mode,

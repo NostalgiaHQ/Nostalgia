@@ -21,7 +21,7 @@ import {
 } from '../src/games/cs16/map-pack.ts'
 import { fitMaps, mapGroups, mapsFor, STOCK_MAPS, startingMaps } from '../src/games/cs16/maps.ts'
 import { withMode } from '../src/games/cs16/modes.ts'
-import { LISTED_MODES as GAME_MODES } from '../src/shared/modes.ts'
+import { CS16_MODES as GAME_MODES } from '../src/shared/modes.ts'
 import type { Cs16Settings as Settings } from '../src/games/cs16/settings.ts'
 
 function temp(t: TestContext): string {
