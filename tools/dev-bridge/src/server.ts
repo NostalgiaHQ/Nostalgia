@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 import * as amxx from "../../../apps/server/src/games/cs16/amxx.ts";
 import { prepareBots } from "../../../apps/server/src/games/cs16/bots.ts";
 import * as config from "../../../apps/server/src/main/config.ts";
+// The dev game server runs Counter-Strike: its own check gives back its own settings.
+import { validate } from "../../../apps/server/src/games/cs16/config.ts";
 import * as launcher from "../../../apps/server/src/games/cs16/launch.ts";
 import type { Launch } from "../../../apps/server/src/games/driver.ts";
 import * as runtime from "../../../apps/server/src/main/runtime.ts";
@@ -90,7 +92,7 @@ if (!BUNDLE || amxx.available(BUNDLE, PLUGINS)) {
   console.warn(
     `AMX Mod X isn't built${PLUGINS.length ? ` with ${PLUGINS.join(", ")}` : ""}: run \`npm run build:amxx --prefix apps/server\`. Starting without plugins.`,
   );
-  const { name, rules, bots, slots } = config.validate(data);
+  const { name, rules, bots, slots } = validate(data);
   launch = plainLaunch(
     { engine: ENGINE, gameDir: GAME_DIR, port: PORT, map: MAP, name, rules, bots, slots },
     launcher.writeConfig,

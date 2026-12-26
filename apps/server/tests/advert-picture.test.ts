@@ -7,6 +7,7 @@ import { createAdvertStore, hashOf } from '../src/main/advert-store.ts'
 import { advertId, advertSprite, installAdvert, spriteName } from '../src/main/advert.ts'
 import { catalog, validateAmxx } from '../src/games/cs16/amxx.ts'
 import { defaults } from '../src/main/config.ts'
+import { cs16 } from './cs16.ts'
 import { createController, type Host } from '../src/main/controller.ts'
 import { imageToSprite } from '../src/shared/advert-image.ts'
 import {
@@ -204,7 +205,7 @@ test('the controller refuses a picture whose bytes do not fit its size, and a ha
   assert.throws(() => controller.handlers.advertPreview('f'.repeat(64)), /no longer stored/)
   assert.throws(() => controller.handlers.advertPreview('../../etc/passwd'), /no longer stored/)
   assert.throws(() => controller.handlers.advertPreview(7), /no longer stored/)
-  const settings = controller.settings()
+  const settings = cs16(controller.settings())
   const options = { ...settings.amxx.options, [advertId]: { picture: 'f'.repeat(64) } }
   assert.throws(
     () => controller.handlers.save({ ...settings, amxx: { ...settings.amxx, options } }),

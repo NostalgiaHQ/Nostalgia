@@ -166,6 +166,8 @@ export type CommonSnapshot = {
 }
 
 export type Snapshot = CommonSnapshot & GameSnapshot
+/** The snapshot of a server of one game. */
+export type SnapshotOf<Id extends GameId> = Extract<Snapshot, { game: Id }>
 
 /** How this Frag16 Server was installed, which decides how it updates. */
 export type Install = 'desktop' | 'docker'

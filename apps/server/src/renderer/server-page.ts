@@ -1,10 +1,10 @@
 // What the desktop app and the Docker page share: the parts that show one server, started and kept in step with the
 // store. Each page adds its own windows around them.
 import * as changeMode from './change-mode.ts'
-import { GAMES, type Section } from '../shared/games.ts'
+import { type GameId, GAMES, type Section } from '../shared/games.ts'
 import type { Snapshot } from '../shared/types.ts'
 import { LEFT_TOAST_MS, tabStorage, takeLeftNote } from './left-note.ts'
-import { initNav } from './nav.ts'
+import { initNav, showSections } from './nav.ts'
 import { notify } from './notify.ts'
 import * as admins from './panels/admins.ts'
 import * as appearance from './panels/appearance.ts'
@@ -19,6 +19,21 @@ import * as store from './store.ts'
 
 /** The failure the host has been told of: its line stays under the server's name, and the toast says it once. */
 let told: string | undefined
+/** The game whose sections the page shows. */
+let shown: GameId | undefined
+/** Counter-Strike's own parts are built, which takes its catalog: a page may open on a server of another game. */
+let cs16Started = false
+
+/** Shows the sections of a snapshot's game, and builds the game's own parts the first time a server of it shows. */
+function showGame(snapshot: Snapshot): void {
+  if (snapshot.game === 'cs16' && !cs16Started) {
+    cs16Started = true
+    plugins.init(snapshot)
+  }
+  if (snapshot.game === shown) return
+  shown = snapshot.game
+  showSections(GAMES[snapshot.game].sections)
+}
 
 /** Starts every part with the first snapshot. `strips` are the page's lists of sections (nav.ts). */
 export function startServer(snapshot: Snapshot, strips: readonly [HTMLElement, (readonly Section[])?][]): void {
@@ -29,10 +44,10 @@ export function startServer(snapshot: Snapshot, strips: readonly [HTMLElement, (
   document.documentElement.classList.toggle('mac', api.mac)
   store.apply(snapshot)
   const data = store.current()
-  initNav(GAMES[data.settings.game].sections, strips)
+  initNav(strips)
+  showGame(snapshot)
   hero.init(setup.open)
   rotation.init(data)
-  plugins.init(data)
   settings.init()
   players.init()
   admins.init()
@@ -62,6 +77,7 @@ export function startServer(snapshot: Snapshot, strips: readonly [HTMLElement, (
 export function replaceServer(snapshot: Snapshot): void {
   for (const panel of [rotation, plugins, settings, admins]) panel.reset()
   told = snapshot.state.error
+  showGame(snapshot)
   store.apply(snapshot)
   terminal.reset(snapshot.logs)
   void hero.findPlayPage()

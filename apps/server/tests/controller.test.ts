@@ -6,6 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { defaults } from '../src/main/config.ts'
+import { cs16 } from './cs16.ts'
 import { createController, type Host } from '../src/main/controller.ts'
 import { ENGINE_PIN } from '../src/main/engine-pin.ts'
 import { build, RELEASE_FILE } from '../src/main/runtime.ts'
@@ -220,6 +221,47 @@ test('only a server set to be listed goes on frag16.com, while it is online', as
   }
 })
 
+test('a server of a game frag16.com has no place for stays off its list, and its snapshot names its game', async () => {
+  const registry = await fakeRegistry()
+  const arena = host({ registry: registry.url, version: '0.1.0' })
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-quake3-'))
+  fs.mkdirSync(path.join(folder, 'demoq3'))
+  fs.writeFileSync(path.join(folder, 'demoq3', 'pak0.pk3'), '')
+  fs.writeFileSync(
+    arena.file,
+    JSON.stringify({ ...defaults('q3ffa'), lan: true, listed: true, port: await freePort(), folder })
+  )
+  const controller = createController(arena)
+  try {
+    const snapshot = controller.snapshot()
+    assert.equal(snapshot.game, 'quake3')
+    assert.equal(snapshot.settings.game, 'quake3')
+    assert.deepEqual(snapshot.maps, ['q3dm1', 'q3dm7', 'q3dm17', 'q3tourney2'], 'the maps the demo has')
+    assert.deepEqual([snapshot.gameData.found, snapshot.gameData.steam, snapshot.installed], [true, false, false])
+    if (snapshot.game === 'quake3') assert.equal(snapshot.edition, 'demo')
+    assert.ok(
+      controller.server.logs.some(entry => entry.message === 'Install the ioquake3 engine under Game files.'),
+      "the log names the game's own engine"
+    )
+
+    controller.server.update('Online', { name: 'Arena', map: 'q3dm17', players: 0, bots: 0, slots: 8 })
+    await new Promise(resolve => setTimeout(resolve, 50))
+    assert.deepEqual(registry.methods, [], 'the registry is never asked')
+    assert.equal(controller.snapshot().listing, undefined)
+
+    // Counter-Strike's own calls are refused, and so is a save that would make it another game's server.
+    assert.throws(() => controller.handlers.admins(undefined), /Quake III Arena servers have no admins/)
+    assert.throws(() => controller.handlers.save(defaults('classic')), /A server keeps its game/)
+    await assert.rejects(
+      Promise.resolve().then(() => controller.handlers.downloadGame(undefined)),
+      /can't download Quake III Arena's files/
+    )
+  } finally {
+    await controller.close()
+    await registry.close()
+  }
+})
+
 /** A listed server's controller on a free port, with a map pack, a console that notes what it's sent, and the registry. */
 async function listedServer() {
   const registry = await fakeRegistry()
@@ -328,7 +370,7 @@ test("every call a page makes has a handler: the controller's own or its game's"
   for (const name of channels) assert.equal(typeof controller.handlers[name], 'function', name)
   // Counter-Strike's own: the admin plugin's list, and what its pages get beyond the common snapshot.
   assert.deepEqual(await controller.handlers.admins(undefined), { admins: [], invites: [], bans: [] })
-  const snapshot = controller.snapshot()
+  const snapshot = cs16(controller.snapshot())
   assert.ok(Array.isArray(snapshot.catalog) && snapshot.catalog.length > 0)
   assert.equal(snapshot.botsInstalled, false)
   assert.ok(snapshot.maps.includes(snapshot.settings.map))

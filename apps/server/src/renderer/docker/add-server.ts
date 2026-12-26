@@ -8,11 +8,13 @@ import { notify } from '../notify.ts'
 import { closable, openWindow } from '../windows.ts'
 import { fleetApi } from './api.ts'
 import { current, type ListData, server as serverNow, setFleet } from './store.ts'
-import { addBlock, modeName, newDraft, portCheck, sources } from './view.ts'
+import { addBlock, modeName, modeSlots, newDraft, portCheck, sources } from './view.ts'
 
 let tiles: ModeTiles | undefined
 /** The host typed a name: picking another mode leaves it. */
 let named = false
+/** The host chose the number of players: picking another mode leaves it. */
+let sized = false
 let saving = false
 /** What the page does with a server that was just added. */
 let added: (id: number) => void = () => undefined
@@ -75,6 +77,7 @@ export function openAdd(from?: FleetServer): void {
   const data = current()
   const values = newDraft(data.fleet, from)
   named = !!from
+  sized = !!from
   saving = false
   $('#serverDialogTitle').textContent = from ? `Duplicate ${from.name}` : 'Add a server'
   tiles?.set(values.mode)
@@ -139,6 +142,8 @@ export function init(onAdded: (id: number) => void): void {
     const data = current()
     // A name the host didn't type follows the mode: "Frag16 War3FT" for a War3FT server.
     if (!named) field('newName').value = modeName(picked, data.fleet.servers)
+    // So do the players: each game has its own usual number.
+    if (!sized) field('newSlots').value = String(modeSlots(picked))
     fillSources(data)
   })
   $('#serverForm').addEventListener('submit', event => {
@@ -153,6 +158,9 @@ export function init(onAdded: (id: number) => void): void {
   })
   field('newName').addEventListener('input', () => {
     named = true
+  })
+  field('newSlots').addEventListener('input', () => {
+    sized = true
   })
   const confirm = $<HTMLDialogElement>('#deleteDialog')
   closable(confirm)

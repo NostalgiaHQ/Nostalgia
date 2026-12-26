@@ -1,6 +1,6 @@
 // The Change mode window, for the server the page shows: another mode takes the place of the one it runs. A running
 // server stops first, and starts again in the new mode.
-import { modeInfo, modeOf, withMode } from '../shared/games.ts'
+import { type GameId, modeInfo, modeOf, withMode } from '../shared/games.ts'
 import { $, errorMessage } from './dom.ts'
 import { modeTiles, type ModeTiles } from './mode-tiles.ts'
 import { notify } from './notify.ts'
@@ -11,6 +11,8 @@ import { closable, openWindow } from './windows.ts'
 const api = () => window.frag16
 const dialog = () => $<HTMLDialogElement>('#modeDialog')
 let tiles: ModeTiles | undefined
+/** The game whose modes the tiles show: a server changes mode within its game. */
+let offered: GameId | undefined
 let switching = false
 
 function showError(message = ''): void {
@@ -21,7 +23,12 @@ function showError(message = ''): void {
 
 export function openModes(): void {
   showError()
-  tiles?.set(modeOf(current().settings))
+  const { settings } = current()
+  if (offered !== settings.game) {
+    offered = settings.game
+    tiles = modeTiles($('#modeTiles'), () => render(current()), offered)
+  }
+  tiles?.set(modeOf(settings))
   openWindow(dialog())
   render(current())
 }
@@ -51,7 +58,6 @@ async function change(): Promise<void> {
 
 export function init(): void {
   closable(dialog())
-  tiles = modeTiles($('#modeTiles'), () => render(current()))
   $('#modeForm').addEventListener('submit', event => {
     event.preventDefault()
     void change()

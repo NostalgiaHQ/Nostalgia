@@ -5,6 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { supported } from '../src/games/cs16/amxx.ts'
 import { defaults } from '../src/main/config.ts'
+import { cs16 } from './cs16.ts'
 import {
   createFleet,
   editedSettings,
@@ -95,7 +96,7 @@ test("a new server starts from the defaults or another's rules, bots and maps, w
     ],
     amxx: { enabled: true, plugins: ['ultimate_sounds', 'war3ft'], options: {} }
   }
-  const settings = newSettings(base, { name: 'Copy', mode: 'zombie', port: 27017, slots: 10 })
+  const settings = cs16(newSettings(base, { name: 'Copy', mode: 'zombie', port: 27017, slots: 10 }))
   assert.equal(settings.name, 'Copy')
   assert.equal(settings.port, 27017)
   assert.equal(settings.rules.friendlyFire, true)
@@ -106,7 +107,7 @@ test("a new server starts from the defaults or another's rules, bots and maps, w
   const zombie = newSettings(defaults('zombie'), { name: 'Zombies', mode: 'zombie', port: 27017, slots: 10 })
   if (supported) assert.equal(zombie.map, 'zm_dust2')
   assert.throws(() => newSettings(defaults(), { name: '-bad', mode: 'classic', port: 27017, slots: 10 }), /name/)
-  const edited = editedSettings(base, { name: 'Renamed', mode: 'classic', port: 27020, slots: 12 })
+  const edited = cs16(editedSettings(base, { name: 'Renamed', mode: 'classic', port: 27020, slots: 12 }))
   assert.deepEqual({ ...edited, name: base.name, port: base.port, slots: base.slots, amxx: base.amxx }, base)
   assert.deepEqual(edited.amxx.plugins, ['ultimate_sounds'])
 })
@@ -256,7 +257,7 @@ test("a new server can start from another server's rules, bots and maps", async 
   })
   try {
     await add(instance, { ...draft, from: 1 })
-    const copy = instance.get(2)!.settings()
+    const copy = cs16(instance.get(2)!.settings())
     assert.equal(copy.rules.friendlyFire, true)
     assert.equal(copy.rules.startMoney, 4000)
     await assert.rejects(add(instance, { ...draft, port: 27017, from: 7 }), /gone/)
@@ -392,7 +393,8 @@ test("each game's files have their folder in the container, which a server's set
     assert.equal(instance.get(2)!.settings().folder, folder('cs16'))
     assert.equal(JSON.parse(fs.readFileSync(path.join(data, 'servers/2/server.json'), 'utf8')).folder, folder('cs16'))
     assert.deepEqual(instance.view().gameData, {
-      cs16: { found: false, steam: false, downloading: false, folder: folder('cs16') }
+      cs16: { found: false, steam: false, downloading: false, folder: folder('cs16') },
+      quake3: { found: false, steam: false, downloading: false, folder: folder('quake3') }
     })
     gameFiles(folder('cs16'))
     assert.equal(instance.view().gameData.cs16.found, true)
@@ -473,4 +475,74 @@ test("the shared game data asks its game's driver whether the files are there an
     withSteam.download(() => {}),
     /without Steam only/
   )
+})
+
+test('a container runs servers of two games, each on its own files and its own engine', async () => {
+  const data = temp('volume')
+  const folder = (game: string) => path.join(data, 'files', game)
+  const seeded: string[] = []
+  const options: FleetOptions = {
+    data,
+    folder,
+    webPort: 8080,
+    host: { bundle: null, hasTray: false, fixed: { lan: true, listed: false }, install: 'docker' },
+    seed: (root, game) => seeded.push(`${path.relative(data, root)} ${game}`)
+  }
+  const instance = createFleet(options)
+  try {
+    const arena = { name: 'Frag16 Arena', mode: 'q3ffa', port: 27960, slots: 8, from: null }
+    const list = await add(instance, arena)
+    assert.deepEqual(
+      list.servers.map(server => [server.id, server.game, server.mode, server.map]),
+      [
+        [1, 'cs16', 'classic', 'de_dust2'],
+        [2, 'quake3', 'q3ffa', 'q3dm17']
+      ]
+    )
+    const settings = instance.get(2)!.settings()
+    assert.equal(settings.folder, folder('quake3'))
+    assert.equal(instance.get(1)!.settings().folder, folder('cs16'))
+    assert.deepEqual(seeded, ['engine-v1 cs16', path.join('servers', '2', 'engine-v1') + ' quake3'])
+
+    // A server keeps its game: it is neither copied into another game's server nor moved to one.
+    await assert.rejects(add(instance, { ...arena, name: 'Copy', port: 27961, from: 1 }), /Counter-Strike 1\.6's modes/)
+    await assert.rejects(
+      Promise.resolve(instance.handlers.editServer({ ...arena, id: 2, mode: 'zombie' })),
+      /Quake III Arena's modes/
+    )
+    const copy = await add(instance, { ...arena, name: 'Duel', mode: 'q3duel', port: 27961, from: 2 })
+    assert.deepEqual(
+      copy.servers.map(server => server.mode),
+      ['classic', 'q3ffa', 'q3duel']
+    )
+
+    // The demo's files have no Capture the Flag map, so a server of it is not made on them.
+    fs.mkdirSync(path.join(folder('quake3'), 'demoq3'), { recursive: true })
+    fs.writeFileSync(path.join(folder('quake3'), 'demoq3', 'pak0.pk3'), '')
+    assert.equal(instance.view().gameData.quake3.found, true)
+    assert.equal(instance.view().gameData.cs16.found, false, "another game's files are not this one's")
+    await assert.rejects(
+      add(instance, { ...arena, name: 'Flags', mode: 'q3ctf', port: 27962 }),
+      /Capture the Flag needs the full game/
+    )
+    await assert.rejects(
+      Promise.resolve(instance.handlers.downloadGame('quake3')),
+      /can't download Quake III Arena's files/
+    )
+  } finally {
+    await instance.close()
+  }
+
+  // The container starts again: each server's engine folder is seeded for the game its settings name.
+  seeded.length = 0
+  const again = createFleet(options)
+  try {
+    assert.deepEqual(seeded, [
+      'engine-v1 cs16',
+      path.join('servers', '2', 'engine-v1') + ' quake3',
+      path.join('servers', '3', 'engine-v1') + ' quake3'
+    ])
+  } finally {
+    await again.close()
+  }
 })

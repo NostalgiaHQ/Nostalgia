@@ -1,6 +1,6 @@
 // The map selectors (the Server tab's, Settings' and each rotation row's). They list the maps the server's game mode
 // offers, which change with the mode, so each refills when the list does.
-import { mapGroups } from '../games/cs16/maps.ts'
+import { gameOfMode } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
 import { element } from './dom.ts'
 
@@ -9,7 +9,7 @@ import { element } from './dom.ts'
  * keeps its choice if it's still listed. Says whether the options changed.
  */
 export function fillMaps(select: HTMLSelectElement, maps: readonly string[], mode: GameMode): boolean {
-  const groups = mapGroups(maps, mode)
+  const groups = gameOfMode(mode).mapGroups(maps, mode)
   const key = groups.map(({ label, maps: listed }) => `${label}: ${listed.join(' ')}`).join('\n')
   if (select.dataset.maps === key) return false
   const chosen = select.value

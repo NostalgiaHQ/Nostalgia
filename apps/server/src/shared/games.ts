@@ -4,19 +4,29 @@
 import { cs16 } from '../games/cs16/game.ts'
 import type { Cs16Settings, Cs16View } from '../games/cs16/settings.ts'
 import type { Game as AnyGame, ModeInfo } from '../games/game.ts'
+import { quake3 } from '../games/quake3/game.ts'
+import type { Quake3Mode } from '../games/quake3/modes.ts'
+import type { Quake3Settings, Quake3View } from '../games/quake3/settings.ts'
 import { GAME_MODES, type GameMode } from './modes.ts'
 
-export type { ModeInfo, Picture, Section } from '../games/game.ts'
+export type { GameFiles, MapGroup, ModeInfo, Picture, Section } from '../games/game.ts'
 
-export const GAMES = { cs16 } as const satisfies Record<string, AnyGame>
+export const GAMES = { cs16, quake3 } as const satisfies Record<string, AnyGame>
 export type GameId = keyof typeof GAMES
 /** A server's settings: what every server has (CommonSettings) and its game's own, told apart by `game`. */
-export type Settings = Cs16Settings
+export type Settings = Cs16Settings | Quake3Settings
+/** The settings of a server running `Mode`: its game's. */
+export type SettingsIn<Mode extends GameMode> = Mode extends Quake3Mode ? Quake3Settings : Cs16Settings
 export type Game = AnyGame<GameId, Settings>
 /** What a game's pages get beyond the common snapshot. */
-export type GameView = Cs16View
-/** A snapshot's game part: the server's settings and its game's view of it. */
-export type GameSnapshot = { settings: Cs16Settings } & Cs16View
+export type GameView = Cs16View | Quake3View
+/**
+ * A snapshot's game part: the server's game, its settings and its game's view of it. `game` is the settings' own,
+ * named at the top so that code can tell one game's snapshot from another's.
+ */
+export type GameSnapshot =
+  | ({ game: 'cs16'; settings: Cs16Settings } & Cs16View)
+  | ({ game: 'quake3'; settings: Quake3Settings } & Quake3View)
 /** Saved with each server, so an id is never renamed. */
 export const GAME_IDS = Object.keys(GAMES) as GameId[]
 

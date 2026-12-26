@@ -226,7 +226,9 @@ export function reset(): void {
   if (visible()) void load()
 }
 
-export function render({ amxxAvailable, state, settings, updates }: AppData): void {
+export function render(data: AppData): void {
+  if (data.game !== 'cs16') return
+  const { amxxAvailable, state, settings, updates } = data
   // Docker can't tell who is on the server's own computer, so it has no such rule.
   $('#localAdminGroup').hidden = updates.install === 'docker'
   if (localSwitch && !savingLocal) setSwitch(localSwitch, settings.localAdmin, !amxxAvailable)

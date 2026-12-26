@@ -73,8 +73,9 @@ const fleet = createFleet({
   },
   // Each server writes into its engine folder (configs, AMX Mod X, plugin data), so each has its own copy of the
   // image's engine in the volume, copied again when the image's engine changes.
-  seed: root => {
-    if (seedEngine(seed, root)) console.log(`Frag16 Server: copied the image's engine to ${root}.`)
+  // The image's engine is Counter-Strike's. Another game's server has its own in its engine folder.
+  seed: (root, id) => {
+    if (id === 'cs16' && seedEngine(seed, root)) console.log(`Frag16 Server: copied the image's engine to ${root}.`)
   },
   attach,
   detach: id => plays.delete(id)
@@ -82,7 +83,8 @@ const fleet = createFleet({
 
 function play(id: number): PlayHost | undefined {
   const controller = fleet.get(id)
-  if (!controller) return undefined
+  // The play page is Counter-Strike's game client.
+  if (controller?.settings().game !== 'cs16') return undefined
   const folder = controller.pack()
   const cached = plays.get(id)
   if (cached?.folder === folder) return cached.host

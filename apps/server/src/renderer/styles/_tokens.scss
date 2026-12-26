@@ -157,6 +157,35 @@
   --scene: none;
 }
 
+// Quake III Arena's modes have no pictures: each has a scene in its own colour.
+[data-mode='q3ffa'] {
+  --accent: #ff6b4a;
+  --scene:
+    radial-gradient(90% 80% at 72% 28%, rgb(255 122 72 / 75%), transparent 60%),
+    linear-gradient(#3a0f0a, #6b2413 52%, #140606);
+}
+
+[data-mode='q3tdm'] {
+  --accent: #3fd0c0;
+  --scene:
+    radial-gradient(90% 80% at 72% 28%, rgb(74 214 196 / 60%), transparent 60%),
+    linear-gradient(#06262a, #0f4a4c 52%, #050f12);
+}
+
+[data-mode='q3duel'] {
+  --accent: #e6c14a;
+  --scene:
+    radial-gradient(90% 80% at 72% 28%, rgb(240 200 90 / 70%), transparent 60%),
+    linear-gradient(#2c2206, #5c4712 52%, #120d04);
+}
+
+[data-mode='q3ctf'] {
+  --accent: #b48cff;
+  --scene:
+    radial-gradient(90% 80% at 72% 28%, rgb(170 130 255 / 65%), transparent 60%),
+    linear-gradient(#1a0f3a, #3a2470 52%, #0a0616);
+}
+
 // On white, an accent has to be dark enough to see.
 [data-theme='light'] {
   &[data-mode='classic'] {
@@ -177,6 +206,22 @@
 
   &[data-mode='gungame'] {
     --accent: #b85c00;
+  }
+
+  &[data-mode='q3ffa'] {
+    --accent: #b8321a;
+  }
+
+  &[data-mode='q3tdm'] {
+    --accent: #0f7a70;
+  }
+
+  &[data-mode='q3duel'] {
+    --accent: #8a6a00;
+  }
+
+  &[data-mode='q3ctf'] {
+    --accent: #6a3fc4;
   }
 
   --on-accent: #fff;

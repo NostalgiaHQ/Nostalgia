@@ -138,9 +138,11 @@ export function createController(host: Host) {
   const changed = () => {
     if (!closing) host.changed?.()
   }
+  /** frag16.com's list, for a game it has a place for. */
+  const listUrl = driver.unlisted ? undefined : host.registry
   // A listed server goes on frag16.com's list while it's online. The window hears how that went with the snapshot.
   const registry = createRegistry({
-    url: host.registry,
+    url: listUrl,
     log: server.log.bind(server),
     changed: () => {
       updateDownloads()
@@ -181,7 +183,7 @@ export function createController(host: Host) {
     serving = port
     const { own, packFiles } = served()
     const context =
-      host.directDir && listed && host.registry
+      host.directDir && listed && listUrl
         ? {
             dir: host.directDir,
             game: running().folder,
@@ -250,6 +252,7 @@ export function createController(host: Host) {
   const snapshot = (): Snapshot =>
     ({
       servicePort: shared?.port,
+      game: settings.game,
       settings,
       maps: control.maps(settings),
       mapPack: packs.view(pack()),

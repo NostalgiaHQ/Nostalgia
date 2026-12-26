@@ -23,9 +23,14 @@ export type ModeInfo = {
 export type GameFiles = {
   /** What a host who brings its own copy puts in the game folder: "a folder that holds valve and cstrike". */
   own: string
+  /** What its engine's download brings, as the first-run window says it. */
+  engine: string
   /** The download a host that can fetch them is offered: its button, what it fetches, and the line while it starts. */
   download: { label: string; text: string; starting: string }
 }
+
+/** A labelled part of a map list. */
+export type MapGroup = { label: string; maps: string[] }
 
 export type Game<Id extends string = string, S extends CommonSettings = CommonSettings> = {
   /** Saved with each server, so an id is never renamed. */
@@ -38,6 +43,8 @@ export type Game<Id extends string = string, S extends CommonSettings = CommonSe
   sections: readonly Section[]
   files: GameFiles
   modes: readonly ModeInfo[]
+  /** `maps` (those a server running `mode` offers) in the groups the map selectors show, each map in one. */
+  mapGroups(maps: readonly string[], mode: GameMode): MapGroup[]
   /** The mode a server with these settings runs: one of `modes`. */
   modeOf(settings: S): GameMode
   /** The settings running `mode`, one of `modes`. The main process fits their maps to it as it checks them. */

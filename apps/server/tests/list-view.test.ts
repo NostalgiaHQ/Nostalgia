@@ -10,6 +10,7 @@ import {
   freeName,
   gameDataView,
   modeName,
+  modeSlots,
   neighbour,
   newDraft,
   portCheck,
@@ -41,7 +42,10 @@ const fleet = (servers: FleetServer[], extra: Partial<Fleet> = {}): Fleet => ({
   max: 8,
   webPort: 8080,
   nextPort: 27015 + servers.length,
-  gameData: { cs16: { found: true, steam: true, downloading: false, folder: '/data/game' } },
+  gameData: {
+    cs16: { found: true, steam: true, downloading: false, folder: '/data/game' },
+    quake3: { found: false, steam: false, downloading: false, folder: '/data/quake3' }
+  },
   mapPack: { version: null, available: null, pending: false, downloading: false },
   updates: {} as Fleet['updates'],
   ...extra
@@ -98,6 +102,7 @@ test('a new server gets a name of its own, the next free port and the default pl
   assert.equal(freeName('Frag16 Classic', list.servers), 'Frag16 Classic 3')
   assert.equal(modeName('war3', list.servers), 'Frag16 War3FT')
   assert.equal(modeName('gungame', list.servers), 'Frag16 GunGame')
+  assert.deepEqual([modeSlots('gungame'), modeSlots('q3duel')], [22, 8], "each game's usual number of players")
   assert.deepEqual(newDraft(list), { name: 'Frag16 Classic 3', mode: 'classic', port: 27017, slots: 22 })
   const zombie = server(3, { name: 'Zombies', mode: 'zombie', slots: 32 })
   assert.deepEqual(newDraft(fleet([...list.servers, zombie]), zombie), {
@@ -108,10 +113,15 @@ test('a new server gets a name of its own, the next free port and the default pl
   })
 })
 
-test('a new server starts from its mode’s defaults or from any server here', () => {
-  assert.deepEqual(sources('zombie', [server(1, { name: 'Classic' })]), [
+test('a new server starts from its mode’s defaults or from a server of its game here', () => {
+  const servers = [server(1, { name: 'Classic' }), server(2, { name: 'Arena', game: 'quake3', mode: 'q3ffa' })]
+  assert.deepEqual(sources('zombie', servers), [
     { value: '', label: "Zombie Plague's defaults" },
     { value: '1', label: "Classic's rules, bots and maps" }
+  ])
+  assert.deepEqual(sources('q3duel', servers), [
+    { value: '', label: "Tournament's defaults" },
+    { value: '2', label: "Arena's rules and maps" }
   ])
 })
 
@@ -168,7 +178,11 @@ test("a game's files are here, downloading, or how to get them, in the game's ow
   // Another game says its own.
   const other = {
     name: 'Another Game',
-    files: { own: 'its pak files', download: { label: 'Download', text: 'A free download.', starting: 'Starting…' } }
+    files: {
+      own: 'its pak files',
+      engine: 'Its engine.',
+      download: { label: 'Download', text: 'A free download.', starting: 'Starting…' }
+    }
   }
   assert.equal(gameDataView(other, missing, null).text, 'A free download.')
   assert.equal(gameDataView(other, { ...missing, downloading: true }, null).text, 'Starting…')

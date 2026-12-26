@@ -1,0 +1,91 @@
+// What Quake III Arena does for a server while it runs: the console lines that apply settings saved meanwhile, the maps
+// it may change to, the rotation, and how long each player has been on. The driver passes these to main/server.ts,
+// which runs the process and asks.
+import type { Player, ServerState } from '../../shared/types.ts'
+import type { GameRun, RunTools } from '../driver.ts'
+import { checkData } from './launch.ts'
+import { mapsFor } from './maps.ts'
+import type { Limits, Quake3Settings } from './settings.ts'
+
+/** What Quake III Arena remembers about a running server. */
+export type Quake3Notes = {
+  /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
+  seen: Map<string, number>
+  /** The map change players were told of, so they are told once. */
+  announced?: string
+}
+
+export type Quake3Run = GameRun<Quake3Settings, Quake3Notes>
+
+export const begin = (): Quake3Notes => ({ seen: new Map() })
+
+/** How long before a rotation's map change the players are told, in milliseconds. */
+export const WARNING = 30_000
+
+const LIMIT_VARIABLES: Readonly<Record<keyof Limits, string>> = {
+  frags: 'fraglimit',
+  minutes: 'timelimit',
+  captures: 'capturelimit'
+}
+
+/** The name and the limits reach a running server at once; its mode is read only as it starts. */
+export function configure(run: Quake3Run, next: Quake3Settings, rotationChanged: boolean): string[] {
+  const lines = run.settings.name === next.name ? [] : [`set sv_hostname "${next.name}"`]
+  for (const key of Object.keys(LIMIT_VARIABLES) as (keyof Limits)[]) {
+    if (run.settings.limits[key] !== next.limits[key]) lines.push(`set ${LIMIT_VARIABLES[key]} ${next.limits[key]}`)
+  }
+  if (rotationChanged) run.notes.announced = undefined
+  return lines
+}
+
+export function changeMap(run: Quake3Run, map: string): string {
+  if (!mapsFor(run.settings.mode).includes(map)) throw Error('Choose a map this server offers.')
+  checkData(run.settings.folder, map)
+  return 'map ' + map
+}
+
+export const commands = (): string[] => ['status', 'serverinfo']
+
+export function mapChanged(run: Quake3Run): void {
+  run.notes.announced = undefined
+}
+
+/** The players with the time since each was first seen. Those who left are forgotten. */
+export function online(run: Quake3Run, players: Player[] | undefined, now = Date.now()): Partial<ServerState> {
+  const seen = new Map<string, number>()
+  const roster = (players ?? []).map(player => {
+    const since = run.notes.seen.get(player.name) ?? now
+    seen.set(player.name, since)
+    return { ...player, seconds: Math.floor((now - since) / 1000) }
+  })
+  run.notes.seen = seen
+  return { roster }
+}
+
+/**
+ * Carries out the rotation: tells the players the next map half a minute ahead, then changes to it. The game's own
+ * limits only start the map again.
+ */
+export function rotate(
+  run: Quake3Run,
+  { next, until, players }: { next: string; until: number; players: number },
+  tools: RunTools,
+  now = Date.now()
+): void {
+  const { notes } = run
+  const change = `${next} ${until}`
+  try {
+    if (now >= until) {
+      notes.announced = undefined
+      tools.changeMap(next)
+    } else if (until - now <= WARNING && players > 0 && notes.announced !== change) {
+      checkData(run.settings.folder, next)
+      notes.announced = change
+      run.link?.send(`say Next map: ${next}, in ${Math.ceil((until - now) / 1000)} seconds.`)
+    }
+  } catch (error) {
+    tools.log(error instanceof Error ? error.message : String(error), 'error')
+    // The map that can't be changed to gets its time again, so the log isn't filled with the same failure.
+    run.mapSince = now
+  }
+}

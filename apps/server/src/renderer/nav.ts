@@ -21,6 +21,8 @@ export const SECTIONS: Readonly<Record<Section, { name: string; icon: string }>>
 const FORM: readonly Section[] = ['general', 'rules', 'bots', 'admins']
 
 const listeners = new Set<(section: Section) => void>()
+/** The page's strips, each with its own share of the sections, or all of them. */
+let strips: readonly [HTMLElement, (readonly Section[])?][] = []
 let all: readonly Section[] = []
 let selected: Section = 'roster'
 
@@ -79,6 +81,10 @@ function fill(strip: HTMLElement, sections: readonly Section[]): void {
       return tab
     })
   )
+}
+
+/** Arrow keys move through a strip's tabs. */
+function keys(strip: HTMLElement): void {
   strip.addEventListener('keydown', event => {
     const list = tabs(strip)
     const index = list.findIndex(tab => tab === document.activeElement)
@@ -94,12 +100,22 @@ function fill(strip: HTMLElement, sections: readonly Section[]): void {
   })
 }
 
-/** Builds the strips for a game's sections: each strip its own share of them, or all of them. */
-export function initNav(sections: readonly Section[], strips: readonly [HTMLElement, (readonly Section[])?][]): void {
+/**
+ * Shows a game's sections in the strips: each strip its own share of them, or all of them. The section that was open
+ * stays open where the game has it; otherwise its first one opens.
+ */
+export function showSections(sections: readonly Section[]): void {
   all = sections
   for (const [strip, share] of strips) fill(strip, share?.filter(section => sections.includes(section)) ?? sections)
   // Panels of sections this game lacks never show.
   for (const id of Object.keys(SECTIONS)) $('#' + id).hidden = true
+  select(sections.includes(selected) ? selected : (sections[0] ?? 'general'))
+}
+
+/** Takes the page's strips and starts their keys. `showSections` then fills them, for the game of the server shown. */
+export function initNav(list: readonly [HTMLElement, (readonly Section[])?][]): void {
+  strips = list
+  for (const [strip] of strips) keys(strip)
   document.addEventListener('keydown', event => {
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
     const section = all[Number(event.key) - 1]
@@ -123,5 +139,4 @@ export function initNav(sections: readonly Section[], strips: readonly [HTMLElem
     },
     true
   )
-  select(sections[0] ?? 'general')
 }

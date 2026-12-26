@@ -213,6 +213,12 @@
 }
 
 // The modes, as their pictures.
+// One group of tiles for each game, under its name.
+.modes {
+  display: grid;
+  gap: 16px;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));

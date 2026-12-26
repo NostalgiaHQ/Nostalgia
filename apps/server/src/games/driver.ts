@@ -126,6 +126,8 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
 export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> = {
   /** The engine's name, as the log says it. */
   engine: string
+  /** frag16.com's list has no place for this game's servers, so they stay off it and have no web play from it. */
+  unlisted?: boolean
   runtime: GameEngine
   /** This host can download the game's own files: `steam` is SteamCMD, where it has it. */
   canDownload(steam?: readonly string[]): boolean

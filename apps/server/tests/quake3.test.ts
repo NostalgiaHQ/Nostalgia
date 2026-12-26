@@ -1,0 +1,423 @@
+// Quake III Arena's module (src/games/quake3): its settings and maps, the files it runs on, ioquake3's command line, the
+// status query, and what it does for a server while it runs.
+import assert from 'node:assert/strict'
+import dgram from 'node:dgram'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import type { RunTools } from '../src/games/driver.ts'
+import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
+import { NO_DOWNLOAD, quake3Driver } from '../src/games/quake3/driver.ts'
+import { copyBuild, ENGINE_ENV, engine, installed, SERVER } from '../src/games/quake3/engine.ts'
+import { editionIn, hasGameData } from '../src/games/quake3/game-folder.ts'
+import { quake3 } from '../src/games/quake3/game.ts'
+import { checkData, modeProblem, plan } from '../src/games/quake3/launch.ts'
+import { ALL_MAPS, DEMO_MAPS, mapGroups, mapsFor, startingMaps } from '../src/games/quake3/maps.ts'
+import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3/query.ts'
+import { changeMap, configure, online, type Quake3Run, rotate, WARNING } from '../src/games/quake3/run.ts'
+import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
+import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
+import { modeOf, withMode } from '../src/shared/games.ts'
+
+const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-${name}-`))
+
+function write(file: string, text = ''): void {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, text)
+}
+
+/** A game folder with an edition's first pack, as a host's own copy has it. */
+function gameFolder(edition: Edition): string {
+  const folder = temp('game')
+  write(path.join(folder, edition === 'full' ? 'baseq3' : 'demoq3', 'pak0.pk3'))
+  return folder
+}
+
+/** A build of ioquake3 as its build folder has it, and an engine folder it was installed into. */
+function engineFolder(): { build: string; root: string } {
+  const build = temp('build')
+  write(path.join(build, SERVER), 'server')
+  for (const name of ['qagame.qvm', 'cgame.qvm', 'ui.qvm']) write(path.join(build, 'baseq3', 'vm', name), name)
+  const root = path.join(temp('engine'), 'engine-v1')
+  copyBuild(build, root)
+  return { build, root }
+}
+
+const settings = (extra: Partial<Quake3Settings> = {}): Quake3Settings => ({ ...defaults('q3ffa'), ...extra })
+
+test('each mode starts on a map the demo has, except Capture the Flag, which the demo lacks', () => {
+  for (const { id } of quake3.modes) {
+    const made = defaults(id)
+    assert.equal(made.game, 'quake3')
+    assert.equal(made.mode, id)
+    assert.ok(mapsFor(made.mode).includes(made.map), `${id} offers its first map`)
+    assert.deepEqual(validate(made), made, `${id}'s defaults pass their own check unchanged`)
+    assert.deepEqual(made.limits, defaultLimits(made.mode))
+    for (const { map } of made.pool) assert.ok(mapsFor(made.mode).includes(map), `${id} offers ${map}`)
+  }
+  assert.deepEqual(
+    (['q3ffa', 'q3tdm', 'q3duel'] as const).map(mode => [
+      startingMaps(mode).map,
+      DEMO_MAPS.includes(defaults(mode).map)
+    ]),
+    [
+      ['q3dm17', true],
+      ['q3dm7', true],
+      ['q3tourney2', true]
+    ]
+  )
+  assert.deepEqual(mapsFor('q3ctf'), ['q3ctf1', 'q3ctf2', 'q3ctf3', 'q3ctf4'])
+  assert.deepEqual(mapsFor('q3ctf', 'demo'), [])
+  assert.deepEqual(mapsFor('q3ffa', 'demo'), ['q3dm1', 'q3dm7', 'q3dm17', 'q3tourney2'])
+  assert.deepEqual(mapsFor('q3duel', 'demo'), ['q3tourney2', 'q3dm1', 'q3dm7', 'q3dm17'], 'its own maps come first')
+  assert.equal(new Set(ALL_MAPS).size, 30)
+  assert.throws(() => defaults('classic'), /Quake III Arena's modes/)
+})
+
+test('the map selectors group the maps by kind', () => {
+  assert.deepEqual(mapGroups(['q3dm17', 'q3tourney2', 'q3ctf1', 'q3dm1']), [
+    { label: 'Arenas', maps: ['q3dm17', 'q3dm1'] },
+    { label: 'Tournament maps', maps: ['q3tourney2'] },
+    { label: 'Capture the Flag maps', maps: ['q3ctf1'] }
+  ])
+  assert.deepEqual(mapGroups(['q3ctf2']), [{ label: 'Capture the Flag maps', maps: ['q3ctf2'] }])
+})
+
+test('settings are checked: the mode, the limits, and maps the mode offers', () => {
+  const made = settings()
+  assert.throws(() => validate({ ...made, mode: 'classic' }), /Quake III Arena's modes/)
+  assert.throws(() => validate({ ...made, map: 'de_dust2' }), /supported map/)
+  assert.throws(() => validate({ ...made, limits: { ...made.limits, frags: -1 } }), /frag limit from 0 to 999/)
+  assert.throws(() => validate({ ...made, limits: { ...made.limits, minutes: 181 } }), /time limit from 0 to 180/)
+  assert.throws(() => validate({ ...made, limits: { ...made.limits, captures: 1.5 } }), /capture limit from 0 to 99/)
+  assert.throws(() => validate({ ...made, limits: null }), /frag limit/)
+  const { limits: _limits, ...old } = made
+  assert.deepEqual(validate(old).limits, defaultLimits('q3ffa'), "settings saved without limits get the mode's own")
+  // A mode change takes the server off the maps the new mode lacks, and keeps a rotation going.
+  const flags = validate({
+    ...made,
+    mode: 'q3ctf',
+    rotate: true,
+    pool: [
+      { map: 'q3dm17', minutes: 10 },
+      { map: 'q3dm1', minutes: 10 }
+    ]
+  })
+  assert.equal(flags.map, 'q3ctf1')
+  assert.deepEqual(
+    flags.pool.map(entry => entry.map),
+    ['q3ctf1', 'q3ctf2', 'q3ctf3']
+  )
+  assert.equal(validate({ ...made, mode: 'q3duel' }).map, 'q3dm17', 'a map both modes offer stays')
+  // Frag16 Server's own check sends them to this game by their `game`, and makes a new server's by its mode.
+  assert.deepEqual(validateAny(made), made)
+  assert.deepEqual(defaultsAny('q3tdm'), defaults('q3tdm'))
+})
+
+test("a settings file names its server's game, and one that names none is Counter-Strike's", () => {
+  const file = path.join(temp('settings'), 'server.json')
+  assert.equal(savedGame(file), 'cs16', 'no file')
+  fs.writeFileSync(file, JSON.stringify(settings()))
+  assert.equal(savedGame(file), 'quake3')
+  for (const text of ['{"game":"chess"}', '{"name":"From before there were games"}', 'null', '{']) {
+    fs.writeFileSync(file, text)
+    assert.equal(savedGame(file), 'cs16', text)
+  }
+})
+
+test('a server changes mode within Quake III Arena only', () => {
+  const made = settings()
+  const teams = withMode(made, 'q3tdm')
+  assert.equal(modeOf(teams), 'q3tdm')
+  assert.equal(modeOf(made), 'q3ffa', 'the settings given are left as they were')
+  assert.throws(() => withMode(made, 'zombie'), /Choose one of Quake III Arena's modes/)
+  assert.throws(() => withMode(defaultsAny('classic'), 'q3ffa'), /Choose one of Counter-Strike 1\.6's modes/)
+})
+
+test('a folder holds the full game, the demo or neither, and the full game where it has both', () => {
+  assert.equal(editionIn(''), null)
+  assert.equal(editionIn(temp('empty')), null)
+  const demo = gameFolder('demo')
+  assert.equal(editionIn(demo), 'demo')
+  assert.equal(hasGameData(demo), true)
+  write(path.join(demo, 'baseq3', 'pak0.pk3'))
+  assert.equal(editionIn(demo), 'full')
+  const folderNamedAsPack = temp('odd')
+  fs.mkdirSync(path.join(folderNamedAsPack, 'baseq3', 'pak0.pk3'), { recursive: true })
+  assert.equal(hasGameData(folderNamedAsPack), false)
+  assert.equal(quake3Driver.hasData(gameFolder('full')), true)
+})
+
+test('the demo runs its four maps and no Capture the Flag; anything else needs the full game', () => {
+  const demo = gameFolder('demo')
+  const full = gameFolder('full')
+  assert.throws(() => checkData('', 'q3dm17'), /Choose the folder with the game files first/)
+  assert.throws(() => checkData(temp('empty'), 'q3dm17'), /Missing baseq3\/pak0\.pk3 \(the full game\) or demoq3/)
+  checkData(demo, 'q3dm17')
+  assert.throws(() => checkData(demo, 'q3dm6'), /q3dm6 is not in the demo\. It needs the full game\./)
+  checkData(full, 'q3dm6')
+  assert.match(modeProblem({ mode: 'q3ctf', folder: demo }) ?? '', /Capture the Flag needs the full game/)
+  assert.equal(modeProblem({ mode: 'q3ctf', folder: full }), undefined)
+  assert.equal(modeProblem({ mode: 'q3ffa', folder: demo }), undefined)
+  assert.equal(modeProblem({ mode: 'q3ctf', folder: '' }), undefined, 'the host may still bring the full game')
+})
+
+test("the engine is installed from a build on this computer, and counts as installed with the server's game code", async () => {
+  const { build, root } = engineFolder()
+  assert.equal(installed(root), true)
+  assert.deepEqual(fs.readdirSync(path.join(root, 'vm')).toSorted(), ['cgame.qvm', 'qagame.qvm', 'ui.qvm'])
+  assert.equal(engine.outdated(root), false)
+  fs.rmSync(path.join(root, 'vm', 'qagame.qvm'))
+  assert.equal(installed(root), false, 'the server cannot start without its game code')
+  assert.throws(() => copyBuild(temp('nothing'), root), /has no ioq3ded/)
+
+  const fresh = path.join(temp('engine'), 'engine-v1')
+  const lines: string[] = []
+  const before = process.env[ENGINE_ENV]
+  try {
+    delete process.env[ENGINE_ENV]
+    await assert.rejects(
+      engine.install(fresh, line => lines.push(line)),
+      /no Quake III Arena engine to download/
+    )
+    process.env[ENGINE_ENV] = build
+    await engine.install(fresh, line => lines.push(line))
+  } finally {
+    if (before === undefined) delete process.env[ENGINE_ENV]
+    else process.env[ENGINE_ENV] = before
+  }
+  assert.equal(installed(fresh), true)
+  assert.deepEqual(lines, ['ioquake3 and its game code installed.'])
+})
+
+test("the command line starts ioquake3 on the host's files, writing only to the engine folder", () => {
+  const { root } = engineFolder()
+  const folder = gameFolder('demo')
+  const launch = plan(
+    settings({ name: 'Frag16 Arena', folder, port: 27961, slots: 12, limits: { frags: 30, minutes: 10, captures: 5 } }),
+    root
+  )
+  assert.equal(launch.file, path.join(root, SERVER))
+  assert.equal(launch.options.cwd, root)
+  assert.equal(launch.console, undefined, 'the console is the standard streams')
+  const pairs = Object.fromEntries(
+    launch.args.flatMap((arg, index) => (arg === '+set' ? [[launch.args[index + 1], launch.args[index + 2]]] : []))
+  )
+  assert.deepEqual(pairs, {
+    fs_basepath: folder,
+    fs_homepath: path.join(root, 'home'),
+    com_basegame: 'demoq3',
+    dedicated: '1',
+    net_ip: '127.0.0.1',
+    net_port: '27961',
+    sv_hostname: 'Frag16 Arena',
+    sv_maxclients: '12',
+    g_gametype: '0',
+    fraglimit: '30',
+    timelimit: '10',
+    capturelimit: '5',
+    sv_pure: '0',
+    com_ansiColor: '1'
+  })
+  assert.deepEqual(launch.args.slice(-2), ['+map', 'q3dm17'])
+  // The engine's game code goes where the server reads it before the demo's own.
+  assert.deepEqual(fs.readdirSync(path.join(root, 'home', 'demoq3', 'vm')).toSorted(), [
+    'cgame.qvm',
+    'qagame.qvm',
+    'ui.qvm'
+  ])
+
+  const full = gameFolder('full')
+  const listed = plan(settings({ folder: full, lan: true, listed: true, mode: 'q3ctf', map: 'q3ctf2' }), root).args
+  const value = (name: string) => listed[listed.indexOf(name) + 1]
+  assert.deepEqual(
+    ['com_basegame', 'dedicated', 'net_ip', 'g_gametype'].map(value),
+    ['baseq3', '2', '0.0.0.0', '4'],
+    "a listed server tells ioquake3's master server"
+  )
+  assert.ok(fs.existsSync(path.join(root, 'home', 'baseq3', 'vm', 'qagame.qvm')))
+  assert.deepEqual(
+    (['q3ffa', 'q3duel', 'q3tdm'] as const).map(mode => {
+      const args = plan(settings({ ...defaults(mode), folder: full }), root).args
+      return args[args.indexOf('g_gametype') + 1]
+    }),
+    ['0', '1', '3']
+  )
+})
+
+test('a server without its files, its maps or its engine does not start', () => {
+  const { root } = engineFolder()
+  const demo = gameFolder('demo')
+  assert.throws(() => plan(settings(), root), /Choose the folder with the game files first/)
+  assert.throws(() => plan(settings({ folder: demo, map: 'q3dm6' }), root), /q3dm6 is not in the demo/)
+  assert.throws(
+    () =>
+      plan(
+        settings({
+          folder: demo,
+          rotate: true,
+          pool: [
+            { map: 'q3dm17', minutes: 10 },
+            { map: 'q3dm12', minutes: 10 }
+          ]
+        }),
+        root
+      ),
+    /q3dm12 is not in the demo/
+  )
+  assert.throws(
+    () => plan(settings({ folder: demo }), path.join(temp('none'), 'engine-v1')),
+    /Install the engine first/
+  )
+  assert.throws(() => plan({ ...settings({ folder: demo }), name: 'bad; quit' }, root), /short name/)
+})
+
+const HEADER = '\xff\xff\xff\xff'
+const answer = (text: string) => Buffer.from(HEADER + text, 'latin1')
+const STATUS =
+  'statusResponse\n\\sv_hostname\\^1Frag16 ^7Arena\\mapname\\q3dm17\\sv_maxclients\\12\\g_gametype\\0\\fraglimit\\20\n' +
+  '7 48 "^4Ann"\n-2 0 "Sarge"\n0 999 "a ""quoted"" name"\n'
+
+test("a status answer gives the server's name, map and players, with bots told by their missing ping", () => {
+  assert.deepEqual(parseStatus(answer(STATUS)), {
+    info: { name: 'Frag16 Arena', map: 'q3dm17', players: 3, slots: 12, bots: 1 },
+    players: [
+      { name: 'Ann', score: 7, seconds: 0, bot: false },
+      { name: 'Sarge', score: -2, seconds: 0, bot: true },
+      { name: 'a ""quoted"" name', score: 0, seconds: 0, bot: false }
+    ]
+  })
+  assert.deepEqual(parseStatus(answer('statusResponse\n\\mapname\\q3dm1\\sv_maxclients\\8\n')), {
+    info: { name: '', map: 'q3dm1', players: 0, slots: 8, bots: 0 },
+    players: []
+  })
+  for (const other of [
+    Buffer.alloc(0),
+    answer('infoResponse\n\\mapname\\q3dm1\\sv_maxclients\\8\n'),
+    Buffer.from('statusResponse\n\\mapname\\q3dm1\\sv_maxclients\\8\n', 'latin1'),
+    answer('statusResponse\n\\sv_maxclients\\8\n'),
+    answer('statusResponse\n\\mapname\\q3dm1\\sv_maxclients\\many\n')
+  ])
+    assert.equal(parseStatus(other), undefined)
+  assert.equal(plainName('^1Red^7 and ^^'), 'Red and ^^')
+})
+
+test('the query asks a server on this computer with getstatus, and gives up on one that says nothing', async t => {
+  const socket = dgram.createSocket('udp4')
+  t.after(() => socket.close())
+  const asked: string[] = []
+  socket.on('message', (packet, from) => {
+    asked.push(packet.toString('latin1'))
+    socket.send(answer(STATUS), from.port, from.address)
+  })
+  await new Promise<void>(resolve => socket.bind(0, '127.0.0.1', resolve))
+  const { port } = socket.address()
+  assert.deepEqual(await query(port), { name: 'Frag16 Arena', map: 'q3dm17', players: 3, slots: 12, bots: 1 })
+  assert.equal((await queryPlayers(port))?.length, 3)
+  assert.deepEqual(asked, [HEADER + 'getstatus\n', HEADER + 'getstatus\n'])
+
+  const silent = dgram.createSocket('udp4')
+  t.after(() => silent.close())
+  await new Promise<void>(resolve => silent.bind(0, '127.0.0.1', resolve))
+  assert.equal(await query(silent.address().port), undefined)
+  assert.equal(await query(0), undefined)
+})
+
+/** A running server as its game sees it, with the lines it was sent and what it asked of Frag16 Server. */
+function running(extra: Partial<Quake3Settings> = {}) {
+  const sent: string[] = []
+  const logged: string[] = []
+  const changed: string[] = []
+  const run: Quake3Run = {
+    settings: settings({ folder: gameFolder('demo'), ...extra }),
+    notes: quake3Driver.begin({ file: '', args: [], options: { cwd: '', env: {} } }),
+    link: { send: line => sent.push(line) }
+  }
+  const tools: RunTools = { log: message => logged.push(message), changeMap: map => changed.push(map) }
+  return { run, sent, logged, changed, tools }
+}
+
+test('a save reaches a running server through its console: the name and the limits that changed', () => {
+  const { run } = running()
+  const next = { ...run.settings, name: 'Arena Two', limits: { ...run.settings.limits, frags: 40, captures: 3 } }
+  assert.deepEqual(configure(run, next, false), [
+    'set sv_hostname "Arena Two"',
+    'set fraglimit 40',
+    'set capturelimit 3'
+  ])
+  assert.deepEqual(configure(run, run.settings, false), [])
+  run.notes.announced = 'q3dm1 5'
+  configure(run, run.settings, true)
+  assert.equal(run.notes.announced, undefined, 'a changed rotation is announced again')
+  assert.equal(quake3Driver.downloadFrom('http://203.0.113.7:27960/'), '', 'the server names no download address')
+  assert.deepEqual(quake3Driver.commands(run), ['status', 'serverinfo'])
+})
+
+test("a map change goes to a map of the server's mode that its files have", () => {
+  const { run } = running()
+  assert.equal(changeMap(run, 'q3dm7'), 'map q3dm7')
+  assert.throws(() => changeMap(run, 'q3ctf1'), /Choose a map this server offers/)
+  assert.throws(() => changeMap(run, 'q3dm6'), /not in the demo/)
+  assert.throws(() => changeMap(run, 'q3dm17; quit'), /Choose a map this server offers/)
+})
+
+test('players get the time since they were first seen, and those who left are forgotten', () => {
+  const { run } = running()
+  const ann = { name: 'Ann', score: 3, seconds: 0, bot: false }
+  const bot = { name: 'Sarge', score: 1, seconds: 0, bot: true }
+  assert.deepEqual(online(run, [ann], 10_000).roster, [{ ...ann, seconds: 0 }])
+  assert.deepEqual(online(run, [ann, bot], 75_500).roster, [
+    { ...ann, seconds: 65 },
+    { ...bot, seconds: 0 }
+  ])
+  assert.deepEqual(online(run, [bot], 80_000).roster, [{ ...bot, seconds: 4 }])
+  assert.deepEqual(online(run, [ann, bot], 90_000).roster?.[0], { ...ann, seconds: 0 }, 'back after leaving')
+  assert.deepEqual(online(run, undefined, 95_000).roster, [])
+})
+
+test('the rotation tells the players once, half a minute ahead, then changes the map', () => {
+  const { run, sent, logged, changed, tools } = running()
+  const due = { next: 'q3dm7', until: 600_000, players: 2 }
+  rotate(run, due, tools, due.until - WARNING - 1)
+  assert.deepEqual(sent, [], 'too early to say')
+  rotate(run, due, tools, due.until - 20_000)
+  rotate(run, due, tools, due.until - 18_000)
+  assert.deepEqual(sent, ['say Next map: q3dm7, in 20 seconds.'])
+  rotate(run, { ...due, players: 0, until: 700_000 }, tools, 690_000)
+  assert.equal(sent.length, 1, 'no one to tell on an empty server')
+  rotate(run, due, tools, due.until)
+  assert.deepEqual(changed, ['q3dm7'])
+  assert.equal(run.notes.announced, undefined)
+  assert.deepEqual(logged, [])
+
+  // A map the files lack, or a change the server refuses, is logged once and the map gets its time again.
+  rotate(run, { ...due, next: 'q3dm6' }, tools, due.until - 5_000)
+  assert.match(logged.at(-1) ?? '', /q3dm6 is not in the demo/)
+  assert.equal(run.mapSince, due.until - 5_000)
+  const refused: RunTools = {
+    ...tools,
+    changeMap: () => {
+      throw Error('The server must be online to change maps.')
+    }
+  }
+  rotate(run, due, refused, due.until + 1)
+  assert.equal(logged.at(-1), 'The server must be online to change maps.')
+  assert.equal(run.mapSince, due.until + 1)
+})
+
+test("frag16.com has no place for Quake III Arena, and its files are the host's to bring", async () => {
+  assert.equal(quake3Driver.unlisted, true)
+  assert.equal(quake3Driver.canDownload(['steamcmd']), false)
+  assert.match(NO_DOWNLOAD, /Copy baseq3 from your own copy of the game, or demoq3 from the free demo/)
+  await assert.rejects(
+    quake3Driver.download(
+      undefined,
+      temp('game'),
+      () => {},
+      new AbortController().signal,
+      () => {}
+    ),
+    /can't download Quake III Arena's files/
+  )
+})

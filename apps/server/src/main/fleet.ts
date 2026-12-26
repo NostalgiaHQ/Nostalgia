@@ -20,7 +20,7 @@ import type {
   SharedFiles
 } from '../shared/types.ts'
 import { createAdvertStore } from './advert-store.ts'
-import { defaults, validate } from './config.ts'
+import { defaults, savedGame, validate } from './config.ts'
 import { type Controller, createController, type Host } from './controller.ts'
 import { createPackStore } from './pack-store.ts'
 import { createGameData, type SharedGameData } from './game-data.ts'
@@ -149,8 +149,8 @@ export type FleetOptions = {
   steam?: readonly string[]
   /** What each server's controller gets from the host, beyond its own folders and what the fleet shares. */
   host: Omit<Host, 'root' | 'file' | 'steam' | 'changed' | 'updates' | 'gameData' | 'folder' | 'packs' | 'portProblem'>
-  /** Puts the image's engine in a server's engine folder, as it opens or is added. */
-  seed?: (root: string) => void
+  /** Puts the image's engine for `game` in a server's engine folder, as it opens or is added. */
+  seed?: (root: string, game: GameId) => void
   /** Called with each server's controller as it opens, and with its id as it is deleted. */
   attach?: (id: number, controller: Controller) => void
   detach?: (id: number) => void
@@ -275,7 +275,7 @@ export function createFleet(options: FleetOptions) {
 
   function open(id: number): Controller {
     const { root, file } = serverPaths(data, id)
-    options.seed?.(root)
+    options.seed?.(root, savedGame(file))
     const controller: Controller = createController({
       ...host,
       root,

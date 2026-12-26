@@ -19,7 +19,7 @@ const input = (id: string) => $<HTMLInputElement>('#' + id)
 const choice = (id: string) => $<HTMLSelectElement>('#' + id)
 const startup = ['mapChoice', 'maxPlayers', 'port', 'access'] as const
 /** Each form field and the settings it edits. */
-const fields: Record<string, (keyof Settings)[]> = {
+const fields: Record<string, string[]> = {
   serverName: ['name'],
   mapChoice: ['map'],
   maxPlayers: ['slots'],
@@ -30,10 +30,10 @@ const fields: Record<string, (keyof Settings)[]> = {
 let edits = 0
 /**
  * Settings the host changed since the form was filled, with the edit count of each one's last change. Only these
- * are saved, so a change made in another tab stays.
+ * are saved, so a change made in another tab stays. By name: the common ones, and those of the server's game.
  */
-const edited = new Map<keyof Settings, number>()
-/** The Rules and Bots sections' values: saved ones, or the host's unsaved changes once edited. */
+const edited = new Map<string, number>()
+/** Counter-Strike's Rules and Bots sections' values: saved ones, or the host's unsaved changes once edited. */
 let rules: Rules
 let bots: Bots
 
@@ -51,7 +51,7 @@ function fill(keep = false): void {
   const mapChoice = choice('mapChoice')
   const chosen = mapChoice.value
   if (fillMaps(mapChoice, maps, modeOf(settings)) && mapChoice.value !== chosen) edited.delete('map')
-  const set = (key: keyof Settings, write: () => void) => {
+  const set = (key: string, write: () => void) => {
     if (!edited.has(key)) write()
   }
   set('name', () => {
@@ -69,12 +69,14 @@ function fill(keep = false): void {
   set('lan', () => {
     choice('access').value = accessOf(settings)
   })
-  set('rules', () => {
-    rules = settings.rules
-  })
-  set('bots', () => {
-    bots = settings.bots
-  })
+  if (settings.game === 'cs16') {
+    set('rules', () => {
+      rules = settings.rules
+    })
+    set('bots', () => {
+      bots = settings.bots
+    })
+  }
   showNote()
 }
 
@@ -95,7 +97,10 @@ function slots(): number {
   return Number.isInteger(value) && value >= 2 && value <= 32 ? value : current().settings.slots
 }
 
-const drawGame = (data: AppData) => game.render(data, { rules, bots, slots: slots() }, downloading() === 'bots')
+/** Draws the sections of the server's game: Counter-Strike's Rules and Bots. */
+function drawGame(data: AppData): void {
+  if (data.game === 'cs16') game.render(data, { rules, bots, slots: slots() }, downloading() === 'bots')
+}
 
 /** Takes a change from the Rules or Bots section into the draft. */
 function change(patch: game.Change): void {
@@ -157,20 +162,15 @@ export function init(): void {
     guard(async () => {
       const saved = current().settings
       const submitted = new Map(edited)
-      const settings = withEdits(
-        saved,
-        {
-          ...saved,
-          name: input('serverName').value,
-          map: choice('mapChoice').value,
-          slots: input('maxPlayers').valueAsNumber,
-          port: input('port').valueAsNumber,
-          ...networkOf(choice('access').value),
-          rules,
-          bots
-        },
-        submitted.keys()
-      )
+      const common = {
+        name: input('serverName').value,
+        map: choice('mapChoice').value,
+        slots: input('maxPlayers').valueAsNumber,
+        port: input('port').valueAsNumber,
+        ...networkOf(choice('access').value)
+      }
+      const form: Settings = saved.game === 'cs16' ? { ...saved, ...common, rules, bots } : { ...saved, ...common }
+      const settings = withEdits<Record<string, unknown>>(saved, form, submitted.keys()) as Settings
       // The fields stay usable while it saves; edits made meanwhile stay in the form, still unsaved. The fields this
       // save stored are no longer edits, so a later change from another tab shows in them again.
       if (

@@ -1,0 +1,29 @@
+// Quake III Arena's part of a server's controller: which maps its files have, and what its pages are told.
+import path from 'node:path'
+import type { ControlHost, GameControl } from '../driver.ts'
+import { editionIn } from './game-folder.ts'
+import { checkData, modeProblem, plan } from './launch.ts'
+import { mapsFor } from './maps.ts'
+import type { Quake3Settings } from './settings.ts'
+
+/** The folder in the engine folder whose files players' games may fetch. The server puts none there. */
+export const SERVED = 'served'
+
+export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Settings> {
+  const { root } = host
+  return {
+    plan: settings => plan(settings, root),
+    maps: settings => mapsFor(settings.mode, editionIn(settings.folder)),
+    checkMap: (settings, map) => checkData(settings.folder, map),
+    served: () => ({ own: path.join(root, SERVED), pack: null }),
+    view: () => ({ edition: editionIn(host.settings().folder) }),
+    incoming: next => next,
+    // The mode is the game type, which the server reads as it starts.
+    startup: settings => settings.mode,
+    check(next) {
+      const problem = modeProblem(next)
+      if (problem) throw Error(problem)
+    },
+    handlers: {}
+  }
+}

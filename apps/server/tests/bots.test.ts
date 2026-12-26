@@ -5,7 +5,8 @@ import path from 'node:path'
 import test, { type TestContext } from 'node:test'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { botCvars, names, prepareBots, validateBots, yapbConfig } from '../src/games/cs16/bots.ts'
-import { defaults, validate } from '../src/main/config.ts'
+import { defaults } from '../src/main/config.ts'
+import { validate } from './cs16.ts'
 import { stdioLink } from '../src/main/console.ts'
 import { refreshConfig } from '../src/games/cs16/launch.ts'
 import { botPath } from '../src/main/runtime.ts'
@@ -13,7 +14,7 @@ import { Server } from '../src/main/server.ts'
 import { notes } from '../src/games/cs16/run.ts'
 import { botCount, defaultBots } from '../src/games/cs16/options.ts'
 import type { Bots } from '../src/games/cs16/settings.ts'
-import type { Settings } from '../src/shared/types.ts'
+import type { Cs16Settings as Settings } from '../src/games/cs16/settings.ts'
 
 function engine(t: TestContext, withBots = true): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-bots-'))

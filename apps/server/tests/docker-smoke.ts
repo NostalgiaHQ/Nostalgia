@@ -16,7 +16,7 @@ import { chromium } from 'playwright-core'
 import { build } from 'esbuild'
 import { parseInfo, query } from '../src/games/cs16/query.ts'
 import { PUBLISHED_PORTS } from '../src/shared/ports.ts'
-import type { Fleet, Snapshot } from '../src/shared/types.ts'
+import type { Fleet, Snapshot, SnapshotOf } from '../src/shared/types.ts'
 
 const execFile = promisify(execFileCallback)
 const [image, game] = process.argv.slice(2)
@@ -246,7 +246,7 @@ async function main(): Promise<void> {
   // A check run has no place on the public server lists.
   const data = volume(true)
   await container('frag16-server-smoke', data, ['FRAG16_LISTED=0'], async () => {
-    const snapshot = await call<Snapshot>('snapshot')
+    const snapshot = await call<SnapshotOf<'cs16'>>('snapshot')
     assert.equal(snapshot.settings.listed, false)
     assert.equal(snapshot.gameData.found, true)
     assert.equal(snapshot.amxxAvailable, true)

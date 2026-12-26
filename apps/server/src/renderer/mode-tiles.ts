@@ -1,5 +1,5 @@
 // The game modes as pictures to pick from: radio buttons, under their game's name once there is more than one game.
-import { GAMES, type ModeInfo } from '../shared/games.ts'
+import { type GameId, GAMES, type ModeInfo } from '../shared/games.ts'
 import { type GameMode, isGameMode } from '../shared/modes.ts'
 import { $$, element, icon } from './dom.ts'
 import { tile } from './wall.ts'
@@ -25,10 +25,13 @@ function option(name: string, { id, name: title, text }: ModeInfo): HTMLLabelEle
   return label
 }
 
-/** Fills `root` with a tile for every mode. `change` hears of the host's picks, not of `set`. */
-export function modeTiles(root: HTMLElement, change: (mode: GameMode) => void): ModeTiles {
+/**
+ * Fills `root` with a tile for every mode of `only`, or of every game. `change` hears of the host's picks, not of
+ * `set`.
+ */
+export function modeTiles(root: HTMLElement, change: (mode: GameMode) => void, only?: GameId): ModeTiles {
   const name = `mode-${++count}`
-  const games = Object.values(GAMES)
+  const games = only ? [GAMES[only]] : Object.values(GAMES)
   root.replaceChildren(
     ...games.map(game => {
       const group = element('fieldset')
@@ -43,7 +46,7 @@ export function modeTiles(root: HTMLElement, change: (mode: GameMode) => void): 
   const inputs = $$<HTMLInputElement>('input', root)
   const value = (): GameMode => {
     const picked = inputs.find(input => input.checked)?.value
-    return isGameMode(picked) ? picked : 'classic'
+    return isGameMode(picked) ? picked : (games[0]?.modes[0]?.id ?? 'classic')
   }
   for (const input of inputs) input.addEventListener('change', () => change(value()))
   return {

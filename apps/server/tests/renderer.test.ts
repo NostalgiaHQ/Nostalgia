@@ -51,6 +51,7 @@ import {
   uptime
 } from '../src/renderer/view.ts'
 import { setupView, showSetup } from '../src/renderer/setup-view.ts'
+import { GAMES } from '../src/shared/games.ts'
 import { needsSetup } from '../src/renderer/store.ts'
 import type { Bots } from '../src/games/cs16/settings.ts'
 import type { ServerState } from '../src/shared/types.ts'
@@ -639,7 +640,7 @@ test('the first-run window shows until the engine and the game data are here, an
   assert.equal(showSetup({ installed: false, gameData: found }), true)
   assert.equal(showSetup({ installed: true, gameData: found }), false)
 
-  const data = { installed: true, gameData: missing, folder: '/data/game' }
+  const data = { installed: true, gameData: missing, folder: '/data/game', files: GAMES.cs16.files }
   const web = { web: true, progress: null }
   const idle = setupView(data, web)
   assert.deepEqual([idle.download, idle.browse, idle.canOpen, idle.engineDone], [true, false, false, true])
@@ -656,8 +657,34 @@ test('the first-run window shows until the engine and the game data are here, an
   assert.match(noSteam.note, /^This image can't download it: mount/)
 })
 
+test("the first-run window uses the words of the server's game", () => {
+  const data = {
+    installed: true,
+    gameData: { found: false, steam: false, downloading: false },
+    folder: '/data/quake3',
+    files: GAMES.quake3.files
+  }
+  const web = setupView(data, { web: true, progress: null })
+  assert.equal(web.engineNote, "ioquake3's server and its game code.")
+  assert.equal(
+    web.note,
+    "This image can't download it: mount a folder that holds baseq3 (the full game) or demoq3 (the demo) at " +
+      '/data/quake3 and reload.'
+  )
+  assert.equal(web.download, false)
+  assert.equal(
+    setupView(data, { web: false, progress: null }).note,
+    'Choose a folder that holds baseq3 (the full game) or demoq3 (the demo).'
+  )
+})
+
 test('the desktop app installs the engine itself and lets the host browse for the game', () => {
-  const data = { installed: false, gameData: { found: false, steam: false, downloading: false }, folder: '' }
+  const data = {
+    installed: false,
+    gameData: { found: false, steam: false, downloading: false },
+    folder: '',
+    files: GAMES.cs16.files
+  }
   const view = setupView(data, { web: false, progress: null })
   assert.deepEqual([view.install, view.browse, view.download, view.canOpen], [true, true, false, false])
   assert.match(setupView(data, { web: false, progress: null, busy: 'engine' }).engineNote, /^Downloading/)

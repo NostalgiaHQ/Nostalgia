@@ -9,7 +9,7 @@ import { cards, type Picture, setChoice, setPicture } from '../controls.ts'
 import { $, $$, element, errorMessage, icon } from '../dom.ts'
 import { notify } from '../notify.ts'
 import { createPictureControl, type PictureControl } from '../picture-input.ts'
-import { type AppData, apply, current } from '../store.ts'
+import { type AppData, apply, current, currentOf, type GameData } from '../store.ts'
 import { select } from '../nav.ts'
 import { amxxStatus, climbCaption, isActive, isBusy, pluginHint, settingsHint, settingsSummary } from '../view.ts'
 
@@ -171,7 +171,7 @@ async function change(event: Event): Promise<void> {
   saving = true
   try {
     for (const input of $$<HTMLInputElement>('#pluginOptions input')) input.disabled = true
-    const { settings } = current()
+    const { settings } = currentOf('cs16')
     apply(await api().save({ ...settings, amxx: { ...settings.amxx, enabled: true, plugins } }))
   } catch (error) {
     notify(errorMessage(error))
@@ -183,7 +183,7 @@ async function change(event: Event): Promise<void> {
 
 /** Saves a setting's new choice. The choice shows at once; one picked while a save runs is dropped. */
 async function pick(plugin: string, setting: string, value: string, control: HTMLElement): Promise<void> {
-  const { settings } = current()
+  const { settings } = currentOf('cs16')
   if (saving || settings.amxx.options[plugin]?.[setting] === value) return
   saving = true
   setChoice(control, value, false)
@@ -200,7 +200,7 @@ async function pick(plugin: string, setting: string, value: string, control: HTM
 
 /** Saves the picture setting's new value, a picture's hash or '' for the placeholder. Rejects when it can't save. */
 async function savePicture(plugin: string, setting: string, value: string): Promise<void> {
-  const { settings } = current()
+  const { settings } = currentOf('cs16')
   if (saving) throw Error('Wait for the current save to finish.')
   if (settings.amxx.options[plugin]?.[setting] === value) return
   saving = true
@@ -213,7 +213,8 @@ async function savePicture(plugin: string, setting: string, value: string): Prom
   }
 }
 
-export function init({ catalog }: AppData): void {
+/** Builds the list from Counter-Strike's catalog: once, when the page first shows a server of it. */
+export function init({ catalog }: Pick<GameData<'cs16'>, 'catalog'>): void {
   $('#pluginOptions').replaceChildren(...catalog.map(row))
   $('#pluginOptions').addEventListener('change', change)
   pages.push(...catalog.filter(plugin => plugin.options?.length).map(page))
@@ -239,7 +240,9 @@ export function reset(): void {
   open = null
 }
 
-export function render({ settings, catalog, amxxAvailable: available, state, advertMaps }: AppData): void {
+export function render(data: AppData): void {
+  if (data.game !== 'cs16') return
+  const { settings, catalog, amxxAvailable: available, state, advertMaps } = data
   const { enabled, plugins, options } = settings.amxx
   const running = isActive(state.status)
   const locked = running || saving
