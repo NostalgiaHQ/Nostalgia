@@ -1,4 +1,4 @@
-// CSDM (deathmatch), as Frag16 Server's plugin (apps/server/native/plugins/frag16_csdm.sma) runs it: no rounds, back a
+// CSDM (deathmatch), as Nostalgia Server's plugin (apps/server/native/plugins/nostalgia_csdm.sma) runs it: no rounds, back a
 // second after dying, protected for two seconds or until firing, with free guns of the player's choice. The plugin
 // sends each spawn, protection and wait as StatusValue slots 54 to 56 and the scoreboard mode in slot 137,
 // and takes the guns as "csdm_guns <primary> <pistol>", which it keeps for the rest of the visit. The HUD shows the
@@ -7,7 +7,7 @@
 import { imagePath } from "./buy";
 import type { InventoryIcon } from "./inventory";
 
-/** The plugin's slots, as frag16_csdm.sma numbers them. */
+/** The plugin's slots, as nostalgia_csdm.sma numbers them. */
 export const CSDM_SLOTS = { spawn: 54, protect: 55, respawn: 56, freeForAll: 137 } as const;
 
 export const isCsdmSlot = (index: number): boolean =>

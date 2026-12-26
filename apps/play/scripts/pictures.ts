@@ -1,10 +1,10 @@
-// The map pictures the play page shows: the loading screen's and the radar's (@frag16/protocol/radar), the same files
+// The map pictures the play page shows: the loading screen's and the radar's (@nostalgia/protocol/radar), the same files
 // frag16.com keeps, copied into the page's own folder so the page works on a network without the internet. War3FT's
 // race portraits live in the same folder (apps/web lib/game/match/war3Art.ts) and come along.
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { MAP_PICTURES, type MapPictureManifest } from "@frag16/protocol/maps";
-import { RADAR_PLACEMENTS, type RadarManifest, radarFiles } from "@frag16/protocol/radar";
+import { MAP_PICTURES, type MapPictureManifest } from "@nostalgia/protocol/maps";
+import { RADAR_PLACEMENTS, type RadarManifest, radarFiles } from "@nostalgia/protocol/radar";
 import { LOADING_FILES } from "../../web/lib/game/loadingArt";
 import { PORTRAIT_FILES } from "../../web/lib/game/match/war3Art";
 

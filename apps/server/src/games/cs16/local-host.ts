@@ -1,7 +1,7 @@
 // Who counts as "on this computer" for the admin plugin's local-admin rule (desktop app only). Pure helpers, plus the
 // two small files the plugin reads from its data folder:
-//   frag16_hosts.ini   this computer's own IPv4 addresses, one per line
-//   frag16_bridge.ini  the local UDP ports the play page's bridge uses to reach the game, "port host(0|1)" per line:
+//   nostalgia_hosts.ini   this computer's own IPv4 addresses, one per line
+//   nostalgia_bridge.ini  the local UDP ports the play page's bridge uses to reach the game, "port host(0|1)" per line:
 //                      host 1 when that web player's browser is on this computer
 // A web player reaches the game from 127.0.0.1 through the bridge, so a loopback address alone proves nothing for
 // them: the plugin trusts a bridged player only as the bridge file says.
@@ -10,8 +10,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { managedAddons } from './addons.ts'
 
-export const HOSTS_FILE = 'frag16_hosts.ini'
-export const BRIDGE_FILE = 'frag16_bridge.ini'
+export const HOSTS_FILE = 'nostalgia_hosts.ini'
+export const BRIDGE_FILE = 'nostalgia_bridge.ini'
 
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/
 
@@ -51,13 +51,13 @@ export function isOwnAddress(peer: string | undefined, own: ReadonlySet<string>)
   return !!address && (address.startsWith('127.') || own.has(address))
 }
 
-/** frag16_hosts.ini's text. */
+/** nostalgia_hosts.ini's text. */
 export const formatHosts = (own: ReadonlySet<string>): string =>
-  ["; Written by Frag16 Server: this computer's addresses.", ...[...own].sort()].join('\n') + '\n'
+  ["; Written by Nostalgia Server: this computer's addresses.", ...[...own].sort()].join('\n') + '\n'
 
-/** frag16_bridge.ini's text: one "port host" line per bridged web player. */
+/** nostalgia_bridge.ini's text: one "port host" line per bridged web player. */
 export const formatBridge = (links: ReadonlyMap<number, boolean>): string =>
-  ["; Written by Frag16 Server: web players' bridge ports. host is 1 for a browser on this computer."]
+  ["; Written by Nostalgia Server: web players' bridge ports. host is 1 for a browser on this computer."]
     .concat([...links].sort((a, b) => a[0] - b[0]).map(([port, host]) => `${port} ${host ? 1 : 0}`))
     .join('\n') + '\n'
 

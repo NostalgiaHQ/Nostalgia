@@ -1,6 +1,6 @@
 // Players are told apart by name: Xash3D FWGS gives a player who takes a name already in the game, in any case, the
 // next free number after it ("Twin (1)"), as it joins and when it changes name. Many web players pick the same name,
-// and what's kept about a player without a browser secret or an ID (a vote kick's wait, a ban) goes by name, so Frag16
+// and what's kept about a player without a browser secret or an ID (a vote kick's wait, a ban) goes by name, so Nostalgia
 // Server counts on it. Three players join: two as Twin, one as TWIN. They are fake clients, as in check_admin_idle.
 #include <amxmodx>
 #include <fakemeta>
@@ -12,7 +12,7 @@ new g_Players[sizeof(NAMES)]
 
 public plugin_init()
 {
-	register_plugin("Check: player names", "1.0", "Frag16 Server")
+	register_plugin("Check: player names", "1.0", "Nostalgia Server")
 	check_expect("a name in use gets a number")
 	check_expect("names in use differ in case only")
 	check_expect("a first player keeps their name")

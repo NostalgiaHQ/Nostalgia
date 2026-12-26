@@ -1,4 +1,4 @@
-import { ContentManifest, engineModules } from "@frag16/protocol";
+import { ContentManifest, engineModules } from "@nostalgia/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BootOptions } from "./engine/boot";
 import { STALL_MS } from "./engine/joinWatch";

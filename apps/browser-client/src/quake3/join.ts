@@ -1,5 +1,5 @@
 // Quake III Arena's server for the site's page: from the site's list, then as its host says it is now.
-import { ALL_GAMES_QUERY, GameServerList, type ListedGameServer, REGISTRY_PATH } from "@frag16/protocol";
+import { ALL_GAMES_QUERY, GameServerList, type ListedGameServer, REGISTRY_PATH } from "@nostalgia/protocol";
 import { loadServer, type ServerLoad } from "@/lib/quake3/server";
 import { findPlace, type Get, type Place } from "../place";
 

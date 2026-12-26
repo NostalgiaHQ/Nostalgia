@@ -5,7 +5,7 @@ import type { PluginOptions } from '../games/cs16/settings.ts'
 import type { AdvertPictureInfo } from './types.ts'
 
 /** The plugin's id and its picture setting, as PluginOptions keys them. */
-export const ADVERT_PLUGIN = 'frag16_advert'
+export const ADVERT_PLUGIN = 'nostalgia_advert'
 export const ADVERT_PICTURE_SETTING = 'picture'
 
 /** A stored picture's name: the SHA-256 of its sprite file. */

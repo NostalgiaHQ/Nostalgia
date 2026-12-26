@@ -6,7 +6,7 @@ function fakeTab(hidden: boolean) {
   const target = new EventTarget();
   const doc = {
     hidden,
-    title: "My LAN server · Frag16 Server",
+    title: "My LAN server · Nostalgia Server",
     addEventListener: target.addEventListener.bind(target),
     removeEventListener: target.removeEventListener.bind(target),
   };
@@ -17,7 +17,7 @@ function fakeTab(hidden: boolean) {
   return { doc: doc as TitleDocument & { hidden: boolean }, show };
 }
 
-const base = "My LAN server · Frag16 Server";
+const base = "My LAN server · Nostalgia Server";
 
 describe("the wait's clock", () => {
   it("counts minutes and seconds, then hours", () => {

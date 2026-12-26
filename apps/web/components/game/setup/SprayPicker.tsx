@@ -1,4 +1,4 @@
-// The spray: a preview on a wall, Frag16's own sprays, the game's Half-Life logos with their colours, and the player's
+// The spray: a preview on a wall, Nostalgia's own sprays, the game's Half-Life logos with their colours, and the player's
 // own picture.
 import type { LogoSource } from "@/lib/game/setup/join";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
@@ -13,7 +13,7 @@ import {
   type SprayLogo,
   sprayRgb,
 } from "@/lib/game/setup/spray";
-import { FRAG16_SPRAYS, frag16Spray } from "@/lib/game/setup/sprays";
+import { NOSTALGIA_SPRAYS, nostalgiaSpray } from "@/lib/game/setup/sprays";
 import { radioKeys } from "./controls";
 import css from "./PlaySetup.module.scss";
 
@@ -22,11 +22,11 @@ const GRID_RGB = [222, 218, 200] as const;
 
 export function spraySummary(spray: Spray): string {
   if (spray.kind === "picture") return "Your picture";
-  if (spray.kind === "frag16") return frag16Spray(spray.art)?.name ?? "Frag16";
+  if (spray.kind === "nostalgia") return nostalgiaSpray(spray.art)?.name ?? "Nostalgia";
   return `${logoName(spray.logo)}, ${SPRAY_COLOURS.find((c) => c.id === spray.colour)!.name.toLowerCase()}`;
 }
 
-/** One of Frag16's sprays. */
+/** One of Nostalgia's sprays. */
 function ArtCanvas({ art }: { art: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -69,7 +69,7 @@ export function SprayWall({ base, spray, picture }: { base: LogoSource; spray: S
     <div className={css.wall} aria-hidden="true">
       {spray.kind === "picture" ? (
         picture && <img className={css.smooth} src={picture} alt="" width={SPRAY_SIZE} height={SPRAY_SIZE} />
-      ) : spray.kind === "frag16" ? (
+      ) : spray.kind === "nostalgia" ? (
         <ArtCanvas art={spray.art} />
       ) : (
         <LogoCanvas base={base} logo={spray.logo} rgb={sprayRgb(spray.colour)} />
@@ -78,10 +78,10 @@ export function SprayWall({ base, spray, picture }: { base: LogoSource; spray: S
   );
 }
 
-/** The spray picker's choices, in the order they show: Frag16's, then the Half-Life logos. */
+/** The spray picker's choices, in the order they show: Nostalgia's, then the Half-Life logos. */
 const choiceKey = (spray: Spray) =>
-  spray.kind === "frag16" ? `frag16:${spray.art}` : spray.kind === "logo" ? `logo:${spray.logo}` : "picture";
-const KEYS = [...FRAG16_SPRAYS.map((a) => `frag16:${a.id}`), ...SPRAY_LOGOS.map((l) => `logo:${l}`)];
+  spray.kind === "nostalgia" ? `nostalgia:${spray.art}` : spray.kind === "logo" ? `logo:${spray.logo}` : "picture";
+const KEYS = [...NOSTALGIA_SPRAYS.map((a) => `nostalgia:${a.id}`), ...SPRAY_LOGOS.map((l) => `logo:${l}`)];
 
 type Props = {
   base: LogoSource;
@@ -100,7 +100,7 @@ export function SprayPicker({ base, spray, picture, onChange }: Props) {
 
   const choose = (key: string) => {
     const [kind, name] = key.split(":") as [string, string];
-    if (kind === "frag16") onChange({ kind: "frag16", art: name }, picture);
+    if (kind === "nostalgia") onChange({ kind: "nostalgia", art: name }, picture);
     else onChange({ kind: "logo", logo: name as SprayLogo, colour }, picture);
   };
   const chooseColour = (next: SprayColour) => {
@@ -146,11 +146,11 @@ export function SprayPicker({ base, spray, picture, onChange }: Props) {
           )}
         >
           <span className={css.sprayGroup} aria-hidden="true">
-            Frag16
+            Nostalgia
           </span>
           <div className={css.arts}>
-            {FRAG16_SPRAYS.map((art, i) => (
-              <button key={art.id} className={css.logo} {...radio(`frag16:${art.id}`, art.name, i === 0)}>
+            {NOSTALGIA_SPRAYS.map((art, i) => (
+              <button key={art.id} className={css.logo} {...radio(`nostalgia:${art.id}`, art.name, i === 0)}>
                 <ArtCanvas art={art.id} />
               </button>
             ))}
@@ -227,7 +227,7 @@ export function SprayPicker({ base, spray, picture, onChange }: Props) {
           {problem ??
             (own
               ? `Your picture, fitted into ${SPRAY_SIZE} × ${SPRAY_SIZE}.`
-              : spray.kind === "frag16"
+              : spray.kind === "nostalgia"
                 ? "Colours are for the Half-Life logos. Press T in the game to spray."
                 : "Press T in the game to spray.")}
         </p>

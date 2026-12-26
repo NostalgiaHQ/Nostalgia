@@ -44,7 +44,7 @@ describe("content manifest", () => {
   });
 
   it("accepts game paths under valve/ and cstrike/", () => {
-    expect(ContentManifest.parse(manifest("cstrike/sound/frag16/headshot9.wav")).custom).toEqual([]);
+    expect(ContentManifest.parse(manifest("cstrike/sound/nostalgia/headshot9.wav")).custom).toEqual([]);
     expect(GamePath.safeParse("valve/gfx.wad").success).toBe(true);
     expect(GamePath.safeParse("cstrike/maps/de_dust2.bsp").success).toBe(true);
   });
@@ -76,7 +76,7 @@ describe("content manifest", () => {
 describe("game modes", () => {
   const reply = (mode?: unknown) => ({
     nonce: "abcdefghijklmnopqrstuvwx",
-    name: "Frag16 Classic",
+    name: "Nostalgia Classic",
     map: "de_dust2",
     players: 3,
     bots: 1,

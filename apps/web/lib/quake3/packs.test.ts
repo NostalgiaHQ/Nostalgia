@@ -6,7 +6,7 @@ import { listPacks, loadPacks, openPackStore, type Pack, type PackProgress, type
 /** The tag of a pack of `size` bytes, as `server` below sends it. */
 const tagOf = (size: number) => bytesToHex(sha256(new Uint8Array(size).fill(1)));
 const PAK0: Pack = { name: "pak0.pk3", size: 6, tag: tagOf(6) };
-const CODE: Pack = { name: "zz-frag16.pk3", size: 3, tag: tagOf(3) };
+const CODE: Pack = { name: "zz-nostalgia.pk3", size: 3, tag: tagOf(3) };
 const LIST = { base: "demoq3", packs: [PAK0, CODE] };
 const signal = () => new AbortController().signal;
 
@@ -43,7 +43,7 @@ function server(sizes: Record<string, number>, chunk = 2) {
   return { asked, fetch };
 }
 const PAK0_URL = `files/pak0.pk3?v=${PAK0.tag}`;
-const CODE_URL = `files/zz-frag16.pk3?v=${CODE.tag}`;
+const CODE_URL = `files/zz-nostalgia.pk3?v=${CODE.tag}`;
 const WHOLE = { [PAK0_URL]: 6, [CODE_URL]: 3 };
 
 async function load(store: PackStore, fetch: (url: string) => Promise<Response>) {
@@ -65,7 +65,7 @@ describe("a game's packs", () => {
     const { installed, seen } = await load(store, fetch);
     expect(installed).toEqual([
       ["pak0.pk3", 6],
-      ["zz-frag16.pk3", 3],
+      ["zz-nostalgia.pk3", 3],
     ]);
     expect(seen[0]).toEqual({ received: 0, total: 9, download: 9, name: "pak0.pk3" });
     expect(seen.at(-1)).toEqual({ received: 9, total: 9, download: 9, name: null });

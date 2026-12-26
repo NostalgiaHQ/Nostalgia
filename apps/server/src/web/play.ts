@@ -21,7 +21,7 @@ export type PlayServer = {
   port: number
 }
 
-/** What Frag16 Server gives the play page's server side. */
+/** What Nostalgia Server gives the play page's server side. */
 export type PlayContext = {
   /** The play bundle's folder: host.cjs, the page and the engine's files. */
   dir: string
@@ -29,7 +29,7 @@ export type PlayContext = {
   game: string
   /** The game server's own cstrike folder, with its plugins and their files. */
   server: string
-  /** Frag16's map pack's game files (games/cs16/map-pack.ts), laid out as cstrike/, where the image has the pack. */
+  /** Nostalgia's map pack's game files (games/cs16/map-pack.ts), laid out as cstrike/, where the image has the pack. */
   pack?: string
   /** The server players can join now, or null while it isn't running. */
   running(): PlayServer | null
@@ -54,7 +54,7 @@ export function loadPlay(context: PlayContext): PlayHost | undefined {
   return createPlayHost(context)
 }
 
-/** The server the play page may join, from Frag16 Server's snapshot: only while it is online. */
+/** The server the play page may join, from Nostalgia Server's snapshot: only while it is online. */
 export function playServer({ state, settings }: Pick<Snapshot, 'state' | 'settings'>): PlayServer | null {
   if (state.status !== 'Online') return null
   return {

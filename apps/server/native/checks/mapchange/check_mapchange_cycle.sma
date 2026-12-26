@@ -7,7 +7,7 @@ new Float:g_NewRoundAt, Float:g_At[2][3]
 
 public plugin_init()
 {
-	register_plugin("Check: map change", "1.0", "Frag16 Server")
+	register_plugin("Check: map change", "1.0", "Nostalgia Server")
 	if (map_changed()) return
 	check_expect("map change waits for the last round")
 	check_expect("map change lets the last round end")

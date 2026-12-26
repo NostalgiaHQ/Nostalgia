@@ -1,6 +1,6 @@
 // Which server a play page joins, and where. A link names a game address only: the site's own registry says whether that
 // server is listed, and gives the port and certificates of its direct connection.
-import { servicePath } from "@frag16/protocol";
+import { servicePath } from "@nostalgia/protocol";
 import { formatServerAddress, parseServerAddress } from "./contract";
 
 export type Get = (url: string, init: RequestInit) => Promise<Response>;

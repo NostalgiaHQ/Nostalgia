@@ -31,7 +31,7 @@ const spot = (x: number, over: Partial<Spot> = {}): Spot => ({
 })
 
 function temp(t: TestContext): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-advert-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-advert-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   return root
 }
@@ -48,11 +48,11 @@ function bundleWith(t: TestContext, spots: string): string {
   return bundle
 }
 
-test('the editor flag is only FRAG16_ADVERT_EDITOR=1', () => {
+test('the editor flag is only NOSTALGIA_ADVERT_EDITOR=1', () => {
   assert.equal(advertEditor({}), false)
-  assert.equal(advertEditor({ FRAG16_ADVERT_EDITOR: '0' }), false)
-  assert.equal(advertEditor({ FRAG16_ADVERT_EDITOR: 'true' }), false)
-  assert.equal(advertEditor({ FRAG16_ADVERT_EDITOR: '1' }), true)
+  assert.equal(advertEditor({ NOSTALGIA_ADVERT_EDITOR: '0' }), false)
+  assert.equal(advertEditor({ NOSTALGIA_ADVERT_EDITOR: 'true' }), false)
+  assert.equal(advertEditor({ NOSTALGIA_ADVERT_EDITOR: '1' }), true)
 })
 
 test('saved spots replace the repo spots of their map, and an emptied map has none', () => {

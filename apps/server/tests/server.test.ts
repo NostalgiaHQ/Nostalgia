@@ -104,7 +104,7 @@ const ADVERT_SPOTS =
   '[cs_office]\n1 2 3 0 0 0 64 32\n[de_dust2]\n-1024 512 128.5 0 90 0 256 128\n100 0 0 0 180 0 128 128\n'
 
 function temp(t: TestContext): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-test-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-test-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   return root
 }
@@ -287,7 +287,7 @@ test('rotation sends one schedule, cancels it on edits and uses timed warnings f
 
   const makeRun = (ready: boolean, sent: string[]): Run & { notes: Cs16Notes } => ({
     settings,
-    notes: notes({ readyPlugins: new Set(ready ? ['frag16_mapchange'] : []) }),
+    notes: notes({ readyPlugins: new Set(ready ? ['nostalgia_mapchange'] : []) }),
     child: {} as NonNullable<Run['child']>,
     map: 'de_dust2',
     mapSince: due - 60_000,
@@ -301,16 +301,16 @@ test('rotation sends one schedule, cancels it on edits and uses timed warnings f
   server.update('Online')
   await server.poll(run, port)
   await server.poll(run, port)
-  assert.deepEqual(sent, [`frag16_rotation de_inferno ${Math.ceil(due / 1000)} 0`])
+  assert.deepEqual(sent, [`nostalgia_rotation de_inferno ${Math.ceil(due / 1000)} 0`])
   server.configure({ ...settings, rotate: false })
   await server.poll(run, port)
-  assert.equal(sent.at(-1), 'frag16_rotation')
+  assert.equal(sent.at(-1), 'nostalgia_rotation')
   assert.equal(sent.length, 2)
 
   for (const mode of ['csdm', 'gungame'] as const) {
     server.configure({ ...settings, amxx: defaults(mode).amxx })
     await server.poll(run, port)
-    assert.match(sent.at(-1)!, /^frag16_rotation de_inferno [0-9]+ 1$/)
+    assert.match(sent.at(-1)!, /^nostalgia_rotation de_inferno [0-9]+ 1$/)
     server.configure({ ...settings, rotate: false })
   }
   assert.ok(!sent.some(command => command.startsWith('changelevel ')))
@@ -324,9 +324,9 @@ test('rotation sends one schedule, cancels it on edits and uses timed warnings f
   await server.poll(pending, port)
   assert.deepEqual(waiting, [])
   assert.match(server.logs.at(-1)?.message ?? '', /Rotation paused/)
-  pending.notes.readyPlugins.add('frag16_mapchange')
+  pending.notes.readyPlugins.add('nostalgia_mapchange')
   await server.poll(pending, port)
-  assert.deepEqual(waiting, [`frag16_rotation de_inferno ${Math.ceil(due / 1000)} 0`])
+  assert.deepEqual(waiting, [`nostalgia_rotation de_inferno ${Math.ceil(due / 1000)} 0`])
 })
 
 test('a new game restarts the map clock and the rotation deadline', async t => {
@@ -340,7 +340,7 @@ test('a new game restarts the map clock and the rotation deadline', async t => {
   const sent: string[] = []
   const run: Run & { notes: Cs16Notes } = {
     settings,
-    notes: notes({ readyPlugins: new Set(['frag16_mapchange']), rotation: 'frag16_rotation de_inferno 1 0' }),
+    notes: notes({ readyPlugins: new Set(['nostalgia_mapchange']), rotation: 'nostalgia_rotation de_inferno 1 0' }),
     child: {} as NonNullable<Run['child']>,
     map: 'de_dust2',
     mapSince: old,
@@ -350,12 +350,12 @@ test('a new game restarts the map clock and the rotation deadline', async t => {
   server.run = run
   t.after(() => server.configure({ ...settings, rotate: false }))
 
-  server.heard(run, '[Frag16] Something else')
+  server.heard(run, '[Nostalgia] Something else')
   assert.equal(run.mapSince, old)
-  assert.equal(run.notes.rotation, 'frag16_rotation de_inferno 1 0')
+  assert.equal(run.notes.rotation, 'nostalgia_rotation de_inferno 1 0')
 
   const before = Date.now()
-  server.heard(run, '[12:00:00] [Frag16] New game')
+  server.heard(run, '[12:00:00] [Nostalgia] New game')
   assert.ok(run.mapSince !== undefined && run.mapSince >= before)
   assert.equal(run.notes.rotation, undefined)
 
@@ -385,15 +385,15 @@ test('server rejects arbitrary commands and duplicate starts, and cleans up on s
 const defaultOptions = {
   zombie_plague: { modes: 'all' },
   war3ft: { xp: 'quick', rate: 'normal', start: '0' },
-  frag16_csdm: { mode: 'ffa' },
-  frag16_gungame: { mode: 'ffa', kills: '2' },
+  nostalgia_csdm: { mode: 'ffa' },
+  nostalgia_gungame: { mode: 'ffa', kills: '2' },
   ping_kicker: { limit: '200' },
-  frag16_advert: { picture: '' }
+  nostalgia_advert: { picture: '' }
 }
 
 test('new and existing profiles enforce required plugins and only known plugin IDs are accepted', () => {
   const { amxx, ...old } = defaults()
-  const expected = supported ? ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'frag16_admin'] : []
+  const expected = supported ? ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin'] : []
   assert.deepEqual(amxx, { enabled: supported, plugins: expected, options: defaultOptions })
   assert.deepEqual(validate(old).amxx, amxx)
   assert.deepEqual(validate({ ...old, amxx: { enabled: false, plugins: [] } }).amxx, amxx)
@@ -402,12 +402,12 @@ test('new and existing profiles enforce required plugins and only known plugin I
     'statsx',
     'votekick',
     'nadedrop',
-    'frag16_admin',
+    'nostalgia_admin',
     'zombie_plague'
   ])
   assert.deepEqual(
     validate({ ...old, amxx: { enabled: true, plugins: ['ultimate_sounds', 'welcome'] } }).amxx.plugins,
-    ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'frag16_admin', 'welcome']
+    ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin', 'welcome']
   )
   assert.deepEqual(
     validate({ ...old, amxx: { enabled: supported, plugins: [...expected, 'serverinfo'] } }).amxx.plugins,
@@ -458,11 +458,11 @@ test('the high ping kicker is off until chosen, and tells the limits its plugin 
   const define = (name: string) => Number(new RegExp(`^#define ${name} (\\d+)`, 'm').exec(rules)?.[1])
   const limit = plugin.options?.find(setting => setting.id === 'limit')
   assert.ok(limit)
-  assert.equal(chosen(limit, undefined)?.cvars?.frag16_maxping, String(define('HP_MAX_PING')))
-  assert.match(fs.readFileSync(path.join(amx, 'configs/amxx.cfg'), 'utf8'), /^frag16_maxping 200$/m)
+  assert.equal(chosen(limit, undefined)?.cvars?.nostalgia_maxping, String(define('HP_MAX_PING')))
+  assert.match(fs.readFileSync(path.join(amx, 'configs/amxx.cfg'), 'utf8'), /^nostalgia_maxping 200$/m)
   assert.deepEqual(
     limit.choices.map(choice => choice.cvars),
-    [{ frag16_maxping: '150' }, { frag16_maxping: '200' }, { frag16_maxping: '300' }]
+    [{ nostalgia_maxping: '150' }, { nostalgia_maxping: '200' }, { nostalgia_maxping: '300' }]
   )
   assert.match(plugin.description, new RegExp(`for ${(define('HP_CHECKS') - 1) * define('HP_INTERVAL')} seconds`))
   // It says nothing of packet loss, which has no limit until the host sets one.
@@ -482,11 +482,11 @@ test('isolated plugin lists always include Ultimate Sounds, StatsX, the vote kic
   prepare(second, bundle, { ...settings, plugins: ['zombie_plague'] })
   assert.equal(
     list(first),
-    'frag16_rules.amxx\nfrag16_blood.amxx\nfrag16_bots.amxx\nfrag16_warmup.amxx\nfrag16_mapchange.amxx\nfrag16_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nfrag16_admin.amxx\nwelcome.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nwelcome.amxx'
   )
   assert.equal(
     list(second),
-    'frag16_rules.amxx\nfrag16_blood.amxx\nfrag16_bots.amxx\nfrag16_mapchange.amxx\nfrag16_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nfrag16_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
   )
   const amx = path.join(first, 'cstrike/addons/amxmodx')
   for (const file of [
@@ -496,8 +496,8 @@ test('isolated plugin lists always include Ultimate Sounds, StatsX, the vote kic
     'plugins/statsx.amxx',
     'plugins/votekick.amxx',
     'plugins/nadedrop.amxx',
-    'plugins/frag16_admin.amxx',
-    'plugins/frag16_bots.amxx',
+    'plugins/nostalgia_admin.amxx',
+    'plugins/nostalgia_bots.amxx',
     'plugins/' + smokePlugin,
     'plugins/' + warmupPlugin,
     'plugins/' + mapChangePlugin,
@@ -532,8 +532,8 @@ test('isolated plugin lists always include Ultimate Sounds, StatsX, the vote kic
     'statsx.amxx',
     'votekick.amxx',
     'nadedrop.amxx',
-    'frag16_admin.amxx',
-    'frag16_bots.amxx',
+    'nostalgia_admin.amxx',
+    'nostalgia_bots.amxx',
     smokePlugin,
     smokeSprite,
     warmupPlugin,
@@ -546,23 +546,23 @@ test('isolated plugin lists always include Ultimate Sounds, StatsX, the vote kic
   }
   assert.equal(
     list(first),
-    'frag16_rules.amxx\nfrag16_blood.amxx\nfrag16_bots.amxx\nfrag16_warmup.amxx\nfrag16_mapchange.amxx\nfrag16_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nfrag16_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
   )
-  assert.deepEqual(fs.readdirSync(path.join(first, 'cstrike/sound/frag16')).sort(), [...sounds].sort())
+  assert.deepEqual(fs.readdirSync(path.join(first, 'cstrike/sound/nostalgia')).sort(), [...sounds].sort())
   assert.ok(fs.existsSync(path.join(first, 'cstrike/addons/amxmodx/data/lang/ultimate_sounds.txt')))
   fs.unlinkSync(path.join(bundle, 'source/sounds/prepare.wav'))
   assert.throws(() => prepare(first, bundle, settings), /missing/)
   fs.writeFileSync(path.join(bundle, 'source/sounds/prepare.wav'), 'test')
   assert.equal(
     list(second),
-    'frag16_rules.amxx\nfrag16_blood.amxx\nfrag16_bots.amxx\nfrag16_mapchange.amxx\nfrag16_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nfrag16_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
   )
   const external = temp(t)
   fs.mkdirSync(path.join(external, 'cstrike/addons'), { recursive: true })
   assert.throws(() => prepare(external, bundle, settings), /unmanaged/)
 })
 
-test("every AMX Mod X server runs Frag16 Server's blood plugin, with Fakemeta", t => {
+test("every AMX Mod X server runs Nostalgia Server's blood plugin, with Fakemeta", t => {
   const bundle = fakeBundle(t)
   const root = temp(t)
   fakeGame(root)
@@ -580,7 +580,7 @@ test("every AMX Mod X server runs Frag16 Server's blood plugin, with Fakemeta", 
   assert.throws(() => prepare(root, bundle, none), /missing/)
 })
 
-test("every AMX Mod X server runs Frag16 Server's bot marker plugin", t => {
+test("every AMX Mod X server runs Nostalgia Server's bot marker plugin", t => {
   const bundle = fakeBundle(t)
   const root = temp(t)
   fakeGame(root)
@@ -615,7 +615,7 @@ test('every AMX Mod X server runs the final-round map-change plugin', t => {
   assert.throws(() => prepare(root, bundle, { enabled: true, plugins: [] }), /missing/)
 })
 
-test("every AMX Mod X server runs Frag16 Server's rules plugin, which reads the shield rule from amxx.cfg", t => {
+test("every AMX Mod X server runs Nostalgia Server's rules plugin, which reads the shield rule from amxx.cfg", t => {
   const bundle = fakeBundle(t)
   const root = temp(t)
   fakeGame(root)
@@ -623,19 +623,19 @@ test("every AMX Mod X server runs Frag16 Server's rules plugin, which reads the 
   const config = () => fs.readFileSync(path.join(amx, 'configs/amxx.cfg'), 'utf8').split('\n')
   const none = { enabled: true, plugins: [], options: {} }
   prepare(root, bundle, none)
-  assert.ok(config().includes('frag16_shield 0'), 'the shield is off by default')
-  assert.ok(config().includes('frag16_bombtimer 1'), 'the bomb countdown is on by default')
-  assert.ok(config().includes('frag16_warmup 1'), 'the warmup is on by default')
+  assert.ok(config().includes('nostalgia_shield 0'), 'the shield is off by default')
+  assert.ok(config().includes('nostalgia_bombtimer 1'), 'the bomb countdown is on by default')
+  assert.ok(config().includes('nostalgia_warmup 1'), 'the warmup is on by default')
   assert.ok(config().includes('csstats_rank 0'))
   assert.ok(fs.existsSync(path.join(amx, 'plugins', rulesPlugin)))
   assert.ok(fs.existsSync(path.join(amx, 'modules', moduleFile('cstrike'))))
   prepare(root, bundle, none, { ...defaultRules(), shield: true })
-  assert.ok(config().includes('frag16_shield 1'))
+  assert.ok(config().includes('nostalgia_shield 1'))
   // A save while the server runs rewrites it, so the next map keeps the new rule.
   refreshConfig(root, { ...defaults(), amxx: none, rules: { ...defaultRules(), shield: false } })
-  assert.ok(config().includes('frag16_shield 0'))
+  assert.ok(config().includes('nostalgia_shield 0'))
   refreshConfig(root, { ...defaults(), amxx: none, rules: { ...defaultRules(), warmup: false } })
-  assert.ok(config().includes('frag16_warmup 0'))
+  assert.ok(config().includes('nostalgia_warmup 0'))
   fs.unlinkSync(path.join(bundle, rulesPlugin))
   assert.throws(() => prepare(root, bundle, none), /missing/)
 })
@@ -691,8 +691,8 @@ test('the warmup plugin runs in Classic, not in the modes that own their rounds'
   for (const [plugins, runs] of [
     [[], true],
     [['zombie_plague'], false],
-    [['frag16_csdm'], false],
-    [['frag16_gungame'], false]
+    [['nostalgia_csdm'], false],
+    [['nostalgia_gungame'], false]
   ] as const) {
     const root = temp(t)
     fakeGame(root)
@@ -742,7 +742,7 @@ test('War3FT is an optional game mode that installs its modules and excludes Zom
   assert.equal(read('configs/modules.ini'), 'csx\ncstrike\nfakemeta\nhamsandwich\nengine\nfun')
   assert.equal(
     read('configs/plugins.ini'),
-    'frag16_rules.amxx\nfrag16_blood.amxx\nfrag16_bots.amxx\nfrag16_warmup.amxx\nfrag16_mapchange.amxx\nfrag16_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nfrag16_admin.amxx\nwar3ft.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nwar3ft.amxx'
   )
   // War3FT resets its levels when the warmup restarts the round, so the plugin runs and is required beside it.
   assert.ok(fs.existsSync(path.join(amx, 'plugins', warmupPlugin)))
@@ -761,7 +761,11 @@ test('War3FT is an optional game mode that installs its modules and excludes Zom
     assert.ok(fs.existsSync(path.join(amx, file)), file)
   }
   assert.ok(fs.existsSync(path.join(root, 'cstrike/wc3.css')))
-  assert.equal(read('configs/war3ft/war3FT.cfg'), 'wc3_show_kill_obj\t1', 'its config goes in as Frag16 Server sets it')
+  assert.equal(
+    read('configs/war3ft/war3FT.cfg'),
+    'wc3_show_kill_obj\t1',
+    'its config goes in as Nostalgia Server sets it'
+  )
   assert.ok(!fs.existsSync(path.join(amx, 'modules', moduleFile('sqlite'))), 'Quick XP saves nothing')
   // Switching to another mode leaves no War3FT modules behind in the module list.
   prepare(root, bundle, { enabled: true, plugins: ['zombie_plague'] })
@@ -881,7 +885,7 @@ test("War3FT's XP is quick until the host chooses saved XP, which loads the SQLi
   assert.match(read('configs/amxx.cfg'), /^wc3_save_xp 0\nwc3_xp_multiplier 0\.5\nwc3_start_level 3$/m)
   assert.equal(read('configs/modules.ini'), 'csx\ncstrike\nfakemeta\nhamsandwich\nengine\nfun')
   // Another mode with saved XP chosen for War3FT loads no SQLite.
-  prepare(root, bundle, { enabled: true, plugins: ['frag16_csdm'], options: { war3ft: { xp: 'saved' } } })
+  prepare(root, bundle, { enabled: true, plugins: ['nostalgia_csdm'], options: { war3ft: { xp: 'saved' } } })
   assert.equal(read('configs/modules.ini'), 'csx\ncstrike\nfakemeta\nfun\nhamsandwich')
 })
 
@@ -948,8 +952,8 @@ test('CSDM and GunGame are game modes of our own that load the modules they use,
   const amx = path.join(root, 'cstrike/addons/amxmodx')
   const read = (file: string) => fs.readFileSync(path.join(amx, file), 'utf8').trim()
   const required =
-    'frag16_rules.amxx\nfrag16_blood.amxx\nfrag16_bots.amxx\nfrag16_mapchange.amxx\nfrag16_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nfrag16_admin.amxx'
-  for (const id of ['frag16_csdm', 'frag16_gungame']) {
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
+  for (const id of ['nostalgia_csdm', 'nostalgia_gungame']) {
     for (const name of ['fun', 'fakemeta', 'hamsandwich']) {
       const file = path.join(bundle, moduleFile(name))
       if (!fs.existsSync(file)) fs.writeFileSync(file, 'test')
@@ -957,7 +961,7 @@ test('CSDM and GunGame are game modes of our own that load the modules they use,
     assert.equal(available(bundle, [id]), true)
     // Profiles created before CSDM excluded grenade drops still name the plugin explicitly.
     const profile = validateAmxx({ enabled: true, plugins: ['nadedrop', id] })
-    const csdm = id === 'frag16_csdm'
+    const csdm = id === 'nostalgia_csdm'
     assert.equal(profile.plugins.includes('nadedrop'), !csdm)
     const classic = validateAmxx({ ...profile, plugins: profile.plugins.filter(p => p !== id) })
     assert.ok(classic.plugins.includes('nadedrop'))
@@ -971,9 +975,9 @@ test('CSDM and GunGame are game modes of our own that load the modules they use,
     assert.ok(fs.existsSync(path.join(amx, 'modules', moduleFile('fun'))))
   }
   for (const pair of [
-    ['frag16_csdm', 'frag16_gungame'],
-    ['frag16_gungame', 'war3ft'],
-    ['zombie_plague', 'frag16_csdm']
+    ['nostalgia_csdm', 'nostalgia_gungame'],
+    ['nostalgia_gungame', 'war3ft'],
+    ['zombie_plague', 'nostalgia_csdm']
   ]) {
     assert.throws(() => validateAmxx({ enabled: true, plugins: pair }), /one gameplay mode/)
   }
@@ -988,28 +992,32 @@ test("CSDM's and GunGame's settings go to amxx.cfg, for the mode that's on", t =
   fakeGame(root)
   const config = () =>
     fs.readFileSync(path.join(root, 'cstrike/addons/amxmodx/configs/amxx.cfg'), 'utf8').split('\n').slice(5, -1)
-  prepare(root, bundle, validateAmxx({ enabled: true, plugins: ['frag16_csdm'] }))
+  prepare(root, bundle, validateAmxx({ enabled: true, plugins: ['nostalgia_csdm'] }))
   assert.deepEqual(config(), ['mp_freeforall 1'])
   prepare(
     root,
     bundle,
-    validateAmxx({ enabled: true, plugins: ['frag16_csdm'], options: { frag16_csdm: { mode: 'teams' } } })
+    validateAmxx({ enabled: true, plugins: ['nostalgia_csdm'], options: { nostalgia_csdm: { mode: 'teams' } } })
   )
   assert.deepEqual(config(), ['mp_freeforall 0'])
-  const gungame = { frag16_gungame: { mode: 'teams', kills: '3' }, frag16_csdm: { mode: 'ffa' } }
-  prepare(root, bundle, validateAmxx({ enabled: true, plugins: ['frag16_gungame'], options: gungame }))
-  assert.deepEqual(config(), ['mp_freeforall 0', 'frag16_gg_kills 3'])
+  const gungame = { nostalgia_gungame: { mode: 'teams', kills: '3' }, nostalgia_csdm: { mode: 'ffa' } }
+  prepare(root, bundle, validateAmxx({ enabled: true, plugins: ['nostalgia_gungame'], options: gungame }))
+  assert.deepEqual(config(), ['mp_freeforall 0', 'nostalgia_gg_kills 3'])
   // Without AMX Mod X, nothing.
-  assert.deepEqual(optionCvars({ enabled: false, plugins: ['frag16_gungame'], options: gungame }), [])
+  assert.deepEqual(optionCvars({ enabled: false, plugins: ['nostalgia_gungame'], options: gungame }), [])
   // A save while the server runs rewrites them with the rest, for the next map.
   refreshConfig(root, {
     ...defaults(),
-    amxx: validateAmxx({ enabled: true, plugins: ['frag16_gungame'], options: { frag16_gungame: { kills: '1' } } })
+    amxx: validateAmxx({
+      enabled: true,
+      plugins: ['nostalgia_gungame'],
+      options: { nostalgia_gungame: { kills: '1' } }
+    })
   })
-  assert.deepEqual(config(), ['mp_freeforall 1', 'frag16_gg_kills 1'])
+  assert.deepEqual(config(), ['mp_freeforall 1', 'nostalgia_gg_kills 1'])
 
   // The tags count the kills a race takes: each gun's, then one for the grenade and one for the knife.
-  const kills = catalog.find(p => p.id === 'frag16_gungame')?.options?.find(o => o.id === 'kills')
+  const kills = catalog.find(p => p.id === 'nostalgia_gungame')?.options?.find(o => o.id === 'kills')
   assert.deepEqual(
     kills?.choices.map(({ id, tag }) => [id, tag]),
     [
@@ -1028,11 +1036,11 @@ test("GunGame's settings match its plugin", () => {
   assert.deepEqual(weapons.slice(-2), ['hegrenade', 'knife'])
   assert.equal(weapons.length, gunLevels + 2)
   assert.match(read('gungame.inc'), /^#define GG_GUN_KILLS 2$/m)
-  assert.match(read('frag16_gungame.sma'), /create_cvar\("frag16_gg_kills", "2",.*true, 1\.0, true, 3\.0\)/)
+  assert.match(read('nostalgia_gungame.sma'), /create_cvar\("nostalgia_gg_kills", "2",.*true, 1\.0, true, 3\.0\)/)
 })
 
-// Every console variable a plugin's choice sets is one that plugin, the game library or War3FT has: one of Frag16
-// Server's own plugins creates each frag16_ one, with the range the choices fit in.
+// Every console variable a plugin's choice sets is one that plugin, the game library or War3FT has: one of Nostalgia
+// Server's own plugins creates each nostalgia_ one, with the range the choices fit in.
 test('plugin choices set only variables their plugins create', () => {
   const sources = fs
     .readdirSync(new URL('../native/plugins/', import.meta.url))
@@ -1044,8 +1052,8 @@ test('plugin choices set only variables their plugins create', () => {
   )
   assert.ok(cvars.length > 0)
   for (const [name, value] of cvars) {
-    assert.match(name, /^(frag16_|mp_|wc3_)\w+$/)
-    if (!name.startsWith('frag16_')) continue
+    assert.match(name, /^(nostalgia_|mp_|wc3_)\w+$/)
+    if (!name.startsWith('nostalgia_')) continue
     const created = new RegExp(`create_cvar\\("${name}",[^\\n]*, true, ([\\d.]+), true, ([\\d.]+)\\)`).exec(sources)
     assert.ok(created, `${name} is created by a plugin`)
     assert.ok(
@@ -1112,7 +1120,7 @@ test('Zombie Plague installs its own plugin list, modules, configs and media', t
   // AMX Mod X loads the release's own list after plugins.ini.
   assert.equal(
     read('configs/plugins.ini'),
-    'frag16_rules.amxx\nfrag16_blood.amxx\nfrag16_bots.amxx\nfrag16_mapchange.amxx\nfrag16_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nfrag16_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
   )
   assert.equal(fs.readFileSync(path.join(amx, 'configs/plugins-zombie_plague.ini'), 'utf8'), ZOMBIE_LIST)
   assert.equal(read('configs/modules.ini'), 'csx\ncstrike\nfakemeta\nhamsandwich\nfun')
@@ -1271,7 +1279,7 @@ test('Zombie Plague lists the stock files its code precaches, not only those its
 
 test('the sound catalog matches Pawn precaches and every clip is a PCM WAV', () => {
   const source = fs.readFileSync(path.join(import.meta.dirname, '../native/plugins/ultimate_sounds.sma'), 'utf8')
-  const clips = Array.from(source.matchAll(/precache_sound\("frag16\/([a-z0-9]+\.wav)"\)/g), match => match[1])
+  const clips = Array.from(source.matchAll(/precache_sound\("nostalgia\/([a-z0-9]+\.wav)"\)/g), match => match[1])
   assert.deepEqual(clips.sort(), [...sounds].sort())
   for (const name of sounds) {
     const wav = fs.readFileSync(path.join(import.meta.dirname, '../native/sounds', name))
@@ -1293,12 +1301,12 @@ test('a listed server listens on every interface, and profiles from before listi
 })
 
 test('the advertisement is off until chosen, and then installs its sprite by hash and the spots of the maps', t => {
-  const plugin = catalog.find(p => p.id === 'frag16_advert')
+  const plugin = catalog.find(p => p.id === 'nostalgia_advert')
   assert.ok(plugin)
   assert.equal(plugin.name, 'Advertisement')
   assert.equal(plugin.required ?? false, false)
   assert.equal(plugin.tier, undefined)
-  assert.equal(defaults().amxx.plugins.includes('frag16_advert'), false)
+  assert.equal(defaults().amxx.plugins.includes('nostalgia_advert'), false)
 
   const bundle = fakeBundle(t)
   const sprites = (root: string) => fs.readdirSync(path.join(root, 'cstrike/sprites'))
@@ -1308,38 +1316,38 @@ test('the advertisement is off until chosen, and then installs its sprite by has
   const root = temp(t)
   fakeGame(root)
   prepare(root, bundle, { enabled: true, plugins: [] })
-  assert.deepEqual(sprites(root), ['frag16_smoke.spr'])
+  assert.deepEqual(sprites(root), ['nostalgia_smoke.spr'])
   assert.ok(!fs.existsSync(config(root)))
   assert.doesNotMatch(
     fs.readFileSync(path.join(root, 'cstrike/addons/amxmodx/configs/plugins.ini'), 'utf8'),
-    /frag16_advert/
+    /nostalgia_advert/
   )
 
   // On: the sprite under the hash of its bytes, and the spots of the server's maps only.
-  prepare(root, bundle, { enabled: true, plugins: ['frag16_advert'] }, defaultRules(), ['de_dust2', 'de_nuke'])
+  prepare(root, bundle, { enabled: true, plugins: ['nostalgia_advert'] }, defaultRules(), ['de_dust2', 'de_nuke'])
   const name = spriteName(fs.readFileSync(path.join(bundle, advertSprite)))
-  assert.match(name, /^frag16_ad_[0-9a-f]{8}\.spr$/)
-  assert.deepEqual(sprites(root).sort(), [name, 'frag16_smoke.spr'])
+  assert.match(name, /^nostalgia_ad_[0-9a-f]{8}\.spr$/)
+  assert.deepEqual(sprites(root).sort(), [name, 'nostalgia_smoke.spr'])
   assert.deepEqual(
     fs.readFileSync(path.join(root, 'cstrike/sprites', name)),
     fs.readFileSync(path.join(bundle, advertSprite))
   )
   assert.equal(
     fs.readFileSync(config(root), 'utf8'),
-    `; Written by Frag16 Server.\nsprite sprites/${name}\nsize 8 4\n[de_dust2]\n-1024 512 128.5 0 90 0 256 128\n100 0 0 0 180 0 128 128\n`
+    `; Written by Nostalgia Server.\nsprite sprites/${name}\nsize 8 4\n[de_dust2]\n-1024 512 128.5 0 90 0 256 128\n100 0 0 0 180 0 128 128\n`
   )
   assert.match(
     fs.readFileSync(path.join(root, 'cstrike/addons/amxmodx/configs/plugins.ini'), 'utf8'),
-    /frag16_advert\.amxx/
+    /nostalgia_advert\.amxx/
   )
-  assert.ok(fs.existsSync(path.join(root, 'cstrike/addons/amxmodx/plugins/frag16_advert.amxx')))
+  assert.ok(fs.existsSync(path.join(root, 'cstrike/addons/amxmodx/plugins/nostalgia_advert.amxx')))
 
   // With no maps given every map the bundle has spots for is written.
-  prepare(root, bundle, { enabled: true, plugins: ['frag16_advert'] })
+  prepare(root, bundle, { enabled: true, plugins: ['nostalgia_advert'] })
   assert.match(fs.readFileSync(config(root), 'utf8'), /\[cs_office\]\n1 2 3 0 0 0 64 32\n\[de_dust2\]/)
 
   // A changed picture gets a new name, and the old sprite goes, so players download only the one in use.
-  const old = 'frag16_ad_00000000.spr'
+  const old = 'nostalgia_ad_00000000.spr'
   fs.writeFileSync(path.join(root, 'cstrike/sprites', old), 'old')
   fs.writeFileSync(
     path.join(bundle, advertSprite),
@@ -1350,27 +1358,27 @@ test('the advertisement is off until chosen, and then installs its sprite by has
       palette: new Uint8Array(PALETTE_SIZE * 3)
     })
   )
-  prepare(root, bundle, { enabled: true, plugins: ['frag16_advert'] })
+  prepare(root, bundle, { enabled: true, plugins: ['nostalgia_advert'] })
   const renamed = spriteName(fs.readFileSync(path.join(bundle, advertSprite)))
   assert.notEqual(renamed, name)
-  assert.deepEqual(sprites(root).sort(), [renamed, 'frag16_smoke.spr'])
+  assert.deepEqual(sprites(root).sort(), [renamed, 'nostalgia_smoke.spr'])
 
   // Turned off again, they are all removed, and a server never loses a sprite that isn't an advertisement's.
-  fs.writeFileSync(path.join(root, 'cstrike/sprites/frag16_ad_logo.spr'), 'mine')
+  fs.writeFileSync(path.join(root, 'cstrike/sprites/nostalgia_ad_logo.spr'), 'mine')
   prepare(root, bundle, { enabled: true, plugins: [] })
-  assert.deepEqual(sprites(root).sort(), ['frag16_ad_logo.spr', 'frag16_smoke.spr'])
+  assert.deepEqual(sprites(root).sort(), ['nostalgia_ad_logo.spr', 'nostalgia_smoke.spr'])
   assert.ok(!fs.existsSync(config(root)))
 })
 
 test('the advertisement is unavailable without its plugin, sprite or spots', t => {
   const bundle = fakeBundle(t)
-  assert.ok(available(bundle, ['frag16_advert']))
-  for (const file of ['frag16_advert.amxx', advertSprite, advertSpots]) {
+  assert.ok(available(bundle, ['nostalgia_advert']))
+  for (const file of ['nostalgia_advert.amxx', advertSprite, advertSpots]) {
     const kept = fs.readFileSync(path.join(bundle, file))
     fs.rmSync(path.join(bundle, file))
-    assert.ok(!available(bundle, ['frag16_advert']), file)
+    assert.ok(!available(bundle, ['nostalgia_advert']), file)
     assert.throws(
-      () => prepare(temp(t), bundle, { enabled: true, plugins: ['frag16_advert'] }),
+      () => prepare(temp(t), bundle, { enabled: true, plugins: ['nostalgia_advert'] }),
       /Advertisement|AMX Mod X files are missing/
     )
     fs.writeFileSync(path.join(bundle, file), kept)
@@ -1387,28 +1395,28 @@ test('the advertisement editor is installed only with its flag, and brings the a
   const root = temp(t)
   fakeGame(root)
   prepare(root, bundle, settings, defaultRules(), [], false)
-  assert.doesNotMatch(list(root), /frag16_advert/)
+  assert.doesNotMatch(list(root), /nostalgia_advert/)
   assert.ok(!catalog.some(plugin => plugin.id.includes('editor')))
-  assert.ok(!fs.existsSync(path.join(addons(root), 'data/frag16_advert_spots.ini')))
+  assert.ok(!fs.existsSync(path.join(addons(root), 'data/nostalgia_advert_spots.ini')))
 
   // With it, the bundle must have the editor, and then both plugins load, the sprite is installed and the saved file is
   // filled in from the bundle's spots.
   assert.ok(!available(bundle, [], true))
   assert.throws(() => prepare(temp(t), bundle, settings, defaultRules(), [], true), /AMX Mod X files are missing/)
-  fs.writeFileSync(path.join(bundle, 'frag16_advert_editor.amxx'), 'test')
+  fs.writeFileSync(path.join(bundle, 'nostalgia_advert_editor.amxx'), 'test')
   assert.ok(available(bundle, [], true))
   prepare(root, bundle, settings, defaultRules(), [], true)
-  assert.match(list(root), /frag16_advert\.amxx\nfrag16_advert_editor\.amxx/)
-  assert.ok(fs.existsSync(path.join(addons(root), 'plugins/frag16_advert_editor.amxx')))
+  assert.match(list(root), /nostalgia_advert\.amxx\nnostalgia_advert_editor\.amxx/)
+  assert.ok(fs.existsSync(path.join(addons(root), 'plugins/nostalgia_advert_editor.amxx')))
   assert.match(
-    fs.readFileSync(path.join(addons(root), 'data/frag16_advert_spots.ini'), 'utf8'),
+    fs.readFileSync(path.join(addons(root), 'data/nostalgia_advert_spots.ini'), 'utf8'),
     /\[cs_office\]\n1 2 3 0 0 0 64 32\n\n\[de_dust2\]\n-1024 512 128.5 0 90 0 256 128\n/
   )
 
   // Chosen too, the advertisement plugin is listed once. Turned off again, the editor goes with the flag.
-  prepare(root, bundle, { enabled: true, plugins: ['frag16_advert'] }, defaultRules(), [], true)
-  assert.equal(list(root).match(/frag16_advert\.amxx/g)?.length, 1)
+  prepare(root, bundle, { enabled: true, plugins: ['nostalgia_advert'] }, defaultRules(), [], true)
+  assert.equal(list(root).match(/nostalgia_advert\.amxx/g)?.length, 1)
   prepare(root, bundle, settings, defaultRules(), [], false)
-  assert.doesNotMatch(list(root), /frag16_advert/)
-  assert.ok(fs.existsSync(path.join(addons(root), 'data/frag16_advert_spots.ini')), 'saved spots are never removed')
+  assert.doesNotMatch(list(root), /nostalgia_advert/)
+  assert.ok(fs.existsSync(path.join(addons(root), 'data/nostalgia_advert_spots.ini')), 'saved spots are never removed')
 })

@@ -109,8 +109,8 @@ export function botCount(bots: Bots, players: number, slots: number): number {
 /** Rules a game mode sets itself on every map, so a host's value would not hold, with the mode's name. */
 const modeRules: Record<string, { name: string; rules: readonly (keyof Rules)[] }> = {
   zombie_plague: { name: 'Zombie Plague', rules: ['flashlight', 'buyTime', 'warmup'] },
-  frag16_csdm: { name: 'CSDM', rules: ['warmup'] },
-  frag16_gungame: { name: 'GunGame', rules: ['warmup'] }
+  nostalgia_csdm: { name: 'CSDM', rules: ['warmup'] },
+  nostalgia_gungame: { name: 'GunGame', rules: ['warmup'] }
 }
 
 /** The name of the chosen game mode that sets this rule itself, if any. */

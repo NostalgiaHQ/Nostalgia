@@ -1,9 +1,9 @@
 // Installs the real engine, CS server module and YaPB from the pinned engine release into a temporary folder, then runs a real
-// server the way Frag16 Server does: bots fill it, settings saved while it runs reach it, and it stops cleanly. CI runs
+// server the way Nostalgia Server does: bots fill it, settings saved while it runs reach it, and it stops cleanly. CI runs
 // this on Linux and Windows; it runs on macOS too. It needs two things:
 //   GAME_DATA_DIR or server-data    the folder holding valve/ and cstrike/ (Valve's game data, never committed)
 //   network access                  to GitHub, for the engine downloads and YaPB's navigation graph
-// Set FRAG16_ENGINE to an installed engine folder to copy it instead of downloading, and LIVE_CONSOLE=xrcon to reach
+// Set NOSTALGIA_ENGINE to an installed engine folder to copy it instead of downloading, and LIVE_CONSOLE=xrcon to reach
 // the console the Windows way (XRCON and the engine log) on another system.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -24,7 +24,7 @@ import { Server } from '../src/main/server.ts'
 const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const GAME = path.resolve(process.env.GAME_DATA_DIR ?? path.join(SERVER_APP, 'server-data'))
 const PORT = Number(process.env.LIVE_PORT ?? 27061)
-// Where AMX Mod X is built (Apple Silicon, Linux x64, Windows x64), Frag16 Server always runs it, so YaPB loads through
+// Where AMX Mod X is built (Apple Silicon, Linux x64, Windows x64), Nostalgia Server always runs it, so YaPB loads through
 // Metamod there. Elsewhere it loads with -dll.
 const BUNDLE = supported ? path.join(SERVER_APP, 'build', bundleName) : null
 const CONSOLE = process.env.LIVE_CONSOLE as ConsoleKind | undefined
@@ -43,15 +43,15 @@ async function until<T>(
 }
 
 async function main(): Promise<void> {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-live-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-live-'))
   const root = path.join(temp, 'engine-v1')
   const server = new Server(settings => ({ ...plan(settings, root, BUNDLE), ...(CONSOLE ? { console: CONSOLE } : {}) }))
   server.on('log', ({ level, message }) => console.log(`[${level}] ${message}`))
   try {
     const log = (message: string, level = 'info') => console.log(`[install ${level}] ${message}`)
-    if (process.env.FRAG16_ENGINE) {
-      fs.cpSync(process.env.FRAG16_ENGINE, root, { recursive: true })
-      // An engine installed before Frag16 Server shipped bots gets them as the app would add them.
+    if (process.env.NOSTALGIA_ENGINE) {
+      fs.cpSync(process.env.NOSTALGIA_ENGINE, root, { recursive: true })
+      // An engine installed before Nostalgia Server shipped bots gets them as the app would add them.
       if (!botsInstalled(root)) await installBots(root, log)
     } else {
       await install(root, log)
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
 
     const settings: Settings = validate({
       ...defaults(),
-      name: 'Frag16 Server Live',
+      name: 'Nostalgia Server Live',
       folder: GAME,
       port: PORT,
       bots: { enabled: true, fill: 4, skill: 1, playWhenEmpty: true, team: 'any' }
@@ -84,7 +84,11 @@ async function main(): Promise<void> {
     console.log('4 bots joined.')
 
     // Saving while running goes through the server's console: the name at once, then the bot quota.
-    const renamed: Settings = { ...settings, name: 'Frag16 Server Live Renamed', bots: { ...settings.bots, fill: 2 } }
+    const renamed: Settings = {
+      ...settings,
+      name: 'Nostalgia Server Live Renamed',
+      bots: { ...settings.bots, fill: 2 }
+    }
     server.configure(renamed)
     await until('the new name', 20, async () => (await query(PORT))?.name === renamed.name)
     await until('2 bots after lowering the fill', 90, async () => (await query(PORT))?.bots === 2)

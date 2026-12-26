@@ -12,7 +12,7 @@ import type { MatchStore } from "./store";
 type Mode = { on: (state: MatchState) => boolean; commands: readonly string[] };
 
 export const MODE_SETTINGS = {
-  /** Frag16 Server's bridge sends Zombie Plague's state (zombie.ts). */
+  /** Nostalgia Server's bridge sends Zombie Plague's state (zombie.ts). */
   zombie: { on: (s) => s.zombie !== null, commands: ["r_dynamic 1", "cl_minmodels 0"] },
   /** War3FT's status line names the player's race (war3.ts). */
   war3: { on: (s) => s.war3 !== null, commands: ["cl_minmodels 0"] },

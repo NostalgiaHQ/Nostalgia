@@ -1,11 +1,11 @@
-// frag16:// links: frag16.com's server list opens a server in the game client with `frag16://<address>:<port>`. The
+// nostalgia:// links: frag16.com's server list opens a server in the game client with `nostalgia://<address>:<port>`. The
 // system hands the link over as text (macOS in an event, Windows and Linux as an argument), so it is read strictly:
 // an IPv4 address or a host name, and a port, nothing else. It never reaches the engine as text: the client resolves
 // it to an IPv4 address and the game's datagrams go there.
 import { lookup } from "node:dns/promises";
 import { isIPv4 } from "node:net";
 
-export const SCHEME = "frag16";
+export const SCHEME = "nostalgia";
 /** A server's game port when the link names none. */
 export const DEFAULT_PORT = 27015;
 
@@ -24,12 +24,12 @@ export function validHost(host: string): boolean {
 }
 
 /**
- * The server a frag16:// link names, or undefined for anything else: `frag16://203.0.113.24:27015`, with or without
- * a slash at the end, and `frag16://play.example.com` (port 27015). Paths, queries, user names and IPv6 are refused.
+ * The server a nostalgia:// link names, or undefined for anything else: `nostalgia://203.0.113.24:27015`, with or without
+ * a slash at the end, and `nostalgia://play.example.com` (port 27015). Paths, queries, user names and IPv6 are refused.
  */
 export function parseLink(text: string): ServerAddress | undefined {
   if (text.length > 300) return undefined;
-  const match = /^frag16:\/\/([^/:?#@\s]+)(?::(\d{1,5}))?\/?$/i.exec(text.trim());
+  const match = /^nostalgia:\/\/([^/:?#@\s]+)(?::(\d{1,5}))?\/?$/i.exec(text.trim());
   if (!match) return undefined;
   const host = match[1]!.toLowerCase();
   const port = match[2] === undefined ? DEFAULT_PORT : Number(match[2]);
@@ -58,7 +58,7 @@ export async function resolveAddress(address: ServerAddress, find: Lookup = look
   return { host, port: address.port };
 }
 
-/** The first frag16:// link among a process's arguments, as Windows and Linux start the client with one. */
+/** The first nostalgia:// link among a process's arguments, as Windows and Linux start the client with one. */
 export function linkInArgs(argv: readonly string[]): ServerAddress | undefined {
   for (const arg of argv) {
     if (!arg.toLowerCase().startsWith(SCHEME + "://")) continue;

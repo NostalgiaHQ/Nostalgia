@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frag16 Server: several servers in one Docker container</title>
-<meta name="claude:search" content="What it takes for Frag16 Self-hosted Server's Docker image to run several Counter-Strike servers (Classic, War3FT, Zombie Plague) in one container, and three options for the page that lists them, adds and edits them and checks their ports, as working mockups at desktop and phone sizes in the Retro Panel theme.">
+<title>Nostalgia Server: several servers in one Docker container</title>
+<meta name="claude:search" content="What it takes for Nostalgia Game Server's Docker image to run several Counter-Strike servers (Classic, War3FT, Zombie Plague) in one container, and three options for the page that lists them, adds and edits them and checks their ports, as working mockups at desktop and phone sizes in the Retro Panel theme.">
 <style>
 /* VOICE a product decision: what is possible, then three working mockups to pick from
    IDEA one container runs a Classic, a War3FT and a Zombie server; one page lists them, adds, edits, opens and plays them, and no two can share a port
@@ -71,7 +71,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 .gw pre i{font-style:normal;color:var(--muted)}
 @media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 
-/* ---------- The Frag16 Server page, as today ---------- */
+/* ---------- The Nostalgia Server page, as today ---------- */
 .screen{position:absolute;left:0;top:0;transform-origin:0 0;font:12px/1.35 var(--ui);color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .screen svg,.true svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .screen svg.mi,.true svg.mi{width:14px;height:14px;stroke:none;fill:initial}
@@ -350,14 +350,14 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 
 <section class="band"><div class="wrap">
   <h1>Several servers in one Docker container</h1>
-  <p class="lead">The goal: <b>one Frag16 Server container running a Classic, a War3FT and a Zombie Plague server</b>, each on its own port, with one page that lists them and adds, edits, opens and plays each one. The desktop app stays as it is: one server.</p>
+  <p class="lead">The goal: <b>one Nostalgia Server container running a Classic, a War3FT and a Zombie Plague server</b>, each on its own port, with one page that lists them and adds, edits, opens and plays each one. The desktop app stays as it is: one server.</p>
   <p class="lead"><b>It is possible, and most of the parts exist.</b> Below: what it takes, the port check every option uses, then three options for the page. Each option is the Docker page with the feature in place; switch the controls to see the list, adding a server (with each port problem), and a server's own page, at desktop and phone sizes. Under each option, one server's entry in four states at true size.</p>
   <p class="lead">Retro Panel is dark only by design (<code>packages/theme</code>), so there is no light mode to show.</p>
 
   <div class="findings">
     <div class="find"><h3>Each server is its own engine <span class="tag">ready</span></h3><p>Every server is a separate Xash3D process with its own port. The controller already drives one server from <b>one engine folder and one settings file</b> (<code>createController({ root, file })</code>), so several servers are several controllers in one Node process.</p></div>
     <div class="find"><h3>Each needs its own engine folder <span class="tag todo">to build</span></h3><p>A server writes into its engine folder: <code>server.cfg</code>, the AMX Mod X plugin list, War3FT's and Zombie Plague's files, YaPB's settings, admins and bans. Two servers sharing one would overwrite each other's plugins, so <b>each added server gets its own copy of the image's engine</b> (<code>seedEngine</code> already makes that copy).</p><p>Valve's game data is read only (<code>-rodir</code>): <b>one download, shared by every server.</b></p></div>
-    <div class="find"><h3>Ports: one number each, on UDP and TCP <span class="tag todo">to build</span></h3><p>A server takes its port on <b>UDP</b> for the game and on <b>TCP</b> for frag16.com's status check. So no two servers may share a number, and none may take the page's own port (<code>FRAG16_WEB_PORT</code>, 8080). A running server's port stays locked, as today.</p></div>
+    <div class="find"><h3>Ports: one number each, on UDP and TCP <span class="tag todo">to build</span></h3><p>A server takes its port on <b>UDP</b> for the game and on <b>TCP</b> for frag16.com's status check. So no two servers may share a number, and none may take the page's own port (<code>NOSTALGIA_WEB_PORT</code>, 8080). A running server's port stays locked, as today.</p></div>
     <div class="find"><h3>Docker's published ports are fixed <span class="tag limit">limit</span></h3><p>Docker passes on only the ports published when the container started, and the app can't see them from inside. So the page <b>shows the <code>ports:</code> lines to publish</b> for the servers it has, and the README publishes <code>27015-27019</code> from the start, so adding up to five servers needs no new container.</p><p>The play page joins over loopback inside the container, so <b>Play works on every server even before its port is published.</b></p></div>
     <div class="find"><h3>The server page moves under a path <span class="tag">ready</span></h3><p>Today's page calls <code>api/…</code>, <code>api/events</code> and <code>play/</code> by relative paths, and the play page does too. Served at <code>/servers/2/</code>, both work unchanged for server 2. <b>The new work is the list, the add and edit windows, and the routing.</b></p></div>
     <div class="find"><h3>Up to 8 servers <span class="tag limit">limit</span></h3><p>frag16.com lists at most <b>8 servers from one address</b> (<code>MAX_PER_IP</code>), so the page stops at 8. Each server adds its own engine's memory and CPU, more with bots, so three servers cost roughly what three containers did, less one copy of the game data and the page.</p></div>
@@ -445,9 +445,9 @@ const MODES = {
 const modeName = (m) => `<span class="mode">${mi(m)}${MODES[m].name}</span>`;
 
 const ALL = [
-  { id: 1, name: "Frag16 Classic", mode: "classic", map: "de_dust2", players: 14, bots: 6, slots: 22, port: 27015, status: "Online", up: "03:12:40", next: "de_inferno" },
-  { id: 2, name: "Frag16 War3FT", mode: "war3", map: "cs_italy", players: 9, bots: 4, slots: 20, port: 27016, status: "Online", up: "01:05:12", next: "de_dust2" },
-  { id: 3, name: "Frag16 Zombie", mode: "zombie", map: "cs_office", players: 0, bots: 0, slots: 24, port: 27017, status: "Offline" },
+  { id: 1, name: "Nostalgia Classic", mode: "classic", map: "de_dust2", players: 14, bots: 6, slots: 22, port: 27015, status: "Online", up: "03:12:40", next: "de_inferno" },
+  { id: 2, name: "Nostalgia War3FT", mode: "war3", map: "cs_italy", players: 9, bots: 4, slots: 20, port: 27016, status: "Online", up: "01:05:12", next: "de_dust2" },
+  { id: 3, name: "Nostalgia Zombie", mode: "zombie", map: "cs_office", players: 0, bots: 0, slots: 24, port: 27017, status: "Offline" },
 ];
 /** While adding, the list has the first two and the window adds the third. */
 const servers = (s) => (s.screen === "add" ? ALL.slice(0, 2) : ALL);
@@ -477,10 +477,10 @@ const playBtn = (x, cls = "sm", label = "Play") => `<span class="btn ${cls}${on(
 const NEXT = 27017;
 const PORTS = {
   free: { value: NEXT, ok: true },
-  taken: { value: 27016, msg: "Frag16 War3FT uses 27016." },
+  taken: { value: 27016, msg: "Nostalgia War3FT uses 27016." },
   page: { value: 8080, msg: "8080 is this page's own port." },
   range: { value: 80, msg: "Use a port from 1024 to 65535." },
-  running: { value: 27016, locked: true, msg: "Stop Frag16 War3FT to change its port." },
+  running: { value: 27016, locked: true, msg: "Stop Nostalgia War3FT to change its port." },
 };
 const PORT_NAMES = { free: "Free", taken: "Taken by another server", page: "The page's own port", range: "Out of range", running: "Editing a running server" };
 
@@ -508,7 +508,7 @@ function publish(list, { short = false } = {}) {
 /** The add window's fields: mode, name, port, players, where its settings start from. */
 function addFields(s, { phone = false, modes = true } = {}) {
   const tiles = `<div class="modes">${Object.entries(MODES).map(([id, m]) => `<span class="mt" role="radio" aria-checked="${id === "zombie"}" style="--mc:${m.color}"><b>${mi(id)}${m.name}</b>${phone ? "" : `<small>${m.text}</small>`}</span>`).join("")}</div>`;
-  return `<div class="form">${modes ? `<span class="flabel">Mode</span>${tiles}` : ""}<span class="flabel">Name</span><span class="field s">Frag16 Zombie</span>${portLabel}${portField(s.port)}<span class="flabel">Players</span><span class="field s mono" style="width:${phone ? 110 : 86}px">24</span><span class="flabel">Start from</span><span class="field s">Zombie Plague's defaults<span class="caret">▾</span></span><span class="flabel">Network</span><span class="field s">Internet, listed on frag16.com<span class="caret">▾</span></span></div>`;
+  return `<div class="form">${modes ? `<span class="flabel">Mode</span>${tiles}` : ""}<span class="flabel">Name</span><span class="field s">Nostalgia Zombie</span>${portLabel}${portField(s.port)}<span class="flabel">Players</span><span class="field s mono" style="width:${phone ? 110 : 86}px">24</span><span class="flabel">Start from</span><span class="field s">Zombie Plague's defaults<span class="caret">▾</span></span><span class="flabel">Network</span><span class="field s">Internet, listed on frag16.com<span class="caret">▾</span></span></div>`;
 }
 const addOk = (s) => PORTS[s.port].ok;
 
@@ -517,7 +517,7 @@ const TABS = [["server", "home", "Server"], ["console", "prompt", "Console"], ["
 const tabs = (active, cls = "") => `<nav class="tabs ${cls}">${TABS.map(([id, icon, name]) => `<span class="tab" aria-current="${id === active}">${ic(icon)}${name}</span>`).join("")}</nav>`;
 const LOG = {
   1: `<span>L 12:01:07: "Mira" killed "Bot Rex" with ak47</span><br><span>L 12:01:22: "dust_runner" triggered "Planted_The_Bomb"</span><br><span class="ok">Map rotation: de_inferno next, in 12:30.</span>`,
-  2: `<span>[War3FT] Mira reached level 9 (Night Elf)</span><br><span>L 12:02:41: "Nox" killed "Bot Ash" with m4a1</span><br><span>[War3FT] Nox used Entangling Roots on Bot Ash</span><br><span class="in">› status</span><br><span>hostname: Frag16 War3FT</span><br><span>players : 9 active (20 max)</span>`,
+  2: `<span>[War3FT] Mira reached level 9 (Night Elf)</span><br><span>L 12:02:41: "Nox" killed "Bot Ash" with m4a1</span><br><span>[War3FT] Nox used Entangling Roots on Bot Ash</span><br><span class="in">› status</span><br><span>hostname: Nostalgia War3FT</span><br><span>players : 9 active (20 max)</span>`,
   3: `<span>Server stopped.</span><br><span class="ok">Server settings saved.</span>`,
 };
 const addrOf = (x) => `203.0.113.7:${x.port}`;
@@ -529,7 +529,7 @@ function serverMain(x) {
 }
 const statusbar = (x) => `<footer class="sb"><span class="s">UDP ${x.port} · Listed</span><span class="s">AMX Mod X · ${x.mode === "war3" ? "War3FT, 8 plugins" : "9 plugins"}</span><span class="s">YaPB · fill to 6</span><span class="s grow">Online on ${x.map}</span></footer>`;
 const bell = `<span class="btn ic">${ic("bell")}</span>`;
-const brand = (small = "Self-hosted Server") => `<span class="logo">${MARK}<span class="brand"><span>FRAG<b>16</b></span><small>${small}</small></span></span>`;
+const brand = (small = "Self-hosted Server") => `<span class="logo">${MARK}<span class="brand"><span>NOSTALGIA</span><small>${small}</small></span></span>`;
 const phoneServer = (x) => `<section class="card s"><span class="lamp">Online</span><h1>${x.name}</h1><span class="btn lg stop" style="height:40px">${ic("stop")}Stop server</span></section><div class="stats"><div class="stat s"><em>Map</em><strong class="mono">${x.map}</strong></div><div class="stat s"><em>Players</em><strong>${x.players} <span class="mut">/ ${x.slots}</span></strong></div><div class="stat s"><em>Uptime</em><strong>${x.up}</strong></div><div class="stat s"><em>Next map</em><strong>${x.next}</strong></div></div><div class="logbox s"><div class="hdr"><span>Console</span></div><div class="log">${LOG[x.id]}</div></div>`;
 const btabs = (active) => `<nav class="btabs">${TABS.map(([id, icon, name]) => `<span aria-current="${id === active}">${ic(icon)}${name}</span>`).join("")}</nav>`;
 const sumbar = (list) => `<footer class="sb"><span class="s">${list.length} of 8 servers · ${list.filter(on).length} online</span><span class="s">${list.reduce((n, x) => n + (on(x) ? x.players : 0), 0)} players</span><span class="s grow">${ic("disk")}Game data in /data/game, shared</span><span class="s">0.5.0 · up to date</span></footer>`;
@@ -634,7 +634,7 @@ function cAddCard(phone = false) {
   return `<article class="mc add"><h4>${ic("plus")}New server</h4><span class="small">Pick its mode. Port ${NEXT} is next.</span>${phone ? `<div class="btns">${btns}</div>` : btns}</article>`;
 }
 function cChips(list, current) {
-  return list.map((y) => `<span class="sc" aria-current="${y.id === current}" style="--mc:${MODES[y.mode].color}">${lp(y.status)}${mi(y.mode)}${y.name.replace("Frag16 ", "")}<span class="n">${on(y) ? `${y.players}/${y.slots}` : ""}</span></span>`).join("");
+  return list.map((y) => `<span class="sc" aria-current="${y.id === current}" style="--mc:${MODES[y.mode].color}">${lp(y.status)}${mi(y.mode)}${y.name.replace("Nostalgia ", "")}<span class="n">${on(y) ? `${y.players}/${y.slots}` : ""}</span></span>`).join("");
 }
 function cDesk(s) {
   const list = servers(s);

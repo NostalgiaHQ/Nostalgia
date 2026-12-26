@@ -30,9 +30,9 @@ function before() {
     spray: { kind: "picture" as const },
     fps: true,
   };
-  writeSetup(local, "frag16.play.setup", setup);
-  local.setItem("frag16.play.name", "Viper");
-  local.setItem("frag16.play.spray", PICTURE);
+  writeSetup(local, "nostalgia.play.setup", setup);
+  local.setItem("nostalgia.play.name", "Viper");
+  local.setItem("nostalgia.play.spray", PICTURE);
   local.setItem(adminKeyName("server"), SECRET);
   return { local, setup };
 }
@@ -54,7 +54,7 @@ describe("the play page's profiles", () => {
     // The server still knows the first profile as its admin, and no other profile by the browser's old secret.
     expect(adminKey(local, "server", { profile: FIRST_PROFILE })).toBe(SECRET);
     expect(local.getItem(adminKeyName("server"))).toBeNull();
-    for (const key of ["frag16.play.name", "frag16.play.setup", "frag16.play.spray"])
+    for (const key of ["nostalgia.play.name", "nostalgia.play.setup", "nostalgia.play.spray"])
       expect(local.getItem(key)).toBeNull();
   });
 
@@ -87,7 +87,7 @@ describe("the play page's profiles", () => {
       removeItem: (key) => local.removeItem(key),
       setItem: (key, value) => local.setItem(key, value),
       getItem: (key) => {
-        if (key === `frag16.play.profile.${FIRST_PROFILE}` && tabA.length === 0) tabA = loadProfiles(local, 1000);
+        if (key === `nostalgia.play.profile.${FIRST_PROFILE}` && tabA.length === 0) tabA = loadProfiles(local, 1000);
         return local.getItem(key);
       },
     };
@@ -96,7 +96,7 @@ describe("the play page's profiles", () => {
     expect(tabB).toEqual(tabA);
     expect(listProfiles(local)).toHaveLength(1);
     expect(adminKey(local, "server", { profile: FIRST_PROFILE })).toBe(SECRET);
-    expect(local.getItem("frag16.play.name")).toBeNull();
+    expect(local.getItem("nostalgia.play.name")).toBeNull();
   });
 
   it("keeps the old keys when there is no room for the profile, and plays as it this visit", () => {
@@ -115,7 +115,7 @@ describe("the play page's profiles", () => {
     };
     const [first] = loadProfiles(full, 1000);
     expect(first?.setup).toEqual(setup);
-    expect(local.getItem("frag16.play.setup")).not.toBeNull();
+    expect(local.getItem("nostalgia.play.setup")).not.toBeNull();
     expect(local.getItem(adminKeyName("server"))).toBe(SECRET);
     expect(loadProfiles(null, 1000, () => 0)[0]?.setup.name).toBe("Guest1000");
   });

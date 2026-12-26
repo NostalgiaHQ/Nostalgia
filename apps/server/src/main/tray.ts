@@ -41,7 +41,7 @@ export function refresh({ state, settings, installed, installing }: TrayView, ac
     { label: name, enabled: false },
     { label: summary, enabled: false },
     { type: 'separator' },
-    { label: 'Show Frag16 Server', id: 'show', click: actions.show }
+    { label: 'Show Nostalgia Server', id: 'show', click: actions.show }
   ]
   if (running) {
     items.push({ label: 'Copy server address', id: 'copy', click: actions.copy })
@@ -50,9 +50,9 @@ export function refresh({ state, settings, installed, installing }: TrayView, ac
   } else if (ready && !installing) {
     items.push({ label: 'Start server', id: 'start', click: actions.start })
   }
-  items.push({ type: 'separator' }, { label: 'Quit Frag16 Server', id: 'quit', click: () => app.quit() })
+  items.push({ type: 'separator' }, { label: 'Quit Nostalgia Server', id: 'quit', click: () => app.quit() })
   menu = Menu.buildFromTemplate(items)
-  tray.setToolTip(`Frag16 Server · ${name}\n${summary}`)
+  tray.setToolTip(`Nostalgia Server · ${name}\n${summary}`)
   tray.setContextMenu(menu)
 }
 

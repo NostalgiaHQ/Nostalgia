@@ -3,7 +3,7 @@
 // apps/play/src/page/back.ts; this side has no dependencies, so it keeps its own copy of the key.
 
 /** Where in the tab's session storage the play page leaves why the last match ended. */
-export const LEFT_KEY = 'frag16.play.left'
+export const LEFT_KEY = 'nostalgia.play.left'
 
 /** How long the toast stays: a player coming back from a match is looking for it, so longer than other toasts. */
 export const LEFT_TOAST_MS = 9000

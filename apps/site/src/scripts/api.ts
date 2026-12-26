@@ -1,5 +1,5 @@
 // The server list from the registry Worker, on the site's own origin.
-import type { GameServerList } from "@frag16/protocol";
+import type { GameServerList } from "@nostalgia/protocol";
 import { LIST_PATH } from "../lib/site";
 
 export async function fetchServers(signal?: AbortSignal): Promise<GameServerList> {

@@ -4,7 +4,7 @@
 
 public plugin_natives()
 {
-	register_library("frag16_check")
+	register_library("nostalgia_check")
 	register_native("check_add", "native_add")
 	register_native("check_half", "native_half")
 	register_native("check_fill", "native_fill")
@@ -12,7 +12,7 @@ public plugin_natives()
 
 public plugin_init()
 {
-	register_plugin("Check: dynamic native provider", "1.0", "Frag16 Server")
+	register_plugin("Check: dynamic native provider", "1.0", "Nostalgia Server")
 	check_loaded()
 }
 

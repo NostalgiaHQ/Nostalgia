@@ -13,7 +13,7 @@ new g_Target
 
 public plugin_init()
 {
-	register_plugin("Check: csx", "1.0", "Frag16 Server")
+	register_plugin("Check: csx", "1.0", "Nostalgia Server")
 	check_expect("csx round stats count a bot's hit")
 	check_expect("csx round stats count a bot's damage")
 	check_expect("csx leaves bots out of the ranking")
@@ -27,8 +27,8 @@ public plugin_cfg()
 
 public join()
 {
-	g_Shooter = add_bot("Frag16 Server shooter")
-	g_Target = add_bot("Frag16 Server target")
+	g_Shooter = add_bot("Nostalgia Server shooter")
+	g_Target = add_bot("Nostalgia Server target")
 	if (!g_Shooter || !g_Target) {
 		check_fail("csx round stats count a bot's hit", "could not create the fake clients")
 		return

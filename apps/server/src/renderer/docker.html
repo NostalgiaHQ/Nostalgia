@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Frag16 Self-hosted Server</title>
+  <title>Nostalgia Game Server</title>
   <link rel="stylesheet" href="app.css">
   <!-- Before the first paint: the theme the host chose (src/renderer/look.ts). -->
   <script src="look.js"></script>
@@ -72,7 +72,7 @@
           <!-- Servers that started before a game's full version arrived. -->
           <div class="group rows" id="staleRows" role="status" hidden></div>
         <div class="group rows">
-          <div class="setting"><span class="name">Frag16 map pack<small id="mapPackState" role="status"></small></span><button class="btn" id="refreshMaps" type="button" aria-describedby="mapPackState" title="Download the full pack again for all servers. Running servers switch on restart.">Re-fetch maps</button></div>
+          <div class="setting"><span class="name">Nostalgia map pack<small id="mapPackState" role="status"></small></span><button class="btn" id="refreshMaps" type="button" aria-describedby="mapPackState" title="Download the full pack again for all servers. Running servers switch on restart.">Re-fetch maps</button></div>
         </div>
         </div>
         <!-- How to bring a game's full version (docker/files.ts), in place of the rows. -->
@@ -168,7 +168,7 @@
       <div class="group admin-note" id="lockSetup">
         <label for="setupCode">One-time setup code</label>
         <span>Run this on the Docker host. Replace the container name if you changed it.</span>
-        <code>docker exec frag16-server cat <span>/data/admin-setup-code</span></code>
+        <code>docker exec nostalgia-game-server cat <span>/data/admin-setup-code</span></code>
         <input class="field" id="setupCode" autocomplete="off" spellcheck="false" autocapitalize="off" required maxlength="64">
       </div>
       <div id="currentField"></div>

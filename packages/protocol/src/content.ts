@@ -70,12 +70,12 @@ export const contentUrl = {
 } as const;
 
 /**
- * GET /servers/<gamePort>/frag16/files, on a Frag16 Server's shared TCP port while it's online: the files it adds to Valve's
- * game data and Frag16's map pack (plugins' sounds, models and sprites, its own maps), for Frag16's game client to
+ * GET /servers/<gamePort>/nostalgia/files, on a Nostalgia Server's shared TCP port while it's online: the files it adds to Valve's
+ * game data and Nostalgia's map pack (plugins' sounds, models and sprites, its own maps), for Nostalgia's game client to
  * fetch before it joins. Each file downloads from the same port at its path (`/sound/…`), as the engine's own HTTP
  * download asks for it. apps/server/src/main/client-files.ts answers it.
  */
-export const SERVER_FILES_PATH = "/frag16/files";
+export const SERVER_FILES_PATH = "/nostalgia/files";
 
 /** One of a server's own files: its path relative to cstrike/, which must make a GamePath under it. */
 export const ServerFile = z.object({

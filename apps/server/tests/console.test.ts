@@ -137,7 +137,7 @@ test('no command reaches a program on the port that is not an XRCON console', as
 })
 
 test('a followed log gives each whole line once, from a file that appears late, grows and is truncated', async t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-tail-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-tail-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   const file = path.join(dir, 'engine.log')
   const lines: string[] = []
@@ -183,7 +183,7 @@ setTimeout(() => process.exit(2), 10000)
 `
 
 test('on Windows a server is reached through XRCON, and its output read from the engine log', async t => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-xrcon-'))
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-xrcon-'))
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }))
   fs.writeFileSync(path.join(cwd, 'engine.log'), 'a stale line from the last run\n')
   const server = new Server(() => ({

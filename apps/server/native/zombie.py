@@ -6,7 +6,7 @@ import zipfile
 
 import downloads
 
-# The 5.0.8 release as the AMXX.pl mirror published it, which now asks for a login to download it. Frag16's
+# The 5.0.8 release as the AMXX.pl mirror published it, which now asks for a login to download it. Nostalgia's
 # frag16-other-assets repository holds the same archives. They have no publisher signature, so each is pinned by its hash.
 RELEASE = downloads.RELEASES + 'zombie-plague-5.0.8/'
 ARCHIVES = {
@@ -61,7 +61,7 @@ def media_path(name):
 
 def build(cache, patch, own, compile_plugin, output):
     """
-    Builds the release in ./zp, with Frag16 Server's plugins for it from the folder own, and writes output/amxmodx (plugins,
+    Builds the release in ./zp, with Nostalgia Server's plugins for it from the folder own, and writes output/amxmodx (plugins,
     configs, lang) and output/cstrike (media).
     """
     work = Path('zp')
@@ -72,7 +72,7 @@ def build(cache, patch, own, compile_plugin, output):
     plugins = Path(output) / 'amxmodx/plugins'
     plugins.mkdir(parents=True)
     extra = sorted(Path(own).glob('*.sma'))
-    # The patch has the release include Frag16 Server's own files, such as frag16_hud.inc.
+    # The patch has the release include Nostalgia Server's own files, such as nostalgia_hud.inc.
     for source in sorted((work / 'scripting').rglob('*.sma')) + extra:
         compile_plugin(source, [work / 'scripting/include', Path(own)])
         shutil.move(source.stem + '.amxx', plugins / (source.stem + '.amxx'))
@@ -80,8 +80,8 @@ def build(cache, patch, own, compile_plugin, output):
     shutil.copytree(work / 'configs/csdm', configs / 'csdm')
     for name in CONFIGS:
         shutil.copy(work / 'configs' / name, configs / name)
-    # Frag16 Server's plugins load after the release's.
+    # Nostalgia Server's plugins load after the release's.
     release = (work / 'configs' / PLUGIN_LIST[0]).read_text()
-    (configs / PLUGIN_LIST[1]).write_text(release + '\n; Frag16 Server\n\n' + ''.join(s.stem + '.amxx\n' for s in extra))
+    (configs / PLUGIN_LIST[1]).write_text(release + '\n; Nostalgia Server\n\n' + ''.join(s.stem + '.amxx\n' for s in extra))
     shutil.copytree(work / 'lang', Path(output) / 'amxmodx/data/lang')
     extract(fetch(cache, 'zp_resources.zip'), Path(output) / 'cstrike', media_path)

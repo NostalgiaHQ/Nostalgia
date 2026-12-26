@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StatusReply } from "@frag16/protocol";
+import type { StatusReply } from "@nostalgia/protocol";
 import {
   countByIp,
   due,
@@ -17,7 +17,7 @@ import { memoryDb } from "./testing/db";
 
 const status: StatusReply = {
   nonce: "abcdefghijklmnopqrstuvwx",
-  name: "Frag16 Classic",
+  name: "Nostalgia Classic",
   map: "de_dust2",
   players: 10,
   bots: 8,
@@ -64,13 +64,13 @@ describe("servers table", () => {
       port: 27016,
       status: { ...status, name: "Busy", players: 12, bots: 0 },
     });
-    expect((await listVisible(db, T)).map((s) => s.name)).toEqual(["Busy", "Frag16 Classic"]);
+    expect((await listVisible(db, T)).map((s) => s.name)).toEqual(["Busy", "Nostalgia Classic"]);
     expect((await listVisible(db, T))[1]).toMatchObject({ address: "203.0.113.7:27015", country: "LT", players: 10 });
 
     await db.batch([recordFailure(db, "cccccccccc", T + 1)]);
     expect(await listVisible(db, T + 1)).toHaveLength(2);
     await db.batch([recordFailure(db, "cccccccccc", T + 2)]);
-    expect((await listVisible(db, T + 2)).map((s) => s.name)).toEqual(["Frag16 Classic"]);
+    expect((await listVisible(db, T + 2)).map((s) => s.name)).toEqual(["Nostalgia Classic"]);
     await db.batch([recordOk(db, "cccccccccc", { ...status, name: "Busy again" }, T + 3)]);
     expect(await listVisible(db, T + 3)).toHaveLength(2);
 
@@ -116,7 +116,7 @@ describe("servers table", () => {
        VALUES ('bbbbbbbbbb', '203.0.113.8', 27015, 'h', 'Old', 'de_nuke', 1, 0, 16, 'war3', '1.0.0', ${T}, ${T}, ${T})`,
     );
     expect((await listVisible(db, T + 1)).map((s) => [s.name, s.game, s.mode])).toEqual([
-      ["Frag16 Classic", "cs16", "classic"],
+      ["Nostalgia Classic", "cs16", "classic"],
       ["Old", "cs16", "war3"],
     ]);
   });

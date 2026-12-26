@@ -1,8 +1,8 @@
-import type { Release, ReleaseNote } from "@frag16/protocol/releases";
+import type { Release, ReleaseNote } from "@nostalgia/protocol/releases";
 import { describe, expect, it } from "vitest";
 import { clientUpdates, forGame, gameReleases } from "./updates";
 
-const REPO = "https://github.com/TautvydasDerzinskas/Frag16";
+const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
 
 const note = (scope: string | null, text = `a change to ${scope ?? "something"}`): ReleaseNote => ({
   kind: "feature",
@@ -21,13 +21,13 @@ const release = (version: string, notes: ReleaseNote[], files: string[] = []): R
 });
 
 const CLIENT_FILES = [
-  "frag16-client-macos-arm64.dmg",
-  "frag16-client-windows-x64.exe",
-  "frag16-client-linux-x64.AppImage",
-  "frag16-server-macos-arm64.dmg",
+  "nostalgia-client-macos-arm64.dmg",
+  "nostalgia-client-windows-x64.exe",
+  "nostalgia-client-linux-x64.AppImage",
+  "nostalgia-game-server-macos-arm64.dmg",
 ];
 
-// Newest first, as GitHub lists them: 0.25.0 changes only Frag16 Server; 0.24.0 the game and the site.
+// Newest first, as GitHub lists them: 0.25.0 changes only Nostalgia Server; 0.24.0 the game and the site.
 const RELEASES = [
   release("0.25.0", [note("server")], CLIENT_FILES),
   release("0.24.0", [note("game", "An Esc menu under glass"), note("site")], CLIENT_FILES),
@@ -52,7 +52,7 @@ describe("which releases change the game", () => {
       expect(forGame(note(scope)), scope).toBe(true);
   });
 
-  it("leaves out Frag16 Server, its play page, the site and the web play page", () => {
+  it("leaves out Nostalgia Server, its play page, the site and the web play page", () => {
     for (const scope of ["server", "play", "site", "browser-client", "registry", "dev-bridge"])
       expect(forGame(note(scope)), scope).toBe(false);
   });
@@ -77,15 +77,15 @@ describe("the launcher's version check", () => {
     expect(view.latest).toBe("0.25.0");
     expect(view.behind).toBe(1);
     expect(view.download).toEqual({
-      url: `${REPO}/releases/download/v0.25.0/frag16-client-macos-arm64.dmg`,
-      file: "frag16-client-macos-arm64.dmg",
+      url: `${REPO}/releases/download/v0.25.0/nostalgia-client-macos-arm64.dmg`,
+      file: "nostalgia-client-macos-arm64.dmg",
       system: "macOS",
     });
   });
 
   it("picks each system's own installer", () => {
-    expect(at({ platform: "win32", arch: "x64" }).download?.file).toBe("frag16-client-windows-x64.exe");
-    expect(at({ platform: "linux", arch: "x64" }).download?.file).toBe("frag16-client-linux-x64.AppImage");
+    expect(at({ platform: "win32", arch: "x64" }).download?.file).toBe("nostalgia-client-windows-x64.exe");
+    expect(at({ platform: "linux", arch: "x64" }).download?.file).toBe("nostalgia-client-linux-x64.AppImage");
   });
 
   it("sends a system with no installer of its own to the release's page", () => {
@@ -96,7 +96,7 @@ describe("the launcher's version check", () => {
     });
   });
 
-  it("is up to date when newer releases change only Frag16 Server or the site", () => {
+  it("is up to date when newer releases change only Nostalgia Server or the site", () => {
     const view = at({ running: "0.24.0" });
     expect(view.status).toBe("current");
     expect(view.latest).toBeNull();

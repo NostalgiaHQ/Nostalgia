@@ -13,7 +13,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
   // Workspace packages ship TypeScript source.
-  transpilePackages: ["@frag16/protocol"],
+  transpilePackages: ["@nostalgia/protocol"],
   turbopack: { root: join(here, "../..") },
   experimental: { turbopackFileSystemCacheForDev: false },
 };

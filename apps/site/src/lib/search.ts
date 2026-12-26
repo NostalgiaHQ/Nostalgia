@@ -7,12 +7,12 @@ export function searchData(canonical: URL, title: string) {
     return {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Frag16",
+      name: "Nostalgia",
       alternateName: "frag16.com",
       url: home,
       publisher: {
         "@type": "Organization",
-        name: "Frag16",
+        name: "Nostalgia",
         url: home,
         logo: new URL("/icon-512x512.png", home).href,
         sameAs: [REPO],

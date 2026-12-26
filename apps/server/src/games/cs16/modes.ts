@@ -8,8 +8,8 @@ export type Cs16Mode = 'classic' | 'zombie' | 'war3' | 'csdm' | 'gungame'
 export const MODE_PLUGINS: Readonly<Record<string, Exclude<Cs16Mode, 'classic'>>> = {
   zombie_plague: 'zombie',
   war3ft: 'war3',
-  frag16_csdm: 'csdm',
-  frag16_gungame: 'gungame'
+  nostalgia_csdm: 'csdm',
+  nostalgia_gungame: 'gungame'
 }
 
 /** The mode a server runs: its game mode plugin's, when AMX Mod X runs one. Settings allow one at most. */

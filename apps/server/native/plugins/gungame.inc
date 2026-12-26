@@ -1,10 +1,10 @@
-// GunGame's rules, shared by frag16_gungame.sma and its runtime check (checks/check_gungame.sma): the ladder of
+// GunGame's rules, shared by nostalgia_gungame.sma and its runtime check (checks/check_gungame.sma): the ladder of
 // weapons, the kills each level needs, and what a kill does to the killer's and the victim's levels. `guns` is the
-// kills a gun level takes, as the host chooses (frag16_gg_kills): 1 to 3.
-#if defined _frag16_gungame_included
+// kills a gun level takes, as the host chooses (nostalgia_gg_kills): 1 to 3.
+#if defined _nostalgia_gungame_included
 	#endinput
 #endif
-#define _frag16_gungame_included
+#define _nostalgia_gungame_included
 
 #include <amxmodx>
 

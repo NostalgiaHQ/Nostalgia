@@ -9,7 +9,7 @@ export type GamePortHandlers = {
   status: () => Status | undefined
   /** The file behind a download request's path (still URL-encoded), when it's one players may download. */
   file: (pathname: string) => string | undefined
-  /** The server's own files for players' games (client-files.ts), while it's online, for Frag16's game client. */
+  /** The server's own files for players' games (client-files.ts), while it's online, for Nostalgia's game client. */
   files?: () => Promise<ServerFiles> | undefined
 }
 

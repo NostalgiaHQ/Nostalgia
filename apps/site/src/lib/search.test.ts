@@ -8,7 +8,7 @@ describe("search metadata", () => {
     expect(searchData(home, "Home")).toMatchObject({
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Frag16",
+      name: "Nostalgia",
       url: home.href,
       publisher: { "@type": "Organization", logo: "https://frag16.com/icon-512x512.png" },
     });

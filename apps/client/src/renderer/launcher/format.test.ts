@@ -19,7 +19,7 @@ describe("the launcher's words", () => {
       done: 0.25,
     });
     expect(installLine({ step: "maps", progress: { stage: "downloading", done: 53e6, total: 106e6 } })).toEqual({
-      text: "Getting Frag16's map pack · 53 MB of 106 MB",
+      text: "Getting Nostalgia's map pack · 53 MB of 106 MB",
       done: 0.5,
     });
   });

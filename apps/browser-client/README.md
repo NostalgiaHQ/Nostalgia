@@ -7,7 +7,7 @@ Invite links carry only the game address. The page looks up the matching IPv4 ad
 
 ## Two games, two pages
 
-`/play/` plays Counter-Strike 1.6 (`src/page`) and `/play/quake3/` Quake III Arena (`src/quake3`, the glass page Frag16
+`/play/` plays Counter-Strike 1.6 (`src/page`) and `/play/quake3/` Quake III Arena (`src/quake3`, the glass page Nostalgia
 Server has too). Each is a bundle of its own with nothing of the other game's. They share `src/place.ts`: finding an
 invite's server on the site's list.
 
@@ -21,7 +21,7 @@ that doesn't match its SHA-256. The desktop app doesn't offer Quake III Arena to
 1. Apply the registry's additive `0002_web_play.sql` migration before deploying the Worker and site. The normal
    deploy job does this. Older hosts retain native play and legacy TCP status checks until upgraded.
 2. Update the server and allow each game's UDP port plus the shared services port (default 27023) on TCP and UDP.
-   If changing `FRAG16_SERVICES_PORT`, publish the same number inside and outside the container.
+   If changing `NOSTALGIA_SERVICES_PORT`, publish the same number inside and outside the container.
    The admin port stays separate. Docker's own play page uses the same UDP listener even when unlisted.
    Open it via HTTPS or localhost. It gets a short-lived ticket and certificate pins from its own origin.
 3. Check **Play on web** from another network before retiring any running relay. The registry verifies that the

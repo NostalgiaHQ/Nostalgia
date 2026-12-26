@@ -10,14 +10,14 @@ describe("backTo", () => {
   });
 
   it("goes back to the server's own page otherwise", () => {
-    expect(backTo("")).toEqual({ href: "../", label: "Back to Frag16 Server" });
+    expect(backTo("")).toEqual({ href: "../", label: "Back to Nostalgia Server" });
     expect(from("")).toBe("/servers/2/");
     expect(from("?from=elsewhere")).toBe("/servers/2/");
   });
 
   it("stays under a reverse proxy's sub-path", () => {
     const href = backTo("?from=list").href;
-    expect(new URL(href, "https://host/frag16/servers/2/play/?from=list").pathname).toBe("/frag16/");
+    expect(new URL(href, "https://host/nostalgia/servers/2/play/?from=list").pathname).toBe("/nostalgia/");
   });
 });
 
@@ -25,7 +25,7 @@ describe("leaveNote", () => {
   it("leaves why the match ended under the key the server's pages read", () => {
     const saved = new Map<string, string>();
     leaveNote({ setItem: (key, value) => saved.set(key, value) }, { server: "Dust", reason: "Kicked by Rookie." });
-    expect(LEFT_KEY).toBe("frag16.play.left");
+    expect(LEFT_KEY).toBe("nostalgia.play.left");
     expect(JSON.parse(saved.get(LEFT_KEY)!)).toEqual({ server: "Dust", reason: "Kicked by Rookie." });
   });
 
@@ -45,6 +45,6 @@ describe("inviteLink", () => {
     expect(inviteLink("http://192.168.1.20:8080/servers/2/play/?from=list#x")).toBe(
       "http://192.168.1.20:8080/servers/2/play/",
     );
-    expect(inviteLink("https://host/frag16/servers/2/play/")).toBe("https://host/frag16/servers/2/play/");
+    expect(inviteLink("https://host/nostalgia/servers/2/play/")).toBe("https://host/nostalgia/servers/2/play/");
   });
 });

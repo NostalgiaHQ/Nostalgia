@@ -17,7 +17,7 @@ import type { Bots } from '../src/games/cs16/settings.ts'
 import type { Cs16Settings as Settings } from '../src/games/cs16/settings.ts'
 
 function engine(t: TestContext, withBots = true): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-bots-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-bots-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'cstrike', 'dlls'), { recursive: true })
   if (withBots && botPath) fs.writeFileSync(path.join(root, 'cstrike', botPath), 'yapb')
@@ -108,7 +108,7 @@ test('YaPB is set up as a Metamod plugin with its config, names and certificates
   const root = engine(t)
   const plugins = path.join(root, 'cstrike/addons/metamod/plugins.ini')
   fs.mkdirSync(path.dirname(plugins), { recursive: true })
-  fs.writeFileSync(path.join(root, 'cstrike/addons/.frag16'), '')
+  fs.writeFileSync(path.join(root, 'cstrike/addons/.nostalgia'), '')
   fs.writeFileSync(plugins, 'mac addons/amxmodx/dlls/amxmodx.dylib\n')
   assert.deepEqual(prepareBots(root, on({ fill: 5 }), true), [])
   const lines = fs.readFileSync(plugins, 'utf8').trim().split('\n')
@@ -139,7 +139,7 @@ test('YaPB is set up as a Metamod plugin with its config, names and certificates
 test('without Metamod the engine loads YaPB as the game library', { skip: !botPath }, t => {
   const root = engine(t)
   assert.deepEqual(prepareBots(root, on(), false), ['-dll', botPath])
-  assert.ok(fs.existsSync(path.join(root, 'cstrike/addons/.frag16')))
+  assert.ok(fs.existsSync(path.join(root, 'cstrike/addons/.nostalgia')))
 })
 
 test('without YaPB, bots must stay off', { skip: !botPath }, t => {

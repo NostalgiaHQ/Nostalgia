@@ -1,8 +1,8 @@
 // The player's spray. Xash3D sends the server the picture at logos/remapped.png (or .bmp) as the player's decal,
-// so the page writes one there before connecting: one of Frag16's sprays (sprays.ts), a Half-Life logo in a colour,
+// so the page writes one there before connecting: one of Nostalgia's sprays (sprays.ts), a Half-Life logo in a colour,
 // or the player's own picture. Pure: reading the game's 8-bit logos and colouring them.
 import { z } from "zod";
-import { frag16Spray } from "./sprays";
+import { nostalgiaSpray } from "./sprays";
 
 /** Half-Life's logos in valve/logos, each 64 by 64 with 256 greys. */
 export const SPRAY_LOGOS = [
@@ -81,7 +81,7 @@ export const SPRAY_COLOURS = [
 export type SprayColour = (typeof SPRAY_COLOURS)[number]["id"];
 
 export const Spray = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("frag16"), art: z.string().refine((id) => frag16Spray(id) !== undefined) }),
+  z.object({ kind: z.literal("nostalgia"), art: z.string().refine((id) => nostalgiaSpray(id) !== undefined) }),
   z.object({
     kind: z.literal("logo"),
     logo: z.enum(SPRAY_LOGOS),
@@ -92,12 +92,12 @@ export const Spray = z.discriminatedUnion("kind", [
 ]);
 export type Spray = z.infer<typeof Spray>;
 
-export const DEFAULT_SPRAY: Spray = { kind: "frag16", art: "winged-ak" };
+export const DEFAULT_SPRAY: Spray = { kind: "nostalgia", art: "winged-ak" };
 
 /** Where the engine looks for the spray to send, with cl_logoext png. */
 export const SPRAY_FILE = "cstrike/logos/remapped.png";
 /**
- * The size Frag16's sprays and the player's pictures are made at (the stock logos are 64). The engine keeps the
+ * The size Nostalgia's sprays and the player's pictures are made at (the stock logos are 64). The engine keeps the
  * detail and shows it up to cl_logomaxdim, 96 units, across.
  */
 export const SPRAY_SIZE = 128;

@@ -9,7 +9,7 @@ import { createGamePort, type GamePortHandlers, listenOnGamePort } from '../src/
 import type { Status } from '../src/main/registry.ts'
 
 const status: Status = {
-  name: 'Frag16 Classic',
+  name: 'Nostalgia Classic',
   map: 'de_dust2',
   players: 10,
   bots: 8,
@@ -59,7 +59,7 @@ async function freePort(): Promise<number> {
   return port
 }
 
-const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-game-port-'))
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-game-port-'))
 const map = path.join(folder, 'de_test.bsp')
 fs.writeFileSync(map, Buffer.alloc(70000, 7))
 test.after(() => fs.rmSync(folder, { recursive: true, force: true }))
@@ -74,11 +74,11 @@ test("the game port answers frag16.com's status check, and closes the connection
   const port = await freePort()
   const server = await listenOnGamePort(port, handlers(), '127.0.0.1')
   try {
-    const reply = await ask(port, `GET /frag16/status?nonce=${NONCE} HTTP/1.1\r\nHost: x\r\n\r\n`)
+    const reply = await ask(port, `GET /nostalgia/status?nonce=${NONCE} HTTP/1.1\r\nHost: x\r\n\r\n`)
     assert.match(reply, /^HTTP\/1\.1 200 OK\r\n/)
     assert.match(reply, /\r\nConnection: close\r\n/i)
     assert.deepEqual(JSON.parse(reply.slice(reply.indexOf('\r\n\r\n') + 4)), { nonce: NONCE, ...status })
-    assert.match(await ask(port, 'GET /frag16/status?nonce=short HTTP/1.1\r\n\r\n'), /^HTTP\/1\.1 400 /)
+    assert.match(await ask(port, 'GET /nostalgia/status?nonce=short HTTP/1.1\r\n\r\n'), /^HTTP\/1\.1 400 /)
   } finally {
     server.close()
   }

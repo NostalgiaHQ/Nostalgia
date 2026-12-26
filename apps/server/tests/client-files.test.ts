@@ -13,7 +13,7 @@ import { listenOnGamePort } from '../src/main/game-port.ts'
 
 /** A server's cstrike folder with `files` written into it, each holding its own name. */
 function folder(files: string[]) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-client-files-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-client-files-'))
   for (const name of files) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true })
     fs.writeFileSync(path.join(root, name), name)
@@ -60,8 +60,8 @@ test("only files a player's game may download are listed, in a stable order", t 
 })
 
 test('the advertisement sprite is listed with its SHA-256 like any other game file', async t => {
-  const bundle = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-advert-bundle-'))
-  const engine = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-advert-engine-'))
+  const bundle = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-advert-bundle-'))
+  const engine = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-advert-engine-'))
   t.after(() => {
     fs.rmSync(bundle, { recursive: true, force: true })
     fs.rmSync(engine, { recursive: true, force: true })
@@ -153,7 +153,7 @@ async function freePort(): Promise<number> {
 
 function request(port: number, method: string) {
   return new Promise<{ code: number; body: string }>((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, path: '/frag16/files', method, agent: false }, res => {
+    const req = http.request({ host: '127.0.0.1', port, path: '/nostalgia/files', method, agent: false }, res => {
       let body = ''
       res.on('data', chunk => (body += chunk))
       res.on('end', () => resolve({ code: res.statusCode ?? 0, body }))

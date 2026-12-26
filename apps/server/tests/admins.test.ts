@@ -34,15 +34,15 @@ const now = Date.UTC(2026, 11, 13, 12)
 const seconds = now / 1000
 const hash = (text: string) => sha256(text)
 
-// As the plugin writes them (frag16_admin.sma's save_entries).
-const file = `; Frag16 Server's admins, invite codes and bans
-"admin" "1" "owner" "key" "${hash('browser')}" "" "0" "Host" "Frag16 Server"
-"admin" "2" "moderator" "password" "lan dude" "${hash('hunter2')}" "0" "Lan Dude" "Frag16 Server"
-"invite" "3" "admin" "code" "${hash('7K2QX9')}" "" "${seconds + 300}" "" "Frag16 Server"
-"invite" "4" "admin" "code" "${hash('OLD123')}" "" "${seconds - 1}" "" "Frag16 Server"
+// As the plugin writes them (nostalgia_admin.sma's save_entries).
+const file = `; Nostalgia Server's admins, invite codes and bans
+"admin" "1" "owner" "key" "${hash('browser')}" "" "0" "Host" "Nostalgia Server"
+"admin" "2" "moderator" "password" "lan dude" "${hash('hunter2')}" "0" "Lan Dude" "Nostalgia Server"
+"invite" "3" "admin" "code" "${hash('7K2QX9')}" "" "${seconds + 300}" "" "Nostalgia Server"
+"invite" "4" "admin" "code" "${hash('OLD123')}" "" "${seconds - 1}" "" "Nostalgia Server"
 "ban" "5" "" "key" "${hash('griefer')}" "" "${seconds + 3120}" "Griefer42" "Moss"
 "ban" "6" "" "name" "guest5944" "" "0" "Guest5944" "The host"
-"admin" "7" "" "key" "x" "" "0" "No role" "Frag16 Server"
+"admin" "7" "" "key" "x" "" "0" "No role" "Nostalgia Server"
 "admin" "8" "owner" "key"
 `
 
@@ -62,7 +62,7 @@ test('the admins file is read as the plugin reads it: quoted fields, comments sk
     secret: hash('hunter2'),
     until: 0,
     name: 'Lan Dude',
-    by: 'Frag16 Server'
+    by: 'Nostalgia Server'
   })
   // Written back, it reads the same.
   assert.deepEqual(parseEntries(formatEntries(entries), now), entries)
@@ -72,8 +72,8 @@ test('the admins file is read as the plugin reads it: quoted fields, comments sk
 test('the Admins section lists admins by role, invites and bans, without the hashes', () => {
   const list = view(parseEntries(file, now))
   assert.deepEqual(list.admins, [
-    { id: 1, role: 'owner', name: 'Host', via: 'key', by: 'Frag16 Server' },
-    { id: 2, role: 'moderator', name: 'Lan Dude', via: 'password', by: 'Frag16 Server' }
+    { id: 1, role: 'owner', name: 'Host', via: 'key', by: 'Nostalgia Server' },
+    { id: 2, role: 'moderator', name: 'Lan Dude', via: 'password', by: 'Nostalgia Server' }
   ])
   assert.deepEqual(list.invites, [{ id: 3, role: 'admin', until: (seconds + 300) * 1000 }])
   assert.deepEqual(list.bans, [
@@ -89,7 +89,7 @@ test('invite codes are easy to read out, and kept as the plugin keeps them', () 
   assert.equal(code, 'ABC-DEF')
   assert.match(inviteCode(), /^[A-HJ-NP-Z2-9]{3}-[A-HJ-NP-Z2-9]{3}$/)
   assert.equal(normalCode(' 7k2-qx9 '), '7K2QX9')
-  // frag16_admin.inc's oa_code reads "7k2-qx9" the same; check_frag16_admin pins AMX Mod X's SHA-256 to this form.
+  // nostalgia_admin.inc's oa_code reads "7k2-qx9" the same; check_nostalgia_admin pins AMX Mod X's SHA-256 to this form.
   assert.equal(sha256('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
 })
 
@@ -136,7 +136,7 @@ test('while the server runs, each action is one of the plugin console commands',
   assert.equal(consoleCommand({ kind: 'remove', id: 9 }), 'oa_remove 9')
 })
 
-test('while the server is stopped, Frag16 Server edits the file as the plugin would', () => {
+test('while the server is stopped, Nostalgia Server edits the file as the plugin would', () => {
   const entries = parseEntries(file, now)
   const invited = applyOffline(entries, { kind: 'invite', role: 'admin' }, '7k2-qx9', now)
   assert.deepEqual(invited.at(-1), {
@@ -148,7 +148,7 @@ test('while the server is stopped, Frag16 Server edits the file as the plugin wo
     secret: '',
     until: seconds + 600,
     name: '',
-    by: 'Frag16 Server'
+    by: 'Nostalgia Server'
   })
   // A name keeps one password: a new one replaces it.
   const renamed = applyOffline(
@@ -191,17 +191,17 @@ test('the Players section gets each player user ID, role and bot flag from the p
 })
 
 function engine(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-admins-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-admins-'))
   fs.mkdirSync(path.join(root, 'engine', 'cstrike'), { recursive: true })
   return path.join(root, 'engine')
 }
 
-test('the file is written only into an engine folder, and in an addons folder Frag16 Server manages', () => {
+test('the file is written only into an engine folder, and in an addons folder Nostalgia Server manages', () => {
   const root = engine()
   const entries = parseEntries(file, now)
   writeEntries(root, entries)
   assert.deepEqual(readEntries(root, now), entries)
-  assert.ok(fs.existsSync(path.join(root, 'cstrike/addons/.frag16')))
+  assert.ok(fs.existsSync(path.join(root, 'cstrike/addons/.nostalgia')))
   assert.throws(() => writeEntries(path.join(root, 'missing'), entries), /Install the engine/)
   const other = engine()
   fs.mkdirSync(path.join(other, 'cstrike/addons'))
@@ -210,7 +210,7 @@ test('the file is written only into an engine folder, and in an addons folder Fr
 })
 
 test('the controller edits the file while stopped, and sends the plugin its commands while online', async () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-controller-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-controller-'))
   const root = path.join(folder, 'engine')
   fs.mkdirSync(path.join(root, 'cstrike'), { recursive: true })
   const controller = createController({ root, file: path.join(folder, 'server.json'), bundle: null, hasTray: false })
@@ -311,7 +311,7 @@ test("while the server runs, the Players section's roster carries each player's 
   })
   const root = engine()
   writeEntries(root, parseEntries(file, now))
-  fs.writeFileSync(path.join(dataDir(root), 'frag16_players.ini'), '"12" "2" "0" "Viper"\n"13" "0" "1" "Sable"\n')
+  fs.writeFileSync(path.join(dataDir(root), 'nostalgia_players.ini'), '"12" "2" "0" "Viper"\n"13" "0" "1" "Sable"\n')
   const server = new Server(() => {
     throw Error('not started')
   })

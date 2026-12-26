@@ -24,7 +24,7 @@ import {
   writeHosts
 } from '../src/games/cs16/local-host.ts'
 
-const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-local-'))
+const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-local-'))
 type Table = Parameters<typeof ownAddresses>[0]
 const table = {
   lo0: [{ address: '127.0.0.1', family: 'IPv4' }],
@@ -61,7 +61,7 @@ test('a peer is this computer when its address is loopback or one of its own', (
 test("the plugin's two files are formatted one entry to a line", () => {
   assert.equal(
     formatHosts(ownAddresses(table)),
-    "; Written by Frag16 Server: this computer's addresses.\n127.0.0.1\n192.168.1.20\n"
+    "; Written by Nostalgia Server: this computer's addresses.\n127.0.0.1\n192.168.1.20\n"
   )
   const lines = formatBridge(
     new Map([
@@ -137,11 +137,11 @@ test('amxx.cfg carries the local admin switch, off unless asked', () => {
   const config = path.join(root, 'cstrike/addons/amxmodx/configs/amxx.cfg')
   const { rules, amxx } = defaults()
   writeAmxxConfig(root, rules, amxx, true)
-  assert.match(fs.readFileSync(config, 'utf8'), /^frag16_local_admin 1$/m)
+  assert.match(fs.readFileSync(config, 'utf8'), /^nostalgia_local_admin 1$/m)
   writeAmxxConfig(root, rules, amxx, false)
-  assert.match(fs.readFileSync(config, 'utf8'), /^frag16_local_admin 0$/m)
+  assert.match(fs.readFileSync(config, 'utf8'), /^nostalgia_local_admin 0$/m)
   writeAmxxConfig(root, rules, amxx)
-  assert.match(fs.readFileSync(config, 'utf8'), /^frag16_local_admin 0$/m)
+  assert.match(fs.readFileSync(config, 'utf8'), /^nostalgia_local_admin 0$/m)
 })
 
 function engine(extra: Partial<Host> = {}) {
@@ -177,7 +177,7 @@ test('the local admin switch is saved while stopped, and sent to the plugin as o
 
   const sent: string[] = []
   fs.mkdirSync(path.join(root, 'cstrike/addons/amxmodx/configs'), { recursive: true })
-  fs.writeFileSync(path.join(root, 'cstrike/addons/.frag16'), '')
+  fs.writeFileSync(path.join(root, 'cstrike/addons/.nostalgia'), '')
   const settings = { ...controller.settings(), amxx: { enabled: true, plugins: [], options: {} } }
   controller.server.run = {
     settings,

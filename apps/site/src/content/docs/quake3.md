@@ -17,7 +17,7 @@ The Docker image runs Quake III Arena beside Counter-Strike 1.6, on the same pag
 
 ## Get the full game
 
-The full game has 30 maps. You need to own it: Frag16 can't supply its files. Open the container's settings, choose
+The full game has 30 maps. You need to own it: Nostalgia can't supply its files. Open the container's settings, choose
 **Game files**, then **Get the full game** in Quake III Arena's row.
 
 **From Steam**, about 510 MB:
@@ -57,6 +57,6 @@ game you choose how, under **Manage › General › Players' game files**:
 | Steam didn't accept that name and password. | Use the account name you sign in with, not the name other players see. |
 | Steam has seen too many tries. | Wait a while, then try again. |
 | It is the demo's pak0.pk3. | Choose the full game's file, about 479 MB. |
-| Frag16 Server can't write to … | The folder is mounted read only. Mount it so that the container can write, or put the files there yourself. |
+| Nostalgia Server can't write to … | The folder is mounted read only. Mount it so that the container can write, or put the files there yourself. |
 
 Quake III Arena servers can be [listed on frag16.com](/docs/listing/) like any other, and need the same ports.

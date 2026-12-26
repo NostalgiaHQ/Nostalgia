@@ -62,7 +62,7 @@ export class Server extends EventEmitter {
   logs: LogEntry[] = []
   run: Run | null = null
   private readonly launcher: (settings: Settings) => Launch
-  /** Frag16's map pack, where this build has it. */
+  /** Nostalgia's map pack, where this build has it. */
   private readonly pack: () => string | null
   /** The driver of a server's game. */
   private readonly driver: (run: Run) => GameDriver<Settings>
@@ -71,7 +71,7 @@ export class Server extends EventEmitter {
     changeMap: map => this.changeMap(map)
   }
 
-  /** `drivers` gives each game's driver: the games Frag16 Server runs, unless a test brings its own. */
+  /** `drivers` gives each game's driver: the games Nostalgia Server runs, unless a test brings its own. */
   constructor(
     launcher: (settings: Settings) => Launch,
     pack: () => string | null = () => null,
@@ -221,7 +221,7 @@ export class Server extends EventEmitter {
     return link
   }
 
-  /** A command the host typed: one of Frag16's own, or one of those its game lets through to the server. */
+  /** A command the host typed: one of Nostalgia's own, or one of those its game lets through to the server. */
   command(value: unknown): void {
     if (typeof value !== 'string') throw Error('Expected a command.')
     const text = value.trim()

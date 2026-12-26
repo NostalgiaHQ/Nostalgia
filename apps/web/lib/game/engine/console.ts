@@ -63,7 +63,7 @@ export function describeRejection(why: Rejection, reason: string): string {
 
 /**
  * What to tell the player the server kicked them for. Xash3D FWGS prints the kick's message to the player as
- * `You were kicked from the game with message: "…"`, or `You were kicked from the game` without one. Frag16 Server's
+ * `You were kicked from the game with message: "…"`, or `You were kicked from the game` without one. Nostalgia Server's
  * plugins kick with whole sentences ("Kicked by Rookie."), shown as they are; ReGameDLL's idle kick says only
  * "Player idle".
  */

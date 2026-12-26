@@ -1,7 +1,7 @@
-# Frag16's map pack, as scripts/fetch-maps.ts fetches it (the release it pins, checked by its SHA-256), kept in the
+# Nostalgia's map pack, as scripts/fetch-maps.ts fetches it (the release it pins, checked by its SHA-256), kept in the
 # repository's cache until the script pins another release.
 name: Map pack
-description: Fetches the map pack Frag16 Server ships into a folder, from the cache when it has the pinned release
+description: Fetches the map pack Nostalgia Server ships into a folder, from the cache when it has the pinned release
 inputs:
   path:
     description: The folder to put the pack in

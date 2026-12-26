@@ -1,6 +1,6 @@
 // A GoldSrc map (BSP version 30) as the faces a picture draws: the world and the brush entities a player sees, with
 // tool textures, triggers, zones and mappers' sealed-off credits left out.
-import { readEntities } from "@frag16/content";
+import { readEntities } from "@nostalgia/content";
 import { centre, type Vec3 } from "./vector";
 
 /** Texture axes: s = dot(point, s) + s[3], and the same for t, in texels. */

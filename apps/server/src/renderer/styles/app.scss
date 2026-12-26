@@ -1,7 +1,7 @@
-// Frag16 Server's stylesheet: frosted glass over the game mode's picture (design/server-glass.html), for the desktop
+// Nostalgia Server's stylesheet: frosted glass over the game mode's picture (design/server-glass.html), for the desktop
 // window, the Docker page and its sign-in. The style follows Holm (github.com/man15h/holm, MIT); the code is ours.
 // Built to app.css by scripts/build.ts. Colours live in the token files alone:
-// the glass look's shared ones (@frag16/theme/scss/glass/tokens) and the few of our own in _tokens.scss.
+// the glass look's shared ones (@nostalgia/theme/scss/glass/tokens) and the few of our own in _tokens.scss.
 @use 'sass:meta';
 @use 'tokens';
 @use 'base';
@@ -14,7 +14,7 @@
 @use 'updates';
 @use 'admin';
 
-// The mark on festive days is the same everywhere Frag16 shows it.
+// The mark on festive days is the same everywhere Nostalgia shows it.
 @layer festive {
-  @include meta.load-css('@frag16/theme/scss/festive');
+  @include meta.load-css('@nostalgia/theme/scss/festive');
 }

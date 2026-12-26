@@ -13,7 +13,7 @@ export function installLine(installing: NonNullable<GameFilesStatus["installing"
   const part = progress && progress.total > 0 ? ` · ${megabytes(progress.done)} of ${megabytes(progress.total)}` : "";
   const done = progress && progress.total > 0 ? Math.min(1, progress.done / progress.total) : undefined;
   if (step === "steamcmd") return { text: "Getting SteamCMD from Valve" };
-  if (step === "maps") return { text: `Getting Frag16's map pack${part}`, done };
+  if (step === "maps") return { text: `Getting Nostalgia's map pack${part}`, done };
   if (!progress) return { text: "Signing in to Steam anonymously" };
   if (progress.stage === "updating SteamCMD") return { text: `Updating SteamCMD${part}`, done };
   return { text: `Getting the game files from Steam, ${progress.stage}${part}`, done };

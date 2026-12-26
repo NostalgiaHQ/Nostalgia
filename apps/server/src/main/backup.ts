@@ -1,4 +1,4 @@
-// Frag16's second copy of the files it downloads from GitHub releases, in the Cloudflare R2 bucket frag16-downloads, for
+// Nostalgia's second copy of the files it downloads from GitHub releases, in the Cloudflare R2 bucket frag16-downloads, for
 // when GitHub is down, blocked or has lost a file. scripts/backup.ts fills it. Both copies are checked by the pinned size
 // and SHA-256, so it needs no more trust than GitHub.
 import { createHash } from 'node:crypto'

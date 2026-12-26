@@ -1,11 +1,11 @@
-// Frag16's releases, as its GitHub repository lists them, and what an install makes of them: whether a newer release
-// is out, and which releases its user hasn't seen yet. Both desktop apps ship on every release: Frag16 Server
+// Nostalgia's releases, as its GitHub repository lists them, and what an install makes of them: whether a newer release
+// is out, and which releases its user hasn't seen yet. Both desktop apps ship on every release: Nostalgia Server
 // (apps/server) and the game client (apps/client). Pure: each app's main process asks GitHub (githubReleases.ts) and
-// remembers what was seen, and its window shows the result. No dependencies, so Frag16 Server's Node tests and its
+// remembers what was seen, and its window shows the result. No dependencies, so Nostalgia Server's Node tests and its
 // image build read this file as it is; what comes from GitHub or from disk is checked here by hand.
 
-/** Frag16's repository on GitHub. */
-export const REPOSITORY = "https://github.com/TautvydasDerzinskas/Frag16";
+/** Nostalgia's repository on GitHub. */
+export const REPOSITORY = "https://github.com/NostalgiaHQ/Nostalgia";
 /** The page with every release. */
 export const RELEASES_PAGE = `${REPOSITORY}/releases`;
 /** The most releases kept. */
@@ -85,7 +85,7 @@ function text(value: unknown, max: number): string | null {
 }
 
 /**
- * A link into Frag16's repository on GitHub (a release, a download, a pull request, a commit), or null for anything
+ * A link into Nostalgia's repository on GitHub (a release, a download, a pull request, a commit), or null for anything
  * else: the desktop app opens these in the browser, so nothing else may get there.
  */
 export function repositoryLink(value: unknown): string | null {

@@ -22,7 +22,7 @@ const SERVER: Quake3PlayServer = {
 
 /** A server with one pack that holds `data`. */
 function server(data: Buffer) {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-quake3-site-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-quake3-site-'))
   const pack = path.join(folder, 'demoq3', 'pak0.pk3')
   fs.mkdirSync(path.dirname(pack))
   fs.writeFileSync(pack, data)
@@ -68,7 +68,7 @@ test('a pack goes in parts from where the page asks, and only as the file that w
 })
 
 test("the site's page is told of a pack players bring themselves, and can't get it", async () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-quake3-site-own-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-quake3-site-own-'))
   fs.mkdirSync(path.join(folder, 'baseq3'))
   fs.writeFileSync(path.join(folder, 'baseq3', 'pak0.pk3'), 'the full game')
   const tag = createHash('sha256').update('the full game').digest('hex')

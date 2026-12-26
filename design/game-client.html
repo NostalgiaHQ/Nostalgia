@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frag16 game client: three looks for its screens</title>
-<meta name="claude:search" content="Three options for the Frag16 desktop game client's own screens, as clickable mockups in the olive Retro Panel theme: getting the game files on first run, a Who's playing? profile picker with Next, and the internet server list with Join. A is a classic launcher with a server table and a detail pane, B is glass panels over the chosen map's picture, C is a grid of map cards. Also covers opening a server from a frag16:// link.">
+<title>Nostalgia game client: three looks for its screens</title>
+<meta name="claude:search" content="Three options for the Nostalgia desktop game client's own screens, as clickable mockups in the olive Retro Panel theme: getting the game files on first run, a Who's playing? profile picker with Next, and the internet server list with Join. A is a classic launcher with a server table and a detail pane, B is glass panels over the chosen map's picture, C is a grid of map cards. Also covers opening a server from a nostalgia:// link.">
 <style>
 /* VOICE a product decision: three clickable looks for the client's own screens, before anything is built
    PICTURE each option as the app window at 1280x800, scaled to fit, with tabs for its screens
@@ -252,13 +252,13 @@ tbody tr.on .dim,tbody tr.on .good,tbody tr.on .warn,tbody tr.on .bad{color:var(
 
 <header class="band">
   <div class="wrap">
-    <h1>The Frag16 game client: how its own screens look</h1>
-    <p class="lead">Already settled: a desktop app (Electron) that runs our WebAssembly engine with every Frag16 in-game screen, sends UDP straight to game servers, reads the server list from frag16.com, and opens <code>frag16://</code> links. What's left to pick is the look of the three screens before the game: <b>getting the game files</b> on first run, <b>Who's playing?</b>, and <b>the servers</b>.</p>
+    <h1>The Nostalgia game client: how its own screens look</h1>
+    <p class="lead">Already settled: a desktop app (Electron) that runs our WebAssembly engine with every Nostalgia in-game screen, sends UDP straight to game servers, reads the server list from frag16.com, and opens <code>nostalgia://</code> links. What's left to pick is the look of the three screens before the game: <b>getting the game files</b> on first run, <b>Who's playing?</b>, and <b>the servers</b>.</p>
     <p class="lead">Each mockup is the app window at 1280 × 800 and works: switch screens with the tabs, pick a profile, press Next, choose a server, Join. I'd pick <b>A</b>.</p>
     <div class="flows">
       <div class="flow"><span>First run</span><i>Game files</i><b>›</b><i>Who's playing?</i><b>›</b><i>Servers</i><b>›</b><i class="g">Game</i></div>
       <div class="flow"><span>Every time after</span><i>Who's playing?</i><b>›</b><i>Servers</i><b>›</b><i class="g">Game</i></div>
-      <div class="flow"><span>From a frag16:// link</span><i>Who's playing?</i><b>›</b><i class="g">Game</i></div>
+      <div class="flow"><span>From a nostalgia:// link</span><i>Who's playing?</i><b>›</b><i class="g">Game</i></div>
     </div>
   </div>
 </header>
@@ -268,7 +268,7 @@ tbody tr.on .dim,tbody tr.on .good,tbody tr.on .warn,tbody tr.on .bad{color:var(
     <div class="head">
       <div>
         <h2><span class="letter">A</span>Launcher<span class="rec">My pick</span></h2>
-        <p class="pitch">The Retro Panel launcher, as on frag16.com and in Frag16 Server: a title bar, two step tabs (the first becomes your profile once picked), a status bar. Servers are the site's table with a Ping column, beside a pane with the map's picture, who's on, the address and Join.</p>
+        <p class="pitch">The Retro Panel launcher, as on frag16.com and in Nostalgia Server: a title bar, two step tabs (the first becomes your profile once picked), a status bar. Servers are the site's table with a Ping column, beside a pane with the map's picture, who's on, the address and Join.</p>
       </div>
       <div class="verdict">
         <p class="yes"><b>For:</b> one look across the site, the server app and the client; the table sorts and filters 10 or 500 servers alike; the pane still gives each server its picture.</p>
@@ -320,7 +320,7 @@ tbody tr.on .dim,tbody tr.on .good,tbody tr.on .warn,tbody tr.on .bad{color:var(
     <div class="grid">
       <div class="find"><h3>Real ping</h3><p>The app asks each listed server itself over UDP, as a game's server browser does, so the list shows <b>ping</b> and live player counts. The browser couldn't, which is why the site shows only the country.</p></div>
       <div class="find"><h3>Settings live in the profile</h3><p>The pencil opens the profile editor, which takes in the play setup's sections: spray, crosshair, mouse, weapon, graphics, frame rate, admin password. Nothing to set before each game: pick yourself and press Next.</p></div>
-      <div class="find"><h3>frag16:// links</h3><p>frag16.com's list gets <b>Play with client</b> beside Copy. The link opens the app on Who's playing? naming that server, and Next becomes <b>Join</b>. With a game running, the app asks before leaving it.</p></div>
+      <div class="find"><h3>nostalgia:// links</h3><p>frag16.com's list gets <b>Play with client</b> beside Copy. The link opens the app on Who's playing? naming that server, and Next becomes <b>Join</b>. With a game running, the app asks before leaving it.</p></div>
       <div class="find"><h3>Game files</h3><p>If Steam's Half-Life is installed, the app uses that folder as it is, read only. Otherwise SteamCMD fetches app 90 with Counter-Strike, anonymously, about 600 MB, into the app's own folder. A download stopped half way carries on next time.</p></div>
       <div class="find"><h3>Keys</h3><p>Arrows move between profiles and servers, Enter is Next or Join, Esc goes back a step. Double-clicking a server joins it.</p></div>
       <div class="find"><h3>After a match</h3><p>Leave server, a kick or a map that fails brings you back to Servers, with why in a toast, as the play page does today.</p></div>
@@ -351,7 +351,7 @@ const S = [
 ];
 const MODES = { classic: "Classic", zombie: "Zombie Plague", war3: "Warcraft 3", csdm: "CSDM", gungame: "GunGame" };
 const WHO = [["Vilkas", 24], ["Ruta", 19], ["nomad", 17], ["Eagle", 12], ["sm1le", 9], ["Kipras", 6]];
-const SCREENS = [["files", "Game files"], ["who", "Who's playing?"], ["servers", "Servers"], ["link", "From a frag16:// link"]];
+const SCREENS = [["files", "Game files"], ["who", "Who's playing?"], ["servers", "Servers"], ["link", "From a nostalgia:// link"]];
 const byPing = S.map((s, i) => i).sort((x, y) => S[x].ping - S[y].ping);
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -382,24 +382,24 @@ const log = (st) => {
 };
 
 /* ---------- A: launcher ---------- */
-const tbA = `<div class="tb">${mark()}<span>Frag16</span><span class="sp"></span>${wb}</div>`;
+const tbA = `<div class="tb">${mark()}<span>Nostalgia</span><span class="sp"></span>${wb}</div>`;
 const stepsA = (st, on) => `<div class="a-steps">
   <button class="a-step${on === 1 ? " on" : ""}" data-act="go:who"><span class="n">1</span>${on === 2 ? av(P[st.prof], 16) + " " + esc(P[st.prof].n) : "Who's playing?"}</button>
   <button class="a-step${on === 2 ? " on" : ""}" data-act="go:servers"><span class="n">2</span>Servers</button></div>`;
 const sbA = (l, r) => `<div class="sb"><i>${l}</i><span>${r}</span></div>`;
 const A = {
   files: (st) => `${tbA}<div class="a-body a-center"><div class="pnl a-files"><div class="ph">Game files</div><div class="pbody">
-    <p>Frag16 plays Counter-Strike 1.6 with Valve's own game files. They're fetched once, and every server uses the same copy.</p>
+    <p>Nostalgia plays Counter-Strike 1.6 with Valve's own game files. They're fetched once, and every server uses the same copy.</p>
     ${st.inst === "choose" ? files(st) + `<div class="row"><span class="dim">Needs 800 MB · 41 GB free on this disk</span><button class="btn go" data-act="dl">${st.src ? "Use this folder" : "Download"}</button></div>`
       : `<div class="seg s"><i style="width:${pct(st)}%"></i></div><div class="row"><span>${pct(st) < 100 ? `Downloading Counter-Strike · ${mb(st)} of 610 MB` : "Game files ready"}</span><span class="dim">${pct(st) < 100 ? "about a minute left" : ""}</span></div><div class="log s">${log(st)}</div>
       <div class="row"><span class="dim">Closing the window pauses it; it carries on next time.</span><button class="btn">Stop</button></div>`}
-    </div></div></div>${sbA(st.inst === "choose" ? "Game files: not installed" : "Game files: downloading", "Frag16 0.1.0")}`,
+    </div></div></div>${sbA(st.inst === "choose" ? "Game files: not installed" : "Game files: downloading", "Nostalgia 0.1.0")}`,
   who: (st) => `${tbA}${stepsA(st, 1)}<div class="a-body a-center"><div class="pnl a-who"><div class="ph">Who's playing?${st.from ? `<span class="x">${esc(st.from.n)} · ${esc(st.from.map)}</span>` : ""}</div>
     <div class="pbody"><ul class="tiles">${P.map((p, i) => `<li><button class="a-tile${i === st.prof ? " on" : ""}" data-act="prof:${i}">${av(p, 72)}<b>${esc(p.n)}</b><small>${tag(p)}</small></button>${i === st.prof ? `<span class="tick">✓</span>` : ""}<button class="pen" title="Edit profile">✎</button></li>`).join("")}
       <li><button class="a-tile"><span class="plus">+</span><b>Add profile</b><small>&nbsp;</small></button></li></ul>
       <p class="hint">Pick yourself, then Next. The pencil edits a profile: name, avatar, spray, crosshair, mouse, graphics and admin password all live there.</p></div>
     <div class="pfoot"><span class="dim">${st.from ? `Opened from a link: ${esc(st.from.a)}` : "Enter for Next · arrows to move"}</span><button class="btn go big" data-act="${st.from ? "join" : "next"}">${st.from ? "Join ▸" : "Next ▸"}</button></div></div></div>
-    ${sbA("Game files ready", "Frag16 0.1.0")}${st.joined ? joining(st) : ""}`,
+    ${sbA("Game files ready", "Nostalgia 0.1.0")}${st.joined ? joining(st) : ""}`,
   servers: (st) => {
     const s = S[st.srv];
     return `${tbA}${stepsA(st, 2)}<div class="a-body a-split"><div class="pnl a-list">
@@ -417,7 +417,7 @@ const A = {
 };
 
 /* ---------- B: glass over the map ---------- */
-const topB = `<div class="b-top">${mark()}<span>FRAG16</span><span class="sp"></span>${wb}</div>`;
+const topB = `<div class="b-top">${mark()}<span>NOSTALGIA</span><span class="sp"></span>${wb}</div>`;
 const B = {
   files: (st) => `<div class="bg dimmer"><img src="${IMG.de_dust2}" alt=""></div><div class="scrim"></div>${topB}
     <div class="b-title" style="top:150px">GAME FILES</div><div class="b-sub" style="top:222px">Counter-Strike 1.6 plays with Valve's own files, fetched once for every server.</div>
@@ -442,11 +442,11 @@ const B = {
 };
 
 /* ---------- C: map cards ---------- */
-const topC = (st, on) => `<div class="c-top"><span class="brand">${mark("mk")}FRAG16</span>
+const topC = (st, on) => `<div class="c-top"><span class="brand">${mark("mk")}NOSTALGIA</span>
   <span class="crumbs"><button class="${on === 1 ? "on" : ""}" data-act="go:who">Who's playing?</button>›<button class="${on === 2 ? "on" : ""}" data-act="go:servers">Servers</button></span>
   ${on === 2 ? `<button class="me" data-act="go:who">${av(P[st.prof], 26)}<b>${esc(P[st.prof].n)}</b></button>` : `<span style="margin-left:auto">${wb}</span>`}</div>`;
 const C = {
-  files: (st) => `<div class="c-top"><span class="brand">${mark("mk")}FRAG16</span><span style="margin-left:auto">${wb}</span></div><div class="c-body">
+  files: (st) => `<div class="c-top"><span class="brand">${mark("mk")}NOSTALGIA</span><span style="margin-left:auto">${wb}</span></div><div class="c-body">
     <div style="text-align:center;margin-top:40px"><div class="c-h">Get the game files</div><p class="dim" style="margin-top:6px;font-size:13px">Counter-Strike 1.6 plays with Valve's own files. Fetched once, used by every server.</p></div>
     <div class="c-two">
       <div class="c-card${st.src === 0 ? " on" : ""}"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><path d="M12 3v12M6 10l6 6 6-6M4 20h16"/></svg></span><b>Download from Steam</b><p>About 600 MB, signed in anonymously: no Steam account needed. Needs 800 MB; 41 GB free.</p>

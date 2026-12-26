@@ -1,8 +1,8 @@
-// The blood plugin's rules (frag16_blood.sma), as pure functions its runtime check (checks/check_blood.sma) tests too.
-#if defined _frag16_blood_included
+// The blood plugin's rules (nostalgia_blood.sma), as pure functions its runtime check (checks/check_blood.sma) tests too.
+#if defined _nostalgia_blood_included
 	#endinput
 #endif
-#define _frag16_blood_included
+#define _nostalgia_blood_included
 
 #include <message_const>
 
@@ -36,7 +36,7 @@ stock blood_choice(const value[])
 	return BLOOD_SERVER
 }
 
-// Whether a player with `choice` sees blood, on a server whose own choice is `server` (frag16_blood).
+// Whether a player with `choice` sees blood, on a server whose own choice is `server` (nostalgia_blood).
 stock bool:blood_wanted(choice, server)
 {
 	return choice == BLOOD_SERVER ? server != 0 : choice == BLOOD_ON

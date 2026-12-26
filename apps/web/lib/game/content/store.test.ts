@@ -23,11 +23,11 @@ describe("the game files kept on this device", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("drops the cache from before the rename, and keeps files in the new one", async () => {
-    const caches = fakeCaches(["outpost-content-v1", "other-site"]);
+    const caches = fakeCaches(["frag16-content-v1", "other-site"]);
     vi.stubGlobal("caches", caches);
     const store = await openStore();
     await store.put("abc", new Uint8Array([1, 2, 3]));
-    expect([...caches.held.keys()].sort()).toEqual(["frag16-content-v1", "other-site"]);
+    expect([...caches.held.keys()].sort()).toEqual(["nostalgia-content-v1", "other-site"]);
     expect(await store.hashes()).toEqual(new Set(["abc"]));
     expect(await store.get("abc")).toEqual(new Uint8Array([1, 2, 3]));
   });

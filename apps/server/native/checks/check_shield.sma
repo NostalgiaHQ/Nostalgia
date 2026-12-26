@@ -1,4 +1,4 @@
-// Frag16 Server's shield rule (plugins/frag16_rules.sma). Frag16 Server saves it off by default and sets frag16_shield
+// Nostalgia Server's shield rule (plugins/nostalgia_rules.sma). Nostalgia Server saves it off by default and sets nostalgia_shield
 // in amxx.cfg. A counter-terrorist with money tries to buy the shield with it off, which must fail, and then with it
 // on, which must work, so the first failure is the rule's and not the game's.
 #include <amxmodx>
@@ -10,7 +10,7 @@ new g_Bot
 
 public plugin_init()
 {
-	register_plugin("Check: shield", "1.0", "Frag16 Server")
+	register_plugin("Check: shield", "1.0", "Nostalgia Server")
 	check_expect("shield rule read from amxx.cfg")
 	check_expect("shield purchase blocked while off")
 	check_expect("shield purchase allowed while on")
@@ -19,20 +19,20 @@ public plugin_init()
 // AMX Mod X queues amxx.cfg after plugin_cfg; this runs once it has.
 public OnConfigsExecuted()
 {
-	check_int("shield rule read from amxx.cfg", get_cvar_num("frag16_shield"), 0)
+	check_int("shield rule read from amxx.cfg", get_cvar_num("nostalgia_shield"), 0)
 	set_task(1.5, "join")
 }
 
 public join()
 {
-	g_Bot = engfunc(EngFunc_CreateFakeClient, "Frag16 Server shield")
+	g_Bot = engfunc(EngFunc_CreateFakeClient, "Nostalgia Server shield")
 	if (!g_Bot) {
 		check_fail("shield purchase blocked while off", "could not create a fake client")
 		return
 	}
 	// As check_cstrike.sma joins its client.
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, g_Bot, "Frag16 Server shield", "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server shield", "127.0.0.1", reject)
 	dllfunc(DLLFunc_ClientPutInServer, g_Bot)
 	set_pev(g_Bot, pev_flags, pev(g_Bot, pev_flags) | FL_FAKECLIENT)
 	set_user_info(g_Bot, "model", "gign")
@@ -71,7 +71,7 @@ public buy()
 	engclient_cmd(g_Bot, "shield")
 	check_int("shield purchase blocked while off", cs_get_user_shield(g_Bot), 0)
 
-	set_cvar_num("frag16_shield", 1)
+	set_cvar_num("nostalgia_shield", 1)
 	engclient_cmd(g_Bot, "shield")
 	check_int("shield purchase allowed while on", cs_get_user_shield(g_Bot), 1)
 }

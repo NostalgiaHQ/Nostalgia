@@ -1,15 +1,15 @@
-// CSDM's guns (plugins/csdm.inc), as frag16_csdm.sma reads "csdm_guns <primary> <pistol>" from the web HUD: each
+// CSDM's guns (plugins/csdm.inc), as nostalgia_csdm.sma reads "csdm_guns <primary> <pistol>" from the web HUD: each
 // name the HUD offers is known, "-" means none, and anything else is refused. And free for all's spawns
-// (plugins/frag16_spawns.inc), as CSDM and GunGame pick them: a clear one from a random start, else the one with the
+// (plugins/nostalgia_spawns.inc), as CSDM and GunGame pick them: a clear one from a random start, else the one with the
 // most room.
 #include <amxmodx>
 #include "csdm.inc"
-#include "frag16_spawns.inc"
+#include "nostalgia_spawns.inc"
 #include "check.inc"
 
 public plugin_init()
 {
-	register_plugin("Check: CSDM", "1.0", "Frag16 Server")
+	register_plugin("Check: CSDM", "1.0", "Nostalgia Server")
 	check_expect("csdm knows each primary weapon")
 	check_expect("csdm knows each pistol")
 	check_expect("csdm takes - for none")

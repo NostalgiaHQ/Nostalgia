@@ -9,7 +9,7 @@ import { adminRequest, challengeSchema } from '../src/shared/admin.ts'
 
 const password = 'private test password'
 function fixture(t: TestContext) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-lock-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-lock-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   let now = 0
   let answer: number[] = []

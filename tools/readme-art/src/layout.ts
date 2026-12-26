@@ -1,7 +1,7 @@
 // The sizes and timing of the README's art, free of any image library, so they're unit tested: how wide a slideshow and
 // its thumbnails are in GitHub's README column, where a picture sits in its frame, and the slideshow's frames.
 
-/** The README column's width on GitHub, as Thingport's and Frag16's wide images use it. */
+/** The README column's width on GitHub, as Thingport's and Nostalgia's wide images use it. */
 export const README_WIDTH = 810;
 /** What a table cell takes around its content on GitHub: 13 pixels of padding each side and a 1 pixel border. */
 const CELL = 27;

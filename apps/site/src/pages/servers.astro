@@ -110,13 +110,13 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
         <h3>Counter-Strike 1.6</h3>
         <p>
           Press <b>Play</b> on a server, then <b>Play on web</b> to play it in this tab, with nothing to install. Or
-          choose <b>Play on downloaded client</b>: Frag16's game client opens and joins it, and gets the game files from
+          choose <b>Play on downloaded client</b>: Nostalgia's game client opens and joins it, and gets the game files from
           Steam on its first run.
         </p>
         <p class={css.get}>
           {
             CLIENT_APPS.map((download) => (
-              <a class="button small" href={download.href} aria-label={`Download Frag16's game client for ${download.os}, ${download.detail}`}>
+              <a class="button small" href={download.href} aria-label={`Download Nostalgia's game client for ${download.os}, ${download.detail}`}>
                 ⤓ {download.os}
               </a>
             ))
@@ -134,7 +134,7 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
       <div class="panel-head"><h2>List your server</h2></div>
       <div class="panel-body prose">
         <p>
-          In Frag16 Self-hosted Server choose <b>General › Who can join › Internet, listed publicly</b> (Docker lists by
+          In Nostalgia Game Server choose <b>General › Who can join › Internet, listed publicly</b> (Docker lists by
           default), and forward the game port on UDP and <b>27023 on TCP and UDP</b>. It shows up here once frag16.com reaches it.
           <a href="/docs/listing/">How listing works</a>.
         </p>

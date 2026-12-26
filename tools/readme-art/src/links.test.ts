@@ -48,7 +48,7 @@ function targets(markdown: string): string[] {
 describe("links in the README and docs", () => {
   it("finds headings as GitHub names them", () => {
     expect(slug("A real Counter-Strike 1.6 server")).toBe("a-real-counter-strike-16-server");
-    expect(slug("Frag16's game client")).toBe("frag16s-game-client");
+    expect(slug("Nostalgia's game client")).toBe("nostalgias-game-client");
     expect(slug("Docker: the control page")).toBe("docker-the-control-page");
   });
 

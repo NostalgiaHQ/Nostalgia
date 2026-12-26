@@ -28,13 +28,13 @@ import { Server } from './server.ts'
 import { createUpdates, type UpdateCheck } from './updates.ts'
 
 export type Host = {
-  /** The engine folder, which Frag16 Server writes. */
+  /** The engine folder, which Nostalgia Server writes. */
   root: string
   /** The settings file. */
   file: string
   /** What this build ships beside the engine (Counter-Strike's AMX Mod X bundle), where this system has it. */
   bundle: string | null
-  /** Frag16's map pack (games/cs16/map-pack.ts), where this build has it. */
+  /** Nostalgia's map pack (games/cs16/map-pack.ts), where this build has it. */
   pack?: string | null
   /** Provided by the desktop and Docker entry points. Tests can omit it to stay offline. */
   packFetch?: typeof fetch
@@ -61,7 +61,7 @@ export type Host = {
   version?: string
   /** How this app was installed, which decides how it updates. The desktop app unless said otherwise. */
   install?: Install
-  /** GitHub's list of Frag16 Server's releases, which the version check reads; undefined checks nothing. */
+  /** GitHub's list of Nostalgia Server's releases, which the version check reads; undefined checks nothing. */
   releases?: string
   /** A version check the host shares between servers, which it starts and stops. Without it the server runs its own. */
   updates?: UpdateCheck
@@ -71,7 +71,7 @@ export type Host = {
   portProblem?: (port: number) => string | undefined
   /** The advertisement pictures hosts uploaded, which servers of one host share. Without it, a folder beside the settings. */
   adverts?: AdvertStore
-  /** The address players reach this host at, an IP address or a name, where the host knows it better than Frag16. */
+  /** The address players reach this host at, an IP address or a name, where the host knows it better than Nostalgia. */
   address?: string
 }
 
@@ -296,7 +296,7 @@ export function createController(host: Host) {
       }
     }
     const { engine, runtime } = driver
-    server.log('Frag16 Server initialized.')
+    server.log('Nostalgia Server initialized.')
     server.log(
       runtime.installed(root) ? `${engine} engine installed.` : `Install the ${engine} engine under Game files.`
     )

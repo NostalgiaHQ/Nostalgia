@@ -5,7 +5,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: warmup cycle", "1.0", "Frag16 Server")
+	register_plugin("Check: warmup cycle", "1.0", "Nostalgia Server")
 	check_expect("warmup reports itself")
 	check_expect("warmup holds the round open")
 	check_expect("warmup restarts once")
@@ -26,7 +26,7 @@ public plugin_cfg()
 
 public during()
 {
-	check_int("warmup reports itself", get_cvar_num("frag16_warming_up"), 1)
+	check_int("warmup reports itself", get_cvar_num("nostalgia_warming_up"), 1)
 	check_int("warmup holds the round open", get_cvar_num("mp_round_infinite"), 1)
 }
 

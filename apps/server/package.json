@@ -1,12 +1,12 @@
 {
-  "name": "frag16-server",
-  "productName": "Frag16 Self-hosted Server",
+  "name": "nostalgia-game-server",
+  "productName": "Nostalgia Game Server",
   "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "description": "Frag16 Self-hosted Server: a Counter-Strike 1.6 server (Xash3D FWGS, AMX Mod X) on your own machine",
-  "author": "Frag16",
+  "description": "Nostalgia Game Server: a Counter-Strike 1.6 server (Xash3D FWGS, AMX Mod X) on your own machine",
+  "author": "Nostalgia",
   "main": "dist/main.cjs",
   "scripts": {
     "build": "node scripts/build.ts",
@@ -32,7 +32,7 @@
     "maps": "node scripts/fetch-maps.ts"
   },
   "devDependencies": {
-    "@frag16/theme": "file:../../packages/theme",
+    "@nostalgia/theme": "file:../../packages/theme",
     "@peculiar/x509": "3.1.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "26.6.11",
@@ -50,7 +50,7 @@
       "dist/direct/**/*",
       "node_modules/**/*"
     ],
-    "appId": "app.frag16.server",
+    "appId": "app.nostalgia.server",
     "files": [
       "dist/**/*"
     ],
@@ -77,7 +77,7 @@
       ],
       "category": "public.app-category.utilities",
       "identity": "-",
-      "artifactName": "frag16-server-macos-arm64.${ext}"
+      "artifactName": "nostalgia-game-server-macos-arm64.${ext}"
     },
     "win": {
       "target": "nsis",
@@ -87,7 +87,7 @@
           "to": "amxx-win32-x64"
         }
       ],
-      "artifactName": "frag16-server-windows-x64.${ext}"
+      "artifactName": "nostalgia-game-server-windows-x64.${ext}"
     },
     "linux": {
       "target": "AppImage",
@@ -98,7 +98,7 @@
         }
       ],
       "category": "Utility",
-      "artifactName": "frag16-server-linux-x64.${ext}"
+      "artifactName": "nostalgia-game-server-linux-x64.${ext}"
     }
   },
   "dependencies": {

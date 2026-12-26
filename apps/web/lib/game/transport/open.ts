@@ -1,4 +1,4 @@
-import { type LocalPlay, servicePath } from "@frag16/protocol";
+import { type LocalPlay, servicePath } from "@nostalgia/protocol";
 import { z } from "zod";
 import type { Transport } from "./types";
 import { connect } from "./webTransport";

@@ -1,14 +1,14 @@
-// Hangs the frag16.com picture on walls: one sprite entity at every spot stored for the map. Frag16 Server writes
-// configs/frag16_advert.ini (the sprite, its size and every map's spots, see frag16_advert.inc) because a plugin
+// Hangs the frag16.com picture on walls: one sprite entity at every spot stored for the map. Nostalgia Server writes
+// configs/nostalgia_advert.ini (the sprite, its size and every map's spots, see nostalgia_advert.inc) because a plugin
 // precaches before amxx.cfg runs, so it can't read console variables. Clients take the sprite from the server's game
 // files like any other, so web and desktop players see it too.
 #include <amxmodx>
 #include <amxmisc>
 #include <fakemeta>
-#include "frag16_advert.inc"
+#include "nostalgia_advert.inc"
 
-#define CLASS "frag16_advert"
-#define CONFIG "frag16_advert.ini"
+#define CLASS "nostalgia_advert"
+#define CONFIG "nostalgia_advert.ini"
 
 new g_Sprite[64], g_Width, g_Height, g_Count, g_Target
 new Float:g_Spots[AD_MAX_SPOTS][AD_FIELDS]
@@ -24,7 +24,7 @@ public plugin_precache()
 
 public plugin_init()
 {
-	register_plugin("Frag16 Server advertisement", "1.0", "Frag16 Server")
+	register_plugin("Nostalgia Server advertisement", "1.0", "Nostalgia Server")
 	g_Target = engfunc(EngFunc_AllocString, "info_target")
 	// A new round may clear what the map made, so the pictures are checked at every one.
 	register_event("HLTV", "place_ads", "a", "1=0", "2=0")
@@ -81,7 +81,7 @@ remove_ads()
 public place_ads()
 {
 	// With the placement editor on, it owns the pictures: it shows the spots as an admin changes them.
-	if (get_cvar_pointer("frag16_advert_editor"))
+	if (get_cvar_pointer("nostalgia_advert_editor"))
 		return
 	if (!g_Sprite[0] || !g_Count || count_ads() == g_Count)
 		return

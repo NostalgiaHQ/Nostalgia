@@ -1,7 +1,7 @@
 // What a player chooses before a Quake III Arena game, and may change during it (design/quake3-play.html, option B):
 // their name, how many pixels the engine draws, their weapon, the field of view and the mouse. Kept in the browser.
 // Pure, so it is unit tested.
-import { guestNick } from "@frag16/protocol";
+import { guestNick } from "@nostalgia/protocol";
 import { z } from "zod";
 import { type Range, snap } from "../game/setup/picture";
 
@@ -56,7 +56,7 @@ export const startSetup = (random: () => number = Math.random): Quake3Setup => (
   sensitivity: SENSITIVITY.start,
 });
 
-export const SETUP_KEY = "frag16.quake3.setup";
+export const SETUP_KEY = "nostalgia.quake3.setup";
 
 /** The setup kept in `storage`. A part that is missing or can't be read starts over, and the rest stays. */
 export function readSetup(storage: Pick<Storage, "getItem"> | null, random?: () => number): Quake3Setup {

@@ -708,7 +708,7 @@ $feed-inset: 14;
     color: var(--good);
   }
 
-  // Frag16 Server's vote kick, centred just above the spectator bar, so the bar stays clear of War3FT's panel in the
+  // Nostalgia Server's vote kick, centred just above the spectator bar, so the bar stays clear of War3FT's panel in the
   // corner: a red-tinted key while it can be pressed, dimmed with the reason while it can't.
   .voteKick {
     position: absolute;
@@ -838,7 +838,7 @@ $feed-inset: 14;
     }
   }
 
-  // The map from above (@frag16/protocol/radar), sized and moved by Radar.tsx from its top left corner; where there's
+  // The map from above (@nostalgia/protocol/radar), sized and moved by Radar.tsx from its top left corner; where there's
   // no map its mask lets the glass show. It shows once loaded (fading in where motion is allowed), so a map change never
   // shows the last map.
   .radarMap {

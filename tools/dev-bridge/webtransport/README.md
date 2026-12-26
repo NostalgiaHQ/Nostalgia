@@ -39,17 +39,17 @@ Keep the test site running. For UDP forwarding on a stopped Colima profile, use
 using the server image's production npm dependencies. It skips the admin page and AMX Mod X.
 
 ```sh
-docker --context colima build --platform linux/amd64 --target runtime-deps -f apps/server/Dockerfile -t frag16-local-services:check .
+docker --context colima build --platform linux/amd64 --target runtime-deps -f apps/server/Dockerfile -t nostalgia-local-services:check .
 out="$PWD/.cache/wt-linux"
 mkdir -p "$out"
-docker --context colima run --rm --platform linux/amd64 -v "$out:/lab" frag16-local-services:check node scripts/install-engine.ts /lab/engine
-docker --context colima run --rm --init --name frag16-wt-lab --platform linux/amd64 \
+docker --context colima run --rm --platform linux/amd64 -v "$out:/lab" nostalgia-local-services:check node scripts/install-engine.ts /lab/engine
+docker --context colima run --rm --init --name nostalgia-wt-lab --platform linux/amd64 \
   -p 127.0.0.1:27117:27116/udp -p 127.0.0.1:27117:27116/tcp \
   -v "$out:/lab" -v "$GAME_DATA_DIR:/game:ro" -v "$PWD/apps/server/.runtime/webtransport:/repo/apps/server/test:ro" \
-  -e LAB_DOCKER=1 -e GAME_DATA_DIR=/game frag16-local-services:check \
+  -e LAB_DOCKER=1 -e GAME_DATA_DIR=/game nostalgia-local-services:check \
   sh -c 'node test/linux.js & node test/host.js; wait'
 ```
 
 Open [the Docker test](http://127.0.0.1:4175/?docker&verify), or pass `'docker&verify'` after the probe's browser name.
-Stop the container with `docker --context colima stop frag16-wt-lab`. This checks local UDP forwarding and browser
+Stop the container with `docker --context colima stop nostalgia-wt-lab`. This checks local UDP forwarding and browser
 compatibility. It does not measure internet latency or capacity.

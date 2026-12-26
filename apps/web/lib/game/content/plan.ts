@@ -6,7 +6,7 @@ import {
   contentUrl,
   type EngineModuleName,
   engineModules,
-} from "@frag16/protocol";
+} from "@nostalgia/protocol";
 
 /** The loading stages shown on the loading screen, in order. */
 export const stages = ["engine", "files", "map", "connect"] as const;

@@ -3,7 +3,7 @@ import type { SVGProps } from "react";
 type P = SVGProps<SVGSVGElement>;
 const base = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "aria-hidden": true } as const;
 
-/** Frag16's mark: a reticle with 16 at its centre (design/frag16-logo.html, option A). The ring takes the text colour. */
+/** Nostalgia's mark: a reticle with 16 at its centre (design/frag16-logo.html, option A). The ring takes the text colour. */
 export const LogoIcon = (p: P) => (
   <svg viewBox="0 0 128 128" aria-hidden="true" {...p}>
     <g fill="none" stroke="currentColor" strokeWidth={8}>

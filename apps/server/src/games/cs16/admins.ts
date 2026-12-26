@@ -1,5 +1,5 @@
-// Frag16 Server's side of the admin plugin (native/plugins/frag16_admin.sma): its files under amxmodx/data, read for
-// the Players section and the Admins section. While the server is stopped Frag16 Server edits the admins file itself; while
+// Nostalgia Server's side of the admin plugin (native/plugins/nostalgia_admin.sma): its files under amxmodx/data, read for
+// the Players section and the Admins section. While the server is stopped Nostalgia Server edits the admins file itself; while
 // it runs, changes go through the plugin's console commands instead, so the two never write the file at once.
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -9,8 +9,8 @@ import { managedAddons } from './addons.ts'
 
 export const roles: readonly Role[] = ['moderator', 'admin', 'owner']
 export const teams: readonly Team[] = ['T', 'CT', 'SPEC']
-export const adminsFile = 'frag16_admins.ini'
-export const playersFile = 'frag16_players.ini'
+export const adminsFile = 'nostalgia_admins.ini'
+export const playersFile = 'nostalgia_players.ini'
 /** How long an invite code works, in minutes. */
 export const inviteMinutes = 10
 /** The longest ban the host can give, in minutes: a year. 0 bans until the ban is lifted. */
@@ -35,7 +35,7 @@ export type Entry = {
 }
 
 const header = [
-  "; Frag16 Server's admins, invite codes and bans: Frag16 Server writes this while the server is stopped, the frag16_admin plugin while it runs.",
+  "; Nostalgia Server's admins, invite codes and bans: Nostalgia Server writes this while the server is stopped, the nostalgia_admin plugin while it runs.",
   '; type, id, role, matched by, value, password hash, until (Unix time, 0 for ever), name, made by'
 ]
 
@@ -141,7 +141,7 @@ export function inviteCode(random: (max: number) => number = crypto.randomInt): 
   return letters.slice(0, 3).join('') + '-' + letters.slice(3).join('')
 }
 
-/** An invite code as the plugin keeps it: upper case, without dashes or spaces (frag16_admin.inc's oa_code). */
+/** An invite code as the plugin keeps it: upper case, without dashes or spaces (nostalgia_admin.inc's oa_code). */
 export const normalCode = (code: string): string => code.replace(/[-\s]/g, '').toUpperCase()
 
 const isUserid = (value: unknown): value is number =>
@@ -229,7 +229,7 @@ export function consoleCommand(action: AdminAction, code = ''): string {
 /** The entries after an action taken while the server is stopped. Actions on players need it running. */
 export function applyOffline(entries: readonly Entry[], action: AdminAction, code = '', now = Date.now()): Entry[] {
   const id = Math.max(0, ...entries.map(entry => entry.id)) + 1
-  const base = { secret: '', until: 0, name: '', by: 'Frag16 Server' }
+  const base = { secret: '', until: 0, name: '', by: 'Nostalgia Server' }
   switch (action.kind) {
     case 'invite':
       return [

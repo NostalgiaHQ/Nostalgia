@@ -1,7 +1,7 @@
 // The Servers screen's list: frag16.com's servers with what each says now over UDP (its name, map, players and ping),
 // and the pinned ones on top, those frag16.com doesn't list now included. Pinned first, then by ping: servers that
 // answered before those that didn't or haven't yet, then most people, then by name.
-import type { ListedMode, ListedServer } from "@frag16/protocol";
+import type { ListedMode, ListedServer } from "@nostalgia/protocol";
 import { MODES } from "../../../../site/src/lib/servers";
 import type { Probe } from "../../shared/api";
 

@@ -1,9 +1,9 @@
-// Frag16 Server's API in a browser: the calls the desktop app makes over IPC, sent to the Docker image's web server
+// Nostalgia Server's API in a browser: the calls the desktop app makes over IPC, sent to the Docker image's web server
 // instead. The page shows one of the container's servers at a time, and `connect` points the calls and the news at it.
 import {
   channels,
   type LogEntry,
-  type Frag16Api,
+  type NostalgiaApi,
   type Progress,
   type ServerState,
   type Snapshot
@@ -96,4 +96,4 @@ export const webApi = {
   onLog: (callback: (entry: LogEntry) => void) => void listeners.log.push(callback),
   onRefresh: (callback: (snapshot: Snapshot) => void) => void listeners.refresh.push(callback),
   onProgress: (callback: (progress: Progress | null) => void) => void listeners.progress.push(callback)
-} as unknown as Frag16Api
+} as unknown as NostalgiaApi

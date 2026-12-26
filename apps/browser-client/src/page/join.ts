@@ -1,5 +1,5 @@
 // Counter-Strike's server for the site's page: from the site's list, then as its host says it is now.
-import { type ListedMode, REGISTRY_PATH, ServerList } from "@frag16/protocol";
+import { type ListedMode, REGISTRY_PATH, ServerList } from "@nostalgia/protocol";
 import type { GameServerInfo } from "@/components/game/GameScreen";
 import type { SlotCount } from "../../../web/lib/game/slotWait";
 import { PlayServer } from "../contract";

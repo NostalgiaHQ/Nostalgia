@@ -23,7 +23,7 @@ import {
 } from '../view.ts'
 import { showWall } from '../wall.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 /** A Start or Stop call is on its way. */
 let calling = false
 let playPage: string | null = null

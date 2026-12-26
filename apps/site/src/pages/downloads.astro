@@ -28,16 +28,16 @@ const first: Record<System, string> = {
 type Shot = { src: ImageMetadata; alt: string };
 const shots: Record<System, { serverShot: Shot; clientShot: Shot }> = {
   Windows: {
-    serverShot: { src: serverWindows, alt: "Frag16 Server running on de_dust2 with 12 bots: uptime, next map and console" },
-    clientShot: { src: clientWindows, alt: "Frag16's game client: the servers on frag16.com, by game mode, with ping" },
+    serverShot: { src: serverWindows, alt: "Nostalgia Server running on de_dust2 with 12 bots: uptime, next map and console" },
+    clientShot: { src: clientWindows, alt: "Nostalgia's game client: the servers on frag16.com, by game mode, with ping" },
   },
   macOS: {
-    serverShot: { src: serverMac, alt: "Frag16 Server's plugins: Ultimate Sounds, StatsX, vote kick and the game modes" },
-    clientShot: { src: clientMac, alt: "Frag16's game client: picking who's playing from the profiles" },
+    serverShot: { src: serverMac, alt: "Nostalgia Server's plugins: Ultimate Sounds, StatsX, vote kick and the game modes" },
+    clientShot: { src: clientMac, alt: "Nostalgia's game client: picking who's playing from the profiles" },
   },
   Linux: {
-    serverShot: { src: serverLinux, alt: "Frag16 Server's bots: filling the server to 12, their skill and team" },
-    clientShot: { src: clientLinux, alt: "Frag16's game client: a profile's spray, crosshair, controls and graphics" },
+    serverShot: { src: serverLinux, alt: "Nostalgia Server's bots: filling the server to 12, their skill and team" },
+    clientShot: { src: clientLinux, alt: "Nostalgia's game client: a profile's spray, crosshair, controls and graphics" },
   },
 };
 
@@ -52,7 +52,7 @@ const systems = SERVER_APPS.map((serverApp) => ({
 <Site
   title="Counter-Strike 1.6 server and game client downloads"
   section="downloads"
-  description="Download the free Frag16 server and game client for Windows, macOS or Linux, or install the self-hosted CS 1.6 server with one Docker command."
+  description="Download the free Nostalgia server and game client for Windows, macOS or Linux, or install the self-hosted CS 1.6 server with one Docker command."
 >
   <section class:list={["panel", css.intro]}>
     <div class="panel-head"><h1>Downloads</h1><small>Free, no account</small></div>
@@ -72,7 +72,7 @@ const systems = SERVER_APPS.map((serverApp) => ({
       </div>
       <p class={css.fine}>
         Needs Docker with its Compose plugin, on an x64 machine. It writes <code>compose.yaml</code> into
-        <code>./frag16</code> and starts it; <a href="/install.sh">read the script</a> first if you like. Rather do it by
+        <code>./nostalgia</code> and starts it; <a href="/install.sh">read the script</a> first if you like. Rather do it by
         hand? <a href={DOCKER}>docker compose and docker run ▸</a>
       </p>
     </div>
@@ -120,21 +120,21 @@ const systems = SERVER_APPS.map((serverApp) => ({
             <article class={css.app}>
               <AppWindow
                 os={os}
-                title="Frag16 Self-hosted Server"
+                title="Nostalgia Game Server"
                 src={serverShot.src}
                 alt={serverShot.alt}
                 inset={os === "macOS"}
               />
-              <h4>Frag16 Server</h4>
+              <h4>Nostalgia Server</h4>
               <p>The server as a desktop app: runs Counter-Strike 1.6 servers on this computer, from the control page.</p>
               <a class="button primary" href={serverApp.href}>
                 ⤓ Download the server <small>{serverApp.detail}</small>
               </a>
             </article>
             <article class={css.app}>
-              <AppWindow os={os} title="Frag16" src={clientShot.src} alt={clientShot.alt} />
-              <h4>Frag16 game client</h4>
-              <p>Plays every server on frag16.com's list, with Frag16's HUD, scoreboard and menus.</p>
+              <AppWindow os={os} title="Nostalgia" src={clientShot.src} alt={clientShot.alt} />
+              <h4>Nostalgia game client</h4>
+              <p>Plays every server on frag16.com's list, with Nostalgia's HUD, scoreboard and menus.</p>
               <a class="button primary" href={clientApp.href}>
                 ⤓ Download the client <small>{clientApp.detail}</small>
               </a>

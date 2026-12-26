@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_INTERVAL, type StatusReply } from "@frag16/protocol";
+import { CHECK_INTERVAL, type StatusReply } from "@nostalgia/protocol";
 import type { Deps } from "./api";
 import { sweep } from "./heartbeat";
 import { findByAddress, FORGET_AFTER, listVisible, upsert } from "./store";
@@ -9,7 +9,7 @@ import { fakeDial, httpJson, nonceOf } from "./testing/socket";
 const T = 1_800_000_000_000;
 const status = (nonce: string, map = "de_dust2"): StatusReply => ({
   nonce,
-  name: "Frag16 Classic",
+  name: "Nostalgia Classic",
   map,
   players: 4,
   bots: 0,

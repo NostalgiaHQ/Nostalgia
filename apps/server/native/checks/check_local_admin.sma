@@ -1,11 +1,11 @@
-// Players on the server's own computer (plugins/frag16_admin.sma), with a player who joined before Frag16 Server wrote
+// Players on the server's own computer (plugins/nostalgia_admin.sma), with a player who joined before Nostalgia Server wrote
 // the computer's addresses: oa_local makes them an admin at once, taking their role away works, and turning the switch
 // off takes it too. They are a fake client that the admin plugin then takes for a person, as in check_admin_idle.
 #include <amxmodx>
 #include <amxmisc>
 #include <fakemeta>
 #include "check.inc"
-#include "frag16_admin.inc"
+#include "nostalgia_admin.inc"
 
 new const NAMES[][] = {
 	"a local player is no admin before the switch",
@@ -19,7 +19,7 @@ new g_Player, g_Step, g_Hosts[128]
 
 public plugin_init()
 {
-	register_plugin("Check: local admins", "1.0", "Frag16 Server")
+	register_plugin("Check: local admins", "1.0", "Nostalgia Server")
 	for (new i = 0; i < sizeof(NAMES); i++)
 		check_expect(NAMES[i])
 }
@@ -27,7 +27,7 @@ public plugin_init()
 public plugin_cfg()
 {
 	get_datadir(g_Hosts, charsmax(g_Hosts))
-	add(g_Hosts, charsmax(g_Hosts), "/frag16_hosts.ini")
+	add(g_Hosts, charsmax(g_Hosts), "/nostalgia_hosts.ini")
 	delete_file(g_Hosts)
 	set_task(1.5, "join")
 }

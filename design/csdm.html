@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Frag16 · CSDM previews</title>
+  <title>Nostalgia · CSDM previews</title>
   <link rel="icon" href="../apps/site/public/favicon.svg">
   <link rel="stylesheet" href="mode-screens/preview.css">
   <link rel="stylesheet" href="csdm/preview.css">
@@ -27,7 +27,7 @@
     </symbol>
   </svg>
   <header>
-    <div class="brand"><img src="../apps/site/public/favicon.svg" width="32" height="32" alt="Frag16">CSDM</div>
+    <div class="brand"><img src="../apps/site/public/favicon.svg" width="32" height="32" alt="Nostalgia">CSDM</div>
     <nav aria-label="Screen">
       <a id="loading" href="#loading-A">Loading screen</a>
       <a id="scores" href="#scores-A">Scoreboard</a>
@@ -143,7 +143,7 @@
       if (screen==="scores") return standings(map,teams,mode,n);
       $("rule").textContent = teams ? "Each kill adds to your team score" : "Every player is a rival";
       $("mapName").textContent = map;
-      $("server").textContent = `Frag16 · ${mode}   /   ${n}/32 players`;
+      $("server").textContent = `Nostalgia · ${mode}   /   ${n}/32 players`;
       progress();
     }
 
@@ -199,7 +199,7 @@
       const groups = teams && option!=="A";
       $("arena").dataset.size=n;
       $("arena").classList.toggle("ffa",!teams);
-      $("place").textContent = `Frag16   /   ${map}   /   ${mode}   /   ${n} players`;
+      $("place").textContent = `Nostalgia   /   ${map}   /   ${mode}   /   ${n} players`;
       $("summary").innerHTML = teams ?
         `<div class="t"><span>Terrorists</span><b>${total(red)}</b></div><small>Kills</small><div class="ct"><b>${total(blue)}</b><span>Counter-Terrorists</span></div>` :
         `<div><span>Leader · ${players[0].name}</span><b>${players[0].kills}</b></div><small>Kills</small><div><b>${me.kills}</b><span>You · #${me.i+1}</span></div>`;

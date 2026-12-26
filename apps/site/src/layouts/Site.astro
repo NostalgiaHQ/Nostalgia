@@ -17,10 +17,10 @@ interface Props {
 }
 
 const { title, description, section, noindex } = Astro.props;
-const fullTitle = title ? `${title} · Frag16` : "Frag16 · Self-hosted Counter-Strike 1.6 servers";
+const fullTitle = title ? `${title} · Nostalgia` : "Nostalgia · Self-hosted Counter-Strike 1.6 servers";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const shareUrl = new URL(share.src, Astro.site);
-const shareAlt = "Playing Counter-Strike 1.6 on de_dust2 in Frag16";
+const shareAlt = "Playing Counter-Strike 1.6 on de_dust2 in Nostalgia";
 ---
 
 <!doctype html>
@@ -38,7 +38,7 @@ const shareAlt = "Playing Counter-Strike 1.6 on de_dust2 in Frag16";
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#3e4637" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Frag16" />
+    <meta property="og:site_name" content="Nostalgia" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
@@ -55,9 +55,9 @@ const shareAlt = "Playing Counter-Strike 1.6 on de_dust2 in Frag16";
     <a class={css.skip} href="#main">Skip to the page</a>
     <header class={css.top}>
       <div class={css.bar}>
-        <a class={css.brand} href="/" aria-label="Frag16 home">
+        <a class={css.brand} href="/" aria-label="Nostalgia home">
           <span class="festive-host" id="brand-mark"><Logo size={30} /></span>
-          <span>FRAG<em>16</em></span>
+          <span>NOSTALGIA</span>
         </a>
         <script is:inline set:html={festiveScript}></script>
         <nav class={css.tabs} aria-label="Sections">
@@ -92,7 +92,7 @@ const shareAlt = "Playing Counter-Strike 1.6 on de_dust2 in Frag16";
         <slot name="status" />
         <span>Free to host · no account</span>
         <span><a href={`${REPO}/releases/latest`}>Latest release</a></span>
-        <span>© {new Date().getFullYear()} Frag16</span>
+        <span>© {new Date().getFullYear()} Nostalgia</span>
       </div>
     </footer>
   </body>

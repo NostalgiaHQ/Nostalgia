@@ -1,7 +1,7 @@
-// The build of ioquake3 this version of Frag16 Server installs: a release of our fork of it
+// The build of ioquake3 this version of Nostalgia Server installs: a release of our fork of it
 // (github.com/NostalgiaHQ/Nostalgia-ioquake3), built by the fork's CI from the commit named here. Each file is checked
 // by the size and SHA-256 here. scripts/pin-quake3-engine.ts writes this file: update it by hand, after testing the
-// new build, and never delete a release a version of Frag16 Server names.
+// new build, and never delete a release a version of Nostalgia Server names.
 import type { PinnedFile } from '../../main/engine-pin.ts'
 
 export type Quake3EnginePin = {

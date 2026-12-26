@@ -26,7 +26,7 @@ let dockRetry: NodeJS.Timeout | undefined
 let background = false
 const mac = process.platform === 'darwin'
 // On Linux the tray shows where the desktop hosts status icons (KDE, XFCE, Ubuntu's GNOME). Where none does, starting
-// Frag16 Server again brings the hidden window back (second-instance).
+// Nostalgia Server again brings the hidden window back (second-instance).
 const hasTray = ['darwin', 'win32', 'linux'].includes(process.platform)
 
 function hideWindow() {
@@ -105,12 +105,12 @@ function configure() {
       return filePaths[0]
     },
     changed: refreshTray,
-    services: createServices(servicesPort(), registryUrl(process.env.FRAG16_REGISTRY)),
+    services: createServices(servicesPort(), registryUrl(process.env.NOSTALGIA_REGISTRY)),
     directDir: path.join(
       app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked', 'dist') : __dirname,
       'direct'
     ),
-    registry: registryUrl(process.env.FRAG16_REGISTRY),
+    registry: registryUrl(process.env.NOSTALGIA_REGISTRY),
     version: app.getVersion(),
     install: 'desktop',
     releases: GITHUB_RELEASES
@@ -125,7 +125,7 @@ function configure() {
 async function open() {
   configure()
   win = new BrowserWindow({
-    title: 'Frag16 Self-hosted Server',
+    title: 'Nostalgia Game Server',
     width: 1060,
     height: 800,
     minWidth: 760,
@@ -140,7 +140,7 @@ async function open() {
       nodeIntegration: false
     }
   })
-  // The window opens no windows of its own. What's new links to Frag16's releases, pull requests and installers on
+  // The window opens no windows of its own. What's new links to Nostalgia's releases, pull requests and installers on
   // GitHub: those, and nothing else, open in the browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
     const link = repositoryLink(url)
@@ -168,8 +168,8 @@ async function open() {
   await win.loadFile(page)
 }
 
-// The desktop test drives the tray menu; it sets FRAG16_TEST to reach it.
-if (process.env.FRAG16_TEST) Object.assign(globalThis, { frag16Tray: tray })
+// The desktop test drives the tray menu; it sets NOSTALGIA_TEST to reach it.
+if (process.env.NOSTALGIA_TEST) Object.assign(globalThis, { nostalgiaTray: tray })
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {

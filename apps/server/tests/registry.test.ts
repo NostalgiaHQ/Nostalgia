@@ -18,7 +18,7 @@ import { defaults } from '../src/main/config.ts'
 import type { LogLevel } from '../src/shared/types.ts'
 
 const status: Status = {
-  name: 'Frag16 Classic',
+  name: 'Nostalgia Classic',
   map: 'de_dust2',
   players: 10,
   bots: 8,
@@ -84,7 +84,7 @@ function logger() {
   return { lines, log: (message: string, level?: LogLevel) => lines.push([message, level]) }
 }
 
-test('FRAG16_REGISTRY: frag16.com unless set, and 0 or empty keeps the server off that list', () => {
+test('NOSTALGIA_REGISTRY: frag16.com unless set, and 0 or empty keeps the server off that list', () => {
   assert.equal(registryUrl(undefined), DEFAULT_REGISTRY)
   assert.equal(DEFAULT_REGISTRY, 'https://frag16.com/api/servers')
   assert.equal(registryUrl('0'), undefined)
@@ -97,8 +97,8 @@ test('the status names the game mode from the plugins, and only exists while the
   assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'zombie_plague'], options: {} } }), 'zombie')
   assert.equal(modeOf({ amxx: { enabled: true, plugins: ['war3ft'], options: {} } }), 'war3')
   assert.equal(modeOf({ amxx: { enabled: false, plugins: ['war3ft'], options: {} } }), 'classic')
-  assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'frag16_csdm'], options: {} } }), 'csdm')
-  assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'frag16_gungame'], options: {} } }), 'gungame')
+  assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'nostalgia_csdm'], options: {} } }), 'csdm')
+  assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'nostalgia_gungame'], options: {} } }), 'gungame')
   assert.equal(statusOf({ status: 'Starting' }, settings, '0.1.0'), undefined)
   assert.deepEqual(
     statusOf({ status: 'Online', name: 'Mine', map: 'de_nuke', players: 3, bots: 1, slots: 12 }, settings, '0.1.0'),
@@ -130,15 +130,15 @@ test('every game mode plugin names the mode it reports, by an id frag16.com know
 
 test('the status reply answers only its own path, with the nonce it was sent', () => {
   const url = (path: string) => new URL(path, 'http://game-port')
-  assert.deepEqual(statusResponse('GET', url(`/frag16/status?nonce=${NONCE}`), status), {
+  assert.deepEqual(statusResponse('GET', url(`/nostalgia/status?nonce=${NONCE}`), status), {
     code: 200,
     body: JSON.stringify({ nonce: NONCE, ...status })
   })
-  assert.equal(statusResponse('GET', url(`/frag16/status?nonce=${NONCE}`), undefined).code, 503)
-  assert.equal(statusResponse('GET', url('/frag16/status?nonce=short'), status).code, 400)
+  assert.equal(statusResponse('GET', url(`/nostalgia/status?nonce=${NONCE}`), undefined).code, 503)
+  assert.equal(statusResponse('GET', url('/nostalgia/status?nonce=short'), status).code, 400)
   assert.equal(statusResponse('GET', url('/'), status).code, 404)
-  assert.equal(statusResponse('POST', url(`/frag16/status?nonce=${NONCE}`), status).code, 404)
-  assert.equal(statusResponse('HEAD', url(`/frag16/status?nonce=${NONCE}`), status).code, 404)
+  assert.equal(statusResponse('POST', url(`/nostalgia/status?nonce=${NONCE}`), status).code, 404)
+  assert.equal(statusResponse('HEAD', url(`/nostalgia/status?nonce=${NONCE}`), status).code, 404)
 })
 
 test('a listed server registers when online, shows it, and unregisters with its token when it stops', async () => {
@@ -147,8 +147,8 @@ test('a listed server registers when online, shows it, and unregisters with its 
   // Like the real registry, this one checks the status reply before it answers.
   const registry = await fakeRegistry(async ({ method }) => {
     if (method === 'DELETE') return [204, undefined]
-    const reply = await ask(port, `GET /frag16/status?nonce=${NONCE} HTTP/1.1\r\nConnection: close\r\n\r\n`)
-    assert.match(reply, /"name":"Frag16 Classic"/)
+    const reply = await ask(port, `GET /nostalgia/status?nonce=${NONCE} HTTP/1.1\r\nConnection: close\r\n\r\n`)
+    assert.match(reply, /"name":"Nostalgia Classic"/)
     return [201, { id: 'k3x9k3x9k3', token: 'secret-token-0123456789', interval: 1800, address: '203.0.113.7' }]
   })
   const { lines, log } = logger()

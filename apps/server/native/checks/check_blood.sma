@@ -1,13 +1,13 @@
-// Frag16 Server's blood plugin (plugins/frag16_blood.sma): that it runs on every AMX Mod X server with its setting, that
-// the engine knows the blood stains it looks up, and its rules from frag16_blood.inc, which the plugin decides with.
+// Nostalgia Server's blood plugin (plugins/nostalgia_blood.sma): that it runs on every AMX Mod X server with its setting, that
+// the engine knows the blood stains it looks up, and its rules from nostalgia_blood.inc, which the plugin decides with.
 #include <amxmodx>
 #include <fakemeta>
 #include "check.inc"
-#include "frag16_blood.inc"
+#include "nostalgia_blood.inc"
 
 public plugin_init()
 {
-	register_plugin("Check: blood", "1.0", "Frag16 Server")
+	register_plugin("Check: blood", "1.0", "Nostalgia Server")
 	check_expect("blood plugin runs")
 	check_expect("blood server setting")
 	check_expect("blood stains found")
@@ -21,14 +21,14 @@ public plugin_init()
 
 public plugin_cfg()
 {
-	new plugin = is_plugin_loaded("frag16_blood.amxx", true), status[16], unused[2]
+	new plugin = is_plugin_loaded("nostalgia_blood.amxx", true), status[16], unused[2]
 	if (plugin < 0) {
-		check_fail("blood plugin runs", "frag16_blood.amxx isn't loaded")
+		check_fail("blood plugin runs", "nostalgia_blood.amxx isn't loaded")
 	} else {
 		get_plugin(plugin, unused, 0, unused, 0, unused, 0, unused, 0, status, charsmax(status))
 		check_string("blood plugin runs", status, "running")
 	}
-	check_int("blood server setting", _:(get_cvar_pointer("frag16_blood") != 0 && get_cvar_num("frag16_blood") == 1), 1)
+	check_int("blood server setting", _:(get_cvar_pointer("nostalgia_blood") != 0 && get_cvar_num("nostalgia_blood") == 1), 1)
 
 	// Every name the plugin looks up is a decal of this engine's, red and yellow alike.
 	new missing = 0

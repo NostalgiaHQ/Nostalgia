@@ -1,9 +1,9 @@
 // The high ping kicker's rules (ping_kicker.sma), as pure functions its runtime check (checks/check_ping_kicker.sma)
 // tests too.
-#if defined _frag16_ping_kicker_included
+#if defined _nostalgia_ping_kicker_included
 	#endinput
 #endif
-#define _frag16_ping_kicker_included
+#define _nostalgia_ping_kicker_included
 
 // The settings' defaults, which the plugin's cvars start at: the highest ping in milliseconds a player may keep, the
 // checks in a row above it that kick them, and the seconds between checks. Four checks 10 seconds apart warn a player

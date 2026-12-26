@@ -1,4 +1,4 @@
-// Frag16's own sprays: flat colours with a dark sticker outline, drawn from paths into the 128 by 128 picture the
+// Nostalgia's own sprays: flat colours with a dark sticker outline, drawn from paths into the 128 by 128 picture the
 // engine sends as the player's spray (it shows them up to cl_logomaxdim, 96 units, across). Pure data and geometry;
 // paintSpray draws one onto any 2D canvas.
 
@@ -297,10 +297,10 @@ const A = (place: Place) =>
 
 // ---- The sprays ----
 
-export const FRAG16_SPRAYS: readonly SprayArt[] = [
+export const NOSTALGIA_SPRAYS: readonly SprayArt[] = [
   {
-    id: "frag16",
-    name: "Frag16",
+    id: "nostalgia",
+    name: "Nostalgia",
     layers: [
       { d: circle(64, 64, 46), line: ACCENT, width: 8 },
       { d: "M64 9L64 28M64 100L64 119M9 64L28 64M100 64L119 64", line: ACCENT, width: 8 },
@@ -541,7 +541,7 @@ export const FRAG16_SPRAYS: readonly SprayArt[] = [
   },
 ];
 
-export const frag16Spray = (id: string) => FRAG16_SPRAYS.find((s) => s.id === id);
+export const nostalgiaSpray = (id: string) => NOSTALGIA_SPRAYS.find((s) => s.id === id);
 
 // ---- Painting ----
 

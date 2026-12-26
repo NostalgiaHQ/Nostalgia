@@ -1,4 +1,4 @@
-// An admin's HUD is told their role again once they are really in the game (plugins/frag16_admin.sma). The engine drops
+// An admin's HUD is told their role again once they are really in the game (plugins/nostalgia_admin.sma). The engine drops
 // messages to a player who is still loading, so a role sent then is lost, and the game's ResetHUD, sent as it runs the
 // player's first move, is the sign that they can be told. The player is a fake client that signs in with a name and
 // password and that the admin plugin then takes for a person, as in check_local_admin. They don't move at first, as a
@@ -6,7 +6,7 @@
 #include <amxmodx>
 #include <fakemeta>
 #include "check.inc"
-#include "frag16_admin.inc"
+#include "nostalgia_admin.inc"
 
 // Long enough for the plugin's one-second timer to run twice.
 #define WAIT 2.5
@@ -26,7 +26,7 @@ new g_RoleSends, g_RoleSent, bool:g_ShieldSent
 
 public plugin_init()
 {
-	register_plugin("Check: admin role sent", "1.0", "Frag16 Server")
+	register_plugin("Check: admin role sent", "1.0", "Nostalgia Server")
 	check_expect(SENT_ONCE)
 	check_expect(SHIELD_SENT)
 	check_expect(HUD_RESET)

@@ -1,5 +1,5 @@
 // The textures a map's faces show: the ones the map carries, then the rest from its WADs.
-import { readWad } from "@frag16/content";
+import { readWad } from "@nostalgia/content";
 import { textureNames } from "./level";
 
 /** A miptex's full-size image: palette indices, and its 256-colour RGB palette. */

@@ -1,25 +1,25 @@
-// War3FT on Frag16 Server. GPL-3.0-or-later.
+// War3FT on Nostalgia Server. GPL-3.0-or-later.
 // Track the values sent by CS instead of accessing private player offsets.
 #include <cstrike_const>
 
-native frag16_war3_enable()
-native frag16_war3_account(id, delta, show)
-native frag16_war3_respawn(id)
-native frag16_war3_clear(id)
-native frag16_war3_shield(id)
-native frag16_war3_model(id, const name[])
+native nostalgia_war3_enable()
+native nostalgia_war3_account(id, delta, show)
+native nostalgia_war3_respawn(id)
+native nostalgia_war3_clear(id)
+native nostalgia_war3_shield(id)
+native nostalgia_war3_model(id, const name[])
 
 new balance[33], inBuyZone[33], hasKit[33], CsArmorType:armorKind[33]
 
-stock frag16_reset(id)
+stock nostalgia_reset(id)
 {
     balance[id] = inBuyZone[id] = hasKit[id] = 0
     armorKind[id] = CS_ARMOR_NONE
 }
 
-public frag16_money(id) { balance[id] = read_data(1); }
-public frag16_armor(id) { armorKind[id] = read_data(1) ? CS_ARMOR_VESTHELM : CS_ARMOR_KEVLAR; }
-public frag16_icon(id)
+public nostalgia_money(id) { balance[id] = read_data(1); }
+public nostalgia_armor(id) { armorKind[id] = read_data(1) ? CS_ARMOR_VESTHELM : CS_ARMOR_KEVLAR; }
+public nostalgia_icon(id)
 {
     new icon[32]
     read_data(2, icon, charsmax(icon))
@@ -32,7 +32,7 @@ stock cs_get_user_defuse(id) { return hasKit[id]; }
 stock cs_get_user_money(id) { return balance[id]; }
 stock cs_set_user_money(id, amount, show)
 {
-    frag16_war3_account(id, amount - balance[id], show)
+    nostalgia_war3_account(id, amount - balance[id], show)
 }
 stock cs_get_user_armor(id, &CsArmorType:kind)
 {

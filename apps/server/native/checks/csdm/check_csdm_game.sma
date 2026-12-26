@@ -1,18 +1,18 @@
-// CSDM (plugins/frag16_csdm.sma) in a server of its own, installed as Frag16 Server installs it, free for all as it is
+// CSDM (plugins/nostalgia_csdm.sma) in a server of its own, installed as Nostalgia Server installs it, free for all as it is
 // unless the host chooses teams. Two fake clients join the same team, the first with the web HUD, and are still
 // enemies. The game's deathmatch settings must win over server.cfg's rules. The web HUD's choice of guns must arm the
 // player at once, and after a death the player must come back a second later with the same guns, protected for a
 // while, away from the other player, with the web HUD told of each step. Nothing can be bought, even with a buy time
-// set, as Frag16 Server's Settings tab may send one.
+// set, as Nostalgia Server's Settings tab may send one.
 #include <amxmodx>
 #include <cstrike>
 #include <fakemeta>
 #include <fun>
 #include "check.inc"
 #include "check_game.inc"
-#include "frag16_spawns.inc"
+#include "nostalgia_spawns.inc"
 
-// frag16_csdm.sma's StatusValue slots.
+// nostalgia_csdm.sma's StatusValue slots.
 #define SLOT_SPAWN 54
 #define SLOT_PROTECT 55
 #define SLOT_RESPAWN 56
@@ -31,7 +31,7 @@ new bool:g_Unprotected
 
 public plugin_init()
 {
-	register_plugin("Check: CSDM game", "1.0", "Frag16 Server")
+	register_plugin("Check: CSDM game", "1.0", "Nostalgia Server")
 	check_expect("csdm plugins run")
 	check_expect("csdm skips grenade drop plugin")
 	check_expect("csdm disables grenade drops on death")
@@ -59,8 +59,8 @@ public join()
 {
 	check_int("csdm skips grenade drop plugin", is_plugin_loaded("nadedrop.amxx", true), -1)
 	check_int("csdm disables grenade drops on death", get_cvar_num("mp_nadedrops"), 0)
-	g_Web = check_add_bot("Frag16 Server web")
-	g_Other = check_add_bot("Frag16 Server other")
+	g_Web = check_add_bot("Nostalgia Server web")
+	g_Other = check_add_bot("Nostalgia Server other")
 	if (!g_Web || !g_Other) {
 		check_fail("csdm gives the chosen guns at once", "could not create the fake clients")
 		return

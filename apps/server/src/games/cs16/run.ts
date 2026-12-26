@@ -15,8 +15,8 @@ import { modeOf } from './modes.ts'
 import { changes, ruleCvars } from './rules.ts'
 import type { Cs16Settings } from './settings.ts'
 
-/** What frag16_admin.sma prints when an admin starts a new game on the map. */
-const NEW_GAME_LINE = '[Frag16] New game'
+/** What nostalgia_admin.sma prints when an admin starts a new game on the map. */
+const NEW_GAME_LINE = '[Nostalgia] New game'
 
 /** What Counter-Strike remembers about a running server. */
 export type Cs16Notes = {
@@ -39,27 +39,27 @@ export const notes = (known: Partial<Cs16Notes> = {}): Cs16Notes => ({ readyPlug
 export const begin = (launch: Launch): Cs16Notes => notes({ bots: !!launch.bots })
 
 const pluginReady = new Map([
-  ['[Frag16] Map change plugin ready', 'frag16_mapchange'],
-  ['[Frag16] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
-  ['[Frag16] StatsX ready', 'statsx'],
-  ['[Frag16] War3FT ready', 'war3ft'],
-  ['[Frag16] Zombie Plague 5.0.8 ready', 'zombie_plague'],
-  ['[Frag16] CSDM ready', 'frag16_csdm'],
-  ['[Frag16] GunGame ready', 'frag16_gungame']
+  ['[Nostalgia] Map change plugin ready', 'nostalgia_mapchange'],
+  ['[Nostalgia] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
+  ['[Nostalgia] StatsX ready', 'statsx'],
+  ['[Nostalgia] War3FT ready', 'war3ft'],
+  ['[Nostalgia] Zombie Plague 5.0.8 ready', 'zombie_plague'],
+  ['[Nostalgia] CSDM ready', 'nostalgia_csdm'],
+  ['[Nostalgia] GunGame ready', 'nostalgia_gungame']
 ])
 
 export function heard(run: Cs16Run, text: string): void {
   const { notes } = run
-  if (text.startsWith('[Frag16] AMX Mod X core loaded')) notes.amxxLoaded = true
+  if (text.startsWith('[Nostalgia] AMX Mod X core loaded')) notes.amxxLoaded = true
   if (text.includes('-------- Mapchange to ')) notes.readyPlugins.clear()
-  // frag16_admin.sma prints this when an admin starts a new game: the map's clock starts over, and the next answer
+  // nostalgia_admin.sma prints this when an admin starts a new game: the map's clock starts over, and the next answer
   // sends the plugin the new deadline.
   if (text === NEW_GAME_LINE) {
     run.mapSince = Date.now()
     notes.rotation = undefined
   }
   const plugin = pluginReady.get(text)
-  if (plugin === 'frag16_mapchange') notes.rotation = undefined
+  if (plugin === 'nostalgia_mapchange') notes.rotation = undefined
   if (plugin) notes.readyPlugins.add(plugin)
 }
 
@@ -74,7 +74,7 @@ export function configure(run: Cs16Run, next: Cs16Settings, rotationChanged: boo
   lines.push(...changes(cvars(run.settings), cvars(next)))
   if (rotationChanged) {
     // Without arguments the plugin drops the change it was told of; the next answer tells it the new one.
-    if (run.notes.rotation) lines.push('frag16_rotation')
+    if (run.notes.rotation) lines.push('nostalgia_rotation')
     run.notes.rotation = undefined
   }
   return lines
@@ -135,10 +135,10 @@ export function rotate(
   const { notes } = run
   const mode = modeOf(run.settings)
   const continuous = mode === 'csdm' || mode === 'gungame'
-  const command = `frag16_rotation ${next} ${Math.ceil(until / 1000)} ${continuous ? 1 : 0}`
+  const command = `nostalgia_rotation ${next} ${Math.ceil(until / 1000)} ${continuous ? 1 : 0}`
   if (notes.rotation === command) return
   try {
-    if (notes.readyPlugins.has('frag16_mapchange')) {
+    if (notes.readyPlugins.has('nostalgia_mapchange')) {
       checkData(run.settings.folder, next, pack)
       run.link?.send(command)
       notes.rotation = command

@@ -15,7 +15,7 @@ function put(path: string, text: string): void {
   writeFileSync(at(path), text);
 }
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "frag16-client-host-"));
+  root = mkdtempSync(join(tmpdir(), "nostalgia-client-host-"));
   put("build/base-files.txt", "cstrike/liblist.gam\n");
   put("game/cstrike/liblist.gam", 'game "Counter-Strike"');
 });

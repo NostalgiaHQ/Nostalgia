@@ -1,6 +1,6 @@
-// The files a server adds to Valve's game data and Frag16's map pack for players' games: its own sounds, models,
+// The files a server adds to Valve's game data and Nostalgia's map pack for players' games: its own sounds, models,
 // sprites and maps, as plugins put them in its game folder. The game port lists them with their sizes and SHA-256
-// (GET /servers/<port>/frag16/files), so Frag16's game client fetches what it lacks over HTTP before it joins, rather than through
+// (GET /servers/<port>/nostalgia/files), so Nostalgia's game client fetches what it lacks over HTTP before it joins, rather than through
 // the engine's slow download; the files themselves come from the game port as downloads (downloads.ts). Only files a
 // player's game may download are listed: never Valve's game data, the server's settings or plugin code. The contract is
 // `ServerFiles` in `packages/protocol/src/content.ts`; this side has no dependencies, so it keeps its own types.
@@ -10,7 +10,7 @@ import path from 'node:path'
 import { CLIENT_DIRS, clientPath } from './downloads.ts'
 import { fromPack } from '../games/cs16/map-pack.ts'
 
-export const FILES_PATH = '/frag16/files'
+export const FILES_PATH = '/nostalgia/files'
 /** In a fetched map pack's folder, the SHA-256 of the archive it came from (scripts/fetch-maps.ts writes it). */
 export const PACK_STAMP = '.frag16-maps'
 /** The most files listed, as many as a play page's manifest takes. */
@@ -22,7 +22,7 @@ const MAX_DEPTH = 8
 
 export type ClientFile = { path: string; size: number; sha256: string }
 
-/** What GET /servers/<port>/frag16/files answers. */
+/** What GET /servers/<port>/nostalgia/files answers. */
 export type ServerFiles = {
   version: 1
   /** The SHA-256 of the map pack's archive the server runs, or null without one. */

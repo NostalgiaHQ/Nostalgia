@@ -6,7 +6,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: gamedata", "1.0", "Frag16 Server")
+	register_plugin("Check: gamedata", "1.0", "Nostalgia Server")
 	check_expect("gamedata weapon member")
 	check_expect("gamedata weapon member set by a subclass")
 	check_expect("gamedata game rules member")

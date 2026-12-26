@@ -3,7 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    // The main process reads Frag16 Server's own modules (apps/server/src, apps/server/scripts) directly.
+    // The main process reads Nostalgia Server's own modules (apps/server/src, apps/server/scripts) directly.
     "allowImportingTsExtensions": true,
     "types": ["node"],
     // The window's pages are the web app's game screen.

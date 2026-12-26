@@ -1,4 +1,4 @@
-import type { ListedMode } from "@frag16/protocol";
+import type { ListedMode } from "@nostalgia/protocol";
 import { WAR3_FRAME } from "./match/war3Art";
 
 const scenes = {

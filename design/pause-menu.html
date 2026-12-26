@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Esc menu: the game under glass</title>
-<meta name="claude:search" content="Four options for the in-game Esc menu that replaces the pause bar in every Frag16 game client (frag16.com web play, Frag16 Server's play page, the desktop app): the game under darkened glass with a menu in the middle, items per client, as working mockups in the Retro Panel theme.">
+<meta name="claude:search" content="Four options for the in-game Esc menu that replaces the pause bar in every Nostalgia game client (frag16.com web play, Nostalgia Server's play page, the desktop app): the game under darkened glass with a menu in the middle, items per client, as working mockups in the Retro Panel theme.">
 <style>
 /* VOICE a product decision: how the Esc menu looks, as four working game screens
    IDEA Esc in a browser drops full screen; the game should go under glass with one clear way back
@@ -242,7 +242,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 </div></section>
 
 <div class="dock"><div class="controls" id="controls">
-  <div class="ctl"><span>Client</span><div class="seg" role="group" aria-label="Client" data-ctl="client"><button type="button" data-v="web">frag16.com web play</button><button type="button" data-v="self">Frag16 Server play page</button><button type="button" data-v="app">Desktop app</button></div></div>
+  <div class="ctl"><span>Client</span><div class="seg" role="group" aria-label="Client" data-ctl="client"><button type="button" data-v="web">frag16.com web play</button><button type="button" data-v="self">Nostalgia Server play page</button><button type="button" data-v="app">Desktop app</button></div></div>
   <div class="ctl"><span>Opened by</span><div class="seg" role="group" aria-label="What opened the menu" data-ctl="state"><button type="button" data-v="left">Full screen ended</button><button type="button" data-v="kept">Esc in full screen</button><button type="button" data-v="window">Esc in a window</button></div></div>
   <div class="ctl"><span>Player</span><div class="seg" role="group" aria-label="Player" data-ctl="admin"><button type="button" data-v="no">Player</button><button type="button" data-v="yes">Admin</button></div></div>
   <div class="ctl"><span>Glass</span><div class="seg" role="group" aria-label="Glass" data-ctl="glass"><button type="button" data-v="blur">Blur and dark</button><button type="button" data-v="tint">Dark only</button></div></div>
@@ -266,15 +266,15 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 <section class="band opt"><div class="wrap">
   <h2 style="margin-bottom:14px">What each client puts in the menu</h2>
   <div class="cmp-wrap"><table class="cmp">
-    <thead><tr><th>Item</th><th>frag16.com web play</th><th>Frag16 Server play page</th><th>Desktop app</th></tr></thead>
+    <thead><tr><th>Item</th><th>frag16.com web play</th><th>Nostalgia Server play page</th><th>Desktop app</th></tr></thead>
     <tbody>
       <tr><td>Resume <span class="k">Esc</span></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
       <tr><td>Full screen <span class="k">Alt+Enter</span>, or Exit full screen <span class="k">hold Esc</span> while in it</td><td>Yes; hidden where the browser has no full screen (Safari on iPhone)</td><td>Yes</td><td class="no">No: the game is always full screen</td></tr>
       <tr><td>Admin menu <span class="k">F2</span></td><td>Admins only, as today</td><td>Admins only</td><td>Admins only</td></tr>
       <tr><td>Copy invite link <span class="new">new</span></td><td><code>frag16.com/play/?server=…</code></td><td>The play page's own address</td><td><code>frag16.com/play/?server=…</code>, which anyone can open in a browser</td></tr>
-      <tr><td>Leave server</td><td>Back to frag16.com's servers</td><td>Back to Frag16 Server, or to all servers when the list opened it</td><td>Back to the app's server list</td></tr>
-      <tr><td>Quit Frag16 <span class="new">new</span></td><td class="no">No</td><td class="no">No</td><td>Closes the app; <span class="k">⌘Q</span> on a Mac</td></tr>
-      <tr><td>A line under the menu</td><td>After Esc ended full screen: this browser does that; Chrome, Edge and the Frag16 app keep the game in. Links to the app's download</td><td>The same, without the app link</td><td class="no">None: Esc never takes the game out</td></tr>
+      <tr><td>Leave server</td><td>Back to frag16.com's servers</td><td>Back to Nostalgia Server, or to all servers when the list opened it</td><td>Back to the app's server list</td></tr>
+      <tr><td>Quit Nostalgia <span class="new">new</span></td><td class="no">No</td><td class="no">No</td><td>Closes the app; <span class="k">⌘Q</span> on a Mac</td></tr>
+      <tr><td>A line under the menu</td><td>After Esc ended full screen: this browser does that; Chrome, Edge and the Nostalgia app keep the game in. Links to the app's download</td><td>The same, without the app link</td><td class="no">None: Esc never takes the game out</td></tr>
       <tr><td>Corner buttons, Menu and Full screen</td><td>While the game isn't full screen</td><td>While the game isn't full screen</td><td class="no">Never: the window stays full screen while you play</td></tr>
     </tbody>
   </table></div>
@@ -313,7 +313,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
     <div class="find"><h3>Firefox and Safari take Esc first</h3><p>Chrome and Edge lock Esc to the page in full screen (the Keyboard Lock API, already in <code>lib/game/fullscreen.ts</code>). A press opens our menu and the game stays full screen; holding Esc for two seconds leaves. Firefox and Safari don't have Keyboard Lock, so Esc leaves full screen before the page hears it. The page sees full screen end and opens the menu then. A web page can't do better in those browsers.</p></div>
     <div class="find"><h3>The app's window holds full screen</h3><p>The desktop app used the browser's full screen too, so holding Esc took its game out. Now the window itself goes full screen when the game page opens, and back when the app returns to its server list (<code>apps/client/src/main/main.ts</code>). The page never asks for full screen there, so Esc always reaches the game, and if anything else ends full screen during a game, the window goes straight back.</p></div>
     <div class="find"><h3>Esc can't bring full screen back</h3><p>A page may enter full screen only straight after a click or a key press, and browsers don't count an Esc press. The way back is a click on the menu, or Enter or Alt+Enter. That's why Full screen (or Resume, if you pick the other switch) also takes the mouse: one click and you're playing again.</p></div>
-    <div class="find"><h3>One menu covers every client</h3><p>frag16.com web play (<code>apps/browser-client</code>), Frag16 Server's play page (<code>apps/play</code>) and the desktop app (<code>apps/client</code>) all render the web app's <code>GameScreen</code>. The menu is built once there, its items worked out by a small tested function, and each client passes its extras (invite link, Quit) through <code>GameScreen</code>'s props.</p></div>
+    <div class="find"><h3>One menu covers every client</h3><p>frag16.com web play (<code>apps/browser-client</code>), Nostalgia Server's play page (<code>apps/play</code>) and the desktop app (<code>apps/client</code>) all render the web app's <code>GameScreen</code>. The menu is built once there, its items worked out by a small tested function, and each client passes its extras (invite link, Quit) through <code>GameScreen</code>'s props.</p></div>
     <div class="find"><h3>Blur over the game has a cost</h3><p>A blur behind the menu is worked out again for every frame the engine draws, which is why the corner Full screen button has none. A desktop GPU won't notice, but before shipping I'll check the frame rate with the menu open on your 8 GB Mac, with you playing (not a headless run). If it costs too much, the fallbacks are Dark only (the switch above), or freezing one blurred frame as the menu opens.</p></div>
   </div>
 </div></section>
@@ -322,9 +322,9 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 {
 const PIC = "../apps/site/src/assets/shots/game/classic-mega-kill.webp";
 const CLIENTS = {
-  web: { server: "EU Dust2 Pub", chrome: "browser", url: "frag16.com/play/?server=203.0.113.7:27015", tab: "EU Dust2 Pub · Frag16", invite: "frag16.com/play/?server=203.0.113.7:27015", leave: "Back to frag16.com's servers" },
-  self: { server: "Friday LAN", chrome: "browser", url: "192.168.1.20:8080/servers/main/play/", tab: "Friday LAN · Frag16 Server", invite: "192.168.1.20:8080/servers/main/play/", leave: "Back to Frag16 Server" },
-  app: { server: "EU Dust2 Pub", chrome: "app", tab: "EU Dust2 Pub · Frag16", invite: "frag16.com/play/?server=203.0.113.7:27015", leave: "Back to the app's server list" },
+  web: { server: "EU Dust2 Pub", chrome: "browser", url: "frag16.com/play/?server=203.0.113.7:27015", tab: "EU Dust2 Pub · Nostalgia", invite: "frag16.com/play/?server=203.0.113.7:27015", leave: "Back to frag16.com's servers" },
+  self: { server: "Friday LAN", chrome: "browser", url: "192.168.1.20:8080/servers/main/play/", tab: "Friday LAN · Nostalgia Server", invite: "192.168.1.20:8080/servers/main/play/", leave: "Back to Nostalgia Server" },
+  app: { server: "EU Dust2 Pub", chrome: "app", tab: "EU Dust2 Pub · Nostalgia", invite: "frag16.com/play/?server=203.0.113.7:27015", leave: "Back to the app's server list" },
 };
 const MATCH = { map: "de_dust2", players: 14, slots: 22, t: 3, ct: 5, hp: 100 };
 const SIZES = { desk: { w: 1280, h: 800 }, phone: { w: 390, h: 844 } };
@@ -373,7 +373,7 @@ function items(sim) {
   if (ctl.admin === "yes") list.push({ do: "admin", icon: "shield", label: "Admin menu", desc: "Kick, ban, change the map", key: "F2" });
   list.push({ do: "invite", icon: sim.copied ? "check" : "link", label: sim.copied ? "Link copied" : "Copy invite link", desc: c.invite, mono: true, isNew: true });
   list.push({ do: "leave", icon: "door", label: "Leave server", desc: c.leave, gap: true });
-  if (app) list.push({ do: "quit", icon: "power", label: "Quit Frag16", desc: "Close the app", key: "⌘Q", isNew: true });
+  if (app) list.push({ do: "quit", icon: "power", label: "Quit Nostalgia", desc: "Close the app", key: "⌘Q", isNew: true });
   return list;
 }
 
@@ -381,7 +381,7 @@ function items(sim) {
 function note(sim) {
   if (ctl.client === "app" || ctl.size === "phone" || sim.state === "window") return "";
   if (sim.state === "kept") return `Still in full screen. Hold ${kbd("Esc")} to leave it.`;
-  const keep = ctl.client === "web" ? 'Chrome, Edge and the <a href="#" data-do="getapp">Frag16 app</a> keep the game in.' : "Chrome and Edge keep the game in.";
+  const keep = ctl.client === "web" ? 'Chrome, Edge and the <a href="#" data-do="getapp">Nostalgia app</a> keep the game in.' : "Chrome and Edge keep the game in.";
   return `This browser takes the game out of full screen on Esc. ${keep}`;
 }
 
@@ -447,7 +447,7 @@ const OPTIONS = [
     render(sim) {
       const n = note(sim);
       return `<div ${dialog("")}>
-        <div class="bar"><span class="logo">${logo(20)}<span>FRAG<b>16</b></span></span><span class="where"><b>${client().server}</b> <span>${MATCH.map}</span></span>
+        <div class="bar"><span class="logo">${logo(20)}<span>NOSTALGIA</span></span><span class="where"><b>${client().server}</b> <span>${MATCH.map}</span></span>
         ${items(sim).map((it) => `<button type="button" class="btn${it.primary ? " primary" : ""}" data-do="${it.do}" title="${it.desc}">${it.label}${it.isNew ? NEW : ""}</button>`).join("")}</div>
         ${n ? `<p class="mnote">${n}</p>` : ""}
       </div>`;
@@ -552,7 +552,7 @@ function act(option, stage, what) {
       focusFirst = false;
       break;
     case "quit":
-      toast(option, stage, "Closes the Frag16 app");
+      toast(option, stage, "Closes the Nostalgia app");
       focusFirst = false;
       break;
     case "getapp":
@@ -639,7 +639,7 @@ const CORNERS = [
   },
   {
     id: "K4", n: 4, name: "One bar with the logo",
-    pitch: "A single rounded dark bar: the Frag16 reticle, then Menu and Full screen as text buttons that light up under the pointer.",
+    pitch: "A single rounded dark bar: the Nostalgia reticle, then Menu and Full screen as text buttons that light up under the pointer.",
     good: ["Brands the corner, so it reads as ours, not the browser's", "Tidy: one shape"],
     bad: ["The logo takes room and does nothing", "Keys only on hover"],
     corner: () => `<div class="corner">${logo(18)}<i class="div"></i>${pair((b) => `<button type="button" class="cb" data-do="${b.do}" title="${b.label} (${b.key})">${icon(b.icon)}<span>${b.label}</span>${kbd(b.key)}</button>`)}</div>`,

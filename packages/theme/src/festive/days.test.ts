@@ -46,7 +46,7 @@ describe("festiveDayOn", () => {
     expect(on(2027, 10, 1)).toBe("coffee");
   });
 
-  it("keeps Frag16's birthday on 13 December, the day of its name, its reticle and its first release", () => {
+  it("keeps Nostalgia's birthday on 13 December, the day of its name, its reticle and its first release", () => {
     expect(BIRTHDAY).toEqual({ year: 2026, month: 12, day: 13 });
     expect(on(2026, 12, 13)).toBe("birthday");
     expect(on(2027, 12, 13)).toBe("birthday");

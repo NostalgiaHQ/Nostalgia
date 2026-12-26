@@ -1,8 +1,8 @@
 // The first round on a map, in Classic and War3FT. ReGameDLL normally restarts ("Game Commencing") as soon as
 // both teams have players. Give the first human a full round of warmup instead, even on an old, empty map, shown
-// in the round timer as the time left until the restart. The host's frag16_warmup switch turns it off.
+// in the round timer as the time left until the restart. The host's nostalgia_warmup switch turns it off.
 #include <amxmodx>
-#include "frag16_hud.inc"
+#include "nostalgia_hud.inc"
 
 #define SLOT_WARMUP 138
 #define TASK_CLOCK 1
@@ -12,12 +12,12 @@ new g_Infinite[32], g_Respawn[16], g_Join[16], g_C4[16]
 
 public plugin_init()
 {
-	register_plugin("Frag16 warmup", "1.0", "Frag16 Server")
+	register_plugin("Nostalgia warmup", "1.0", "Nostalgia Server")
 	g_Status = get_user_msgid("StatusValue")
 	g_RoundTime = get_user_msgid("RoundTime")
-	g_Active = create_cvar("frag16_warming_up", "0")
+	g_Active = create_cvar("nostalgia_warming_up", "0")
 	// Written to amxx.cfg by the server, which may run after this plugin starts: tick() reads it.
-	g_Enabled = create_cvar("frag16_warmup", "1")
+	g_Enabled = create_cvar("nostalgia_warmup", "1")
 	register_event("HLTV", "new_round", "a", "1=0", "2=0")
 }
 
@@ -35,7 +35,7 @@ public plugin_cfg()
 }
 
 // Entry point for the runtime checks, which have no human player: warmup starts on the next tick.
-public frag16_warmup_start()
+public nostalgia_warmup_start()
 {
 	g_Forced = true
 }
@@ -77,7 +77,7 @@ public tick()
 		g_End = get_gametime() + get_cvar_float("mp_roundtime") * 60.0
 		set_pcvar_num(g_Active, 1)
 		new total = floatround(g_End - get_gametime())
-		client_print(0, print_chat, "[Frag16] Warmup: the match starts in %d:%02d", total / 60, total % 60)
+		client_print(0, print_chat, "[Nostalgia] Warmup: the match starts in %d:%02d", total / 60, total % 60)
 	}
 	// Resending the actual clock also catches late joiners and spectators. Turning warmup off ends it at once.
 	new remaining = enabled ? max(0, floatround(g_End - get_gametime())) : 0
@@ -106,8 +106,8 @@ show_clock(seconds)
 {
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_connected(id) || is_user_bot(id) || is_user_hltv(id)) continue
-		if (frag16_web_hud(id)) {
-			frag16_send_slot(id, g_Status, SLOT_WARMUP, seconds)
+		if (nostalgia_web_hud(id)) {
+			nostalgia_send_slot(id, g_Status, SLOT_WARMUP, seconds)
 		} else if (seconds >= 0) {
 			message_begin(MSG_ONE_UNRELIABLE, g_RoundTime, _, id)
 			write_short(seconds)

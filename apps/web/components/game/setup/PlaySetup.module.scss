@@ -1,5 +1,5 @@
 // Shared modal chrome for the profile picker and editor, plus the setup panels’ controls.
-@use "@frag16/theme/scss" as theme;
+@use "@nostalgia/theme/scss" as theme;
 
 .setup {
   // A native modal <dialog>: the page behind is inert, focus stays inside, and Esc doesn't close it.
@@ -175,7 +175,7 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
     $scene 98% 43% / max(290%, 950px) auto;
   @include theme.sunken;
 
-  // A stock logo is 64 units across in the game; Frag16's sprays and pictures are 96 (.smooth).
+  // A stock logo is 64 units across in the game; Nostalgia's sprays and pictures are 96 (.smooth).
   canvas,
   img {
     width: 62cqmin;
@@ -190,7 +190,7 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
   gap: 7px;
 }
 
-// Frag16's sprays, then the Half-Life logos, in one scrolling list.
+// Nostalgia's sprays, then the Half-Life logos, in one scrolling list.
 .sprays {
   display: grid;
   gap: 4px;
@@ -219,7 +219,7 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
   grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
 }
 
-// Frag16's sprays and pictures are drawn smooth, as the game filters them; the 64-pixel logos stay crisp.
+// Nostalgia's sprays and pictures are drawn smooth, as the game filters them; the 64-pixel logos stay crisp.
 .wall .smooth {
   width: 92cqmin;
   height: 92cqmin;

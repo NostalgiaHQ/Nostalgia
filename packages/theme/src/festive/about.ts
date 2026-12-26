@@ -1,5 +1,5 @@
 // What each festive day is called and what it is, for the card beside the dressed-up logo and for its accessible
-// name. Frag16's pages are in English only, so the words are here rather than in a translation file.
+// name. Nostalgia's pages are in English only, so the words are here rather than in a translation file.
 import { BIRTHDAY, formatFestiveSpan, type FestiveDay, type FestiveSpan } from "./days.ts";
 
 export type FestiveAbout = {
@@ -58,8 +58,8 @@ export const FESTIVE_ABOUT: Record<FestiveDay, FestiveAbout> = {
     about: "The Jewish festival of lights: one more candle on each of eight nights.",
   },
   birthday: {
-    name: "Frag16's birthday",
-    about: `Frag16 got its name, its reticle and its first release on ${birthday}.`,
+    name: "Nostalgia's birthday",
+    about: `Nostalgia got its name, its reticle and its first release on ${birthday}.`,
   },
   decemberSolstice: {
     name: "December solstice",
@@ -79,5 +79,5 @@ export type FestiveCard = FestiveAbout & {
 /** The card for `span`, its days written for `locale` (the reader's own when left out). */
 export function festiveCard(span: FestiveSpan, locale?: string): FestiveCard {
   const { name, about } = FESTIVE_ABOUT[span.day];
-  return { label: `Frag16, dressed up for ${name}`, name, about, when: formatFestiveSpan(span, locale) };
+  return { label: `Nostalgia, dressed up for ${name}`, name, about, when: formatFestiveSpan(span, locale) };
 }

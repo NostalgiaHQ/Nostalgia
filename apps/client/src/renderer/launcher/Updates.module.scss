@@ -1,6 +1,6 @@
 // The launcher's version check (Updates.tsx; design/client-updates.html, option A): the top bar's version, lit amber
 // while an update is out, and the Updates drawer on the right, under the top bar.
-@use "@frag16/theme/scss" as theme;
+@use "@nostalgia/theme/scss" as theme;
 
 $top: 40px;
 

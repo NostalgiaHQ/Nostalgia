@@ -1,16 +1,16 @@
-// The advertisement plugin's rules (frag16_advert.sma) and the placement editor's (frag16_advert_editor.sma), as pure
-// functions their runtime checks (checks/check_advert.sma, checks/check_advert_editor.sma) test too. They read the lines of configs/frag16_advert.ini, which Frag16 Server writes (src/main/advert.ts):
+// The advertisement plugin's rules (nostalgia_advert.sma) and the placement editor's (nostalgia_advert_editor.sma), as pure
+// functions their runtime checks (checks/check_advert.sma, checks/check_advert_editor.sma) test too. They read the lines of configs/nostalgia_advert.ini, which Nostalgia Server writes (src/main/advert.ts):
 //
-//   sprite sprites/frag16_ad_1a2b3c4d.spr
+//   sprite sprites/nostalgia_ad_1a2b3c4d.spr
 //   size 256 128
 //   [de_dust2]
 //   -1024 512 128.5  0 90 0  256 128
 //
 // A spot line is `x y z  pitch yaw roll  width height`, the same as in native/adverts/spots.ini.
-#if defined _frag16_advert_included
+#if defined _nostalgia_advert_included
 	#endinput
 #endif
-#define _frag16_advert_included
+#define _nostalgia_advert_included
 
 // The fields of a spot: the centre of its frame on the wall, the angles it faces out along, and its size in game units.
 #define AD_X 0
@@ -222,7 +222,7 @@ stock ad_aimed(const Float:spots[][AD_FIELDS], count, const Float:eye[3], const 
 	return found
 }
 
-// Who may use the editor: admins and owners (Frag16's admin plugin gives them the ban flag), not moderators.
+// Who may use the editor: admins and owners (Nostalgia's admin plugin gives them the ban flag), not moderators.
 stock bool:ad_may_edit(flags)
 {
 	return (flags & ADMIN_BAN) != 0
@@ -251,7 +251,7 @@ stock ad_spawn(target, const Float:spot[AD_FIELDS], const sprite[], pixelWidth, 
 	angles[0] = spot[AD_PITCH]
 	angles[1] = spot[AD_YAW]
 	angles[2] = spot[AD_ROLL]
-	set_pev(ent, pev_classname, "frag16_advert")
+	set_pev(ent, pev_classname, "nostalgia_advert")
 	engfunc(EngFunc_SetModel, ent, sprite)
 	engfunc(EngFunc_SetOrigin, ent, origin)
 	set_pev(ent, pev_angles, angles)

@@ -4,7 +4,7 @@ description: The AMX Mod X plugins that come with the server, and its Zombie Pla
 order: 4
 ---
 
-Frag16 Self-hosted Server comes with AMX Mod X, built for Apple Silicon, Linux x64 and Windows x64. Open **Plugins**
+Nostalgia Game Server comes with AMX Mod X, built for Apple Silicon, Linux x64 and Windows x64. Open **Plugins**
 while the server is stopped. Each switch saves at once; start the server again to apply it. A plugin with settings has a
 cog at the end of its row, which opens them; they save and apply the same way.
 
@@ -71,6 +71,6 @@ above for 30 seconds, they're kicked, and everyone sees why. Its cog chooses the
 default, for most servers, **150 ms** for players near the server, or **300 ms** for players far away or on slow
 connections. One check within the limit starts the count again. Admins and moderators are never kicked, and no one is
 checked in their first 30 seconds after joining or a map change. To change the limits on a running server until it
-starts again, set `frag16_maxping`, `frag16_ping_checks` and `frag16_ping_interval` in its console. Packet loss has no
-limit until you set `frag16_maxloss` to a percentage; players losing more than that are then warned and kicked in the
+starts again, set `nostalgia_maxping`, `nostalgia_ping_checks` and `nostalgia_ping_interval` in its console. Packet loss has no
+limit until you set `nostalgia_maxloss` to a percentage; players losing more than that are then warned and kicked in the
 same way.

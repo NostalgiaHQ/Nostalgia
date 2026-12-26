@@ -3,7 +3,7 @@ import { PRINT } from "./chat";
 import { takeRotation } from "./rotation";
 import { MatchStore } from "./store";
 
-const line = (command: string) => ({ dest: PRINT.console, text: "%s", args: [`[frag16-map] ${command}\n\n`] });
+const line = (command: string) => ({ dest: PRINT.console, text: "%s", args: [`[nostalgia-map] ${command}\n\n`] });
 
 it("shows a last round or a timed warning, and withdraws a cancelled schedule", () => {
   const store = new MatchStore();

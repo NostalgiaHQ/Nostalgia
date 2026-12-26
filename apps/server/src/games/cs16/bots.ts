@@ -62,7 +62,7 @@ export function botCvars(bots: Bots): string[] {
 /** yapb.cfg, which YaPB runs when it loads and, but for the quota, on every map. */
 export function yapbConfig(bots: Bots): string {
   return [
-    '// Written by Frag16 Server. Change bots in its Bots section.',
+    '// Written by Nostalgia Server. Change bots in its Bots section.',
     'yb_quota_mode fill',
     ...botCvars(bots),
     // Counter-Strike 1.6 has none of Condition Zero's bot voice lines, so bots use the radio.
@@ -76,7 +76,7 @@ export function yapbConfig(bots: Bots): string {
 }
 
 /** custom.cfg: YaPB settings that only change when it loads. */
-const custom = `// Written by Frag16 Server.
+const custom = `// Written by Nostalgia Server.
 Connectivity {
   // YaPB checks it can reach the network before downloading graphs. Ask the graph host, not a third party.
   CheckConnectivityHost = raw.githubusercontent.com:443

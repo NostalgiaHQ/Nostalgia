@@ -13,7 +13,7 @@ import { type AppData, apply, current, currentOf, type GameData } from '../store
 import { select } from '../nav.ts'
 import { amxxStatus, climbCaption, isActive, isBusy, pluginHint, settingsHint, settingsSummary } from '../view.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 let saving = false
 /** The plugin whose settings are open, or null while the list shows. */
 let open: string | null = null
@@ -260,7 +260,7 @@ export function render(data: AppData): void {
     if (always) {
       always.hidden = !available || missing
       if (input.value === 'nadedrop') {
-        always.replaceChildren(icon('i-lock'), plugins.includes('frag16_csdm') ? 'Off in CSDM' : 'Always on')
+        always.replaceChildren(icon('i-lock'), plugins.includes('nostalgia_csdm') ? 'Off in CSDM' : 'Always on')
       }
     }
   }

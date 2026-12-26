@@ -73,7 +73,7 @@ export function amxxStatus({ available, enabled, state }: AmxxView): string {
 }
 
 export function pluginHint({ available, state }: Pick<AmxxView, 'available' | 'state'>): string {
-  if (!available) return "Plugins need AMX Mod X, which this copy of Frag16 Server doesn't include."
+  if (!available) return "Plugins need AMX Mod X, which this copy of Nostalgia Server doesn't include."
   if (state.status === 'Stopping') return 'Plugins can change once the server has stopped.'
   if (state.unconfirmed?.length) return 'Plugin startup unconfirmed. Check the console for errors.'
   if (isActive(state.status)) return 'Stop the server to change plugins.'
@@ -228,4 +228,5 @@ export function pageAddress(address: string, hostname: string): string {
 }
 
 /** The browser tab's title for a server's page: its name first, so a row of tabs tells the servers apart. */
-export const pageTitle = (name: string): string => (name.trim() ? `${name.trim()} · Frag16 Server` : 'Frag16 Server')
+export const pageTitle = (name: string): string =>
+  name.trim() ? `${name.trim()} · Nostalgia Server` : 'Nostalgia Server'

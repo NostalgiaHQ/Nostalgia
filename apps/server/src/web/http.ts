@@ -1,4 +1,4 @@
-// Frag16 Server's web server: the control page at /, with the container's calls as POST /api/<channel> and its news as
+// Nostalgia Server's web server: the control page at /, with the container's calls as POST /api/<channel> and its news as
 // Server-Sent Events at /api/events; the same page at each server's address, /servers/<id>/, with that server's calls,
 // events (its state, log lines, download progress and new snapshots) and, when the image has one, its play page
 // (play.ts) under it. Old links to /play/ go to the first server's play page. Node's own http module, no framework.
@@ -138,7 +138,7 @@ async function bytes(req: http.IncomingMessage, limit: number): Promise<Buffer |
 const body = async (req: http.IncomingMessage, limit = LIMIT): Promise<string | undefined> =>
   (await bytes(req, limit))?.toString('utf8')
 
-const COOKIE = 'frag16_admin'
+const COOKIE = 'nostalgia_admin'
 function session(req: http.IncomingMessage) {
   return (
     req.headers.cookie
@@ -415,7 +415,7 @@ export function createWebServer(
   }
 
   const server = http.createServer((req, res) => {
-    const { pathname, search, searchParams } = new URL(req.url ?? '/', 'http://frag16')
+    const { pathname, search, searchParams } = new URL(req.url ?? '/', 'http://nostalgia')
     if (admin && pathname === '/admin-auth') {
       adminCall(admin, req, res).catch(() => {
         if (!res.headersSent) json(res, 500, { error: 'Could not update admin access. Check the data volume.' })

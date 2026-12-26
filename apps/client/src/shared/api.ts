@@ -1,7 +1,7 @@
-// What the preload (src/preload/preload.ts) gives the window as `window.frag16`, and the IPC channels behind it. The
+// What the preload (src/preload/preload.ts) gives the window as `window.nostalgia`, and the IPC channels behind it. The
 // window asks; the main process (src/main/main.ts) answers from the computer: game files, frag16.com's list, UDP to
 // game servers. Nothing here lets the page reach any other file, address or program.
-import type { ListedServer } from "@frag16/protocol";
+import type { ListedServer } from "@nostalgia/protocol";
 import type { Probe, ProbedPlayer } from "../main/a2s";
 import type { GameFilesStatus } from "../main/game-files";
 import type { SyncProgress } from "../main/server-files";
@@ -29,7 +29,7 @@ export type Prepared = {
   /** The server answered A2S_INFO: what it said, or null when it didn't answer. */
   probe: Probe | null;
   /**
-   * The server's own files: here (`synced`), not listed by the server (not a Frag16 Server, or an older one), or not
+   * The server's own files: here (`synced`), not listed by the server (not a Nostalgia Server, or an older one), or not
    * fetched, with why. Either way the game joins, and its own downloads fill what's missing, slowly.
    */
   files: { kind: "synced" | "unlisted" } | { kind: "failed"; message: string };
@@ -57,9 +57,9 @@ export type ClientApi = {
     players(address: string): Promise<ProbedPlayer[] | null>;
   };
   links: {
-    /** The address of the last frag16:// link opened and not yet taken; null when there's none. */
+    /** The address of the last nostalgia:// link opened and not yet taken; null when there's none. */
     take(): Promise<string | null>;
-    /** A frag16:// link was opened while the app runs: take() gives its address. */
+    /** A nostalgia:// link was opened while the app runs: take() gives its address. */
     onLink: Subscribe<[]>;
   };
   game: {
@@ -75,7 +75,7 @@ export type ClientApi = {
     onClosed: Subscribe<[number, string]>;
   };
   app: {
-    /** Quits Frag16, from the game's Esc menu. */
+    /** Quits Nostalgia, from the game's Esc menu. */
     quit(): void;
   };
   /** Whether a newer release changes the game, as the main process last heard from GitHub (main/updates.ts). */

@@ -18,7 +18,7 @@ import {
   whatsNew,
 } from "./releases.ts";
 
-const REPO = "https://github.com/TautvydasDerzinskas/Frag16";
+const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
 
 const release = (version: string, more: Partial<Release> = {}): Release => ({
   version,
@@ -63,15 +63,15 @@ test("a release build has a version; a local Docker build and the desktop app be
 test("only links into the repository on GitHub are kept, since the desktop app opens them in the browser", () => {
   assert.equal(repositoryLink(`${REPO}/issues/22`), `${REPO}/issues/22`);
   assert.equal(
-    repositoryLink(`${REPO}/releases/download/v0.3.0/frag16-server-macos-arm64.dmg`),
-    `${REPO}/releases/download/v0.3.0/frag16-server-macos-arm64.dmg`,
+    repositoryLink(`${REPO}/releases/download/v0.3.0/nostalgia-game-server-macos-arm64.dmg`),
+    `${REPO}/releases/download/v0.3.0/nostalgia-game-server-macos-arm64.dmg`,
   );
   for (const url of [
-    "http://github.com/TautvydasDerzinskas/Frag16/issues/1",
+    "http://github.com/NostalgiaHQ/Nostalgia/issues/1",
     "https://github.com/someone/else/issues/1",
-    "https://github.com/TautvydasDerzinskas/Frag16-fork/issues/1",
-    "https://github.com.example.com/TautvydasDerzinskas/Frag16/issues/1",
-    "https://user:pass@github.com/TautvydasDerzinskas/Frag16/issues/1",
+    "https://github.com/NostalgiaHQ/Nostalgia-fork/issues/1",
+    "https://github.com.example.com/NostalgiaHQ/Nostalgia/issues/1",
+    "https://user:pass@github.com/NostalgiaHQ/Nostalgia/issues/1",
     "javascript:alert(1)",
     REPO,
     `${REPO}/${"x".repeat(500)}`,
@@ -199,7 +199,11 @@ test("opening the notes marks the newest release seen, and it never goes back", 
 });
 
 test("a desktop app's download is this system's installer, or the release's page", () => {
-  const files = ["frag16-server-macos-arm64.dmg", "frag16-server-windows-x64.exe", "frag16-server-linux-x64.AppImage"];
+  const files = [
+    "nostalgia-game-server-macos-arm64.dmg",
+    "nostalgia-game-server-windows-x64.exe",
+    "nostalgia-game-server-linux-x64.AppImage",
+  ];
   const installers = {
     "darwin-arm64": { name: files[0] ?? "", system: "macOS" },
     "win32-x64": { name: files[1] ?? "", system: "Windows" },

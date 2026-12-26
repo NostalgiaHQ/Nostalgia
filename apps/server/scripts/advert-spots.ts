@@ -1,7 +1,7 @@
-// Merges the spots the advertisement editor saved (/ad, with FRAG16_ADVERT_EDITOR=1) into the repo's
+// Merges the spots the advertisement editor saved (/ad, with NOSTALGIA_ADVERT_EDITOR=1) into the repo's
 // native/adverts/spots.ini: npm run adverts:import -w apps/server -- <engine folder>
 // The engine folder is the one the dev server ran from (.cache/dev-server/engine); the saved spots are in
-// cstrike/addons/amxmodx/data/frag16_advert_spots.ini under it. The merge itself is mergeSpots (src/main/advert.ts), which
+// cstrike/addons/amxmodx/data/nostalgia_advert_spots.ini under it. The merge itself is mergeSpots (src/main/advert.ts), which
 // takes parsed spots, so spots from any other source can go through it too.
 import fs from 'node:fs'
 import path from 'node:path'

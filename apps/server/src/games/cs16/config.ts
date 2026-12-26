@@ -34,7 +34,7 @@ export function defaults(mode: GameMode = 'classic'): Cs16Settings {
 
 /**
  * Checks settings from disk or a page (untrusted) and returns a clean copy, with a map and rotation its game mode
- * offers (fitMaps): a mode change takes the server off the other mode's maps. `pack` is Frag16's map pack, where this
+ * offers (fitMaps): a mode change takes the server off the other mode's maps. `pack` is Nostalgia's map pack, where this
  * build has it.
  */
 export function validate(data: Record<string, unknown>, pack: string | null = null): Cs16Settings {

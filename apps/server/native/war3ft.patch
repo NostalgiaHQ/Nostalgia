@@ -37,7 +37,7 @@ diff --git a/war3ft.sma b/war3ft.sma
  #include "war3ft/motd.inl"
  #include "war3ft/language.inl"
  #include "war3ft/admin.inl"
-+#include "frag16_war3_scores.inc"
++#include "nostalgia_war3_scores.inc"
  #include "war3ft/ultimates.inl"
  #include "war3ft/util.inl"
  #include "war3ft/skill_manager.inl"
@@ -61,14 +61,14 @@ diff --git a/war3ft.sma b/war3ft.sma
 -
 -	// Register forwards (from fakemeta)
 -	register_forward( FM_TraceLine		, "TRIGGER_TraceLine"	);
-+	if ( !frag16_war3_enable() )
++	if ( !nostalgia_war3_enable() )
 +	{
 +		set_fail_state("Incompatible ReGameDLL interface");
 +		return;
 +	}
-+	register_event("Money", "frag16_money", "b");
-+	register_event("ArmorType", "frag16_armor", "b");
-+	register_event("StatusIcon", "frag16_icon", "b");
++	register_event("Money", "nostalgia_money", "b");
++	register_event("ArmorType", "nostalgia_armor", "b");
++	register_event("StatusIcon", "nostalgia_icon", "b");
 +	register_event("ResetHUD", "on_ResetHud", "be");
  
  	register_event( "DeathMsg"			, "on_DeathMsg"		, "a"								);
@@ -128,8 +128,8 @@ diff --git a/war3ft.sma b/war3ft.sma
 -		
 -		WC3_Log( true, " %s ", szName );
 -	}
-+	frag16_scores_init();
-+	server_print("[Frag16] War3FT ready");
++	nostalgia_scores_init();
++	server_print("[Nostalgia] War3FT ready");
  }
  
  public plugin_end()
@@ -245,7 +245,7 @@ diff --git a/war3ft.sma b/war3ft.sma
 -	}
  
  	// Initialize this player
-+	frag16_reset(id);
++	nostalgia_reset(id);
  	WC3_PlayerInit( id );
  
  	client_cmd( id, "hud_centerid 0" );
@@ -710,7 +710,7 @@ diff --git a/war3ft/war3ft.inl b/war3ft/war3ft.inl
  	else
  	{
 -		set_pev( iVictim, pev_dmg_inflictor, 0 );
-+		frag16_war3_clear( iVictim );
++		nostalgia_war3_clear( iVictim );
  		set_user_health( iVictim, iHealth - iDamage );
  	}
  
@@ -761,7 +761,7 @@ diff --git a/war3ft/events.inl b/war3ft/events.inl
 -
  		// Check if a user had a shield on death
 -		p_data_b[iVictim][PB_SHIELD]		= (cs_get_user_shield( iVictim )) ? true : false;
-+		p_data_b[iVictim][PB_SHIELD]		= (frag16_war3_shield( iVictim )) ? true : false;
++		p_data_b[iVictim][PB_SHIELD]		= (nostalgia_war3_shield( iVictim )) ? true : false;
  
  		// See if the user has a defuse kit
  		p_data_b[iVictim][PB_DEFUSE]		= (cs_get_user_defuse( iVictim )) ? true : false;
@@ -1027,7 +1027,7 @@ diff --git a/war3ft/shared.inl b/war3ft/shared.inl
  
  	// Spawn the player
 -	ExecuteHamB(Ham_CS_RoundRespawn,id);
-+	frag16_war3_respawn(id);
++	nostalgia_war3_respawn(id);
  	
  	p_data_b[id][PB_SLOWED]		= false;
  	p_data_b[id][PB_STUNNED]	= false;
@@ -1036,7 +1036,7 @@ diff --git a/war3ft/shared.inl b/war3ft/shared.inl
  	if ( p_data[id][P_RESPAWNBY] == RESPAWN_VENGEANCE )
  	{
 -		set_pev( id, pev_dmg_inflictor, 0 );
-+		frag16_war3_clear( id );
++		nostalgia_war3_clear( id );
  		set_user_health( id, VENGEANCE_HEALTH );
  	}
  	
@@ -1140,7 +1140,7 @@ diff --git a/war3ft/shared.inl b/war3ft/shared.inl
  		if ( g_MOD == GAME_CSTRIKE || g_MOD == GAME_CZERO )
  		{
 -			cs_reset_user_model( id );
-+			frag16_war3_model(id, "");
++			nostalgia_war3_model(id, "");
  		}
  		else if ( g_MOD == GAME_DOD )
  		{
@@ -1149,7 +1149,7 @@ diff --git a/war3ft/shared.inl b/war3ft/shared.inl
  			}
  
 -			cs_set_user_model( id, szSkin );
-+			frag16_war3_model( id, szSkin );
++			nostalgia_war3_model( id, szSkin );
  			if (cs_get_user_defuse(id))
  				entity_set_int(id, EV_INT_body, 0);
  		}
@@ -1188,7 +1188,7 @@ diff --git a/war3ft/items.inl b/war3ft/items.inl
  			new iHealth = get_pcvar_num( CVAR_wc3_health );
  			iHealth += get_user_health( id );
 -			set_pev( id, pev_dmg_inflictor, 0 );
-+			frag16_war3_clear( id );
++			nostalgia_war3_clear( id );
  			set_user_health( id, iHealth );
  		}
  
@@ -1197,7 +1197,7 @@ diff --git a/war3ft/items.inl b/war3ft/items.inl
  			iNewHealth = ( ( iNewHealth <= 0 ) ? 1 : iNewHealth );
  			
 -			set_pev( id, pev_dmg_inflictor, 0 );
-+			frag16_war3_clear( id );
++			nostalgia_war3_clear( id );
  			set_user_health( id, iNewHealth );
  		}
  
@@ -1206,7 +1206,7 @@ diff --git a/war3ft/items.inl b/war3ft/items.inl
  		if ( iHealth + iBonusHealth > get_user_maxhealth( iAttacker ) )
  		{
 -			set_pev( iAttacker, pev_dmg_inflictor, 0 );
-+			frag16_war3_clear( iAttacker );
++			nostalgia_war3_clear( iAttacker );
  			set_user_health( iAttacker, get_user_maxhealth( iAttacker ) );
  		}
  		
@@ -1214,7 +1214,7 @@ diff --git a/war3ft/items.inl b/war3ft/items.inl
  		else
  		{
 -			set_pev( iAttacker, pev_dmg_inflictor, 0 );
-+			frag16_war3_clear( iAttacker );
++			nostalgia_war3_clear( iAttacker );
  			set_user_health( iAttacker, iHealth + iBonusHealth );
  		}
  
@@ -1223,7 +1223,7 @@ diff --git a/war3ft/items.inl b/war3ft/items.inl
  		if ( iHealth <= get_user_maxhealth( id ) )
  		{
 -			set_pev( id, pev_dmg_inflictor, 0 );
-+			frag16_war3_clear( id );
++			nostalgia_war3_clear( id );
  			set_user_health( id, iHealth );
  		}
  
@@ -1235,7 +1235,7 @@ diff --git a/war3ft/race_blood.inl b/war3ft/race_blood.inl
  		if ( p_data_b[iVictim][PB_ISCONNECTED] )
  		{
 -			set_pev( iVictim, pev_dmg_inflictor, 0 );
-+			frag16_war3_clear( iVictim );
++			nostalgia_war3_clear( iVictim );
  			set_user_health( iVictim, get_user_health( iVictim ) + iBonusHealth );
  		}
  	}
@@ -1247,13 +1247,13 @@ diff --git a/war3ft/race_human.inl b/war3ft/race_human.inl
  	if (iHealth + DevotionAuraGiven < 0)
  	{
 -		set_pev( id, pev_dmg_inflictor, 0 );
-+		frag16_war3_clear( id );
++		nostalgia_war3_clear( id );
  		set_user_health( id, 1 );
   	}
  	else
  	{
 -		set_pev( id, pev_dmg_inflictor, 0 )
-+		frag16_war3_clear( id )
++		nostalgia_war3_clear( id )
  		set_user_health( id, iHealth + DevotionAuraGiven );
  	}
  }
@@ -1265,7 +1265,7 @@ diff --git a/war3ft/race_shadow.inl b/war3ft/race_shadow.inl
  				if ( get_user_health( targetid ) + 1 <= get_user_maxhealth( targetid ) )
  				{
 -					set_pev( targetid, pev_dmg_inflictor, 0 )
-+					frag16_war3_clear( targetid )
++					nostalgia_war3_clear( targetid )
  					set_user_health( targetid, get_user_health( targetid ) + 1 );
  
  					Create_TE_IMPLOSION( origin, 100, 8, 1 );
@@ -1274,14 +1274,14 @@ diff --git a/war3ft/race_shadow.inl b/war3ft/race_shadow.inl
  				if (is_user_alive(iVictim))
  				{
 -					set_pev( iVictim, pev_dmg_inflictor, 0 );
-+					frag16_war3_clear( iVictim );
++					nostalgia_war3_clear( iVictim );
  					set_user_health( iVictim, 1 );
  				}
  			}
  			else
  			{
 -				set_pev( iVictim, pev_dmg_inflictor, 0 );
-+				frag16_war3_clear( iVictim );
++				nostalgia_war3_clear( iVictim );
  				set_user_health( iVictim, iHealth - g_HU_DevotionAuraGiven[iVictim] );
  			}
  			g_HU_DevotionAuraGiven[iVictim] = 0;
@@ -1293,7 +1293,7 @@ diff --git a/war3ft/race_undead.inl b/war3ft/race_undead.inl
  			if ( iHealth + iBonusHealth > iMaxHealth )
  			{
 -				set_pev( iAttacker, pev_dmg_inflictor, 0 );
-+				frag16_war3_clear( iAttacker );
++				nostalgia_war3_clear( iAttacker );
  				set_user_health( iAttacker, iMaxHealth );
  			}
  
@@ -1301,7 +1301,7 @@ diff --git a/war3ft/race_undead.inl b/war3ft/race_undead.inl
  			else
  			{
 -				set_pev( iAttacker, pev_dmg_inflictor, 0 );
-+				frag16_war3_clear( iAttacker );
++				nostalgia_war3_clear( iAttacker );
  				set_user_health( iAttacker, iHealth + iBonusHealth );
  			}
  		}
@@ -1313,7 +1313,7 @@ diff --git a/war3ft/race_warden.inl b/war3ft/race_warden.inl
  
  			// Change user's health
 -			set_pev( id, pev_dmg_inflictor, 0 );
-+			frag16_war3_clear( id );
++			nostalgia_war3_clear( id );
  			set_user_health( id, VENGEANCE_HEALTH );
  
  			// Play the Vengeance sound		
@@ -1381,7 +1381,7 @@ diff --git a/war3ft.sma b/war3ft.sma
  
 +	// Get the user's ID!
 +	DB_FetchUniqueID( id );
-+	frag16_scores_join(id);
++	nostalgia_scores_join(id);
 +
  	p_data_b[id][PB_ISCONNECTED] = true;
  }
@@ -1420,11 +1420,11 @@ diff --git a/war3ft/db/db_common.inl b/war3ft/db/db_common.inl
  }
  
 -// Function will return the appropriate key for a user
-+// Function will return the appropriate key for a user: on Frag16 Server, who the player is across visits
++// Function will return the appropriate key for a user: on Nostalgia Server, who the player is across visits
 +// (player_id.inc), whatever wc3_save_by says. Steam IDs and addresses name no one there.
  DB_GetKey( id, szKey[], len )
  {
-+	frag16_player_key( id, szKey, len );
++	nostalgia_player_key( id, szKey, len );
  
 -	switch( get_pcvar_num( CVAR_wc3_save_by ) )
 -	{
@@ -1442,7 +1442,7 @@ diff --git a/war3ft/db/db_common.inl b/war3ft/db/db_common.inl
  }
  
 -// Function will return the keyname
-+// Function will return the keyname: Frag16 Server's player key, in the column War3FT keeps for Steam IDs
++// Function will return the keyname: Nostalgia Server's player key, in the column War3FT keeps for Steam IDs
  DB_GetKeyName( szKeyName[], len )
  {
 -	switch( get_pcvar_num( CVAR_wc3_save_by ) )
@@ -1464,8 +1464,8 @@ diff --git a/war3ft/db/db_mysqlx.inl b/war3ft/db/db_mysqlx.inl
  
 -	new szKey[66], szKeyName[32];
 -	DB_GetKey( id, szKey, 65 );
-+	new szKey[FRAG16_KEY_MAX + 1], szKeyName[32];
-+	DB_GetKey( id, szKey, FRAG16_KEY_MAX );
++	new szKey[NOSTALGIA_KEY_MAX + 1], szKeyName[32];
++	DB_GetKey( id, szKey, NOSTALGIA_KEY_MAX );
  	DB_GetKeyName( szKeyName, 31 );
  
  	new szQuery[512];
@@ -1478,8 +1478,8 @@ diff --git a/war3ft/db/db_sqlite.inl b/war3ft/db/db_sqlite.inl
  
 -	new szKey[66], szKeyName[32];
 -	DB_GetKey( id, szKey, 65 );
-+	new szKey[FRAG16_KEY_MAX + 1], szKeyName[32];
-+	DB_GetKey( id, szKey, FRAG16_KEY_MAX );
++	new szKey[NOSTALGIA_KEY_MAX + 1], szKeyName[32];
++	DB_GetKey( id, szKey, NOSTALGIA_KEY_MAX );
  	DB_GetKeyName( szKeyName, 31 );
  
  	new szQuery[512];

@@ -1,8 +1,8 @@
-// GunGame, Frag16 Server's own. Everyone climbs a ladder of weapons (gungame.inc): kills with the level's weapon move a
+// GunGame, Nostalgia Server's own. Everyone climbs a ladder of weapons (gungame.inc): kills with the level's weapon move a
 // player up to the next, a knife kill steals a level from the victim, and a knife kill on the last level wins. Then a
 // new race starts on the same map. Players come back a second after they die, as the game library's deathmatch
 // settings below make them; nothing can be bought or picked up. The host chooses the kills each gun takes
-// (frag16_gg_kills) and whether everyone is an enemy (mp_freeforall), as Frag16 Server writes them to amxx.cfg.
+// (nostalgia_gg_kills) and whether everyone is an enemy (mp_freeforall), as Nostalgia Server writes them to amxx.cfg.
 //
 // The web HUD (apps/web/lib/game/match/gungame.ts) gets each player's level as StatusValue slots 45 to 53, which CS
 // clients ignore. Players on the regular game get the same as a line of HUD text.
@@ -13,8 +13,8 @@
 #include <hamsandwich>
 #include <csx>
 #include "gungame.inc"
-#include "frag16_spawns.inc"
-#include "frag16_weapons.inc"
+#include "nostalgia_spawns.inc"
+#include "nostalgia_weapons.inc"
 
 #define MAXPLAYERS 32
 #define TASK_GRENADE 4100
@@ -58,10 +58,10 @@ new g_GunKills
 
 public plugin_init()
 {
-	register_plugin("GunGame", "1.0", "Frag16 Server")
+	register_plugin("GunGame", "1.0", "Nostalgia Server")
 	g_MsgStatusValue = get_user_msgid("StatusValue")
 	g_Sync = CreateHudSyncObj()
-	g_GunKills = create_cvar("frag16_gg_kills", "2", FCVAR_NONE, "The kills each gun level takes; the grenade and the knife take one.", true, 1.0, true, 3.0)
+	g_GunKills = create_cvar("nostalgia_gg_kills", "2", FCVAR_NONE, "The kills each gun level takes; the grenade and the knife take one.", true, 1.0, true, 3.0)
 	RegisterHam(Ham_Spawn, "player", "spawned", 1)
 	register_event("DeathMsg", "death", "a")
 	// Nothing on the floor is for taking: each level's weapon is the only one.
@@ -89,10 +89,10 @@ public plugin_cfg()
 	set_cvar_string("mp_refill_bpammo_weapons", "3")
 	set_cvar_string("mp_t_default_weapons_secondary", "")
 	set_cvar_string("mp_ct_default_weapons_secondary", "")
-	server_print("[Frag16] GunGame ready")
+	server_print("[Nostalgia] GunGame ready")
 }
 
-// Each level's weapon is the only one: nothing is for sale, whatever buy time Frag16 Server's Settings tab sends a
+// Each level's weapon is the only one: nothing is for sale, whatever buy time Nostalgia Server's Settings tab sends a
 // running server.
 public CS_OnBuyAttempt(id, item)
 {
@@ -143,7 +143,7 @@ arm(id)
 	give_item(id, "weapon_knife")
 	new level = g_Level[id]
 	if (level < 1 || level > GG_LEVELS) return
-	if (level < GG_LEVELS) frag16_give(id, GG_LADDER[level - 1])
+	if (level < GG_LEVELS) nostalgia_give(id, GG_LADDER[level - 1])
 	engclient_cmd(id, GG_LADDER[level - 1])
 }
 
@@ -199,8 +199,8 @@ new_race()
 	g_Winner = 0
 }
 
-// The admin's "restart the map" (frag16_admin.sma runs sv_restart itself): the race starts over with the scores.
-public frag16_new_game()
+// The admin's "restart the map" (nostalgia_admin.sma runs sv_restart itself): the race starts over with the scores.
+public nostalgia_new_game()
 {
 	remove_task(TASK_RESTART)
 	new_race()
@@ -264,16 +264,16 @@ public update()
 		values[SLOT_LEADER - SLOT_LEVEL] = g_Leader
 		values[SLOT_LEADER_LEVEL - SLOT_LEVEL] = leaderLevel
 		values[SLOT_WINNER - SLOT_LEVEL] = g_Winner
-		if (frag16_web_hud(id)) {
+		if (nostalgia_web_hud(id)) {
 			for (new slot = 0; slot < SLOTS; slot++) {
 				if (g_Sent[id][slot] == values[slot]) continue
 				g_Sent[id][slot] = values[slot]
-				frag16_send_slot(id, g_MsgStatusValue, SLOT_LEVEL + slot, values[slot])
+				nostalgia_send_slot(id, g_MsgStatusValue, SLOT_LEVEL + slot, values[slot])
 			}
 			for (new p = 1; p <= MaxClients; p++) {
 				if (g_SentScores[id][p] == scores[p]) continue
 				g_SentScores[id][p] = scores[p]
-				frag16_send_slot(id, g_MsgStatusValue, GG_SCORE_BASE + p, scores[p])
+				nostalgia_send_slot(id, g_MsgStatusValue, GG_SCORE_BASE + p, scores[p])
 			}
 		} else if (level >= 1 && !is_user_bot(id)) {
 			show_text(id, level, leaderLevel, guns)

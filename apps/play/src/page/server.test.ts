@@ -7,12 +7,12 @@ const server = { name: "My server", map: "de_dust2", players: 3, slots: 12, amxx
 const answer = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
 
 describe("the play page's start", () => {
-  it("joins the server Frag16 Server names, as one server per origin", async () => {
+  it("joins the server Nostalgia Server names, as one server per origin", async () => {
     expect(await loadServer(answer(200, server))).toEqual({
       kind: "ready",
       server: {
         id: "server",
-        region: "Frag16 Server",
+        region: "Nostalgia Server",
         name: "My server",
         map: "de_dust2",
         players: 3,
@@ -29,7 +29,7 @@ describe("the play page's start", () => {
   it("says why there is nothing to join", async () => {
     expect(await loadServer(answer(503, { error: "The server isn't running." }))).toEqual({
       kind: "offline",
-      message: "The server isn't running. Start it on Frag16 Server's page, then try again.",
+      message: "The server isn't running. Start it on Nostalgia Server's page, then try again.",
     });
     expect((await loadServer(answer(200, { name: "No map" }))).kind).toBe("offline");
     expect((await loadServer(answer(404, "Not found"))).kind).toBe("offline");
@@ -38,7 +38,7 @@ describe("the play page's start", () => {
     });
     expect(unreachable).toEqual({
       kind: "offline",
-      message: "Frag16 Server didn't answer. Check that its container is running.",
+      message: "Nostalgia Server didn't answer. Check that its container is running.",
     });
   });
 
@@ -90,9 +90,9 @@ describe("the play page's start", () => {
     expect(first.picture).toBeNull();
 
     const picture = "data:image/png;base64,iVBORw0KGgo=";
-    writeSetup(storage, "frag16.play.setup", { ...first.setup, spray: { kind: "picture" }, fps: true });
-    values.set("frag16.play.name", "Viper");
-    values.set("frag16.play.spray", picture);
+    writeSetup(storage, "nostalgia.play.setup", { ...first.setup, spray: { kind: "picture" }, fps: true });
+    values.set("nostalgia.play.name", "Viper");
+    values.set("nostalgia.play.spray", picture);
     const next = loadSetup(storage);
     expect(next.setup.name).toBe("Viper");
     expect(next.setup.spray).toEqual({ kind: "picture" });
@@ -100,7 +100,7 @@ describe("the play page's start", () => {
     expect(next.picture).toBe(picture);
 
     // A picture spray whose picture is gone, or isn't one this page made, falls back to the default spray.
-    values.set("frag16.play.spray", "javascript:alert(1)");
+    values.set("nostalgia.play.spray", "javascript:alert(1)");
     expect(loadSetup(storage)).toEqual({ setup: { ...next.setup, spray: defaultSetup("").spray }, picture: null });
   });
 });

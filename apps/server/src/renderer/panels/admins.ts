@@ -10,7 +10,7 @@ import { type AppData, apply, current } from '../store.ts'
 import { currentSection, onSelect } from '../nav.ts'
 import { busyReason } from '../view.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 const roles: readonly Role[] = ['moderator', 'admin', 'owner']
 let list: AdminView = { admins: [], invites: [], bans: [] }
 /** When the plugin last changed its file, as the server last said: a new value means the list is out of date. */
@@ -64,7 +64,7 @@ function draw(): void {
     ...admins.map(admin =>
       entry(
         [badge(admin.role), element('span', admin.name)],
-        `${viaText(admin.via)} · added by ${admin.by || 'Frag16 Server'}`,
+        `${viaText(admin.via)} · added by ${admin.by || 'Nostalgia Server'}`,
         'Remove',
         `Remove ${admin.name} from the admins`,
         { kind: 'remove', id: admin.id },
@@ -88,7 +88,7 @@ function draw(): void {
     ...bans.map(ban =>
       entry(
         [element('span', ban.name)],
-        `${timeLeft(ban.until, now)} · by ${ban.by || 'Frag16 Server'}`,
+        `${timeLeft(ban.until, now)} · by ${ban.by || 'Nostalgia Server'}`,
         'Unban',
         `Unban ${ban.name}`,
         { kind: 'remove', id: ban.id },

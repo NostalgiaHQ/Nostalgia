@@ -7,9 +7,9 @@ import { IMAGE } from "../lib/site";
 import css from "../styles/guide.module.scss";
 
 const compose = `services:
-  frag16-server:
+  nostalgia-game-server:
     image: ${IMAGE}:latest
-    container_name: frag16-server
+    container_name: nostalgia-game-server
     restart: unless-stopped
     ports:
       - "8080:8080"                   # the control page: keep it private
@@ -17,12 +17,12 @@ const compose = `services:
       - "27023:27023/udp" # browser play
       - "27023:27023/tcp" # status and downloads
     volumes:
-      - frag16-server:/data
+      - nostalgia-game-server:/data
 volumes:
-  frag16-server:`;
+  nostalgia-game-server:`;
 
-const run = `docker run -d --name frag16-server --restart unless-stopped \\
-  -p 8080:8080 -p 27015-27022:27015-27022/udp -p 27023:27023/udp -p 27023:27023/tcp -v frag16-server:/data \\
+const run = `docker run -d --name nostalgia-game-server --restart unless-stopped \\
+  -p 8080:8080 -p 27015-27022:27015-27022/udp -p 27023:27023/udp -p 27023:27023/tcp -v nostalgia-game-server:/data \\
   ${IMAGE}:latest`;
 
 const sections = [
@@ -37,7 +37,7 @@ const sections = [
 <Site
   title="How to host a Counter-Strike 1.6 server"
   section="host"
-  description="Set up a CS 1.6 server with Docker or the Frag16 app for Windows, macOS and Linux. Configure port forwarding and list your server on frag16.com."
+  description="Set up a CS 1.6 server with Docker or the Nostalgia app for Windows, macOS and Linux. Configure port forwarding and list your server on frag16.com."
 >
   <div class={css.layout}>
     <nav class:list={["panel", css.toc]} aria-label="On this page">
@@ -50,7 +50,7 @@ const sections = [
         <div class="panel-head"><h1>Host a server</h1></div>
         <div class="panel-body prose">
           <p>
-            Frag16 Self-hosted Server runs a real Counter-Strike 1.6 server: Xash3D FWGS with ReGameDLL, Metamod-P, AMX
+            Nostalgia Game Server runs a real Counter-Strike 1.6 server: Xash3D FWGS with ReGameDLL, Metamod-P, AMX
             Mod X and YaPB bots, with a control page to run it. Run one Docker container, with up to 8 servers in it, on
             a home server or a small VPS, or install the desktop app on the computer you play on. Both are free and
             need no account.
@@ -73,7 +73,7 @@ const sections = [
           <h3>1. Start it</h3>
           <p>
             Run the install script on the machine. It checks for Docker and its Compose plugin, writes the
-            <code>compose.yaml</code> below into <code>./frag16</code> and starts it (<a href="/install.sh">read it</a>):
+            <code>compose.yaml</code> below into <code>./nostalgia</code> and starts it (<a href="/install.sh">read it</a>):
           </p>
           <pre><code>curl -fsSL https://frag16.com/install.sh | sh</code></pre>
           <p>Or by hand: save this as <code>compose.yaml</code> and run <code>docker compose up -d</code>:</p>
@@ -132,7 +132,7 @@ const sections = [
             </li>
             <li><b>Windows</b> (x64): if SmartScreen stops the installer, choose <b>More info › Run anyway</b>.</li>
             <li>
-              <b>Linux</b> (x64): make the AppImage executable (<code>chmod +x frag16-server-linux-x64.AppImage</code>)
+              <b>Linux</b> (x64): make the AppImage executable (<code>chmod +x nostalgia-game-server-linux-x64.AppImage</code>)
               and run it.
             </li>
           </ul>
@@ -187,7 +187,7 @@ const sections = [
           </p>
           <p>
             On the server list, choose <strong>Admin lock → Set password</strong>. Get the one-time code on the host
-            with <code>docker exec frag16-server cat /data/admin-setup-code</code>. Set a password of at least 12
+            with <code>docker exec nostalgia-game-server cat /data/admin-setup-code</code>. Set a password of at least 12
             characters, then sign out and test the two-symbol check. Direct play links stay public.
           </p>
           <p>
@@ -202,7 +202,7 @@ const sections = [
         <div class="panel-head"><h2 id="update-title">Updates and settings</h2></div>
         <div class="panel-body prose">
           <p>
-            Frag16 Server checks GitHub for a new release when it starts and every 6 hours. The bell in its header
+            Nostalgia Server checks GitHub for a new release when it starts and every 6 hours. The bell in its header
             opens <b>Updates</b>: whether a newer release is out, how to update this
             install, and what each release brought. A server that can't reach GitHub, offline or on a LAN, says it
             couldn't check and still shows the notes it read before. It never updates itself.
@@ -225,10 +225,10 @@ const sections = [
           <table>
             <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
             <tbody>
-              <tr><td><code>FRAG16_LISTED</code></td><td>listed</td><td><code>0</code> keeps every server off frag16.com and Xash3D's master servers</td></tr>
-              <tr><td><code>FRAG16_REGISTRY</code></td><td>frag16.com</td><td><code>0</code> keeps a listed server off frag16.com only</td></tr>
-              <tr><td><code>FRAG16_GAME_DATA</code></td><td>unset</td><td><code>steam</code> downloads missing game data at start</td></tr>
-              <tr><td><code>FRAG16_WEB_PORT</code></td><td><code>8080</code></td><td>The control page's port inside the container</td></tr>
+              <tr><td><code>NOSTALGIA_LISTED</code></td><td>listed</td><td><code>0</code> keeps every server off frag16.com and Xash3D's master servers</td></tr>
+              <tr><td><code>NOSTALGIA_REGISTRY</code></td><td>frag16.com</td><td><code>0</code> keeps a listed server off frag16.com only</td></tr>
+              <tr><td><code>NOSTALGIA_GAME_DATA</code></td><td>unset</td><td><code>steam</code> downloads missing game data at start</td></tr>
+              <tr><td><code>NOSTALGIA_WEB_PORT</code></td><td><code>8080</code></td><td>The control page's port inside the container</td></tr>
             </tbody>
           </table>
         </div>

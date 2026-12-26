@@ -18,13 +18,13 @@ type Cs16Snapshot = SnapshotOf<'cs16'>
 
 const mac = process.platform === 'darwin'
 const electron = createRequire(import.meta.url)('electron') as string
-/** main.ts puts the tray module on globalThis when FRAG16_TEST is set. Inlined where used, since
+/** main.ts puts the tray module on globalThis when NOSTALGIA_TEST is set. Inlined where used, since
  * Playwright serialises the functions it runs in the main process. */
-type TrayScope = { frag16Tray: typeof Tray }
+type TrayScope = { nostalgiaTray: typeof Tray }
 
 async function trayClick(app: ElectronApplication, id: string): Promise<void> {
   await app.evaluate((_electron, action) => {
-    ;(globalThis as unknown as TrayScope).frag16Tray.current()?.getMenuItemById(action)?.click()
+    ;(globalThis as unknown as TrayScope).nostalgiaTray.current()?.getMenuItemById(action)?.click()
   }, id)
 }
 
@@ -71,7 +71,7 @@ async function checkListener() {
 
 async function test(): Promise<void> {
   await checkListener()
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-'))
   const amxx = !!process.env.AMXX
   if (process.env.LIVE && process.env.ENGINE) {
     fs.cpSync(process.env.ENGINE, path.join(temp, 'engine-v1'), { recursive: true })
@@ -81,7 +81,7 @@ async function test(): Promise<void> {
     app = await _electron.launch({
       executablePath: electron,
       args: ['--user-data-dir=' + temp, '.'],
-      env: { ...process.env, FRAG16_TEST: '1', FRAG16_REGISTRY: '0' }
+      env: { ...process.env, NOSTALGIA_TEST: '1', NOSTALGIA_REGISTRY: '0' }
     })
     const page = await app.firstWindow()
     const logText = async () => (await page.textContent('#logs')) ?? ''
@@ -95,8 +95,8 @@ async function test(): Promise<void> {
       await page.click('#setupSkip')
       await page.waitForSelector('#setup', { state: 'hidden' })
     }
-    // Every system Frag16 Server runs on keeps it in the tray, where closing the window only hides it.
-    const tray = await page.evaluate(async () => (await window.frag16.snapshot()).hasTray)
+    // Every system Nostalgia Server runs on keeps it in the tray, where closing the window only hides it.
+    const tray = await page.evaluate(async () => (await window.nostalgia.snapshot()).hasTray)
     assert.equal(tray, true)
     if (tray) {
       // On Xvfb the first pointer click can stall waiting for two stable animation frames.
@@ -148,11 +148,11 @@ async function test(): Promise<void> {
     await page.keyboard.press('Escape')
     await page.waitForSelector('#appWindow', { state: 'hidden' })
     await page.click('[data-section="general"]')
-    await page.fill('#serverName', 'Frag16 Server Test')
+    await page.fill('#serverName', 'Nostalgia Server Test')
     await page.fill('#port', '27057')
     await page.selectOption('#mapChoice', 'de_dust2')
     await page.click('#save')
-    await page.waitForFunction(() => document.querySelector('#name')?.textContent === 'Frag16 Server Test')
+    await page.waitForFunction(() => document.querySelector('#name')?.textContent === 'Nostalgia Server Test')
     assert.equal(await page.innerText('#toast'), 'Settings saved.')
     assert.equal(await page.isHidden('#error'), true)
     // Rules save with the rest of the form.
@@ -175,14 +175,14 @@ async function test(): Promise<void> {
     assert.equal(await page.innerText(freezeTime + ' output'), '1 s')
     await page.click('[data-section="bots"]')
     // Without an engine (LIVE=1 installs or copies one), bots can't be set up yet.
-    if (!(await page.evaluate(() => window.frag16.snapshot())).installed) {
+    if (!(await page.evaluate(() => window.nostalgia.snapshot())).installed) {
       assert.match(await page.innerText('#botsBlockedText'), /Install the engine/)
       assert.equal(await page.isDisabled('#botRows [role="switch"][aria-label="Bots"]'), true)
     }
     await page.click('#save')
     let rules = { friendlyFire: false, roundTime: 0, freezeTime: 6 }
     for (let attempt = 0; attempt < 50 && !rules.friendlyFire; attempt++) {
-      rules = await page.evaluate(async () => ((await window.frag16.snapshot()) as Cs16Snapshot).settings.rules)
+      rules = await page.evaluate(async () => ((await window.nostalgia.snapshot()) as Cs16Snapshot).settings.rules)
       await delay(100)
     }
     assert.deepEqual([rules.friendlyFire, rules.roundTime, rules.freezeTime], [true, 2.75, 1])
@@ -194,7 +194,7 @@ async function test(): Promise<void> {
     await page.waitForSelector('#general:not([hidden])')
     assert.equal(await page.isHidden('#rules'), true)
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'serverName')
-    await page.fill('#serverName', 'Frag16 Server Test')
+    await page.fill('#serverName', 'Nostalgia Server Test')
     await page.click('[data-section="general"]')
     await page.click('[data-section="roster"]')
     assert.match(await page.innerText('#empty'), /Players|playing/)
@@ -260,7 +260,7 @@ async function test(): Promise<void> {
     await page.waitForSelector('#admins:not([hidden])')
     assert.equal(await page.isHidden('#settings > .actions'), true)
     assert.match(await page.innerText('#adminList'), /No admins/)
-    if (!(await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)).amxxAvailable) {
+    if (!(await page.evaluate(() => window.nostalgia.snapshot() as Promise<Cs16Snapshot>)).amxxAvailable) {
       assert.equal(await page.isDisabled('#invite'), true)
       assert.equal(await page.isVisible('#adminsBlocked'), true)
       assert.equal(await page.isDisabled('#localAdminSwitch button'), true)
@@ -271,7 +271,7 @@ async function test(): Promise<void> {
         await page.locator('#localAdminSwitch button').press('Space')
         await page.waitForSelector(`#localAdminSwitch button[aria-checked="${on}"]:enabled`, { timeout: 5000 })
         assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('role')), 'switch')
-        const { settings } = await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)
+        const { settings } = await page.evaluate(() => window.nostalgia.snapshot() as Promise<Cs16Snapshot>)
         assert.equal(String(settings.localAdmin), on)
       }
       await page.click('#invite')
@@ -291,7 +291,7 @@ async function test(): Promise<void> {
     await page.waitForSelector('#toast')
     if (amxx) {
       await page.click('[data-section="plugins"]')
-      for (const id of ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'frag16_admin']) {
+      for (const id of ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin']) {
         const input = page.locator('input[value="' + id + '"]')
         assert.ok(await input.isChecked())
         assert.ok(await input.isDisabled())
@@ -300,9 +300,9 @@ async function test(): Promise<void> {
       assert.equal(await page.locator('input[value="serverinfo"]').count(), 0)
       assert.equal(
         await page.evaluate(async () => {
-          const { settings } = (await window.frag16.snapshot()) as Cs16Snapshot
+          const { settings } = (await window.nostalgia.snapshot()) as Cs16Snapshot
           settings.amxx.plugins = ['ultimate_sounds']
-          return window.frag16.save(settings).then(
+          return window.nostalgia.save(settings).then(
             () => false,
             () => true
           )
@@ -321,7 +321,7 @@ async function test(): Promise<void> {
         await page.check('input[value="' + on + '"]')
         await page.waitForSelector('input[value="welcome"]:enabled')
         assert.equal(await page.isChecked('input[value="' + off + '"]'), false)
-        const { settings } = await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)
+        const { settings } = await page.evaluate(() => window.nostalgia.snapshot() as Promise<Cs16Snapshot>)
         assert.ok(settings.amxx.plugins.includes(on) && !settings.amxx.plugins.includes(off))
       }
       // War3FT's cog opens its settings in the list's place: a card for each XP choice, each drawing both climbs. A
@@ -349,14 +349,14 @@ async function test(): Promise<void> {
       ])
       await page.click(card('saved'))
       await page.waitForFunction(() =>
-        (window.frag16.snapshot() as Promise<Cs16Snapshot>).then(
+        (window.nostalgia.snapshot() as Promise<Cs16Snapshot>).then(
           ({ settings }) => settings.amxx.options.war3ft?.xp === 'saved'
         )
       )
       await page.waitForSelector(card('saved') + '[aria-checked="true"]:enabled')
       await page.keyboard.press('ArrowLeft')
       await page.waitForFunction(() =>
-        (window.frag16.snapshot() as Promise<Cs16Snapshot>).then(
+        (window.nostalgia.snapshot() as Promise<Cs16Snapshot>).then(
           ({ settings }) => settings.amxx.options.war3ft?.xp === 'quick'
         )
       )
@@ -364,11 +364,11 @@ async function test(): Promise<void> {
       await page.waitForSelector(card('quick') + '[aria-checked="true"]:enabled')
       await page.keyboard.press('ArrowRight')
       await page.waitForFunction(() =>
-        (window.frag16.snapshot() as Promise<Cs16Snapshot>).then(
+        (window.nostalgia.snapshot() as Promise<Cs16Snapshot>).then(
           ({ settings }) => settings.amxx.options.war3ft?.xp === 'saved'
         )
       )
-      const { settings } = await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)
+      const { settings } = await page.evaluate(() => window.nostalgia.snapshot() as Promise<Cs16Snapshot>)
       assert.deepEqual(settings.amxx.options.war3ft, { xp: 'saved', rate: 'normal', start: '0' })
       await page.waitForSelector(card('saved') + '[aria-checked="true"]:enabled')
       // The XP rate's cards have no chart. Double XP redraws the XP cards' climbs, and so does going back.
@@ -395,7 +395,7 @@ async function test(): Promise<void> {
     await page.click('[data-section="terminal"]')
     await page.reload()
     await page.waitForSelector('#name:not(:empty)')
-    assert.equal(await page.innerText('#name'), 'Frag16 Server Test')
+    assert.equal(await page.innerText('#name'), 'Nostalgia Server Test')
     assert.equal(await page.isChecked('#rotate'), true)
     if (amxx) {
       assert.equal(await page.isChecked('input[value="zombie_plague"]'), true)
@@ -411,19 +411,19 @@ async function test(): Promise<void> {
       // The server allows 30 seconds for a cold engine launch.
       await page.waitForSelector('#status[data-status="Online"]', { timeout: 30000 })
       const current = async () => query(27057)
-      assert.equal((await current())?.name, 'Frag16 Server Test')
+      assert.equal((await current())?.name, 'Nostalgia Server Test')
       console.log('Online', await current())
       if (amxx) {
         await page.click('[data-section="plugins"]')
         assert.equal(await page.innerText('#amxxStatus'), 'Loaded')
         assert.equal(await page.isDisabled('input[value="zombie_plague"]'), true)
-        assert.deepEqual(await page.evaluate(async () => (await window.frag16.snapshot()).state.unconfirmed), [])
+        assert.deepEqual(await page.evaluate(async () => (await window.nostalgia.snapshot()).state.unconfirmed), [])
         const fits = await page.locator('.plugin-list').evaluate(list => list.scrollHeight <= list.clientHeight)
         assert.ok(fits, 'All plugin rows should fit the default desktop window')
         const rejected = await page.evaluate(async () => {
-          const { settings } = (await window.frag16.snapshot()) as Cs16Snapshot
-          settings.amxx.plugins = ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'frag16_admin']
-          return window.frag16.save(settings).then(
+          const { settings } = (await window.nostalgia.snapshot()) as Cs16Snapshot
+          settings.amxx.plugins = ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin']
+          return window.nostalgia.save(settings).then(
             () => false,
             () => true
           )
@@ -441,15 +441,15 @@ async function test(): Promise<void> {
         assert.doesNotMatch(await logText(), /bad load|stopped/)
       }
       await page.click('[data-section="general"]')
-      await page.fill('#serverName', 'Frag16 Server Renamed')
+      await page.fill('#serverName', 'Nostalgia Server Renamed')
       await page.click('#save')
-      await page.waitForFunction(() => document.querySelector('#name')?.textContent === 'Frag16 Server Renamed')
-      assert.equal((await current())?.name, 'Frag16 Server Renamed')
+      await page.waitForFunction(() => document.querySelector('#name')?.textContent === 'Nostalgia Server Renamed')
+      assert.equal((await current())?.name, 'Nostalgia Server Renamed')
       console.log('Renamed')
       if (tray) {
         await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.minimize())
         await checkWindow(app, false)
-        assert.equal((await current())?.name, 'Frag16 Server Renamed')
+        assert.equal((await current())?.name, 'Nostalgia Server Renamed')
       }
       if (process.env.ROTATE) {
         for (let attempt = 0; attempt < 37; attempt++) {
@@ -461,12 +461,12 @@ async function test(): Promise<void> {
       }
       if (tray) {
         await checkWindow(app, false)
-        // The independent UDP check can see the new map before Frag16 Server's next poll.
+        // The independent UDP check can see the new map before Nostalgia Server's next poll.
         const expected = process.env.ROTATE ? /Online.*de_inferno/ : /Online.*de_dust2/
         let summary = ''
         for (let attempt = 0; attempt < 20; attempt++) {
           summary = await app.evaluate(
-            () => (globalThis as unknown as TrayScope).frag16Tray.current()?.items[1]?.label ?? ''
+            () => (globalThis as unknown as TrayScope).nostalgiaTray.current()?.items[1]?.label ?? ''
           )
           if (expected.test(summary)) break
           await delay(250)
@@ -487,7 +487,7 @@ async function test(): Promise<void> {
       if (amxx) {
         const output = await logText()
         for (const name of ['Welcome plugin', 'Ultimate Sounds 1.7', 'StatsX', 'Zombie Plague 5.0.8']) {
-          assert.ok(output.split('[Frag16] ' + name + ' ready').length >= 3)
+          assert.ok(output.split('[Nostalgia] ' + name + ' ready').length >= 3)
         }
         await page.click('[data-section="plugins"]')
         await page.uncheck('input[value="welcome"]')
@@ -497,7 +497,7 @@ async function test(): Promise<void> {
         await page.click('#toggle')
         await page.waitForSelector('#status[data-status="Online"]')
         await page.waitForFunction(() =>
-          /Frag16 Server admin.*running/.test(document.querySelector('#logs')?.textContent ?? '')
+          /Nostalgia Server admin.*running/.test(document.querySelector('#logs')?.textContent ?? '')
         )
         assert.doesNotMatch(await logText(), /Welcome plugin ready/)
         await page.click('#toggle')
@@ -513,7 +513,7 @@ async function test(): Promise<void> {
         assert.match(await logText(), /StatsX.*statsx\.amxx +running/)
         assert.match(await logText(), /Vote kick.*votekick\.amxx +running/)
         assert.match(await logText(), /Grenade drops.*nadedrop\.amxx +running/)
-        assert.match(await logText(), /Admins.*frag16_admin\.amxx +running/)
+        assert.match(await logText(), /Admins.*nostalgia_admin\.amxx +running/)
         assert.match(await logText(), /Ultimate Sounds 1.7 ready/)
         assert.doesNotMatch(await logText(), /Zombie Plague 5.0.8 ready/)
         await page.click('#toggle')

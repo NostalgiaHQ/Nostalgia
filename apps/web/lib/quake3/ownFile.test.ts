@@ -1,4 +1,4 @@
-import { DEMO_PACK, MAIN_PACK_CHANGED } from "@frag16/protocol/quake3Files";
+import { DEMO_PACK, MAIN_PACK_CHANGED } from "@nostalgia/protocol/quake3Files";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { describe, expect, it } from "vitest";

@@ -11,7 +11,7 @@ export async function identity(start: number): Promise<Identity> {
   const expires = start + 13 * DAY
   const leaf = await X509CertificateGenerator.createSelfSigned({
     serialNumber: randomBytes(16).toString('hex'),
-    name: 'CN=Frag16',
+    name: 'CN=Nostalgia',
     // WebKit requires a SAN even when the certificate is authenticated by its hash.
     extensions: [new SubjectAlternativeNameExtension([{ type: 'ip', value: '127.0.0.1' }])],
     notBefore: new Date(start - 3600000),

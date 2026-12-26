@@ -28,7 +28,7 @@ export type Fullscreen = {
   toggle(): Promise<void>;
   /**
    * Enters full screen with Esc locked to the page, unless the page is full screen already. The browser allows it only
-   * from a click or a key; Frag16's game client gives its game page one as it opens. Refused, the page stays as it was.
+   * from a click or a key; Nostalgia's game client gives its game page one as it opens. Refused, the page stays as it was.
    */
   enter(): Promise<void>;
   /** Esc is locked to the page now: a press of it stays with the page, and holding it down leaves full screen. */

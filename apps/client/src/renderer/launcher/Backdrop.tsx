@@ -1,6 +1,6 @@
-// A screen's backdrop: a map's picture, full bleed (the loading screen's, @frag16/protocol maps), under a scrim that
+// A screen's backdrop: a map's picture, full bleed (the loading screen's, @nostalgia/protocol maps), under a scrim that
 // keeps the glass panels readable. Dimmed and blurred behind the screens that aren't about a map.
-import { mapPicture } from "@frag16/protocol/maps";
+import { mapPicture } from "@nostalgia/protocol/maps";
 import { useState } from "react";
 import { PICTURES } from "../pictures";
 import css from "./Launcher.module.scss";

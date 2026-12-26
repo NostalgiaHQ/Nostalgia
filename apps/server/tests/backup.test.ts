@@ -78,7 +78,7 @@ test('a cancelled download does not go on to the backup', async t => {
 })
 
 test('the engine and the map pack each have their place in the backup', async t => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-backup-test-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-backup-test-'))
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }))
   const requests = serve(t, offline, offline, offline, offline)
   await assert.rejects(fetchPack(path.join(folder, 'pack')))

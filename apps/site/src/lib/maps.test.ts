@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MAP_PICTURE_SIZES, MAP_PICTURES, mapPicture } from "@frag16/protocol/maps";
+import { MAP_PICTURE_SIZES, MAP_PICTURES, mapPicture } from "@nostalgia/protocol/maps";
 import { describe, expect, it } from "vitest";
 import { PICTURES, THUMB } from "./maps";
 

@@ -1,4 +1,4 @@
-// Frag16 Server's page for playing a Quake III Arena server: the web client's Quake III Arena screen, joining the server
+// Nostalgia Server's page for playing a Quake III Arena server: the web client's Quake III Arena screen, joining the server
 // it is served by over WebTransport. scripts/build.ts bundles it, apart from Counter-Strike's page.
 import { createRoot } from "react-dom/client";
 import "./page.scss";
@@ -42,7 +42,7 @@ else {
   const mode = quake3.modes.find(({ id }) => id === server.mode);
   // On the root, beside the theme: the light theme has darker accents for each mode.
   document.documentElement.dataset.mode = server.mode;
-  document.title = `${server.name} · Frag16 Server`;
+  document.title = `${server.name} · Nostalgia Server`;
   const storage = pageStorage();
   const store = openPackStore(typeof caches === "undefined" ? undefined : caches);
   const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);

@@ -1,14 +1,14 @@
-// Renders the pictures of every map the manifest lists (@frag16/protocol/maps) from a local game folder, into the
+// Renders the pictures of every map the manifest lists (@nostalgia/protocol/maps) from a local game folder, into the
 // folder frag16.com serves them from (the play page's build copies them from there too). It only reads the game
 // folder: no game file is copied anywhere.
 //   npm run map-pictures -- <game folder> [--pack <folder>] [--out <folder>] [--map <name>]...
-// The game folder is the one with cstrike/ and valve/ in it, from a licensed copy of the game. --pack is Frag16's map
-// pack (github.com/TautvydasDerzinskas/frag16-maps, or the build/map-pack folder Frag16 Server fetches it into), for
+// The game folder is the one with cstrike/ and valve/ in it, from a licensed copy of the game. --pack is Nostalgia's map
+// pack (github.com/TautvydasDerzinskas/frag16-maps, or the build/map-pack folder Nostalgia Server fetches it into), for
 // the pack's maps: the folder with cstrike/ in it.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { readMapInfo } from "@frag16/content";
-import { MAP_PICTURES } from "@frag16/protocol/maps";
+import { readMapInfo } from "@nostalgia/content";
+import { MAP_PICTURES } from "@nostalgia/protocol/maps";
 import { renderMap, TWEAKS } from "./pictures";
 
 /** WADs every Counter-Strike map can use without naming them. */

@@ -1,11 +1,11 @@
-// With frag16_warmup 0 in amxx.cfg from the start, the plugin does nothing: the game's own start happens and the
+// With nostalgia_warmup 0 in amxx.cfg from the start, the plugin does nothing: the game's own start happens and the
 // host's settings stay as they were.
 #include <amxmodx>
 #include "check_warmup.inc"
 
 public plugin_init()
 {
-	register_plugin("Check: warmup off", "1.0", "Frag16 Server")
+	register_plugin("Check: warmup off", "1.0", "Nostalgia Server")
 	check_expect("warmup off starts no warmup")
 	check_expect("warmup off keeps the host's round setting")
 	check_expect("warmup off keeps respawns and C4")
@@ -22,7 +22,7 @@ public plugin_cfg()
 
 public after()
 {
-	check_int("warmup off starts no warmup", get_cvar_num("frag16_warming_up"), 0)
+	check_int("warmup off starts no warmup", get_cvar_num("nostalgia_warming_up"), 0)
 	warmup_infinite_is(g_Infinite, "warmup off keeps the host's round setting")
 	warmup_rules_restored("warmup off keeps respawns and C4")
 	// The warmup plugin's restart would be one "Game will restart in"; the game's own start is "Game Commencing".

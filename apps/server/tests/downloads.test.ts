@@ -7,7 +7,7 @@ import { clientPath, createDownloads, downloadUrl, validDownloadUrl } from '../s
 
 /** A server's game folder and the map pack's, laid out as cstrike/, with `files` written into each. */
 function folders(files: { server: string[]; pack: string[] }) {
-  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-downloads-'))
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-downloads-'))
   const write = (root: string, names: string[]) => {
     for (const name of names) {
       fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true })

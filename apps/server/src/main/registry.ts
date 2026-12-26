@@ -8,7 +8,7 @@ import type { GameMode } from '../shared/modes.ts'
 import type { Listing, LogLevel, ServerState, Settings } from '../shared/types.ts'
 
 export const DEFAULT_REGISTRY = 'https://frag16.com/api/servers'
-export const STATUS_PATH = '/frag16/status'
+export const STATUS_PATH = '/nostalgia/status'
 /** How long to wait before trying again after the registry couldn't be reached, in turn, in minutes. */
 export const RETRY_MINUTES = [1, 2, 5, 10]
 /** How long to wait before checking again after the registry couldn't reach this server, in minutes. */
@@ -30,7 +30,7 @@ export type Status = Services & {
 /** What a game adds to the status: Quake III Arena, whose files the server runs on. */
 export type GameStatus = { edition?: 'demo' | 'full' }
 
-/** The registry's address from FRAG16_REGISTRY: unset is frag16.com's, `0` or empty turns listing there off. */
+/** The registry's address from NOSTALGIA_REGISTRY: unset is frag16.com's, `0` or empty turns listing there off. */
 export function registryUrl(value: string | undefined): string | undefined {
   if (value === undefined) return DEFAULT_REGISTRY
   return value === '' || value === '0' ? undefined : value
@@ -83,7 +83,7 @@ export function send(method: 'POST' | 'DELETE', url: string, body?: unknown, tok
         family: 4,
         timeout,
         headers: {
-          'User-Agent': 'Frag16-Server',
+          'User-Agent': 'Nostalgia-Server',
           ...(data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {})
         }

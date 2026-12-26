@@ -152,7 +152,7 @@ export type CommonSnapshot = {
   servicePort?: number
   maps: string[]
   installed: boolean
-  /** The installed engine is another build than the one this version of Frag16 Server was tested with. */
+  /** The installed engine is another build than the one this version of Nostalgia Server was tested with. */
   engineOutdated: boolean
   address: string
   state: ServerState
@@ -169,7 +169,7 @@ export type Snapshot = CommonSnapshot & GameSnapshot
 /** The snapshot of a server of one game. */
 export type SnapshotOf<Id extends GameId> = Extract<Snapshot, { game: Id }>
 
-/** How this Frag16 Server was installed, which decides how it updates. */
+/** How this Nostalgia Server was installed, which decides how it updates. */
 export type Install = 'desktop' | 'docker'
 
 /**
@@ -248,8 +248,8 @@ export type Progress = { stage: string; done: number; total: number }
 /** News of the download of a game's files in a container: how far it is, or null as it ends. */
 export type GameProgress = { game: GameId; progress: Progress | null }
 
-/** What the preload script exposes to the renderer as `window.frag16`. */
-export type Frag16Api = {
+/** What the preload script exposes to the renderer as `window.nostalgia`. */
+export type NostalgiaApi = {
   mac: boolean
   /** The page runs in a browser, served by the Docker image's web server, not in the desktop app. */
   web: boolean
@@ -274,7 +274,7 @@ export type Frag16Api = {
   clear(): Promise<void>
   copy(kind: 'address' | 'logs'): Promise<void>
   hide(): Promise<unknown>
-  /** The play page's address, where this Frag16 Server serves one (the Docker image built with apps/play), or null. */
+  /** The play page's address, where this Nostalgia Server serves one (the Docker image built with apps/play), or null. */
   playPage(): Promise<string | null>
   /** Turns a picture, fitted to the advertisement size, into a stored sprite; the setting's value is its hash. */
   advertPicture(image: AdvertImage): Promise<AdvertPictureInfo>
@@ -291,7 +291,7 @@ export type Frag16Api = {
   onProgress(callback: (progress: Progress | null) => void): void
 }
 
-/** IPC channels the renderer may invoke; each maps to an `Frag16Api` method of the same name. */
+/** IPC channels the renderer may invoke; each maps to an `NostalgiaApi` method of the same name. */
 export const channels = [
   'snapshot',
   'browse',

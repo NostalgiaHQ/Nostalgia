@@ -65,7 +65,7 @@ export function startVariables(settings: Quake3Settings, root: string, base: str
     ['capturelimit', String(limits.captures)],
     // Players' games read only the packs the server has: the game's own and the engine's game code (packCode).
     ['sv_pure', '1'],
-    // Colours as terminal codes, which Frag16 Server takes out of each line, not as the game's own carets.
+    // Colours as terminal codes, which Nostalgia Server takes out of each line, not as the game's own carets.
     ['com_ansiColor', '1']
   ]
 }

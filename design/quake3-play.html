@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quake 3 play page · Frag16 design options</title>
+<title>Quake 3 play page · Nostalgia design options</title>
 <!-- Three options for the page around the Quake 3 canvas: before you play, loading, in game and the Esc menu, each at
      desktop and phone size. The script at the end draws every mockup twice from one template (desktop and phone).
      The grey block stands for the game's canvas; no game artwork is used. Rows have ids (a-before, b-loading ...). -->
@@ -221,7 +221,7 @@ body[data-show=a] .opt:not(#a),body[data-show=b] .opt:not(#b),body[data-show=c] 
 .ph.A .live{gap:8px;padding-inline:10px}
 .ph.A .whoo span{display:block;margin:2px 0 0}
 
-/* ---------- B: the glass of Frag16 Server ---------- */
+/* ---------- B: the glass of Nostalgia Server ---------- */
 .B{--text:light-dark(#18181b,#fafafa);--text-2:light-dark(#3f3f46,#e4e4e7);--muted:light-dark(#52525b,#c2c2ca);
   --glass:light-dark(rgb(255 255 255 / 88%),rgb(20 20 24 / 52%));--window:light-dark(rgb(255 255 255 / 94%),rgb(26 26 30 / 72%));
   --line:light-dark(rgb(0 0 0 / 12%),rgb(255 255 255 / 14%));--rowc:light-dark(rgb(0 0 0 / 3%),rgb(255 255 255 / 6%));
@@ -433,7 +433,7 @@ body[data-show=a] .opt:not(#a),body[data-show=b] .opt:not(#b),body[data-show=c] 
 <p>Quake 3 draws its own HUD, scoreboard, weapon bar and console inside the canvas, so the page around it is thin: a short setup, a loading screen, a small readout in the corner and the Esc menu. This page is for choosing how those four moments look and flow. Each option holds the same controls, including the two that answer what went wrong in the spike: a picture size with its cost shown, and a Show my weapon switch with the field of view.</p>
 <div class="sums">
 <a class="sum" href="#a"><h3><i>A</i>One shell</h3><p>Counter-Strike's own window, loading strip and Esc menu in Retro Panel, with Quake 3's shorter list of settings.</p><p><b>Trade-off:</b> both games feel like one product today and the most code is shared, but this is the look the play screens are due to leave, so it would be restyled later.</p></a>
-<a class="sum best" href="#b"><h3><i>B</i>Glass <span class="tag">Suggested</span></h3><p>The frosted glass of Frag16 Server carried into the play page: the server's name over its picture, and one glass card for setup, loading and the Esc menu.</p><p><b>Trade-off:</b> it is where the play screens are heading, so nothing is redone later, but the glass controls are new to the play page and Counter-Strike keeps Retro Panel until it follows.</p></a>
+<a class="sum best" href="#b"><h3><i>B</i>Glass <span class="tag">Suggested</span></h3><p>The frosted glass of Nostalgia Server carried into the play page: the server's name over its picture, and one glass card for setup, loading and the Esc menu.</p><p><b>Trade-off:</b> it is where the play screens are heading, so nothing is redone later, but the glass controls are new to the play page and Counter-Strike keeps Retro Panel until it follows.</p></a>
 <a class="sum" href="#c"><h3><i>C</i>Straight in</h3><p>Returning players skip setup: Play goes to a slim loading bar and into the game. Every setting lives in a side panel on Esc, beside the game and without blur.</p><p><b>Trade-off:</b> the quickest way in and the least page over the canvas, but the picture controls stay out of sight until Esc, the defaults must suit everyone, and it is a third look.</p></a>
 </div>
 <div class="rec"><h3>I would pick B</h3>
@@ -504,7 +504,7 @@ settings:ph=>`${cv()}<div class="cover"><div class="menu">${aLive}<div class="pa
 /* ---- B ---- */
 const bRows=ph=>`<div class="res"><div class="r"><b>Picture size</b>${sizes(ph)}</div><div class="meter" title="Pixels drawn each frame, against Native"><i></i></div><p class="say">${sizeSay(1,ph)}</p></div>
 <div class="r"><b>Show my weapon</b>${sw('Show my weapon')}</div><div class="r"><b>Field of view</b>${fov()}</div><div class="r"><b>Mouse sensitivity</b>${sens()}</div>`;
-const bScene=(status)=>`<div class="wall"></div><div class="shade"></div><div class="top"><span class="brand">${mark}Frag16</span><button type="button" class="round" aria-label="Back to servers">${ic('x')}</button></div>
+const bScene=(status)=>`<div class="wall"></div><div class="shade"></div><div class="top"><span class="brand">${mark}Nostalgia</span><button type="button" class="round" aria-label="Back to servers">${ic('x')}</button></div>
 <div class="hero"><p class="status"><i class="dot"></i>${status}</p><p class="name">${SRV}</p><dl class="facts"><div><dt>Map</dt><dd>${MAP}</dd></div><div><dt>Players</dt><dd>6 of 12</dd></div><div><dt>Ping</dt><dd>24 ms</dd></div></dl></div>`;
 const bStep=(state,name,right='')=>`<li class="${state}"><i>${state==='done'?ic('check'):''}</i>${name}${right&&`<span class="num">${right}</span>`}</li>`;
 const bHead=`<div><p class="status"><i class="dot"></i>The match goes on</p><p class="t">${SRV}</p><p class="s">${MAP} · 24 ms</p></div>`;
@@ -553,7 +553,7 @@ const options=[
   ['game','In game','Counter-Strike’s corner chips and its frame rate counter, with ping added.',A.game],
   ['esc','Esc menu','The Esc menu as it is today, with Settings where Picture was.',A.pause],
   ['settings','Esc menu, Settings','The same rows as before you play, and the frame rate as it is now.',A.settings]]},
-{id:'b',cls:'B',name:'Glass',tag:'Suggested',say:'The look of Frag16 Server. The server’s name stands over its picture, as on the Docker page, and one glass card on the right changes from setup to progress. The Esc menu is the same card over the game. It follows the colour scheme the way Frag16 Server does: glass over the picture in dark, plain cards in light.',
+{id:'b',cls:'B',name:'Glass',tag:'Suggested',say:'The look of Nostalgia Server. The server’s name stands over its picture, as on the Docker page, and one glass card on the right changes from setup to progress. The Esc menu is the same card over the game. It follows the colour scheme the way Nostalgia Server does: glass over the picture in dark, plain cards in light.',
  rows:[['before','Before you play','One card. Picture size has a bar for the pixels drawn each frame.',B.before],
   ['loading','Loading, first visit','The card turns into progress: megabytes, speed, time left and the steps to come.',B.load],
   ['cached','Loading, files on the device','Nothing to download, and the card says so. A first visit reaches this point once its download ends.',B.cached],

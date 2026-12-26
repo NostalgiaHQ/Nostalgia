@@ -4,7 +4,7 @@
 // under it (the kill feed, with infections, is KillFeed's on every server), the role tag over the player's real health (A), ammo packs in place
 // of money, and a green edge on the screen while we're a zombie. The nemesis and the survivor wear their own colours,
 // red and gold, with their own pictures and a portrait of their model (design/zombie-menus.html, R1). The numbers
-// come from Frag16 Server's bridge (see lib/game/match/zombie.ts).
+// come from Nostalgia Server's bridge (see lib/game/match/zombie.ts).
 import { useState } from "react";
 import { namer, type PlayerSource } from "@/lib/game/engine/players";
 import { type ModelLook, type Pictures, playerModelPath } from "@/lib/game/model/pictures";
@@ -205,7 +205,7 @@ export function ZombieVitals({ store }: { store: MatchStore }) {
 
 /**
  * While dead or spectating, the same card for the player the camera follows, in place of Zombie Plague's own
- * "Spectating" text, which Frag16 Server leaves out for the web client.
+ * "Spectating" text, which Nostalgia Server leaves out for the web client.
  */
 export function WatchedZombieVitals({ store }: { store: MatchStore }) {
   const watched = useMatch(store, watchedZombie);

@@ -2,7 +2,7 @@
 // sensitivity, the weapon in their hands, a graphics profile and the settings under it, brightness and the frame rate
 // (design/picture-settings.html, option A), the FPS counter and the radar's luck roulette. Kept in the browser
 // between visits, read back with Zod, and turned into the console commands a join runs. Pure, so it is unit tested.
-import { checkPlayerName } from "@frag16/protocol";
+import { checkPlayerName } from "@nostalgia/protocol";
 import { z } from "zod";
 import { FlagChoice } from "../country";
 import { Crosshair, crosshairCommands, DEFAULT_CROSSHAIR } from "./crosshair";

@@ -22,7 +22,7 @@ import { type ProgressBar, withBarTime } from "./keypad";
 
 export type Player = { team: TeamName; frags: number; deaths: number; dead: boolean; bomb: boolean; vip: boolean };
 
-// frag16_warmup.sma sends seconds left, then -1 at the first live freeze time.
+// nostalgia_warmup.sma sends seconds left, then -1 at the first live freeze time.
 export const WARMUP_SLOT = 138;
 
 export type Hud = {
@@ -88,20 +88,20 @@ export type MatchState = {
   xpGain: XpGain | null;
   /** A TV cut-in on our portrait. Keep it separate so simultaneous XP still adds up. */
   war3Alert: { at: number; alert: War3Alert } | null;
-  /** Zombie Plague, from Frag16 Server's bridge (see zombie.ts); null on servers without it. */
+  /** Zombie Plague, from Nostalgia Server's bridge (see zombie.ts); null on servers without it. */
   zombie: Zombie | null;
-  /** Whether we may start a vote kick, from Frag16 Server's vote kick plugin (see voteKick.ts); null on servers without it. */
+  /** Whether we may start a vote kick, from Nostalgia Server's vote kick plugin (see voteKick.ts); null on servers without it. */
   voteKick: VoteKick | null;
   rotation: RotationNotice | null;
-  /** Our role and the admin command bar's lists, from Frag16 Server's admin plugin (see admin.ts); null on servers without it. */
+  /** Our role and the admin command bar's lists, from Nostalgia Server's admin plugin (see admin.ts); null on servers without it. */
   admin: Admin | null;
   /** One public shield bit per player slot, starting at slot 1. */
   adminBadges: number;
-  /** Our level, the leader and the winner, from Frag16 Server's GunGame (see gungame.ts); null on other servers. */
+  /** Our level, the leader and the winner, from Nostalgia Server's GunGame (see gungame.ts); null on other servers. */
   gunGame: GunGame | null;
   /** Public standings, separate so a rival changing level doesn't redraw our card. */
   gunGameRoster: GunGameRoster;
-  /** Our spawns, protection and the wait to come back, from Frag16 Server's CSDM (see csdm.ts); null on other servers. */
+  /** Our spawns, protection and the wait to come back, from Nostalgia Server's CSDM (see csdm.ts); null on other servers. */
   csdm: Csdm | null;
   /** The latest deaths and infections, oldest first, for the kill feed. */
   kills: readonly Kill[];
@@ -204,7 +204,7 @@ export const initialState = (): MatchState => ({
 });
 
 /**
- * The game hides the round clock once the bomb is planted. Frag16 Server's rules plugin then sends the bomb's fuse as a
+ * The game hides the round clock once the bomb is planted. Nostalgia Server's rules plugin then sends the bomb's fuse as a
  * round time, a second after the plant, as other servers' bomb timer plugins do. A round time this soon after a plant
  * is that fuse: the next round can't start sooner, since a planted bomb's round lasts at least another five seconds.
  */

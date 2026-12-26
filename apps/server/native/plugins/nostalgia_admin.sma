@@ -1,16 +1,16 @@
-// Frag16 Server's admins (design/admin-menu.html): roles, bans and the commands that the web HUD's command bar, and
-// Frag16 Server's Players tab and Settings › Admins, send. With no Steam IDs or accounts, a player is known by a secret
+// Nostalgia Server's admins (design/admin-menu.html): roles, bans and the commands that the web HUD's command bar, and
+// Nostalgia Server's Players tab and Settings › Admins, send. With no Steam IDs or accounts, a player is known by a secret
 // their browser keeps for this server and sends as userinfo "_oa", or on a desktop client by name and password ("_pw"),
 // as AMX Mod X's own admin plugin does. Keys starting with "_" never reach other players, and only SHA-256 hashes are
 // saved.
 //
-//   data/frag16_admins.ini   admins, invite codes and bans. Frag16 Server writes it while the server is stopped, this
-//                             plugin while it runs (Frag16 Server then sends the oa_ commands below to its console).
-//   data/frag16_players.ini  who is on, with their user ID and role, for Frag16 Server's Players tab
-//   data/frag16_hosts.ini    the server computer's own addresses, and data/frag16_bridge.ini the web bridge's local ports
-//                             (desktop app only): players on that computer are admins while frag16_local_admin is 1.
-//   data/frag16_maplist.ini  the server's maps, written by Frag16 Server at launch
-//   data/frag16_maps.ini     when each map last ran, for the command bar's "played yesterday"
+//   data/nostalgia_admins.ini   admins, invite codes and bans. Nostalgia Server writes it while the server is stopped, this
+//                             plugin while it runs (Nostalgia Server then sends the oa_ commands below to its console).
+//   data/nostalgia_players.ini  who is on, with their user ID and role, for Nostalgia Server's Players tab
+//   data/nostalgia_hosts.ini    the server computer's own addresses, and data/nostalgia_bridge.ini the web bridge's local ports
+//                             (desktop app only): players on that computer are admins while nostalgia_local_admin is 1.
+//   data/nostalgia_maplist.ini  the server's maps, written by Nostalgia Server at launch
+//   data/nostalgia_maps.ini     when each map last ran, for the command bar's "played yesterday"
 //
 // Each player's role goes to their HUD as StatusValue slot 44, again each time the game resets that HUD (reset_hud). An
 // admin's command bar asks for its lists with oa_list, and gets them as console lines starting "[oa] ", which the web HUD
@@ -21,8 +21,8 @@
 #include <cstrike>
 #include <fakemeta>
 #include <message_stocks>
-#include "frag16_admin.inc"
-#include "frag16_hud.inc"
+#include "nostalgia_admin.inc"
+#include "nostalgia_hud.inc"
 #include "votekick.inc"
 
 #define ENTRIES 128
@@ -46,7 +46,7 @@ new g_Secret[ENTRIES][HASH_LEN], g_Until[ENTRIES], g_EName[ENTRIES][NAME_LEN], g
 // Each player: their role now, a role for this visit only, the hash of their browser's secret, and the role last sent.
 new g_Role[MAX_PLAYERS + 1], g_SessionRole[MAX_PLAYERS + 1], g_Key[MAX_PLAYERS + 1][HASH_LEN], g_SentRole[MAX_PLAYERS + 1]
 new Float:g_LastTry[MAX_PLAYERS + 1]
-// Whether each player is on the server's own computer, and the variable (frag16_local_admin) that lets that count.
+// Whether each player is on the server's own computer, and the variable (nostalgia_local_admin) that lets that count.
 new bool:g_Local[MAX_PLAYERS + 1], g_LocalCvar
 // Whether someone took that away from them, or gave them a lower role, for this visit.
 new bool:g_LocalWaived[MAX_PLAYERS + 1]
@@ -60,10 +60,10 @@ new g_VoteMenu = -1, g_VoteMaps[OA_VOTE_MAPS][32], g_VoteCount, g_Votes[OA_VOTE_
 
 public plugin_init()
 {
-	register_plugin("Frag16 Server admin", "1.0", "Frag16 Server")
+	register_plugin("Nostalgia Server admin", "1.0", "Nostalgia Server")
 	g_MsgStatusValue = get_user_msgid("StatusValue")
-	// Plugins holding match state (GunGame levels, the map notice) implement a public frag16_new_game().
-	g_NewGameForward = CreateMultiForward("frag16_new_game", ET_IGNORE)
+	// Plugins holding match state (GunGame levels, the map notice) implement a public nostalgia_new_game().
+	g_NewGameForward = CreateMultiForward("nostalgia_new_game", ET_IGNORE)
 	// Listed for everyone (ADMIN_ALL with a description), checked here against the player's role.
 	register_concmd("oa_list", "cmd_list", ADMIN_ALL, "- sends an admin's command bar its lists", 0)
 	register_concmd("oa_kick", "cmd_kick", ADMIN_ALL, "<userid> - kicks a player", 0)
@@ -81,20 +81,20 @@ public plugin_init()
 	register_concmd("admin", "cmd_redeem", ADMIN_ALL, "<code> - joins the admins with an invite code", 0)
 	register_clcmd("say", "cmd_say")
 	register_clcmd("say_team", "cmd_say")
-	// Frag16 Server's, from the server console only.
+	// Nostalgia Server's, from the server console only.
 	register_srvcmd("oa_invite", "srv_invite")
 	register_srvcmd("oa_remove", "srv_remove")
 	register_srvcmd("oa_password", "srv_password")
 	register_srvcmd("oa_local", "srv_local")
 	register_event("ResetHUD", "reset_hud", "b")
-	g_LocalCvar = register_cvar("frag16_local_admin", "0")
+	g_LocalCvar = register_cvar("nostalgia_local_admin", "0")
 	load_entries()
 	load_maps()
 	write_players()
 	set_task(1.0, "send_roles", _, _, _, "b")
 	set_task(1.0, "keep_staff", _, _, _, "b")
 	set_task(60.0, "expire", _, _, _, "b")
-	server_print("[Frag16] Admins ready")
+	server_print("[Nostalgia] Admins ready")
 }
 
 // ---- Who is who ----
@@ -248,7 +248,7 @@ who(id, &match, value[HASH_LEN])
 	if (g_Key[id][0]) {
 		match = M_KEY
 		copy(value, HASH_LEN - 1, g_Key[id])
-	} else if (frag16_specific_id(authid)) {
+	} else if (nostalgia_specific_id(authid)) {
 		match = M_ID
 		copy(value, HASH_LEN - 1, authid)
 	} else {
@@ -266,7 +266,7 @@ bool:allowed(id, action, target = 0)
 	new targetRole = target ? g_Role[target] : OA_NONE
 	if (oa_may(id ? g_Role[id] : OA_NONE, action, targetRole, id == 0))
 		return true
-	if (!id) server_print("[Frag16] Not allowed.")
+	if (!id) server_print("[Nostalgia] Not allowed.")
 	else if (g_Role[id] < oa_needs(action)) tell(id, "Your role can't do that.")
 	else tell(id, "You can't do that to an admin.")
 	return false
@@ -616,8 +616,8 @@ public cmd_newgame(id)
 	announce("%s started a new game.", actor)
 	new ignored
 	ExecuteForward(g_NewGameForward, ignored)
-	// Frag16 Server's host matches this line to restart the map timer (server.ts, NEW_GAME_LINE).
-	server_print("[Frag16] New game")
+	// Nostalgia Server's host matches this line to restart the map timer (server.ts, NEW_GAME_LINE).
+	server_print("[Nostalgia] New game")
 	server_cmd("sv_restart 1")
 	return PLUGIN_HANDLED
 }
@@ -640,7 +640,7 @@ public cmd_bots(id)
 			else humans++
 		}
 	}
-	// In Frag16 Server's fill mode the quota counts people too: bots make up the rest.
+	// In Nostalgia Server's fill mode the quota counts people too: bots make up the rest.
 	if (equali(text, "add")) {
 		if (humans + bots >= MaxClients) {
 			tell(id, "The server is full.")
@@ -694,7 +694,7 @@ public cmd_grant(id)
 	} else {
 		// A desktop client sends no secret: the role lasts until they leave.
 		g_SessionRole[target] = role
-		tell(id, "%s's game has no admin key, so this lasts until they leave. An invite code from Frag16 Server keeps it.", name)
+		tell(id, "%s's game has no admin key, so this lasts until they leave. An invite code from Nostalgia Server keeps it.", name)
 	}
 	waive_local(id, target, role)
 	apply_role(target, max(role_of(target, ""), role))
@@ -821,7 +821,7 @@ make_secret(secret[], len)
 	secret[len] = 0
 }
 
-// oa_invite <code> <role> <minutes>: Frag16 Server made an invite code.
+// oa_invite <code> <role> <minutes>: Nostalgia Server made an invite code.
 public srv_invite()
 {
 	new typed[32], text[16], code[16], hashed[HASH_LEN]
@@ -831,17 +831,17 @@ public srv_invite()
 	read_argv(3, text, charsmax(text))
 	new minutes = str_to_num(text)
 	if (oa_code(typed, code, charsmax(code)) < 4 || role < OA_MODERATOR || minutes <= 0) {
-		server_print("[Frag16] Usage: oa_invite <code> <moderator|admin|owner> <minutes>")
+		server_print("[Nostalgia] Usage: oa_invite <code> <moderator|admin|owner> <minutes>")
 		return PLUGIN_HANDLED
 	}
 	hash_string(code, Hash_Sha256, hashed, charsmax(hashed))
-	add_entry(E_INVITE, role, M_CODE, hashed, "", get_systime() + minutes * 60, "", "Frag16 Server")
+	add_entry(E_INVITE, role, M_CODE, hashed, "", get_systime() + minutes * 60, "", "Nostalgia Server")
 	save_entries()
-	server_print("[Frag16] Invite code ready")
+	server_print("[Nostalgia] Invite code ready")
 	return PLUGIN_HANDLED
 }
 
-// oa_remove <id>: Frag16 Server removed an admin, invite or ban.
+// oa_remove <id>: Nostalgia Server removed an admin, invite or ban.
 public srv_remove()
 {
 	new text[16]
@@ -856,7 +856,7 @@ public srv_remove()
 	return PLUGIN_HANDLED
 }
 
-// oa_password <name> <sha256 of the password> <role>: Frag16 Server added an admin who signs in by name and password.
+// oa_password <name> <sha256 of the password> <role>: Nostalgia Server added an admin who signs in by name and password.
 public srv_password()
 {
 	new name[NAME_LEN], hashed[HASH_LEN], text[16]
@@ -865,7 +865,7 @@ public srv_password()
 	read_argv(3, text, charsmax(text))
 	new role = oa_role(text)
 	if (!name[0] || strlen(hashed) != 64 || role < OA_MODERATOR) {
-		server_print("[Frag16] Usage: oa_password <name> <sha256> <moderator|admin|owner>")
+		server_print("[Nostalgia] Usage: oa_password <name> <sha256> <moderator|admin|owner>")
 		return PLUGIN_HANDLED
 	}
 	new lower[NAME_LEN]
@@ -876,15 +876,15 @@ public srv_password()
 			g_Type[i] = E_NONE
 	}
 	strtolower(hashed)
-	add_entry(E_ADMIN, role, M_PASSWORD, lower, hashed, 0, name, "Frag16 Server")
+	add_entry(E_ADMIN, role, M_PASSWORD, lower, hashed, 0, name, "Nostalgia Server")
 	save_entries()
 	refresh_all()
 	return PLUGIN_HANDLED
 }
 
-// Whether the player connected from the server's own computer (data/frag16_hosts.ini, written by the desktop app only;
+// Whether the player connected from the server's own computer (data/nostalgia_hosts.ini, written by the desktop app only;
 // without it no one is local). A web player comes through the play page's bridge from 127.0.0.1, so one whose port the
-// bridge lists (data/frag16_bridge.ini) is local only when the bridge says their browser is.
+// bridge lists (data/nostalgia_bridge.ini) is local only when the bridge says their browser is.
 bool:is_local(id)
 {
 	new address[32], ip[32], port, path[128], line[64]
@@ -892,7 +892,7 @@ bool:is_local(id)
 	oa_split_address(address, ip, charsmax(ip), port)
 	new bool:ownIp = oa_loopback(ip)
 	get_datadir(path, charsmax(path))
-	add(path, charsmax(path), "/frag16_hosts.ini")
+	add(path, charsmax(path), "/nostalgia_hosts.ini")
 	new file = fopen(path, "rt")
 	if (!file)
 		return false
@@ -905,7 +905,7 @@ bool:is_local(id)
 		return false
 	new bool:bridged = false, bool:bridgeHost = false, listed[16], host[8]
 	get_datadir(path, charsmax(path))
-	add(path, charsmax(path), "/frag16_bridge.ini")
+	add(path, charsmax(path), "/nostalgia_bridge.ini")
 	file = fopen(path, "rt")
 	if (file) {
 		while (fgets(file, line, charsmax(line))) {
@@ -922,18 +922,18 @@ bool:is_local(id)
 	return oa_local(ownIp, bridged, bridgeHost)
 }
 
-// oa_local <0|1>: Frag16 Server turned "players on this computer are admins" off or on while the server runs.
+// oa_local <0|1>: Nostalgia Server turned "players on this computer are admins" off or on while the server runs.
 public srv_local()
 {
 	new text[8]
 	read_argv(1, text, charsmax(text))
 	if (!text[0]) {
-		server_print("[Frag16] Usage: oa_local <0|1>")
+		server_print("[Nostalgia] Usage: oa_local <0|1>")
 		return PLUGIN_HANDLED
 	}
 	new bool:enabled = str_to_num(text) != 0
 	set_pcvar_num(g_LocalCvar, enabled ? 1 : 0)
-	// Players who joined before Frag16 Server wrote this computer's addresses, or wrote them anew, are looked up again.
+	// Players who joined before Nostalgia Server wrote this computer's addresses, or wrote them anew, are looked up again.
 	for (new p = 1; enabled && p <= MaxClients; p++) {
 		if (!is_user_connected(p) || is_user_bot(p))
 			continue
@@ -960,16 +960,16 @@ tell(id, const text[], any:...)
 	new message[192]
 	vformat(message, charsmax(message), text, 3)
 	if (id) client_print_color(id, print_team_default, "^4[Admin]^1 %s", message)
-	else server_print("[Frag16] %s", message)
+	else server_print("[Nostalgia] %s", message)
 }
 
-// To everyone, and Frag16 Server's console.
+// To everyone, and Nostalgia Server's console.
 announce(const text[], any:...)
 {
 	new message[192]
 	vformat(message, charsmax(message), text, 2)
 	client_print_color(0, print_team_default, "^4[Admin]^1 %s", message)
-	server_print("[Frag16] Admin: %s", message)
+	server_print("[Nostalgia] Admin: %s", message)
 }
 
 actor_name(id, name[NAME_LEN])
@@ -1013,7 +1013,7 @@ public send_roles()
 		if (!is_user_connected(p) || is_user_bot(p) || g_SentRole[p] == g_Role[p])
 			continue
 		g_SentRole[p] = g_Role[p]
-		frag16_send_slot(p, g_MsgStatusValue, OA_SLOT, g_Role[p])
+		nostalgia_send_slot(p, g_MsgStatusValue, OA_SLOT, g_Role[p])
 	}
 }
 
@@ -1032,7 +1032,7 @@ send_badges(leaving)
 			if (g_SentBadges[p][half] == masks[half])
 				continue
 			g_SentBadges[p][half] = masks[half]
-			frag16_send_slot(p, g_MsgStatusValue, OA_BADGES + half, masks[half])
+			nostalgia_send_slot(p, g_MsgStatusValue, OA_BADGES + half, masks[half])
 		}
 	}
 }
@@ -1054,7 +1054,7 @@ public keep_staff()
 entries_file(path[], len)
 {
 	get_datadir(path, len)
-	add(path, len, "/frag16_admins.ini")
+	add(path, len, "/nostalgia_admins.ini")
 }
 
 add_entry(type, role, match, const value[], const secret[], until, const name[], const by[])
@@ -1137,7 +1137,7 @@ save_entries()
 	new file = fopen(path, "wt")
 	if (!file)
 		return
-	fputs(file, "; Frag16 Server's admins, invite codes and bans: Frag16 Server writes this while the server is stopped, the frag16_admin plugin while it runs.^n")
+	fputs(file, "; Nostalgia Server's admins, invite codes and bans: Nostalgia Server writes this while the server is stopped, the nostalgia_admin plugin while it runs.^n")
 	fputs(file, "; type, id, role, matched by, value, password hash, until (Unix time, 0 for ever), name, made by^n")
 	new now = get_systime()
 	for (new i = 0; i < ENTRIES; i++) {
@@ -1169,12 +1169,12 @@ players_changed()
 	set_task(0.5, "write_players", TASK_PLAYERS)
 }
 
-// For Frag16 Server's Players tab: each player's user ID, role, whether a bot, and name.
+// For Nostalgia Server's Players tab: each player's user ID, role, whether a bot, and name.
 public write_players()
 {
 	new path[128], name[NAME_LEN]
 	get_datadir(path, charsmax(path))
-	add(path, charsmax(path), "/frag16_players.ini")
+	add(path, charsmax(path), "/nostalgia_players.ini")
 	new file = fopen(path, "wt")
 	if (!file)
 		return
@@ -1188,13 +1188,13 @@ public write_players()
 	fclose(file)
 }
 
-// The server's maps, from Frag16 Server's list (those it has), and when each last ran. The map now is marked as played
+// The server's maps, from Nostalgia Server's list (those it has), and when each last ran. The map now is marked as played
 // now.
 load_maps()
 {
 	new path[128], line[64], at[16], map[32], current[32]
 	get_datadir(path, charsmax(path))
-	add(path, charsmax(path), "/frag16_maplist.ini")
+	add(path, charsmax(path), "/nostalgia_maplist.ini")
 	new file = fopen(path, "rt")
 	if (file) {
 		while (fgets(file, line, charsmax(line)) && g_MapCount < MAPS) {
@@ -1205,7 +1205,7 @@ load_maps()
 		fclose(file)
 	}
 	get_datadir(path, charsmax(path))
-	add(path, charsmax(path), "/frag16_maps.ini")
+	add(path, charsmax(path), "/nostalgia_maps.ini")
 	file = fopen(path, "rt")
 	if (file) {
 		while (fgets(file, line, charsmax(line)) && g_PlayedCount < MAPS) {

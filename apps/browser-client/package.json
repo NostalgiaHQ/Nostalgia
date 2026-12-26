@@ -1,17 +1,17 @@
 {
-  "name": "@frag16/browser-client",
+  "name": "@nostalgia/browser-client",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Frag16's web play page, connecting directly to the selected host.",
+  "description": "Nostalgia's web play page, connecting directly to the selected host.",
   "scripts": {
     "page": "tsx scripts/page.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@frag16/content": "0.1.0",
-    "@frag16/protocol": "0.1.0",
-    "@frag16/theme": "0.1.0",
+    "@nostalgia/content": "0.1.0",
+    "@nostalgia/protocol": "0.1.0",
+    "@nostalgia/theme": "0.1.0",
     "@noble/hashes": "2.5.0",
     "flag-icons": "7.8.0",
     "react": "19.3.1",

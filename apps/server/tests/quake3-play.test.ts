@@ -21,7 +21,7 @@ import {
 } from '../src/games/quake3/play.ts'
 import { createWebServer, type FleetBackend, type ServerBackend } from '../src/web/http.ts'
 
-const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-play-${name}-`))
+const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-quake3-play-${name}-`))
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
@@ -48,7 +48,7 @@ function folders() {
 const SERVER: Quake3PlayServer = {
   game: 'quake3',
   mode: 'q3ffa',
-  name: 'Frag16 Arena',
+  name: 'Nostalgia Arena',
   map: 'q3dm17',
   players: 2,
   slots: 8,
@@ -199,7 +199,7 @@ test('a pack is known by what it holds: the same on every server, and another on
 
 async function serve(running: () => Quake3PlayServer | null, page?: string, where = folders().where) {
   const ui = temp('ui')
-  write(path.join(ui, 'index.html'), '<!doctype html><title>Frag16 Server</title>')
+  write(path.join(ui, 'index.html'), '<!doctype html><title>Nostalgia Server</title>')
   const backend: ServerBackend = { handlers: {} as ServerBackend['handlers'], server: new EventEmitter() }
   const fleet: FleetBackend = {
     handlers: {} as FleetBackend['handlers'],

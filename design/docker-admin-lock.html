@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
-<title>Docker admin lock · Frag16 Self-hosted Server</title>
+<title>Docker admin lock · Nostalgia Game Server</title>
 <style>
 /* Retro Panel tokens and bevels compiled from packages/theme/scss */
 :root{--bg: #3e4637;--panel: #4c5844;--panel-2: #56624e;--row: #46503f;--row-hover: #52604a;--hi: #8c9a80;--lo: #292e24;--inner-hi: #6b7a60;--text: #e2e8db;--bright: #fff;--text-2: #cbd3c1;--muted: #a3ad99;--dim: #7f8877;--accent: #c4b550;--accent-text: #d2c35c;--on-accent: #1e2119;--sel: #958831;--sel-text: #f6f0cc;--good: #a9c76c;--good-bg: #46553a;--good-text: #e6f3cf;--warn: #dca44c;--bad: #d4623f;--bad-bg: #5a3a2c;--bad-text: #ffd9cc;--team-t: #e0a35f;--team-ct: #8fb6e0;--zombie: #8edb5a;--human: #8fb6e0;--nemesis: #ef5b43;--survivor: #e8c35a;--war3: #b79cf0;--console: #20251c;--console-text: #c9d2bf;--engine-bg: #000;--ui: Tahoma, Verdana, "DejaVu Sans", "Segoe UI", sans-serif;--title: Verdana, Tahoma, sans-serif;--mono: "Courier New", var(--font-courier-prime, Courier), monospace;--chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3ad99' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");--bar: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 8px);--bar-full: repeating-linear-gradient(90deg, var(--warn) 0 6px, transparent 6px 8px);--drop: 3px 3px 0 rgb(0 0 0 / 30%);--drop-soft: 3px 3px 0 rgb(0 0 0 / 25%);color-scheme:dark}
@@ -180,7 +180,7 @@ article>p{max-width:none}
 </svg>
 <main>
 <header>
-  <div class="kicker"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg> FRAG16 <span>/</span> SELF-HOSTED SERVER <span>/</span> DOCKER</div>
+  <div class="kicker"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg> NOSTALGIA <span>/</span> SELF-HOSTED SERVER <span>/</span> DOCKER</div>
   <h1>Admin lock</h1>
   <p>One password for all servers in the container. Compare three ways to check for bots before opening the controls.</p>
 </header>
@@ -214,7 +214,7 @@ const options = byId("options");
 const preview = byId("state");
 const phone = byId("phone");
 const icon = (name) => `<svg class="${name}" aria-hidden="true"><use href="#${name}"/></svg>`;
-const brand = `<div class="brand">${icon("mark")}<div>FRAG<b>16</b><small>Self-hosted Server</small></div></div>`;
+const brand = `<div class="brand">${icon("mark")}<div>NOSTALGIA<small>Self-hosted Server</small></div></div>`;
 const titleBar = `<div class="top">${brand}<span class="group">${icon("lock")} Locked</span></div>`;
 const admin = `<section class="sample"><div class="top">${brand}<button type="button" class="logout">${icon("out")} Sign out</button></div>
   <div class="inside"><h3>Servers</h3><div class="servers"><b>Classic</b><span class="mini">Online</span></div></div></section>`;
@@ -279,7 +279,7 @@ function mount([id, name, description]) {
     const password = `<div class="field"><label for="pw${id}">Admin password</label><div class="group">
       <input id="pw${id}" type="password" autocomplete="off" required>
       <button class="show" type="button" aria-label="Show password" title="Show password">${icon("eye")}</button></div></div>`;
-    const hero = `<div class="welcome">${icon("rack")}<div><small>FRAG16 SERVER</small><h3>Admin sign-in</h3></div></div>
+    const hero = `<div class="welcome">${icon("rack")}<div><small>NOSTALGIA SERVER</small><h3>Admin sign-in</h3></div></div>
       <div class="steps"><span>1 &nbsp; Password</span><span>2 &nbsp; Image code</span></div>`;
     stage.innerHTML = `${symbols ? titleBar : ""}<div class="center">
     <form autocomplete="off">${id === "A" ? titleBar : ""}

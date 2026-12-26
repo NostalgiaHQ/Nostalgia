@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Festive logo: Frag16's reticle on festive days</title>
-<meta name="claude:search" content="Three options for dressing up Frag16's Reticle 16 logo on festive days, on Thingport's 23 days and rules: A dressed up with props, B the ring itself takes the day's colours and shape, C a day badge on the mark's corner. Each shown in Frag16 Self-hosted Server's header (desktop window and Docker page on a phone), frag16.com's header at desktop and phone widths, browser tab icons on light and dark tab strips, a card naming the day, and every day's mark.">
+<title>Festive logo: Nostalgia's reticle on festive days</title>
+<meta name="claude:search" content="Three options for dressing up Nostalgia's Reticle 16 logo on festive days, on Thingport's 23 days and rules: A dressed up with props, B the ring itself takes the day's colours and shape, C a day badge on the mark's corner. Each shown in Nostalgia Game Server's header (desktop window and Docker page on a phone), frag16.com's header at desktop and phone widths, browser tab icons on light and dark tab strips, a card naming the day, and every day's mark.">
 <style>
 /* VOICE a brand decision, small and joyful, shown where the mark actually lives (24 to 30 px, and 16 px as a tab icon)
-   IDEA the reticle stays Frag16's; on festive days it dresses up, and a card says which day and what it is
-   PICTURE each option in Frag16 Server's title bar, its Docker page on a phone, frag16.com at both widths, the tab icon,
+   IDEA the reticle stays Nostalgia's; on festive days it dresses up, and a card says which day and what it is
+   PICTURE each option in Nostalgia Server's title bar, its Docker page on a phone, frag16.com at both widths, the tab icon,
            then all 23 days side by side
    COLOUR Retro Panel tokens (olive #3e4637, panel #4c5844, accent #c4b550); festive colours flat, a dark outline on props
    TYPE Verdana bold titles, Tahoma UI, Courier New for addresses
@@ -76,7 +76,7 @@ button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:1px d
 .tip .when{display:block;margin-top:6px;font-size:11px;font-weight:bold;color:var(--accent-text)}
 .ph .tip{width:358px}
 
-/* Frag16 Server's window */
+/* Nostalgia Server's window */
 .win{width:1040px;background:var(--bg);border:1px solid #1f241b}
 .tb{display:flex;align-items:center;gap:16px;height:40px;padding:0 12px 0 84px;position:relative}
 .lights{position:absolute;left:14px;top:14px;display:flex;gap:8px}
@@ -177,17 +177,17 @@ td b{color:var(--accent-text)}
     <h1>Festive logo: the reticle dresses up</h1>
     <p class="lead"><b>Chosen: B, the festive ring</b> (2026-12-13), with the card, the tab icon and all 23 days, built
     in <code>packages/theme/src/festive</code> (<code>marks.ts</code> and <code>dress.ts</code>, styled by
-    <code>scss/_festive.scss</code>) for Frag16 Server's title bar (<code>src/renderer/festive.ts</code>) and
+    <code>scss/_festive.scss</code>) for Nostalgia Server's title bar (<code>src/renderer/festive.ts</code>) and
     frag16.com's header (<code>src/scripts/festive.ts</code>). The built drawings reach a little less far past the ring
     than these, so the tab icon shows each one whole.</p>
-    <p class="lead">On festive days Frag16's <b>Reticle 16</b> mark dresses up, in <b>Frag16 Self-hosted Server</b>
+    <p class="lead">On festive days Nostalgia's <b>Reticle 16</b> mark dresses up, in <b>Nostalgia Game Server</b>
     (its desktop window and the page its Docker image serves) and on <b>frag16.com</b>. The days and their rules are
     Thingport's: <b>23 days</b>, among them Easter, the lunar ones from their tables, and the equinoxes and solstices
     on the reader's own calendar day. Where two fall together, a holiday beats a minor one, then the shorter wins.</p>
     <p class="lead">As in Thingport, pointing at the dressed mark (or tabbing to it) opens a <b>card</b> naming the day,
     saying what it is and when it runs. April Fools' turns the mark over, so the <b>16 reads 91</b>, with a wobble now
     and then. Three ways to draw the rest follow. Pick a day here, or click one in any option's list of every day.</p>
-    <p class="lead"><b>My pick: B, the festive ring</b>, with the card, in both headers and as the tab icon. Frag16's
+    <p class="lead"><b>My pick: B, the festive ring</b>, with the card, in both headers and as the tab icon. Nostalgia's
     mark lives at 16 to 30 pixels, where A's props and C's badge come down to a few pixels each. B redraws the ring, the
     biggest shape the mark has, so the day reads even in a browser tab. The 16 never moves, and flat recolours suit Retro
     Panel. Pick A if keeping the reticle itself untouched matters more than reading at small sizes.</p>
@@ -214,11 +214,11 @@ td b{color:var(--accent-text)}
       picks the day from the visitor's own clock and time zone, then swaps the header's mark and the tab icon. Run as an
       inline script right after the header, it does this before the first paint, with no flash of the plain mark.</div>
       <div class="find"><b>The days are shared code.</b> They live in <code>packages/theme/src/festive</code>, which both
-      apps already link (Frag16 Server through its own lockfile, which links only <code>@frag16/theme</code>). Easter,
+      apps already link (Nostalgia Server through its own lockfile, which links only <code>@nostalgia/theme</code>). Easter,
       the equinoxes and solstices are worked out; the lunar days are looked up until 2030 to 2035.</div>
       <div class="find"><b>Dark only.</b> Retro Panel is dark by design, and so are the app and the site. The one place
       a light ground matters is the browser's tab strip, so every tab icon is shown on a light one and a dark one.</div>
-      <div class="find"><b>Its own birthday.</b> Thingport's birthday is its first commit. For Frag16 I used
+      <div class="find"><b>Its own birthday.</b> Thingport's birthday is its first commit. For Nostalgia I used
       <b>13 December</b>, the day it got its name, its reticle and its first release (0.0.1). That is today, so the
       page opens on it.</div>
     </div>
@@ -236,10 +236,10 @@ td b{color:var(--accent-text)}
       <table>
         <thead><tr><th scope="col">Place</th><th scope="col">What happens</th><th scope="col">Recommended</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Frag16 Server's title bar</th><td>The 24 px mark dresses up, with the card on hover or focus. One change covers the desktop window and the Docker page. It checks again just after midnight and when the window is shown, as the app stays open for days.</td><td class="yes">Yes</td></tr>
+          <tr><th scope="row">Nostalgia Server's title bar</th><td>The 24 px mark dresses up, with the card on hover or focus. One change covers the desktop window and the Docker page. It checks again just after midnight and when the window is shown, as the app stays open for days.</td><td class="yes">Yes</td></tr>
           <tr><th scope="row">frag16.com's header</th><td>The header's mark dresses up, with the card. The mark is the home link, so on a phone the card opens on a press and hold, as Thingport's does; a tap still goes home.</td><td class="yes">Yes</td></tr>
           <tr><th scope="row">Tab icon (frag16.com and the Docker page)</th><td>The page swaps its <code>&lt;link rel="icon"&gt;</code> for the dressed mark. Chrome, Edge and Firefox show it; Safari may keep the plain one.</td><td class="yes">Yes with B</td></tr>
-          <tr><th scope="row">The first-run plate in Frag16 Server</th><td>The 28 px mark on "Before the first start". Seen once, so left plain.</td><td class="no">No</td></tr>
+          <tr><th scope="row">The first-run plate in Nostalgia Server</th><td>The 28 px mark on "Before the first start". Seen once, so left plain.</td><td class="no">No</td></tr>
           <tr><th scope="row">Desktop app icon, Dock and tray</th><td>Built into the app at release. Electron could swap them at run time, but menu bar icons are one colour, and a dressed Dock icon is more than a header detail.</td><td class="no">Not now</td></tr>
           <tr><th scope="row">Share image, README, store pages</th><td>Static pictures, made once.</td><td class="no">No</td></tr>
         </tbody>
@@ -273,7 +273,7 @@ td b{color:var(--accent-text)}
       <div class="find"><b>The marks:</b> B's 23 drawings as SVG text (<code>marks.ts</code>), so the app and the site
       draw the same ones, and <code>dress.ts</code>, which swaps one in at the plain mark's drawn size, adds the card and
       the tab icon, and checks again at midnight. A test checks every day has its own drawing.</div>
-      <div class="find"><b>Frag16 Server:</b> a small script right after the title bar (<code>festive.js</code>) dresses
+      <div class="find"><b>Nostalgia Server:</b> a small script right after the title bar (<code>festive.js</code>) dresses
       the mark before the first paint, in the desktop window and on the Docker page. Its page policy allows
       <code>data:</code> images, but it would block an inline SVG's own styles, so the motion is in the theme's
       stylesheet.</div>
@@ -285,7 +285,7 @@ td b{color:var(--accent-text)}
 </section>
 
 <script>
-const DAYS = [{"key":"newYear","name":"New Year","about":"A fresh year, a fresh scoreboard. Happy New Year!","when":"1 – 2 January 2027"},{"key":"lunarNewYear","name":"Lunar New Year","about":"The new year of the lunar calendar, welcomed with red lanterns.","when":"6 – 7 February 2027"},{"key":"valentines","name":"Valentine's Day","about":"For the ones you love, and the teammates who cover you.","when":"14 February 2027"},{"key":"holi","name":"Holi","about":"The Hindu festival of colours, welcoming spring.","when":"21 – 22 March 2027"},{"key":"womensDay","name":"International Women's Day","about":"Celebrating women everywhere, players included.","when":"8 March 2027"},{"key":"stPatricks","name":"St. Patrick's Day","about":"Ireland's day: shamrocks and everything green.","when":"17 March 2027"},{"key":"marchEquinox","name":"March equinox","about":"Day and night nearly the same length the world over: spring begins in the north, autumn in the south.","when":"20 March 2027"},{"key":"ramadan","name":"Ramadan and Eid al-Fitr","about":"The month of fasting, and Eid, the feast that ends it.","when":"8 February 2027"},{"key":"aprilFools","name":"April Fools' Day","about":"Something's not quite right today…","when":"1 April 2027"},{"key":"easter","name":"Easter","about":"Good Friday to Easter Monday: eggs, bunnies and spring.","when":"26 – 29 March 2027"},{"key":"saltibarsciai","name":"Šaltibarščių diena","about":"Vilnius's day of šaltibarščiai, the cold pink beetroot soup.","when":"10 June 2027"},{"key":"juneSolstice","name":"June solstice","about":"The longest day north of the equator, and the shortest south of it.","when":"21 June 2027"},{"key":"jonines","name":"Joninės","about":"Lithuanian midsummer: bonfires and the hunt for the fern flower.","when":"23 – 24 June 2027"},{"key":"programmersDay","name":"International Programmers' Day","about":"The 256th day of the year, 2⁸, for the people who write code.","when":"13 September 2027"},{"key":"septemberEquinox","name":"September equinox","about":"Day and night nearly the same length the world over: autumn begins in the north, spring in the south.","when":"23 September 2027"},{"key":"coffee","name":"International Coffee Day","about":"Fuel for late-night matches and one more round.","when":"1 October 2027"},{"key":"diwali","name":"Diwali","about":"The festival of lights: lamps lit for light over darkness.","when":"29 October 2027"},{"key":"halloween","name":"Halloween","about":"Pumpkins, costumes and something in the dark corner of the map.","when":"29 – 31 October 2027"},{"key":"muertos","name":"Día de los Muertos","about":"Mexico's Day of the Dead, remembering loved ones with marigolds.","when":"1 – 2 November 2027"},{"key":"hanukkah","name":"Hanukkah","about":"The Jewish festival of lights: one more candle on each of eight nights.","when":"24 – 31 December 2027"},{"key":"birthday","name":"Frag16's birthday","about":"Frag16 got its name, its reticle and its first release on 13 December 2026.","when":"13 December 2026"},{"key":"decemberSolstice","name":"December solstice","about":"The longest night north of the equator, and the shortest south of it.","when":"21 December 2026"},{"key":"christmas","name":"Christmas","about":"Merry Christmas and happy holidays!","when":"18 – 31 December 2026 (24 – 26 December at its height)"}]
+const DAYS = [{"key":"newYear","name":"New Year","about":"A fresh year, a fresh scoreboard. Happy New Year!","when":"1 – 2 January 2027"},{"key":"lunarNewYear","name":"Lunar New Year","about":"The new year of the lunar calendar, welcomed with red lanterns.","when":"6 – 7 February 2027"},{"key":"valentines","name":"Valentine's Day","about":"For the ones you love, and the teammates who cover you.","when":"14 February 2027"},{"key":"holi","name":"Holi","about":"The Hindu festival of colours, welcoming spring.","when":"21 – 22 March 2027"},{"key":"womensDay","name":"International Women's Day","about":"Celebrating women everywhere, players included.","when":"8 March 2027"},{"key":"stPatricks","name":"St. Patrick's Day","about":"Ireland's day: shamrocks and everything green.","when":"17 March 2027"},{"key":"marchEquinox","name":"March equinox","about":"Day and night nearly the same length the world over: spring begins in the north, autumn in the south.","when":"20 March 2027"},{"key":"ramadan","name":"Ramadan and Eid al-Fitr","about":"The month of fasting, and Eid, the feast that ends it.","when":"8 February 2027"},{"key":"aprilFools","name":"April Fools' Day","about":"Something's not quite right today…","when":"1 April 2027"},{"key":"easter","name":"Easter","about":"Good Friday to Easter Monday: eggs, bunnies and spring.","when":"26 – 29 March 2027"},{"key":"saltibarsciai","name":"Šaltibarščių diena","about":"Vilnius's day of šaltibarščiai, the cold pink beetroot soup.","when":"10 June 2027"},{"key":"juneSolstice","name":"June solstice","about":"The longest day north of the equator, and the shortest south of it.","when":"21 June 2027"},{"key":"jonines","name":"Joninės","about":"Lithuanian midsummer: bonfires and the hunt for the fern flower.","when":"23 – 24 June 2027"},{"key":"programmersDay","name":"International Programmers' Day","about":"The 256th day of the year, 2⁸, for the people who write code.","when":"13 September 2027"},{"key":"septemberEquinox","name":"September equinox","about":"Day and night nearly the same length the world over: autumn begins in the north, spring in the south.","when":"23 September 2027"},{"key":"coffee","name":"International Coffee Day","about":"Fuel for late-night matches and one more round.","when":"1 October 2027"},{"key":"diwali","name":"Diwali","about":"The festival of lights: lamps lit for light over darkness.","when":"29 October 2027"},{"key":"halloween","name":"Halloween","about":"Pumpkins, costumes and something in the dark corner of the map.","when":"29 – 31 October 2027"},{"key":"muertos","name":"Día de los Muertos","about":"Mexico's Day of the Dead, remembering loved ones with marigolds.","when":"1 – 2 November 2027"},{"key":"hanukkah","name":"Hanukkah","about":"The Jewish festival of lights: one more candle on each of eight nights.","when":"24 – 31 December 2027"},{"key":"birthday","name":"Nostalgia's birthday","about":"Nostalgia got its name, its reticle and its first release on 13 December 2026.","when":"13 December 2026"},{"key":"decemberSolstice","name":"December solstice","about":"The longest night north of the equator, and the shortest south of it.","when":"21 December 2026"},{"key":"christmas","name":"Christmas","about":"Merry Christmas and happy holidays!","when":"18 – 31 December 2026 (24 – 26 December at its height)"}]
 const BY_KEY = Object.fromEntries(DAYS.map(d => [d.key, d]))
 
 /* Colours: Retro Panel's own, and the festive ones, kept flat. */
@@ -493,39 +493,39 @@ const faviconSvg = (opt, day, size = 16) => {
   const turn = day === 'aprilFools' ? ' transform="rotate(180 64 64)"' : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${size}" height="${size}"><g${turn}>${body}</g></svg>`
 }
-const label = day => day ? `Frag16, dressed up for ${BY_KEY[day].name}` : 'Frag16'
+const label = day => day ? `Nostalgia, dressed up for ${BY_KEY[day].name}` : 'Nostalgia'
 const tip = (opt, day) => day ? `<span class="tip" role="tooltip" id="tip-${opt.key}-${uid++}"><span class="pic">${svgMark(opt, day, 34)}</span><span><strong>${BY_KEY[day].name}</strong>${BY_KEY[day].about}<span class="when">${BY_KEY[day].when}</span></span></span>` : ''
 const dressed = (opt, day, size) => `<span class="dressed"${day ? ' tabindex="0"' : ''}>${svgMark(opt, day, size, label(day))}${tip(opt, day)}</span>`
 
 function serverWindow(opt, day) {
   return `<div class="win"><div class="tb"><span class="lights"><i></i><i></i><i></i></span>
-    <span class="logo">${dressed(opt, day, 24)}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted Server</small></span></span>
+    <span class="logo">${dressed(opt, day, 24)}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted Server</small></span></span>
     <span class="muted">Counter-Strike 1.6</span><span class="sp"></span><span class="btn">Play</span><span class="btn">Hide</span></div>
     <div class="tabr"><span class="on">Server</span><span>Console</span><span>Players</span><span>Maps</span><span>Plugins</span><span>Settings</span></div>
     <div class="fr"><div class="sunk"><div class="stats"><div class="stat"><em>Map</em><strong>de_dust2</strong></div><div class="stat"><em>Players</em><strong>9 <span class="muted">/ 22</span></strong></div><div class="stat"><em>Uptime</em><strong>04:12:09</strong></div><div class="stat"><em>Next map</em><strong>cs_italy</strong></div></div></div>
     <div class="sunk dockc"><span class="lamp"><i></i>Online</span><h5>Friday night frags</h5><span class="btn mono">192.168.1.20:27015</span></div></div></div>`
 }
 function serverPhone(opt, day) {
-  return `<div class="ph"><div class="tb"><span class="logo">${dressed(opt, day, 24)}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted Server</small></span></span><span class="sp"></span><span class="btn mono">frag16.lan:27015</span><span class="btn">Play</span></div>
+  return `<div class="ph"><div class="tb"><span class="logo">${dressed(opt, day, 24)}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted Server</small></span></span><span class="sp"></span><span class="btn mono">nostalgia.lan:27015</span><span class="btn">Play</span></div>
     <div class="fr"><div class="sunk dockc"><span class="lamp"><i></i>Online</span><h5>Friday night frags</h5><span class="btn primary">Stop server</span></div><div class="sunk" style="margin-top:8px;height:90px"></div></div>
     <div class="bottom"><span class="on">Server</span><span>Console</span><span>Players</span><span>Maps</span><span>Plugins</span><span>Settings</span></div></div>`
 }
 function siteDesktop(opt, day) {
-  return `<div class="site"><div class="sbar"><span class="sbrand">${dressed(opt, day, 30)}<span>FRAG<em>16</em></span></span>
+  return `<div class="site"><div class="sbar"><span class="sbrand">${dressed(opt, day, 30)}<span>NOSTALGIA</span></span>
     <span class="stabs"><span class="stab on">Home</span><span class="stab">Servers</span><span class="stab">Host a server</span><span class="stab">Docs</span></span>
     <span class="sright"><span class="btn">GitHub</span><span class="btn">Sponsor</span></span></div>
     <div class="sbody"><h6>The classic is back</h6><p>Host a Counter-Strike 1.6 server at home, free, and play it in the browser.</p></div></div>`
 }
 function sitePhone(opt, day) {
-  return `<div class="site ph"><div class="sbar"><span class="sbrand">${dressed(opt, day, 30)}<span>FRAG<em>16</em></span></span>
+  return `<div class="site ph"><div class="sbar"><span class="sbrand">${dressed(opt, day, 30)}<span>NOSTALGIA</span></span>
     <span class="sright"><span class="btn">GitHub</span><span class="btn">Sponsor</span></span>
     <span class="stabs"><span class="stab on">Home</span><span class="stab">Servers</span><span class="stab">Host a server</span><span class="stab">Docs</span></span></div>
     <div class="sbody"><h6>The classic is back</h6><p>Host a Counter-Strike 1.6 server at home, free, and play it in the browser.</p></div></div>`
 }
 function tabs(opt, day) {
   const icon = faviconSvg(opt, day)
-  const strip = cls => `<div class="tabbar ${cls}"><div class="btab">${icon}<span>Frag16: the classic is back</span></div><div class="btab other"><i></i><span>Docs</span></div></div>`
-  const server = cls => `<div class="tabbar ${cls}"><div class="btab">${icon}<span>Frag16 Self-hosted Server</span></div><div class="btab other"><i></i><span>Mail</span></div></div>`
+  const strip = cls => `<div class="tabbar ${cls}"><div class="btab">${icon}<span>Nostalgia: the classic is back</span></div><div class="btab other"><i></i><span>Docs</span></div></div>`
+  const server = cls => `<div class="tabbar ${cls}"><div class="btab">${icon}<span>Nostalgia Game Server</span></div><div class="btab other"><i></i><span>Mail</span></div></div>`
   return `<div class="strips">${strip('dark')}${server('lite')}</div>
     <div class="zoom"><figure><canvas width="16" height="16" data-fav="${opt.key}" role="img" aria-label="The tab icon's 16 pixels, four times larger"></canvas><figcaption>16 px, zoomed</figcaption></figure>
     <figure><canvas class="lt" width="16" height="16" data-fav="${opt.key}" role="img" aria-label="The same on white"></canvas><figcaption>on white</figcaption></figure>
@@ -550,9 +550,9 @@ function render() {
           <div class="verdict">${o.good.map(g => `<span><b>+</b> ${g}</span>`).join('')}${o.bad.map(b => `<span class="no"><b>−</b> ${b}</span>`).join('')}</div>
         </div>
         <div class="grid">
-          <div class="card full"><h4>Frag16 Server, desktop window <span>(the Docker page in a desktop browser is the same)</span></h4>${stage(1040, serverWindow(o, day))}</div>
+          <div class="card full"><h4>Nostalgia Server, desktop window <span>(the Docker page in a desktop browser is the same)</span></h4>${stage(1040, serverWindow(o, day))}</div>
           <div class="card full"><h4>frag16.com, desktop</h4>${stage(1040, siteDesktop(o, day))}</div>
-          <div class="card"><h4>Frag16 Server's Docker page, phone <span>(390 px)</span></h4>${stage(390, serverPhone(o, day))}</div>
+          <div class="card"><h4>Nostalgia Server's Docker page, phone <span>(390 px)</span></h4>${stage(390, serverPhone(o, day))}</div>
           <div class="card"><h4>frag16.com, phone <span>(390 px)</span></h4>${stage(390, sitePhone(o, day))}</div>
           <div class="card"><h4>Tab icons, dark and light</h4>${tabs(o, day)}</div>
           <div class="card full"><h4>Every day <span>(64 and 24 px, and the 16 px tab icon; click one to show it above)</span></h4>${everyDay(o, day)}</div>

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Frag16 · Loading screens and Zombie Plague scoreboard</title>
+  <title>Nostalgia · Loading screens and Zombie Plague scoreboard</title>
   <link rel="icon" href="../apps/site/public/favicon.svg">
   <link rel="stylesheet" href="mode-screens/preview.css">
 </head>
 <body>
   <header>
-    <div class="brand"><img src="../apps/site/public/favicon.svg" width="32" height="32" alt="Frag16">Mode previews</div>
+    <div class="brand"><img src="../apps/site/public/favicon.svg" width="32" height="32" alt="Nostalgia">Mode previews</div>
     <nav aria-label="Screen">
       <a href="#war3-A" data-screen="war3">War3FT <small>Loading</small></a>
       <a href="#plague-A" data-screen="plague">Zombie Plague <small>Loading</small></a>
@@ -178,7 +178,7 @@
       mapNames[screen] = name;
       $("mapName").textContent = name;
       $("preview").style.setProperty("--map",`url("${new URL(mapsPath+name+".backdrop.jpg",location.href)}")`);
-      document.querySelector(".server").textContent = `Frag16 · ${screens[screen].name}    /    EU North    /    18 of 32 players`;
+      document.querySelector(".server").textContent = `Nostalgia · ${screens[screen].name}    /    EU North    /    18 of 32 players`;
     }
     function face(i) {
       return `<i class="face" style="background-position:${(i%4)*100/3}% ${i>=4?100:0}%"></i>`;
@@ -239,7 +239,7 @@
       const mode = $("mode").value;
       const alive = [];
       document.querySelector(".board").dataset.count = count;
-      document.querySelector(".match").textContent = `Frag16   /   zm_dust2   /   ${mode}   /   ${count*2+(count<16?2:0)} players`;
+      document.querySelector(".match").textContent = `Nostalgia   /   zm_dust2   /   ${mode}   /   ${count*2+(count<16?2:0)} players`;
       $("watch").textContent = count<16?"Spectating   ·   Echo, Nox":"";
       document.querySelectorAll("table").forEach((table,t)=>{
         const list = names[t].slice(0,count);

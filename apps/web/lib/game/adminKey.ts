@@ -1,4 +1,4 @@
-// The browser's secret for a server's admin plugin (frag16_admin.sma), sent as userinfo "_oa" when joining. The plugin
+// The browser's secret for a server's admin plugin (nostalgia_admin.sma), sent as userinfo "_oa" when joining. The plugin
 // keeps only its hash, for the admins it knows, so the secret is how a server knows us again without accounts. Each
 // server gets its own: a server never learns the secret another server knows us by. Keys starting with "_" stay on
 // the server; other players never see them. With player profiles (setup/profiles.ts) each profile has its own, kept
@@ -16,7 +16,7 @@ const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 
 /** Where the secret for `server` is kept: the browser's, or a player profile's. */
 export const adminKeyName = (server: string, profile?: string): string =>
-  profile === undefined ? `frag16.adminKey.${server}` : `${profileKey(profile)}.adminKey.${server}`;
+  profile === undefined ? `nostalgia.adminKey.${server}` : `${profileKey(profile)}.adminKey.${server}`;
 
 type Options = {
   /** The player profile joining, which has a secret of its own. */

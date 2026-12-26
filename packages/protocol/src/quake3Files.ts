@@ -1,5 +1,5 @@
 // Quake III Arena's own packs as id Software released them, for telling a file someone brings from another: the full
-// game's nine (the first is sold, the others are its free 1.32 patch) and the free demo's one. Frag16 hosts none of the
+// game's nine (the first is sold, the others are its free 1.32 patch) and the free demo's one. Nostalgia hosts none of the
 // full game's. Sizes and SHA-256 are those of Debian's game-data-packager. Nothing but values and words, so pages, the
 // server and the play page all read it.
 

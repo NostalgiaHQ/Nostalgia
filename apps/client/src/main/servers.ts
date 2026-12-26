@@ -1,7 +1,7 @@
 // frag16.com's server list, as the client shows it: GET /api/servers, which every fetch counts as one Worker request
 // on Cloudflare's free plan (100,000 a day). So the client asks at most once every 30 seconds, as long as Cloudflare
 // keeps the list anyway, and a Refresh sooner than 10 seconds after the last fetch answers from the one it has.
-import { type ListedServer, ServerList } from "@frag16/protocol";
+import { type ListedServer, ServerList } from "@nostalgia/protocol";
 
 export const LIST_URL = "https://frag16.com/api/servers";
 /** How long a fetched list answers before the next fetch, in milliseconds: frag16.com caches it as long. */

@@ -17,7 +17,7 @@ function put(path: string, data: string): void {
   writeFileSync(file, data);
 }
 
-/** The play host behind a web server that mounts it as Frag16 Server's does, at /play/. */
+/** The play host behind a web server that mounts it as Nostalgia Server's does, at /play/. */
 async function serve(): Promise<string> {
   const host = createPlayHost({
     dir: join(dir, "play"),
@@ -26,7 +26,7 @@ async function serve(): Promise<string> {
     running: () => running,
   });
   http = createServer((req, res) => {
-    const url = new URL(req.url ?? "/", "http://frag16");
+    const url = new URL(req.url ?? "/", "http://nostalgia");
     host.request(req, res, url.pathname.slice("/play/".length), url.searchParams);
   });
   await new Promise<void>((resolve) => http!.listen(0, "127.0.0.1", resolve));

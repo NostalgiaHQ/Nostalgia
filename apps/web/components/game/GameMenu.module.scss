@@ -1,6 +1,6 @@
 // The Esc menu (design/pause-menu.html, C): the game under darkened glass, a live line, the server, a big Resume and
 // the rest as tiles.
-@use "@frag16/theme/scss" as theme;
+@use "@nostalgia/theme/scss" as theme;
 
 $scanlines: repeating-linear-gradient(0deg, rgb(0 0 0 / 16%) 0 1px, transparent 1px 3px);
 

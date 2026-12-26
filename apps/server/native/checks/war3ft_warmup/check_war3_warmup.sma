@@ -6,7 +6,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: War3FT warmup", "1.0", "Frag16 Server")
+	register_plugin("Check: War3FT warmup", "1.0", "Nostalgia Server")
 	check_expect("war3ft warmup plugins run")
 	check_expect("war3ft warmup reports itself")
 	check_expect("war3ft warmup restarts once")
@@ -27,7 +27,7 @@ public plugin_cfg()
 
 public during()
 {
-	check_int("war3ft warmup reports itself", get_cvar_num("frag16_warming_up"), 1)
+	check_int("war3ft warmup reports itself", get_cvar_num("nostalgia_warming_up"), 1)
 }
 
 public after()

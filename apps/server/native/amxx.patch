@@ -253,7 +253,7 @@ index 3fa3267..1426a3b 100755
 -
 -	GET_IFACE<IFileSystem>("filesystem_stdio", g_FileSystem, FILESYSTEM_INTERFACE_VERSION);
 +	// 64-bit Xash3D exposes neither the x86 detours nor Valve's filesystem.
-+	print_srvconsole("[Frag16] AMX Mod X core loaded (64-bit Pawn).\n");
++	print_srvconsole("[Nostalgia] AMX Mod X core loaded (64-bit Pawn).\n");
  
  	return (TRUE);
  }
@@ -297,7 +297,7 @@ index d5ae1c7..e333015 100755
  
 -//register_native(const name[], const handler[])
 -static cell AMX_NATIVE_CALL register_native(AMX *amx, cell *params)
-+// Frag16 Server: the x86 code generator is replaced by a fixed table of compiled stubs. Stub N forwards to
++// Nostalgia Server: the x86 code generator is replaced by a fixed table of compiled stubs. Stub N forwards to
 +// dynamic native N, so no executable memory is written at run time.
 +namespace
  {
@@ -468,7 +468,7 @@ index c9a3c4f..0716076 100644
 -                "windows"  "4"
 -                "linux"    "4"
 -                "mac"      "4"
-+                // Frag16 Server: CBaseEntity::pev follows an 8-byte vtable pointer in 64-bit builds.
++                // Nostalgia Server: CBaseEntity::pev follows an 8-byte vtable pointer in 64-bit builds.
 +                "windows"  "8"
 +                "linux"    "8"
 +                "mac"      "8"
@@ -494,7 +494,7 @@ index 97f15a0..d6a3344 100644
  
 -	if ( ignoreBots(pEdict,pVictim->pEdict) )
 -		return;
-+	// Frag16 Server: recorded with bots too, so a round against them has its awards. Bots get no rank entry
++	// Nostalgia Server: recorded with bots too, so a round against them has its awards. Bots get no rank entry
 +	// (PutInServer), so the ranking still leaves them out.
  
  	if ( pVictim->index == index ){ // killed self
@@ -505,7 +505,7 @@ index 97f15a0..d6a3344 100644
  
 -	if ( ignoreBots(pEdict,pVictim->pEdict) )
 -		return;
-+	// Frag16 Server: recorded with bots too, so a round against them has its awards. Bots get no rank entry
++	// Nostalgia Server: recorded with bots too, so a round against them has its awards. Bots get no rank entry
 +	// (PutInServer), so the ranking still leaves them out.
  
  	if ( index == pVictim->index ) return;
@@ -517,7 +517,7 @@ index 97f15a0..d6a3344 100644
 -	if ( ignoreBots(pEdict) )
 -		return;
 -
-+	// Frag16 Server: a bot's shots count too, for its accuracy in the round's awards.
++	// Nostalgia Server: a bot's shots count too, for its accuracy in the round's awards.
  	victims[0].shots++;
  	weapons[weapon].shots++;
  	weapons[0].shots++;
@@ -571,7 +571,7 @@ index ca0ff23..9f34957 100644
 -				pPlayer->rank->updatePosition( &pPlayer->life );
 -			pPlayer->restartStats(false);
 -		}
-+		// Frag16 Server: a bot's round starts afresh too. Only a ranked player adds it to the ranking.
++		// Nostalgia Server: a bot's round starts afresh too. Only a ranked player adds it to the ranking.
 +		pPlayer->clearStats = 0.0f;
 +		if (pPlayer->rank)
 +			pPlayer->rank->updatePosition( &pPlayer->life );
@@ -588,7 +588,7 @@ index e721318..cc29d17 100644
  	CHECK_PLAYERRANGE(index);
  	CPlayer* pPlayer = GET_PLAYER_POINTER_I(index);
 -	if (pPlayer->rank){
-+	// Frag16 Server: a bot's round too, which has no rank entry.
++	// Nostalgia Server: a bot's round too, which has no rank entry.
 +	if (pPlayer->rank || (pPlayer->pEdict && pPlayer->IsBot())){
  		cell *cpStats = MF_GetAmxAddr(amx,params[2]);
  		cell *cpBodyHits = MF_GetAmxAddr(amx,params[3]);
@@ -2278,7 +2278,7 @@ index 0000000..dc5b829
 @@ -0,0 +1,46 @@
 +// vim: set ts=4 sw=4 tw=99 noet:
 +//
-+// Frag16 Server: Pawn cells are 64-bit here, and a Pawn float is a double in one cell. These helpers
++// Nostalgia Server: Pawn cells are 64-bit here, and a Pawn float is a double in one cell. These helpers
 +// convert between cells and the engine's 4-byte floats, where the module used to cast a cell array to float *.
 +
 +#ifndef HAM_CELLFLOATS_H
@@ -2351,7 +2351,7 @@ index 0000000..a4d9f3d
 @@ -0,0 +1,80 @@
 +// vim: set ts=4 sw=4 tw=99 noet:
 +//
-+// Frag16 Server: compiled entry points for hooked virtual functions, in place of the x86 trampolines that upstream writes
++// Nostalgia Server: compiled entry points for hooked virtual functions, in place of the x86 trampolines that upstream writes
 +// at run time. A trampoline carried its Hook in its own code. An entry point is shared by every class hooked on the
 +// same function, so it finds the Hook from the object's vtable and passes it on to the hook callback.
 +
@@ -2447,10 +2447,10 @@ index 744d69b..5a423ef 100644
  
  #define ALIGN(ar) ((intptr_t)ar & ~(sysconf(_SC_PAGESIZE)-1))
  
-+// Frag16 Server: the compiled entry point for a hooklist function, in place of an x86 trampoline (ham_entries.cpp).
++// Nostalgia Server: the compiled entry point for a hooklist function, in place of an x86 trampoline (ham_entries.cpp).
 +void *HamEntry(int func);
 +
-+// Frag16 Server: calls a game function that returns a Vector the way the game's member function returns it. MSVC returns a
++// Nostalgia Server: calls a game function that returns a Vector the way the game's member function returns it. MSVC returns a
 +// class from a member function through a pointer passed after this, and gives the pointer back; elsewhere a Vector
 +// comes back as from a plain function.
 +template <typename... A>
@@ -4153,7 +4153,7 @@ index 2fc197b..8e721ff 100644
  
 -#define V(__KEYNAME, __STUFF__) 0, 0, __KEYNAME, false, RT_##__STUFF__, RB_##__STUFF__, PC_##__STUFF__, reinterpret_cast<void *>(Hook_##__STUFF__), Create_##__STUFF__, Call_##__STUFF__
 -#define V_REMOVED(__KEYNAME) 0, 0, __KEYNAME, true, RT_Void_Void, RB_Void_Void, PC_Void_Void, nullptr, 0, 0
-+// Frag16 Server: each row also gets the entry point for its index. __COUNTER__ counts the rows, removed ones included.
++// Nostalgia Server: each row also gets the entry point for its index. __COUNTER__ counts the rows, removed ones included.
 +enum { kHamEntryBase = __COUNTER__ + 1 };
 +#define V(__KEYNAME, __STUFF__) 0, 0, __KEYNAME, false, RT_##__STUFF__, RB_##__STUFF__, PC_##__STUFF__, reinterpret_cast<void *>(Hook_##__STUFF__), Create_##__STUFF__, Call_##__STUFF__, HAM_ENTRY(__COUNTER__ - kHamEntryBase, __STUFF__)
 +#define V_REMOVED(__KEYNAME) 0, 0, __KEYNAME, true, RT_Void_Void, RB_Void_Void, PC_Void_Void, nullptr, 0, 0, (static_cast<void>(__COUNTER__), nullptr)
@@ -4243,7 +4243,7 @@ index bc48aa0..2254bc2 100644
  	void *targetfunc;						// the target hook
  	int (*makefunc)(AMX *, const char*);	// function that creates forwards
  	cell (*call)(AMX *, cell*);				// function to call the vcall
-+	void *entry;							// Frag16 Server: the compiled entry point that replaces the trampoline
++	void *entry;							// Nostalgia Server: the compiled entry point that replaces the trampoline
  } hook_t;
  
  extern hook_t hooklist[];
@@ -4331,8 +4331,8 @@ index 9db6159..59b734c 100755
 -	server_cmd(addStast, "ST_SAY_STATS", "SayStatsAll")
 -	server_cmd(addStast, "ST_SPEC_RANK", "SpecRankInfo")
 -
-+	// Frag16 Server supplies the defaults without a separate statscfg plugin.
-+	server_print("[Frag16] StatsX ready")
++	// Nostalgia Server supplies the defaults without a separate statscfg plugin.
++	server_print("[Nostalgia] StatsX ready")
  	// Update local configuration vars with value in cvars.
  	get_config_cvars()
  }
@@ -4414,7 +4414,7 @@ index da15bce..161e2f9 100644
  	return GetProcAddress((HMODULE)handle, symbol);
  	
 +#elif defined(__linux__) && defined(__LP64__)
-+	// Frag16 Server: the ELF reader below reads only 32-bit libraries. Exported symbols are enough here.
++	// Nostalgia Server: the ELF reader below reads only 32-bit libraries. Exported symbols are enough here.
 +	return dlsym(handle, symbol);
 +
  #elif defined(__linux__)
@@ -4434,7 +4434,7 @@ index da15bce..161e2f9 100644
  	lib.memorySize = opt->SizeOfImage;
  
 +#elif defined(__linux__) && defined(__LP64__)
-+	// Frag16 Server: as above, only 32-bit libraries are read.
++	// Nostalgia Server: as above, only 32-bit libraries are read.
 +	return false;
 +
  #elif defined(__linux__)
@@ -4469,10 +4469,10 @@ index ea635af..9357eb9 100644
  #define MF_RegisterForward g_fn_RegisterForward
  #define MF_ExecuteForward g_fn_ExecuteForward
 +#if defined(__cplusplus) && defined(PAWN_CELL_SIZE) && PAWN_CELL_SIZE == 64
-+// Frag16 Server: ExecuteForward is variadic and reads each FP_CELL argument as a 64-bit cell. A plain int fills only half
++// Nostalgia Server: ExecuteForward is variadic and reads each FP_CELL argument as a 64-bit cell. A plain int fills only half
 +// of that slot and leaves the rest undefined, so integers are widened to cells before the call.
 +#include <type_traits>
-+namespace frag16
++namespace nostalgia
 +{
 +	template <typename T>
 +	inline typename std::enable_if<std::is_integral<T>::value || std::is_enum<T>::value, cell>::type ForwardArg(T value)
@@ -4496,7 +4496,7 @@ index ea635af..9357eb9 100644
 +	}
 +}
 +#undef MF_ExecuteForward
-+#define MF_ExecuteForward frag16::ExecuteForward
++#define MF_ExecuteForward nostalgia::ExecuteForward
 +#endif
  #define MF_PrepareCellArray g_fn_PrepareCellArray
  #define MF_PrepareCharArray g_fn_PrepareCharArray

@@ -1,5 +1,5 @@
-// The game client's version check, as the launcher shows it (design/client-updates.html, option A). Every Frag16
-// release builds a new client, but one that changes only Frag16 Server or the site has nothing for players, so only
+// The game client's version check, as the launcher shows it (design/client-updates.html, option A). Every Nostalgia
+// release builds a new client, but one that changes only Nostalgia Server or the site has nothing for players, so only
 // releases that change the game count as an update, and What's new shows only their notes about the game. Pure: the
 // main process asks GitHub and keeps the answer (main/updates.ts); the launcher shows this (renderer/launcher/Updates.tsx).
 import {
@@ -9,7 +9,7 @@ import {
   type Release,
   type ReleaseNote,
   releaseVersion,
-} from "@frag16/protocol/releases";
+} from "@nostalgia/protocol/releases";
 
 /** Note scopes that change the game client: its own, the game screen and its content, the shared contracts, the look. */
 export const GAME_SCOPES: readonly string[] = ["client", "game", "web", "content", "protocol", "theme", "maps"];
@@ -26,9 +26,9 @@ export const gameReleases = (releases: readonly Release[]): Release[] =>
 
 /** The game client's installers on every release (package.json's artifactName), by system. */
 export const INSTALLERS: Installers = {
-  "darwin-arm64": { name: "frag16-client-macos-arm64.dmg", system: "macOS" },
-  "win32-x64": { name: "frag16-client-windows-x64.exe", system: "Windows" },
-  "linux-x64": { name: "frag16-client-linux-x64.AppImage", system: "Linux" },
+  "darwin-arm64": { name: "nostalgia-client-macos-arm64.dmg", system: "macOS" },
+  "win32-x64": { name: "nostalgia-client-windows-x64.exe", system: "Windows" },
+  "linux-x64": { name: "nostalgia-client-linux-x64.AppImage", system: "Linux" },
 };
 
 /**

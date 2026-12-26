@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MAP_PICTURES } from "@frag16/protocol/maps";
-import { RADAR_PLACEMENTS } from "@frag16/protocol/radar";
+import { MAP_PICTURES } from "@nostalgia/protocol/maps";
+import { RADAR_PLACEMENTS } from "@nostalgia/protocol/radar";
 import { afterEach, describe, expect, it } from "vitest";
 import { PORTRAIT_FILES } from "../../web/lib/game/match/war3Art";
 import { copyMapPictures } from "./pictures";

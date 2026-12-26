@@ -1,5 +1,5 @@
 {
-  "name": "@frag16/content",
+  "name": "@nostalgia/content",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,6 +13,6 @@
     "base-list": "tsx scripts/base-list.ts"
   },
   "dependencies": {
-    "@frag16/protocol": "0.1.0"
+    "@nostalgia/protocol": "0.1.0"
   }
 }

@@ -8,7 +8,7 @@ import { type AppData, apply, current } from './store.ts'
 import { isActive, switchView } from './view.ts'
 import { closable, openWindow } from './windows.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 const dialog = () => $<HTMLDialogElement>('#modeDialog')
 let tiles: ModeTiles | undefined
 /** The game whose modes the tiles show: a server changes mode within its game. */

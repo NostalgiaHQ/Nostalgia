@@ -1,9 +1,9 @@
-// Frag16 Server's admin rules, as pure functions: frag16_admin.sma decides with them, checks/check_frag16_admin.sma
+// Nostalgia Server's admin rules, as pure functions: nostalgia_admin.sma decides with them, checks/check_nostalgia_admin.sma
 // tests them. Roles go up from none to owner; each one can do what the one below can and more.
-#if defined _frag16_admin_included
+#if defined _nostalgia_admin_included
 	#endinput
 #endif
-#define _frag16_admin_included
+#define _nostalgia_admin_included
 
 #define OA_NONE      0
 #define OA_MODERATOR 1
@@ -59,7 +59,7 @@ stock oa_needs(action)
 }
 
 // Whether `actor` may do `action` to a player of role `target` (OA_NONE for actions on no one). Nobody acts on another
-// admin in game, except the owner taking an admin's role away; the server console (Frag16 Server) may do anything.
+// admin in game, except the owner taking an admin's role away; the server console (Nostalgia Server) may do anything.
 stock bool:oa_may(actor, action, target = OA_NONE, bool:console = false)
 {
 	if (console)

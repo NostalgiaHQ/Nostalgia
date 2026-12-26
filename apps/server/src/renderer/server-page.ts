@@ -40,7 +40,7 @@ function showGame(snapshot: Snapshot): void {
 
 /** Starts every part with the first snapshot. `strips` are the page's lists of sections (nav.ts). */
 export function startServer(snapshot: Snapshot, strips: readonly [HTMLElement, (readonly Section[])?][]): void {
-  const api = window.frag16
+  const api = window.nostalgia
   // Back from a match that ended on its own: why it ended.
   const left = takeLeftNote(tabStorage())
   if (left) notify(left, LEFT_TOAST_MS)

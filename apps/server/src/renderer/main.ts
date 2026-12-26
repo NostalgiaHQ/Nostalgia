@@ -8,7 +8,7 @@ import { startServer } from './server-page.ts'
 import * as store from './store.ts'
 import { pagedWindow } from './windows.ts'
 
-const api = window.frag16
+const api = window.nostalgia
 
 async function start(): Promise<void> {
   const snapshot = await api.snapshot()

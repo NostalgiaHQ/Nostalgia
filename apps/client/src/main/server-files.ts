@@ -1,13 +1,19 @@
 // A server's own files (its plugins' sounds, models and sprites, its own maps), kept per server in a folder the
 // client's content reads above the map pack and Valve's game data, as that server's engine does. Before each join
-// the client reads the list a Frag16 Server gives on its services port (GET /servers/<port>/frag16/files, apps/server client-files.ts),
+// the client reads the list a Nostalgia Server gives on its services port (GET /servers/<port>/nostalgia/files, apps/server client-files.ts),
 // fetches what changed over HTTP from the same port, checks each file's size and SHA-256, and drops what the server no
-// longer has. A server without the list (not Frag16's, or an older one) leaves the folder as it was: the engine's own
+// longer has. A server without the list (not Nostalgia's, or an older one) leaves the folder as it was: the engine's own
 // download fills any gap, slowly.
 import { createHash } from "node:crypto";
 import { createReadStream, promises as fs } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
-import { DEFAULT_SERVICES_PORT, servicePath, SERVER_FILES_PATH, type ServerFile, ServerFiles } from "@frag16/protocol";
+import {
+  DEFAULT_SERVICES_PORT,
+  servicePath,
+  SERVER_FILES_PATH,
+  type ServerFile,
+  ServerFiles,
+} from "@nostalgia/protocol";
 import { inTurns } from "./a2s";
 import { formatAddress, type ServerAddress } from "./link";
 
@@ -23,7 +29,7 @@ export type SyncProgress = { done: number; total: number; files: number; of: num
 export type SyncResult =
   /** The server listed its files, and the folder now holds them. */
   | { kind: "synced"; fetched: number; bytes: number; pack: string | null }
-  /** The server has no list: not Frag16 Server, an older one, or its TCP port isn't open to us. */
+  /** The server has no list: not Nostalgia Server, an older one, or its TCP port isn't open to us. */
   | { kind: "unlisted" };
 
 type Fetch = (url: string, init: { signal: AbortSignal }) => Promise<Response>;

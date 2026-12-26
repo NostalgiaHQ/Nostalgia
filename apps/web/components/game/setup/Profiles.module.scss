@@ -1,9 +1,9 @@
 // Player profiles in the play setup (design/play-profiles.html, flow B and password field P2): the avatar, the
 // profile at the top of the setup window, the Who's playing? picker and the profile editor. The windows themselves
 // are PlaySetup.module.scss's.
-@use "@frag16/theme/scss" as theme;
+@use "@nostalgia/theme/scss" as theme;
 
-// Initials, or one of Frag16's sprays, on the profile's colour (set inline, from AVATAR_COLOURS), bevelled in it.
+// Initials, or one of Nostalgia's sprays, on the profile's colour (set inline, from AVATAR_COLOURS), bevelled in it.
 .avatar {
   display: inline-grid;
   place-items: center;

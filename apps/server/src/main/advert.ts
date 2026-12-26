@@ -1,5 +1,5 @@
-// The advertisement plugin's files. native/plugins/frag16_advert.sma precaches its picture while the server loads, before
-// amxx.cfg runs, so it reads a file prepare() wrote (configs/frag16_advert.ini) rather than console variables.
+// The advertisement plugin's files. native/plugins/nostalgia_advert.sma precaches its picture while the server loads, before
+// amxx.cfg runs, so it reads a file prepare() wrote (configs/nostalgia_advert.ini) rather than console variables.
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -7,27 +7,27 @@ import { parseSpots, spotLine, SpotsError, spotsFor, type SpotsByMap, writeSpots
 import { readSprite } from '../shared/sprite.ts'
 
 /** The plugin's catalog id. */
-export const advertId = 'frag16_advert'
+export const advertId = 'nostalgia_advert'
 /** The placeholder sprite and the spots every map has, in the AMX Mod X bundle. */
-export const advertSprite = 'sprites/frag16_advert.spr'
+export const advertSprite = 'sprites/nostalgia_advert.spr'
 export const advertSpots = 'adverts/spots.ini'
 /** The plugin's file under amxmodx/configs. */
-export const advertConfig = 'frag16_advert.ini'
+export const advertConfig = 'nostalgia_advert.ini'
 
-const SPRITE_PREFIX = 'frag16_ad_'
-const spritePattern = /^frag16_ad_[0-9a-f]{8}\.spr$/
+const SPRITE_PREFIX = 'nostalgia_ad_'
+const spritePattern = /^nostalgia_ad_[0-9a-f]{8}\.spr$/
 
 /** The bundle files the plugin needs. */
 export const advertFiles = [advertSprite, advertSpots]
 
-/** The placement editor's plugin file, which only a server started with FRAG16_ADVERT_EDITOR=1 installs. */
-export const advertEditorPlugin = 'frag16_advert_editor.amxx'
+/** The placement editor's plugin file, which only a server started with NOSTALGIA_ADVERT_EDITOR=1 installs. */
+export const advertEditorPlugin = 'nostalgia_advert_editor.amxx'
 /** The spots the editor saves, under amxmodx in the addons folder: a section per map, in the format of spots.ini. */
-export const advertSavedSpots = 'amxmodx/data/frag16_advert_spots.ini'
+export const advertSavedSpots = 'amxmodx/data/nostalgia_advert_spots.ini'
 const SAVED_HEADER = 'Spots saved by the advertisement editor (/ad). Merge them into the repo with adverts:import.'
 
 /** Whether the placement editor is on: a development switch, read from the environment of the app or the container. */
-export const advertEditor = (env: NodeJS.ProcessEnv = process.env): boolean => env.FRAG16_ADVERT_EDITOR === '1'
+export const advertEditor = (env: NodeJS.ProcessEnv = process.env): boolean => env.NOSTALGIA_ADVERT_EDITOR === '1'
 
 /**
  * The repo's spots with the editor's saved ones over them: a saved map replaces the repo's, and a saved map with no
@@ -84,7 +84,7 @@ export function advertConfigText(sprite: string, width: number, height: number, 
     .filter(([, list]) => list.length)
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .flatMap(([map, list]) => [`[${map}]`, ...list.map(spotLine)])
-  return ['; Written by Frag16 Server.', `sprite ${sprite}`, `size ${width} ${height}`, ...sections, ''].join('\n')
+  return ['; Written by Nostalgia Server.', `sprite ${sprite}`, `size ${width} ${height}`, ...sections, ''].join('\n')
 }
 
 /** The spots in the bundle for these maps: all of its maps when none are given. A bundle without the file has none. */
@@ -104,7 +104,7 @@ export function removeAdvertSprites(root: string): void {
 }
 
 /**
- * Installs the advertisement's sprite as `cstrike/sprites/frag16_ad_<hash>.spr` and writes the plugin's file, or with
+ * Installs the advertisement's sprite as `cstrike/sprites/nostalgia_ad_<hash>.spr` and writes the plugin's file, or with
  * the plugin off removes what an earlier launch installed. Sprites of an earlier picture are removed, so the files a
  * player downloads are the ones in use. `picture` is the host's own sprite, where they uploaded one, in place of the placeholder. `maps` are the server's maps; with none, every map the bundle has spots for.
  * With the editor on, the plugin is installed whatever `enabled` says, and the spots are the editor's saved ones, which

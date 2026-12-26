@@ -54,7 +54,7 @@ import { Server } from '../src/main/server.ts'
 import { modeOf, withMode } from '../src/shared/games.ts'
 import { imageEngine, seedEngine, STAMP } from '../src/web/seed.ts'
 
-const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-${name}-`))
+const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-quake3-${name}-`))
 
 function write(file: string, text = ''): void {
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -184,7 +184,7 @@ test('settings are checked: the mode, the limits, and maps the mode offers', () 
     ['q3ctf1', 'q3ctf2', 'q3ctf3']
   )
   assert.equal(validate({ ...made, mode: 'q3duel' }).map, 'q3dm17', 'a map both modes offer stays')
-  // Frag16 Server's own check sends them to this game by their `game`, and makes a new server's by its mode.
+  // Nostalgia Server's own check sends them to this game by their `game`, and makes a new server's by its mode.
   assert.deepEqual(validateAny(made), made)
   assert.deepEqual(defaultsAny('q3tdm'), defaults('q3tdm'))
 })
@@ -265,7 +265,7 @@ test("the engine is installed from a build on this computer, and counts as insta
   assert.equal(fs.existsSync(path.join(fresh, RELEASE_FILE)), false, 'it is no release')
 })
 
-/** Runs `run` with FRAG16_QUAKE3_ENGINE naming `folder`, or unset without one. */
+/** Runs `run` with NOSTALGIA_QUAKE3_ENGINE naming `folder`, or unset without one. */
 async function developerBuild<T>(folder: string | undefined, run: () => T | Promise<T>): Promise<T> {
   const before = process.env[ENGINE_ENV]
   try {
@@ -414,7 +414,13 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
   const { root } = engineFolder()
   const folder = gameFolder('demo')
   const launch = plan(
-    settings({ name: 'Frag16 Arena', folder, port: 27961, slots: 12, limits: { frags: 30, minutes: 10, captures: 5 } }),
+    settings({
+      name: 'Nostalgia Arena',
+      folder,
+      port: 27961,
+      slots: 12,
+      limits: { frags: 30, minutes: 10, captures: 5 }
+    }),
     root
   )
   assert.equal(launch.file, path.join(root, SERVER))
@@ -430,7 +436,7 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
     dedicated: '1',
     net_ip: '127.0.0.1',
     net_port: '27961',
-    sv_hostname: 'Frag16 Arena',
+    sv_hostname: 'Nostalgia Arena',
     sv_maxclients: '12',
     g_gametype: '0',
     fraglimit: '30',
@@ -528,12 +534,12 @@ test('a server without its files, its maps or its engine does not start', () => 
 const HEADER = '\xff\xff\xff\xff'
 const answer = (text: string) => Buffer.from(HEADER + text, 'latin1')
 const STATUS =
-  'statusResponse\n\\sv_hostname\\^1Frag16 ^7Arena\\mapname\\q3dm17\\sv_maxclients\\12\\g_gametype\\0\\fraglimit\\20\n' +
+  'statusResponse\n\\sv_hostname\\^1Nostalgia ^7Arena\\mapname\\q3dm17\\sv_maxclients\\12\\g_gametype\\0\\fraglimit\\20\n' +
   '7 48 "^4Ann"\n-2 0 "Sarge"\n0 999 "a ""quoted"" name"\n'
 
 test("a status answer gives the server's name, map and players, with bots told by their missing ping", () => {
   assert.deepEqual(parseStatus(answer(STATUS)), {
-    info: { name: 'Frag16 Arena', map: 'q3dm17', players: 3, slots: 12, bots: 1 },
+    info: { name: 'Nostalgia Arena', map: 'q3dm17', players: 3, slots: 12, bots: 1 },
     players: [
       { name: 'Ann', score: 7, seconds: 0, bot: false },
       { name: 'Sarge', score: -2, seconds: 0, bot: true },
@@ -565,7 +571,7 @@ test('the query asks a server on this computer with getstatus, and gives up on o
   })
   await new Promise<void>(resolve => socket.bind(0, '127.0.0.1', resolve))
   const { port } = socket.address()
-  assert.deepEqual(await query(port), { name: 'Frag16 Arena', map: 'q3dm17', players: 3, slots: 12, bots: 1 })
+  assert.deepEqual(await query(port), { name: 'Nostalgia Arena', map: 'q3dm17', players: 3, slots: 12, bots: 1 })
   assert.equal((await queryPlayers(port))?.length, 3)
   assert.deepEqual(asked, [HEADER + 'getstatus\n', HEADER + 'getstatus\n'])
 
@@ -576,7 +582,7 @@ test('the query asks a server on this computer with getstatus, and gives up on o
   assert.equal(await query(0), undefined)
 })
 
-/** A running server as its game sees it, with the lines it was sent and what it asked of Frag16 Server. */
+/** A running server as its game sees it, with the lines it was sent and what it asked of Nostalgia Server. */
 function running(extra: Partial<Quake3Settings> = {}) {
   const sent: string[] = []
   const logged: string[] = []

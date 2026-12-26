@@ -15,7 +15,7 @@ const NATIVE = path.dirname(PINS_FILE)
 const pins = JSON.parse(fs.readFileSync(PINS_FILE, 'utf8')) as SourcePins
 
 function temporary(t: TestContext): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-sources-test-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-sources-test-'))
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }))
   return folder
 }

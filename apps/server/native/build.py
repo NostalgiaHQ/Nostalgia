@@ -205,7 +205,7 @@ def main():
         export_sources()
         shutil.copy(HERE / 'war3.inc', 'war3ft')
         compile_native()
-        # Frag16 Server's player key (player_id.inc) names a player's saved XP.
+        # Nostalgia Server's player key (player_id.inc) names a player's saved XP.
         compile_plugin(Path('war3ft/war3ft.sma'), [HERE / 'plugins'])
         compile_plugin(Path('amxx/plugins/cstrike/statsx.sma'))
         compile_plugin(Path('amxx/plugins/cstrike/csstats.sma'))
@@ -213,8 +213,8 @@ def main():
             compile_plugin(source)
         OUTPUT.mkdir(parents=True, exist_ok=True)
         (OUTPUT / 'sprites').mkdir(parents=True, exist_ok=True)
-        shutil.copy2(HERE / 'sprites/frag16_smoke.spr', OUTPUT / 'sprites/frag16_smoke.spr')
-        shutil.copy2(HERE / 'sprites/frag16_advert.spr', OUTPUT / 'sprites/frag16_advert.spr')
+        shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
+        shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
         (OUTPUT / 'adverts').mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / 'adverts/spots.ini', OUTPUT / 'adverts/spots.ini')
         shutil.copy('amxx/plugins/lang/statsx.txt', OUTPUT)
@@ -225,7 +225,7 @@ def main():
         shutil.rmtree(OUTPUT / 'gamedata', ignore_errors=True)
         gamedata.write('amxx/gamedata/common.games', 'regamedll/regamedll', OUTPUT / 'gamedata', TARGET.platform,
                        TARGET.flags)
-        # Frag16 Server installs the gamedata only for a game library built from this revision.
+        # Nostalgia Server installs the gamedata only for a game library built from this revision.
         (OUTPUT / 'regamedll.txt').write_text(SOURCES['regamedll']['revision'] + '\n')
         zombie.build(CACHE, HERE / 'zp508.patch', HERE / 'zombie_plague', compile_plugin, OUTPUT / 'zombie_plague')
         for pattern in ['*' + TARGET.library, '*.amxx']:
@@ -236,7 +236,7 @@ def main():
         for file in Path.cwd().glob('*.pdb'):
             (OUTPUT / 'symbols').mkdir(exist_ok=True)
             shutil.copy2(file, OUTPUT / 'symbols')
-        # Runtime checks for tests/amxx-runtime.ts, kept apart from the plugins Frag16 Server installs.
+        # Runtime checks for tests/amxx-runtime.ts, kept apart from the plugins Nostalgia Server installs.
         os.mkdir('checks')
         os.chdir('checks')
         shutil.copy('../pawncc' + TARGET.executable, 'pawncc' + TARGET.executable)

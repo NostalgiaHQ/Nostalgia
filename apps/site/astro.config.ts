@@ -20,7 +20,7 @@ export default defineConfig({
         scss: { loadPaths: [fileURLToPath(new URL("../../node_modules", import.meta.url))] },
       },
     },
-    // In development the list comes from the Worker in workerd: npm run dev -w @frag16/registry.
+    // In development the list comes from the Worker in workerd: npm run dev -w @nostalgia/registry.
     server: { proxy: { "/api": "http://127.0.0.1:8787" } },
   },
 });

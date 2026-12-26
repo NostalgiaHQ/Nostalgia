@@ -252,7 +252,7 @@ export function createFleet(options: FleetOptions) {
   )
   const dataOf = (game: GameId): SharedGameData => {
     const shared = gameData.get(game)
-    if (!shared) throw Error('Choose a game this version of Frag16 Server runs.')
+    if (!shared) throw Error('Choose a game this version of Nostalgia Server runs.')
     return shared
   }
   /** The full version of each game that has one its host brings. */
@@ -346,7 +346,7 @@ export function createFleet(options: FleetOptions) {
 
   /** Runs a change to the list while no other runs, then tells every page. */
   async function change<T>(task: () => T | Promise<T>): Promise<Fleet> {
-    if (closing) throw Error('Frag16 Server is stopping.')
+    if (closing) throw Error('Nostalgia Server is stopping.')
     if (busy) throw Error('Wait for the last change to finish.')
     busy = true
     try {
@@ -441,7 +441,7 @@ export function createFleet(options: FleetOptions) {
     stopServer: input => target(input).handlers.stop(undefined),
     downloadGame: async input => {
       const { game, licence } = (input ?? {}) as Partial<Record<keyof GameDownload, unknown>>
-      if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')
+      if (!isGameId(game)) throw Error('Choose a game this version of Nostalgia Server runs.')
       requireLicence(game, licence)
       return logged(game, log => dataOf(game).download(log))
     },
@@ -467,7 +467,7 @@ export function createFleet(options: FleetOptions) {
     steamStop: game => withSteam(game, steam => steam.stop()),
     // Those that still run on older files of the game. One that fails to start again says so itself.
     restartStale: async game => {
-      if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')
+      if (!isGameId(game)) throw Error('Choose a game this version of Nostalgia Server runs.')
       await Promise.all(
         serversOf(game)
           .filter(controller => controller.stale())
@@ -495,7 +495,7 @@ export function createFleet(options: FleetOptions) {
         .map(async id => {
           const controller = controllers.get(id)
           if (!controller) return
-          controller.server.log('Starting again: it was running when Frag16 Server stopped.')
+          controller.server.log('Starting again: it was running when Nostalgia Server stopped.')
           try {
             await controller.handlers.start(undefined)
           } catch (error) {

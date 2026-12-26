@@ -55,7 +55,7 @@ describe("cardRow", () => {
       [
         '<p align="center">',
         '  <a href="docs/control-page-private.md"><img src="docs/assets/readme/cards/private.webp" width="400" alt="Keep the control page private with the admin lock, an SSH tunnel or an HTTPS reverse proxy"></a>',
-        `  <a href="docs/updating-and-settings.md"><img src="docs/assets/readme/cards/updates.webp" width="400" alt="Updating and settings: how Frag16 Server tells you about a new release, how to update, and the container's variables"></a>`,
+        `  <a href="docs/updating-and-settings.md"><img src="docs/assets/readme/cards/updates.webp" width="400" alt="Updating and settings: how Nostalgia Server tells you about a new release, how to update, and the container's variables"></a>`,
         "</p>",
       ].join("\n"),
     );

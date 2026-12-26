@@ -1,6 +1,6 @@
 // The Quake III Arena page in the glass look (design/quake3-play.html, option B). Colours are the shared glass tokens.
 // Over the running game nothing blurs: the pills are solid, and only the Esc menu, which the player opened, is glass.
-@use "@frag16/theme/scss/glass/mixins" as *;
+@use "@nostalgia/theme/scss/glass/mixins" as *;
 
 .screen {
   position: fixed;

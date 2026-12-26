@@ -7,8 +7,8 @@ import {
   createGameContent,
   parseFileList,
   pluginPrecache,
-} from "@frag16/content/node";
-import type { GameManifest } from "@frag16/protocol";
+} from "@nostalgia/content/node";
+import type { GameManifest } from "@nostalgia/protocol";
 import { catalog } from "../../../server/src/games/cs16/amxx.ts";
 import { clientPath } from "../../../server/src/main/downloads.ts";
 import type { PlayContext } from "../../../server/src/web/play.ts";

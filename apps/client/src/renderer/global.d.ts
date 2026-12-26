@@ -3,6 +3,6 @@ import type { ClientApi } from "../shared/api";
 
 declare global {
   interface Window {
-    frag16: ClientApi;
+    nostalgia: ClientApi;
   }
 }

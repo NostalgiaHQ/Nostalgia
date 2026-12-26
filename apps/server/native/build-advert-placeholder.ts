@@ -37,8 +37,8 @@ const palette = {
 /** How the known modes look. Short labels fit the tiles. */
 const known: Record<string, Omit<PlaceholderMode, 'id'>> = {
   classic: { label: 'CLASSIC', icon: 'crosshair', color: [143, 182, 224] },
-  frag16_csdm: { label: 'CSDM', icon: 'respawn', color: [224, 163, 95] },
-  frag16_gungame: { label: 'GUNGAME', icon: 'ladder', color: [196, 181, 80] },
+  nostalgia_csdm: { label: 'CSDM', icon: 'respawn', color: [224, 163, 95] },
+  nostalgia_gungame: { label: 'GUNGAME', icon: 'ladder', color: [196, 181, 80] },
   zombie_plague: { label: 'ZOMBIE PLAGUE', icon: 'skull', color: [142, 219, 90] },
   war3ft: { label: 'WAR3FT', icon: 'crown', color: [183, 156, 240] }
 }
@@ -112,7 +112,7 @@ export function createAdvertPlaceholder(
   })
 }
 
-export const placeholderFile = path.join(ROOT, 'sprites', 'frag16_advert.spr')
+export const placeholderFile = path.join(ROOT, 'sprites', 'nostalgia_advert.spr')
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   fs.mkdirSync(path.dirname(placeholderFile), { recursive: true })

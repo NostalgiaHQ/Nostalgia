@@ -70,7 +70,7 @@ export type Cs16View = {
   amxxAvailable: boolean
   /** The installed game library doesn't fit the AMX Mod X build's gamedata, so its plugins can't read player data. */
   gamedataMismatch: boolean
-  /** YaPB is in the engine folder. Engines installed before Frag16 Server shipped bots lack it until installBots runs. */
+  /** YaPB is in the engine folder. Engines installed before Nostalgia Server shipped bots lack it until installBots runs. */
   botsInstalled: boolean
   /** How many maps have advertisement spots, for the advertisement plugin's summary. */
   advertMaps?: number

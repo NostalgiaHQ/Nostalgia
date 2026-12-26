@@ -3,7 +3,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import {
   channels,
   type LogEntry,
-  type Frag16Api,
+  type NostalgiaApi,
   type Progress,
   type ServerState,
   type Snapshot
@@ -28,6 +28,6 @@ const api = {
     ipcRenderer.on('refresh', (_, data: Snapshot) => callback(data)),
   onProgress: (callback: (progress: Progress | null) => void) =>
     ipcRenderer.on('progress', (_, data: Progress | null) => callback(data))
-} as unknown as Frag16Api
+} as unknown as NostalgiaApi
 
-contextBridge.exposeInMainWorld('frag16', api)
+contextBridge.exposeInMainWorld('nostalgia', api)

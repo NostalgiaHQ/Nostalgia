@@ -140,7 +140,7 @@ export function init(onAdded: (id: number) => void): void {
   closable(dialog())
   tiles = modeTiles($('#addTiles'), picked => {
     const data = current()
-    // A name the host didn't type follows the mode: "Frag16 War3FT" for a War3FT server.
+    // A name the host didn't type follows the mode: "Nostalgia War3FT" for a War3FT server.
     if (!named) field('newName').value = modeName(picked, data.fleet.servers)
     // So do the players: each game has its own usual number.
     if (!sized) field('newSlots').value = String(modeSlots(picked))

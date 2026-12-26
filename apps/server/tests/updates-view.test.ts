@@ -15,7 +15,7 @@ import {
 import type { Release } from '../../../packages/protocol/src/releases.ts'
 import type { Updates } from '../src/shared/types.ts'
 
-const REPO = 'https://github.com/TautvydasDerzinskas/Frag16'
+const REPO = 'https://github.com/NostalgiaHQ/Nostalgia'
 const NOW = Date.UTC(2026, 11, 13, 12)
 
 const release = (version: string): Release => ({
@@ -54,14 +54,17 @@ test('how long ago, in words', () => {
 
 test('the version line in each state', () => {
   assert.deepEqual(cellView(updates({ status: 'checking' })), { text: 'Checking for updates…', tone: 'busy' })
-  assert.deepEqual(cellView(updates()), { text: 'Frag16 0.3.1 · Up to date', tone: 'good' })
+  assert.deepEqual(cellView(updates()), { text: 'Nostalgia 0.3.1 · Up to date', tone: 'good' })
   assert.deepEqual(cellView(updates({ status: 'available', latest: '0.5.0' })), {
     text: '0.5.0 is out · Update',
     tone: 'warn'
   })
-  assert.deepEqual(cellView(updates({ status: 'unreachable' })), { text: "Frag16 0.3.1 · Couldn't check", tone: 'dim' })
+  assert.deepEqual(cellView(updates({ status: 'unreachable' })), {
+    text: "Nostalgia 0.3.1 · Couldn't check",
+    tone: 'dim'
+  })
   assert.deepEqual(cellView(updates({ status: 'development', running: 'dev' })), {
-    text: 'Frag16 dev · Local build',
+    text: 'Nostalgia dev · Local build',
     tone: 'dim'
   })
   assert.equal(bellLabel(0), "Updates and what's new")
@@ -101,12 +104,12 @@ test('Docker updates with its commands', () => {
   assert.equal(how?.install, 'docker')
   assert.equal(how?.install === 'docker' && how.command, DOCKER_UPDATE)
   assert.equal(DOCKER_UPDATE, 'docker compose pull && docker compose up -d')
-  assert.match(how?.install === 'docker' ? how.note : '', /docker run.*ghcr\.io\/tautvydasderzinskas\/frag16-server/)
+  assert.match(how?.install === 'docker' ? how.note : '', /docker run.*ghcr\.io\/nostalgiahq\/nostalgia-game-server/)
   assert.equal(howTo(updates({ install: 'docker' })), null, 'nothing to do when up to date')
 })
 
 test("the desktop app updates with this system's installer, or the release's page", () => {
-  const installer = `${REPO}/releases/download/v0.5.0/frag16-server-macos-arm64.dmg`
+  const installer = `${REPO}/releases/download/v0.5.0/nostalgia-game-server-macos-arm64.dmg`
   const mac = howTo(updates({ status: 'available', latest: '0.5.0', download: { url: installer, system: 'macOS' } }))
   assert.equal(mac?.install === 'desktop' && mac.label, 'Download 0.5.0 for macOS')
   assert.equal(mac?.install === 'desktop' && mac.url, installer)

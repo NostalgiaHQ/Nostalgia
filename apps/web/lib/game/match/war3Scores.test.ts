@@ -12,7 +12,7 @@ const score = (index: number, value: number) => ({ name: "StatusValue" as const,
 describe("War3FT scoreboard", () => {
   it("uses only the 32 public player slots from the server plugin", () => {
     const source = readFileSync(
-      join(import.meta.dirname, "../../../../server/native/plugins/frag16_war3_scores.inc"),
+      join(import.meta.dirname, "../../../../server/native/plugins/nostalgia_war3_scores.inc"),
       "utf8",
     );
     expect(source).toContain(`#define WAR3_SCORE_BASE ${WAR3_SCORE_BASE}`);

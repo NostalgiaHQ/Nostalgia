@@ -2,10 +2,10 @@
 // downloads hashes the device doesn't have yet, so a return visit (or another server on the same game
 // files) downloads nothing.
 
-const CACHE = "frag16-content-v1";
-const PREFIX = "/__frag16-content/";
-/** The cache's name before the rename from Outpost. Its files download once more, into the new one; it goes. */
-const LEGACY_CACHE = "outpost-content-v1";
+const CACHE = "nostalgia-content-v1";
+const PREFIX = "/__nostalgia-content/";
+/** The cache's name before the rename from Frag16. Its files download once more, into the new one; it goes. */
+const LEGACY_CACHE = "frag16-content-v1";
 
 export type ContentStore = {
   /** Hashes already on this device. */

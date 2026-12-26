@@ -2,4 +2,4 @@
 // it; modules run in import order.
 import { webApi } from '../web-api.ts'
 
-window.frag16 = webApi
+window.nostalgia = webApi

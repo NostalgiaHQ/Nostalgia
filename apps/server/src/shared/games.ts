@@ -1,4 +1,4 @@
-// The games Frag16 Server runs. Each has its own folder under src/games: what the pages show of it (game.ts), its own
+// The games Nostalgia Server runs. Each has its own folder under src/games: what the pages show of it (game.ts), its own
 // settings (settings.ts) and what the main process does for it (driver.ts, collected in main/games.ts). A new game is a
 // folder there and a line in each collection.
 import { cs16 } from '../games/cs16/game.ts'

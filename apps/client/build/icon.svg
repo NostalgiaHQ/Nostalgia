@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Frag16's game client: the mark on a gold tile, where Frag16 Server's is olive (apps/server/scripts/icons.ts). -->
+  <!-- Nostalgia's game client: the mark on a gold tile, where Nostalgia Server's is olive (apps/server/scripts/icons.ts). -->
   <defs>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="#d6c862"/>

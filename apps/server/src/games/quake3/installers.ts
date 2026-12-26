@@ -1,4 +1,4 @@
-// id Software's own installers of what it gives away of Quake III Arena: the free demo and the 1.32 patch. Frag16 hosts
+// id Software's own installers of what it gives away of Quake III Arena: the free demo and the 1.32 patch. Nostalgia hosts
 // neither: each host's machine downloads them, from a public copy of id's download server, after the host accepts id's
 // licence (licence.ts). An installer is a shell script with a .tar.gz behind it, and is checked by its size and SHA-256.
 import { execFile as execFileCallback } from 'node:child_process'

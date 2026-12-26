@@ -1,5 +1,5 @@
 // Whether a folder holds Valve's game data. A module with nothing but Node's own imports, so SteamCMD's runner
-// (steam.ts) and Frag16's game client can check a folder without loading the rest of the launch code.
+// (steam.ts) and Nostalgia's game client can check a folder without loading the rest of the launch code.
 import fs from 'node:fs'
 import path from 'node:path'
 

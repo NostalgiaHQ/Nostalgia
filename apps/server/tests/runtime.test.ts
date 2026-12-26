@@ -26,12 +26,12 @@ import {
 } from '../src/main/runtime.ts'
 
 function temp(t: TestContext): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-runtime-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-runtime-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   return root
 }
 
-// The system tar that Frag16 Server extracts with also writes each kind of FWGS release: .tar.xz and .zip on macOS,
+// The system tar that Nostalgia Server extracts with also writes each kind of FWGS release: .tar.xz and .zip on macOS,
 // .tar.gz on Linux, .7z and .zip on Windows.
 const tar =
   process.platform === 'win32'
@@ -122,7 +122,7 @@ test(
     assert.ok(botsInstalled(root))
     assert.equal(fs.readFileSync(path.join(root, RELEASE_FILE), 'utf8'), 'engine-test\n')
     assert.equal(outdated(root, pin), false)
-    // Only the files Frag16 Server needs come out of the CS module download.
+    // Only the files Nostalgia Server needs come out of the CS module download.
     assert.ok(!fs.existsSync(path.join(root, 'cstrike/dlls/other.txt')))
     assert.match(lines.at(-1) ?? '', /YaPB/)
 
@@ -164,7 +164,7 @@ test('an engine installed before bots gets YaPB from the CS module download alon
   assert.deepEqual(fs.readdirSync(folder).sort(), ['engine', client, client + '-files'].sort())
 })
 
-test("only the pinned builds are installed, from Frag16's own release", { skip: !build }, async t => {
+test("only the pinned builds are installed, from Nostalgia's own release", { skip: !build }, async t => {
   assert.ok(build && botPath)
   const [engine, client, binary, game] = build
   const folder = temp(t)
@@ -182,7 +182,7 @@ test("only the pinned builds are installed, from Frag16's own release", { skip: 
   assert.equal(fs.existsSync(root), false)
   requests.length = 0
   await install(root, () => {}, undefined, pin)
-  const release = 'https://github.com/TautvydasDerzinskas/Frag16/releases/download/engine-test/'
+  const release = 'https://github.com/NostalgiaHQ/Nostalgia/releases/download/engine-test/'
   assert.deepEqual(requests, [release + engine, release + client])
 })
 
@@ -233,7 +233,7 @@ test('an outdated engine is replaced, and what the server keeps beside it stays'
   )
 })
 
-test('the pin names a build for every system Frag16 Server runs on', () => {
+test('the pin names a build for every system Nostalgia Server runs on', () => {
   assert.match(ENGINE_PIN.release, /^engine-\d{4}-\d\d-\d\d$/)
   for (const commit of [ENGINE_PIN.engine, ENGINE_PIN.client]) assert.match(commit, /^[0-9a-f]{40}$/)
   const names = Object.values(builds).flatMap(([engine, client]) => [engine, client])

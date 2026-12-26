@@ -23,7 +23,7 @@ function write(file: string, value: string) {
 }
 
 function fixture(t: TestContext) {
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-refresh-'))
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-refresh-'))
   t.after(() => fs.rmSync(data, { force: true, recursive: true }))
   const pack = path.join(data, 'bundled')
   write(path.join(pack, PACK_STAMP), MAP_PACK.sha256)

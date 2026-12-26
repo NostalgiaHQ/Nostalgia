@@ -13,14 +13,14 @@ export function defaults<Mode extends GameMode = 'classic'>(mode?: Mode): Settin
 
 /**
  * Checks settings from disk or IPC (untrusted) and returns a clean copy, as their game checks them: with a map and
- * rotation its mode offers, so a mode change takes the server off the other mode's maps. `pack` is Frag16's map pack,
+ * rotation its mode offers, so a mode change takes the server off the other mode's maps. `pack` is Nostalgia's map pack,
  * where this build has it.
  */
 export function validate(input: unknown, pack: string | null = null): Settings {
   const data = (input ?? {}) as Record<string, unknown>
-  // Profiles saved before Frag16 Server had a choice of games run Counter-Strike.
+  // Profiles saved before Nostalgia Server had a choice of games run Counter-Strike.
   const game = data.game ?? GAMES.cs16.id
-  if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')
+  if (!isGameId(game)) throw Error('Choose a game this version of Nostalgia Server runs.')
   return driverOf(game).validate(data, pack)
 }
 

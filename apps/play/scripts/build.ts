@@ -1,17 +1,17 @@
-// Builds the play folder Frag16 Server's Docker image serves at /play/ (apps/server/src/web/play.ts), into dist/ or the
+// Builds the play folder Nostalgia Server's Docker image serves at /play/ (apps/server/src/web/play.ts), into dist/ or the
 // folder given:
-//   host.cjs        the server side (src/server/host.ts), which Frag16 Server loads
+//   host.cjs        the server side (src/server/host.ts), which Nostalgia Server loads
 //   page/           the page: index.html, play.js and play.css, with the bundled packages' licences in *.LEGAL.txt,
 //                   and maps/, the map pictures for its loading screen (apps/site/public/maps)
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
 //   base-files.txt  game files any match opens (packages/content)
-//   quake3/         Quake III Arena's page (quake3.ts), which its server side in Frag16 Server serves by itself
+//   quake3/         Quake III Arena's page (quake3.ts), which its server side in Nostalgia Server serves by itself
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { build } from "esbuild";
-import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@frag16/content/node";
+import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
 import { PICTURES } from "../src/page/pictures";
 import { LAYOUT } from "../src/server/host";
 import { pageBundle } from "./page";

@@ -3,7 +3,7 @@ import http from "node:http";
 import net, { type AddressInfo } from "node:net";
 import { Duplex } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { GAME_MODES, GameServerList, QUAKE3_MODES, ServerList } from "@frag16/protocol";
+import { GAME_MODES, GameServerList, QUAKE3_MODES, ServerList } from "@nostalgia/protocol";
 import { listenOnGamePort } from "../../server/src/main/game-port";
 import { createRegistry, type Status } from "../../server/src/main/registry";
 import { CS16_MODES, GAME_MODES as SERVER_MODES, QUAKE3_MODES as ARENA_MODES } from "../../server/src/shared/modes";
@@ -13,7 +13,7 @@ import { probe } from "./probe";
 import { memoryDb } from "./testing/db";
 
 const status: Status = {
-  name: "Frag16 Classic",
+  name: "Nostalgia Classic",
   map: "de_dust2",
   players: 10,
   bots: 8,
@@ -114,7 +114,7 @@ describe("server app and registry", () => {
     expect(app.address()).toBe("127.0.0.1");
     const listed = ServerList.parse(await (await fetch(`${worker.base}/api/servers`)).json());
     expect(listed.servers).toEqual([
-      expect.objectContaining({ address: `127.0.0.1:${port}`, name: "Frag16 Classic", mode: "war3", players: 10 }),
+      expect.objectContaining({ address: `127.0.0.1:${port}`, name: "Nostalgia Classic", mode: "war3", players: 10 }),
     ]);
 
     await app.offline();
@@ -145,10 +145,10 @@ it("lists a Quake III Arena server beside Counter-Strike's, apart from the list 
     expect(app.listing()?.status).toBe("listed");
   }
   const all = GameServerList.parse(await (await fetch(`${url}?games=all`)).json());
-  expect(all.servers.map((server) => server.name).toSorted()).toEqual(["Duels", "Frag16 Classic"]);
+  expect(all.servers.map((server) => server.name).toSorted()).toEqual(["Duels", "Nostalgia Classic"]);
   expect(all.servers.find((server) => server.game === "quake3")).toMatchObject(duel);
   const first = ServerList.parse(await (await fetch(url)).json());
-  expect(first.servers.map((server) => server.name)).toEqual(["Frag16 Classic"]);
+  expect(first.servers.map((server) => server.name)).toEqual(["Nostalgia Classic"]);
 });
 
 it("routes two games on one host, keeping pins from registration through a heartbeat", async () => {

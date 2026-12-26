@@ -10,7 +10,7 @@ import { onSelect } from '../nav.ts'
 import { slotStrip } from '../settings-view.ts'
 import { rosterEmpty } from '../view.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 const menu = () => $('#playerMenu')
 /** The player whose menu is open, at which level. Rows are rebuilt with every update, so it's kept by user ID. */
 let open: { player: Player & { userid: number }; level: MenuLevel } | undefined

@@ -11,7 +11,7 @@ import { type AppData, apply, current, currentProgress } from '../store.ts'
 import { downloadShare } from '../view.ts'
 import { openWindow } from '../windows.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 const dialog = () => $<HTMLDialogElement>('#setup')
 let busy: 'engine' | 'game' | undefined
 let couldOpen = false

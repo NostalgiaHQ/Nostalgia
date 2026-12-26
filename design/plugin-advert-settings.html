@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frag16 Server: advertisement picture setting and the frag16.com placeholder ad</title>
-<meta name="claude:search" content="Options for the Advertisement plugin in Frag16 Self-hosted Server: three layouts for the picture upload control (drop zone, preview with actions, compact row) at desktop and phone width, light and dark, empty, loaded, error and locked states; and three horizontal one-frame frag16.com placeholder ads showing all game modes (arcade marquee, billboard strip, server list), drawn at real sprite resolution (256x128 or 512x256) and scaled on a mock wall.">
+<title>Nostalgia Server: advertisement picture setting and the frag16.com placeholder ad</title>
+<meta name="claude:search" content="Options for the Advertisement plugin in Nostalgia Game Server: three layouts for the picture upload control (drop zone, preview with actions, compact row) at desktop and phone width, light and dark, empty, loaded, error and locked states; and three horizontal one-frame frag16.com placeholder ads showing all game modes (arcade marquee, billboard strip, server list), drawn at real sprite resolution (256x128 or 512x256) and scaled on a mock wall.">
 <style>
 /* VOICE a product decision for the owner: pick one upload layout and one placeholder ad
    IDEA the Advertisement plugin's cog settings get a picture setting; the placeholder is a single wide frame listing every mode
@@ -46,7 +46,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent-tex
 @media(max-width:960px){.pair{grid-template-columns:1fr}}
 .cap{font-size:12.5px;color:var(--muted);margin-bottom:6px}
 
-/* mock Frag16 Server window, dark and light */
+/* mock Nostalgia Server window, dark and light */
 .win{--w-bg:#3e4637;--w-panel:#4c5844;--w-row:#46503f;--w-hi:#8c9a80;--w-lo:#292e24;--w-text:#e2e8db;--w-mut:#a3ad99;--w-acc:#c4b550;--w-on:#1e2119;--w-bad:#d4623f;--w-badtx:#ffd9cc;--w-good:#a9c76c;--w-drop:#343b2e;
  background:var(--w-bg);color:var(--w-text);border:1px solid;border-color:var(--w-hi) var(--w-lo) var(--w-lo) var(--w-hi);box-shadow:var(--drop);container-type:inline-size;font:13px/1.45 var(--ui)}
 .win[data-theme=light]{--w-bg:#e9ecdf;--w-panel:#d9dfcb;--w-row:#f3f5ec;--w-hi:#fff;--w-lo:#8b957b;--w-text:#232819;--w-mut:#5d6650;--w-acc:#8a7d1c;--w-on:#fff;--w-bad:#b3411f;--w-badtx:#7a2a12;--w-good:#4f7a1f;--w-drop:#f7f8f1}
@@ -159,7 +159,7 @@ const draw={
 A(W,H,s){const [c,x]=mk(W,H);rect(x,0,0,W,H,P.deep);frame(x,W,H,P.acc,s*2);
  for(let i=6*s;i<W-6*s;i+=8*s){rect(x,i,s*3,s,s,'#fff6b0');rect(x,i,H-s*4,s,s,'#fff6b0')}
  mark(x,22*s,24*s,9,s,P.acc);
- text(x,'FRAG16',9*s,40*s,3*s,P.acc);text(x,'.COM',9*s,64*s,2*s,P.txt);
+ text(x,'NOSTALGIA',9*s,40*s,3*s,P.acc);text(x,'.COM',9*s,64*s,2*s,P.txt);
  const tg=s>1?['FREE CS 1.6 SERVERS','PLAY IN YOUR BROWSER']:['FREE SERVERS'];
  tg.forEach((l,i)=>text(x,l,9*s,(s>1?88:90)*s+i*10*s*(s>1?.8:1),s>1?s/2*1:s,P.mut));
  rect(x,124*s,14*s,s,H-28*s,P.panel);

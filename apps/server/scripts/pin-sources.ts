@@ -5,7 +5,7 @@
 //   npm run pin:sources -- 2027-01-20 --dry-run   makes the archives, and publishes and writes nothing
 // This archives every source at its revision, puts the archives on a new release of frag16-other-assets and writes their
 // SHA-256 to native/sources.json, then copies the release to the backup. Never delete the older releases:
-// older commits of Frag16 build from them.
+// older commits of Nostalgia build from them.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -55,7 +55,7 @@ export function archive(repo: string, source: Source, folder: string): string {
 }
 
 const notes = (sources: Source[]) =>
-  `The source code Frag16 Server builds AMX Mod X, Metamod-P and War3FT from, unchanged, at the revisions its \`native/sources.json\` pins. Never delete this release: Frag16's builds download from it.
+  `The source code Nostalgia Server builds AMX Mod X, Metamod-P and War3FT from, unchanged, at the revisions its \`native/sources.json\` pins. Never delete this release: Nostalgia's builds download from it.
 
 | Archive | From | Kept |
 |---|---|---|
@@ -76,7 +76,7 @@ async function main(): Promise<void> {
   if (!date || !/^\d{4}-\d\d-\d\d$/.test(date)) throw Error('Usage: npm run pin:sources -- <yyyy-mm-dd> [--dry-run]')
   const release = 'plugin-sources-' + date
   const { sources } = JSON.parse(fs.readFileSync(PINS_FILE, 'utf8')) as SourcePins
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-sources-'))
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-sources-'))
   try {
     const folder = path.join(work, 'files')
     fs.mkdirSync(folder)

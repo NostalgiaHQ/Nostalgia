@@ -130,24 +130,24 @@ export function botsBlocked({
   botsInstalled: boolean
 }): string | undefined {
   if (!installed) return 'Install the engine first. Bots come with it.'
-  if (!botsInstalled) return 'This engine was installed before Frag16 Server had bots. Download YaPB to add them.'
+  if (!botsInstalled) return 'This engine was installed before Nostalgia Server had bots. Download YaPB to add them.'
   return undefined
 }
 
 /** The most players bots fill a server to: they always leave one slot free for a person to join (botCount). */
 export const fillLimit = (slots: number): number => slots - 1
 
-/** AMX Mod X as Settings sees it: built into this copy of Frag16 Server, switched on, and fitting the game library. */
+/** AMX Mod X as Settings sees it: built into this copy of Nostalgia Server, switched on, and fitting the game library. */
 export type AmxxState = { available: boolean; enabled: boolean; gamedataMismatch: boolean; plugins: readonly string[] }
 
-/** Why a rule that Frag16 Server's AMX Mod X plugin carries out can't be changed here, if it can't. */
+/** Why a rule that Nostalgia Server's AMX Mod X plugin carries out can't be changed here, if it can't. */
 export function amxxBlocked(amxx: AmxxState): string | undefined {
   return !amxx.available || !amxx.enabled
-    ? "Needs AMX Mod X, which this copy of Frag16 Server doesn't include."
+    ? "Needs AMX Mod X, which this copy of Nostalgia Server doesn't include."
     : undefined
 }
 
-/** Why the shield rule can't be changed here, if it can't: only Frag16 Server's AMX Mod X plugin can block it. */
+/** Why the shield rule can't be changed here, if it can't: only Nostalgia Server's AMX Mod X plugin can block it. */
 export function shieldBlocked(amxx: AmxxState): string | undefined {
   if (amxxBlocked(amxx)) return amxxBlocked(amxx)
   // Without gamedata the CStrike module reports no buys, so the plugin can't refuse a shield.

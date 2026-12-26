@@ -1,5 +1,5 @@
 // The words of the launcher's version check (Updates.tsx): the top bar's version, the card's lines, each note's kind.
-import type { NoteKind } from "@frag16/protocol/releases";
+import type { NoteKind } from "@nostalgia/protocol/releases";
 import type { ClientUpdates } from "../../shared/updates";
 
 /** Each note's kind, as What's new labels it. */
@@ -32,7 +32,7 @@ export const youHave = (view: ClientUpdates): string =>
   `You have ${view.running}${view.behind > 1 ? `, ${view.behind} releases behind` : ""}.`;
 
 const STEPS: Readonly<Record<string, string>> = {
-  macOS: "Open it, then drag Frag16 to Applications, over this one.",
+  macOS: "Open it, then drag Nostalgia to Applications, over this one.",
   Windows: "Run it: it installs over this one.",
   Linux: "Put it in place of this AppImage, and make it executable.",
 };

@@ -1,4 +1,4 @@
-// GunGame, as Frag16 Server's plugin (apps/server/native/plugins/frag16_gungame.sma) sends it: the player's level and
+// GunGame, as Nostalgia Server's plugin (apps/server/native/plugins/nostalgia_gungame.sma) sends it: the player's level and
 // kills on it, the level's weapon and the next, the leader and the winner, as StatusValue slots 45 to 53. CS clients
 // ignore slots from 8 up. The HUD shows a level card where the money was, the leader in the strip, and under the clock
 // a level gained or lost, a player reaching the knife and the winner (design/hud-game-modes.html, option B). Pure, so
@@ -6,7 +6,7 @@
 
 import { WEAPONS } from "./weapons";
 
-/** The plugin's slots, as frag16_gungame.sma numbers them. */
+/** The plugin's slots, as nostalgia_gungame.sma numbers them. */
 export const GUNGAME_SLOTS = {
   level: 45,
   levels: 46,
@@ -52,7 +52,7 @@ export type GunGame = {
 
 export const initialGunGame = (): GunGame => ({
   level: 0,
-  // Older plugins send the ladder length only once, often before team selection. Use Frag16's
+  // Older plugins send the ladder length only once, often before team selection. Use Nostalgia's
   // standard ladder until the server supplies its own count. Level zero still hides the card.
   levels: 23,
   kills: 0,

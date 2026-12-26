@@ -1,4 +1,4 @@
-// Frag16 Server War3FT adapter. GPL-3.0-or-later.
+// Nostalgia Server War3FT adapter. GPL-3.0-or-later.
 // War3FT calls these natives in place of the 32-bit player offsets upstream writes. Calls into the game go through
 // war3_game.cpp, which is compiled against the game library's own ReGameDLL headers.
 #include "amxmodx.h"
@@ -27,7 +27,7 @@ edict_t *client(cell id) {
 
 cell enable(AMX *, cell *) {
     if (game.active) return 1;
-    // The calls fit only the game library war3_game.cpp was compiled for. Frag16 Server installs the gamedata only for
+    // The calls fit only the game library war3_game.cpp was compiled for. Nostalgia Server installs the gamedata only for
     // that library, so the shield flag must sit where the installed gamedata says.
     TypeDescription shield;
     if (!CommonConfig || !CommonConfig->GetOffsetByClass("CBasePlayer", "m_bOwnsShield", &shield) ||
@@ -86,11 +86,11 @@ void war3Trace(edict_t *source, TraceResult *result) {
 void detachWar3() { game = {}; }
 
 AMX_NATIVE_INFO war3Natives[] = {
-    {"frag16_war3_enable", enable},
-    {"frag16_war3_account", account},
-    {"frag16_war3_respawn", respawn},
-    {"frag16_war3_shield", shield},
-    {"frag16_war3_model", model},
-    {"frag16_war3_clear", clearInflictor},
+    {"nostalgia_war3_enable", enable},
+    {"nostalgia_war3_account", account},
+    {"nostalgia_war3_respawn", respawn},
+    {"nostalgia_war3_shield", shield},
+    {"nostalgia_war3_model", model},
+    {"nostalgia_war3_clear", clearInflictor},
     {nullptr, nullptr}
 };

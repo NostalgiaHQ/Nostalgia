@@ -1,7 +1,7 @@
 // What the game reads to join a server, from this computer: the content protocol the play page uses (manifest.json,
-// engine/, files/, custom/, packages/content), answered from the client's own game data, Frag16's map pack and the
+// engine/, files/, custom/, packages/content), answered from the client's own game data, Nostalgia's map pack and the
 // server's own files (server-files.ts), the first above the rest, as that server's engine finds them. The window reads
-// it through the frag16-content: scheme (main.ts). Two more paths make it a store the join reads by hash
+// it through the nostalgia-content: scheme (main.ts). Two more paths make it a store the join reads by hash
 // (lib/game/content/store): hashes.json, every hash this computer holds for the maps asked for so far, and
 // by-hash/<sha256>, the bytes. So the loading screen counts nothing as downloaded: it's all here.
 import { readFileSync } from "node:fs";
@@ -11,13 +11,13 @@ import {
   contentReply,
   createContentHost,
   parseFileList,
-} from "@frag16/content/node";
-import type { ContentManifest, EngineModuleName } from "@frag16/protocol";
+} from "@nostalgia/content/node";
+import type { ContentManifest, EngineModuleName } from "@nostalgia/protocol";
 
 export type ClientData = {
   /** Valve's game data: the folder that holds valve/ and cstrike/. */
   game: string;
-  /** Frag16's map pack, laid out as cstrike/, when it's installed. */
+  /** Nostalgia's map pack, laid out as cstrike/, when it's installed. */
   mapPack?: string;
   engine: Record<EngineModuleName, string>;
   extras: Record<string, string>;

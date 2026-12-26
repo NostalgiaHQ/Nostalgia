@@ -1,10 +1,10 @@
-// The maps Frag16 knows, and their pictures: the stock maps and Frag16's map pack, with the game modes that offer each
-// one, and each map's picture file at each size. Frag16 Server's map lists (apps/server/src/games/cs16/maps.ts) are made
+// The maps Nostalgia knows, and their pictures: the stock maps and Nostalgia's map pack, with the game modes that offer each
+// one, and each map's picture file at each size. Nostalgia Server's map lists (apps/server/src/games/cs16/maps.ts) are made
 // from these lists, and frag16.com's server list (apps/site) and the game's loading screen (apps/web, on the play page
-// Frag16 Server serves) read the picture manifest; each app serves the pictures from a folder of its own and passes
+// Nostalgia Server serves) read the picture manifest; each app serves the pictures from a folder of its own and passes
 // that folder as `base`. The pictures are our own renders of the maps (tools/map-pictures), in apps/site/public/maps.
-// Imported as `@frag16/protocol/maps`, apart from the package's index, so pages can use it without bundling Zod, and
-// by path from Frag16 Server, which has its own packages: so this file imports nothing.
+// Imported as `@nostalgia/protocol/maps`, apart from the package's index, so pages can use it without bundling Zod, and
+// by path from Nostalgia Server, which has its own packages: so this file imports nothing.
 
 /** The sizes a map picture comes in, in image pixels. */
 export const MAP_PICTURE_SIZES = {
@@ -55,8 +55,8 @@ export const STOCK_MAPS = [
 ] as const;
 
 /**
- * The maps Frag16's map pack adds for every game mode (github.com/TautvydasDerzinskas/frag16-maps): community maps
- * servers can play beside the stock ones. Frag16 Server ships the pack in its desktop apps and its Docker image.
+ * The maps Nostalgia's map pack adds for every game mode (github.com/TautvydasDerzinskas/frag16-maps): community maps
+ * servers can play beside the stock ones. Nostalgia Server ships the pack in its desktop apps and its Docker image.
  */
 export const PACK_MAPS = [
   "aim_map",

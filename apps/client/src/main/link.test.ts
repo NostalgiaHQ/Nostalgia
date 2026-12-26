@@ -2,55 +2,55 @@ import { describe, expect, it } from "vitest";
 import { formatAddress, linkInArgs, linkTo, parseAddress, parseLink, resolveAddress, validHost } from "./link";
 import { clientLink } from "../../../site/src/lib/site";
 
-describe("frag16:// links", () => {
+describe("nostalgia:// links", () => {
   it("name a server by IPv4 address and port", () => {
-    expect(parseLink("frag16://203.0.113.24:27015")).toEqual({ host: "203.0.113.24", port: 27015 });
-    expect(parseLink("frag16://203.0.113.24:27016/")).toEqual({ host: "203.0.113.24", port: 27016 });
-    expect(parseLink("FRAG16://203.0.113.24:27015")).toEqual({ host: "203.0.113.24", port: 27015 });
-    expect(parseLink("  frag16://203.0.113.24:27015\n")).toEqual({ host: "203.0.113.24", port: 27015 });
+    expect(parseLink("nostalgia://203.0.113.24:27015")).toEqual({ host: "203.0.113.24", port: 27015 });
+    expect(parseLink("nostalgia://203.0.113.24:27016/")).toEqual({ host: "203.0.113.24", port: 27016 });
+    expect(parseLink("NOSTALGIA://203.0.113.24:27015")).toEqual({ host: "203.0.113.24", port: 27015 });
+    expect(parseLink("  nostalgia://203.0.113.24:27015\n")).toEqual({ host: "203.0.113.24", port: 27015 });
   });
 
   it("take the game port 27015 when none is given", () => {
-    expect(parseLink("frag16://203.0.113.24")).toEqual({ host: "203.0.113.24", port: 27015 });
+    expect(parseLink("nostalgia://203.0.113.24")).toEqual({ host: "203.0.113.24", port: 27015 });
   });
 
   it("may name a server by host name, this computer's too, for a server running on it", () => {
-    expect(parseLink("frag16://Play.Example.com:27020")).toEqual({ host: "play.example.com", port: 27020 });
-    expect(parseLink("frag16://localhost:27115")).toEqual({ host: "localhost", port: 27115 });
+    expect(parseLink("nostalgia://Play.Example.com:27020")).toEqual({ host: "play.example.com", port: 27020 });
+    expect(parseLink("nostalgia://localhost:27115")).toEqual({ host: "localhost", port: 27115 });
   });
 
   it("refuse anything more than an address, so nothing reaches the engine as text", () => {
     for (const link of [
-      "frag16://203.0.113.24:27015;quit",
-      "frag16://203.0.113.24:27015/connect",
-      "frag16://203.0.113.24:27015?map=de_dust2",
-      "frag16://203.0.113.24:27015#x",
-      "frag16://user@203.0.113.24:27015",
-      'frag16://203.0.113.24:27015"',
-      "frag16://203.0.113.24 27015",
-      "frag16://203.0.113.24:0",
-      "frag16://203.0.113.24:65536",
-      "frag16://203.0.113.24:",
-      "frag16://256.0.0.1:27015",
-      "frag16://[::1]:27015",
-      "frag16://-bad-.com",
-      "frag16://exa_mple.com",
-      "frag16://12345",
-      "frag16://",
-      "frag16:203.0.113.24",
+      "nostalgia://203.0.113.24:27015;quit",
+      "nostalgia://203.0.113.24:27015/connect",
+      "nostalgia://203.0.113.24:27015?map=de_dust2",
+      "nostalgia://203.0.113.24:27015#x",
+      "nostalgia://user@203.0.113.24:27015",
+      'nostalgia://203.0.113.24:27015"',
+      "nostalgia://203.0.113.24 27015",
+      "nostalgia://203.0.113.24:0",
+      "nostalgia://203.0.113.24:65536",
+      "nostalgia://203.0.113.24:",
+      "nostalgia://256.0.0.1:27015",
+      "nostalgia://[::1]:27015",
+      "nostalgia://-bad-.com",
+      "nostalgia://exa_mple.com",
+      "nostalgia://12345",
+      "nostalgia://",
+      "nostalgia:203.0.113.24",
       "http://203.0.113.24:27015",
-      "frag16://" + "a".repeat(300) + ".com",
+      "nostalgia://" + "a".repeat(300) + ".com",
     ]) {
       expect(parseLink(link), link).toBeUndefined();
     }
   });
 
   it("are found among a process's arguments", () => {
-    expect(linkInArgs(["/Applications/Frag16", "--flag", "frag16://203.0.113.24:27015/"])).toEqual({
+    expect(linkInArgs(["/Applications/Nostalgia", "--flag", "nostalgia://203.0.113.24:27015/"])).toEqual({
       host: "203.0.113.24",
       port: 27015,
     });
-    expect(linkInArgs(["Frag16.exe", "frag16://bad link", "--x"])).toBeUndefined();
+    expect(linkInArgs(["Nostalgia.exe", "nostalgia://bad link", "--x"])).toBeUndefined();
   });
 
   it("go round from an address", () => {
@@ -68,7 +68,7 @@ describe("frag16:// links", () => {
   it("read an address the window gives as a link's, and nothing more", () => {
     expect(parseAddress("203.0.113.24:27016")).toEqual({ host: "203.0.113.24", port: 27016 });
     expect(parseAddress("play.example.com")).toEqual({ host: "play.example.com", port: 27015 });
-    for (const text of ["203.0.113.24:27016/", "frag16://203.0.113.24", "203.0.113.24:27015;quit", "", "a/b"])
+    for (const text of ["203.0.113.24:27016/", "nostalgia://203.0.113.24", "203.0.113.24:27015;quit", "", "a/b"])
       expect(parseAddress(text)).toBeUndefined();
   });
 

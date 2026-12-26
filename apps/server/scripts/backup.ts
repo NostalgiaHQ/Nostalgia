@@ -35,7 +35,7 @@ export interface Asset extends PinnedFile {
   name: string
 }
 
-export const engineRelease = (tag: string): Release => ({ repository: 'TautvydasDerzinskas/Frag16', tag, folder: tag })
+export const engineRelease = (tag: string): Release => ({ repository: 'NostalgiaHQ/Nostalgia', tag, folder: tag })
 
 /** A release of our fork of ioquake3, whose tags are named as the Xash3D releases are: it has a folder of its own. */
 export const quake3EngineRelease = (tag: string): Release => ({
@@ -115,7 +115,7 @@ export async function backUp(release: Release, dryRun = false, { assets, stored,
     copied.push(name)
     if (dryRun) continue
     // One file at a time, so the disk needs room for the largest only.
-    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-backup-'))
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-backup-'))
     try {
       const file = path.join(work, name)
       download(release, name, work)

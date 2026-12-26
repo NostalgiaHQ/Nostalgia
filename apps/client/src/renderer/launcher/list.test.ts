@@ -1,4 +1,4 @@
-import type { ListedServer } from "@frag16/protocol";
+import type { ListedServer } from "@nostalgia/protocol";
 import { describe, expect, it } from "vitest";
 import type { Probe } from "../../shared/api";
 import { filterRows, serverRows, stepRow } from "./list";

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Frag16 Self-hosted Server</title>
+  <title>Nostalgia Game Server</title>
   <link rel="stylesheet" href="app.css">
   <!-- Before the first paint: the theme the host chose (src/renderer/look.ts). -->
   <script src="look.js"></script>
@@ -53,7 +53,7 @@
   <div class="page">
     <header class="titlebar">
       <!-- shared:brand -->
-      <span class="logo"><span class="festive-host" id="brandMark"><img src="mark.svg" width="26" height="26" alt=""></span><span class="brand">Frag16 <span>Server</span></span></span>
+      <span class="logo"><span class="festive-host" id="brandMark"><img src="mark.svg" width="26" height="26" alt=""></span><span class="brand">Nostalgia <span>Server</span></span></span>
       <!-- /shared:brand -->
       <button class="round" id="bell" type="button" aria-haspopup="dialog" aria-label="Updates and what's new"><svg><use href="#i-bell"/></svg></button>
       <button class="round" id="openApp" type="button" aria-haspopup="dialog" aria-label="App settings" title="App settings"><svg><use href="#i-sliders"/></svg></button>
@@ -205,7 +205,7 @@
               </div>
 
               <div class="game-page" id="admins" role="tabpanel" aria-label="Admins" hidden>
-                <div class="blocked" id="adminsBlocked" hidden><p>Admins need AMX Mod X, which this build of Frag16 Server doesn't have.</p></div>
+                <div class="blocked" id="adminsBlocked" hidden><p>Admins need AMX Mod X, which this build of Nostalgia Server doesn't have.</p></div>
                 <section class="group" aria-labelledby="admins-title">
                   <div class="hdr"><span id="admins-title"><svg><use href="#i-shield"/></svg>Admins</span><span class="lbl" id="adminCount"></span></div>
                   <ul class="entries" id="adminList" aria-labelledby="admins-title"></ul>
@@ -218,7 +218,7 @@
                   <div class="say code-box" id="codeBox" role="status" hidden>
                     <span class="code mono" id="inviteCode"></span>
                     <button class="btn sm" id="copyCode" type="button"><svg><use href="#i-copy"/></svg>Copy</button>
-                    <span class="how">The player types <b id="inviteSay"></b> in the game's chat within 10 minutes. No one else sees it. Frag16 Server shows the code only now.</span>
+                    <span class="how">The player types <b id="inviteSay"></b> in the game's chat within 10 minutes. No one else sees it. Nostalgia Server shows the code only now.</span>
                   </div>
                   <div class="password-form" id="passwordForm" hidden>
                     <label>Player name<input class="field" id="adminName" form="adminForm" maxlength="31" required autocomplete="off" spellcheck="false"></label>
@@ -263,7 +263,7 @@
 
   <dialog class="win side-window" id="appWindow" aria-label="App settings">
     <aside class="side">
-      <div class="who"><img src="mark.svg" width="38" height="38" alt=""><div><b>Frag16 Server</b><small id="versionLine"></small></div></div>
+      <div class="who"><img src="mark.svg" width="38" height="38" alt=""><div><b>Nostalgia Server</b><small id="versionLine"></small></div></div>
       <div class="pages" role="tablist" aria-label="App settings" aria-orientation="vertical">
         <button type="button" role="tab" data-page="appearance"><svg><use href="#i-sun"/></svg>Appearance</button>
         <button type="button" role="tab" data-page="files"><svg><use href="#i-disc"/></svg>Game files</button>
@@ -284,7 +284,7 @@
         <div class="group rows">
           <div class="setting"><span class="name">Xash3D FWGS<small id="engineState" role="status"></small></span><button class="btn" id="install" type="button" aria-describedby="engineState">Install engine</button></div>
           <div class="setting"><span class="name">Counter-Strike 1.6<small id="folder"></small></span><span class="pair"><button class="btn" id="downloadGame" type="button" hidden>Download from Steam</button><button class="btn" id="browse" type="button">Browse</button></span></div>
-          <div class="setting"><span class="name">Frag16 map pack<small id="mapPackState" role="status"></small></span><button class="btn" id="refreshMaps" type="button" aria-describedby="mapPackState" title="Download the full pack again. A running server switches on restart.">Re-fetch maps</button></div>
+          <div class="setting"><span class="name">Nostalgia map pack<small id="mapPackState" role="status"></small></span><button class="btn" id="refreshMaps" type="button" aria-describedby="mapPackState" title="Download the full pack again. A running server switches on restart.">Re-fetch maps</button></div>
         </div>
       </section>
       <!-- shared:updates -->
@@ -318,7 +318,7 @@
       <li class="setting" id="setupEngine"><span class="name"><span id="setupEngineName">Engine and plugins</span><small id="setupEngineNote"></small></span><span class="pill done"><svg><use href="#i-check"/></svg>Ready</span><button class="btn primary" id="setupInstall" type="button">Install</button></li>
       <li class="setting" id="setupGame"><span class="name"><span id="setupGameName">Counter-Strike 1.6 files</span><small id="setupNote" role="status"></small><span class="bar" id="setupBar" hidden><i></i></span></span><span class="pill done"><svg><use href="#i-check"/></svg>Ready</span><span class="pair"><button class="btn primary" id="setupDownload" type="button">Download from Steam</button><button class="btn" id="setupBrowse" type="button">Browse</button></span></li>
     </ol>
-    <div class="actions"><button class="btn" id="setupSkip" type="button">Skip for now</button><span class="sp"></span><button class="btn primary" id="setupOpen" type="button" disabled>Open Frag16 Server</button></div>
+    <div class="actions"><button class="btn" id="setupSkip" type="button">Skip for now</button><span class="sp"></span><button class="btn primary" id="setupOpen" type="button" disabled>Open Nostalgia Server</button></div>
   </dialog>
 
   <!-- A licence the host accepts before a download (licence.ts). -->

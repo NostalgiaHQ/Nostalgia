@@ -1,4 +1,4 @@
-// Admins idle as long as they like (plugins/frag16_admin.sma): in a game with a short idle limit, two players stand
+// Admins idle as long as they like (plugins/nostalgia_admin.sma): in a game with a short idle limit, two players stand
 // still, one signed in as an admin with a name and password, as a desktop client does. The game kicks the other one and
 // leaves the admin. They are fake clients that AMX Mod X counts as bots (so the admin plugin gives the admin its role)
 // and the game then takes for people, as it kicks only people for idling.
@@ -24,7 +24,7 @@ public plugin_precache()
 
 public plugin_init()
 {
-	register_plugin("Check: idle admins", "1.0", "Frag16 Server")
+	register_plugin("Check: idle admins", "1.0", "Nostalgia Server")
 	check_expect("an idle player is kicked")
 	check_expect("an idle admin stays")
 	// The game logs its idle kick: "Idle player<3><BOT><>" triggered "Game_idle_kick" (auto). The engine drops a fake
@@ -42,7 +42,7 @@ public plugin_cfg()
 
 public join()
 {
-	// The idle kick goes with mp_autokick, which server.cfg sets from Frag16 Server's rules.
+	// The idle kick goes with mp_autokick, which server.cfg sets from Nostalgia Server's rules.
 	set_cvar_num("mp_autokick", 1)
 	g_Admin = fake_player(ADMIN_NAME, PASSWORD)
 	g_Player = fake_player(PLAYER_NAME, "")

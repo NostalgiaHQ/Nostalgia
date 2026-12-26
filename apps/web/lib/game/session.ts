@@ -1,7 +1,7 @@
 // Joining a server, start to finish: manifest, files from the device or the network, engine start,
 // connection. Reports progress per loading stage for the loading screen. A full server leaves the engine up, so the
 // player can keep trying in it (ServerFull).
-import { GameManifest, ContentManifest, type EngineModuleName, engineModules } from "@frag16/protocol";
+import { GameManifest, ContentManifest, type EngineModuleName, engineModules } from "@nostalgia/protocol";
 import { download } from "./content/download";
 import { type Builds, type Item, missingFiles, planJoin, type Stage, stages } from "./content/plan";
 import { type ContentStore, keepOnDevice, openStore } from "./content/store";
@@ -56,7 +56,7 @@ export type JoinOptions = {
   adminKey?: string;
   /**
    * Where game files are kept between joins, by hash: the browser's Cache Storage unless given (content/store).
-   * Frag16's game client keeps them on disk itself, so it passes a store that reads them from there.
+   * Nostalgia's game client keeps them on disk itself, so it passes a store that reads them from there.
    */
   store?: () => Promise<ContentStore>;
   /** The engine and its packs from the page's own build, not the content host (content/plan Builds). */

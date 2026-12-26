@@ -1,4 +1,4 @@
-// The play page's server side, which Frag16 Server's Docker image mounts at /play/ (apps/server/src/web/play.ts): the
+// The play page's server side, which Nostalgia Server's Docker image mounts at /play/ (apps/server/src/web/play.ts): the
 // page, the server it joins (server.json), the game's content (packages/content).
 import { readFileSync } from "node:fs";
 import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
@@ -10,7 +10,7 @@ import {
   parseFileList,
   pluginPrecache,
   sendContent,
-} from "@frag16/content/node";
+} from "@nostalgia/content/node";
 import { catalog } from "../../../server/src/games/cs16/amxx.ts";
 import type { PlayContext, PlayHost } from "../../../server/src/web/play.ts";
 
@@ -22,7 +22,7 @@ export const LAYOUT = {
   baseList: "base-files.txt",
 } as const;
 
-// As Frag16 Server's own pages: not framed by other sites, and responses are what they say they are.
+// As Nostalgia Server's own pages: not framed by other sites, and responses are what they say they are.
 const HEADERS: OutgoingHttpHeaders = {
   "Content-Security-Policy": "frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",

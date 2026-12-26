@@ -1,14 +1,14 @@
 #!/bin/sh
-# Frag16 Self-hosted Server, quick install:   curl -fsSL https://frag16.com/install.sh | sh
+# Nostalgia Game Server, quick install:   curl -fsSL https://frag16.com/install.sh | sh
 #
-# Installs into ./frag16, or pass a directory: curl -fsSL https://frag16.com/install.sh | sh -s -- ~/frag16
-# The control page on another port than 8080:  curl -fsSL https://frag16.com/install.sh | FRAG16_PORT=8081 sh
+# Installs into ./nostalgia, or pass a directory: curl -fsSL https://frag16.com/install.sh | sh -s -- ~/nostalgia
+# The control page on another port than 8080:  curl -fsSL https://frag16.com/install.sh | NOSTALGIA_PORT=8081 sh
 #
 # Writes the compose.yaml from https://frag16.com/host/#docker into that directory and starts it with Docker Compose:
 # one container with up to 8 game servers, the control page and the browser play page. Nothing else changes.
 set -eu
 
-IMAGE="ghcr.io/tautvydasderzinskas/frag16-server:latest"
+IMAGE="ghcr.io/nostalgiahq/nostalgia-game-server:latest"
 
 fail() {
   printf '%s\n' "$*" >&2
@@ -24,19 +24,19 @@ main() {
   docker info > /dev/null 2>&1 \
     || fail "Docker isn't reachable. Start Docker and check that your user may use it, or run this with sudo."
 
-  port=${FRAG16_PORT:-8080}
+  port=${NOSTALGIA_PORT:-8080}
   case $port in
-    '' | *[!0-9]* | 0*) fail "FRAG16_PORT has to be a port number from 1 to 65535, not '$port'." ;;
+    '' | *[!0-9]* | 0*) fail "NOSTALGIA_PORT has to be a port number from 1 to 65535, not '$port'." ;;
   esac
-  [ "$port" -le 65535 ] || fail "FRAG16_PORT has to be a port number from 1 to 65535, not '$port'."
+  [ "$port" -le 65535 ] || fail "NOSTALGIA_PORT has to be a port number from 1 to 65535, not '$port'."
 
-  [ "$port" != 27023 ] || fail "Choose another FRAG16_PORT. TCP 27023 is reserved for status and downloads."
+  [ "$port" != 27023 ] || fail "Choose another NOSTALGIA_PORT. TCP 27023 is reserved for status and downloads."
 
-  if docker container inspect frag16-server > /dev/null 2>&1; then
-    fail "A container named frag16-server is already here. Update it instead: docker compose pull && docker compose up -d in its directory, or remove it first."
+  if docker container inspect nostalgia-game-server > /dev/null 2>&1; then
+    fail "A container named nostalgia-game-server is already here. Update it instead: docker compose pull && docker compose up -d in its directory, or remove it first."
   fi
 
-  install_dir=${1:-./frag16}
+  install_dir=${1:-./nostalgia}
   mkdir -p -- "$install_dir"
   cd -- "$install_dir"
   for existing in compose.yaml compose.yml docker-compose.yaml docker-compose.yml; do
@@ -45,14 +45,14 @@ main() {
     fi
   done
 
-  compose_tmp=$(mktemp ./frag16-compose.XXXXXX)
+  compose_tmp=$(mktemp ./nostalgia-compose.XXXXXX)
   trap 'rm -f -- "$compose_tmp"' EXIT
   trap 'exit 1' HUP INT TERM
   cat > "$compose_tmp" << EOF
 services:
-  frag16-server:
+  nostalgia-game-server:
     image: $IMAGE
-    container_name: frag16-server
+    container_name: nostalgia-game-server
     restart: unless-stopped
     ports:
       - "$port:8080"                   # the control page: keep it private
@@ -60,9 +60,9 @@ services:
       - "27023:27023/udp" # browser play
       - "27023:27023/tcp" # status and downloads
     volumes:
-      - frag16-server:/data
+      - nostalgia-game-server:/data
 volumes:
-  frag16-server:
+  nostalgia-game-server:
 EOF
   chmod 644 "$compose_tmp"
   docker compose -f "$compose_tmp" config --quiet
@@ -75,12 +75,12 @@ EOF
     *) printf 'Note: the image is built for x64 (amd64). Docker on %s can only emulate it, slowly.\n' "$arch" >&2 ;;
   esac
 
-  printf '%s\n' "Downloading Frag16 Server..."
+  printf '%s\n' "Downloading Nostalgia Server..."
   docker compose pull
   printf '%s\n' "Starting it..."
   docker compose up -d
 
-  printf '\nFrag16 Server is running. Open the control page at http://localhost:%s/\n' "$port"
+  printf '\nNostalgia Server is running. Open the control page at http://localhost:%s/\n' "$port"
   printf '%s\n' "(or this machine's address from another device). On the first run it offers to download the game data."
   printf 'Keep port %s private: anyone who can open it controls your servers. https://frag16.com/host/#private\n' "$port"
   printf '%s\n' "To list a server on frag16.com, forward UDP 27015 and both TCP and UDP 27023. https://frag16.com/host/#public"

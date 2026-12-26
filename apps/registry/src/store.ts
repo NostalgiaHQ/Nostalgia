@@ -9,7 +9,7 @@ import {
   ListedQuake3Mode,
   type StatusReply,
   UNKNOWN_MODE,
-} from "@frag16/protocol";
+} from "@nostalgia/protocol";
 
 export interface Statement {
   bind(...values: unknown[]): Statement;

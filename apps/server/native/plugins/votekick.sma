@@ -1,4 +1,4 @@
-// Vote kick, modelled on LAN Vote Kick from andygruber/retro-lan, with Frag16 Server's rules (votekick.inc has the
+// Vote kick, modelled on LAN Vote Kick from andygruber/retro-lan, with Nostalgia Server's rules (votekick.inc has the
 // numbers):
 //   - only the dead start one, from the web HUD's button (or K), the console command votekick or /votekick in chat;
 //   - the starter needs 5 kills, and may start one every 5 minutes; one vote runs at a time on the server;
@@ -46,7 +46,7 @@ new g_RecordUntil[RECORDS]
 
 public plugin_init()
 {
-	register_plugin("Vote kick", "1.0", "Frag16 Server")
+	register_plugin("Vote kick", "1.0", "Nostalgia Server")
 	// Open to all and listed in amx_help; 0 keeps them out of the flag manager's cmdaccess.ini.
 	register_clcmd("votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)
 	register_clcmd("say /votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)

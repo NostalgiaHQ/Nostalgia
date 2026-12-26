@@ -2,7 +2,7 @@
 // has who's playing, search and the modes, and the servers, pinned ones on top; the map's name and Join sit at the
 // bottom. The list is frag16.com's, with each server's ping and players asked of it over UDP. Arrows move, Enter or a
 // double-click joins, Esc goes back to Who's playing?.
-import { GAME_MODES } from "@frag16/protocol";
+import { GAME_MODES } from "@nostalgia/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PinIcon, SearchIcon } from "@/components/Icons";
 import { ProfileAvatar } from "@/components/game/setup/ProfileAvatar";

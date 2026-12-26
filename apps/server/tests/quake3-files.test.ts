@@ -18,7 +18,7 @@ import { tar } from '../src/main/runtime.ts'
 import { requireLicence } from '../src/shared/games.ts'
 import type { Progress } from '../src/shared/types.ts'
 
-const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-files-${name}-`))
+const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-quake3-files-${name}-`))
 
 function write(file: string, text = ''): void {
   fs.mkdirSync(path.dirname(file), { recursive: true })

@@ -15,7 +15,7 @@ function fakeSteam(
   succeedOn: number,
   hang = false
 ): { command: string[]; folder: string; runs: () => number } {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-steam-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-steam-'))
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }))
   const script = path.join(temp, 'steamcmd.cjs')
   fs.writeFileSync(

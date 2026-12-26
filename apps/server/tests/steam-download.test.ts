@@ -47,7 +47,7 @@ const ASK = 'Use the Steam Mobile App to sign in with this QR code:\n'
  * `home` and `save` (the wanted files that `files` has). Its states come in `states`.
  */
 function steam(t: TestContext, body: string, files: Record<string, string> = ALL) {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-steam-test-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-steam-test-'))
   t.after(() => fs.rmSync(temp, { recursive: true, force: true }))
   const script = path.join(temp, 'tool.mjs')
   const seen = path.join(temp, 'seen.json')
@@ -288,7 +288,7 @@ test('what a page sends as an account is checked, and never repeated', () => {
 })
 
 test('progress counts what is on the disk, not the size a file will have', t => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-steam-written-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-steam-written-'))
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }))
   const size = 8 * 1024 * 1024
   const file = fs.openSync(path.join(folder, 'BIG.bin'), 'w')

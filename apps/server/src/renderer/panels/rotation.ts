@@ -8,7 +8,7 @@ import { notify } from '../notify.ts'
 import { type AppData, apply, current } from '../store.ts'
 import { isBusy } from '../view.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 
 function addRow({ map, minutes }: PoolEntry): void {
   const row = element('li')

@@ -1,6 +1,6 @@
 // The site's slideshows (design/site-slides-downloads.html): the home page's game pictures (1A) and the control page
 // tour (2C). scripts/slides.ts moves them; without it the first picture shows and the rest stay hidden.
-@use "@frag16/theme/scss" as *;
+@use "@nostalgia/theme/scss" as *;
 
 // Each game mode in its own colour, as the server list shows it.
 [data-mode] {

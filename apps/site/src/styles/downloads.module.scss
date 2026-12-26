@@ -1,6 +1,6 @@
 // The downloads (design/site-play-downloads.html, 2B): Docker as a big gold button, a rule, then the desktop apps and
 // the game client as slim raised rows, each with the operating system's mark on the left.
-@use "@frag16/theme/scss" as *;
+@use "@nostalgia/theme/scss" as *;
 
 $gold-hi: color-mix(in srgb, var(--accent) 55%, white);
 $gold-lo: color-mix(in srgb, var(--accent) 55%, black);

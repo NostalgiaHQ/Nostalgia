@@ -1,7 +1,7 @@
 // Servers the player pinned to the top of the list, by address (host:port), kept in this computer's localStorage
 // beside the profiles. A pinned server stays in the list while frag16.com doesn't list it: the client asks the server
 // itself, so it can still be joined.
-export const PINS_KEY = "frag16.client.pinned";
+export const PINS_KEY = "nostalgia.client.pinned";
 /** The most servers pinned at once. */
 export const MAX_PINS = 50;
 

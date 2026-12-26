@@ -5,7 +5,7 @@
 // full screen too where the browser lets the page keep Esc; where it doesn't, leaving full screen opens the menu
 // (lib/game/fullscreen). The desktop app keeps the game full screen itself, so there it offers no way in or out. A full
 // server offers Keep trying, which waits for a slot in the engine already running (design/join-full-server.html, A).
-import type { ListedMode } from "@frag16/protocol";
+import type { ListedMode } from "@nostalgia/protocol";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -77,7 +77,7 @@ export type GameExit = {
  * The play setup, shown before joining (the play page): the player profiles kept in this browser, from which the
  * player picks who's playing and sets up the game (components/game/setup/PlayStart). Nothing loads or connects until
  * its Play. Without it the screen joins straight away as `name`. With `profile`, who's playing was picked before the
- * screen opened (Frag16's game client, whose profiles hold their setup): it joins straight away as that profile, with
+ * screen opened (Nostalgia's game client, whose profiles hold their setup): it joins straight away as that profile, with
  * `password` for a profile that asks for it each time.
  */
 export type GameSetup = { book: ProfileBook; profile?: { id: string; password?: string } };
@@ -92,7 +92,7 @@ type Props = {
   setup?: GameSetup;
   /** Reads the server's player count now, for waiting out a full server; without it, the wait tries on a backoff. */
   countPlayers?: (signal: AbortSignal) => Promise<SlotCount | null>;
-  /** Where the page serves map pictures from (@frag16/protocol/maps and /radar), for loading and the radar; or none. */
+  /** Where the page serves map pictures from (@nostalgia/protocol/maps and /radar), for loading and the radar; or none. */
   pictures?: string;
   /** Where game files are kept between joins: the browser's Cache Storage unless given (lib/game/session). */
   store?: () => Promise<ContentStore>;
@@ -290,7 +290,7 @@ export function GameScreen({
         linked = attachMatch(booted, rotate);
         if (process.env.NODE_ENV === "development") {
           console.debug("[match] hooked", linked.hooked.join(" "));
-          (window as unknown as { __frag16Match?: MatchLink }).__frag16Match = linked;
+          (window as unknown as { __nostalgiaMatch?: MatchLink }).__nostalgiaMatch = linked;
         }
         setMatch(linked);
       },

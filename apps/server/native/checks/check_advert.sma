@@ -1,15 +1,15 @@
-// Frag16 Server's advertisement plugin (plugins/frag16_advert.sma): the rules in frag16_advert.inc, that the plugin loads,
+// Nostalgia Server's advertisement plugin (plugins/nostalgia_advert.sma): the rules in nostalgia_advert.inc, that the plugin loads,
 // and that it hangs one sprite entity at each spot stored for the map. tests/amxx-runtime.ts writes the two spots below
 // under [de_dust2], the map the checks run on, into the plugin's file.
 #include <amxmodx>
 #include <amxmisc>
 #include <fakemeta>
 #include "check.inc"
-#include "frag16_advert.inc"
+#include "nostalgia_advert.inc"
 
 public plugin_init()
 {
-	register_plugin("Check: advertisement", "1.0", "Frag16 Server")
+	register_plugin("Check: advertisement", "1.0", "Nostalgia Server")
 	check_expect("advert reads a spot line")
 	check_expect("advert rejects lines that are not spots")
 	check_expect("advert reads sections and the sprite size")
@@ -26,7 +26,7 @@ bool:read_size(&width, &height)
 {
 	new path[128], line[160]
 	get_configsdir(path, charsmax(path))
-	format(path, charsmax(path), "%s/frag16_advert.ini", path)
+	format(path, charsmax(path), "%s/nostalgia_advert.ini", path)
 	new file = fopen(path, "rt")
 	if (!file)
 		return false
@@ -53,7 +53,7 @@ public plugin_cfg()
 	if (ad_parse_spot("1 2 3 0 90 0 256 5000", spot)) bad |= 8
 	if (ad_parse_spot("a 2 3 0 90 0 256 128", spot)) bad |= 16
 	if (ad_parse_spot("[de_dust2]", spot)) bad |= 32
-	if (ad_parse_spot("sprite sprites/frag16_ad_00000000.spr", spot)) bad |= 64
+	if (ad_parse_spot("sprite sprites/nostalgia_ad_00000000.spr", spot)) bad |= 64
 	check_int("advert rejects lines that are not spots", bad, 0)
 
 	new width, height, sizes = 0
@@ -85,9 +85,9 @@ public plugin_cfg()
 	if (floatabs(facing[2] - 1.0) < 0.001 && floatabs(origin[2] - 301.0) < 0.001) hung |= 4
 	check_int("advert hangs the picture in front of the wall", hung, 7)
 
-	new plugin = is_plugin_loaded("frag16_advert.amxx", true), status[16], unused[2]
+	new plugin = is_plugin_loaded("nostalgia_advert.amxx", true), status[16], unused[2]
 	if (plugin < 0) {
-		check_fail("advert plugin runs", "frag16_advert.amxx isn't loaded")
+		check_fail("advert plugin runs", "nostalgia_advert.amxx isn't loaded")
 	} else {
 		get_plugin(plugin, unused, 0, unused, 0, unused, 0, unused, 0, status, charsmax(status))
 		check_string("advert plugin runs", status, "running")
@@ -96,7 +96,7 @@ public plugin_cfg()
 	// The two spots in tests/amxx-runtime.ts, in the order of the file.
 	new ents[4], count
 	new ent
-	while (count < 4 && (ent = engfunc(EngFunc_FindEntityByString, ent, "classname", "frag16_advert")))
+	while (count < 4 && (ent = engfunc(EngFunc_FindEntityByString, ent, "classname", "nostalgia_advert")))
 		ents[count++] = ent
 	check_int("advert makes an entity for each spot of the map", count, 2)
 	if (count != 2) {
@@ -107,7 +107,7 @@ public plugin_cfg()
 
 	new Float:angles[3], model[64], shown = 0
 	pev(ents[0], pev_model, model, charsmax(model))
-	new bool:sprite = !strncmp(model, "sprites/frag16_ad_", 18)
+	new bool:sprite = !strncmp(model, "sprites/nostalgia_ad_", 21)
 	pev(ents[0], pev_origin, origin)
 	pev(ents[0], pev_angles, angles)
 	if (sprite && pev(ents[0], pev_rendermode) == kRenderNormal && floatabs(origin[0] - 100.0) < 0.01 && floatabs(origin[1] - 201.0) < 0.01 && floatabs(origin[2] - 300.0) < 0.01 && angles[1] == 90.0) shown |= 1

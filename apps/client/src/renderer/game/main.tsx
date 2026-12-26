@@ -1,4 +1,4 @@
-// The game page (game.html): the web app's game screen (apps/web GameScreen, every Frag16 overlay with it), joining the
+// The game page (game.html): the web app's game screen (apps/web GameScreen, every Nostalgia overlay with it), joining the
 // server the launcher got ready, as the profile picked there (join.ts's ticket). Datagrams go over UDP from the main
 // process (transport.ts), and the game files come from this computer (store.ts), the engine's own downloads too
 // (downloads.ts). The window plays it full screen, and keeps it so (src/main/main.ts): its Esc menu has no way out of
@@ -15,7 +15,7 @@ import { localStore } from "../store";
 import { linkTransport } from "../transport";
 
 const LAUNCHER = "index.html";
-const api = window.frag16;
+const api = window.nostalgia;
 
 function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
   try {
@@ -30,7 +30,7 @@ const ticket = readTicket(session);
 if (!ticket) location.replace(LAUNCHER);
 else {
   const { address, contentBase, profile, password, server } = ticket;
-  document.title = `${server.name} · Frag16`;
+  document.title = `${server.name} · Nostalgia`;
   // The engine's own downloads come from this computer (downloads.ts). Its class stands in for the browser's: SOCKFS
   // asks only for what DownloadSocket has.
   installDownloads(contentReader(window.fetch.bind(window), contentBase));
@@ -47,11 +47,11 @@ else {
       return () => window.removeEventListener("storage", onStorage);
     },
   });
-  // A frag16:// link mid-match: leaving for its server is the player's call.
+  // A nostalgia:// link mid-match: leaving for its server is the player's call.
   api.links.onLink(() => {
     void api.links.take().then((next) => {
       if (!next || next === address) return;
-      if (!confirm(`A frag16:// link asks to join ${next}. Leave ${server.name} for it?`)) return;
+      if (!confirm(`A nostalgia:// link asks to join ${next}. Leave ${server.name} for it?`)) return;
       passLink(session, next);
       location.assign(LAUNCHER);
     });

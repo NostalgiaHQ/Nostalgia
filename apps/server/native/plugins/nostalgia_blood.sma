@@ -1,14 +1,14 @@
 // Blood, as each player chooses: on, off, or as the server has it. The game makes blood while violence_hblood and
 // violence_ablood are 1, their default, and this plugin sends each blood message only to the players who want it. A
 // player with blood off gets none of them, so their game has no blood to spawn or draw: faster in a big fight.
-//   frag16_blood 0|1   the server's choice, for players who haven't made their own
+//   nostalgia_blood 0|1   the server's choice, for players who haven't made their own
 // A player's own choice is their userinfo _blood, "1" or "0". Keys starting with "_" stay on the server. The web client
 // sets it from its Blood setting; a desktop player can type setinfo _blood 0 before joining.
 // The blood is TE_BLOODSPRITE (a spray with drips), TE_BLOOD and TE_BLOODSTREAM (particles), and the decal temp
 // entities when they paint a blood stain (BLOOD_DECALS).
 #include <amxmodx>
 #include <fakemeta>
-#include "frag16_blood.inc"
+#include "nostalgia_blood.inc"
 
 new g_Server
 // Each player's choice, from their userinfo.
@@ -18,15 +18,15 @@ new bool:g_BloodDecal[BLOOD_MAX_DECALS]
 
 public plugin_init()
 {
-	register_plugin("Frag16 Server blood", "1.0", "Frag16 Server")
-	g_Server = create_cvar("frag16_blood", "1", FCVAR_NONE, "Whether players who haven't chosen for themselves see blood.", true, 0.0, true, 1.0)
+	register_plugin("Nostalgia Server blood", "1.0", "Nostalgia Server")
+	g_Server = create_cvar("nostalgia_blood", "1", FCVAR_NONE, "Whether players who haven't chosen for themselves see blood.", true, 0.0, true, 1.0)
 	for (new i = 0; i < sizeof BLOOD_DECALS; i++) {
 		new decal = engfunc(EngFunc_DecalIndex, BLOOD_DECALS[i])
 		if (decal >= 0 && decal < BLOOD_MAX_DECALS)
 			g_BloodDecal[decal] = true
 	}
 	register_message(SVC_TEMPENTITY, "temp_entity")
-	server_print("[Frag16] Blood ready")
+	server_print("[Nostalgia] Blood ready")
 }
 
 public client_putinserver(id)

@@ -5,8 +5,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { ClientUpdates } from "../shared/updates";
 import { CHECK_HOURS, createUpdates, parseStored, RECHECK, RETRY, type UpdatesHost } from "./updates";
 
-const REPO = "https://github.com/TautvydasDerzinskas/Frag16";
-const API = "https://api.github.com/repos/TautvydasDerzinskas/Frag16/releases?per_page=10";
+const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
+const API = "https://api.github.com/repos/NostalgiaHQ/Nostalgia/releases?per_page=10";
 
 /** A release as GitHub's API lists it, with the client's macOS installer. */
 const fromGitHub = (version: string, scope: string) => ({
@@ -19,8 +19,8 @@ const fromGitHub = (version: string, scope: string) => ({
   body: `### Features\n\n* **${scope}:** something new in ${version}`,
   assets: [
     {
-      name: "frag16-client-macos-arm64.dmg",
-      browser_download_url: `${REPO}/releases/download/v${version}/frag16-client-macos-arm64.dmg`,
+      name: "nostalgia-client-macos-arm64.dmg",
+      browser_download_url: `${REPO}/releases/download/v${version}/nostalgia-client-macos-arm64.dmg`,
     },
   ],
 });
@@ -44,7 +44,7 @@ afterAll(() => {
 
 /** A version check over a fresh folder, answered by `answers` in turn; `calls` notes what GitHub was asked. */
 function updates({ version = "0.23.0", answers = [] as (() => Response)[], more = {} as Partial<UpdatesHost> } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), "frag16-client-updates-"));
+  const dir = mkdtempSync(join(tmpdir(), "nostalgia-client-updates-"));
   folders.push(dir);
   const calls: { url: string; headers: Record<string, string> }[] = [];
   const views: ClientUpdates[] = [];
@@ -75,19 +75,19 @@ function updates({ version = "0.23.0", answers = [] as (() => Response)[], more 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("the game client's version check", () => {
-  it("asks GitHub as Frag16 and offers a release that changes the game", async () => {
+  it("asks GitHub as Nostalgia and offers a release that changes the game", async () => {
     const { check, calls, views } = updates({ answers: [listing(["0.24.0", "game"], ["0.23.0", "client"])] });
     const view = await check.check();
     expect(calls[0]?.url).toBe(API);
-    expect(calls[0]?.headers["User-Agent"]).toBe("Frag16/0.23.0");
+    expect(calls[0]?.headers["User-Agent"]).toBe("Nostalgia/0.23.0");
     expect(view.status).toBe("available");
     expect(view.latest).toBe("0.24.0");
-    expect(view.download?.file).toBe("frag16-client-macos-arm64.dmg");
+    expect(view.download?.file).toBe("nostalgia-client-macos-arm64.dmg");
     // The launcher heard it was checking, then the answer.
     expect(views.map((v) => v.status)).toEqual(["checking", "available"]);
   });
 
-  it("stays up to date when the newer release changes only Frag16 Server", async () => {
+  it("stays up to date when the newer release changes only Nostalgia Server", async () => {
     const { check } = updates({ answers: [listing(["0.24.0", "server"], ["0.23.0", "client"])] });
     expect((await check.check()).status).toBe("current");
   });

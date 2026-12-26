@@ -7,11 +7,10 @@ describe("what the window may open in the browser", () => {
     expect(outsideLink("https://www.frag16.com/")).toBe("https://www.frag16.com/");
   });
 
-  it("opens an update's installer and release, in Frag16's repository on GitHub", () => {
-    const file =
-      "https://github.com/TautvydasDerzinskas/Frag16/releases/download/v0.24.0/frag16-client-macos-arm64.dmg";
+  it("opens an update's installer and release, in Nostalgia's repository on GitHub", () => {
+    const file = "https://github.com/NostalgiaHQ/Nostalgia/releases/download/v0.24.0/nostalgia-client-macos-arm64.dmg";
     expect(outsideLink(file)).toBe(file);
-    const page = "https://github.com/TautvydasDerzinskas/Frag16/releases/tag/v0.24.0";
+    const page = "https://github.com/NostalgiaHQ/Nostalgia/releases/tag/v0.24.0";
     expect(outsideLink(page)).toBe(page);
   });
 
@@ -19,8 +18,8 @@ describe("what the window may open in the browser", () => {
     for (const url of [
       "http://frag16.com/",
       "https://frag16.com.example.org/",
-      "https://github.com/someone-else/Frag16/releases",
-      "https://user:pass@github.com/TautvydasDerzinskas/Frag16/releases",
+      "https://github.com/someone-else/Nostalgia/releases",
+      "https://user:pass@github.com/NostalgiaHQ/Nostalgia/releases",
       "file:///etc/passwd",
       "javascript:alert(1)",
       "not a link",

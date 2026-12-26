@@ -1,5 +1,5 @@
 // Builds the game client into dist/, what electron-builder packs:
-//   main.mjs        the main process (src/main), ES modules: the map pack's fetcher it shares with Frag16 Server
+//   main.mjs        the main process (src/main), ES modules: the map pack's fetcher it shares with Nostalgia Server
 //                   (apps/server/scripts/fetch-maps.ts) awaits at its top level, which CommonJS can't hold
 //   preload.cjs     the preload (src/preload), CommonJS, as sandboxed preloads require
 //   ui/             the pages: index.html (the launcher) and game.html (the game page), their scripts and styles, with
@@ -12,7 +12,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { build, type BuildOptions, type Plugin } from "esbuild";
 import * as sass from "sass";
-import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@frag16/content/node";
+import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
 import { copyMapPictures } from "../../play/scripts/pictures";
 import { PICTURES } from "../src/renderer/pictures";
 

@@ -11,7 +11,7 @@ new const GRENADES[][] = { "weapon_hegrenade", "weapon_flashbang", "weapon_smoke
 
 public plugin_init()
 {
-	register_plugin("Grenade drops", "1.0", "Frag16 Server")
+	register_plugin("Grenade drops", "1.0", "Nostalgia Server")
 	for (new i = 0; i < sizeof GRENADES; i++)
 		RegisterHam(Ham_CS_Item_CanDrop, GRENADES[i], "can_drop")
 	register_clcmd("drop", "cmd_drop")

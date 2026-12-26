@@ -42,7 +42,7 @@ async function show(place: Quake3Place): Promise<void> {
   const mode = quake3.modes.find(({ id }) => id === server.mode);
   // On the root, beside the theme: the light theme has darker accents for each mode.
   document.documentElement.dataset.mode = server.mode;
-  document.title = `${server.name} · Frag16`;
+  document.title = `${server.name} · Nostalgia`;
   const storage = pageStorage();
   const get = hostGet(host.get, place);
   const store = openPackStore(typeof caches === "undefined" ? undefined : caches);

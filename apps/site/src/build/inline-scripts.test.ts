@@ -45,6 +45,6 @@ describe("the festive script", () => {
   });
 
   it("is styled by the theme's festive layer", () => {
-    expect(read("../styles/global.scss")).toContain('meta.load-css("@frag16/theme/scss/festive")');
+    expect(read("../styles/global.scss")).toContain('meta.load-css("@nostalgia/theme/scss/festive")');
   });
 });

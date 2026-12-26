@@ -1,4 +1,4 @@
-// Frag16's map pack on a server (github.com/TautvydasDerzinskas/frag16-maps): community maps beside the stock ones, with
+// Nostalgia's map pack on a server (github.com/TautvydasDerzinskas/frag16-maps): community maps beside the stock ones, with
 // the files they need (textures, models, sounds, skies) and YaPB's graph for each. The desktop apps and the Docker image
 // ship it as a folder (scripts/fetch-maps.ts), laid out as:
 //   cstrike/   the maps and their files, as in the game folder
@@ -19,9 +19,9 @@ export const PACK_FILES = 'cstrike'
 /** The pack's folder of YaPB graphs. */
 export const PACK_GRAPHS = 'graphs'
 /** In an engine folder's cstrike, the list of the pack's files put there. */
-export const PLACED_LIST = '.frag16-pack-files.json'
+export const PLACED_LIST = '.nostalgia-pack-files.json'
 /** Beside the graphs it copied, what the pack's graphs were, so it can tell a graph changed since from its own. */
-export const GRAPH_STAMP = '.frag16-pack.json'
+export const GRAPH_STAMP = '.nostalgia-pack.json'
 
 const isFile = (file: string) => !!fs.statSync(file, { throwIfNoEntry: false })?.isFile()
 const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex')

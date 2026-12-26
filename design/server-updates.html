@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frag16 Server: the version check and What's new</title>
-<meta name="claude:search" content="Three options for Frag16 Self-hosted Server's version check (checking, up to date, update available, couldn't check) and a What's new bell with its release notes, as working mockups of the desktop window and the Docker page on a phone, in the Retro Panel theme.">
+<title>Nostalgia Server: the version check and What's new</title>
+<meta name="claude:search" content="Three options for Nostalgia Game Server's version check (checking, up to date, update available, couldn't check) and a What's new bell with its release notes, as working mockups of the desktop window and the Docker page on a phone, in the Retro Panel theme.">
 <style>
-/* VOICE a product decision, shown as three working Frag16 Server windows
+/* VOICE a product decision, shown as three working Nostalgia Server windows
    IDEA a host learns without hunting that a release is out, what it brings, and how to get it on their kind of install
-   PICTURE each option is the Frag16 Server window (layout A, launcher tabs) at 960x600, or the Docker page on a 390x844 phone, scaled to fit; under it the version card in all four states and the bell read and unread, at true size
+   PICTURE each option is the Nostalgia Server window (layout A, launcher tabs) at 960x600, or the Docker page on a 390x844 phone, scaled to fit; under it the version card in all four states and the bell read and unread, at true size
    COLOUR Retro Panel tokens: olive ground #3e4637, panel #4c5844, accent #c4b550 for what's new, good green for up to date, warn amber for an update
    TYPE Verdana bold titles, Tahoma 12px UI, Courier New for versions and commands
    LAYOUT findings first, then stacked option bands (name and pitch left, verdict right, window below, then the states), a comparison and the groundwork at the end */
@@ -67,7 +67,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 .gw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
 @media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 
-/* ---------- The Frag16 Server window ---------- */
+/* ---------- The Nostalgia Server window ---------- */
 .screen{position:absolute;left:0;top:0;transform-origin:0 0;font:12px/1.35 var(--ui);color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .screen svg,.true svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .screen button,.true button{font:inherit;color:inherit}
@@ -286,8 +286,8 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 </svg>
 
 <section class="band"><div class="wrap">
-  <h1>Frag16 Server: the version check and What's new</h1>
-  <p class="lead">Two things for Frag16 Self-hosted Server, in the desktop app and on the Docker image's page: a <b>version check</b> that says whether this is the newest release and, if not, <b>what to do on this kind of install</b>; and a <b>bell</b> that lights up for releases the host hasn't seen, with their notes.</p>
+  <h1>Nostalgia Server: the version check and What's new</h1>
+  <p class="lead">Two things for Nostalgia Game Server, in the desktop app and on the Docker image's page: a <b>version check</b> that says whether this is the newest release and, if not, <b>what to do on this kind of install</b>; and a <b>bell</b> that lights up for releases the host hasn't seen, with their notes.</p>
   <p class="lead">Each option is the real window with the feature in place. Switch the controls to see the card's four states, the Docker page or the desktop app, and the notes open or closed. The bells in the mockups open and close the notes too. The release notes for 0.4.0 and 0.5.0 are made up; the older ones are real.</p>
   <p class="lead">Retro Panel is dark only by design (<code>packages/theme</code>), so there is no light mode to show. The desktop window is never narrower than 760 px, so the phone is always the Docker page.</p>
   <div class="controls">
@@ -304,14 +304,14 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
   <div class="findings">
     <div class="find">
       <h3>Where the newest version comes from <span class="tag">chosen</span></h3>
-      <p><b>GitHub's own API</b>, <code>GET api.github.com/repos/TautvydasDerzinskas/Frag16/releases</code>, which answers anyone without signing in. Frag16 Server's own process asks it (Electron's main process, or the Docker image's web server), never the window or the browser.</p>
+      <p><b>GitHub's own API</b>, <code>GET api.github.com/repos/NostalgiaHQ/Nostalgia/releases</code>, which answers anyone without signing in. Nostalgia Server's own process asks it (Electron's main process, or the Docker image's web server), never the window or the browser.</p>
       <ul>
         <li>No new service: frag16.com isn't in the path, so the check works even if the site is down.</li>
         <li>It asks at start and every 6 hours, sending the last answer's tag (<code>If-None-Match</code>), so an unchanged list costs nothing toward GitHub's 60 requests an hour per address.</li>
         <li>Links come from the API's own <code>html_url</code> and download addresses, and only links into the repository are kept.</li>
         <li>CI publishes a GitHub release only after the installers and the image are uploaded, so the check never offers what can't be installed yet. Drafts and pre-releases are skipped.</li>
       </ul>
-      <p><b>Offline and LAN servers</b> get no answer within 10 seconds: that's "couldn't check", in grey, never an error. Frag16 Server keeps the last answer with its settings (<code>updates.json</code>), so the notes still open offline.</p>
+      <p><b>Offline and LAN servers</b> get no answer within 10 seconds: that's "couldn't check", in grey, never an error. Nostalgia Server keeps the last answer with its settings (<code>updates.json</code>), so the notes still open offline.</p>
       <p>Considered: a frag16.com route (<code>/api/releases</code>) that reads GitHub once per cache period and serves a curated feed (one more service to run), and GHCR's image tags (no notes, and nothing for the desktop app).</p>
     </div>
     <div class="find">
@@ -350,7 +350,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 
 <section class="band opt"><div class="wrap">
   <h2>Where it's built, in <code style="font:inherit">apps/server</code></h2>
-  <p class="lead" style="margin-top:8px">Option C, with each layer tested on its own. Frag16 Server has no Zod, so what comes from GitHub or from disk is checked by hand.</p>
+  <p class="lead" style="margin-top:8px">Option C, with each layer tested on its own. Nostalgia Server has no Zod, so what comes from GitHub or from disk is checked by hand.</p>
   <div class="gw">
     <div class="find"><h3><code>src/shared/releases.ts</code></h3><p>Pure. Versions (<code>parseVersion</code>, <code>compareVersions</code>, <code>releaseVersion</code>: "dev" and 0.0.0 aren't releases), a release as the app keeps it (<code>parseRelease</code>, links into the repository only), <code>checkForUpdate</code>, the "seen" rules above (<code>firstSeen</code>, <code>whatsNew</code>, <code>markSeen</code>) and <code>downloadFor</code>, this system's installer.</p></div>
     <div class="find"><h3><code>src/main/changelog.ts</code>, <code>github.ts</code></h3><p><code>notesFromChangelog</code> reads a release's notes, as semantic-release writes them, into breaking changes, features, speed-ups, fixes and reverts, each with its scope and link, without the chores. <code>releasesFromGitHub</code> reads the API's answer, skipping drafts and pre-releases.</p></div>
@@ -379,7 +379,7 @@ const RELEASES = [
   { v: "0.3.0", date: "13 Dec 2026", title: null, notes: [
     ["feature", "server", "new defaults (22 players, 3 s freeze, 30 s buy) and a Play on an empty server switch for bots"]] },
   { v: "0.2.0", date: "13 Dec 2026", title: null, notes: [
-    ["feature", "play", "a setup window before joining, with Frag16's own sprays"]] },
+    ["feature", "play", "a setup window before joining, with Nostalgia's own sprays"]] },
 ];
 const KIND = { feature: "New", fix: "Fix", performance: "Faster", breaking: "Breaking", revert: "Revert" };
 const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
@@ -414,8 +414,8 @@ const stLine = (state, big = false) => { const s = status(state); return `<span 
 /** What to do on this install. */
 function howTo(install, compact = false) {
   if (install === "docker")
-    return `<div class="how"><p>Pull the new image and start the container again. Settings, the engine and the game data stay in the volume.</p><div class="cmd"><code>docker compose pull &amp;&amp; docker compose up -d</code><span class="btn sm">${ic("copy")}Copy</span></div>${compact ? "" : `<p class="small">Started it with <code>docker run</code>? Pull <code>ghcr.io/tautvydasderzinskas/frag16-server</code>, remove the container, and run it again with the same command.</p>`}</div>`;
-  return `<div class="how"><span class="btn pri lg" style="justify-self:start">${ic("down")}Download 0.5.0 for macOS</span><p>Quit Frag16 Server, which stops the server, then drag the new app into Applications to replace this one. The server's settings, engine and admins stay.</p></div>`;
+    return `<div class="how"><p>Pull the new image and start the container again. Settings, the engine and the game data stay in the volume.</p><div class="cmd"><code>docker compose pull &amp;&amp; docker compose up -d</code><span class="btn sm">${ic("copy")}Copy</span></div>${compact ? "" : `<p class="small">Started it with <code>docker run</code>? Pull <code>ghcr.io/nostalgiahq/nostalgia-game-server</code>, remove the container, and run it again with the same command.</p>`}</div>`;
+  return `<div class="how"><span class="btn pri lg" style="justify-self:start">${ic("down")}Download 0.5.0 for macOS</span><p>Quit Nostalgia Server, which stops the server, then drag the new app into Applications to replace this one. The server's settings, engine and admins stay.</p></div>`;
 }
 
 /** The full card: the line, its words and what to do. */
@@ -443,16 +443,16 @@ const TABS = [["server", "home", "Server"], ["console", "prompt", "Console"], ["
 
 function titlebar(s, bell) {
   const web = s.install === "docker";
-  return `<header class="tb">${web ? "" : `<span class="lights"><i></i><i></i><i></i></span>`}<span class="logo">${MARK}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted Server</small></span></span><span class="mut">Counter-Strike 1.6</span><span class="sp"></span><span class="acts">${web ? `<span class="btn addr"><span class="mono">203.0.113.7:27015</span>${ic("copy")}</span><span class="btn">${ic("aim")}Play</span>` : `<span class="btn">${ic("tray")}Hide</span>`}${bell}</span></header>`;
+  return `<header class="tb">${web ? "" : `<span class="lights"><i></i><i></i><i></i></span>`}<span class="logo">${MARK}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted Server</small></span></span><span class="mut">Counter-Strike 1.6</span><span class="sp"></span><span class="acts">${web ? `<span class="btn addr"><span class="mono">203.0.113.7:27015</span>${ic("copy")}</span><span class="btn">${ic("aim")}Play</span>` : `<span class="btn">${ic("tray")}Hide</span>`}${bell}</span></header>`;
 }
 const tabs = (active) => `<nav class="tabs">${TABS.map(([id, icon, name]) => `<span class="tab" aria-current="${id === active}">${ic(icon)}${name}</span>`).join("")}</nav>`;
 
 function dock(s, extra = "") {
   const web = s.install === "docker";
-  return `<aside class="dock"><section class="card s"><span class="lamp">Online</span><h1>Frag16 Classic</h1>${web ? "" : `<span class="btn addr" style="max-width:none"><span class="mono">192.168.1.20:27015</span>${ic("copy")}</span>`}<span class="btn lg stop">■ Stop server</span></section><div class="hdr"><span>Players</span><span class="lbl">3 + 3 bots / 22</span></div><div class="pad"><span class="bar s"><i style="width:27%"></i></span></div><div class="hdr"><span>Network</span></div><div class="pad net">${ic("net")}<span>Internet, listed publicly</span></div><p class="pad listing">On frag16.com's server list</p>${extra}</aside>`;
+  return `<aside class="dock"><section class="card s"><span class="lamp">Online</span><h1>Nostalgia Classic</h1>${web ? "" : `<span class="btn addr" style="max-width:none"><span class="mono">192.168.1.20:27015</span>${ic("copy")}</span>`}<span class="btn lg stop">■ Stop server</span></section><div class="hdr"><span>Players</span><span class="lbl">3 + 3 bots / 22</span></div><div class="pad"><span class="bar s"><i style="width:27%"></i></span></div><div class="hdr"><span>Network</span></div><div class="pad net">${ic("net")}<span>Internet, listed publicly</span></div><p class="pad listing">On frag16.com's server list</p>${extra}</aside>`;
 }
 
-const LOG = `<span>L 12:01:07: "Mira&lt;3&gt;" killed "Bot Rex&lt;8&gt;" with ak47</span><br><span class="ok">Map rotation: de_inferno next, in 12:30.</span><br><span>L 12:01:22: "dust_runner&lt;5&gt;" triggered "Planted_The_Bomb"</span><br><span class="in">› status</span><br><span>hostname: Frag16 Classic</span><br><span>players : 6 active (22 max)</span>`;
+const LOG = `<span>L 12:01:07: "Mira&lt;3&gt;" killed "Bot Rex&lt;8&gt;" with ak47</span><br><span class="ok">Map rotation: de_inferno next, in 12:30.</span><br><span>L 12:01:22: "dust_runner&lt;5&gt;" triggered "Planted_The_Bomb"</span><br><span class="in">› status</span><br><span>hostname: Nostalgia Classic</span><br><span>players : 6 active (22 max)</span>`;
 function serverMain() {
   return `<div class="stats"><div class="stat s"><em>Map</em><span class="field s mono" style="font-weight:bold">de_dust2 ▾</span></div><div class="stat s"><em>Players</em><strong>6 <span class="mut">/ 22</span></strong></div><div class="stat s"><em>Uptime</em><strong>01:42:10</strong></div><div class="stat s"><em>Next map</em><strong>de_inferno</strong></div></div><div class="logbox s"><div class="hdr"><span>Console <span class="lbl">latest lines</span></span><span class="btn sm">Open console</span></div><div class="log">${LOG}</div></div>`;
 }
@@ -463,9 +463,9 @@ function desk(s, { tab, main, dockExtra = "", sbExtra = "", bell, overlay = "" }
   return `<div class="screen">${titlebar(s, bell)}${tabs(tab)}<div class="frame"><main class="main">${main}</main>${dock(s, dockExtra)}</div>${statusbar(sbExtra)}${overlay}</div>`;
 }
 function phone(s, { tab, body, bell, overlay = "" }) {
-  return `<div class="screen ph"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted</small></span></span><span class="sp"></span><span class="acts"><span class="btn addr"><span class="mono">203.0.113.7:27015</span></span><span class="btn ic">${ic("aim")}</span>${bell}</span></header><div class="pbody">${body}</div><nav class="btabs">${TABS.map(([id, icon, name]) => `<span aria-current="${id === tab}">${ic(icon)}${name}</span>`).join("")}</nav>${overlay}</div>`;
+  return `<div class="screen ph"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted</small></span></span><span class="sp"></span><span class="acts"><span class="btn addr"><span class="mono">203.0.113.7:27015</span></span><span class="btn ic">${ic("aim")}</span>${bell}</span></header><div class="pbody">${body}</div><nav class="btabs">${TABS.map(([id, icon, name]) => `<span aria-current="${id === tab}">${ic(icon)}${name}</span>`).join("")}</nav>${overlay}</div>`;
 }
-const phoneServer = (extra = "") => `<section class="card s"><span class="lamp">Online</span><h1>Frag16 Classic</h1><span class="btn lg stop" style="height:40px">■ Stop server</span>${extra}</section><div class="stats"><div class="stat s"><em>Map</em><strong class="mono">de_dust2</strong></div><div class="stat s"><em>Players</em><strong>6 <span class="mut">/ 22</span></strong></div><div class="stat s"><em>Uptime</em><strong>01:42:10</strong></div><div class="stat s"><em>Next map</em><strong>de_inferno</strong></div></div><div class="logbox s"><div class="hdr"><span>Console</span></div><div class="log">${LOG}</div></div>`;
+const phoneServer = (extra = "") => `<section class="card s"><span class="lamp">Online</span><h1>Nostalgia Classic</h1><span class="btn lg stop" style="height:40px">■ Stop server</span>${extra}</section><div class="stats"><div class="stat s"><em>Map</em><strong class="mono">de_dust2</strong></div><div class="stat s"><em>Players</em><strong>6 <span class="mut">/ 22</span></strong></div><div class="stat s"><em>Uptime</em><strong>01:42:10</strong></div><div class="stat s"><em>Next map</em><strong>de_inferno</strong></div></div><div class="logbox s"><div class="hdr"><span>Console</span></div><div class="log">${LOG}</div></div>`;
 
 // ---------- Option A: Settings › About, and a dropdown under the bell ----------
 function bellA(s, n = unread(s.state)) {
@@ -475,7 +475,7 @@ function aboutA(s, isPhone = false) {
   const { running } = STATE[s.state];
   const sections = [["gear", "General"], ["rules", isPhone ? "Rules" : "Game rules"], ["bot", "Bots"], ["shield", "Admins"], ["info", "About"]];
   const nav = `<div class="sections">${sections.map(([i, n]) => `<span class="section r" aria-current="${n === "About"}">${ic(i)}${n}</span>`).join("")}</div>`;
-  const page = `<div class="page"><section class="grp s"><div class="hdr"><span>${ic("info")}Frag16 Self-hosted Server</span><small>About</small></div><div class="kvs"><span>Version</span><b class="mono">${running}</b><span>Installed as</span><span>${s.install === "docker" ? "Docker image" : "Desktop app · macOS"}</span><span>Updates from</span><span>GitHub, every 6 hours</span></div></section><section class="grp s"><div class="hdr"><span>${ic("up")}Updates</span></div>${card(s.state, s.install, { compact: isPhone })}</section></div>`;
+  const page = `<div class="page"><section class="grp s"><div class="hdr"><span>${ic("info")}Nostalgia Game Server</span><small>About</small></div><div class="kvs"><span>Version</span><b class="mono">${running}</b><span>Installed as</span><span>${s.install === "docker" ? "Docker image" : "Desktop app · macOS"}</span><span>Updates from</span><span>GitHub, every 6 hours</span></div></section><section class="grp s"><div class="hdr"><span>${ic("up")}Updates</span></div>${card(s.state, s.install, { compact: isPhone })}</section></div>`;
   return isPhone ? `${nav}${page}` : `<div class="setl">${nav}${page}</div>`;
 }
 function dropdownA(s, style) {
@@ -551,9 +551,9 @@ function cellC(state) {
   const { running } = STATE[state];
   const inner = {
     checking: `${lamp("blink")}Checking for updates…`,
-    current: `${lamp("good")}Frag16 ${running} · Up to date`,
+    current: `${lamp("good")}Nostalgia ${running} · Up to date`,
     available: `${ic("up")}0.5.0 is out · Update`,
-    unknown: `${lamp("dim")}Frag16 ${running} · Couldn't check`,
+    unknown: `${lamp("dim")}Nostalgia ${running} · Couldn't check`,
   }[state];
   return `<span class="s vcell ${state}" data-bell role="button" tabindex="-1">${inner}</span>`;
 }
@@ -569,7 +569,7 @@ const C = {
   id: "C",
   name: "The version in the status bar, and an Updates drawer",
   chosen: "13 Dec 2026",
-  pitch: ["The status bar gets a <b>version cell</b> at its right end: \"Frag16 0.3.1 · Up to date\", or an amber \"0.5.0 is out · Update\". The bell is an icon with a small lamp, the dock's language, when there's something unseen.", "Both open one <b>Updates</b> drawer over the dock: the version card first, with this install's steps when an update is out, then What's new, newest first, the unseen releases open and marked. On a phone the bell opens it as a bottom sheet."],
+  pitch: ["The status bar gets a <b>version cell</b> at its right end: \"Nostalgia 0.3.1 · Up to date\", or an amber \"0.5.0 is out · Update\". The bell is an icon with a small lamp, the dock's language, when there's something unseen.", "Both open one <b>Updates</b> drawer over the dock: the version card first, with this install's steps when an update is out, then What's new, newest first, the unseen releases open and marked. On a phone the bell opens it as a bottom sheet."],
   good: ["One place answers am I up to date, what's new and how to update", "An update's steps sit right above the notes that say why", "The status bar is where desktop apps keep their version: in sight on every tab, at no cost to the dock", "The drawer covers only the dock; the console and players stay in view"],
   bad: ["The status bar is hidden on a phone, so there the bell is the only way in", "A lamp says something's new but not how much", "A drawer is a new component to build"],
   desk: (s) => desk(s, { tab: "server", main: serverMain(), sbExtra: cellC(s.state), bell: bellC(s), overlay: s.open ? drawerC(s, false) : "" }),

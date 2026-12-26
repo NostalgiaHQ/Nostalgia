@@ -8,7 +8,7 @@ native check_fill(text[], length, &count)
 
 public plugin_init()
 {
-	register_plugin("Check: dynamic native caller", "1.0", "Frag16 Server")
+	register_plugin("Check: dynamic native caller", "1.0", "Nostalgia Server")
 	check_expect("dynamic native returns a value")
 	check_expect("dynamic native returns a full cell")
 	check_expect("dynamic native returns a float")

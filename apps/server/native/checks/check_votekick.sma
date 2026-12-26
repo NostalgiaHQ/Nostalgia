@@ -1,4 +1,4 @@
-// Frag16 Server's vote kick (plugins/votekick.sma): that it runs on a server with the required plugins, with its
+// Nostalgia Server's vote kick (plugins/votekick.sma): that it runs on a server with the required plugins, with its
 // commands, and its rules from votekick.inc, which the plugin decides with.
 #include <amxmodx>
 #include "check.inc"
@@ -6,7 +6,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: vote kick", "1.0", "Frag16 Server")
+	register_plugin("Check: vote kick", "1.0", "Nostalgia Server")
 	check_expect("vote kick plugin runs")
 	check_expect("vote kick command")
 	check_expect("vote kick needs 60% and at least 2 yes")

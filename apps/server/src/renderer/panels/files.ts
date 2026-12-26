@@ -1,4 +1,4 @@
-// The desktop app's Game files page: the engine, the folder with the game's files and Frag16's map pack. Each button
+// The desktop app's Game files page: the engine, the folder with the game's files and Nostalgia's map pack. Each button
 // works at once, apart from the settings form.
 import { chooseFolder, download, downloading, installEngine } from '../downloads.ts'
 import { $, on } from '../dom.ts'
@@ -8,7 +8,7 @@ import { engineView } from '../settings-view.ts'
 import { type AppData, apply, currentProgress } from '../store.ts'
 import { downloadLabel, isActive } from '../view.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 
 export function init(): void {
   on('#install', 'click', installEngine, notify)

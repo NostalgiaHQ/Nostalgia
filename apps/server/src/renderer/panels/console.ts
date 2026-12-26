@@ -8,7 +8,7 @@ import type { AppData } from '../store.ts'
 import { onSelect } from '../nav.ts'
 import { busyReason, isChanging } from '../view.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 const LIMIT = 500
 
 function row(entry: LogEntry): HTMLDivElement {

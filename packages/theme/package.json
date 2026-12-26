@@ -1,9 +1,9 @@
 {
-  "name": "@frag16/theme",
+  "name": "@nostalgia/theme",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Retro Panel theme in SCSS (tokens, mixins, primitives and the app shell), the glass look's tokens (scss/glass), and the festive days the logo dresses up for, shared by the website and Frag16 Server.",
+  "description": "Retro Panel theme in SCSS (tokens, mixins, primitives and the app shell), the glass look's tokens (scss/glass), and the festive days the logo dresses up for, shared by the website and Nostalgia Server.",
   "files": [
     "scss",
     "src"

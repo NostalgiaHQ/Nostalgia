@@ -9,7 +9,7 @@ new g_Bot
 
 public plugin_init()
 {
-	register_plugin("Check: cstrike", "1.0", "Frag16 Server")
+	register_plugin("Check: cstrike", "1.0", "Nostalgia Server")
 	check_expect("cstrike player money from the game")
 	check_expect("cstrike player team from the game")
 	check_expect("cstrike player money set")
@@ -36,7 +36,7 @@ public plugin_cfg()
 
 public join()
 {
-	g_Bot = engfunc(EngFunc_CreateFakeClient, "Frag16 Server check")
+	g_Bot = engfunc(EngFunc_CreateFakeClient, "Nostalgia Server check")
 	if (!g_Bot) {
 		check_fail("cstrike player money from the game", "could not create a fake client")
 		return
@@ -44,7 +44,7 @@ public join()
 	// As bot plugins do: the game builds its player, which clears the fake client flag, so it is set again. The next
 	// userinfo change then makes AMX Mod X count the client. Xash applies that change on the next frame.
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, g_Bot, "Frag16 Server check", "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server check", "127.0.0.1", reject)
 	dllfunc(DLLFunc_ClientPutInServer, g_Bot)
 	set_pev(g_Bot, pev_flags, pev(g_Bot, pev_flags) | FL_FAKECLIENT)
 	set_user_info(g_Bot, "model", "gign")

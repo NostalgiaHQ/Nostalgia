@@ -193,7 +193,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           <header className={css.top}>
             <span className={css.brand}>
               <LogoIcon />
-              Frag16
+              Nostalgia
             </span>
             <nav className={css.links}>
               <button type="button" className={css.link} onClick={() => setReading(true)}>

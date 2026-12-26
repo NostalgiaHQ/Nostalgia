@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { GAME_MODES } from '../src/shared/modes.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
-// The shared theme, Frag16 Server's styles and the website's (its in-game screens, under components/game, keep one dark
+// The shared theme, Nostalgia Server's styles and the website's (its in-game screens, under components/game, keep one dark
 // look over the game and are checked by their own tests).
 const FOLDERS = [
   'packages/theme/scss',
@@ -15,7 +15,7 @@ const FOLDERS = [
   'apps/web/app',
   'apps/web/components'
 ]
-/** The glass look's tokens, which Frag16 Server shares with the play pages. */
+/** The glass look's tokens, which Nostalgia Server shares with the play pages. */
 const GLASS = 'packages/theme/scss/glass'
 
 test('styles take every colour from the theme tokens', () => {
@@ -38,7 +38,7 @@ test('styles take every colour from the theme tokens', () => {
 })
 
 // Dark and light take every colour from the same names, so a name one of them lacks would come out as nothing.
-test("Frag16 Server's styles use only custom properties that are set somewhere", () => {
+test("Nostalgia Server's styles use only custom properties that are set somewhere", () => {
   const scss = [GLASS, 'apps/server/src/renderer/styles']
     .map(folder => path.join(ROOT, folder))
     .flatMap(folder => fs.readdirSync(folder).map(file => fs.readFileSync(path.join(folder, file), 'utf8')))
@@ -49,7 +49,7 @@ test("Frag16 Server's styles use only custom properties that are set somewhere",
   assert.deepEqual([...new Set(used.filter(name => !defined.has(name)))], [])
 })
 
-// A play page loads the glass tokens without Frag16 Server's own styles.
+// A play page loads the glass tokens without Nostalgia Server's own styles.
 test('the shared glass tokens stand alone', async () => {
   const sass = await import('sass')
   const folder = path.join(ROOT, GLASS)
@@ -60,7 +60,7 @@ test('the shared glass tokens stand alone', async () => {
     .flatMap(file => [...fs.readFileSync(path.join(folder, file), 'utf8').matchAll(/var\((--[a-z0-9-]+)\)/g)])
     .map(([, name]) => name)
   assert.deepEqual([...new Set(used.filter(name => !defined.has(name)))], [])
-  // The roles of a server's managers are Frag16 Server's, not the look's.
+  // The roles of a server's managers are Nostalgia Server's, not the look's.
   for (const own of ['--owner', '--admin', '--moderator']) assert.ok(!defined.has(own), own)
 })
 

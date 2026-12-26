@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { ContentReply } from "@frag16/content/node";
+import type { ContentReply } from "@nostalgia/content/node";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { bsp, wad } from "../../../../packages/content/src/fixtures";
 import { createClientContent } from "./content";
@@ -33,7 +33,7 @@ const bytes = (reply: ContentReply) =>
   reply.kind === "file" ? readFileSync(reply.file) : reply.kind === "bytes" ? Buffer.from(reply.data) : undefined;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "frag16-client-content-"));
+  root = mkdtempSync(join(tmpdir(), "nostalgia-client-content-"));
   put("game/cstrike/liblist.gam", 'game "Counter-Strike"');
   put("game/cstrike/maps/de_test.bsp", map("\\cs\\cstrike\\cs_test.wad"));
   put("game/cstrike/cs_test.wad", wad(["brick", "unused"]));
