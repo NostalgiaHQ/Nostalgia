@@ -1,6 +1,9 @@
 // Frag16's second copy of the files it downloads from GitHub releases, in the Cloudflare R2 bucket frag16-downloads, for
 // when GitHub is down, blocked or has lost a file. scripts/backup.ts fills it. Both copies are checked by the pinned size
 // and SHA-256, so it needs no more trust than GitHub.
+import { createHash } from 'node:crypto'
+import type { PinnedFile } from './engine-pin.ts'
+
 export const BACKUP = 'https://downloads.frag16.com'
 
 /** The backup's address for a file. Folders are never renamed or emptied: released versions download from them. */
@@ -8,6 +11,14 @@ export const backupUrl = (folder: string, file: string): string => `${BACKUP}/${
 
 /** The backup's folder for a version of the map pack. */
 export const packFolder = (version: string): string => `map-pack-${version}`
+
+/** A check for `downloadFirst`: throws for bytes other than the pinned file's. */
+export const pinnedCheck =
+  (pin: PinnedFile) =>
+  (data: Buffer): void => {
+    if (data.length !== pin.size || createHash('sha256').update(data).digest('hex') !== pin.sha256)
+      throw Error('download verification failed')
+  }
 
 async function get(url: string, signal?: AbortSignal): Promise<Buffer> {
   const response = await fetch(url, { signal })

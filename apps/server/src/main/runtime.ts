@@ -1,10 +1,9 @@
 import { execFile as execFileCallback } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import type { LogLevel } from '../shared/types.ts'
-import { backupUrl, downloadFirst } from './backup.ts'
+import { backupUrl, downloadFirst, pinnedCheck } from './backup.ts'
 import { ENGINE_PIN, ENGINE_RELEASES, type EnginePin } from './engine-pin.ts'
 import { replaceFiles } from './replace-files.ts'
 
@@ -53,11 +52,7 @@ async function download(file: string, engine: EnginePin, signal?: AbortSignal): 
   const pin = engine.files[file]
   if (!pin) throw Error(`${file} is not in the pinned engine release.`)
   const urls = [`${ENGINE_RELEASES}/${engine.release}/${file}`, backupUrl(engine.release, file)]
-  const check = (data: Buffer) => {
-    if (data.length !== pin.size || createHash('sha256').update(data).digest('hex') !== pin.sha256)
-      throw Error('download verification failed')
-  }
-  return downloadFirst(file, urls, check, signal)
+  return downloadFirst(file, urls, pinnedCheck(pin), signal)
 }
 
 type Log = (message: string, level?: LogLevel) => void
