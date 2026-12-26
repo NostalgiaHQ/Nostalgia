@@ -47,3 +47,12 @@ test("a mode's picture ships with the page, and a mode without one has a scene o
     else assert.match(tokens, new RegExp(`\\[data-mode="${mode}"\\] \\{[^}]*--scene:\\s*radial-gradient`), mode)
   }
 })
+
+test('only Capture the Flag still waits for its picture, and no two modes share one', () => {
+  const pictures = GAME_MODES.map(mode => [mode, modeInfo(mode).picture] as const)
+  assert.deepEqual(
+    pictures.filter(([, picture]) => !picture).map(([mode]) => mode),
+    ['q3ctf']
+  )
+  assert.equal(new Set(pictures.map(([, picture]) => picture)).size, pictures.length)
+})

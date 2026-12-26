@@ -29,7 +29,7 @@ export const quake3 = {
   },
   modes: [
     mode('q3ffa', 'Everyone for themselves', 'q3ffa'),
-    mode('q3tdm', 'Two teams, most frags', null),
+    mode('q3tdm', 'Two teams, most frags', 'q3tdm'),
     mode('q3duel', 'One on one, winner stays', 'q3duel'),
     mode('q3ctf', 'Bring their flag home', null)
   ],
