@@ -6,15 +6,17 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import zlib from 'node:zlib'
 import type { RunTools } from '../src/games/driver.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
 import { NO_DOWNLOAD, quake3Driver } from '../src/games/quake3/driver.ts'
-import { copyBuild, ENGINE_ENV, engine, installed, SERVER } from '../src/games/quake3/engine.ts'
+import { CODE_PACK, copyBuild, ENGINE_ENV, engine, installed, packCode, SERVER } from '../src/games/quake3/engine.ts'
 import { editionIn, hasGameData } from '../src/games/quake3/game-folder.ts'
 import { quake3 } from '../src/games/quake3/game.ts'
 import { checkData, modeProblem, plan } from '../src/games/quake3/launch.ts'
 import { ALL_MAPS, DEMO_MAPS, mapGroups, mapsFor, startingMaps } from '../src/games/quake3/maps.ts'
 import { formatLimit, limitSteps, limitUnused, stepLimit } from '../src/games/quake3/options.ts'
+import { pk3 } from '../src/games/quake3/pk3.ts'
 import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3/query.ts'
 import { changeMap, configure, online, type Quake3Run, rotate, WARNING } from '../src/games/quake3/run.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
@@ -46,6 +48,34 @@ function engineFolder(): { build: string; root: string } {
 }
 
 const settings = (extra: Partial<Quake3Settings> = {}): Quake3Settings => ({ ...defaults('q3ffa'), ...extra })
+
+/**
+ * The files of a zip archive as text, read by the format's own layout and not by the code that wrote it: the directory
+ * its last record points to, then each file where the directory says it is.
+ */
+function unzip(archive: Buffer): Record<string, string> {
+  const end = archive.length - 22
+  assert.equal(archive.readUInt32LE(end), 0x06054b50, 'the archive ends with its end record')
+  let at = archive.readUInt32LE(end + 16)
+  assert.equal(at + archive.readUInt32LE(end + 12), end, 'the directory runs up to the end record')
+  const files: Record<string, string> = {}
+  for (let index = 0; index < archive.readUInt16LE(end + 10); index++) {
+    assert.equal(archive.readUInt32LE(at), 0x02014b50, 'a directory record')
+    const length = archive.readUInt16LE(at + 28)
+    const name = archive.toString('utf8', at + 46, at + 46 + length)
+    const local = archive.readUInt32LE(at + 42)
+    assert.equal(archive.readUInt32LE(local), 0x04034b50, "the file's own header is where the directory says")
+    assert.equal(archive.toString('utf8', local + 30, local + 30 + archive.readUInt16LE(local + 26)), name)
+    const start = local + 30 + length + archive.readUInt16LE(local + 28)
+    const data = zlib.inflateRawSync(archive.subarray(start, start + archive.readUInt32LE(at + 20)))
+    assert.equal(data.length, archive.readUInt32LE(at + 24))
+    assert.equal(zlib.crc32(data), archive.readUInt32LE(at + 16))
+    files[name] = data.toString()
+    at += 46 + length + archive.readUInt16LE(at + 30) + archive.readUInt16LE(at + 32)
+  }
+  assert.equal(at, end)
+  return files
+}
 
 test('each mode starts on a map the demo has, except Capture the Flag, which the demo lacks', () => {
   for (const { id } of quake3.modes) {
@@ -218,16 +248,18 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
     fraglimit: '30',
     timelimit: '10',
     capturelimit: '5',
-    sv_pure: '0',
+    sv_pure: '1',
     com_ansiColor: '1'
   })
   assert.deepEqual(launch.args.slice(-2), ['+map', 'q3dm17'])
-  // The engine's game code goes where the server reads it before the demo's own.
-  assert.deepEqual(fs.readdirSync(path.join(root, 'home', 'demoq3', 'vm')).toSorted(), [
-    'cgame.qvm',
-    'qagame.qvm',
-    'ui.qvm'
-  ])
+  // The engine's game code goes where the server reads it before the demo's own, as a pack: a pure server's players
+  // run only what its packs hold.
+  assert.deepEqual(fs.readdirSync(path.join(root, 'home', 'demoq3')), [CODE_PACK])
+  assert.deepEqual(unzip(fs.readFileSync(path.join(root, 'home', 'demoq3', CODE_PACK))), {
+    'vm/cgame.qvm': 'cgame.qvm',
+    'vm/qagame.qvm': 'qagame.qvm',
+    'vm/ui.qvm': 'ui.qvm'
+  })
 
   const full = gameFolder('full')
   const listed = plan(settings({ folder: full, lan: true, listed: true, mode: 'q3ctf', map: 'q3ctf2' }), root).args
@@ -237,7 +269,7 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
     ['baseq3', '2', '0.0.0.0', '4'],
     "a listed server tells ioquake3's master server"
   )
-  assert.ok(fs.existsSync(path.join(root, 'home', 'baseq3', 'vm', 'qagame.qvm')))
+  assert.ok(fs.existsSync(path.join(root, 'home', 'baseq3', CODE_PACK)))
   assert.deepEqual(
     (['q3ffa', 'q3duel', 'q3tdm'] as const).map(mode => {
       const args = plan(settings({ ...defaults(mode), folder: full }), root).args
@@ -245,6 +277,37 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
     }),
     ['0', '1', '3']
   )
+})
+
+test('a pk3 is a zip archive of its files in the order of their names, the same bytes each time', () => {
+  const big = 'frag '.repeat(4000)
+  const entries = [
+    { name: 'vm/ui.qvm', data: Buffer.from(big) },
+    { name: 'vm/cgame.qvm', data: Buffer.from('cgame') },
+    { name: 'empty.cfg', data: Buffer.alloc(0) }
+  ]
+  const archive = pk3(entries)
+  assert.deepEqual(unzip(archive), { 'empty.cfg': '', 'vm/cgame.qvm': 'cgame', 'vm/ui.qvm': big })
+  assert.deepEqual(Object.keys(unzip(archive)), ['empty.cfg', 'vm/cgame.qvm', 'vm/ui.qvm'])
+  assert.ok(archive.length < big.length / 10, 'the files are deflated')
+  assert.ok(archive.equals(pk3(entries.toReversed())), 'whatever order they were given in')
+  assert.deepEqual(unzip(pk3([])), {})
+})
+
+test("the game code's pack is written again only when the engine's code changes, so players keep their copy", () => {
+  const { root } = engineFolder()
+  const folder = path.join(root, 'home', 'demoq3')
+  const file = packCode(root, folder)
+  assert.equal(file, path.join(folder, CODE_PACK))
+  assert.ok(CODE_PACK.toLowerCase() > 'pak9.pk3', "its name sorts after the game's own packs, so its code wins")
+  const old = new Date(Date.UTC(2020, 0, 1))
+  fs.utimesSync(file, old, old)
+  packCode(root, folder)
+  assert.equal(fs.statSync(file).mtimeMs, old.getTime(), 'the same code leaves the pack alone')
+  write(path.join(root, 'vm', 'cgame.qvm'), 'newer cgame')
+  packCode(root, folder)
+  assert.notEqual(fs.statSync(file).mtimeMs, old.getTime())
+  assert.equal(unzip(fs.readFileSync(file))['vm/cgame.qvm'], 'newer cgame')
 })
 
 test('a server without its files, its maps or its engine does not start', () => {

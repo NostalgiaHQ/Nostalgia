@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { GameEngine, Log } from '../driver.ts'
+import { pk3 } from './pk3.ts'
 
 /** A folder that holds a build of ioquake3: `ioq3ded` and `baseq3/vm/*.qvm`. */
 export const ENGINE_ENV = 'FRAG16_QUAKE3_ENGINE'
@@ -28,11 +29,31 @@ const NO_BUILD = "This version of Frag16 Server has no Quake III Arena engine to
 const codeFiles = (folder: string): string[] =>
   fs.existsSync(folder) ? fs.readdirSync(folder).filter(name => name.endsWith('.qvm')) : []
 
-/** Copies the engine's game code into `target`, a game's own `vm` folder, where the server looks for it. */
-export function placeCode(root: string, target: string): void {
-  fs.mkdirSync(target, { recursive: true })
-  for (const name of codeFiles(path.join(root, CODE)))
-    fs.copyFileSync(path.join(root, CODE, name), path.join(target, name))
+/**
+ * The pack of the engine's game code in a game's own folder. Its name comes after the game's own packs (pak0.pk3 and
+ * on), so its code is read before theirs wherever the packs share a folder, as in a player's browser.
+ */
+export const CODE_PACK = 'zz-frag16.pk3'
+
+/**
+ * Packs the engine's game code into `folder`, a game's own folder that the server reads, and returns the pack. A
+ * server whose code is in a pack can be pure: players' games then run this code and no other. A pack that already
+ * holds the same code is left as it is.
+ */
+export function packCode(root: string, folder: string): string {
+  const file = path.join(folder, CODE_PACK)
+  const pack = pk3(
+    codeFiles(path.join(root, CODE)).map(name => ({
+      name: `${CODE}/${name}`,
+      data: fs.readFileSync(path.join(root, CODE, name))
+    }))
+  )
+  const current = fs.existsSync(file) ? fs.readFileSync(file) : undefined
+  if (!current?.equals(pack)) {
+    fs.mkdirSync(folder, { recursive: true })
+    fs.writeFileSync(file, pack)
+  }
+  return file
 }
 
 /** Puts the build in `from` into `root`: the server's program and its game code. */

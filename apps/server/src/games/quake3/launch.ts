@@ -2,7 +2,7 @@
 import path from 'node:path'
 import type { Launch } from '../driver.ts'
 import { validate } from './config.ts'
-import { CODE, installed, placeCode, serverFile } from './engine.ts'
+import { installed, packCode, serverFile } from './engine.ts'
 import { BASE_GAME, editionIn, PACK } from './game-folder.ts'
 import { DEMO_MAPS } from './maps.ts'
 import { GAME_TYPES } from './modes.ts'
@@ -54,14 +54,14 @@ export function startVariables(settings: Quake3Settings, root: string, base: str
     ['fraglimit', String(limits.frags)],
     ['timelimit', String(limits.minutes)],
     ['capturelimit', String(limits.captures)],
-    // The game code is loose files, which a pure server would refuse.
-    ['sv_pure', '0'],
+    // Players' games read only the packs the server has: the game's own and the engine's game code (packCode).
+    ['sv_pure', '1'],
     // Colours as terminal codes, which Frag16 Server takes out of each line, not as the game's own carets.
     ['com_ansiColor', '1']
   ]
 }
 
-/** Checks the settings, puts the game code where the server reads it and returns the command that starts it. */
+/** Checks the settings, packs the game code where the server reads it and returns the command that starts it. */
 export function plan(data: unknown, root: string): Launch {
   const settings = validate((data ?? {}) as Record<string, unknown>)
   checkMaps(settings)
@@ -71,7 +71,7 @@ export function plan(data: unknown, root: string): Launch {
   // checkMaps found one of them.
   const base = BASE_GAME[editionIn(settings.folder) ?? 'full']
   // The demo's own game code doesn't fit ioquake3, and the full game's is older: the engine's goes first.
-  placeCode(root, path.join(root, HOME, base, CODE))
+  packCode(root, path.join(root, HOME, base))
   const args = [
     ...startVariables(settings, root, base).flatMap(([name, value]) => ['+set', name, value]),
     '+map',
