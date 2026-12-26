@@ -210,7 +210,7 @@ const megabytes = (bytes: number): number => Math.round(bytes / 1e6)
 /** A download's progress in words: its stage, then megabytes while downloading or a share while checking files. */
 export function downloadLabel({ stage, done, total }: Progress): string {
   const name = stage.charAt(0).toUpperCase() + stage.slice(1)
-  if (stage === 'downloading') return `${name}… ${megabytes(done)} of ${megabytes(total)} MB`
+  if (stage === 'downloading' || stage === 'uploading') return `${name}… ${megabytes(done)} of ${megabytes(total)} MB`
   return `${name}… ${Math.floor((done / total) * 100)}%`
 }
 

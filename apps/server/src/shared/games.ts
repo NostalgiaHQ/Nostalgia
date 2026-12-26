@@ -9,7 +9,16 @@ import type { Quake3Mode } from '../games/quake3/modes.ts'
 import type { Quake3Settings, Quake3View } from '../games/quake3/settings.ts'
 import { GAME_MODES, type GameMode } from './modes.ts'
 
-export type { GameDownloadInfo, GameFiles, Licence, MapGroup, ModeInfo, Picture, Section } from '../games/game.ts'
+export type {
+  FullGameInfo,
+  GameDownloadInfo,
+  GameFiles,
+  Licence,
+  MapGroup,
+  ModeInfo,
+  Picture,
+  Section
+} from '../games/game.ts'
 
 export const GAMES = { cs16, quake3 } as const satisfies Record<string, AnyGame>
 export type GameId = keyof typeof GAMES
@@ -54,7 +63,8 @@ export function gameOfMode(id: GameMode): Game {
 
 /** Throws unless the licence of a game's download or patch, where it has one, is the one the host `accepted` (its id). */
 export function requireLicence(id: GameId, accepted: unknown, kind: 'download' | 'patch' = 'download'): void {
-  const licence = (GAMES[id] as Game).files[kind]?.licence
+  const { download, full } = (GAMES[id] as Game).files
+  const licence = (kind === 'patch' ? full?.patch : download)?.licence
   if (licence && accepted !== licence.id) throw Error('Accept the licence of the files first.')
 }
 

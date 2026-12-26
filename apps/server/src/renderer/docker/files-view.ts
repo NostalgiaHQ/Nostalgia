@@ -1,0 +1,68 @@
+// What the container's Game files page says of each game's files, and what the host can do about them. Kept free of the
+// DOM so the rules are unit tested (tests/files-view.test.ts).
+import type { Game } from '../../shared/games.ts'
+import type { Progress, SharedFiles } from '../../shared/types.ts'
+import { downloadLabel, downloadShare } from '../view.ts'
+
+/** What a button of a game's row does: its own files, its full version, that version's patch, or an end to an upload. */
+export type FilesAction = 'download' | 'full' | 'patch' | 'stop'
+
+export type FilesButton = { action: FilesAction; label: string }
+
+export type GameDataView = {
+  tone: 'ok' | 'busy' | 'missing' | 'bad'
+  text: string
+  /** The row's buttons, the one that matters most last. */
+  buttons: FilesButton[]
+  /** The share done, 0 to 100, of what is on its way. */
+  share?: number
+}
+
+/** What this page knows beyond the container's own news: what it asked for, what it uploads, and what went wrong. */
+export type PageFiles = {
+  /** The page asked for a download and has no answer yet. */
+  asked?: boolean
+  /** How far the download is, once that is known. */
+  progress?: Progress
+  /** How far this page's upload of the main file is. */
+  upload?: Progress
+  /** Why the last file or download was refused, until the next try. */
+  problem?: string
+}
+
+const busy = (starting: string, progress?: Progress): GameDataView => ({
+  tone: 'busy',
+  text: progress ? downloadLabel(progress) : starting,
+  buttons: [],
+  share: progress ? downloadShare(progress) : 0
+})
+
+/** The row of a game's own files: here for every server of the game, on their way, or missing. */
+export function gameDataView(
+  { name, files }: Pick<Game, 'name' | 'files'>,
+  { found, steam, downloading, folder, fullGame }: SharedFiles,
+  { asked, progress, upload, problem }: PageFiles = {}
+): GameDataView {
+  const { full, download } = files
+  if (upload) return { ...busy('', upload), buttons: [{ action: 'stop', label: 'Stop' }] }
+  if (full && fullGame?.busy) return busy(full.patch.starting, progress)
+  if (downloading || (asked && !found)) return busy(download.starting, progress)
+  const said = (view: GameDataView): GameDataView => (problem ? { ...view, tone: 'bad', text: problem } : view)
+  if (full && fullGame) {
+    const get: FilesButton = { action: 'full', label: problem ? 'Try again' : full.label }
+    if (fullGame.step === 'done') return { tone: 'ok', text: full.complete, buttons: [] }
+    if (fullGame.step === 'patch')
+      return said({
+        tone: 'missing',
+        text: full.patch.text,
+        buttons: [{ action: 'patch', label: full.patch.label }]
+      })
+    if (found) return said({ tone: 'ok', text: full.without, buttons: [get] })
+    const free: FilesButton[] = steam ? [{ action: 'download', label: download.label }] : []
+    return said({ tone: 'missing', text: download.text, buttons: [get, ...free] })
+  }
+  if (found) return { tone: 'ok', text: `Installed. Every ${name} server uses them.`, buttons: [] }
+  return steam
+    ? said({ tone: 'missing', text: download.text, buttons: [{ action: 'download', label: download.label }] })
+    : { tone: 'missing', text: `Mount ${files.own} at ${folder}, then reload.`, buttons: [] }
+}

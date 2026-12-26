@@ -1,13 +1,14 @@
 // The Docker page's copy of the container's servers and what they share, with change notifications.
 import type { GameId } from '../../shared/games.ts'
+import type { PageFiles } from './files-view.ts'
 import type { Fleet, FleetServer, GameProgress, Progress, Updates } from '../../shared/types.ts'
 
 export type ListData = {
   fleet: Fleet
   /** The progress of each game's files that are downloading. */
   progress: Partial<Record<GameId, Progress>>
-  /** The game whose files the page asked for and hasn't had its answer about yet. */
-  downloading: GameId | null
+  /** What this page itself does about each game's files: a download it asked for, an upload, and what went wrong. */
+  files: Partial<Record<GameId, Omit<PageFiles, 'progress'>>>
   /** The server on the stage. */
   selected: number
 }
@@ -28,7 +29,7 @@ function set(next: Partial<ListData>): void {
 
 /** Takes the first answer, and tells every part. */
 export function start(fleet: Fleet, selected: number): void {
-  data = { fleet, progress: {}, downloading: null, selected }
+  data = { fleet, progress: {}, files: {}, selected }
   set({})
 }
 
@@ -39,7 +40,8 @@ export const setServers = (servers: FleetServer[]): void => set({ fleet: { ...cu
 export const setUpdates = (updates: Updates): void => set({ fleet: { ...current().fleet, updates } })
 export const setProgress = ({ game, progress }: GameProgress): void =>
   set({ progress: { ...current().progress, [game]: progress ?? undefined } })
-export const setDownloading = (downloading: GameId | null): void => set({ downloading })
+export const setFiles = (game: GameId, files: Omit<PageFiles, 'progress'>): void =>
+  set({ files: { ...current().files, [game]: files } })
 export const setSelected = (selected: number): void => set({ selected })
 
 export function subscribe(listener: Listener): void {

@@ -25,6 +25,20 @@ export type Licence = { id: string; title: string; text: string }
 /** A download as the pages offer it: its button, what it fetches, the line while it starts, and its source. */
 export type GameDownloadInfo = { label: string; text: string; starting: string; source?: string; licence?: Licence }
 
+/** The full version of a game, in the words its container page uses for it. */
+export type FullGameInfo = {
+  /** What servers have without it, and with all of it. */
+  without: string
+  complete: string
+  /** The button that starts it, also the title of what it opens, and what the host needs for it. */
+  label: string
+  needs: string
+  /** The main file the host uploads: its name, and where to find it. */
+  file: { name: string; where: string }
+  /** The free patch the game needs beside that file. */
+  patch: GameDownloadInfo
+}
+
 /** A game's own files, in the words its pages use for them. */
 export type GameFiles = {
   /** What a host who brings its own copy puts in the game folder: "a folder that holds valve and cstrike". */
@@ -36,8 +50,8 @@ export type GameFiles = {
    * is one, and `source` says where the files come from.
    */
   download: GameDownloadInfo
-  /** The free patch the game's full version needs beside the file its host brings, for a game that has one. */
-  patch?: GameDownloadInfo
+  /** The full version, for a game whose `download` is a free part of it: the host brings its main file. */
+  full?: FullGameInfo
 }
 
 /** A labelled part of a map list. */

@@ -1,0 +1,168 @@
+// Game files in the container's settings window (design/quake3-full-game.html): a row for each game, with the download of
+// its own files, and for a game whose full version the host brings, the upload of its main file and its free patch.
+import { type Game, type GameId, GAMES } from '../../shared/games.ts'
+import { $, element, errorMessage } from '../dom.ts'
+import { askLicence } from '../licence.ts'
+import { notify } from '../notify.ts'
+import { fleetApi } from './api.ts'
+import { type FilesAction, gameDataView } from './files-view.ts'
+import { current, type ListData, setFiles, setFleet } from './store.ts'
+import { sendFile, uploadId } from './upload.ts'
+
+const gameOf = (id: GameId): Game => GAMES[id] as Game
+
+type Row = { root: HTMLElement; text: HTMLElement; bar: HTMLElement; buttons: HTMLElement }
+
+/** Each game's row: its name, the state of its files, and what the host can do about them. */
+const rows = new Map<GameId, Row>()
+let upload: { game: GameId; id: string; abort: AbortController } | undefined
+/** The game whose full version the page is showing how to get, in place of the rows. */
+let shown: GameId | undefined
+
+async function download(game: GameId): Promise<void> {
+  const accepted = await askLicence(gameOf(game).files.download)
+  if (!accepted) return
+  setFiles(game, { asked: true })
+  try {
+    setFleet(await fleetApi.downloadGame({ game, ...accepted }))
+    setFiles(game, {})
+  } catch (error) {
+    setFiles(game, {})
+    notify(errorMessage(error))
+  }
+}
+
+async function patch(game: GameId): Promise<void> {
+  const { full } = gameOf(game).files
+  const accepted = full && (await askLicence(full.patch))
+  if (!accepted) return
+  setFiles(game, {})
+  try {
+    setFleet(await fleetApi.patchGame({ game, ...accepted }))
+  } catch (error) {
+    setFiles(game, { problem: errorMessage(error) })
+  }
+}
+
+/** Sends the main file, then goes on to the patch where that is still missing. */
+async function send(game: GameId, file: File): Promise<void> {
+  const id = uploadId()
+  const abort = new AbortController()
+  const told = (done: number) => setFiles(game, { upload: { stage: 'uploading', done, total: file.size } })
+  upload = { game, id, abort }
+  told(0)
+  try {
+    await sendFile(id, file, {
+      send: part => fleetApi.upload(game, part, abort.signal),
+      progress: told,
+      signal: abort.signal
+    })
+    setFleet(await fleetApi.servers())
+    setFiles(game, {})
+  } catch (error) {
+    if (abort.signal.aborted) {
+      setFiles(game, {})
+      setFleet(await fleetApi.cancelUpload(game, id))
+      return
+    }
+    setFiles(game, { problem: errorMessage(error) })
+    return
+  } finally {
+    upload = undefined
+  }
+  if (step(game) === 'patch') await patch(game)
+}
+
+const step = (game: GameId) => current().fleet.gameData[game].fullGame?.step
+
+/** Shows how to get a game's full version in place of the rows, or the rows again, with the focus on what was pressed. */
+function show(game?: GameId): void {
+  const left = shown
+  shown = game
+  $('#filesList').hidden = !!game
+  $('#fullGame').hidden = !game
+  if (!game) {
+    if (left) rows.get(left)?.buttons.querySelector<HTMLElement>('button:last-child')?.focus()
+    return
+  }
+  const { full } = gameOf(game).files
+  if (!full) return
+  $('#fullGameTitle').textContent = full.label
+  $('#fullGameNeeds').textContent = full.needs
+  $('#fullGameFile').textContent = `Choose ${full.file.name}`
+  $('#fullGameWhere').textContent = full.file.where
+  $('#fullGameFile').focus()
+}
+
+const ACTIONS: Readonly<Record<FilesAction, (game: GameId) => unknown>> = {
+  download,
+  patch,
+  full: show,
+  stop: () => upload?.abort.abort()
+}
+
+function row(id: GameId): Row {
+  const root = element('div', undefined, 'setting')
+  const words = element('span', gameOf(id).name, 'name')
+  const text = element('small')
+  text.setAttribute('role', 'status')
+  const bar = element('span', undefined, 'bar')
+  bar.hidden = true
+  bar.append(element('i'))
+  words.append(text, bar)
+  const buttons = element('span', undefined, 'pair')
+  buttons.addEventListener('click', event => {
+    const pressed = (event.target as HTMLElement).closest<HTMLElement>('[data-action]')
+    if (!pressed) return
+    Promise.resolve(ACTIONS[pressed.dataset.action as FilesAction](id)).catch(error => notify(errorMessage(error)))
+  })
+  root.append(words, buttons)
+  return { root, text, bar, buttons }
+}
+
+export function init(): void {
+  for (const id of Object.keys(GAMES) as GameId[]) rows.set(id, row(id))
+  $('#gameDataRows').replaceChildren(...[...rows.values()].map(item => item.root))
+  const input = $<HTMLInputElement>('#fullGameInput')
+  $('#fullGameFile').addEventListener('click', () => input.click())
+  input.addEventListener('change', () => {
+    const file = input.files?.[0]
+    const game = shown
+    // Choosing the same file again has to count as a change.
+    input.value = ''
+    if (!file || !game) return
+    show()
+    void send(game, file).catch(error => notify(errorMessage(error)))
+  })
+  $('#fullGameBack').addEventListener('click', () => show())
+  $('#appWindow').addEventListener('close', () => show())
+  // Leaving the page would end the upload.
+  window.addEventListener('beforeunload', event => {
+    if (upload) event.preventDefault()
+  })
+}
+
+export function render({ fleet, progress, files }: ListData): void {
+  // Another page may have brought the files meanwhile.
+  if (shown && step(shown) !== 'none') show()
+  for (const [id, { root, text, bar, buttons }] of rows) {
+    const view = gameDataView(gameOf(id), fleet.gameData[id], { ...files[id], progress: progress[id] })
+    root.dataset.tone = view.tone
+    text.textContent = view.text
+    bar.hidden = view.share === undefined
+    $('i', bar).style.width = `${view.share ?? 0}%`
+    // The buttons are made again only as they change, so one in use keeps its focus while a download goes on.
+    const made = view.buttons.map(({ action, label }) => `${action} ${label}`).join()
+    if (buttons.dataset.made === made) continue
+    buttons.dataset.made = made
+    buttons.replaceChildren(
+      ...view.buttons.map(({ action, label }, index) => {
+        const last = index === view.buttons.length - 1 && action !== 'stop'
+        const button = element('button', label, last ? 'btn primary' : 'btn')
+        button.type = 'button'
+        button.dataset.action = action
+        return button
+      })
+    )
+  }
+}

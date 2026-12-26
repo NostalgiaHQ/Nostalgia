@@ -1,10 +1,10 @@
 // The Docker page's servers and what they share: what each part says and allows. Kept free of
 // the DOM so the rules are unit tested (tests/list-view.test.ts).
-import { type Game, gameOfMode } from '../../shared/games.ts'
+import { gameOfMode } from '../../shared/games.ts'
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import { FIRST_PORT, nextPort, portProblem, type PortUser, PUBLISHED_PORTS, publishLines } from '../../shared/ports.ts'
-import type { Fleet, FleetServer, Progress, ServerDraft, SharedFiles } from '../../shared/types.ts'
-import { downloadLabel, downloadShare, isActive } from '../view.ts'
+import type { Fleet, FleetServer, ServerDraft } from '../../shared/types.ts'
+import { isActive } from '../view.ts'
 
 export const isOnline = (server: Pick<FleetServer, 'status'>): boolean => server.status === 'Online'
 
@@ -146,35 +146,4 @@ export function publishNote({ servers, max }: Pick<Fleet, 'servers' | 'max'>): {
     tone: 'warn',
     text: `${ports} ${outside.length === 1 ? 'is' : 'are'} outside the examples' ${first}–${last}: publish ${outside.length === 1 ? 'it' : 'them'} as above, then recreate the container.`
   }
-}
-
-export type GameDataView = {
-  tone: 'ok' | 'busy' | 'missing'
-  text: string
-  /** The button that downloads them. */
-  download: boolean
-  /** The download's share done, 0 to 100, while one runs. */
-  share?: number
-}
-
-/**
- * The row of a game's own files: here for every server of the game, downloading, or missing. `progress` is how far
- * their download is, once that is known.
- */
-export function gameDataView(
-  { name, files }: Pick<Game, 'name' | 'files'>,
-  { found, steam, downloading, folder }: SharedFiles,
-  progress: Progress | null
-): GameDataView {
-  if (found) return { tone: 'ok', text: `Installed. Every ${name} server uses them.`, download: false }
-  if (downloading)
-    return {
-      tone: 'busy',
-      text: progress ? downloadLabel(progress) : files.download.starting,
-      download: false,
-      share: progress ? downloadShare(progress) : 0
-    }
-  return steam
-    ? { tone: 'missing', text: files.download.text, download: true }
-    : { tone: 'missing', text: `Mount ${files.own} at ${folder}, then reload.`, download: false }
 }

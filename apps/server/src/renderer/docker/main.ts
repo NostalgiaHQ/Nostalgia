@@ -13,6 +13,7 @@ import * as add from './add-server.ts'
 import { initLock } from './admin.ts'
 import { fleetApi, listen } from './api.ts'
 import * as container from './container.ts'
+import * as files from './files.ts'
 import * as dock from './fleet-dock.ts'
 import * as manage from './manage.ts'
 import * as store from './store.ts'
@@ -79,6 +80,7 @@ async function start(): Promise<void> {
   initActions()
   initLock()
   container.init()
+  files.init()
   const settings = pagedWindow('#appWindow')
   $('#openApp').addEventListener('click', () => settings.open('appearance'))
   updates.init(
@@ -90,7 +92,8 @@ async function start(): Promise<void> {
     },
     settings
   )
-  for (const part of [dock.render, container.render, add.render, renderActions, follow]) store.subscribe(part)
+  for (const part of [dock.render, container.render, files.render, add.render, renderActions, follow])
+    store.subscribe(part)
   store.subscribe(({ fleet }) => updates.render(fleet))
   store.setFleet(fleet)
   listen({ servers: store.setServers, refresh: store.setFleet, progress: store.setProgress })

@@ -70,6 +70,36 @@
   border-radius: 14px;
 }
 
+// Parts of a page under one another, where one part stands for the whole page.
+.stack {
+  display: grid;
+  gap: 14px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  > h3 {
+    margin: 0;
+  }
+}
+
+// A way to bring a game's full version (Game files, in the container's settings).
+.source {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px;
+
+  .btn {
+    margin-block-start: 4px;
+  }
+}
+
+#gameDataRows [data-tone='bad'] small {
+  color: var(--warn);
+}
+
 .hdr {
   display: flex;
   align-items: center;
