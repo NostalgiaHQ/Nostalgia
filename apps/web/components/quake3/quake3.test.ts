@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { busyWords } from "./OwnFileCard";
 import { megabytes, speedAt, stepState, timeLeft, waited } from "./progress";
 import { sizeNote } from "./SetupRows";
 
@@ -59,4 +60,12 @@ describe("the picture size's note", () => {
   it("doesn't promise frames where a size draws every pixel anyway", () => {
     expect(sizeNote("1080", { width: 1280, height: 720, ratio: 1 }).share).toBe(1);
   });
+});
+
+it("the player's own file fills the bar once over its check and its copy", () => {
+  const share = (step: "checking" | "keeping", bytes: number) => busyWords({ step, bytes }, 200).share;
+  expect([share("checking", 0), share("checking", 200), share("keeping", 0), share("keeping", 200)]).toEqual([
+    0, 0.5, 0.5, 1,
+  ]);
+  expect(busyWords({ step: "checking", bytes: 221_000_000 }, 479_493_658).count).toBe("221 of 479 MB");
 });

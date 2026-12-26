@@ -7,6 +7,7 @@ import { Quake3Screen } from "@/components/quake3/Quake3Screen";
 import { keepOnDevice } from "@/lib/game/content/store";
 import { openTransport } from "@/lib/game/transport/open";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
+import { ownFileFor } from "@/lib/quake3/ownFile";
 import { listPacks, loadPacks, openPackStore } from "@/lib/quake3/packs";
 import { loadServer } from "@/lib/quake3/server";
 import { openSession } from "@/lib/quake3/session";
@@ -15,6 +16,9 @@ import { quake3 } from "../../../server/src/games/quake3/game.ts";
 import { backTo, inviteLink } from "../page/back";
 import { playSupport } from "../page/support";
 import { ART } from "./art";
+
+/** How long the server has to list its packs before the page opens. It reads each once, the largest for a second. */
+const LIST_MS = 15_000;
 
 /** The page's storage, or null where the browser refuses it (some private windows throw on access). */
 function pageStorage(): Storage | null {
@@ -39,11 +43,14 @@ else {
   document.documentElement.dataset.mode = server.mode;
   document.title = `${server.name} · Frag16 Server`;
   const storage = pageStorage();
+  const store = openPackStore(typeof caches === "undefined" ? undefined : caches);
+  const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);
   root.render(
     <Quake3Screen
       server={{ ...server, modeName: mode?.name ?? "" }}
       picture={mode?.picture ? `${ART}/${mode.picture}.webp` : null}
       setup={readSetup(storage)}
+      own={own}
       keep={(setup) => keepSetup(storage, setup)}
       open={(setup, box, canvas) =>
         openSession({
@@ -54,8 +61,7 @@ else {
           listPacks: (signal) => listPacks(get, signal),
           loadPacks: async (list, install, deps) => {
             void keepOnDevice();
-            const store = await openPackStore(typeof caches === "undefined" ? undefined : caches);
-            await loadPacks(list, install, { ...deps, fetch: get, store });
+            await loadPacks(list, install, { ...deps, fetch: get, store: await store });
           },
           startEngine: (program, size, packs, hooks) => startEngine(program, canvas, size, packs, hooks),
         })

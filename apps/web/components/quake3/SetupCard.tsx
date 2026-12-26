@@ -1,5 +1,5 @@
 // The card a game starts from: the player's name and settings, and Play.
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { PlayIcon } from "../Icons";
 import type { Box } from "@/lib/quake3/commands";
 import { gameName, NAME_LENGTH, type Quake3Setup } from "@/lib/quake3/setup";
@@ -11,9 +11,28 @@ type Props = {
   box: Box;
   onChange: (setup: Quake3Setup) => void;
   onPlay: (setup: Quake3Setup) => void;
+  /** Rows under the settings. */
+  children?: ReactNode;
 };
 
-export function SetupCard({ setup, box, onChange, onPlay }: Props) {
+/** The player's own copy of the full game's file, on a server that doesn't send it. */
+export function OwnFileRow({ name, kept, onRemove }: { name: string; kept: boolean; onRemove: () => void }) {
+  return (
+    <div className={css.row}>
+      <span className={css.own}>
+        <b>Your game file</b>
+        <small>
+          {kept ? `${name} is in this browser.` : `${name} is here for this visit. The browser had no room to keep it.`}
+        </small>
+      </span>
+      <button type="button" className={css.button} onClick={onRemove}>
+        Remove
+      </button>
+    </div>
+  );
+}
+
+export function SetupCard({ setup, box, onChange, onPlay, children }: Props) {
   const [typed, setTyped] = useState(setup.name);
   const problem = useId();
   const name = gameName(typed);
@@ -43,6 +62,7 @@ export function SetupCard({ setup, box, onChange, onPlay }: Props) {
         )}
       </label>
       <SetupRows setup={setup} box={box} onChange={onChange} />
+      {children}
       <button type="submit" className={css.main} disabled={!name}>
         <PlayIcon />
         Play <kbd>Enter</kbd>

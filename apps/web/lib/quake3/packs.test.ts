@@ -17,6 +17,8 @@ function memory(...kept: Pack[]) {
     has: async (_base, pack) => packs.has(pack.name + pack.tag),
     get: async (_base, pack) => packs.get(pack.name + pack.tag),
     put: async (_base, pack, data) => void packs.set(pack.name + pack.tag, data),
+    keep: async () => false,
+    remove: async () => {},
   };
   return { store, packs };
 }
@@ -90,6 +92,18 @@ describe("a game's packs", () => {
     await expect(load(store, server(sizes).fetch)).rejects.toThrow(why);
     expect(packs.size).toBe(0);
   });
+});
+
+it("a pack the player brings is never asked of the server", async () => {
+  const { asked, fetch } = server(WHOLE);
+  const list = { ...LIST, packs: [CODE, { ...PAK0, own: true }] };
+  const deps = { fetch, signal: signal(), progress: () => {} };
+  await expect(loadPacks(list, () => {}, { ...deps, store: memory().store })).rejects.toThrow(/own copy of pak0\.pk3/);
+  expect(asked, "nothing downloads for a game that can't start").toEqual([]);
+  const installed: string[] = [];
+  await loadPacks(list, ({ name }) => void installed.push(name), { ...deps, store: memory(PAK0).store });
+  expect(installed).toEqual([CODE.name, PAK0.name]);
+  expect(asked).toEqual([CODE_URL]);
 });
 
 it("a pack that isn't the one listed is refused, and never kept for another server", async () => {
@@ -176,6 +190,23 @@ describe("the device's own copies", () => {
     expect(kept.size).toBe(2);
     expect(await store.has("demoq3", CODE)).toBe(false);
     expect((await store.get("demoq3", PAK0))?.length).toBe(6);
+    expect(await store.has("baseq3", PAK0)).toBe(false);
+  });
+
+  it("include the player's own, which no server's pack of the same name replaces", async () => {
+    const { kept, storage } = cacheStorage();
+    const store = await openPackStore(storage);
+    let read = 0;
+    expect(await store.keep("baseq3", PAK0, new Blob([new Uint8Array(6)]), (bytes) => (read += bytes))).toBe(true);
+    expect(kept.size).toBe(1);
+    expect((await store.get("baseq3", PAK0))?.length).toBe(6);
+    expect(read).toBe(6);
+    const other = { ...PAK0, tag: tagOf(5) };
+    await store.put("baseq3", other, new Uint8Array(6));
+    expect(await store.has("baseq3", PAK0)).toBe(true);
+    await store.put("baseq3", { ...PAK0, tag: tagOf(4) }, new Uint8Array(6));
+    expect(await store.has("baseq3", other), "only the player's own stays").toBe(false);
+    await store.remove("baseq3", PAK0);
     expect(await store.has("baseq3", PAK0)).toBe(false);
   });
 

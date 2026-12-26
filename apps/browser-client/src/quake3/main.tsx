@@ -8,6 +8,7 @@ import { Quake3Screen } from "@/components/quake3/Quake3Screen";
 import { keepOnDevice } from "@/lib/game/content/store";
 import { hostConnection } from "@/lib/game/transport/webTransport";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
+import { ownFileFor } from "@/lib/quake3/ownFile";
 import { listPacks, loadPacks, openPackStore } from "@/lib/quake3/packs";
 import { openSession } from "@/lib/quake3/session";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
@@ -15,6 +16,9 @@ import { ART } from "../../../play/src/quake3/art";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
 import { EXIT, inviteLink, isLocal } from "../place";
 import { hostGet, loadPlace, type Quake3Place, quake3Place } from "./join";
+
+/** How long the server has to list its packs before the page opens. It reads each once, the largest for a second. */
+const LIST_MS = 15_000;
 
 /** The page's storage, or null where the browser refuses it (some private windows throw on access). */
 function pageStorage(): Storage | null {
@@ -40,11 +44,14 @@ async function show(place: Quake3Place): Promise<void> {
   document.title = `${server.name} · Frag16`;
   const storage = pageStorage();
   const get = hostGet(host.get, place);
+  const store = openPackStore(typeof caches === "undefined" ? undefined : caches);
+  const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);
   root.render(
     <Quake3Screen
       server={{ ...server, modeName: mode?.name ?? "" }}
       picture={mode?.picture ? `${ART}/${mode.picture}.webp` : null}
       setup={readSetup(storage)}
+      own={own}
       keep={(setup) => keepSetup(storage, setup)}
       open={(setup, box, canvas) =>
         openSession({
@@ -56,8 +63,7 @@ async function show(place: Quake3Place): Promise<void> {
           listPacks: (signal) => listPacks(get, signal),
           loadPacks: async (list, install, deps) => {
             void keepOnDevice();
-            const store = await openPackStore(typeof caches === "undefined" ? undefined : caches);
-            await loadPacks(list, install, { ...deps, fetch: get, store, parts: true });
+            await loadPacks(list, install, { ...deps, fetch: get, store: await store, parts: true });
           },
           startEngine: (program, size, packs, hooks) => startEngine(program, canvas, size, packs, hooks),
         })

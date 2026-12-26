@@ -10,13 +10,15 @@ import { pageFullscreen, toggleFullscreen } from "@/lib/game/fullscreen";
 import { isFullscreenShortcut, useIsFullscreen, useMouseTaken } from "@/lib/game/fullscreenState";
 import type { Box } from "@/lib/quake3/commands";
 import { guardKeys, watchMouse } from "@/lib/quake3/input";
+import type { OwnFile } from "@/lib/quake3/ownFile";
 import type { Session, SessionView } from "@/lib/quake3/session";
 import type { Quake3Setup } from "@/lib/quake3/setup";
 import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
 import { GameMenu } from "./GameMenu";
 import { JoinCard } from "./JoinCard";
+import { OwnFileCard } from "./OwnFileCard";
 import css from "./Quake3.module.scss";
-import { SetupCard } from "./SetupCard";
+import { OwnFileRow, SetupCard } from "./SetupCard";
 
 export type Quake3Server = {
   name: string;
@@ -32,6 +34,8 @@ export type Quake3ScreenProps = {
   /** The mode's picture, or null for one that isn't painted: the scene then has the mode's colours. */
   picture: string | null;
   setup: Quake3Setup;
+  /** The file this server's players bring themselves, or null when it sends every file. */
+  own: OwnFile | null;
   /** Keeps the setup for the next game. */
   keep: (setup: Quake3Setup) => void;
   /** Starts the game on `canvas`. Called once. */
@@ -58,9 +62,11 @@ const boxOf = (canvas: HTMLCanvasElement | null): Box => ({
 });
 
 export function Quake3Screen(props: Quake3ScreenProps) {
-  const { server, picture, keep, open, look, invite, exit } = props;
+  const { server, picture, own, keep, open, look, invite, exit } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [setup, setSetup] = useState(props.setup);
+  /** Where the player's own file is: in this browser, in the page while it is open, or not here yet. */
+  const [ownAt, setOwnAt] = useState<"browser" | "page" | null>(own?.here ? "browser" : null);
   const [session, setSession] = useState<Session | null>(null);
   const [box, setBox] = useState<Box>(() => boxOf(null));
   const [menu, setMenu] = useState(false);
@@ -207,8 +213,18 @@ export function Quake3Screen(props: Quake3ScreenProps) {
               </div>
             </dl>
           </div>
-          {!session ? (
-            <SetupCard setup={setup} box={box} onChange={change} onPlay={play} />
+          {!session && own && !ownAt ? (
+            <OwnFileCard file={own} onAdded={(kept) => setOwnAt(kept ? "browser" : "page")} exit={exit} />
+          ) : !session ? (
+            <SetupCard setup={setup} box={box} onChange={change} onPlay={play}>
+              {own && (
+                <OwnFileRow
+                  name={own.name}
+                  kept={ownAt === "browser"}
+                  onRemove={() => void own.remove().then(() => setOwnAt(null))}
+                />
+              )}
+            </SetupCard>
           ) : view.step === "ended" ? (
             <section className={css.card} role="alert">
               <h2>The game has ended</h2>

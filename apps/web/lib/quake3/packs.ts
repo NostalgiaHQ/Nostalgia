@@ -14,6 +14,8 @@ const Pack = z.object({
     .max(2 ** 31 - 1),
   /** Its SHA-256. The site's page keeps packs of many hosts, so none may pass its own off as another's. */
   tag: z.string().regex(/^[0-9a-f]{64}$/),
+  /** The server doesn't send it: players bring their own copy (ownFile.ts), which has to be the same file. */
+  own: z.boolean().optional(),
 });
 /** files.json: apps/server/src/games/quake3/play.ts PlayFiles. */
 export const PackList = z.object({
@@ -39,6 +41,12 @@ export type PackStore = {
   has(base: string, pack: Pack): Promise<boolean>;
   /** Keeps a pack in place of older copies of it. A full disk only means no keeping. */
   put(base: string, pack: Pack, data: Uint8Array<ArrayBuffer>): Promise<void>;
+  /**
+   * Keeps the player's own copy, which no server's pack of the same name replaces. Where the device can't, `file` is
+   * read again for each game while the page is open, and the answer is false.
+   */
+  keep(base: string, pack: Pack, file: Blob, arrived: (bytes: number) => void): Promise<boolean>;
+  remove(base: string, pack: Pack): Promise<void>;
 };
 
 const CACHE = "frag16-quake3-v1";
@@ -47,33 +55,68 @@ const FOLDER = "/__frag16-quake3/";
 const packPath = (base: string, name: string) => `${FOLDER}${base}/${encodeURIComponent(name)}`;
 const packKey = (base: string, pack: Pack) => `${packPath(base, pack.name)}?${encodeURIComponent(pack.tag)}`;
 
-const nothing: PackStore = {
-  get: async () => undefined,
-  has: async () => false,
-  put: async () => {},
-};
+/** Marks the player's own copy among the kept packs. */
+const OWN = "x-frag16-own";
+const TYPE = { "Content-Type": "application/octet-stream" };
+
+/** `file`'s contents, telling `arrived` as they are read. */
+const counted = (file: Blob, arrived: (bytes: number) => void): ReadableStream<Uint8Array<ArrayBuffer>> =>
+  file.stream().pipeThrough(
+    new TransformStream({
+      transform(chunk, controller) {
+        arrived(chunk.length);
+        controller.enqueue(chunk);
+      },
+    }),
+  );
 
 /** The browser's Cache Storage as a pack store; without it (a private window, plain http) nothing is kept. */
 export async function openPackStore(storage: Pick<CacheStorage, "open"> | undefined): Promise<PackStore> {
   const cache = await storage?.open(CACHE).catch(() => undefined);
-  if (!cache) return nothing;
+  /** The player's own files that the device couldn't keep, while the page is open. */
+  const held = new Map<string, Blob>();
+
+  /** Makes room for a pack: older copies of it go, except the player's own. */
+  async function clear(kept: Cache, base: string, pack: Pack): Promise<void> {
+    for (const old of await kept.keys(packPath(base, pack.name), { ignoreSearch: true }))
+      if (!(await kept.match(old))?.headers.has(OWN)) await kept.delete(old);
+  }
+
   return {
     async has(base, pack) {
-      return (await cache.match(packKey(base, pack))) !== undefined;
+      const key = packKey(base, pack);
+      return held.has(key) || (await cache?.match(key)) !== undefined;
     },
     async get(base, pack) {
-      const hit = await cache.match(packKey(base, pack));
+      const key = packKey(base, pack);
+      const hit = held.get(key) ?? (await cache?.match(key));
       if (!hit) return undefined;
       const data = new Uint8Array(await hit.arrayBuffer());
       return data.length === pack.size ? data : undefined;
     },
-    async put(base, pack, data) {
+    async keep(base, pack, file, arrived) {
+      const key = packKey(base, pack);
       try {
-        for (const old of await cache.keys(packPath(base, pack.name), { ignoreSearch: true })) await cache.delete(old);
-        await cache.put(
-          packKey(base, pack),
-          new Response(data, { headers: { "Content-Type": "application/octet-stream" } }),
-        );
+        if (!cache) throw Error("this browser window keeps nothing");
+        await clear(cache, base, pack);
+        await cache.put(key, new Response(counted(file, arrived), { headers: { ...TYPE, [OWN]: "1" } }));
+        return true;
+      } catch (error) {
+        console.warn("[quake3] this device couldn't keep the player's own file:", error);
+        held.set(key, file);
+        return false;
+      }
+    },
+    async remove(base, pack) {
+      const key = packKey(base, pack);
+      held.delete(key);
+      await cache?.delete(key);
+    },
+    async put(base, pack, data) {
+      if (!cache) return;
+      try {
+        await clear(cache, base, pack);
+        await cache.put(packKey(base, pack), new Response(data, { headers: TYPE }));
       } catch (error) {
         console.warn("[quake3] this device couldn't keep a pack; it will download again next time:", error);
       }
@@ -140,6 +183,9 @@ export type PackDeps = {
   parts?: boolean;
 };
 
+/** The server never sends such a pack, so asking for it would only fail later. */
+const needsOwn = ({ name }: Pack) => Error(`This server needs your own copy of ${name}. Play again to add it.`);
+
 /** Every pack of `list`, one after another, each given to `install` as soon as it is whole. */
 export async function loadPacks(
   { base, packs }: PackList,
@@ -148,6 +194,8 @@ export async function loadPacks(
 ): Promise<void> {
   const { signal } = from;
   const here = await Promise.all(packs.map((pack) => store.has(base, pack)));
+  const lacking = packs.find((pack, i) => pack.own && !here[i]);
+  if (lacking) throw needsOwn(lacking);
   const total = packs.reduce((sum, pack) => sum + pack.size, 0);
   let missing = packs.reduce((sum, pack, i) => sum + (here[i] ? 0 : pack.size), 0);
   let received = 0;
@@ -158,6 +206,7 @@ export async function loadPacks(
     let data = here[i] ? await store.get(base, pack) : undefined;
     if (data) received += pack.size;
     else {
+      if (pack.own) throw needsOwn(pack);
       // It was here a moment ago: the browser cleared it, or it is cut short.
       if (here[i]) missing += pack.size;
       data = await download(from, pack, (bytes) => {

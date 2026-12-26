@@ -10,6 +10,8 @@ const PlayServer = z.object({
   players: z.number().int().nonnegative(),
   slots: z.number().int().positive(),
   port: z.number().int(),
+  /** Players bring their own copy of the full game's main pack (ownFile.ts). */
+  ownFiles: z.boolean().default(false),
 });
 export type PlayServer = z.infer<typeof PlayServer>;
 
