@@ -1,5 +1,6 @@
 // The Docker image's entry: Frag16 Server's servers (main/fleet.ts) and its web server. Bundled to dist-web/web.cjs,
-// next to the pages in dist-web/web/ and, when the image has it, the play page in dist-web/play/ (apps/play).
+// next to the pages in dist-web/web/ and, when the image has it, Counter-Strike's play page in dist-web/play/
+// (apps/play). A Quake III Arena server's play/ serves what a page that plays on it asks for (games/quake3/play.ts).
 //   FRAG16_DATA      the data volume: settings, the engine folders and each game's own files (default /data)
 //   FRAG16_ENGINE    the engine the image was built with (default /opt/frag16-server/engine-v1)
 //   FRAG16_AMXX      the AMX Mod X bundle (default /opt/frag16-server/<bundle name>)
@@ -21,6 +22,7 @@ import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubRelease
 import { hasGameData } from '../games/cs16/game-folder.ts'
 import type { GameId } from '../shared/games.ts'
 import { PACK_FILES, PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
+import { createQuake3Play, playServer as quake3PlayServer } from '../games/quake3/play.ts'
 import { createServices, servicesPort } from '../main/services.ts'
 import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
@@ -81,20 +83,37 @@ const fleet = createFleet({
   detach: id => plays.delete(id)
 })
 
-function play(id: number): PlayHost | undefined {
-  const controller = fleet.get(id)
-  // The play page is Counter-Strike's game client.
-  if (controller?.settings().game !== 'cs16') return undefined
-  const folder = controller.pack()
-  const cached = plays.get(id)
-  if (cached?.folder === folder) return cached.host
-  const host = loadPlay({
+/** Counter-Strike's play page: the game client apps/play builds, where the image has it. */
+function counterStrikePlay(id: number, controller: Controller, folder: string | null): PlayHost | undefined {
+  return loadPlay({
     dir: path.join(__dirname, 'play'),
     game,
     server: path.join(serverPaths(data, id).root, 'cstrike'),
     ...(folder ? { pack: path.join(folder, PACK_FILES) } : {}),
     running: () => playServer(controller.snapshot())
   })
+}
+
+/** Quake III Arena's side of a play page: the server, and the packs a player's game needs. */
+function quake3Play(id: number, controller: Controller): PlayHost {
+  return createQuake3Play({
+    where: () => ({ folder: controller.settings().folder, root: serverPaths(data, id).root }),
+    running: () => {
+      const snapshot = controller.snapshot()
+      return snapshot.game === 'quake3' ? quake3PlayServer(snapshot) : null
+    }
+  })
+}
+
+function play(id: number): PlayHost | undefined {
+  const controller = fleet.get(id)
+  if (!controller) return undefined
+  const folder = controller.pack()
+  const cached = plays.get(id)
+  if (cached?.folder === folder) return cached.host
+  const host =
+    controller.settings().game === 'quake3' ? quake3Play(id, controller) : counterStrikePlay(id, controller, folder)
+  // The page asks for a ticket as it joins: the game's packets then go over the WebTransport bridge, whatever the game.
   if (host)
     host.connect = origin => {
       const { state, run } = controller.server
@@ -118,7 +137,9 @@ const server = createWebServer(
 server.listen(port, () =>
   console.log(
     `Frag16 Server: the control page is at http://localhost:${port}/ (port ${port} in the container)` +
-      (fs.existsSync(path.join(__dirname, 'play', 'host.cjs')) ? ', with a play page for each server.' : '.')
+      (fs.existsSync(path.join(__dirname, 'play', 'host.cjs'))
+        ? ', with a play page for each Counter-Strike server.'
+        : '.')
   )
 )
 // The servers that were running when the container stopped start again, before a download that would hold them back.
