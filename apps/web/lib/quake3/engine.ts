@@ -108,6 +108,8 @@ export type EngineHooks = Pick<
   "netSend" | "netRecv" | "nextCommand" | "onState" | "onAbort" | "onExit"
 > & {
   line(text: string): void;
+  /** The browser took the canvas's graphics away: the engine can't draw again in this page. */
+  onGraphicsLost(): void;
 };
 
 /** Starts the engine on `canvas` with the packs in `files`, by name, in the folder `base`. */
@@ -116,8 +118,9 @@ export async function startEngine(
   canvas: HTMLCanvasElement,
   size: Size,
   { base, files }: { base: string; files: Map<string, Uint8Array> },
-  { line, ...hooks }: EngineHooks,
+  { line, onGraphicsLost, ...hooks }: EngineHooks,
 ): Promise<void> {
+  canvas.addEventListener("webglcontextlost", onGraphicsLost, { once: true });
   await start({
     ...hooks,
     canvas,

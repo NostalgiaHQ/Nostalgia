@@ -210,6 +210,14 @@ describe("the end of a game", () => {
     expect(session.snapshot().reason).toBe("The connection to the server was lost.");
   });
 
+  it("comes at once when the browser takes the graphics away, during the join too", async () => {
+    const { session, engine, started } = open();
+    await started();
+    engine.hooks!.onState(STATE.loading, 0);
+    engine.hooks!.onGraphicsLost();
+    expect(session.snapshot()).toMatchObject({ step: "ended", reason: expect.stringContaining("stopped drawing") });
+  });
+
   it("tells the server before the page goes", async () => {
     const { session, frame, play, link } = open();
     await play();

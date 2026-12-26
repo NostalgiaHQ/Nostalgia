@@ -147,6 +147,7 @@ export function openSession(deps: SessionDeps): Session {
       console.error("[quake3] the engine stopped:", reason);
       end("The game stopped working.");
     },
+    onGraphicsLost: () => end("The browser stopped drawing the game. Its graphics may have run out of memory."),
     // `quit` in the console.
     onExit: () => end("The game was closed."),
   };

@@ -58,6 +58,8 @@ describe("starting the engine", () => {
     };
     let options: EngineOptions | undefined;
     const line = vi.fn();
+    const canvas = new EventTarget();
+    const onGraphicsLost = vi.fn();
     await startEngine(
       {
         start: async (given) => {
@@ -66,11 +68,12 @@ describe("starting the engine", () => {
         },
         code: {} as WebAssembly.Module,
       },
-      {} as HTMLCanvasElement,
+      canvas as unknown as HTMLCanvasElement,
       { width: 1728, height: 1080 },
       { base: "demoq3", files },
       {
         line,
+        onGraphicsLost,
         netSend: () => {},
         netRecv: () => 0,
         nextCommand: () => undefined,
@@ -84,5 +87,7 @@ describe("starting the engine", () => {
     expect(options?.arguments).toContain("demoq3");
     options?.printErr("said");
     expect(line).toHaveBeenCalledWith("said");
+    canvas.dispatchEvent(new Event("webglcontextlost"));
+    expect(onGraphicsLost).toHaveBeenCalledTimes(1);
   });
 });
