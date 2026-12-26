@@ -6,6 +6,7 @@
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
 //   base-files.txt  game files any match opens (packages/content)
+//   quake3/         Quake III Arena's page (quake3.ts), which its server side in Frag16 Server serves by itself
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -15,6 +16,7 @@ import { PICTURES } from "../src/page/pictures";
 import { LAYOUT } from "../src/server/host";
 import { pageBundle } from "./page";
 import { copyMapPictures } from "./pictures";
+import { copyQuake3Page, QUAKE3_PAGE } from "./quake3";
 
 const app = resolve(import.meta.dirname, "..");
 const repo = resolve(app, "../..");
@@ -23,9 +25,13 @@ const out = resolve(process.argv[2] ?? join(app, "dist"));
 rmSync(out, { recursive: true, force: true });
 const page = join(out, LAYOUT.page);
 mkdirSync(page, { recursive: true });
+const quake3Page = join(out, QUAKE3_PAGE);
+mkdirSync(quake3Page, { recursive: true });
 
 await Promise.all([
   build(pageBundle(join(page, "play.js"))),
+  build(pageBundle(join(quake3Page, "play.js"), "quake3")),
+  copyQuake3Page(repo, quake3Page),
   build({
     entryPoints: [join(app, "src", "server", "host.ts")],
     outfile: join(out, "host.cjs"),

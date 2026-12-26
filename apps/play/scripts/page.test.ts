@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build } from "esbuild";
@@ -34,4 +35,30 @@ describe("the play page's script", () => {
     expect(outputFiles.some((file) => /lt-[\w-]+\.svg$/.test(file.path))).toBe(true);
     expect(script.match(/\bReact\.createElement\(.{0,40}/g)).toBeNull();
   }, 60_000);
+});
+
+describe("Quake III Arena's page", () => {
+  it("has the glass look and nothing of Counter-Strike's page", async () => {
+    const { outputFiles, metafile } = await build({
+      ...pageBundle(join(tmpdir(), "play.js"), "quake3"),
+      write: false,
+      metafile: true,
+    });
+    const text = (name: string) => outputFiles.find((file) => file.path.endsWith(name))?.text ?? "";
+    expect(text("play.css")).toContain("data-mode=q3ffa");
+    // The Retro Panel's globals name their colours as the glass look does, so they would repaint it.
+    expect(text("play.css")).not.toContain("#3e4637");
+    const own = Object.keys(metafile.inputs).filter((file) =>
+      /GameScreen|globals\.scss|game\/(session|match)/.test(file),
+    );
+    expect(own).toEqual([]);
+    expect(outputFiles.map(({ path }) => path).filter((path) => /\.(webp|svg)$/.test(path))).toEqual([]);
+  }, 60_000);
+
+  it("never hides the canvas, only covers it", () => {
+    const styles = readFileSync(join(import.meta.dirname, "../../web/components/quake3/Quake3.module.scss"), "utf8");
+    const canvas = /\n\.canvas \{([^}]*)\}/.exec(styles)?.[1] ?? "";
+    expect(canvas).toContain("display: block");
+    expect(canvas).not.toMatch(/visibility|opacity|display: none/);
+  });
 });

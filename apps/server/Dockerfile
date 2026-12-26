@@ -94,7 +94,9 @@ RUN npm ci --workspace @frag16/play --ignore-scripts --no-audit --no-fund
 COPY apps/web/app/globals.scss apps/web/app/
 COPY apps/web/components/Icons.tsx apps/web/components/
 COPY apps/web/components/game apps/web/components/game
+COPY apps/web/components/quake3 apps/web/components/quake3
 COPY apps/web/lib/game apps/web/lib/game
+COPY apps/web/lib/quake3 apps/web/lib/quake3
 COPY apps/server/src apps/server/src
 COPY apps/play apps/play
 COPY apps/site/public/maps apps/site/public/maps

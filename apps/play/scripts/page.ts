@@ -1,4 +1,5 @@
-// The play page's script (src/page/main.tsx), as esbuild bundles it: the web app's game screen without Next.js.
+// The play pages' scripts, as esbuild bundles them: the web app's game screens without Next.js. Each game has a page of
+// its own, with nothing of the other's: Counter-Strike's (src/page) and Quake III Arena's (src/quake3).
 import { dirname, join, resolve } from "node:path";
 import type { BuildOptions, Plugin } from "esbuild";
 import * as sass from "sass";
@@ -26,10 +27,13 @@ export const plainLinks: Plugin = {
   },
 };
 
-/** esbuild's options for the page's script, written to outfile (play.js) with its CSS beside it. */
-export function pageBundle(outfile: string): BuildOptions {
+/** The pages' folders in src. */
+export type Page = "page" | "quake3";
+
+/** esbuild's options for a page's script, written to outfile (play.js) with its CSS beside it. */
+export function pageBundle(outfile: string, page: Page = "page"): BuildOptions {
   return {
-    entryPoints: [join(app, "src", "page", "main.tsx")],
+    entryPoints: [join(app, "src", page, "main.tsx")],
     outfile,
     bundle: true,
     format: "esm",

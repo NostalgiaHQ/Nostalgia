@@ -16,7 +16,9 @@
 !apps/web/app/globals.scss
 !apps/web/components/Icons.tsx
 !apps/web/components/game
+!apps/web/components/quake3
 !apps/web/lib/game
+!apps/web/lib/quake3
 !apps/play
 !packages
 !tools/*/package.json
