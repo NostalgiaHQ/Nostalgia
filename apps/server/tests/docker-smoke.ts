@@ -223,6 +223,11 @@ async function main(): Promise<void> {
     assert.equal(fleet.servers[0]?.ready, false, 'it waits for the game data')
     const snapshot = await call<Snapshot>('snapshot')
     assert.deepEqual(snapshot.gameData, { found: false, steam: true, downloading: false })
+    assert.deepEqual(
+      fleet.gameData.quake3.fullGame?.steam,
+      { step: 'idle' },
+      'a host can sign in to Steam for Quake III Arena'
+    )
     assert.equal(snapshot.installed, true, "the image's engine was copied into the volume")
     assert.equal(snapshot.settings.listed, true, 'a container lists its server by default')
     console.log('Without game data, the page offers the download.')

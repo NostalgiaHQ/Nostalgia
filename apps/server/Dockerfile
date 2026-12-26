@@ -119,12 +119,25 @@ RUN for attempt in 1 2 3 4 5; do \
       echo "SteamCMD update failed (attempt $attempt of 5), trying again."; sleep 10; \
     done
 
+# SteamRE's DepotDownloader, which signs a host in to Steam with a QR code and downloads a game they own (Quake III
+# Arena). It is GPL-2.0: its licence is in its archive, and its source goes beside it.
+FROM debian:bookworm-slim AS depotdownloader
+ADD --checksum=sha256:a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53 \
+  https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip /tool.zip
+ADD https://github.com/SteamRE/DepotDownloader.git#c553ef4d60c00a4f5fd16c9fe017f569001589ff /opt/depotdownloader/source
+RUN apt-get update -qq \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends unzip \
+  && unzip -q /tool.zip -d /opt/depotdownloader \
+  && chmod 755 /opt/depotdownloader/DepotDownloader
+
 FROM node:24-trixie-slim
 # tini passes stop signals to Frag16 Server, which stops the game server cleanly. SteamCMD is a 32-bit program.
+# DepotDownloader needs the C++ library and OpenSSL.
 RUN apt-get update -qq \
-  && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates lib32gcc-s1 tini \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates lib32gcc-s1 libssl3t64 libstdc++6 tini \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=steamcmd --chown=node:node /opt/steamcmd /opt/steamcmd
+COPY --from=depotdownloader /opt/depotdownloader /opt/depotdownloader
 COPY --from=amxx / /opt/frag16-server/amxx-linux-x64
 COPY --from=engine / /opt/frag16-server/engine-v1
 COPY --from=quake3-engine / /opt/frag16-server/quake3-engine-v1
@@ -137,6 +150,8 @@ COPY --from=play / /opt/frag16-server/play
 COPY LICENSE /opt/frag16-server/LICENSE
 RUN mkdir /data && chown node:node /data
 USER node
+# It has to start as the user that runs it. What it keeps in its home isn't wanted in the image.
+RUN mkdir /tmp/tool && HOME=/tmp/tool XDG_DATA_HOME=/tmp/tool /opt/depotdownloader/DepotDownloader --version && rm -r /tmp/tool
 # The release's version, which frag16.com's server list shows; CI passes it when it publishes the image.
 ARG VERSION=dev
 ENV FRAG16_VERSION=$VERSION \
