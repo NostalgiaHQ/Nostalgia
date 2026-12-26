@@ -11,7 +11,7 @@ export type Limits = {
   captures: number
 }
 
-/** A Quake III Arena server's settings. `listed` also puts it on ioquake3's master server. */
+/** A Quake III Arena server's settings. */
 export type Quake3Settings = CommonSettings & {
   game: 'quake3'
   mode: Quake3Mode

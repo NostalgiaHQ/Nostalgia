@@ -18,6 +18,7 @@ export const cs16 = {
   port: 27015,
   slots: 22,
   sections: ['roster', 'terminal', 'rotation', 'rules', 'bots', 'plugins', 'admins', 'general'],
+  publicList: "Xash3D's master servers",
   files: {
     own: 'a folder that holds valve and cstrike',
     engine: 'Xash3D FWGS, the game library, AMX Mod X and YaPB.',

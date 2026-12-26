@@ -421,8 +421,8 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
   const value = (name: string) => listed[listed.indexOf(name) + 1]
   assert.deepEqual(
     ['com_basegame', 'dedicated', 'net_ip', 'g_gametype'].map(value),
-    ['baseq3', '2', '0.0.0.0', '4'],
-    "a listed server tells ioquake3's master server"
+    ['baseq3', '1', '0.0.0.0', '4'],
+    "a listed server isn't announced on ioquake3's public list"
   )
   assert.ok(fs.existsSync(path.join(root, 'home', 'baseq3', CODE_PACK)))
   assert.deepEqual(

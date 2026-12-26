@@ -38,14 +38,14 @@ export function checkMaps({ folder, map, rotate, pool }: Quake3Settings): void {
 
 /** The settings the server starts with, as the names and values of its console variables. */
 export function startVariables(settings: Quake3Settings, root: string, base: string): [string, string][] {
-  const { name, port, slots, lan, listed, folder, mode, limits } = settings
+  const { name, port, slots, lan, folder, mode, limits } = settings
   return [
     // The game's files are read where the host keeps them; everything the server writes goes to its engine folder.
     ['fs_basepath', folder],
     ['fs_homepath', path.join(root, HOME)],
     ['com_basegame', base],
-    // 2 also tells ioquake3's master server, so the game's own server browsers list it.
-    ['dedicated', listed ? '2' : '1'],
+    // Never 2, which announces it on ioquake3's public list, also for a listed server: that is for frag16.com only.
+    ['dedicated', '1'],
     ['net_ip', lan ? '0.0.0.0' : '127.0.0.1'],
     ['net_port', String(port)],
     ['sv_hostname', name],

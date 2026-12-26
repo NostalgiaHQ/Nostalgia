@@ -1,6 +1,6 @@
 // The settings form: General (name, starting map, players, network and port), Rules and Bots, saved together. Admins sits
 // in the same form but applies at once (admins.ts).
-import { modeInfo, modeOf } from '../../shared/games.ts'
+import { gameOf, modeInfo, modeOf } from '../../shared/games.ts'
 import { $, $$, errorMessage, on } from '../dom.ts'
 import { download, downloading } from '../downloads.ts'
 import type { Bots, Rules } from '../../games/cs16/settings.ts'
@@ -94,6 +94,7 @@ function showNote(): void {
   const note = accessNote(
     choice('access').value,
     input('port').valueAsNumber || current().settings.port,
+    gameOf(current().settings),
     current().servicePort
   )
   $('#warning').textContent = note ?? ''

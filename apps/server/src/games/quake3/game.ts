@@ -18,6 +18,7 @@ export const quake3 = {
   port: 27960,
   slots: 8,
   sections: ['roster', 'terminal', 'rotation', 'rules', 'general'],
+  publicList: null,
   files: {
     own: 'a folder that holds baseq3 (the full game) or demoq3 (the demo)',
     engine: "ioquake3's server and its game code.",

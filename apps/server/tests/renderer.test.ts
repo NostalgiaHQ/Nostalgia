@@ -740,11 +740,16 @@ test('the Network choice turns into the LAN and listing settings and back, with 
   for (const access of ['local', 'lan', 'internet'] as const) assert.equal(accessOf(networkOf(access)), access)
   assert.deepEqual(networkOf('internet'), { lan: true, listed: true })
   assert.deepEqual(networkOf('local'), { lan: false, listed: false })
-  assert.equal(accessNote('local', 27015), undefined)
-  assert.match(accessNote('lan', 27015) ?? '', /all IPv4 interfaces/)
+  assert.equal(accessNote('local', 27015, GAMES.cs16), undefined)
+  assert.match(accessNote('lan', 27015, GAMES.cs16) ?? '', /all IPv4 interfaces/)
   assert.match(
-    accessNote('internet', 27016) ?? '',
+    accessNote('internet', 27016, GAMES.cs16) ?? '',
     /frag16\.com and Xash3D's master servers.*UDP port 27016.*27023 on TCP and UDP/
+  )
+  assert.match(
+    accessNote('internet', 27960, GAMES.quake3) ?? '',
+    /^Lists the server on frag16\.com, and lets anyone join\..*UDP port 27960/,
+    'a Quake III Arena server is on no other list'
   )
 })
 
