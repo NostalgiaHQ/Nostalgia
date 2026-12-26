@@ -1,11 +1,13 @@
 // Game files in the container's settings window (design/quake3-full-game.html): a row for each game, with the download of
-// its own files, and for a game whose full version the host brings, the upload of its main file and its free patch.
+// its own files, and for a game whose full version the host brings, its way in: from Steam (steam.ts) or as an upload of
+// its main file, then its free patch.
 import { type Game, type GameId, GAMES } from '../../shared/games.ts'
 import { $, element, errorMessage } from '../dom.ts'
 import { askLicence } from '../licence.ts'
 import { notify } from '../notify.ts'
 import { fleetApi } from './api.ts'
 import { type FilesAction, gameDataView, restartView } from './files-view.ts'
+import * as steam from './steam.ts'
 import { current, type ListData, setFiles, setFleet } from './store.ts'
 import { sendFile, uploadId } from './upload.ts'
 
@@ -18,6 +20,10 @@ const rows = new Map<GameId, Row>()
 let upload: { game: GameId; id: string; abort: AbortController } | undefined
 /** The game whose full version the page is showing how to get, in place of the rows. */
 let shown: GameId | undefined
+/** What of that shows: the two sources, or the sign-in to Steam. */
+let signing = false
+/** The game this page signed in to Steam for: its patch is offered as the main file arrives. */
+let awaited: GameId | undefined
 
 async function download(game: GameId): Promise<void> {
   const accepted = await askLicence(gameOf(game).files.download)
@@ -73,14 +79,18 @@ async function send(game: GameId, file: File): Promise<void> {
   if (step(game) === 'patch') await patch(game)
 }
 
-const step = (game: GameId) => current().fleet.gameData[game].fullGame?.step
+const fullGame = (game: GameId) => current().fleet.gameData[game].fullGame
+const step = (game: GameId) => fullGame(game)?.step
 
 /** Shows how to get a game's full version in place of the rows, or the rows again, with the focus on what was pressed. */
 function show(game?: GameId): void {
   const left = shown
   shown = game
+  signing = false
+  steam.shut()
   $('#filesList').hidden = !!game
   $('#fullGame').hidden = !game
+  $('#steam').hidden = true
   if (!game) {
     if (left) rows.get(left)?.buttons.querySelector<HTMLElement>('button:last-child')?.focus()
     return
@@ -91,13 +101,41 @@ function show(game?: GameId): void {
   $('#fullGameNeeds').textContent = full.needs
   $('#fullGameFile').textContent = `Choose ${full.file.name}`
   $('#fullGameWhere').textContent = full.file.where
-  $('#fullGameFile').focus()
+  $('#steamGame').textContent = gameOf(game).name
+  $('#fullGameSteamText').textContent = full.steam
+  const state = fullGame(game)?.steam
+  $('#fullGameSteam').hidden = !state
+  // The first source stands out.
+  $('#fullGameFile').classList.toggle('primary', !state)
+  if (state && state.step !== 'idle') return signIn(game)
+  $(state ? '#fullGameUseSteam' : '#fullGameFile').focus()
+}
+
+/** Shows the sign-in to Steam in place of the sources, and starts one unless it is going on. */
+function signIn(game: GameId): void {
+  const state = fullGame(game)?.steam
+  if (!state) return
+  signing = true
+  awaited = game
+  $('#fullGame').hidden = true
+  $('#steam').hidden = false
+  steam.open(game, state)
+  $('#steamBack').focus()
+}
+
+/** Back from the sign-in to the sources, which ends it. */
+async function signedOut(game: GameId): Promise<void> {
+  awaited = undefined
+  signing = false
+  await steam.stop(game)
+  if (shown === game) show(game)
 }
 
 const ACTIONS: Readonly<Record<FilesAction, (game: GameId) => unknown>> = {
   download,
   patch,
   full: show,
+  steamStop: steam.stop,
   stop: () => upload?.abort.abort()
 }
 
@@ -173,6 +211,9 @@ export function init(): void {
     show()
     void send(game, file).catch(error => notify(errorMessage(error)))
   })
+  steam.init()
+  $('#fullGameUseSteam').addEventListener('click', () => shown && signIn(shown))
+  $('#steamBack').addEventListener('click', () => shown && void signedOut(shown))
   $('#fullGameBack').addEventListener('click', () => show())
   $('#appWindow').addEventListener('close', () => show())
   // Leaving the page would end the upload.
@@ -186,6 +227,14 @@ export function render(data: ListData): void {
   renderRestarts(data)
   // Another page may have brought the files meanwhile.
   if (shown && step(shown) !== 'none') show()
+  const signingIn = signing && shown ? fullGame(shown)?.steam : undefined
+  // The download has begun: the row tells the rest.
+  if (signingIn && !steam.render(signingIn)) show()
+  if (awaited && step(awaited) !== 'none') {
+    const game = awaited
+    awaited = undefined
+    if (step(game) === 'patch') void patch(game).catch(error => notify(errorMessage(error)))
+  }
   for (const [id, { root, text, bar, buttons }] of rows) {
     const view = gameDataView(gameOf(id), fleet.gameData[id], { ...files[id], progress: progress[id] })
     root.dataset.tone = view.tone

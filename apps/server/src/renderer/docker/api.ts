@@ -1,6 +1,14 @@
 // The container's own calls: its list of servers, as POST api/<name> at the container's root, and its news as
 // Server-Sent Events at api/events (src/web/http.ts). One server's calls are web-api.ts's.
-import type { Fleet, FleetServer, GameDownload, GameProgress, NewServer, Updates } from '../../shared/types.ts'
+import type {
+  Fleet,
+  FleetServer,
+  GameDownload,
+  GameProgress,
+  NewServer,
+  SteamPassword,
+  Updates
+} from '../../shared/types.ts'
 import type { GameId } from '../../shared/games.ts'
 import { UPLOAD_PATH } from '../../shared/upload.ts'
 import { watchAccess } from '../admin-api.ts'
@@ -42,6 +50,11 @@ export const fleetApi = {
   patchGame: (download: GameDownload) => call<Fleet>('patchGame', download),
   cancelUpload: (game: GameId, id: string) => call<Fleet>('cancelUpload', { game, id }),
   upload: uploadPart,
+  /** Signs in to Steam for a game's full version: with a QR code, or with a name and password. */
+  steamQr: (game: GameId) => call<Fleet>('steamQr', game),
+  steamPassword: (account: SteamPassword) => call<Fleet>('steamPassword', account),
+  steamCode: (game: GameId, code: string) => call<Fleet>('steamCode', { game, code }),
+  steamStop: (game: GameId) => call<Fleet>('steamStop', game),
   restartStale: (game: GameId) => call<Fleet>('restartStale', game),
   refreshMaps: () => call<Fleet>('refreshMaps'),
   downloadGame: (download: GameDownload) => call<Fleet>('downloadGame', download),

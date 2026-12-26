@@ -1,11 +1,14 @@
 // What the container's Game files page says of each game's files, and what the host can do about them. Kept free of the
 // DOM so the rules are unit tested (tests/files-view.test.ts).
 import type { Game } from '../../shared/games.ts'
-import type { FleetServer, Progress, SharedFiles } from '../../shared/types.ts'
+import type { FleetServer, Progress, SharedFiles, SteamState } from '../../shared/types.ts'
 import { downloadLabel, downloadShare } from '../view.ts'
 
-/** What a button of a game's row does: its own files, its full version, that version's patch, or an end to an upload. */
-export type FilesAction = 'download' | 'full' | 'patch' | 'stop'
+/**
+ * What a button of a game's row does: its own files, its full version, that version's patch, an end to an upload, or an
+ * end to the sign-in to Steam or the download from there.
+ */
+export type FilesAction = 'download' | 'full' | 'patch' | 'stop' | 'steamStop'
 
 export type FilesButton = { action: FilesAction; label: string }
 
@@ -37,6 +40,19 @@ const busy = (starting: string, progress?: Progress): GameDataView => ({
   share: progress ? downloadShare(progress) : 0
 })
 
+/** A game's row while its full version comes from Steam, or undefined while nothing does. */
+function steamRow(steam: SteamState | undefined, progress?: Progress): GameDataView | undefined {
+  const stop: FilesButton = { action: 'steamStop', label: 'Stop' }
+  if (!steam || steam.step === 'idle') return undefined
+  if (steam.step === 'checking') return { tone: 'busy', text: 'Checking the files…', buttons: [], share: 100 }
+  if (steam.step === 'downloading') return { ...busy('Starting the download…', progress), buttons: [stop] }
+  return {
+    tone: 'busy',
+    text: 'Waiting for the sign-in to Steam.',
+    buttons: [stop, { action: 'full', label: 'Go on' }]
+  }
+}
+
 /** The row of a game's own files: here for every server of the game, on their way, or missing. */
 export function gameDataView(
   { name, files }: Pick<Game, 'name' | 'files'>,
@@ -46,10 +62,13 @@ export function gameDataView(
   const { full, download } = files
   if (upload) return { ...busy('', upload), buttons: [{ action: 'stop', label: 'Stop' }] }
   if (full && fullGame?.busy) return busy(full.patch.starting, progress)
+  const fromSteam = steamRow(fullGame?.steam, progress)
+  if (fromSteam) return fromSteam
   if (downloading || (asked && !found)) return busy(download.starting, progress)
-  const said = (view: GameDataView): GameDataView => (problem ? { ...view, tone: 'bad', text: problem } : view)
+  const wrong = problem ?? (fullGame?.steam?.step === 'idle' ? fullGame.steam.problem : undefined)
+  const said = (view: GameDataView): GameDataView => (wrong ? { ...view, tone: 'bad', text: wrong } : view)
   if (full && fullGame) {
-    const get: FilesButton = { action: 'full', label: problem ? 'Try again' : full.label }
+    const get: FilesButton = { action: 'full', label: wrong ? 'Try again' : full.label }
     if (fullGame.step === 'done') return { tone: 'ok', text: full.complete, buttons: [] }
     if (fullGame.step === 'patch')
       return said({

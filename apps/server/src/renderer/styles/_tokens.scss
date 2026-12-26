@@ -1,5 +1,6 @@
 // Frag16 Server's own colours, on top of the glass look's tokens it shares with the play pages
-// (packages/theme/scss/glass/_tokens.scss): the roles of the people who manage a server, and a chart's second line.
+// (packages/theme/scss/glass/_tokens.scss): the roles of the people who manage a server, a chart's second line, and a
+// code for phones to scan.
 @use '@frag16/theme/scss/glass/tokens';
 
 :root {
@@ -8,6 +9,9 @@
   --moderator: #4ade9b;
   // The second climb on a plugin's chart (panels/plugins.ts).
   --war3: #c0a6ff;
+  // Dark on white in every theme: phones read no other.
+  --scan-ink: #000;
+  --scan-paper: #fff;
 }
 
 [data-theme='light'] {

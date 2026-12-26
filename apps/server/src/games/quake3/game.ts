@@ -41,6 +41,7 @@ export const quake3 = {
         name: 'pak0.pk3',
         where: 'Upload pak0.pk3 from the game’s baseq3 folder. Steam, GOG and CD copies all have it.'
       },
+      steam: 'Sign in with the Steam app on your phone. About 510 MB.',
       patch: {
         label: 'Add the free patch',
         text: 'pak0.pk3 is here. The full game also needs id Software’s free 1.32 patch, 31 MB.',

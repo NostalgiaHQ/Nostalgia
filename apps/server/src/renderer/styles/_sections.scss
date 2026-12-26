@@ -84,9 +84,16 @@
   }
 }
 
-// A way to bring a game's full version (Game files, in the container's settings).
+// The ways to bring a game's full version (Game files, in the container's settings), beside one another where they fit.
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+
 .source {
   display: grid;
+  grid-template-rows: auto 1fr auto;
   justify-items: start;
   gap: 8px;
   padding: 16px;
@@ -98,6 +105,61 @@
 
 #gameDataRows [data-tone='bad'] small {
   color: var(--warn);
+}
+
+// The sign-in to Steam.
+.steam {
+  .scan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 22px;
+
+    > .stack {
+      flex: 1 1 220px;
+    }
+  }
+
+  // The light edge is part of the drawing.
+  .qr {
+    flex: none;
+    inline-size: 200px;
+    block-size: 200px;
+    border-radius: 10px;
+    background: var(--scan-paper);
+    shape-rendering: crispedges;
+    transition: opacity 0.2s;
+
+    // Filled, where the page's icons are outlines.
+    path {
+      fill: var(--scan-ink);
+      stroke: none;
+    }
+
+    &[data-waiting] {
+      opacity: 0.25;
+    }
+  }
+
+  ol {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-inline-start: 1.3em;
+    list-style: decimal;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 360px);
+  }
+
+  .says {
+    min-block-size: 1.5em;
+
+    &[data-tone='bad'] {
+      color: var(--warn);
+    }
+  }
 }
 
 .hdr {

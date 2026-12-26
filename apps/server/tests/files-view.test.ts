@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { type FilesAction, gameDataView, restartView } from '../src/renderer/docker/files-view.ts'
 import { type Game, GAMES } from '../src/shared/games.ts'
-import type { FullGame, SharedFiles } from '../src/shared/types.ts'
+import type { FullGame, Progress, SharedFiles, SteamState } from '../src/shared/types.ts'
 
 const cs16 = GAMES.cs16 as Game
 const quake3 = GAMES.quake3 as Game
@@ -111,4 +111,30 @@ test('servers that started before the full game arrived are counted, with who is
     button: 'Restart both'
   })
   assert.equal(restartView(quake3, [server(true), server(true), server(true)])?.button, 'Restart all 3')
+})
+
+test('a full version on its way from Steam shows in the row, on every page', () => {
+  const row = (steam: SteamState, progress?: Progress) =>
+    gameDataView(
+      quake3,
+      {
+        found: true,
+        steam: true,
+        downloading: false,
+        folder: '/data/quake3',
+        fullGame: { step: 'none', busy: false, steam }
+      },
+      progress ? { progress } : {}
+    )
+  const actions = (steam: SteamState) => row(steam).buttons.map(button => button.action)
+  assert.deepEqual(actions({ step: 'idle' }), ['full'])
+  assert.deepEqual(actions({ step: 'qr', rows: ['1'] }), ['steamStop', 'full'], 'the sign-in can be gone on with')
+  assert.match(row({ step: 'confirm' }).text, /sign-in to Steam/)
+  const loading = row({ step: 'downloading' }, { stage: 'downloading', done: 312e6, total: 505e6 })
+  assert.match(loading.text, /^Downloading… \d+ of \d+ MB$/)
+  assert.deepEqual([loading.tone, loading.buttons.map(button => button.action)], ['busy', ['steamStop']])
+  assert.deepEqual(actions({ step: 'checking' }), [], 'too short to stop')
+  const failed = row({ step: 'idle', problem: 'This Steam account doesn’t own Quake III Arena.' })
+  assert.deepEqual([failed.tone, failed.buttons[0]?.label], ['bad', 'Try again'])
+  assert.match(failed.text, /doesn’t own/)
 })

@@ -38,6 +38,8 @@ export type FullGameInfo = {
   needs: string
   /** The main file the host uploads: its name, and where to find it. */
   file: { name: string; where: string }
+  /** What it takes to bring it from Steam, for a container that can: how to sign in, and how much comes. */
+  steam: string
   /** The free patch the game needs beside that file. */
   patch: GameDownloadInfo
 }
