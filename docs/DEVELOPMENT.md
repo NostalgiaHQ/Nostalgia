@@ -13,7 +13,7 @@ to do to fit in is tracked in `index-todo.html`. Rules for changing the code are
 | `apps/client` | Frag16's game client: an Electron app that plays on frag16.com's servers with the web client's game screen, over UDP from its main process, and opens `frag16://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
-| `apps/browser-client` | The site’s `/play/` page and engine build. The browser connects directly to the selected game host. |
+| `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
 | `apps/registry` | frag16.com's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too. |
 | `apps/site` | frag16.com's pages: an Astro site built to static files (Home, Servers, Host a server, Docs). |
 | `packages/protocol` | Zod schemas and constants shared by everything: the registry's routes and payloads, the content manifest, player names. |
