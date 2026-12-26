@@ -1,5 +1,7 @@
 ---
-// Nostalgia's mark: a reticle with 16 at its centre (design/frag16-logo.html, option A).
+// Nostalgia's mark, a rainbow arch with a joystick in it (design/nostalgia-logo.html, option J).
+import { BALL, MARK_COLORS, SHAFT, SHINE, STRIPE_WIDTH, STRIPES } from "@nostalgia/theme/src/mark.ts";
+
 interface Props {
   size?: number;
 }
@@ -7,12 +9,10 @@ const { size = 28 } = Astro.props;
 ---
 
 <svg viewBox="0 0 128 128" width={size} height={size} aria-hidden="true">
-  <g fill="none" stroke="var(--accent)" stroke-width="8">
-    <circle cx="64" cy="64" r="46"></circle>
-    <path d="M64 4v24M64 100v24M4 64h24M100 64h24"></path>
+  <g fill="none" stroke-width={STRIPE_WIDTH}>
+    {STRIPES.map(({ d, color }) => <path d={d} stroke={color}></path>)}
   </g>
-  <g fill="var(--bright)">
-    <path d="M46 42H57V86H46V54H39V49Z"></path>
-    <path fill-rule="evenodd" d="M90 42H70L64 48V80L70 86H84L90 80V64L84 58H73V51H90ZM73 67H81V77H73Z"></path>
-  </g>
+  <path d={SHAFT.d} stroke={MARK_COLORS.teal} stroke-width={SHAFT.width}></path>
+  <circle {...BALL} fill={MARK_COLORS.teal}></circle>
+  <circle {...SHINE} fill={MARK_COLORS.cream}></circle>
 </svg>

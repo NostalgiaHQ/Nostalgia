@@ -1,4 +1,4 @@
-// Renders the app icon and the tray icons from the SVG sources. Run with `npm run icons`.
+// Renders the app icon, the tray icons and the game client's icon from the SVG sources. Run with `npm run icons`.
 import fs from 'node:fs'
 import path from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
@@ -16,18 +16,18 @@ function png(source: string, size: number): Buffer {
 export function appIcon(size: number, maskable = false): Buffer {
   const mark = fs.readFileSync(file('src/assets/mark.svg'), 'utf8')
   const background = maskable
-    ? '<rect width="1024" height="1024" fill="url(#olive)"/>'
-    : `<rect x="76" y="82" width="872" height="872" rx="200" fill="#1a1e16" opacity=".3"/>
-  <rect x="76" y="76" width="872" height="872" rx="200" fill="url(#olive)" stroke="#596650" stroke-width="5"/>`
+    ? '<rect width="1024" height="1024" fill="url(#night)"/>'
+    : `<rect x="76" y="82" width="872" height="872" rx="200" fill="#0c0a1e" opacity=".3"/>
+  <rect x="76" y="76" width="872" height="872" rx="200" fill="url(#night)" stroke="#5b54a8" stroke-width="5"/>`
   const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="olive" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#3a4332"/>
-      <stop offset="1" stop-color="#2a3024"/>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#352f73"/>
+      <stop offset="1" stop-color="#211c4a"/>
     </linearGradient>
   </defs>
   ${background}
-  ${mark.replace('<svg ', '<svg x="148" y="148" width="728" height="728" ')}
+  ${mark.replace('<svg ', '<svg x="212" y="204" width="600" height="600" ')}
 </svg>`
   return png(icon, size)
 }
@@ -35,6 +35,10 @@ export function appIcon(size: number, maskable = false): Buffer {
 export function renderIcons(): void {
   const tray = fs.readFileSync(file('build/tray.svg'), 'utf8')
   fs.writeFileSync(file('build/icon.png'), appIcon(1024))
+  const client = file('../client/build/icon')
+  // The image's build has no apps/client.
+  if (fs.existsSync(`${client}.svg`))
+    fs.writeFileSync(`${client}.png`, png(fs.readFileSync(`${client}.svg`, 'utf8'), 1024))
   fs.writeFileSync(file('src/assets/tray.png'), appIcon(64))
   fs.writeFileSync(file('src/assets/trayTemplate.png'), png(tray, 18))
   fs.writeFileSync(file('src/assets/trayTemplate@2x.png'), png(tray, 36))

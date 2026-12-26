@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <g fill="none" stroke="#c4b550" stroke-width="8">
-    <circle cx="64" cy="64" r="46"/>
-    <path d="M64 4v24M64 100v24M4 64h24M100 64h24"/>
+  <g fill="none" stroke-width="13.4">
+    <path stroke="#ee4540" d="M13 118V60A51 51 0 0 1 115 60V118"/>
+    <path stroke="#ff8a34" d="M26 118V60A38 38 0 0 1 102 60V118"/>
+    <path stroke="#ffd046" d="M39 118V60A25 25 0 0 1 89 60V118"/>
   </g>
-  <path fill="#f4f0dc" d="M46 42H57V86H46V54H39V49Z"/>
-  <path fill="#f4f0dc" fill-rule="evenodd" d="M90 42H70L64 48V80L70 86H84L90 80V64L84 58H73V51H90ZM73 67H81V77H73Z"/>
+  <path stroke="#22b8a7" stroke-width="7" d="M64 80V118"/>
+  <circle cx="64" cy="75" r="12.5" fill="#22b8a7"/>
+  <circle cx="60" cy="71" r="3.4" fill="#fff0cf"/>
 </svg>

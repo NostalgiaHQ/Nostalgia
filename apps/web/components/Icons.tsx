@@ -1,19 +1,20 @@
+import { BALL, MARK_COLORS, SHAFT, SHINE, STRIPE_WIDTH, STRIPES } from "@nostalgia/theme/src/mark";
 import type { SVGProps } from "react";
 
 type P = SVGProps<SVGSVGElement>;
 const base = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "aria-hidden": true } as const;
 
-/** Nostalgia's mark: a reticle with 16 at its centre (design/frag16-logo.html, option A). The ring takes the text colour. */
+/** Nostalgia's mark, a rainbow arch with a joystick in it (design/nostalgia-logo.html, option J), in its own colours. */
 export const LogoIcon = (p: P) => (
   <svg viewBox="0 0 128 128" aria-hidden="true" {...p}>
-    <g fill="none" stroke="currentColor" strokeWidth={8}>
-      <circle cx="64" cy="64" r="46" />
-      <path d="M64 4v24M64 100v24M4 64h24M100 64h24" />
+    <g fill="none" strokeWidth={STRIPE_WIDTH}>
+      {STRIPES.map(({ d, color }) => (
+        <path key={d} d={d} stroke={color} />
+      ))}
     </g>
-    <g fill="currentColor" style={{ color: "var(--bright)" }}>
-      <path d="M46 42H57V86H46V54H39V49Z" />
-      <path fillRule="evenodd" d="M90 42H70L64 48V80L70 86H84L90 80V64L84 58H73V51H90ZM73 67H81V77H73Z" />
-    </g>
+    <path d={SHAFT.d} stroke={MARK_COLORS.teal} strokeWidth={SHAFT.width} />
+    <circle {...BALL} fill={MARK_COLORS.teal} />
+    <circle {...SHINE} fill={MARK_COLORS.cream} />
   </svg>
 );
 export const PinIcon = (p: P) => (

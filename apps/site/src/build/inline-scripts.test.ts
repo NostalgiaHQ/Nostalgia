@@ -33,7 +33,7 @@ describe("the festive script", () => {
 
   it("runs straight after the mark it dresses, in the header", () => {
     const layout = read("../layouts/Site.astro");
-    const host = layout.indexOf('<span class="festive-host" id="brand-mark"><Logo size={30} /></span>');
+    const host = layout.indexOf('<span class="festive-host" id="brand-mark"><Logo size={28} /></span>');
     const script = layout.indexOf("<script is:inline set:html={festiveScript}></script>");
     expect(host).toBeGreaterThan(0);
     expect(script).toBeGreaterThan(host);

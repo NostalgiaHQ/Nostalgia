@@ -252,10 +252,17 @@ What each section shows and says is `SECTIONS` in `tools/readme-art/src/sections
 After the site's screenshots change, run it and commit the images with `README.md`. Its tests check that every link
 and picture in the README and `docs/` is there, sections included.
 
+## The logo
+
+The mark is option J of `design/nostalgia-logo.html`: a rainbow arch that is also a lowercase n, with a joystick in it.
+Its shapes and colours are in `packages/theme/src/mark.ts`, which the site's header and the game's windows draw from.
+The tab icons and both app icons are SVG files, and `mark.test.ts` fails when one differs. After changing one, run
+`npm run icons --prefix apps/server`, which renders every PNG made from them. The name beside the mark is plain bold text.
+
 ## The festive logo
 
 On festive days the mark in Nostalgia Server's title bar and frag16.com's header dresses up for the day, and so do the
-tab icons (`design/festive-logo.html`, option B: the ring takes the day's colours and shape, and the 16 stays). The 23
+tab icons (the arch takes the day's colours, and the joystick in it becomes the day's own thing). The 23
 days and their rules are in `packages/theme/src/festive/days.ts`: a holiday beats a minor day, then the shorter span
 wins, and Easter, the equinoxes and solstices are worked out while the lunar days come from tables that run to 2030
 at least. Each day's name and words are in `about.ts`, its drawing in `marks.ts`, and `dress.ts` swaps the drawing in at

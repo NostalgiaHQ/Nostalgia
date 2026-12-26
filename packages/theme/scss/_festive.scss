@@ -1,4 +1,4 @@
-// Nostalgia's mark on festive days (src/festive/dress.ts, design/festive-logo.html option B): the dressed mark, the card
+// Nostalgia's mark on festive days (src/festive/dress.ts, design/nostalgia-logo.html option J): the dressed mark, the card
 // that names the day, April Fools' turn and the flames' flicker. Load it with `meta.load-css`.
 @use "mixins" as *;
 
@@ -22,7 +22,7 @@
   overflow: visible;
 }
 
-// April Fools': upside down all day, so the 16 reads 91.
+// April Fools': upside down all day, so the n reads u.
 .festive-mark--turned {
   transform: rotate(180deg);
 }

@@ -72,5 +72,5 @@ In a checkout the app doesn't register itself for nostalgia:// links, which woul
 Its files go in Electron's userData folder (on macOS `~/Library/Application Support/Nostalgia`): `game/` and
 `steamcmd/` (when Steam's Half-Life isn't used), `map-pack/`, `servers/<ip>_<port>/` and `client.json`.
 
-The app's icon, `build/icon.png`, is `build/icon.svg` rendered at 1024 pixels: the Nostalgia mark on a gold tile, where
-Nostalgia Server's is olive.
+The app's icon, `build/icon.png`, is `build/icon.svg` rendered at 1024 pixels: the Nostalgia mark on a cream tile, where
+Nostalgia Server's is night blue. `npm run icons --prefix apps/server` renders it.
