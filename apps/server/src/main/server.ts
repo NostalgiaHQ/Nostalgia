@@ -199,7 +199,9 @@ export class Server extends EventEmitter {
       return
     }
     run.downloadUrl = url
-    run.link.send(this.driver(run).downloadFrom(url))
+    // A game that names no address has nothing to send.
+    const line = this.driver(run).downloadFrom(url)
+    if (line) run.link.send(line)
   }
 
   changeMap(map: string): void {

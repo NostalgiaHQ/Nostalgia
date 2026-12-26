@@ -10,7 +10,11 @@ import type { ServerInfo, Settings } from '../src/shared/types.ts'
 type Notes = { heard: string[] }
 
 /** A game whose server answers `answer.info`, and which notes in `calls` what it was asked while the server ran. */
-function testbed(calls: string[], answer: { info?: ServerInfo }): GameDriver<Settings, Notes> {
+function testbed(
+  calls: string[],
+  answer: { info?: ServerInfo },
+  extra: Partial<GameDriver<Settings, Notes>> = {}
+): GameDriver<Settings, Notes> {
   const unused = (): never => {
     throw Error('Not asked in these tests.')
   }
@@ -42,18 +46,23 @@ function testbed(calls: string[], answer: { info?: ServerInfo }): GameDriver<Set
     mapChanged: run => calls.push(`map was ${run.map}`),
     online: (_run, players) => ({ roster: players?.map(player => ({ ...player, bot: true })), unconfirmed: ['x'] }),
     answered: () => calls.push('answered'),
-    rotate: (_run, due) => calls.push(`rotate to ${due.next} with ${due.players}`)
+    rotate: (_run, due) => calls.push(`rotate to ${due.next} with ${due.players}`),
+    ...extra
   }
 }
 
-function running(calls: string[] = [], answer: { info?: ServerInfo } = {}) {
+function running(
+  calls: string[] = [],
+  answer: { info?: ServerInfo } = {},
+  extra: Partial<GameDriver<Settings, Notes>> = {}
+) {
   const sent: string[] = []
   const server = new Server(
     () => {
       throw Error('Not started in these tests.')
     },
     () => null,
-    () => testbed(calls, answer)
+    () => testbed(calls, answer, extra)
   )
   const notes: Notes = { heard: [] }
   const settings: Settings = { ...defaults(), name: 'Arena', map: 'yard', pool: [] }
@@ -127,4 +136,12 @@ test("an answer from the server gets the game's own state, and its rotation is t
   assert.equal(server.state.status, 'No response')
   assert.match(server.logs.at(-1)?.message ?? '', /^No reply from Testbed\./)
   assert.deepEqual(calls, [])
+})
+
+test('a game that names no download address is sent no line for one', () => {
+  const { server, run, sent } = running([], {}, { downloadFrom: () => '' })
+  server.update('Online')
+  server.downloadFrom('http://203.0.113.7:27015/')
+  assert.deepEqual(sent, [])
+  assert.equal(run.downloadUrl, 'http://203.0.113.7:27015/', 'the address is still noted, so it is not asked again')
 })
