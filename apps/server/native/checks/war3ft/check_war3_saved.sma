@@ -12,7 +12,7 @@
 
 #define SECRET "nostalgia check secret"
 // SHA-256 of SECRET, as the admin plugin and the vote kick know the web player too.
-#define SECRET_KEY "3cf2c3a15b544093c73a6bdef7281b74af721328d3d0c9476c766e0be35ae16e"
+#define SECRET_KEY "4ba832b57ad7ffc1f2af318252d7bfc3404edf1748cfc7b9eeb3cd6ac9366472"
 
 new Handle:g_Tuple
 new g_Web, g_Other, g_Updates[33]
