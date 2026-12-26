@@ -4,6 +4,7 @@
 // the release to the backup:
 //   npm run pin:quake3-engine -- engine-2027-01-20               needs gh, signed in; Wrangler too, for the backup
 //   npm run pin:quake3-engine -- engine-2027-01-20 --no-backup   writes the pin only; finish with: npm run backup
+// A second release on the same day is engine-2027-01-20.2.
 // The release's source code is the fork at that tag. Commit the new pin on a branch and test it before it is merged.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -17,6 +18,9 @@ import { isEntry } from './entry.ts'
 const PIN_FILE = path.join(import.meta.dirname, '../src/games/quake3/engine-pin.ts')
 /** The browser client, which the play page's build takes from the same release. */
 export const WEB_CLIENT = 'ioquake3-web.tar.gz'
+
+/** Whether `tag` names a release of the fork: its date, and a number after a dot from the day's second release on. */
+export const isReleaseTag = (tag: string): boolean => /^engine-\d{4}-\d\d-\d\d(\.([2-9]|[1-9]\d+))?$/.test(tag)
 
 const run = (command: string, args: string[]): string =>
   execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim()
@@ -53,8 +57,8 @@ ${files.join(',\n')}
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { 'no-backup': { type: 'boolean' } } })
   const [release] = positionals
-  if (!release || !/^engine-\d{4}-\d\d-\d\d$/.test(release))
-    throw Error('Usage: npm run pin:quake3-engine -- engine-<yyyy-mm-dd> [--no-backup]')
+  if (!release || !isReleaseTag(release))
+    throw Error('Usage: npm run pin:quake3-engine -- engine-<yyyy-mm-dd>[.<n>] [--no-backup]')
   const view = ['release', 'view', release, '-R', QUAKE3_ENGINE_REPOSITORY, '--json', 'assets']
   const commit = run('gh', ['api', `repos/${QUAKE3_ENGINE_REPOSITORY}/commits/${release}`, '--jq', '.sha'])
   const pin = pinOf(release, commit, parseAssets(run('gh', view)))

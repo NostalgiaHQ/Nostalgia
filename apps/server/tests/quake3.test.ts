@@ -11,7 +11,7 @@ import test, { type TestContext } from 'node:test'
 import zlib from 'node:zlib'
 import { engineDigest } from '../scripts/install-engine.ts'
 import { installStamped } from '../scripts/install-quake3-engine.ts'
-import { pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-quake3-engine.ts'
+import { isReleaseTag, pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-quake3-engine.ts'
 import type { RunTools } from '../src/games/driver.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
 import { NO_DOWNLOAD, quake3Driver } from '../src/games/quake3/driver.ts'
@@ -368,6 +368,13 @@ test("a pin names every archive of the fork's release, and needs each system's s
   assert.match(text, /release: 'engine-2027-01-20',\n {2}commit: 'abc'/)
   assert.match(text, /'ioquake3-web\.tar\.gz': \{\n {6}size: 19,\n {6}sha256: 'c{64}'/)
   assert.throws(() => withQuake3Pin('nothing here', pin), /no QUAKE3_ENGINE_PIN/)
+})
+
+test("a release of the ioquake3 fork is named by its date, with a number from the day's second one on", () => {
+  for (const tag of ['engine-2026-12-26', 'engine-2026-12-26.2', 'engine-2026-12-26.10'])
+    assert.ok(isReleaseTag(tag), tag)
+  for (const tag of ['engine-2026-12-26.1', 'engine-2026-12-26.', 'engine-2026-12-26-2', 'v1', 'engine-2026-12-26.2;x'])
+    assert.ok(!isReleaseTag(tag), tag)
 })
 
 test("the command line starts ioquake3 on the host's files, writing only to the engine folder", () => {

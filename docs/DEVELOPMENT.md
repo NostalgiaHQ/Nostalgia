@@ -296,7 +296,8 @@ for each system and the browser client, and a tag there that starts with `engine
 `apps/server/src/games/quake3/engine-pin.ts` names that release and each file's size and SHA-256. To move to newer code:
 
 1. In the fork, merge `ioquake/ioq3`'s `main` into `feat/nostalgia` and wait for its **Engine** workflow to pass.
-2. Tag that commit `engine-<yyyy-mm-dd>` and push the tag. The workflow publishes the release.
+2. Tag that commit `engine-<yyyy-mm-dd>` (`engine-<yyyy-mm-dd>.2` for a second release that day) and push the tag. The
+   workflow publishes the release.
 3. Here, on a new branch, run `npm run pin:quake3-engine --prefix apps/server -- engine-<yyyy-mm-dd>`. It needs `gh`
    signed in, and Wrangler for [the backup](#the-backup-of-our-downloads); `--no-backup` writes the pin alone.
 4. Run a Quake III Arena server on the new build, and open a pull request with the pin.
