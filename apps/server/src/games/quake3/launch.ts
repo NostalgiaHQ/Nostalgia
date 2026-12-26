@@ -3,7 +3,7 @@ import path from 'node:path'
 import type { Launch } from '../driver.ts'
 import { validate } from './config.ts'
 import { installed, packCode, serverFile } from './engine.ts'
-import { BASE_GAME, editionIn, PACK } from './game-folder.ts'
+import { BASE_GAME, editionIn, missingPacks, PACK } from './game-folder.ts'
 import { DEMO_MAPS } from './maps.ts'
 import { GAME_TYPES } from './modes.ts'
 import type { Edition, Quake3Settings } from './settings.ts'
@@ -18,6 +18,13 @@ export const HOME = 'home'
 export function checkData(folder: string, map: string, edition: Edition | null = editionIn(folder)): void {
   if (!folder) throw Error('Choose the folder with the game files first, under Game files.')
   if (!edition) {
+    const missing = missingPacks(folder)
+    // The main pack is there, as from a CD, without the patch.
+    if (!missing.includes(PACK)) {
+      throw Error(
+        `${BASE_GAME.full} lacks ${missing.join(', ')}. The full game needs id Software's free 1.32 patch, which has them.`
+      )
+    }
     throw Error(
       `Missing ${BASE_GAME.full}/${PACK} (the full game) or ${BASE_GAME.demo}/${PACK} (the demo). ` +
         'Choose the folder that holds baseq3 or demoq3.'

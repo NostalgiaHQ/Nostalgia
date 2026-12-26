@@ -64,8 +64,14 @@ function write(file: string, text = ''): void {
 /** A game folder with an edition's first pack, as a host's own copy has it. */
 function gameFolder(edition: Edition): string {
   const folder = temp('game')
-  write(path.join(folder, edition === 'full' ? 'baseq3' : 'demoq3', 'pak0.pk3'))
+  if (edition === 'full') fullGame(folder)
+  else write(path.join(folder, 'demoq3', 'pak0.pk3'))
   return folder
+}
+
+/** Puts the full game's nine packs in a game folder. */
+function fullGame(folder: string): void {
+  for (let number = 0; number <= 8; number++) write(path.join(folder, 'baseq3', `pak${number}.pk3`))
 }
 
 /** A build of ioquake3 as its build folder has it, and an engine folder it was installed into. */
@@ -210,6 +216,8 @@ test('a folder holds the full game, the demo or neither, and the full game where
   assert.equal(editionIn(demo), 'demo')
   assert.equal(hasGameData(demo), true)
   write(path.join(demo, 'baseq3', 'pak0.pk3'))
+  assert.equal(editionIn(demo), 'demo', 'the full game needs its patch too')
+  fullGame(demo)
   assert.equal(editionIn(demo), 'full')
   const folderNamedAsPack = temp('odd')
   fs.mkdirSync(path.join(folderNamedAsPack, 'baseq3', 'pak0.pk3'), { recursive: true })
@@ -225,6 +233,15 @@ test('the demo runs its four maps and no Capture the Flag; anything else needs t
   checkData(demo, 'q3dm17')
   assert.throws(() => checkData(demo, 'q3dm6'), /q3dm6 is not in the demo\. It needs the full game\./)
   checkData(full, 'q3dm6')
+  // A CD's copy has the main pack alone.
+  const disc = temp('disc')
+  write(path.join(disc, 'baseq3', 'pak0.pk3'))
+  write(path.join(disc, 'baseq3', 'pak2.pk3'))
+  assert.equal(hasGameData(disc), false)
+  assert.throws(
+    () => checkData(disc, 'q3dm17'),
+    /^Error: baseq3 lacks pak1\.pk3, pak3\.pk3, pak4\.pk3, .*pak8\.pk3\. The full game needs id Software's free 1\.32 patch/
+  )
   assert.match(modeProblem({ mode: 'q3ctf', folder: demo }) ?? '', /Capture the Flag needs the full game/)
   assert.equal(modeProblem({ mode: 'q3ctf', folder: full }), undefined)
   assert.equal(modeProblem({ mode: 'q3ffa', folder: demo }), undefined)
@@ -616,7 +633,7 @@ test('a server that runs on the demo stays on it when the full game arrives in i
   })
   run.notes = begin(plan(run.settings, root))
   server.run = { ...run, link: undefined }
-  write(path.join(folder, 'baseq3', 'pak0.pk3'))
+  fullGame(folder)
 
   assert.equal(editionPlayed(run, folder), 'demo')
   assert.deepEqual(control.view(), { edition: 'demo' })
