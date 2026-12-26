@@ -83,8 +83,15 @@ Their source code: https://github.com/${QUAKE3_ENGINE_REPOSITORY}/tree/${release
 
 ${licence}`;
 
-/** Copies what the page's bundle doesn't make into `out`: the page, the engine with its licence, and the modes' pictures. */
-export async function copyQuake3Page(repo: string, out: string): Promise<void> {
+/**
+ * Copies what the page's bundle doesn't make into `out`: the page (`html`, or the one Frag16 Server serves), the engine
+ * with its licence, and the modes' pictures.
+ */
+export async function copyQuake3Page(
+  repo: string,
+  out: string,
+  html = readFileSync(join(repo, "apps", "play", "src", "quake3", "index.html"), "utf8"),
+): Promise<void> {
   const engine = process.env[ENGINE_ENV] || (await pinnedEngine(join(repo, ".cache", "vendor")));
   checkEngine(engine);
   for (const file of ENGINE_FILES) copyFileSync(join(engine, file), join(out, file));
@@ -92,7 +99,7 @@ export async function copyQuake3Page(repo: string, out: string): Promise<void> {
   const licence = join(engine, "COPYING.txt");
   if (existsSync(licence))
     writeFileSync(join(out, LICENCE_FILE), licenceText(readFileSync(licence, "utf8"), QUAKE3_ENGINE_PIN));
-  copyFileSync(join(repo, "apps", "play", "src", "quake3", "index.html"), join(out, "index.html"));
+  writeFileSync(join(out, "index.html"), html);
   for (const { picture } of quake3.modes) {
     if (!picture) continue;
     const target = join(out, ART, `${picture}.webp`);

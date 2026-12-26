@@ -99,7 +99,7 @@ function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCell
   if (server.game !== "cs16") {
     if (!server.fingerprints?.length) return cell;
     const play = element("a", `button primary small ${css.playButton}`);
-    play.href = webLink(server.address);
+    play.href = webLink(server.address, server.game);
     play.setAttribute("aria-label", `Play on ${server.name}`);
     play.append(symbol("play-go"), "Play");
     cell.append(play);

@@ -1,5 +1,7 @@
 // Where the site's links go: the repository, its releases and the sponsor pages, and the site's own sections.
 
+import type { ListedGame } from "@frag16/protocol";
+
 export const REPO = "https://github.com/TautvydasDerzinskas/Frag16";
 export const RELEASES = `${REPO}/releases`;
 export const SPONSOR = "https://github.com/sponsors/TautvydasDerzinskas";
@@ -51,9 +53,9 @@ export const CLIENT_DOWNLOADS = "/downloads/";
  */
 export const clientLink = (address: string): string => `frag16://${address}`;
 
-/** The page that plays a server in this browser tab, directly on its host (apps/browser-client). */
-export const webLink = (address: string): string =>
-  `/play/?server=${encodeURIComponent(address).replace(/%3A/gi, ":")}`;
+/** The page that plays a server of `game` in this browser tab, directly on its host (apps/browser-client). */
+export const webLink = (address: string, game: ListedGame = "cs16"): string =>
+  `/play/${game === "cs16" ? "" : `${game}/`}?server=${encodeURIComponent(address).replace(/%3A/gi, ":")}`;
 
 export type Section = "home" | "servers" | "host" | "downloads" | "docs";
 

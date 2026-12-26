@@ -1,0 +1,82 @@
+// The site's page for playing a Quake III Arena server: the web client's Quake III Arena screen. The site supplies the
+// page and the engine; the server's own host supplies the game's files and carries its packets, over one direct
+// connection. scripts/page.ts bundles it, apart from Counter-Strike's page.
+import { createRoot } from "react-dom/client";
+import "../../../play/src/quake3/page.scss";
+import { Quake3Offline } from "@/components/quake3/Quake3Offline";
+import { Quake3Screen } from "@/components/quake3/Quake3Screen";
+import { keepOnDevice } from "@/lib/game/content/store";
+import { hostConnection } from "@/lib/game/transport/webTransport";
+import { fetchEngine, startEngine } from "@/lib/quake3/engine";
+import { listPacks, loadPacks, openPackStore } from "@/lib/quake3/packs";
+import { openSession } from "@/lib/quake3/session";
+import { keepSetup, readSetup } from "@/lib/quake3/setup";
+import { ART } from "../../../play/src/quake3/art";
+import { quake3 } from "../../../server/src/games/quake3/game.ts";
+import { EXIT, inviteLink, isLocal } from "../place";
+import { hostGet, loadPlace, type Quake3Place, quake3Place } from "./join";
+
+/** The page's storage, or null where the browser refuses it (some private windows throw on access). */
+function pageStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const root = createRoot(document.getElementById("root")!);
+const offline = (message: string) => root.render(<Quake3Offline message={message} exit={EXIT} />);
+
+async function show(place: Quake3Place): Promise<void> {
+  const host = hostConnection(place);
+  window.addEventListener("pagehide", () => host.close());
+  const load = await loadPlace(host.get, place);
+  if (load.kind === "offline") return offline(load.message);
+  const { server } = load;
+  const mode = quake3.modes.find(({ id }) => id === server.mode);
+  // On the root, beside the theme: the light theme has darker accents for each mode.
+  document.documentElement.dataset.mode = server.mode;
+  document.title = `${server.name} · Frag16`;
+  const storage = pageStorage();
+  const get = hostGet(host.get, place);
+  root.render(
+    <Quake3Screen
+      server={{ ...server, modeName: mode?.name ?? "" }}
+      picture={mode?.picture ? `${ART}/${mode.picture}.webp` : null}
+      setup={readSetup(storage)}
+      keep={(setup) => keepSetup(storage, setup)}
+      open={(setup, box, canvas) =>
+        openSession({
+          setup,
+          box,
+          // Open from here to the game's end: the packs come over the connection the game then plays on.
+          transport: host.open(),
+          fetchEngine: (signal) => fetchEngine(location.href, signal),
+          listPacks: (signal) => listPacks(get, signal),
+          loadPacks: async (list, install, deps) => {
+            void keepOnDevice();
+            const store = await openPackStore(typeof caches === "undefined" ? undefined : caches);
+            await loadPacks(list, install, { ...deps, fetch: get, store, parts: true });
+          },
+          startEngine: (program, size, packs, hooks) => startEngine(program, canvas, size, packs, hooks),
+        })
+      }
+      look={async () => {
+        const now = await loadPlace(host.get, place);
+        return now.kind === "ready" ? { map: now.server.map, players: now.server.players } : null;
+      }}
+      invite={inviteLink(location.origin + location.pathname, place.address)}
+      exit={EXIT}
+    />,
+  );
+}
+
+if (typeof WebTransport === "undefined")
+  offline("Web play needs a browser with WebTransport support. Update your browser, then try again.");
+else {
+  const get = (url: string, init: RequestInit) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+  const place = await quake3Place(location.search, get, isLocal(location.hostname)).catch(() => undefined);
+  if (place) await show(place);
+  else offline("This server isn't listed for web play right now. Choose another server.");
+}
