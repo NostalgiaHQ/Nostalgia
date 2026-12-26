@@ -9,6 +9,8 @@ import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
 import zlib from 'node:zlib'
+import { engineDigest } from '../scripts/install-engine.ts'
+import { installStamped } from '../scripts/install-quake3-engine.ts'
 import { pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-quake3-engine.ts'
 import type { RunTools } from '../src/games/driver.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
@@ -40,6 +42,7 @@ import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
 import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
 import { tar } from '../src/main/runtime.ts'
 import { modeOf, withMode } from '../src/shared/games.ts'
+import { imageEngine, seedEngine, STAMP } from '../src/web/seed.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-${name}-`))
 
@@ -322,6 +325,31 @@ test("an engine that names no release is outdated, unless it is a developer's ow
   await developerBuild(build, () => assert.equal(outdated(root, pin), false))
   await developerBuild(undefined, () => assert.equal(outdated(temp('empty'), pin), false, 'nothing is installed'))
 })
+
+test(
+  "the image's ioquake3 is stamped, and is copied into a Quake III Arena server's engine folder",
+  { skip: !engineBuild },
+  async t => {
+    const { pin } = release(t, releaseArchive())
+    t.mock.method(console, 'log', () => {})
+    const seed = path.join(temp('image'), 'quake3-engine-v1')
+    await developerBuild(undefined, () => installStamped(seed, pin))
+    assert.equal(fs.readFileSync(path.join(seed, STAMP), 'utf8'), engineDigest(seed) + '\n')
+
+    const seeds = { cs16: temp('counter-strike'), quake3: seed }
+    assert.equal(imageEngine('quake3', seeds), seed)
+    assert.equal(imageEngine('quake3', { ...seeds, quake3: temp('none') }), null, 'a build outside the image has none')
+    assert.equal(imageEngine('cs16', seeds), seeds.cs16, "Counter-Strike's is always asked for")
+
+    const root = path.join(temp('engine'), 'engine-v1')
+    write(path.join(root, 'home', 'demoq3', 'q3config_server.cfg'), 'kept')
+    assert.equal(seedEngine(seed, root), true)
+    assert.equal(installed(root), true)
+    assert.equal(fs.readFileSync(path.join(root, 'home', 'demoq3', 'q3config_server.cfg'), 'utf8'), 'kept')
+    await developerBuild(undefined, () => assert.equal(outdated(root, pin), false, 'it names its release'))
+    assert.equal(seedEngine(seed, root), false, 'the same engine is not copied again')
+  }
+)
 
 test("a pin names every archive of the fork's release, and needs each system's server and the browser client", () => {
   const asset = (name: string) => ({ name, size: name.length, sha256: 'c'.repeat(64) })

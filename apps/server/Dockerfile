@@ -35,6 +35,17 @@ RUN node scripts/install-engine.ts /engine
 FROM scratch AS engine
 COPY --from=engine-download /engine /
 
+# The build of ioquake3 src/games/quake3/engine-pin.ts pins, stamped for the volume.
+FROM node:24-bookworm-slim AS quake3-engine-download
+WORKDIR /repo/apps/server
+COPY apps/server/package.json ./
+COPY apps/server/scripts scripts
+COPY apps/server/src src
+RUN node scripts/install-quake3-engine.ts /quake3-engine
+
+FROM scratch AS quake3-engine
+COPY --from=quake3-engine-download /quake3-engine /
+
 # Frag16's map pack: the release scripts/fetch-maps.ts pins, checked by its SHA-256.
 FROM node:24-bookworm-slim AS maps-download
 WORKDIR /repo/apps/server
@@ -114,6 +125,7 @@ RUN apt-get update -qq \
 COPY --from=steamcmd --chown=node:node /opt/steamcmd /opt/steamcmd
 COPY --from=amxx / /opt/frag16-server/amxx-linux-x64
 COPY --from=engine / /opt/frag16-server/engine-v1
+COPY --from=quake3-engine / /opt/frag16-server/quake3-engine-v1
 COPY --from=maps / /opt/frag16-server/map-pack
 COPY --from=runtime-deps /repo/apps/server/node_modules /opt/frag16-server/node_modules
 COPY --from=app /repo/apps/server/dist-web /opt/frag16-server
@@ -128,6 +140,7 @@ ARG VERSION=dev
 ENV FRAG16_VERSION=$VERSION \
     FRAG16_DATA=/data \
     FRAG16_ENGINE=/opt/frag16-server/engine-v1 \
+    FRAG16_QUAKE3_SEED=/opt/frag16-server/quake3-engine-v1 \
     FRAG16_AMXX=/opt/frag16-server/amxx-linux-x64 \
     FRAG16_MAP_PACK=/opt/frag16-server/map-pack \
     FRAG16_STEAMCMD=/opt/steamcmd/steamcmd.sh \

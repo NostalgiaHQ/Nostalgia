@@ -28,7 +28,7 @@ import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
 import { createWebServer } from './http.ts'
 import { loadPlay, type PlayHost, playServer } from './play.ts'
-import { seedEngine } from './seed.ts'
+import { imageEngine, seedEngine } from './seed.ts'
 
 const data = process.env.FRAG16_DATA ?? '/data'
 const admin = createAdminLock(data)
@@ -37,6 +37,7 @@ const game = path.join(data, 'game')
 /** Each game's own files in the volume: a folder named after any other game. */
 const folder = (id: GameId): string => (id === 'cs16' ? game : path.join(data, id))
 const seed = process.env.FRAG16_ENGINE ?? '/opt/frag16-server/engine-v1'
+const quake3Seed = process.env.FRAG16_QUAKE3_SEED ?? '/opt/frag16-server/quake3-engine-v1'
 const port = Number(process.env.FRAG16_WEB_PORT ?? 8080)
 if (port === servicesPort()) throw Error('Use different ports for FRAG16_SERVICES_PORT and FRAG16_WEB_PORT.')
 const steamcmd = process.env.FRAG16_STEAMCMD ?? '/opt/steamcmd/steamcmd.sh'
@@ -75,9 +76,9 @@ const fleet = createFleet({
   },
   // Each server writes into its engine folder (configs, AMX Mod X, plugin data), so each has its own copy of the
   // image's engine in the volume, copied again when the image's engine changes.
-  // The image's engine is Counter-Strike's. Another game's server has its own in its engine folder.
   seed: (root, id) => {
-    if (id === 'cs16' && seedEngine(seed, root)) console.log(`Frag16 Server: copied the image's engine to ${root}.`)
+    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed })
+    if (from && seedEngine(from, root)) console.log(`Frag16 Server: copied the image's engine to ${root}.`)
   },
   attach,
   detach: id => plays.delete(id)
