@@ -44,7 +44,7 @@ const fleet = (servers: FleetServer[], extra: Partial<Fleet> = {}): Fleet => ({
   nextPort: 27015 + servers.length,
   gameData: {
     cs16: { found: true, steam: true, downloading: false, folder: '/data/game' },
-    quake3: { found: false, steam: false, downloading: false, folder: '/data/quake3' }
+    quake3: { found: false, steam: true, downloading: false, folder: '/data/quake3' }
   },
   mapPack: { version: null, available: null, pending: false, downloading: false },
   updates: {} as Fleet['updates'],
@@ -170,7 +170,6 @@ test("a game's files are here, downloading, or how to get them, in the game's ow
   assert.equal(busy.download, false)
   assert.equal(busy.share, 50)
   assert.equal(gameDataView(cs16, { ...missing, downloading: true }, null).text, 'Starting Steam…')
-  // The container has one download at a time: its progress is another game's while this one's files don't download.
   assert.equal(gameDataView(cs16, missing, progress).tone, 'missing')
   const noSteam = gameDataView(cs16, { ...missing, steam: false }, null)
   assert.equal(noSteam.download, false)

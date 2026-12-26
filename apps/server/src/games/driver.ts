@@ -138,8 +138,8 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
   runtime: GameEngine
   /** This host can download the game's own files: `steam` is SteamCMD, where it has it. */
   canDownload(steam?: readonly string[]): boolean
-  /** What a host that can't download them is told. */
-  noDownload: string
+  /** What a host that can't download them is told. A game any host can download has none. */
+  noDownload?: string
   /** Downloads the game's own files into `folder`. */
   download(
     steam: readonly string[] | undefined,

@@ -19,14 +19,20 @@ export type ModeInfo = {
   picture: Picture | null
 }
 
+/** A licence the host accepts before a download starts. The page sends its `id` back with the call. */
+export type Licence = { id: string; title: string; text: string }
+
 /** A game's own files, in the words its pages use for them. */
 export type GameFiles = {
   /** What a host who brings its own copy puts in the game folder: "a folder that holds valve and cstrike". */
   own: string
   /** What its engine's download brings, as the first-run window says it. */
   engine: string
-  /** The download a host that can fetch them is offered: its button, what it fetches, and the line while it starts. */
-  download: { label: string; text: string; starting: string }
+  /**
+   * The download a host that can fetch them is offered: its button, what it fetches, and the line while it starts.
+   * `licence` is the one the host has to accept first, where there is one, and `source` says where the files come from.
+   */
+  download: { label: string; text: string; starting: string; source?: string; licence?: Licence }
 }
 
 /** A labelled part of a map list. */

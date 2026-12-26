@@ -201,15 +201,21 @@ export type Updates = {
 /** Where a listed server stands with frag16.com: being checked, on the list, or kept off it and why. */
 export type Listing = { status: 'checking' | 'listed' | 'problem'; text: string }
 
-/** Valve's game data: whether the game folder holds it, whether this host can download it from Steam, and whether
- * it is downloading now. */
+/** A game's own files: whether the game folder holds them, whether this host can download them (Counter-Strike's from
+ * Steam), and whether they are downloading now. */
 export type GameData = { found: boolean; steam: boolean; downloading: boolean }
 
 /** A game's own files in a container: their state, and the folder every server of the game reads them from. */
 export type SharedFiles = GameData & { folder: string }
 
+/** The files of a game to download into a container, and the id of the licence its host accepted for them, if any. */
+export type GameDownload = { game: GameId; licence?: string }
+
 /** A download's progress: its stage (downloading, verifying…) and bytes. */
 export type Progress = { stage: string; done: number; total: number }
+
+/** News of the download of a game's files in a container: how far it is, or null as it ends. */
+export type GameProgress = { game: GameId; progress: Progress | null }
 
 /** What the preload script exposes to the renderer as `window.frag16`. */
 export type Frag16Api = {
@@ -223,7 +229,8 @@ export type Frag16Api = {
   /** Replaces the engine with the build this version was tested with. The server must be stopped. */
   updateEngine(): Promise<Snapshot>
   installBots(): Promise<Snapshot>
-  downloadGame(): Promise<Snapshot>
+  /** Downloads the game's own files. `licence` is the id of the one the host accepted for them, if they have one. */
+  downloadGame(licence?: string): Promise<Snapshot>
   refreshMaps(): Promise<Snapshot>
   start(): Promise<void>
   stop(): Promise<void>

@@ -156,7 +156,7 @@ server.listen(port, () =>
 void fleet.resume()
 if (process.env.FRAG16_GAME_DATA === 'steam' && !hasGameData(game)) {
   // A failed download is in the log already; the page offers it again.
-  void Promise.resolve(fleet.handlers.downloadGame('cs16')).catch(() => {})
+  void Promise.resolve(fleet.handlers.downloadGame({ game: 'cs16' })).catch(() => {})
 }
 
 let stopping = false

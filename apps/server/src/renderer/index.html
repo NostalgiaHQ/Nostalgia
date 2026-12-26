@@ -321,6 +321,18 @@
     <div class="actions"><button class="btn" id="setupSkip" type="button">Skip for now</button><span class="sp"></span><button class="btn primary" id="setupOpen" type="button" disabled>Open Frag16 Server</button></div>
   </dialog>
 
+  <!-- A licence the host accepts before a download (licence.ts). -->
+  <dialog class="win form-window" id="licenceDialog" aria-labelledby="licenceTitle">
+    <form method="dialog">
+      <header class="head"><h2 id="licenceTitle"></h2><button class="round" type="button" data-close aria-label="Close" title="Close"><svg><use href="#i-x"/></svg></button></header>
+      <div class="scroll">
+        <p class="muted" id="licenceSource"></p>
+        <div class="licence" id="licenceText" tabindex="0" role="region" aria-label="Licence" autofocus></div>
+      </div>
+      <footer class="foot"><span></span><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" id="licenceAccept" type="button">Accept and download</button></footer>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" popover="manual" role="status"></div>
   <!-- /shared:dialogs -->
 </body>

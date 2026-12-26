@@ -3,6 +3,7 @@
 import type { GameDriver } from '../driver.ts'
 import { defaults, validate } from './config.ts'
 import { control } from './control.ts'
+import { downloadDemo } from './demo.ts'
 import { engine } from './engine.ts'
 import { hasGameData } from './game-folder.ts'
 import { modeProblem, plan } from './launch.ts'
@@ -10,17 +11,12 @@ import { query, queryPlayers } from './query.ts'
 import * as run from './run.ts'
 import type { Quake3Settings } from './settings.ts'
 
-/** The full game is sold, and the demo's download isn't hosted by Frag16: the host brings the files. */
-export const NO_DOWNLOAD =
-  "Frag16 Server can't download Quake III Arena's files. Copy baseq3 from your own copy of the game, or demoq3 from " +
-  'the free demo, into the game folder.'
-
 export const quake3Driver: GameDriver<Quake3Settings, run.Quake3Notes> = {
   engine: 'ioquake3',
   runtime: engine,
-  canDownload: () => false,
-  noDownload: NO_DOWNLOAD,
-  download: () => Promise.reject(Error(NO_DOWNLOAD)),
+  // The free demo. The full game is sold, so the host brings it.
+  canDownload: () => true,
+  download: (_steam, ...rest) => downloadDemo(...rest),
   control,
   problem: modeProblem,
   defaults,

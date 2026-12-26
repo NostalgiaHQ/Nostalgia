@@ -252,7 +252,7 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
     assert.equal(snapshot.game, 'quake3')
     assert.equal(snapshot.settings.game, 'quake3')
     assert.deepEqual(snapshot.maps, ['q3dm1', 'q3dm7', 'q3dm17', 'q3tourney2'], 'the maps the demo has')
-    assert.deepEqual([snapshot.gameData.found, snapshot.gameData.steam, snapshot.installed], [true, false, false])
+    assert.deepEqual([snapshot.gameData.found, snapshot.gameData.steam, snapshot.installed], [true, true, false])
     if (snapshot.game === 'quake3') assert.equal(snapshot.edition, 'demo')
     assert.ok(
       controller.server.logs.some(entry => entry.message === 'Install the ioquake3 engine under Game files.'),
@@ -287,7 +287,7 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
     assert.throws(() => controller.handlers.save(defaults('classic')), /A server keeps its game/)
     await assert.rejects(
       Promise.resolve().then(() => controller.handlers.downloadGame(undefined)),
-      /can't download Quake III Arena's files/
+      /Accept the licence of the files first/
     )
   } finally {
     await controller.close()

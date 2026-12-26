@@ -14,7 +14,7 @@ import { installStamped } from '../scripts/install-quake3-engine.ts'
 import { isReleaseTag, pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-quake3-engine.ts'
 import type { RunTools } from '../src/games/driver.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
-import { NO_DOWNLOAD, quake3Driver } from '../src/games/quake3/driver.ts'
+import { quake3Driver } from '../src/games/quake3/driver.ts'
 import type { Quake3EnginePin } from '../src/games/quake3/engine-pin.ts'
 import {
   build as engineBuild,
@@ -696,21 +696,6 @@ test('the rotation tells the players once, half a minute ahead, then changes the
   rotate(run, due, refused, due.until + 1)
   assert.equal(logged.at(-1), 'The server must be online to change maps.')
   assert.equal(run.mapSince, due.until + 1)
-})
-
-test("Quake III Arena's files are the host's to bring", async () => {
-  assert.equal(quake3Driver.canDownload(['steamcmd']), false)
-  assert.match(NO_DOWNLOAD, /Copy baseq3 from your own copy of the game, or demoq3 from the free demo/)
-  await assert.rejects(
-    quake3Driver.download(
-      undefined,
-      temp('game'),
-      () => {},
-      new AbortController().signal,
-      () => {}
-    ),
-    /can't download Quake III Arena's files/
-  )
 })
 
 test('the Rules section walks each limit through its values, in words', () => {

@@ -158,8 +158,8 @@ export type GameDataView = {
 }
 
 /**
- * The row of a game's own files: here for every server of the game, downloading, or missing. `progress` is the
- * container's one download, which is this game's while its files are downloading.
+ * The row of a game's own files: here for every server of the game, downloading, or missing. `progress` is how far
+ * their download is, once that is known.
  */
 export function gameDataView(
   { name, files }: Pick<Game, 'name' | 'files'>,

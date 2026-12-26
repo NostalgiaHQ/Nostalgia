@@ -4,6 +4,7 @@
 import { GAMES, type Section } from '../../shared/games.ts'
 import { $, on } from '../dom.ts'
 import { chooseFolder, installEngine } from '../downloads.ts'
+import { askLicence } from '../licence.ts'
 import { notify } from '../notify.ts'
 import { setupView, showSetup } from '../setup-view.ts'
 import { type AppData, apply, current, currentProgress } from '../store.ts'
@@ -41,7 +42,10 @@ export function init(data: AppData): void {
   on(
     '#setupDownload',
     'click',
-    step('game', async () => apply(await api().downloadGame())),
+    async () => {
+      const accepted = await askLicence(GAMES[current().game].files.download)
+      if (accepted) await step('game', async () => apply(await api().downloadGame(accepted.licence)))()
+    },
     notify
   )
   for (const id of ['#setupOpen', '#setupSkip']) $(id).addEventListener('click', () => dialog().close())

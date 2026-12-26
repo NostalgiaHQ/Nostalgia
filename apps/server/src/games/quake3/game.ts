@@ -1,6 +1,7 @@
 // Quake III Arena as the pages show it. Its main-process side is driver.ts.
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import type { Game, ModeInfo, Picture } from '../game.ts'
+import { ID_LICENCE } from './licence.ts'
 import { mapGroups } from './maps.ts'
 import { type Quake3Mode, quake3Mode } from './modes.ts'
 import type { Quake3Settings } from './settings.ts'
@@ -25,7 +26,9 @@ export const quake3 = {
     download: {
       label: 'Download the demo',
       text: "About 47 MB: id Software's free demo, with four maps.",
-      starting: 'Starting the download…'
+      starting: 'Starting the download…',
+      source: "The demo is free. It comes straight from a public copy of id Software's download server.",
+      licence: ID_LICENCE
     }
   },
   modes: [

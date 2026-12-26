@@ -22,7 +22,7 @@ import {
 import { createGameData } from '../src/main/game-data.ts'
 import { driverOf } from '../src/main/games.ts'
 import type { downloadGame } from '../src/games/cs16/steam.ts'
-import type { Fleet, FleetServer, Progress, ServerStatus } from '../src/shared/types.ts'
+import type { Fleet, FleetServer, GameProgress, Progress, ServerStatus } from '../src/shared/types.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-${name}-`))
 
@@ -354,8 +354,10 @@ test('the game data downloads once for every server, and no server starts while 
   try {
     await add(instance, draft)
     const seen: (Progress | null)[] = []
+    const news: GameProgress[] = []
+    instance.events.on('progress', (value: GameProgress) => news.push(value))
     instance.get(2)!.server.on('progress', (value: Progress | null) => seen.push(value))
-    const fromList = Promise.resolve(instance.handlers.downloadGame('cs16'))
+    const fromList = Promise.resolve(instance.handlers.downloadGame({ game: 'cs16' }))
     const fromServer = Promise.resolve(instance.get(2)!.handlers.downloadGame(undefined))
     assert.equal(instance.view().gameData.cs16.downloading, true)
     assert.equal(instance.get(2)!.snapshot().gameData.downloading, true)
@@ -367,6 +369,11 @@ test('the game data downloads once for every server, and no server starts while 
     await Promise.all([fromList, fromServer])
     assert.equal(runs, 1)
     assert.deepEqual(seen, [{ stage: 'downloading', done: 1, total: 2 }, null])
+    assert.deepEqual(
+      news,
+      seen.map(progress => ({ game: 'cs16', progress })),
+      'the container page hears which game it is'
+    )
     assert.equal(instance.view().gameData.cs16.found, true)
     assert.equal(instance.get(2)!.snapshot().gameData.found, true)
     assert.match(
@@ -394,7 +401,7 @@ test("each game's files have their folder in the container, which a server's set
     assert.equal(JSON.parse(fs.readFileSync(path.join(data, 'servers/2/server.json'), 'utf8')).folder, folder('cs16'))
     assert.deepEqual(instance.view().gameData, {
       cs16: { found: false, steam: false, downloading: false, folder: folder('cs16') },
-      quake3: { found: false, steam: false, downloading: false, folder: folder('quake3') }
+      quake3: { found: false, steam: true, downloading: false, folder: folder('quake3') }
     })
     gameFiles(folder('cs16'))
     assert.equal(instance.view().gameData.cs16.found, true)
@@ -407,7 +414,7 @@ test("each game's files have their folder in the container, which a server's set
 test('a download of game files names its game', async () => {
   const { fleet: instance } = fleet({ steam: ['steamcmd'], download: async () => {} })
   try {
-    for (const game of [undefined, 'quake', 1]) {
+    for (const game of [undefined, 'cs16', { game: 'quake' }, { game: 1 }]) {
       await assert.rejects(
         Promise.resolve().then(() => instance.handlers.downloadGame(game)),
         /Choose a game/
@@ -526,8 +533,8 @@ test('a container runs servers of two games, each on its own files and its own e
       /Capture the Flag needs the full game/
     )
     await assert.rejects(
-      Promise.resolve(instance.handlers.downloadGame('quake3')),
-      /can't download Quake III Arena's files/
+      Promise.resolve(instance.handlers.downloadGame({ game: 'quake3' })),
+      /Accept the licence of the files first/
     )
   } finally {
     await instance.close()

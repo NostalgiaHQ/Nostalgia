@@ -9,7 +9,7 @@ import type { Quake3Mode } from '../games/quake3/modes.ts'
 import type { Quake3Settings, Quake3View } from '../games/quake3/settings.ts'
 import { GAME_MODES, type GameMode } from './modes.ts'
 
-export type { GameFiles, MapGroup, ModeInfo, Picture, Section } from '../games/game.ts'
+export type { GameFiles, Licence, MapGroup, ModeInfo, Picture, Section } from '../games/game.ts'
 
 export const GAMES = { cs16, quake3 } as const satisfies Record<string, AnyGame>
 export type GameId = keyof typeof GAMES
@@ -50,6 +50,12 @@ export function gameOfMode(id: GameMode): Game {
   const found = byMode.get(id)
   if (!found) throw Error(`No game has the mode ${id}.`)
   return found.game
+}
+
+/** Throws unless the licence of a game's download, where it has one, is the one the host `accepted` (its id). */
+export function requireLicence(id: GameId, accepted: unknown): void {
+  const { licence } = (GAMES[id] as Game).files.download
+  if (licence && accepted !== licence.id) throw Error('Accept the licence of the files first.')
 }
 
 /** Every mode in the order the pages offer them. */

@@ -11,7 +11,7 @@ import {
   type Settings,
   type Snapshot
 } from '../shared/types.ts'
-import { type GameId, GAMES } from '../shared/games.ts'
+import { type GameId, GAMES, requireLicence } from '../shared/games.ts'
 import type { AdvertStore } from './advert-store.ts'
 import type { Channel, GameControl, Log } from '../games/driver.ts'
 import { defaults, lanAddress, saveAndRefresh, saveSettings, validate } from './config.ts'
@@ -378,7 +378,8 @@ export function createController(host: Host) {
       await packs.refresh()
       return snapshot()
     },
-    downloadGame: async () => {
+    downloadGame: async licence => {
+      requireLicence(settings.game, licence)
       const shared = sharedData
       if (shared) {
         if (driver.hasData(settings.folder)) return snapshot()

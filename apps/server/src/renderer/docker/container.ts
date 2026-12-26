@@ -2,6 +2,7 @@
 // has to publish, the admin lock and updates.
 import { type GameId, GAMES } from '../../shared/games.ts'
 import { $, copyText, element, errorMessage, on } from '../dom.ts'
+import { askLicence } from '../licence.ts'
 import { renderPack } from '../map-pack-view.ts'
 import { notify } from '../notify.ts'
 import { fleetApi } from './api.ts'
@@ -14,9 +15,11 @@ type Row = { root: HTMLElement; text: HTMLElement; bar: HTMLElement; button: HTM
 const rows = new Map<GameId, Row>()
 
 async function download(game: GameId): Promise<void> {
+  const accepted = await askLicence(GAMES[game].files.download)
+  if (!accepted) return
   setDownloading(game)
   try {
-    setFleet(await fleetApi.downloadGame(game))
+    setFleet(await fleetApi.downloadGame({ game, ...accepted }))
   } catch (error) {
     notify(errorMessage(error))
   } finally {
@@ -71,7 +74,7 @@ export function render({ fleet, progress, downloading }: ListData): void {
   renderPack(fleet.mapPack)
   for (const [id, { root, text, bar, button }] of rows) {
     const game = GAMES[id]
-    const view = gameDataView(game, fleet.gameData[id], progress)
+    const view = gameDataView(game, fleet.gameData[id], progress[id] ?? null)
     const busy = downloading === id && view.tone === 'missing'
     root.dataset.tone = busy ? 'busy' : view.tone
     text.textContent = busy ? game.files.download.starting : view.text

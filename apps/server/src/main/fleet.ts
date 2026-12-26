@@ -5,13 +5,15 @@
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import path from 'node:path'
-import { GAME_IDS, type GameId, isGameId, modeOf, withMode } from '../shared/games.ts'
+import { GAME_IDS, type GameId, isGameId, modeOf, requireLicence, withMode } from '../shared/games.ts'
 import { isGameMode } from '../shared/modes.ts'
 import { nextPort, portProblem, type PortUser } from '../shared/ports.ts'
 import type {
   Fleet,
   FleetServer,
   fleetChannels,
+  GameDownload,
+  GameProgress,
   NewServer,
   ServerDraft,
   ServerEdit,
@@ -161,7 +163,7 @@ export type FleetOptions = {
 export function createFleet(options: FleetOptions) {
   const { data, folder, webPort, host } = options
   const listFile = path.join(data, LIST_FILE)
-  /** `servers` with the list's servers when one changes; `refresh` with the whole list; `progress` of a download. */
+  /** `servers` with the list's servers when one changes; `refresh` with the whole list; `progress` of a game's download. */
   const events = new EventEmitter()
   const controllers = new Map<number, Controller>()
   // One folder of advertisement pictures for every server, so each keeps the picture it uses.
@@ -237,7 +239,7 @@ export function createFleet(options: FleetOptions) {
         run: options.download,
         progress: value => {
           for (const controller of serversOf(game)) controller.server.emit('progress', value)
-          events.emit('progress', value)
+          events.emit('progress', { game, progress: value } satisfies GameProgress)
         },
         changed: refresh
       })
@@ -387,11 +389,13 @@ export function createFleet(options: FleetOptions) {
     stopServer: input => target(input).handlers.stop(undefined),
     // The console of the game's first server shows the download, as the container's log does.
     downloadGame: async input => {
-      if (!isGameId(input)) throw Error('Choose a game this version of Frag16 Server runs.')
-      const first = serversOf(input)[0]
+      const { game, licence } = (input ?? {}) as Partial<Record<keyof GameDownload, unknown>>
+      if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')
+      requireLicence(game, licence)
+      const first = serversOf(game)[0]
       const log = first ? first.server.log.bind(first.server) : () => {}
       try {
-        await dataOf(input).download(log)
+        await dataOf(game).download(log)
       } catch (error) {
         log(message(error), 'error')
         throw error
