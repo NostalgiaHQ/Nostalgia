@@ -4,6 +4,7 @@ import { modeInfo, modeOf } from '../../shared/games.ts'
 import { $, $$, errorMessage, on } from '../dom.ts'
 import { download, downloading } from '../downloads.ts'
 import type { Bots, Rules } from '../../games/cs16/settings.ts'
+import type { Limits } from '../../games/quake3/settings.ts'
 import type { Settings } from '../../shared/types.ts'
 import { saveForm, settle, withEdits } from '../forms.ts'
 import { notify } from '../notify.ts'
@@ -12,6 +13,7 @@ import { onSelect } from '../nav.ts'
 import { type AppData, apply, current } from '../store.ts'
 import { accessNote, accessOf, isActive, isBusy, networkOf } from '../view.ts'
 import * as game from './game.ts'
+import * as limitRows from './limits.ts'
 import { fillMaps } from '../map-select.ts'
 
 const api = () => window.frag16
@@ -36,6 +38,8 @@ const edited = new Map<string, number>()
 /** Counter-Strike's Rules and Bots sections' values: saved ones, or the host's unsaved changes once edited. */
 let rules: Rules
 let bots: Bots
+/** Quake III Arena's Rules section's values, kept the same way. */
+let limits: Limits
 
 function showError(message = ''): void {
   const box = $('#error')
@@ -77,6 +81,11 @@ function fill(keep = false): void {
       bots = settings.bots
     })
   }
+  if (settings.game === 'quake3') {
+    set('limits', () => {
+      limits = settings.limits
+    })
+  }
   showNote()
 }
 
@@ -97,9 +106,18 @@ function slots(): number {
   return Number.isInteger(value) && value >= 2 && value <= 32 ? value : current().settings.slots
 }
 
-/** Draws the sections of the server's game: Counter-Strike's Rules and Bots. */
+/** Draws the sections of the server's game: Counter-Strike's Rules and Bots, or Quake III Arena's Rules. */
 function drawGame(data: AppData): void {
   if (data.game === 'cs16') game.render(data, { rules, bots, slots: slots() }, downloading() === 'bots')
+  else limitRows.render(data, limits)
+}
+
+/** Takes a change from Quake III Arena's Rules section into the draft. */
+function changeLimits(patch: Partial<Limits>): void {
+  edits++
+  limits = { ...limits, ...patch }
+  edited.set('limits', edits)
+  drawGame(current())
 }
 
 /** Takes a change from the Rules or Bots section into the draft. */
@@ -130,6 +148,7 @@ function guard<T>(task: () => Promise<T>): () => Promise<T | undefined> {
 
 export function init(): void {
   game.init(change)
+  limitRows.init(changeLimits)
   fill()
   $('#settings').addEventListener('input', event => {
     // The Admins section's fields belong to a form of their own.
@@ -169,7 +188,8 @@ export function init(): void {
         port: input('port').valueAsNumber,
         ...networkOf(choice('access').value)
       }
-      const form: Settings = saved.game === 'cs16' ? { ...saved, ...common, rules, bots } : { ...saved, ...common }
+      const form: Settings =
+        saved.game === 'cs16' ? { ...saved, ...common, rules, bots } : { ...saved, ...common, limits }
       const settings = withEdits<Record<string, unknown>>(saved, form, submitted.keys()) as Settings
       // The fields stay usable while it saves; edits made meanwhile stay in the form, still unsaved. The fields this
       // save stored are no longer edits, so a later change from another tab shows in them again.

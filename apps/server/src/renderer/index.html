@@ -167,13 +167,17 @@
               </div>
 
               <div class="game-page" id="rules" role="tabpanel" aria-label="Rules" hidden>
-                <section class="group" aria-labelledby="rules-title">
+                <section class="group" data-game="cs16" aria-labelledby="rules-title">
                   <div class="hdr"><span id="rules-title">Rules</span></div>
                   <div class="rows" id="ruleRows"></div>
                 </section>
-                <section class="group" aria-labelledby="rounds-title">
+                <section class="group" data-game="cs16" aria-labelledby="rounds-title">
                   <div class="hdr"><span id="rounds-title">Rounds</span></div>
                   <div class="rows" id="roundRows"></div>
+                </section>
+                <section class="group" data-game="quake3" aria-labelledby="limits-title" hidden>
+                  <div class="hdr"><span id="limits-title">A match ends at</span></div>
+                  <div class="rows" id="limitRows"></div>
                 </section>
               </div>
 

@@ -3,6 +3,7 @@
 import * as changeMode from './change-mode.ts'
 import { type GameId, GAMES, type Section } from '../shared/games.ts'
 import type { Snapshot } from '../shared/types.ts'
+import { $$ } from './dom.ts'
 import { LEFT_TOAST_MS, tabStorage, takeLeftNote } from './left-note.ts'
 import { initNav, showSections } from './nav.ts'
 import { notify } from './notify.ts'
@@ -32,6 +33,8 @@ function showGame(snapshot: Snapshot): void {
   }
   if (snapshot.game === shown) return
   shown = snapshot.game
+  // Parts of a section that belong to one game show for its servers only.
+  for (const part of $$('[data-game]')) part.hidden = part.dataset.game !== shown
   showSections(GAMES[snapshot.game].sections)
 }
 

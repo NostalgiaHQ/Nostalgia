@@ -14,6 +14,7 @@ import { editionIn, hasGameData } from '../src/games/quake3/game-folder.ts'
 import { quake3 } from '../src/games/quake3/game.ts'
 import { checkData, modeProblem, plan } from '../src/games/quake3/launch.ts'
 import { ALL_MAPS, DEMO_MAPS, mapGroups, mapsFor, startingMaps } from '../src/games/quake3/maps.ts'
+import { formatLimit, limitSteps, limitUnused, stepLimit } from '../src/games/quake3/options.ts'
 import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3/query.ts'
 import { changeMap, configure, online, type Quake3Run, rotate, WARNING } from '../src/games/quake3/run.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
@@ -420,4 +421,39 @@ test("frag16.com has no place for Quake III Arena, and its files are the host's 
     ),
     /can't download Quake III Arena's files/
   )
+})
+
+test('the Rules section walks each limit through its values, in words', () => {
+  assert.deepEqual(
+    [formatLimit('frags', 0), formatLimit('frags', 1), formatLimit('frags', 20)],
+    ['No limit', '1 frag', '20 frags']
+  )
+  assert.deepEqual([formatLimit('minutes', 1), formatLimit('minutes', 15)], ['1 min', '15 min'])
+  assert.deepEqual([formatLimit('captures', 1), formatLimit('captures', 8)], ['1 capture', '8 captures'])
+  assert.equal(stepLimit('frags', 20, 1), 25)
+  assert.equal(stepLimit('frags', 20, -1), 15)
+  assert.equal(stepLimit('frags', 0, -1), 0, 'no limit is the lowest')
+  assert.equal(stepLimit('minutes', 60, 1), 60)
+  // A value saved by hand between two steps moves to the nearest one that way.
+  assert.equal(stepLimit('frags', 33, 1), 40)
+  assert.equal(stepLimit('frags', 33, -1), 30)
+  for (const limit of ['frags', 'minutes', 'captures'] as const) {
+    const values = limitSteps[limit]
+    assert.equal(values[0], 0, `${limit} can be without a limit`)
+    assert.deepEqual(
+      values.toSorted((a, b) => a - b),
+      [...values]
+    )
+    for (const value of values)
+      assert.deepEqual(
+        validate({ ...settings(), limits: { ...defaultLimits('q3ffa'), [limit]: value } }).limits[limit],
+        value
+      )
+    for (const { id } of quake3.modes)
+      assert.ok(values.includes(defaults(id).limits[limit]), `${id}'s ${limit} is a value the section shows`)
+  }
+  assert.match(limitUnused('captures', 'q3ffa') ?? '', /Only Capture the Flag/)
+  assert.equal(limitUnused('captures', 'q3ctf'), undefined)
+  assert.equal(limitUnused('frags', 'q3ctf'), undefined)
+  assert.ok(quake3.sections.includes('rules'))
 })
