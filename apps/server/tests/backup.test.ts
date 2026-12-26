@@ -5,7 +5,16 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
-import { backUp, engineRelease, packRelease, parseAssets, pinnedReleases, type Steps } from '../scripts/backup.ts'
+import {
+  backUp,
+  engineRelease,
+  packRelease,
+  parseAssets,
+  pinnedReleases,
+  quake3EngineRelease,
+  type Steps
+} from '../scripts/backup.ts'
+import { QUAKE3_ENGINE_PIN } from '../src/games/quake3/engine-pin.ts'
 import { fetchPack } from '../scripts/fetch-maps.ts'
 import { downloadFirst } from '../src/main/backup.ts'
 import { MAP_PACK } from '../src/main/pack-archive.ts'
@@ -129,6 +138,16 @@ test('the backup holds the Zombie Plague release the build downloads', () => {
   const tag = /^RELEASE = downloads\.RELEASES \+ '(.+)\/'$/m.exec(code)?.[1]
   assert.ok(tag, 'zombie.py names its release')
   assert.ok(pinnedReleases().some(({ folder }) => folder === tag))
+})
+
+test("the backup holds ioquake3's pinned release, in a folder apart from Xash3D's of the same date", () => {
+  assert.deepEqual(quake3EngineRelease('engine-2027-01-20'), {
+    repository: 'NostalgiaHQ/Nostalgia-ioquake3',
+    tag: 'engine-2027-01-20',
+    folder: 'ioquake3-engine-2027-01-20'
+  })
+  assert.notEqual(quake3EngineRelease('engine-2027-01-20').folder, engineRelease('engine-2027-01-20').folder)
+  assert.ok(pinnedReleases().some(({ folder }) => folder === 'ioquake3-' + QUAKE3_ENGINE_PIN.release))
 })
 
 test('a release file without a SHA-256 is refused', () => {

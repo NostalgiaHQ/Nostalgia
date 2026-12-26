@@ -1,16 +1,33 @@
 // Quake III Arena's module (src/games/quake3): its settings and maps, the files it runs on, ioquake3's command line, the
 // status query, and what it does for a server while it runs.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import dgram from 'node:dgram'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import zlib from 'node:zlib'
+import { pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-quake3-engine.ts'
 import type { RunTools } from '../src/games/driver.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
 import { NO_DOWNLOAD, quake3Driver } from '../src/games/quake3/driver.ts'
-import { CODE_PACK, copyBuild, ENGINE_ENV, engine, installed, packCode, SERVER } from '../src/games/quake3/engine.ts'
+import type { Quake3EnginePin } from '../src/games/quake3/engine-pin.ts'
+import {
+  build as engineBuild,
+  builds as engineBuilds,
+  CODE_PACK,
+  copyBuild,
+  ENGINE_ENV,
+  engine,
+  install,
+  installed,
+  outdated,
+  packCode,
+  RELEASE_FILE,
+  SERVER
+} from '../src/games/quake3/engine.ts'
 import { editionIn, hasGameData } from '../src/games/quake3/game-folder.ts'
 import { quake3 } from '../src/games/quake3/game.ts'
 import { checkData, modeProblem, plan } from '../src/games/quake3/launch.ts'
@@ -21,6 +38,7 @@ import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3
 import { changeMap, configure, online, type Quake3Run, rotate, WARNING } from '../src/games/quake3/run.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
 import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
+import { tar } from '../src/main/runtime.ts'
 import { modeOf, withMode } from '../src/shared/games.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-quake3-${name}-`))
@@ -198,28 +216,130 @@ test("the engine is installed from a build on this computer, and counts as insta
   const { build, root } = engineFolder()
   assert.equal(installed(root), true)
   assert.deepEqual(fs.readdirSync(path.join(root, 'vm')).toSorted(), ['cgame.qvm', 'qagame.qvm', 'ui.qvm'])
-  assert.equal(engine.outdated(root), false)
+  await developerBuild(build, () => assert.equal(engine.outdated(root), false))
   fs.rmSync(path.join(root, 'vm', 'qagame.qvm'))
   assert.equal(installed(root), false, 'the server cannot start without its game code')
   assert.throws(() => copyBuild(temp('nothing'), root), /has no ioq3ded/)
 
   const fresh = path.join(temp('engine'), 'engine-v1')
   const lines: string[] = []
+  await developerBuild(build, () => engine.install(fresh, line => lines.push(line)))
+  assert.equal(installed(fresh), true)
+  assert.deepEqual(lines, ['ioquake3 and its game code installed.'])
+  assert.equal(fs.existsSync(path.join(fresh, RELEASE_FILE)), false, 'it is no release')
+})
+
+/** Runs `run` with FRAG16_QUAKE3_ENGINE naming `folder`, or unset without one. */
+async function developerBuild<T>(folder: string | undefined, run: () => T | Promise<T>): Promise<T> {
   const before = process.env[ENGINE_ENV]
   try {
-    delete process.env[ENGINE_ENV]
-    await assert.rejects(
-      engine.install(fresh, line => lines.push(line)),
-      /no Quake III Arena engine to download/
-    )
-    process.env[ENGINE_ENV] = build
-    await engine.install(fresh, line => lines.push(line))
+    if (folder === undefined) delete process.env[ENGINE_ENV]
+    else process.env[ENGINE_ENV] = folder
+    return await run()
   } finally {
     if (before === undefined) delete process.env[ENGINE_ENV]
     else process.env[ENGINE_ENV] = before
   }
-  assert.equal(installed(fresh), true)
-  assert.deepEqual(lines, ['ioquake3 and its game code installed.'])
+}
+
+/** This system's file of an engine release, as the fork's CI packs it: the server, its game code and the licence. */
+function releaseArchive(server = 'server'): Buffer {
+  const folder = temp('release')
+  write(path.join(folder, SERVER), server)
+  for (const name of ['qagame.qvm', 'cgame.qvm', 'ui.qvm']) write(path.join(folder, 'baseq3', 'vm', name), name)
+  write(path.join(folder, 'COPYING.txt'), 'licence')
+  const archive = path.join(temp('archive'), 'build.tar.gz')
+  execFileSync(tar, ['-czf', archive, '-C', folder, SERVER, 'baseq3', 'COPYING.txt'])
+  return fs.readFileSync(archive)
+}
+
+/** Answers downloads with `served` and pins `pinned` as this system's file. Returns the pin and the addresses asked. */
+function release(t: TestContext, pinned: Buffer, served = pinned): { pin: Quake3EnginePin; requests: string[] } {
+  const requests: string[] = []
+  t.mock.method(globalThis, 'fetch', async (input: string | URL) => {
+    requests.push(String(input))
+    return new Response(new Uint8Array(served))
+  })
+  const file = { size: pinned.length, sha256: createHash('sha256').update(pinned).digest('hex') }
+  return { pin: { release: 'engine-test', commit: '', files: { [engineBuild ?? '']: file } }, requests }
+}
+
+const noLog = (): void => {}
+
+test(
+  'the pinned build is downloaded from the fork, checked, and installed beside what the server keeps',
+  { skip: !engineBuild },
+  async t => {
+    const { pin, requests } = release(t, releaseArchive())
+    const root = path.join(temp('engine'), 'engine-v1')
+    write(path.join(root, 'home', 'demoq3', 'q3config_server.cfg'), 'kept')
+    const lines: string[] = []
+    await developerBuild(undefined, () => install(root, line => lines.push(line), undefined, pin))
+
+    assert.equal(installed(root), true)
+    assert.equal(fs.readFileSync(path.join(root, SERVER), 'utf8'), 'server')
+    if (process.platform !== 'win32') assert.ok(fs.statSync(path.join(root, SERVER)).mode & 0o100, 'it can be run')
+    assert.deepEqual(fs.readdirSync(path.join(root, 'vm')).toSorted(), ['cgame.qvm', 'qagame.qvm', 'ui.qvm'])
+    assert.equal(fs.readFileSync(path.join(root, 'home', 'demoq3', 'q3config_server.cfg'), 'utf8'), 'kept')
+    assert.equal(fs.readFileSync(path.join(root, RELEASE_FILE), 'utf8'), 'engine-test\n')
+    assert.deepEqual(requests, [
+      `https://github.com/NostalgiaHQ/Nostalgia-ioquake3/releases/download/engine-test/${engineBuild}`
+    ])
+    assert.deepEqual(lines, ['Downloading and verifying ioquake3…', 'ioquake3 and its game code installed.'])
+    assert.deepEqual(fs.readdirSync(path.dirname(root)), ['engine-v1'], 'the download is cleared away')
+
+    await developerBuild(undefined, () => {
+      assert.equal(outdated(root, pin), false)
+      assert.equal(outdated(root, { ...pin, release: 'engine-next' }), true)
+    })
+  }
+)
+
+test(
+  'a download other than the pinned one is refused, from the backup too, and the engine stays as it was',
+  { skip: !engineBuild },
+  async t => {
+    const { pin, requests } = release(t, releaseArchive(), releaseArchive('another server'))
+    const { root } = engineFolder()
+    fs.writeFileSync(path.join(root, RELEASE_FILE), 'engine-old\n')
+    await developerBuild(undefined, () =>
+      assert.rejects(install(root, noLog, undefined, pin), /download verification failed/)
+    )
+    assert.deepEqual(requests, [
+      `https://github.com/NostalgiaHQ/Nostalgia-ioquake3/releases/download/engine-test/${engineBuild}`,
+      `https://downloads.frag16.com/ioquake3-engine-test/${engineBuild}`
+    ])
+    assert.equal(fs.readFileSync(path.join(root, SERVER), 'utf8'), 'server')
+    assert.equal(fs.readFileSync(path.join(root, RELEASE_FILE), 'utf8'), 'engine-old\n')
+    assert.deepEqual(fs.readdirSync(path.dirname(root)), ['engine-v1'])
+  }
+)
+
+test("an engine that names no release is outdated, unless it is a developer's own build", async () => {
+  const { build, root } = engineFolder()
+  const pin: Quake3EnginePin = { release: 'engine-test', commit: '', files: {} }
+  await developerBuild(undefined, () => assert.equal(outdated(root, pin), true))
+  await developerBuild(build, () => assert.equal(outdated(root, pin), false))
+  await developerBuild(undefined, () => assert.equal(outdated(temp('empty'), pin), false, 'nothing is installed'))
+})
+
+test("a pin names every archive of the fork's release, and needs each system's server and the browser client", () => {
+  const asset = (name: string) => ({ name, size: name.length, sha256: 'c'.repeat(64) })
+  const names = [...new Set(Object.values(engineBuilds)), 'ioq3ded-windows-x64.tar.gz', WEB_CLIENT]
+  const pin = pinOf('engine-2027-01-20', 'abc', [...names.map(asset), asset('SHA256SUMS')])
+  assert.deepEqual(Object.keys(pin.files).toSorted(), names.toSorted(), 'the list of sums is no archive')
+  assert.deepEqual(pin.files[WEB_CLIENT], { size: WEB_CLIENT.length, sha256: 'c'.repeat(64) })
+  assert.throws(
+    () => pinOf('engine-2027-01-20', 'abc', names.slice(1).map(asset)),
+    /engine-2027-01-20 has no ioq3ded-linux-x64\.tar\.gz/
+  )
+
+  const text = withQuake3Pin("// Why.\nexport const QUAKE3_ENGINE_PIN: Quake3EnginePin = { release: 'old' }\n", pin)
+  assert.ok(text.startsWith('// Why.\nexport const QUAKE3_ENGINE_PIN: Quake3EnginePin = {\n'))
+  assert.ok(!text.includes("'old'"))
+  assert.match(text, /release: 'engine-2027-01-20',\n {2}commit: 'abc'/)
+  assert.match(text, /'ioquake3-web\.tar\.gz': \{\n {6}size: 19,\n {6}sha256: 'c{64}'/)
+  assert.throws(() => withQuake3Pin('nothing here', pin), /no QUAKE3_ENGINE_PIN/)
 })
 
 test("the command line starts ioquake3 on the host's files, writing only to the engine folder", () => {
