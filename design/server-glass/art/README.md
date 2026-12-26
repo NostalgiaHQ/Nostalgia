@@ -1,33 +1,81 @@
 # Mode pictures
 
-Each game mode has its own full-screen picture. `war3`, `zombie`, `csdm` and `gungame` are final and come from the
-game's loading screens. `classic` and `quake3` here are placeholders: the owner turned them down, and they must not
-ship.
+Each game mode has its own full-screen picture. `war3`, `zombie`, `csdm` and `gungame` are final. `classic` and
+`quake3` here are placeholders: the owner turned them down, and they must not ship.
 
-The final two are painted from the briefs below, with an image model or by hand. The four approved pictures are the
-bar: believable people, painted detail, one strong idea each. No two pictures may share a layout, a time of day or a
-palette.
+Five pictures are missing: Counter-Strike's Classic and Quake III Arena's four modes. They are painted from the
+briefs below with an image model, in the style of the four final ones.
 
-Save each as WebP, 1672×941 or larger at 16:9, under 500 KB. The page puts white text at the bottom left and a glass
-panel over the right third, so nothing essential may sit only there, and the lower left has to stay calm.
+## What the four final pictures share
 
-## Classic: the bomb goes down
+- One dominant colour each, which is the mode's accent on the page: icy blue (`war3`), toxic green (`zombie`),
+  red against blue on cream paper (`csdm`), sunset orange (`gungame`).
+- Large, believable figures close to the camera at the left or right edge, and the story in the middle distance.
+- Painted detail, cinematic light, one strong idea a picture.
+- The bottom fifth sinks into near-black, because the page puts white text there.
+- No text, logos or interface in the picture.
 
-> Painterly, highly detailed cinematic game key art, 16:9. A sun-bleached North African desert town at high noon,
-> inspired by the mood of a classic dust map: sandstone walls, tall weathered green wooden double doors, stacked crates,
-> a stone arch, a strip of hard cobalt-blue sky. Low camera, almost on the ground. In the near foreground, slightly
-> right of centre, a masked fighter in a worn olive jacket and headscarf kneels in profile over an improvised bomb with
-> a small red light, looking back over the shoulder. Far behind, small and sharp in the bright gap between the doors,
-> two counter-terrorist officers in navy gear enter with rifles raised and long shadows. Hard white sunlight, crisp
-> black shadows, dust in the air, warm sand against cobalt. The lower left is quiet, shaded ground. No text, no logos,
-> no watermark, no user interface.
+No two pictures may share a layout, a time of day or a palette.
 
-## Quake 3: over the void
+## How to make one
 
-> Painterly, highly detailed cinematic science-fantasy key art, 16:9. A dizzying view straight down and slightly tilted
-> onto a floating gothic arena of black iron and bone, broken into platforms over a bottomless violet-black void with
-> cold stars. An armoured gladiator of original design, scarred steel and glowing cyan visor, bursts up towards the
-> camera on the blast of their own rocket, body foreshortened, heavy launcher in one hand. A thin electric-green beam
-> cuts the whole picture diagonally and just misses them; a second fighter, tiny, stands at its source far below.
-> Acid green, cyan and violet, one small crimson explosion, no desert, no daylight, no horizon. The lower left falls
-> away into empty dark void. No text, no logos, no watermark, no user interface, no existing game characters.
+Give the image model one of the final pictures as a style reference where it takes one, then the style line and the
+picture's brief. Ask for 16:9, 1672×941 or larger. Save the result under this folder with the name in the heading
+(`classic`, `q3ffa`, `q3tdm`, `q3duel`, `q3ctf`), in any format: it is converted to WebP under 500 KB when it goes
+into `apps/server/src/assets/art/`.
+
+**Style line, first in every prompt:**
+
+> Painterly, highly detailed cinematic game key art, 16:9 widescreen. Dramatic light, rich texture, believable people
+> and gear. One dominant colour for the whole picture. The bottom fifth of the picture fades into near-black shadow.
+> No text, no letters, no numbers, no logos, no watermark, no user interface, no characters from existing games.
+
+## `classic`: the defuse (warm sand, accent `#f0b35a`)
+
+> A sun-bleached North African desert town at high noon: sandstone walls, a stone arch, tall weathered green wooden
+> double doors, stacked wooden crates, a strip of hard cobalt-blue sky. Low camera, almost on the ground. In the
+> foreground at the left, a counter-terrorist officer in navy gear and helmet kneels over an improvised bomb strapped
+> to a crate, cutters in a gloved hand, a small red light on the device glowing on their visor. Behind them a second
+> officer stands guard with a rifle raised towards the arch. Far off, small and sharp on a rooftop against the sky, a
+> masked fighter in a headscarf takes aim. Hard white sunlight, crisp black shadows, dust hanging in the air. Dominant
+> colour: warm sand and amber, with cobalt only in the sky.
+
+## `q3ffa`: everyone for themselves (lava red, accent `#ff6b4a`)
+
+> A vast gothic arena hall of black iron and carved stone, built over a lake of molten lava, with chains and broken
+> walkways. Four gladiators of original design, each different (a scarred cyborg soldier, a skeletal knight in rusted
+> plate, an armoured woman with a cropped mohawk, a hulking horned alien), all firing at one another at once from
+> different heights. The cyborg is large in the foreground at the right, turning with a heavy rocket launcher; rocket
+> trails and a plasma bolt cross the middle of the picture; one fighter is caught in mid-jump over the lava. No sky,
+> no daylight. Dominant colour: lava red and ember orange against black.
+
+## `q3tdm`: two teams (teal, accent `#3fd0c0`)
+
+> A flooded industrial sci-fi station lit by teal reactor light, with wet steel floors, pipes, mist and a long bridge
+> across a deep shaft. In the foreground at the left, three armoured soldiers of original design advance shoulder to
+> shoulder as one squad, seen from a three-quarter back view, teal strips glowing on their armour, weapons levelled.
+> On the far side of the bridge the rival squad of three stands as dark silhouettes in the mist with dim amber lights.
+> The moment before both sides open fire. Dominant colour: teal and deep sea green, with a few small amber points.
+
+## `q3duel`: one on one (gold, accent `#e6c14a`)
+
+> A round stone duelling pit inside an ancient temple, ringed by burning braziers and tall statues, shafts of golden
+> light falling through dust from openings high above. Seen over the shoulder of one duellist, who stands very large
+> at the left edge with their back to us, in battered bronze armour, a long railgun lowered at their side. Across the
+> empty sand of the pit, small and sharp in the centre under a golden gateway, the single opponent waits in dark
+> armour, weapon lowered too. Nobody else in the picture. Stillness before the first shot. Dominant colour: gold and
+> dark bronze.
+
+## `q3ctf`: bring their flag home (violet, accent `#b48cff`)
+
+> Two gothic fortresses floating in a violet void full of stars and nebula, joined by a narrow broken bridge. A
+> runner of original design in light armour leaps a gap in the bridge straight towards the camera, body
+> foreshortened, a long plain banner without any emblem streaming behind them from a pole on their back. Two thin
+> energy beams from the far fortress just miss them; small pursuers are on the bridge far behind. At the right edge
+> in the foreground, a teammate crouches with a weapon, covering the runner. Dominant colour: violet and indigo, with
+> a little magenta in the beams.
+
+## When a picture arrives
+
+Add its name to `Picture` in `apps/server/src/games/game.ts`, put the WebP in `apps/server/src/assets/art/`, and set
+`picture` on its mode in the game's `game.ts`. Then match the mode's accent in `styles/_tokens.scss` to the picture.
