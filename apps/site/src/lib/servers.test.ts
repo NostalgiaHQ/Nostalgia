@@ -1,11 +1,15 @@
-import { REGISTRY_PATH, type ListedServer } from "@frag16/protocol";
+import { ALL_GAMES_QUERY, type ListedGameServer, LISTED_GAMES, QUAKE3_MODES, REGISTRY_PATH } from "@frag16/protocol";
 import { describe, expect, it } from "vitest";
 import {
   ago,
+  blocks,
   count,
   fill,
+  GAME_ORDER,
+  gameOfMode,
   isFull,
   modeChoices,
+  modeText,
   people,
   playersText,
   readView,
@@ -16,7 +20,10 @@ import {
 } from "./servers";
 import { LIST_PATH } from "./site";
 
-function server(fields: Partial<ListedServer>): ListedServer {
+type Cs16Server = Extract<ListedGameServer, { game: "cs16" }>;
+type Quake3Server = Extract<ListedGameServer, { game: "quake3" }>;
+
+function server(fields: Partial<Cs16Server>): Cs16Server {
   return {
     id: "abcdefghjk",
     address: "203.0.113.7:27015",
@@ -26,6 +33,7 @@ function server(fields: Partial<ListedServer>): ListedServer {
     players: 0,
     bots: 0,
     slots: 16,
+    game: "cs16",
     mode: "classic",
     version: "0.1.0",
     since: 0,
@@ -33,6 +41,18 @@ function server(fields: Partial<ListedServer>): ListedServer {
     ...fields,
   };
 }
+
+const arena = (fields: Partial<Quake3Server>): Quake3Server => ({
+  ...server({}),
+  address: "203.0.113.7:27960",
+  name: "Arena",
+  map: "q3dm17",
+  slots: 8,
+  game: "quake3",
+  mode: "q3ffa",
+  edition: "demo",
+  ...fields,
+});
 
 const none = { query: "", hideEmpty: false, hideFull: false, mode: "all" } as const;
 
@@ -92,8 +112,12 @@ describe("the server list", () => {
       { mode: "war3", count: 1 },
       { mode: "csdm", count: 0 },
       { mode: "gungame", count: 0 },
+      { mode: "q3ffa", count: 0 },
+      { mode: "q3tdm", count: 0 },
+      { mode: "q3duel", count: 0 },
+      { mode: "q3ctf", count: 0 },
     ]);
-    expect(modeChoices(all, { ...none, query: "night" }).map((c) => c.count)).toEqual([1, 0, 1, 0, 0, 0]);
+    expect(modeChoices(all, { ...none, query: "night" }).map((c) => c.count)).toEqual([1, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
   });
 
   it("offers Other mode only while a server has one, or it's chosen", () => {
@@ -155,6 +179,62 @@ describe("the server list", () => {
   });
 });
 
+describe("a block for each game", () => {
+  const dust = server({ id: "dust000000", name: "Dust", players: 9 });
+  const zombie = server({ id: "zomb000000", name: "Night", players: 3, mode: "zombie", map: "zm_ice_attack" });
+  const yard = arena({ id: "yard000000", name: "The Yard", players: 5, bots: 1 });
+  const duel = arena({ id: "duel000000", name: "Duels", players: 6, mode: "q3duel", map: "q3tourney2" });
+  const all = [zombie, yard, dust, duel];
+  const names = (filters: Partial<typeof none> | { mode: "q3duel" | "zombie" | "unknown" } | { query: string }) =>
+    blocks(all, { ...none, ...filters }).map((block) => [block.game, ...block.servers.map((s) => s.name)]);
+
+  it("keeps each game's servers together, with everyone online counted whatever the filters hide", () => {
+    expect(names({})).toEqual([
+      ["cs16", "Dust", "Night"],
+      ["quake3", "Duels", "The Yard"],
+    ]);
+    expect(blocks(all, { ...none, query: "yard" }).map((block) => block.online)).toEqual([
+      { servers: 2, people: 12 },
+      { servers: 2, people: 10 },
+    ]);
+  });
+
+  it("shows one game's block alone once one of its modes is chosen", () => {
+    expect(names({ mode: "q3duel" })).toEqual([["quake3", "Duels"]]);
+    expect(names({ mode: "zombie" })).toEqual([["cs16", "Night"]]);
+    expect(names({ mode: "unknown" })).toEqual([["cs16"], ["quake3"]]);
+  });
+
+  it("says which files a Quake III Arena server runs on, and finds servers by it", () => {
+    const flags = arena({ id: "flag000000", name: "Flags", mode: "q3ctf", edition: "full" });
+    expect([yard, flags, dust].map(modeText)).toEqual([
+      "Free for All · Demo",
+      "Capture the Flag · Full game",
+      "Classic",
+    ]);
+    expect(modeText(arena({ edition: undefined }))).toBe("Free for All");
+    expect(visible([yard, flags, dust], { ...none, query: "full game" }).map((s) => s.name)).toEqual(["Flags"]);
+  });
+
+  it("says why a block is empty", () => {
+    expect(blocks([dust], none)[1]?.note).toBe(
+      "No Quake III Arena servers online right now. Host one, and it shows up here.",
+    );
+    expect(blocks(all, { ...none, query: "tourney" }).map((block) => block.note)).toEqual([
+      "None of the 2 servers match.",
+      "",
+    ]);
+    expect(blocks([dust], { ...none, query: "nuke" })[0]?.note).toBe("The one server online doesn't match.");
+  });
+
+  it("knows each mode's game, and every game and mode the registry lists", () => {
+    expect(GAME_ORDER).toEqual([...LISTED_GAMES]);
+    for (const mode of QUAKE3_MODES) expect(gameOfMode(mode)).toBe("quake3");
+    expect([gameOfMode("gungame"), gameOfMode("all"), gameOfMode("unknown")]).toEqual(["cs16", undefined, undefined]);
+    expect(readView("?mode=q3ctf").mode).toBe("q3ctf");
+  });
+});
+
 it("asks the registry for its list at the path the Worker serves", () => {
-  expect(LIST_PATH).toBe(REGISTRY_PATH);
+  expect(LIST_PATH).toBe(REGISTRY_PATH + ALL_GAMES_QUERY);
 });

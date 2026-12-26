@@ -8,8 +8,11 @@ export const IMAGE = "ghcr.io/tautvydasderzinskas/frag16-server";
 /** Another way to join: a Xash3D FWGS client with CS16Client, and the player's own game files. */
 export const XASH_CLIENT = "https://github.com/FWGS/cs16-client#installation";
 
-/** The registry's list (`REGISTRY_PATH` in @frag16/protocol), written out so the pages don't bundle Zod. */
-export const LIST_PATH = "/api/servers";
+/**
+ * The registry's list of every game's servers (`REGISTRY_PATH` and `ALL_GAMES_QUERY` in @frag16/protocol), written out so
+ * the pages don't bundle Zod.
+ */
+export const LIST_PATH = "/api/servers?games=all";
 
 /** The installers keep their file names on every release, so `latest/download/` always fetches the newest. */
 const latest = (file: string) => `${RELEASES}/latest/download/${file}`;

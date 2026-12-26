@@ -1,9 +1,9 @@
 // The server list from the registry Worker, on the site's own origin.
-import type { ServerList } from "@frag16/protocol";
+import type { GameServerList } from "@frag16/protocol";
 import { LIST_PATH } from "../lib/site";
 
-export async function fetchServers(signal?: AbortSignal): Promise<ServerList> {
+export async function fetchServers(signal?: AbortSignal): Promise<GameServerList> {
   const response = await fetch(LIST_PATH, { signal, headers: { accept: "application/json" } });
   if (!response.ok) throw new Error(`The server list answered ${response.status}.`);
-  return (await response.json()) as ServerList;
+  return (await response.json()) as GameServerList;
 }
