@@ -112,7 +112,13 @@ test('only a same-origin play page can request a ticket, including through an HT
 
 test("the play page is loaded from the image's play folder, when it has one", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-play-'))
-  const context: PlayContext = { dir, game: '/data/game', server: '/data/engine-v1/cstrike', running: () => null }
+  const context: PlayContext = {
+    dir,
+    mod: 'cstrike',
+    game: '/data/game',
+    server: '/data/engine-v1/cstrike',
+    running: () => null
+  }
   assert.equal(loadPlay(context), undefined)
   fs.writeFileSync(path.join(dir, 'host.cjs'), 'exports.createPlayHost = context => ({ context, request() {} })')
   const host = loadPlay(context) as PlayHost & { context: PlayContext }

@@ -37,16 +37,8 @@ import { ALL_MAPS, DEMO_MAPS, mapGroups, mapsFor, startingMaps } from '../src/ga
 import { formatLimit, limitSteps, limitUnused, stepLimit } from '../src/games/quake3/options.ts'
 import { pk3 } from '../src/games/quake3/pk3.ts'
 import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3/query.ts'
-import {
-  begin,
-  changeMap,
-  configure,
-  editionPlayed,
-  online,
-  type Quake3Run,
-  rotate,
-  WARNING
-} from '../src/games/quake3/run.ts'
+import { begin, changeMap, configure, editionPlayed, online, type Quake3Run, rotate } from '../src/games/quake3/run.ts'
+import { WARNING } from '../src/games/rotation.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
 import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
 import { builds as cs16Builds, tar } from '../src/main/runtime.ts'
@@ -369,10 +361,12 @@ test(
     await developerBuild(undefined, () => installStamped(seed, pin))
     assert.equal(fs.readFileSync(path.join(seed, STAMP), 'utf8'), engineDigest(seed) + '\n')
 
-    const seeds = { cs16: temp('counter-strike'), quake3: seed }
+    const engine = temp('counter-strike')
+    const seeds = { cs16: engine, quake3: seed, hldm: engine }
     assert.equal(imageEngine('quake3', seeds), seed)
     assert.equal(imageEngine('quake3', { ...seeds, quake3: temp('none') }), null, 'a build outside the image has none')
-    assert.equal(imageEngine('cs16', seeds), seeds.cs16, "Counter-Strike's is always asked for")
+    assert.equal(imageEngine('cs16', seeds), engine, "Counter-Strike's is always asked for")
+    assert.equal(imageEngine('hldm', seeds), engine, 'and so is the one Half-Life shares with it')
 
     const root = path.join(temp('engine'), 'engine-v1')
     write(path.join(root, 'home', 'demoq3', 'q3config_server.cfg'), 'kept')

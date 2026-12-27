@@ -9,12 +9,12 @@ import type { GameId } from '../shared/games.ts'
 export const STAMP = '.nostalgia-engine'
 
 /**
- * The image's engine for a server of `game`, from the folder the image keeps each game's in. Counter-Strike's is always
- * there. Another game's may be missing from a build run outside the image, which then installs one itself.
+ * The image's engine for a server of `game`, from the folder the image keeps each game's in. Counter-Strike's, which
+ * Half-Life runs on too, is always there. Another game's may be missing from a build run outside the image, which then installs one itself.
  */
 export function imageEngine(game: GameId, seeds: Readonly<Record<GameId, string>>): string | null {
   const seed = seeds[game]
-  return game === 'cs16' || fs.existsSync(path.join(seed, STAMP)) ? seed : null
+  return game !== 'quake3' || fs.existsSync(path.join(seed, STAMP)) ? seed : null
 }
 
 const read = (file: string) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined)

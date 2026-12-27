@@ -9,6 +9,7 @@ import type { Server } from '../main/server.ts'
 import type { SteamDownload } from '../main/steam-download.ts'
 import type { SiteState } from '../main/site-content.ts'
 import type { GameView } from '../shared/games.ts'
+import type { Mod } from './goldsrc/query.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type {
   channels,
@@ -117,8 +118,8 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   /** What the game adds to the status frag16.com's list shows. */
   status?(): GameStatus
   /**
-   * What frag16.com's play page may know of this server while it is listed, as it is now. Without it the page gets
-   * Counter-Strike's (main/controller.ts).
+   * What frag16.com's play page may know of this server while it is listed, as it is now. A GoldSrc game (`mod`) has
+   * none of its own: the controller answers for it (main/controller.ts).
    */
   site?(): SiteState
   /** Settings were read from disk and checked; true writes the checked ones back, as after an upgrade of their form. */
@@ -168,6 +169,8 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
   /** The engine's name, as the log says it. */
   engine: string
   runtime: GameEngine
+  /** A GoldSrc game's folder in Valve's game data. Its play page is the browser client apps/play builds. */
+  mod?: Mod
   /** This host can download the game's own files: `steam` is SteamCMD, where it has it. */
   canDownload(steam?: readonly string[]): boolean
   /** What a host that can't download them is told. A game any host can download has none. */

@@ -37,7 +37,7 @@ import { stdioLink } from '../src/main/console.ts'
 import { library, metamodPlatform, moduleFile } from '../src/games/cs16/libraries.ts'
 import { plan, refreshConfig } from '../src/games/cs16/launch.ts'
 import { checkPort } from '../src/main/console.ts'
-import { parseInfo, parsePlayers, queryPlayers } from '../src/games/cs16/query.ts'
+import { parseInfo, parsePlayers, queryPlayers } from '../src/games/goldsrc/query.ts'
 import { botPath, build } from '../src/main/runtime.ts'
 import { type Run, schedule, Server } from '../src/main/server.ts'
 import { type Cs16Notes, notes } from '../src/games/cs16/run.ts'
@@ -223,10 +223,10 @@ test('server info identifies CS and ignores incomplete packets', () => {
     Buffer.from('Server\0de_dust2\0cstrike\0Counter-Strike\0'),
     Buffer.from([0, 0, 3, 16])
   ])
-  assert.deepEqual(parseInfo(packet), { name: 'Server', map: 'de_dust2', players: 3, slots: 16 })
-  for (let i = 0; i < packet.length; i++) assert.equal(parseInfo(packet.subarray(0, i)), undefined)
+  assert.deepEqual(parseInfo(packet, 'cstrike'), { name: 'Server', map: 'de_dust2', players: 3, slots: 16 })
+  for (let i = 0; i < packet.length; i++) assert.equal(parseInfo(packet.subarray(0, i), 'cstrike'), undefined)
   // Xash3D goes on with how many of the players are bots.
-  assert.equal(parseInfo(Buffer.concat([packet, Buffer.from([2, 0x64, 0x6d])]))?.bots, 2)
+  assert.equal(parseInfo(Buffer.concat([packet, Buffer.from([2, 0x64, 0x6d])]), 'cstrike')?.bots, 2)
 })
 
 test('UDP challenge, player details, negative scores and bot times', async t => {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { filesOf } from '../src/shared/games.ts'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -29,7 +30,7 @@ const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-
 
 /** Puts Valve's files where the servers look for them, as a finished download would. */
 function gameFiles(folder: string): void {
-  for (const file of ['valve/gfx.wad', 'cstrike/liblist.gam']) {
+  for (const file of ['valve/gfx.wad', 'valve/liblist.gam', 'cstrike/liblist.gam']) {
     fs.mkdirSync(path.dirname(path.join(folder, file)), { recursive: true })
     fs.writeFileSync(path.join(folder, file), '')
   }
@@ -372,8 +373,8 @@ test('the game data downloads once for every server, and no server starts while 
     assert.deepEqual(seen, [{ stage: 'downloading', done: 1, total: 2 }, null])
     assert.deepEqual(
       news,
-      seen.map(progress => ({ game: 'cs16', progress })),
-      'the container page hears which game it is'
+      seen.flatMap(progress => ['cs16', 'hldm'].map(game => ({ game, progress }))),
+      'the container page hears which games it is for'
     )
     assert.equal(instance.view().gameData.cs16.found, true)
     assert.equal(instance.get(2)!.snapshot().gameData.found, true)
@@ -408,11 +409,46 @@ test("each game's files have their folder in the container, which a server's set
         downloading: false,
         folder: folder('quake3'),
         fullGame: { step: 'none', busy: false }
-      }
+      },
+      hldm: { found: false, steam: false, downloading: false, folder: folder('hldm') }
     })
     gameFiles(folder('cs16'))
     assert.equal(instance.view().gameData.cs16.found, true)
     assert.equal(instance.get(2)!.snapshot().gameData.found, true)
+  } finally {
+    await instance.close()
+  }
+})
+
+test("Half-Life's files come with Counter-Strike's: one download, which the servers and the page of both hear of", async () => {
+  const data = temp('volume')
+  const game = path.join(data, 'game')
+  let downloads = 0
+  const instance = createFleet({
+    data,
+    folder: id => (filesOf(id) === 'cs16' ? game : path.join(data, id)),
+    webPort: 8080,
+    steam: ['steamcmd'],
+    host: { bundle: null, hasTray: false },
+    download: async (_steam, folder, _log, _signal, progress) => {
+      downloads++
+      progress({ stage: 'downloading', done: 1, total: 2 })
+      await new Promise(resolve => setTimeout(resolve, 5))
+      gameFiles(folder)
+    }
+  })
+  try {
+    const heard: string[] = []
+    instance.events.on('progress', ({ game }: { game: string }) => heard.push(game))
+    await add(instance, { ...draft, mode: 'hlffa' })
+    assert.equal(instance.get(2)!.settings().folder, game)
+    await Promise.all([
+      instance.handlers.downloadGame({ game: 'hldm' }),
+      instance.handlers.downloadGame({ game: 'cs16' })
+    ])
+    assert.equal(downloads, 1)
+    assert.deepEqual(heard, ['cs16', 'hldm'])
+    assert.ok(instance.view().gameData.hldm.found && instance.view().gameData.cs16.found)
   } finally {
     await instance.close()
   }

@@ -6,16 +6,15 @@ import type { GameRun, Launch, RunTools } from '../driver.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
 import { checkData } from './launch.ts'
 import { mapsFor } from './maps.ts'
+import { announceThenChange, type Announced, type Due } from '../rotation.ts'
 import type { Edition, Limits, Quake3Settings } from './settings.ts'
 
 /** What Quake III Arena remembers about a running server. */
-export type Quake3Notes = {
+export type Quake3Notes = Announced & {
   /** The files it started with. The full game may arrive in its folder meanwhile: it plays that from its next start. */
   edition: Edition | null
   /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
   seen: Map<string, number>
-  /** The map change players were told of, so they are told once. */
-  announced?: string
 }
 
 export type Quake3Run = GameRun<Quake3Settings, Quake3Notes>
@@ -34,9 +33,6 @@ export function editionPlayed(run: GameRun | null, folder: string): Edition | nu
   const notes = run?.settings.game === 'quake3' ? (run.notes as Quake3Notes | undefined) : undefined
   return notes?.edition ?? editionIn(folder)
 }
-
-/** How long before a rotation's map change the players are told, in milliseconds. */
-export const WARNING = 30_000
 
 const LIMIT_VARIABLES: Readonly<Record<keyof Limits, string>> = {
   frags: 'fraglimit',
@@ -78,30 +74,7 @@ export function online(run: Quake3Run, players: Player[] | undefined, now = Date
   return { roster }
 }
 
-/**
- * Carries out the rotation: tells the players the next map half a minute ahead, then changes to it. The game's own
- * limits only start the map again.
- */
-export function rotate(
-  run: Quake3Run,
-  { next, until, players }: { next: string; until: number; players: number },
-  tools: RunTools,
-  now = Date.now()
-): void {
-  const { notes } = run
-  const change = `${next} ${until}`
-  try {
-    if (now >= until) {
-      notes.announced = undefined
-      tools.changeMap(next)
-    } else if (until - now <= WARNING && players > 0 && notes.announced !== change) {
-      checkData(run.settings.folder, next, notes.edition)
-      notes.announced = change
-      run.link?.send(`say Next map: ${next}, in ${Math.ceil((until - now) / 1000)} seconds.`)
-    }
-  } catch (error) {
-    tools.log(error instanceof Error ? error.message : String(error), 'error')
-    // The map that can't be changed to gets its time again, so the log isn't filled with the same failure.
-    run.mapSince = now
-  }
+/** Carries out the rotation. The game's own limits only start the map again. */
+export function rotate(run: Quake3Run, due: Due, tools: RunTools, now = Date.now()): void {
+  announceThenChange(run, due, map => checkData(run.settings.folder, map, run.notes.edition), tools, now)
 }

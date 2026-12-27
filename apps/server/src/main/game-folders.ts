@@ -1,8 +1,9 @@
 // Where the desktop app's servers read each game's own files: Counter-Strike's from the folder its host chose, which
-// this remembers for every server, and any other game's from a folder of the app's own.
+// this remembers for every server, and any other game's from a folder of the app's own. Half-Life's are in Counter-Strike's
+// folder (filesOf).
 import fs from 'node:fs'
 import path from 'node:path'
-import { GAME_IDS, type GameId } from '../shared/games.ts'
+import { filesOf, GAME_IDS, type GameId } from '../shared/games.ts'
 
 /** The chosen folders, by game. */
 export const FOLDERS_FILE = 'folders.json'
@@ -48,5 +49,11 @@ export function createGameFolders(data: string, found?: string): GameFolders {
     if (typeof folder === 'string' && folder) keep('cs16', folder)
     else if (found && fs.existsSync(found)) chosen.set('cs16', found)
   }
-  return { of: game => chosen.get(game) ?? (game === 'cs16' ? '' : path.join(data, game)), keep }
+  return {
+    of: game => {
+      const owner = filesOf(game)
+      return chosen.get(owner) ?? (owner === 'cs16' ? '' : path.join(data, owner))
+    },
+    keep: (game, folder) => keep(filesOf(game), folder)
+  }
 }

@@ -4,6 +4,9 @@
 import { cs16 } from '../games/cs16/game.ts'
 import type { Cs16Settings, Cs16View } from '../games/cs16/settings.ts'
 import type { Game as AnyGame, ModeInfo } from '../games/game.ts'
+import { hldm } from '../games/hldm/game.ts'
+import type { HldmMode } from '../games/hldm/modes.ts'
+import type { HldmSettings, HldmView } from '../games/hldm/settings.ts'
 import { quake3 } from '../games/quake3/game.ts'
 import type { Quake3Mode } from '../games/quake3/modes.ts'
 import type { Quake3Settings, Quake3View } from '../games/quake3/settings.ts'
@@ -20,15 +23,19 @@ export type {
   Section
 } from '../games/game.ts'
 
-export const GAMES = { cs16, quake3 } as const satisfies Record<string, AnyGame>
+export const GAMES = { cs16, quake3, hldm } as const satisfies Record<string, AnyGame>
 export type GameId = keyof typeof GAMES
 /** A server's settings: what every server has (CommonSettings) and its game's own, told apart by `game`. */
-export type Settings = Cs16Settings | Quake3Settings
+export type Settings = Cs16Settings | Quake3Settings | HldmSettings
 /** The settings of a server running `Mode`: its game's. */
-export type SettingsIn<Mode extends GameMode> = Mode extends Quake3Mode ? Quake3Settings : Cs16Settings
+export type SettingsIn<Mode extends GameMode> = Mode extends Quake3Mode
+  ? Quake3Settings
+  : Mode extends HldmMode
+    ? HldmSettings
+    : Cs16Settings
 export type Game = AnyGame<GameId, Settings>
 /** What a game's pages get beyond the common snapshot. */
-export type GameView = Cs16View | Quake3View
+export type GameView = Cs16View | Quake3View | HldmView
 /**
  * A snapshot's game part: the server's game, its settings and its game's view of it. `game` is the settings' own,
  * named at the top so that code can tell one game's snapshot from another's.
@@ -36,10 +43,17 @@ export type GameView = Cs16View | Quake3View
 export type GameSnapshot =
   | ({ game: 'cs16'; settings: Cs16Settings } & Cs16View)
   | ({ game: 'quake3'; settings: Quake3Settings } & Quake3View)
+  | ({ game: 'hldm'; settings: HldmSettings } & HldmView)
 /** Saved with each server, so an id is never renamed. */
 export const GAME_IDS = Object.keys(GAMES) as GameId[]
 
 export const isGameId = (value: unknown): value is GameId => GAME_IDS.includes(value as GameId)
+
+/** The game whose folder and download a game's own files are in: itself, unless another game's bring them too. */
+export const filesOf = (id: GameId): GameId => {
+  const shared = (GAMES[id] as Game).files.sharedWith
+  return isGameId(shared) ? shared : id
+}
 
 const byMode = new Map(
   Object.values(GAMES as Record<GameId, Game>).flatMap(game =>

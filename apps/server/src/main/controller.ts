@@ -175,15 +175,14 @@ export function createController(host: Host) {
     const { own, packFiles } = served()
     // Only a listed server has anything for frag16.com's play page.
     const dir = listed && host.registry ? host.directDir : undefined
-    const folders = !!dir && { dir, game: running().folder, server: own, pack: packFiles }
-    const counterStrike = folders
-      ? (): SiteState => ({
-          game: 'cs16',
-          folders,
-          server: playServer({ state: server.state, settings: running() })
-        })
-      : undefined
-    const site = counterStrike && (control.site ?? counterStrike)
+    const { game } = settings
+    const { mod } = driver
+    const folders = dir && mod && { dir, mod, game: running().folder, server: own, pack: packFiles }
+    const goldSrc =
+      folders && game !== 'quake3'
+        ? (): SiteState => ({ game, folders, server: playServer({ state: server.state, settings: running() }) })
+        : undefined
+    const site = dir ? (control.site ?? goldSrc) : undefined
     const bind = lan ? '0.0.0.0' : '127.0.0.1'
     const open = shared
       ? await shared.attach(port, bind, routes, site, registry.refresh, host.install === 'docker').then(

@@ -5,7 +5,7 @@
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import path from 'node:path'
-import { GAME_IDS, type GameId, GAMES, isGameId, modeOf, requireLicence, withMode } from '../shared/games.ts'
+import { filesOf, GAME_IDS, type GameId, GAMES, isGameId, modeOf, requireLicence, withMode } from '../shared/games.ts'
 import { isGameMode } from '../shared/modes.ts'
 import { nextPort, portProblem, type PortUser } from '../shared/ports.ts'
 import type {
@@ -252,9 +252,11 @@ export function createFleet(options: FleetOptions) {
   /** The servers of a game: they hear of its files' download, which the others have no part in. */
   const serversOf = (game: GameId): Controller[] =>
     [...controllers.values()].filter(controller => controller.settings().game === game)
-  /** Each game's own files: one folder and one download for every server of the game. */
+  /** The games whose files are in the same folder as this one's, itself among them. */
+  const together = (game: GameId): GameId[] => GAME_IDS.filter(other => filesOf(other) === filesOf(game))
+  /** Each game's own files: one folder and one download for every server that reads them. */
   const gameData = new Map<GameId, SharedGameData>(
-    GAME_IDS.map(game => [
+    GAME_IDS.filter(game => filesOf(game) === game).map(game => [
       game,
       createGameData({
         driver: driverOf(game),
@@ -262,15 +264,17 @@ export function createFleet(options: FleetOptions) {
         steam: options.steam,
         run: options.download,
         progress: value => {
-          for (const controller of serversOf(game)) controller.server.emit('progress', value)
-          events.emit('progress', { game, progress: value } satisfies GameProgress)
+          for (const reader of together(game)) {
+            for (const controller of serversOf(reader)) controller.server.emit('progress', value)
+            events.emit('progress', { game: reader, progress: value } satisfies GameProgress)
+          }
         },
         changed: refresh
       })
     ])
   )
   const dataOf = (game: GameId): SharedGameData => {
-    const shared = gameData.get(game)
+    const shared = gameData.get(filesOf(game))
     if (!shared) throw Error('Choose a game this version of Nostalgia Server runs.')
     return shared
   }
@@ -343,7 +347,9 @@ export function createFleet(options: FleetOptions) {
     const { choose } = options
     if (!isGameId(game) || !choose?.games.includes(game)) throw Error('This host keeps that game’s files itself.')
     const idle = () => {
-      const running = serversOf(game).find(controller => controller.active())
+      const running = together(game)
+        .flatMap(serversOf)
+        .find(controller => controller.active())
       if (running) throw Error(`Stop ${running.settings().name} first.`)
     }
     idle()
@@ -354,7 +360,7 @@ export function createFleet(options: FleetOptions) {
     // One may have been started while the host was choosing.
     idle()
     choose.keep(game, chosen)
-    for (const controller of serversOf(game)) controller.moved()
+    for (const controller of together(game).flatMap(serversOf)) controller.moved()
     refresh()
     return view()
   }

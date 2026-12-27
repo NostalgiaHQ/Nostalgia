@@ -17,7 +17,7 @@ import { defaults } from '../src/main/config.ts'
 import { validate } from './cs16.ts'
 import type { ConsoleKind } from '../src/main/console.ts'
 import { plan } from '../src/games/cs16/launch.ts'
-import { query } from '../src/games/cs16/query.ts'
+import { query } from '../src/games/goldsrc/query.ts'
 import { botsInstalled, install, installBots, installed } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
 
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
     const online = await until(
       'the server to answer queries',
       90,
-      () => server.state.status === 'Online' && query(PORT)
+      () => server.state.status === 'Online' && query(PORT, 'cstrike')
     )
     console.log('Online:', online)
     if (BUNDLE) {
@@ -80,7 +80,7 @@ async function main(): Promise<void> {
     }
 
     // Fill to 4 on an empty server that doesn't wait for a person: 4 bots.
-    await until('4 bots', 120, async () => (await query(PORT))?.bots === 4)
+    await until('4 bots', 120, async () => (await query(PORT, 'cstrike'))?.bots === 4)
     console.log('4 bots joined.')
 
     // Saving while running goes through the server's console: the name at once, then the bot quota.
@@ -90,8 +90,8 @@ async function main(): Promise<void> {
       bots: { ...settings.bots, fill: 2 }
     }
     server.configure(renamed)
-    await until('the new name', 20, async () => (await query(PORT))?.name === renamed.name)
-    await until('2 bots after lowering the fill', 90, async () => (await query(PORT))?.bots === 2)
+    await until('the new name', 20, async () => (await query(PORT, 'cstrike'))?.name === renamed.name)
+    await until('2 bots after lowering the fill', 90, async () => (await query(PORT, 'cstrike'))?.bots === 2)
     console.log('Live changes reached the server.')
 
     assert.ok(
@@ -109,7 +109,7 @@ async function main(): Promise<void> {
     ])
     assert.equal(engine.signalCode, null, 'the engine quit when told to, without being killed')
     assert.equal(server.state.status, 'Offline')
-    assert.equal(await query(PORT), undefined)
+    assert.equal(await query(PORT, 'cstrike'), undefined)
     console.log('Live server checks passed.')
   } finally {
     // Never leave a server behind, whatever failed.

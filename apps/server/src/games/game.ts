@@ -48,6 +48,8 @@ export type FullGameInfo = {
 export type GameFiles = {
   /** What a host who brings its own copy puts in the game folder: "a folder that holds valve and cstrike". */
   own: string
+  /** The game whose folder and download have these files too, by its id. */
+  sharedWith?: string
   /** What its engine's download brings, as the first-run window says it. */
   engine: string
   /**

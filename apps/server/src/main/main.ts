@@ -126,7 +126,7 @@ function configure() {
     data,
     folder: folders.of,
     choose: {
-      games: ['cs16'],
+      games: ['cs16', 'hldm'],
       ask: async game => {
         const { filePaths } = await dialog.showOpenDialog(win, {
           title: `Choose ${GAMES[game].files.own}`,

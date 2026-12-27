@@ -272,7 +272,7 @@ test('two game routes share a live QUIC listener, rotate together and detach ind
       },
       () => ({
         game: 'cs16',
-        folders: { dir: import.meta.dirname, game: '', server: '' },
+        folders: { dir: import.meta.dirname, mod: 'cstrike', game: '', server: '' },
         server: { ...state, mode: 'classic' }
       }),
       changed,

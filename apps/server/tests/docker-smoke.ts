@@ -14,7 +14,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { chromium } from 'playwright-core'
 import { build } from 'esbuild'
-import { parseInfo, query } from '../src/games/cs16/query.ts'
+import { parseInfo, query } from '../src/games/goldsrc/query.ts'
 import { PUBLISHED_PORTS } from '../src/shared/ports.ts'
 import type { Fleet, Snapshot, SnapshotOf } from '../src/shared/types.ts'
 
@@ -97,7 +97,7 @@ async function queryThroughWebTransport(play: string) {
       Array.from(Buffer.from('\xff\xff\xff\xffTSource Engine Query\0', 'latin1'))
     )
     assert.deepEqual(sockets, [])
-    return parseInfo(Buffer.from(bytes))
+    return parseInfo(Buffer.from(bytes), 'cstrike')
   } finally {
     await browser.close()
   }
@@ -286,7 +286,7 @@ async function main(): Promise<void> {
       90,
       async () => (await call<Snapshot>('snapshot')).state.status === 'Online'
     )
-    const info = await until('an answer to a query', 30, () => query(PORT))
+    const info = await until('an answer to a query', 30, () => query(PORT, 'cstrike'))
     assert.equal(info.name, snapshot.settings.name)
     const { logs } = await call<Snapshot>('snapshot')
     assert.ok(
@@ -297,7 +297,7 @@ async function main(): Promise<void> {
     await checkPlay(info.map)
     // A map of the pack, which each launch puts in the server's own cstrike folder, and the play page sends with its files.
     await call('changeMap', 'de_mirage')
-    await until('the server on de_mirage', 60, async () => (await query(PORT))?.map === 'de_mirage')
+    await until('the server on de_mirage', 60, async () => (await query(PORT, 'cstrike'))?.map === 'de_mirage')
     await checkPlay('de_mirage')
     await call('stop')
     await until('the server to stop', 20, async () => (await call<Snapshot>('snapshot')).state.status === 'Offline')
@@ -322,7 +322,7 @@ async function main(): Promise<void> {
       90,
       async () => (await call<Snapshot>('snapshot')).state.status === 'Online'
     )
-    await until('an answer to a query', 30, () => query(PORT))
+    await until('an answer to a query', 30, () => query(PORT, 'cstrike'))
     console.log('A new container starts the server that was running when the last one stopped.')
   })
   console.log('Docker image checks passed.')
