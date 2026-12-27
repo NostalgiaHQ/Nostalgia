@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PROFILES } from "./graphics";
 import { joinSetupFor } from "./join";
 import { defaultSetup } from "./setup";
-import { SPRAY_BYTES, SPRAY_FILE } from "./spray";
+import { SPRAY_BYTES, sprayFile } from "./spray";
 
 // A PNG's signature, padded to a size the engine takes.
 const png = new Uint8Array(4096);
@@ -52,7 +52,7 @@ describe("joining with the setup", () => {
     canvas.clientHeight = 2160;
     ratio = 1;
     expect(join.display?.pixelRatio?.()).toBe(0.5);
-    expect(join.files).toEqual([{ path: SPRAY_FILE, data: png }]);
+    expect(join.files).toEqual([{ path: sprayFile(), data: png }]);
     expect(join.commands).toContain("cl_logoext png");
   });
 
@@ -75,4 +75,19 @@ describe("joining with the setup", () => {
       expect(join.display?.pixelRatio?.()).toBe(2);
     }
   });
+});
+
+it("puts Half-Life's spray in its own folder, and looks up no country for its flagless scoreboard", async () => {
+  const detectCountry = vi.fn(async () => "LT");
+  const spray = new Uint8Array(SPRAY_BYTES.min);
+  const setup = await joinSetupFor(defaultSetup("Gordon"), {
+    mod: "valve",
+    canvas: { clientHeight: 720 },
+    devicePixelRatio: () => 1,
+    sprayPng: async () => spray,
+    detectCountry,
+  });
+  expect(setup.files).toEqual([{ path: "valve/logos/remapped.png", data: spray }]);
+  expect(detectCountry).not.toHaveBeenCalled();
+  expect(setup.commands?.join("\n")).not.toContain("setinfo");
 });

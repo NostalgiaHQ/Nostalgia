@@ -3,6 +3,7 @@
 // row makes the settings Custom. The frame rate and brightness (design/picture-settings.html, option A, without its
 // colours and sharpness: see docs/game-client.md, Frame rate) are taste, not speed against looks, so presets leave
 // them as they are.
+import type { GameMod } from "@nostalgia/protocol";
 import { useEffect, useRef, useState } from "react";
 import {
   ANISOTROPY,
@@ -206,40 +207,55 @@ export function PresetLink({ profile, onDisplay }: { profile: Profile; onDisplay
   );
 }
 
-export function EffectsSettings({ setup, onChange }: Props) {
+/** The effects Half-Life's client draws are few: most of these settings are Counter-Strike's client's. */
+export function EffectsSettings({ mod, setup, onChange }: Props & { mod: GameMod }) {
   const g = setup.graphics;
   const set = <K extends keyof Graphics>(key: K, value: Graphics[K]) => onChange(withSetting(setup, key, value));
   return (
     <div className={css.settings}>
       <Setting
         label="Muzzle-flash lighting"
-        hint="Shots and blasts light up the walls. Always on in Zombie Plague, for its flares"
+        hint={`Shots and blasts light up the walls${mod === "cstrike" ? ". Always on in Zombie Plague, for its flares" : ""}`}
         cost="CPU"
       >
         <Switch label="Muzzle-flash lighting" on={g.dynamicLights} onChange={(v) => set("dynamicLights", v)} />
       </Setting>
-      <Setting label="Player shadows" cost="CPU">
-        <Switch label="Player shadows" on={g.shadows} onChange={(v) => set("shadows", v)} />
-      </Setting>
-      <Setting
-        label="One model per team"
-        hint="Every terrorist and every counter-terrorist looks the same. Zombie Plague and Warcraft 3 servers turn it off"
-        cost="GPU"
-      >
-        <Switch label="One model per team" on={g.minModels} onChange={(v) => set("minModels", v)} />
-      </Setting>
-      <Setting label="Bullet impact sparks and dust" cost="CPU">
-        <Switch label="Bullet impact sparks and dust" on={g.impacts} onChange={(v) => set("impacts", v)} />
-      </Setting>
-      <Setting label="Gun smoke" cost="CPU">
-        <Switch label="Gun smoke" on={g.smoke} onChange={(v) => set("smoke", v)} />
-      </Setting>
-      <Setting label="Rain and snow" hint="On maps that have weather" cost="CPU">
-        <Switch label="Rain and snow" on={g.weather} onChange={(v) => set("weather", v)} />
-      </Setting>
-      <Setting label="Blood" hint="Server's follows the server. With Off you're sent none, so none is drawn" cost="CPU">
-        <Pick label="Blood" options={options(BLOOD, BLOOD_NAMES)} value={g.blood} onChange={(v) => set("blood", v)} />
-      </Setting>
+      {mod === "cstrike" && (
+        <>
+          {" "}
+          <Setting label="Player shadows" cost="CPU">
+            <Switch label="Player shadows" on={g.shadows} onChange={(v) => set("shadows", v)} />
+          </Setting>
+          <Setting
+            label="One model per team"
+            hint="Every terrorist and every counter-terrorist looks the same. Zombie Plague and Warcraft 3 servers turn it off"
+            cost="GPU"
+          >
+            <Switch label="One model per team" on={g.minModels} onChange={(v) => set("minModels", v)} />
+          </Setting>
+          <Setting label="Bullet impact sparks and dust" cost="CPU">
+            <Switch label="Bullet impact sparks and dust" on={g.impacts} onChange={(v) => set("impacts", v)} />
+          </Setting>
+          <Setting label="Gun smoke" cost="CPU">
+            <Switch label="Gun smoke" on={g.smoke} onChange={(v) => set("smoke", v)} />
+          </Setting>
+          <Setting label="Rain and snow" hint="On maps that have weather" cost="CPU">
+            <Switch label="Rain and snow" on={g.weather} onChange={(v) => set("weather", v)} />
+          </Setting>
+          <Setting
+            label="Blood"
+            hint="Server's follows the server. With Off you're sent none, so none is drawn"
+            cost="CPU"
+          >
+            <Pick
+              label="Blood"
+              options={options(BLOOD, BLOOD_NAMES)}
+              value={g.blood}
+              onChange={(v) => set("blood", v)}
+            />
+          </Setting>
+        </>
+      )}
       <Setting label="Bullet holes and blood" hint="None also hides the marks the map has painted on" cost="GPU">
         <Pick
           label="Bullet holes and blood"
@@ -248,14 +264,16 @@ export function EffectsSettings({ setup, onChange }: Props) {
           onChange={(v) => set("decals", v)}
         />
       </Setting>
-      <Setting label="Bodies stay" cost="GPU">
-        <Pick
-          label="Bodies stay"
-          options={options(BODIES, BODY_NAMES)}
-          value={g.bodies}
-          onChange={(v) => set("bodies", v)}
-        />
-      </Setting>
+      {mod === "cstrike" && (
+        <Setting label="Bodies stay" cost="GPU">
+          <Pick
+            label="Bodies stay"
+            options={options(BODIES, BODY_NAMES)}
+            value={g.bodies}
+            onChange={(v) => set("bodies", v)}
+          />
+        </Setting>
+      )}
     </div>
   );
 }

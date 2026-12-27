@@ -21,6 +21,7 @@ function put(path: string, data: string): void {
 async function serve(): Promise<string> {
   const host = createPlayHost({
     dir: join(dir, "play"),
+    mod: "cstrike",
     game: join(dir, "game"),
     server: join(dir, "server"),
     running: () => running,
@@ -38,7 +39,7 @@ beforeEach(() => {
   running = null;
   put("play/page/index.html", "<!doctype html><title>Play</title>");
   put("play/page/play.js", "start()");
-  put(`play/${LAYOUT.baseList}`, "# base\ncstrike/liblist.gam\n");
+  put(`play/base-files.txt`, "# base\ncstrike/liblist.gam\n");
   for (const file of ["xash.wasm", "filesystem_stdio.wasm", "libref_webgl2.wasm", "valve/extras.pk3"])
     put(`play/${LAYOUT.engine}/${file}`, file);
   put("game/cstrike/liblist.gam", "game");

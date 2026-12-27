@@ -1,3 +1,4 @@
+import type { GameMod } from "@nostalgia/protocol";
 import { type Dispatch, type SetStateAction, useId, useState } from "react";
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayPassword } from "@/lib/game/setup/playPassword";
@@ -59,6 +60,7 @@ function AdminPassword({ value, remember, problem, inClear, onChange }: AdminFie
 }
 
 type Props = {
+  mod: GameMod;
   setup: PlaySetup;
   setSetup: Dispatch<SetStateAction<PlaySetup>>;
   nameTaken: boolean;
@@ -68,7 +70,7 @@ type Props = {
   onSection: (section: "Spray" | "Crosshair") => void;
 };
 
-export function SetupProfile({ setup, setSetup, nameTaken, admin, contentBase, picture, onSection }: Props) {
+export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBase, picture, onSection }: Props) {
   const id = useId();
   const problem = nameProblem(setup.name);
   const hint =
@@ -92,24 +94,28 @@ export function SetupProfile({ setup, setSetup, nameTaken, admin, contentBase, p
             <small aria-hidden="true">{setup.name.length}/24</small>
           </span>
         </label>
-        <CountryPicker
-          value={setup.flag}
-          describedBy={id + "-flag"}
-          onChange={(flag) => setSetup((s) => ({ ...s, flag }))}
-        />
+        {mod === "cstrike" && (
+          <CountryPicker
+            value={setup.flag}
+            describedBy={id + "-flag"}
+            onChange={(flag) => setSetup((s) => ({ ...s, flag }))}
+          />
+        )}
       </div>
       {hint && (
         <p className={css.problem} id={id + "-hint"}>
           {hint}
         </p>
       )}
-      <p id={id + "-flag"}>
-        {setup.flag === "auto"
-          ? "Frag16.com estimates your country from your connection and shows its flag to other players."
-          : setup.flag === "hidden"
-            ? "No flag or country lookup. Pick a country to show its flag to other players."
-            : "Other players see the flag you chose, wherever you play."}
-      </p>
+      {mod === "cstrike" && (
+        <p id={id + "-flag"}>
+          {setup.flag === "auto"
+            ? "Frag16.com estimates your country from your connection and shows its flag to other players."
+            : setup.flag === "hidden"
+              ? "No flag or country lookup. Pick a country to show its flag to other players."
+              : "Other players see the flag you chose, wherever you play."}
+        </p>
+      )}
       {admin && <AdminPassword {...admin} />}
       <h3 className={css.group}>In-game appearance</h3>
       <div className={css.shortcuts}>
@@ -120,13 +126,15 @@ export function SetupProfile({ setup, setSetup, nameTaken, admin, contentBase, p
             <small>{spraySummary(setup.spray)}</small>
           </span>
         </button>
-        <button type="button" onClick={() => onSection("Crosshair")}>
-          <CrosshairPreview crosshair={setup.crosshair} />
-          <span>
-            <b>Crosshair</b>
-            <small>{crosshairSummary(setup.crosshair)}</small>
-          </span>
-        </button>
+        {mod === "cstrike" && (
+          <button type="button" onClick={() => onSection("Crosshair")}>
+            <CrosshairPreview crosshair={setup.crosshair} />
+            <span>
+              <b>Crosshair</b>
+              <small>{crosshairSummary(setup.crosshair)}</small>
+            </span>
+          </button>
+        )}
       </div>
     </>
   );

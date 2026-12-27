@@ -1,4 +1,5 @@
 // Which game files a browser needs to play one map. Pure: works on a file index, so it runs without a disk.
+import type { GameMod } from "@nostalgia/protocol";
 
 /** WADs every map loads whole (HUD, decals, fonts, sprays); texture WADs are trimmed to the map's textures. */
 export const FULL_WADS = new Set([
@@ -11,12 +12,25 @@ export const FULL_WADS = new Set([
 ]);
 
 /** Game-relative lookups resolve in the mod first, then in the base game, as the engine does. */
-const GAMES = ["cstrike", "valve"] as const;
+const FOLDERS: Readonly<Record<GameMod, readonly GameMod[]>> = { cstrike: ["cstrike", "valve"], valve: ["valve"] };
+
+/**
+ * The sounds sent whichever map is played, by folder, since they load on demand: all of Counter-Strike's (its radio and
+ * weapons), and of Half-Life's those a deathmatch can play. Its other 60 MB are the story's voices and monsters.
+ */
+const SOUNDS: Readonly<Record<GameMod, RegExp>> = {
+  cstrike: /^cstrike\/sound\//,
+  valve: /^valve\/sound\/(buttons|common|debris|doors|fans|hornet|items|plats|player|squeek|turret|weapons)\//,
+};
+/** Half-Life's player models: players pick theirs, so any can be in a match. The server names Counter-Strike's. */
+const PLAYER_MODELS = /^valve\/models\/player\/([^/]+)\/\1\.(mdl|bmp)$/;
 
 /** A file in the game data: its real path and size. `extra` marks an add-on's file (a map pack's), not the game's. */
 export type IndexedFile = { path: string; size: number; extra?: boolean };
 
 export type FileIndex = {
+  /** The game being played. */
+  mod: GameMod;
   /** Every file in the game data, by lower-case path (`cstrike/sound/x.wav`). */
   files: Map<string, IndexedFile>;
 };
@@ -24,7 +38,8 @@ export type FileIndex = {
 export type MapContext = {
   map: string;
   wads: string[];
-  sky: string | null;
+  /** Sky names: the map's own, and those of the maps a Half-Life server can change to (host.ts). */
+  skies: readonly string[];
   textures: string[];
   /** Paths named by the map's entities, relative to the game (`models/x.mdl`, `sound/x.wav`). */
   entityResources: string[];
@@ -47,17 +62,17 @@ export type Selection = {
 };
 
 /** The files by lower-case path. A later file takes an earlier one's path, as an add-on's file the game's. */
-export function indexFiles(list: Iterable<IndexedFile>): FileIndex {
+export function indexFiles(list: Iterable<IndexedFile>, mod: GameMod = "cstrike"): FileIndex {
   const files = new Map<string, IndexedFile>();
   for (const f of list) files.set(f.path.toLowerCase(), f);
-  return { files };
+  return { mod, files };
 }
 
-/** The real path of a game-relative file, looked up in cstrike/ then valve/. */
+/** The real path of a game-relative file, looked up in the game's folder, then in Half-Life's under it. */
 export function resolve(index: FileIndex, relative: string): string | undefined {
   const rel = relative.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
   if (rel.split("/").includes("..")) return undefined;
-  for (const game of GAMES) {
+  for (const game of FOLDERS[index.mod]) {
     const hit = index.files.get(`${game}/${rel}`);
     if (hit) return hit.path;
   }
@@ -88,8 +103,8 @@ export function overviewImages(lines: readonly string[]): string[] {
 const gameRelative = (path: string): string => path.slice(path.indexOf("/") + 1);
 
 /**
- * The files for `context.map`: the shared base list (what a client opens in any match), all Counter-Strike sounds
- * (radio and weapon sounds load on demand) but an add-on's, the map itself with its sky, overview, detail and custom resources,
+ * The files for `context.map`: the shared base list (what a client opens in any match), the game's sounds (SOUNDS) but
+ * an add-on's, Half-Life's player models, the map itself with its sky, overview, detail and custom resources,
  * whatever its entities name, and its texture WADs, to be trimmed.
  */
 export function selectMapFiles(index: FileIndex, context: MapContext, base: readonly string[]): Selection {
@@ -101,16 +116,19 @@ export function selectMapFiles(index: FileIndex, context: MapContext, base: read
 
   for (const path of base) add(index.files.get(path.toLowerCase())?.path);
   // An add-on's sounds go only with a map that names them, below.
-  for (const [key, f] of index.files) if (key.startsWith("cstrike/sound/") && !f.extra) add(f.path);
+  for (const [key, f] of index.files) {
+    if (f.extra) continue;
+    if (SOUNDS[index.mod].test(key) || (index.mod === "valve" && PLAYER_MODELS.test(key))) add(f.path);
+  }
 
   // maps/<map>.txt is the map's briefing, which the server sends with the map.
   for (const ext of ["bsp", "res", "txt"]) add(resolve(index, `maps/${map}.${ext}`));
   add(resolve(index, `maps/${map}_detail.txt`));
   add(resolve(index, `overviews/${map}.txt`));
   for (const image of overviewImages(context.overviewFile ?? [])) add(resolve(index, image));
-  if (context.sky) {
+  for (const sky of context.skies) {
     for (const side of ["up", "dn", "lf", "rt", "ft", "bk"]) {
-      for (const ext of ["tga", "bmp"]) add(resolve(index, `gfx/env/${context.sky}${side}.${ext}`));
+      for (const ext of ["tga", "bmp"]) add(resolve(index, `gfx/env/${sky}${side}.${ext}`));
     }
   }
   for (const line of context.resFile ?? []) {
@@ -128,7 +146,7 @@ export function selectMapFiles(index: FileIndex, context: MapContext, base: read
   const textureFiles = Array.from(files, (path) => modelTextureFile(gameRelative(path)));
   for (const textures of textureFiles) if (textures) add(resolve(index, textures));
 
-  for (const game of GAMES) {
+  for (const game of FOLDERS[index.mod]) {
     for (const wad of FULL_WADS) add(index.files.get(`${game}/${wad}`)?.path);
   }
   const trim: Selection["trim"] = [];
@@ -144,19 +162,21 @@ export function selectMapFiles(index: FileIndex, context: MapContext, base: read
 
 /**
  * Turns an engine file-open log into base-list entries: game files any match opens, without map-specific files
- * (maps, skies, WADs, overviews), engine caches and sounds (all Counter-Strike sounds are shipped anyway).
+ * (maps, skies, WADs, overviews), engine caches and the sounds shipped anyway (SOUNDS). Half-Life's list leaves out its
+ * menu's 18 MB of background pictures, which the page's own screens cover.
  */
-export function baseListFromLog(opened: readonly string[]): string[] {
+export function baseListFromLog(opened: readonly string[], mod: GameMod = "cstrike"): string[] {
   const out = new Set<string>();
   for (const raw of opened) {
     const path = raw.replace(/^\/rodir\//, "");
-    if (!/^(valve|cstrike)\/[^/]/.test(path)) continue;
+    if (!FOLDERS[mod].some((folder) => path.startsWith(`${folder}/`))) continue;
     const rel = path.slice(path.indexOf("/") + 1).toLowerCase();
     // Engine caches and ids (.fontcache, .xash_id) are hidden; the engine writes them itself.
     if (rel.split("/").some((part) => part.startsWith("."))) continue;
     if (/^(maps|overviews|media|logs|downloads|save)\//.test(rel) || rel.startsWith("gfx/env/")) continue;
+    if (mod === "valve" && (rel.startsWith("resource/background/") || PLAYER_MODELS.test(path))) continue;
     if (
-      path.startsWith("cstrike/sound/") ||
+      SOUNDS[mod].test(path.toLowerCase()) ||
       rel.endsWith(".wad") ||
       rel.endsWith(".pk3") ||
       rel.endsWith(".log") ||
@@ -170,7 +190,7 @@ export function baseListFromLog(opened: readonly string[]): string[] {
 
 /**
  * Resolves files a server's plugins precache (game-relative, as in Nostalgia Server's plugin catalog) in the game data:
- * cstrike/ first, then valve/. What isn't there is the server's own (returned in `missing`), and may not exist at all:
+ * the game's folder first, then valve/. What isn't there is the server's own (returned in `missing`), and may not exist at all:
  * a model's texture file (modelTextureFile) is asked for with every model, as the engine asks for it, though most
  * models keep their textures inside.
  */

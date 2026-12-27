@@ -7,18 +7,19 @@ const address = "85.12.34.56:27015";
 const pins = ["a".repeat(64), "b".repeat(64)];
 const search = "?server=" + address;
 const server = { name: "Zombies", map: "zm_ice", players: 4, slots: 20, amxx: true, port: 27015 };
-const registry = (fingerprints?: string[], target = address) =>
+const registry = (fingerprints?: string[], target = address, game = "cs16") =>
   vi.fn(async () =>
     Response.json({
       servers: [
         {
           ...server,
           id: "one",
+          game,
           address: target,
           bots: 1,
           country: "LT",
           version: "1",
-          mode: "zombie",
+          mode: game === "hldm" ? "hltdm" : "zombie",
           since: 1,
           checkedAt: 1,
           fingerprints,
@@ -33,7 +34,7 @@ it("resolves invites only through the site list and loads the live state from th
   const list = registry(pins);
   const link = inviteLink("https://frag16.com/play/", address);
   const place = await joinPlace(new URL(link).search + "&socket=wss://elsewhere.test", list);
-  expect(list).toHaveBeenCalledWith("/api/servers", expect.anything());
+  expect(list).toHaveBeenCalledWith("/api/servers?games=all", expect.anything());
   expect(place).toMatchObject({ address, fingerprints: pins, base: "https://85.12.34.56:27023/servers/27015/" });
   const get = vi.fn(async () => Response.json(server));
   expect(await loadServer(get, place!)).toMatchObject({
@@ -66,7 +67,7 @@ it("resolves invites only through the site list and loads the live state from th
 
 it("refuses arbitrary destinations, unavailable servers and mismatched ports", async () => {
   expect(await joinPlace(search, registry())).toBeUndefined();
-  await expect(joinPlace(search, registry(["short"]))).rejects.toThrow();
+  expect(await joinPlace(search, registry(["short"]))).toBeUndefined();
   expect(await joinPlace(search, registry(pins, "1.2.3.4:27015"))).toBeUndefined();
   expect(await joinPlace("?server=evil.test:27015", registry(pins))).toBeUndefined();
 });
@@ -76,4 +77,9 @@ it("permits loopback only on a local site for a local listing", async () => {
   const list = registry(pins, local);
   expect(await joinPlace("?server=" + local, list)).toBeUndefined();
   expect((await joinPlace("?server=" + local, list, true))?.base).toBe("https://127.0.0.1:27023/servers/27015/");
+});
+
+it("finds a Half-Life server too, but none of a game with a page of its own", async () => {
+  expect(await joinPlace(search, registry(pins, address, "hldm"))).toMatchObject({ mode: "hltdm" });
+  expect(await joinPlace(search, registry(pins, address, "quake3"))).toBeUndefined();
 });

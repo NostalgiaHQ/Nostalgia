@@ -134,3 +134,8 @@ describe("the engine's downloads, answered from this computer", () => {
     ]);
   });
 });
+
+it("reads Half-Life's files from its own folder alone", () => {
+  expect(gamePaths("maps/crossfire.bsp", "valve")).toEqual(["valve/maps/crossfire.bsp"]);
+  expect(gamePaths("maps/de_dust2.bsp")).toEqual(["cstrike/maps/de_dust2.bsp", "valve/maps/de_dust2.bsp"]);
+});

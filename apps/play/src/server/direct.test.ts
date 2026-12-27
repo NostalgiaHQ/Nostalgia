@@ -27,6 +27,7 @@ it("serves only the running map and public files, without local configs or execu
     let online = true;
     const page = createDirectContent({
       dir,
+      mod: "cstrike",
       game: dir,
       server: join(dir, "server"),
       running: () => (online ? status : null),

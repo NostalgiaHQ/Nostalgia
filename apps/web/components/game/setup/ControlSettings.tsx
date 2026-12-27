@@ -1,3 +1,4 @@
+import type { GameMod } from "@nostalgia/protocol";
 import type { Dispatch, SetStateAction } from "react";
 import { BOB, type Hands, showBob } from "@/lib/game/setup/hands";
 import { SENSITIVITY, showSensitivity, snap } from "@/lib/game/setup/picture";
@@ -6,12 +7,15 @@ import { Setting, Slider, Switch } from "./controls";
 import css from "./PlaySetup.module.scss";
 
 export function ControlSettings({
+  mod,
   setup,
   setSetup,
 }: {
+  mod: GameMod;
   setup: PlaySetup;
   setSetup: Dispatch<SetStateAction<PlaySetup>>;
 }) {
+  const cstrike = mod === "cstrike";
   const setHands = <K extends keyof Hands>(key: K, value: Hands[K]) =>
     setSetup((s) => ({ ...s, hands: { ...s.hands, [key]: value } }));
 
@@ -32,9 +36,11 @@ export function ControlSettings({
       <Setting label="Show weapons in hands">
         <Switch label="Show weapons in hands" on={setup.hands.show} onChange={(v) => setHands("show", v)} />
       </Setting>
-      <Setting label="Right hand mode" hint="Off holds the weapon in the left hand">
-        <Switch label="Right hand mode" on={setup.hands.right} onChange={(v) => setHands("right", v)} />
-      </Setting>
+      {cstrike && (
+        <Setting label="Right hand mode" hint="Off holds the weapon in the left hand">
+          <Switch label="Right hand mode" on={setup.hands.right} onChange={(v) => setHands("right", v)} />
+        </Setting>
+      )}
       <Setting label="Hand bob while running" hint="How much the weapon and the view sway as you run">
         <Slider
           label="Hand bob while running"
@@ -48,16 +54,18 @@ export function ControlSettings({
       </Setting>
 
       <div className={css.group}>In game</div>
-      <Setting label="FPS counter" hint="Shift + F or F8 in game">
+      <Setting label="FPS counter" hint={cstrike ? "Shift + F or F8 in game" : undefined}>
         <Switch label="FPS counter in game" on={setup.fps} onChange={(fps) => setSetup((s) => ({ ...s, fps }))} />
       </Setting>
-      <Setting label="Luck roulette between rounds">
-        <Switch
-          label="Luck roulette between rounds"
-          on={setup.roulette}
-          onChange={(roulette) => setSetup((s) => ({ ...s, roulette }))}
-        />
-      </Setting>
+      {cstrike && (
+        <Setting label="Luck roulette between rounds">
+          <Switch
+            label="Luck roulette between rounds"
+            on={setup.roulette}
+            onChange={(roulette) => setSetup((s) => ({ ...s, roulette }))}
+          />
+        </Setting>
+      )}
     </div>
   );
 }

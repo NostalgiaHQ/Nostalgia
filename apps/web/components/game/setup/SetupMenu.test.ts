@@ -28,6 +28,11 @@ describe("the setup window's sections", () => {
     expect(menu(html)).toEqual(["Profile", "Spray", "Crosshair", "Controls", "Display", "Effects"]);
   });
 
+  it("leave out the crosshair for Half-Life, whose crosshairs are pictures", () => {
+    const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, mod: "valve", section: "Profile" }));
+    expect(menu(html)).toEqual(["Profile", "Spray", "Controls", "Display", "Effects"]);
+  });
+
   it("come under each game's name where a profile plays two", () => {
     const other = { own: "Counter-Strike 1.6", name: "Quake III Arena", section: "Game settings", panel: null };
     const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, section: "other", other }));

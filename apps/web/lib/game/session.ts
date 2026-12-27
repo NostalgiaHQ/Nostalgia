@@ -1,7 +1,7 @@
 // Joining a server, start to finish: manifest, files from the device or the network, engine start,
 // connection. Reports progress per loading stage for the loading screen. A full server leaves the engine up, so the
 // player can keep trying in it (ServerFull).
-import { GameManifest, ContentManifest, type EngineModuleName, engineModules } from "@nostalgia/protocol";
+import { GameManifest, ContentManifest, type EngineModuleName, engineModules, type GameMod } from "@nostalgia/protocol";
 import { download } from "./content/download";
 import { type Builds, type Item, missingFiles, planJoin, type Stage, stages } from "./content/plan";
 import { type ContentStore, keepOnDevice, openStore } from "./content/store";
@@ -25,7 +25,7 @@ import { hudSize } from "./hudSize";
 import { mapCommands } from "./mapSettings";
 import { liveCommands, type Picture } from "./setup/picture";
 import { GameNet } from "./engine/net";
-import { waitForRotation } from "./mapChange";
+import { mapNow, waitForRotation } from "./mapChange";
 import { type SlotCount, waitForSlot, type WaitStatus } from "./slotWait";
 import type { Transport } from "./transport/types";
 
@@ -42,6 +42,8 @@ export type JoinStatus = {
 };
 
 export type JoinOptions = {
+  /** The game the server runs: Counter-Strike unless given. */
+  mod?: GameMod;
   canvas: HTMLCanvasElement;
   /** Base URL of the content protocol (manifest.json, engine/, files/, custom/). */
   contentBase: string;
@@ -156,7 +158,7 @@ export class ServerFull extends Error {
 type Attempt = { connected: Deferred<void>; ingame: Deferred<void>; refused: Deferred<Refusal> };
 
 export async function joinServer(opts: JoinOptions): Promise<Engine> {
-  const { signal } = opts;
+  const { signal, mod = "cstrike" } = opts;
   const status: JoinStatus = {
     stage: "engine",
     progress: { engine: 0, files: 0, map: 0, connect: 0 },
@@ -209,6 +211,8 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
   // Only a scheduled rotation deliberately disconnects. Its preparation ends on Leave or a failed session.
   let preparing: AbortController | undefined;
   let changeWatch: ReturnType<typeof setInterval> | undefined;
+  /** Takes a map change the server didn't announce into our own hands, where the game needs it (Half-Life). */
+  let follow: (() => void) | undefined;
   // A match ends once, for the first reason heard: a kick's line comes before the engine sends its disconnect.
   let ended = false;
   const end = (reason: string) => {
@@ -296,6 +300,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
       else if (attempt) fail(event.reason);
     } else if (event.kind === "reconnecting") {
       leaving.reconnect();
+      if (follow && playing) return follow();
       startChange();
     } else if (event.kind === "connected") {
       progressed("connected", 0.35, "Connected, loading the map");
@@ -335,6 +340,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
     booting = opts.setup.then((setup) => {
       chosen = setup;
       return bootEngine({
+        mod,
         canvas: opts.canvas,
         modules: modules as Record<EngineModuleName, Uint8Array>,
         net,
@@ -436,18 +442,20 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
     loadedMap = map;
   };
 
-  // The server gives the disconnect a second to arrive before changelevel. Use the rest of the
-  // pause for the new manifest and verified files, without overwriting the running map's textures.
-  const rotate = (map: string) => {
+  // Leaves the map, puts the next one's files in place while disconnected, and joins it. `ready` says which it is, once
+  // the server runs it and its files are here.
+  const changeMap = (named: string | undefined, ready: (abort: AbortSignal) => Promise<string>) => {
     if (!playing || changing || ended || signal.aborted) return;
     preparing = new AbortController();
     const abort = AbortSignal.any([signal, preparing.signal]);
-    startChange(map);
+    startChange(named);
     const reconnect = async () => {
+      // Never from inside the line the engine is printing, which can be what brought us here.
+      if (!named) await Promise.resolve();
       engine.Cmd_ExecuteString("disconnect");
-      status.detail = `Preparing ${map}`;
+      status.detail = named ? `Preparing ${named}` : "Preparing the next map";
       emit();
-      await waitForRotation(map, loadMap(map, abort), opts.look, abort);
+      const map = await ready(abort);
       preparing = undefined;
       progressed("connect", 0.1, "Reconnecting to the server");
       for (const command of mapCommands(map)) engine.Cmd_ExecuteString(command);
@@ -457,6 +465,25 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
       if (!abort.aborted) fail(describe(error));
     });
   };
+
+  // The server gives the disconnect a second to arrive before changelevel. Use the rest of the
+  // pause for the new manifest and verified files, without overwriting the running map's textures.
+  const rotate = (map: string) =>
+    changeMap(map, async (abort) => {
+      await waitForRotation(map, loadMap(map, abort), opts.look, abort);
+      return map;
+    });
+
+  // No plugin tells the page of a Half-Life server's change ahead. The engine would fetch a map it lacks from the
+  // server, a packet at a time, and stall there: we fetch it, as for a rotation, once the server says which it is.
+  const { look } = opts;
+  if (mod === "valve" && look)
+    follow = () =>
+      changeMap(undefined, async (abort) => {
+        const map = await mapNow(look, loadedMap, abort);
+        await loadMap(map, abort);
+        return map;
+      });
 
   engine.main();
   try {
@@ -536,13 +563,14 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
   try {
     first = await knock(
       joinCommands({
+        mod,
         name: setup.name,
         address,
         pixelRatio: pixelRatio(),
         hudSize: size(),
         adminKey: setup.admin?.key ?? opts.adminKey,
         adminPassword: setup.admin?.password,
-        hasGameConfig: written.has("cstrike/config.cfg"),
+        hasGameConfig: written.has(`${mod}/config.cfg`),
         // The map's needs win over the player's settings, and are set before the map loads, so it loads as it needs.
         settings: [...(setup.commands ?? []), ...mapCommands(opts.map)],
       }),

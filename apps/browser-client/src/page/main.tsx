@@ -1,4 +1,5 @@
 // The site supplies the page and engine. The chosen host supplies the game data and socket.
+import { modOf } from "@nostalgia/protocol";
 import { createRoot } from "react-dom/client";
 import "@/app/globals.scss";
 import { GameScreen } from "@/components/game/GameScreen";
@@ -41,12 +42,13 @@ else {
   const host = hostConnection(place);
   window.addEventListener("pagehide", () => host.close());
   const contentBase = `${place.base}content/`;
-  // Answer the WebAssembly engine's emulated HTTP downloads over this same session.
-  installDownloads(contentReader(host.get, contentBase));
   const load = await loadServer(host.get, place);
   if (load.kind === "offline") root.render(<Offline message={load.message} exit={EXIT} />);
   else {
     document.title = `${load.server.name} · Nostalgia`;
+    const mod = modOf(load.server.mode);
+    // Answer the WebAssembly engine's emulated HTTP downloads over this same session.
+    installDownloads(contentReader(host.get, contentBase), mod);
     const session = storage("sessionStorage");
     const book = openProfileBook({
       local: storage("localStorage") ?? memoryStorage(),
@@ -72,7 +74,7 @@ else {
         countPlayers={(signal) => countPlayers(host.get, place, signal)}
         setup={{ book }}
         pictures="/maps"
-        builds={{ base: new URL("build/", location.href).href, ...NOSTALGIA_BUILDS }}
+        builds={{ base: new URL(`build/${mod}/`, location.href).href, ...NOSTALGIA_BUILDS[mod] }}
         menu={{ invite: inviteLink(location.origin + location.pathname, place.address), appHref: DOWNLOADS }}
       />,
     );

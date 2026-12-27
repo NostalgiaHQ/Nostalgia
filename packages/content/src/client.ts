@@ -1,13 +1,24 @@
-// The Counter-Strike client build (cs16-client) the web client runs, pinned by SHA-256. The package was unpublished
-// from npm on 2026-09-08 and its source repository is gone, so jsDelivr's cached copy is the only source; the pins
-// make sure we keep using the exact bytes we tested. GPL: the matching source must be offered when we ship it.
+// The game client builds the web client runs, pinned by SHA-256: Counter-Strike's (cs16-client) and Half-Life's
+// (hlsdk-portable). Both packages were unpublished from npm on 2026-09-08 and their source repository is gone, so
+// jsDelivr's cached copies are the only source; the pins make sure we keep using the exact bytes we tested.
+// Counter-Strike's is GPL: the matching source must be offered when we ship it. Half-Life's is under Valve's SDK
+// licence, which must go with it (data/halflife-sdk-license.txt) and allows only giving it away free.
 // Node only.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { EngineModuleName } from "@nostalgia/protocol";
+import type { EngineModuleName, GameMod } from "@nostalgia/protocol";
 
 export const CS16_VERSION = "0.1.2";
+export const HALFLIFE_VERSION = "0.0.2";
+
+/** Each game's list of the files any match opens, in this package's data folder. */
+export const BASE_LISTS: Readonly<Record<GameMod, string>> = {
+  cstrike: "base-files.txt",
+  valve: "base-files-valve.txt",
+};
+/** Valve's SDK licence, in the same folder, which goes wherever Half-Life's client does. */
+export const HALFLIFE_LICENSE = "halflife-sdk-license.txt";
 
 export type PinnedFile = { path: string; size: number; sha256: string };
 
@@ -30,6 +41,19 @@ export const CS16_FILES: readonly PinnedFile[] = [
   { path: "extras.pk3", size: 25111596, sha256: "49d5e00ce50ed01aace3a1c2035a2959c3f7e4457ca2b6c31d01e4cd2a7a5d69" },
 ];
 
+export const HALFLIFE_FILES: readonly PinnedFile[] = [
+  {
+    path: "cl_dll/client_emscripten_wasm32.wasm",
+    size: 236357,
+    sha256: "55268580e594d80602d6d687575b8b7dc158b1b7a971f61416c04b7026de6e74",
+  },
+  {
+    path: "dlls/hl_emscripten_wasm32.so",
+    size: 1120979,
+    sha256: "361a2af1966867b9821fa2245c57e8a5d93e118728f0e7dff8f9565e486d512e",
+  },
+];
+
 const sha256 = (data: Uint8Array) => createHash("sha256").update(data).digest("hex");
 
 /** Why `data` isn't the pinned file, or undefined when it is. */
@@ -40,7 +64,7 @@ export function pinMismatch(pin: PinnedFile, data: Uint8Array): string | undefin
 }
 
 type FetchOptions = {
-  /** The files to fetch: the client's by default. */
+  /** The files to fetch: Counter-Strike's client by default. */
   pins?: readonly PinnedFile[];
   /** Fetches one file's bytes by its path: from jsDelivr by default. */
   download?: (path: string) => Promise<Uint8Array>;
@@ -52,34 +76,54 @@ type FetchOptions = {
  */
 export async function fetchClient(
   dir: string,
-  { pins = CS16_FILES, download = jsDelivr }: FetchOptions = {},
+  { pins = CS16_FILES, download = jsDelivr(`cs16-client@${CS16_VERSION}/dist/cstrike`) }: FetchOptions = {},
 ): Promise<void> {
   for (const pin of pins) {
     const file = join(dir, pin.path);
     if (existsSync(file) && !pinMismatch(pin, readFileSync(file))) continue;
     const data = await download(pin.path);
     const wrong = pinMismatch(pin, data);
-    if (wrong) throw new Error(`The Counter-Strike client download isn't the pinned file. ${wrong}`);
+    if (wrong) throw new Error(`The game client download isn't the pinned file. ${wrong}`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, data);
   }
 }
 
-async function jsDelivr(path: string): Promise<Uint8Array> {
-  const url = `https://cdn.jsdelivr.net/npm/cs16-client@${CS16_VERSION}/dist/cstrike/${path}`;
+const jsDelivr = (folder: string) => async (path: string) => {
+  const url = `https://cdn.jsdelivr.net/npm/${folder}/${path}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
+};
+
+/** Fetches both games' clients into folders of their own under `cache`, and says where each is. */
+export async function fetchClients(cache: string): Promise<Record<"client" | "halflife", string>> {
+  const dirs = {
+    client: join(cache, `cs16-client@${CS16_VERSION}`),
+    halflife: join(cache, `hlsdk-portable@${HALFLIFE_VERSION}`),
+  };
+  await Promise.all([
+    fetchClient(dirs.client),
+    fetchClient(dirs.halflife, {
+      pins: HALFLIFE_FILES,
+      download: jsDelivr(`hlsdk-portable@${HALFLIFE_VERSION}/dist`),
+    }),
+  ]);
+  return dirs;
 }
 
-/** A file of the engine package (xash3d-fwgs's dist folder) or of the client build (the pinned cs16-client files). */
-type BuildFile = { from: "engine" | "client"; path: string };
+/** A file of the engine package (xash3d-fwgs's dist folder), or of Counter-Strike's or Half-Life's client build. */
+export type BuildFile = { from: "engine" | "client" | "halflife"; path: string };
 
-/** Where each engine module the content protocol names is. */
-export const ENGINE_MODULES: Readonly<Record<EngineModuleName, BuildFile>> = {
+const ENGINE = {
   xash: { from: "engine", path: "xash.wasm" },
   filesystem: { from: "engine", path: "filesystem_stdio.wasm" },
   render: { from: "engine", path: "libref_webgl2.wasm" },
+} as const satisfies Partial<Record<EngineModuleName, BuildFile>>;
+
+/** Where each engine module the content protocol names is, for Counter-Strike. */
+export const ENGINE_MODULES: Readonly<Record<EngineModuleName, BuildFile>> = {
+  ...ENGINE,
   menu: { from: "client", path: "cl_dlls/menu_emscripten_wasm32.wasm" },
   client: { from: "client", path: "cl_dlls/client_emscripten_wasm32.wasm" },
   server: { from: "client", path: "dlls/cs_emscripten_wasm32.wasm" },
@@ -91,18 +135,48 @@ export const EXTRA_PACKS: Readonly<Record<string, BuildFile>> = {
   "cstrike/extras.pk3": { from: "client", path: "extras.pk3" },
 };
 
-/** The engine modules' and extra packs' files, with the engine package's files in `dirs.engine` and the client's in
- * `dirs.client`: ContentSources' engine and extras. */
-export function buildFiles(dirs: Record<BuildFile["from"], string>): {
+/** What each game runs from the builds: its modules, and its packs by the game path clients load. */
+export const GAME_BUILDS: Readonly<
+  Record<
+    GameMod,
+    { modules: Readonly<Record<EngineModuleName, BuildFile>>; packs: Readonly<Record<string, BuildFile>> }
+  >
+> = {
+  cstrike: { modules: ENGINE_MODULES, packs: EXTRA_PACKS },
+  valve: {
+    modules: {
+      ...ENGINE,
+      menu: { from: "engine", path: "libmenu.wasm" },
+      client: { from: "halflife", path: "cl_dll/client_emscripten_wasm32.wasm" },
+      server: { from: "halflife", path: "dlls/hl_emscripten_wasm32.so" },
+    },
+    packs: { "valve/extras.pk3": { from: "engine", path: "valve/extras.pk3" } },
+  },
+};
+
+/** Every build file the games run, each once: what a build script puts beside the page. */
+export const ALL_BUILD_FILES: readonly BuildFile[] = [
+  ...new Map(
+    Object.values(GAME_BUILDS)
+      .flatMap(({ modules, packs }) => [...Object.values(modules), ...Object.values(packs)])
+      .map((file) => [`${file.from}/${file.path}`, file]),
+  ).values(),
+];
+
+/** The modules' and packs' files of a game, with each build's files in its folder of `dirs`: ContentSources' engine and
+ * extras. */
+export function buildFiles(
+  dirs: Record<BuildFile["from"], string>,
+  mod: GameMod = "cstrike",
+): {
   engine: Record<EngineModuleName, string>;
   extras: Record<string, string>;
 } {
   const at = ({ from, path }: BuildFile) => join(dirs[from], path);
   return {
-    engine: Object.fromEntries(Object.entries(ENGINE_MODULES).map(([name, file]) => [name, at(file)])) as Record<
-      EngineModuleName,
-      string
-    >,
-    extras: Object.fromEntries(Object.entries(EXTRA_PACKS).map(([path, file]) => [path, at(file)])),
+    engine: Object.fromEntries(
+      Object.entries(GAME_BUILDS[mod].modules).map(([name, file]) => [name, at(file)]),
+    ) as Record<EngineModuleName, string>,
+    extras: Object.fromEntries(Object.entries(GAME_BUILDS[mod].packs).map(([path, file]) => [path, at(file)])),
   };
 }

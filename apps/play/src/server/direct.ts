@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  BASE_LISTS,
   type ContentReply,
   contentReply,
   createGameContent,
@@ -14,11 +15,12 @@ import { clientPath } from "../../../server/src/main/downloads.ts";
 import type { PlayContext } from "../../../server/src/web/play.ts";
 
 export function createDirectContent(context: PlayContext) {
-  const base = parseFileList(readFileSync(join(context.dir, "base-files.txt"), "utf8")).filter(
+  const base = parseFileList(readFileSync(join(context.dir, BASE_LISTS[context.mod]), "utf8")).filter(
     (path) => !/\.(cfg|rc|tmp)$/i.test(path),
   );
   const stock = new Set(base.map((path) => path.toLowerCase()));
   const content = createGameContent({
+    mod: context.mod,
     game: context.game,
     server: context.server,
     pack: context.pack,
@@ -27,7 +29,7 @@ export function createDirectContent(context: PlayContext) {
       /^valve\/logos\/[a-z0-9_-]+\.bmp$/i.test(path) ||
       stock.has(path.toLowerCase()) ||
       !!clientPath(path.slice(path.indexOf("/"))),
-    precache: () => pluginPrecache(context.server, catalog),
+    precache: () => (context.mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });
   let cached: GameManifest | undefined;
   let checked = 0;

@@ -563,6 +563,48 @@ describe("a match ending", () => {
     });
   });
 
+  describe("a Half-Life server's map change, which no plugin announces", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      fake.answers = () => IN;
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function told(look: JoinOptions["look"]) {
+      const onEnd = vi.fn();
+      const onMapChange = vi.fn();
+      await joinServer({ ...options(), mod: "valve", look, onEnd, onMapChange });
+      fake.downloaded.length = 0;
+      leave();
+      fake.onLine("reconnecting...");
+      return { onEnd, onMapChange, printing: [...fake.commands] };
+    }
+
+    it("leaves, fetches the map the server runs now, then joins it", async () => {
+      const look = vi.fn().mockResolvedValueOnce(count(2)).mockResolvedValue(count(1, "de_nuke"));
+      const { onEnd, onMapChange, printing } = await told(look);
+      // Not from inside the line the engine was printing.
+      expect(printing).not.toContain("disconnect");
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fake.commands.at(-1)).toBe("disconnect");
+      expect(connects()).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1001);
+      expect(fake.downloaded).toEqual(["cstrike/maps/de_nuke.bsp"]);
+      expect(connects()).toHaveLength(2);
+      expect(onMapChange.mock.calls).toEqual([["started", undefined], ["connected"], ["loaded"]]);
+      expect(onEnd).not.toHaveBeenCalled();
+    });
+
+    it("ends the match when the server never says which map it runs", async () => {
+      const { onEnd } = await told(async () => null);
+      await vi.advanceTimersByTimeAsync(100_000);
+      expect(onEnd.mock.calls).toEqual([[CHANGE_STALLED]]);
+      expect(connects()).toHaveLength(1);
+    });
+  });
+
   describe("a map change", () => {
     /** In the match, then the map changes. `first` runs just before, as the clocks a test fakes must. */
     async function changing(first = () => {}) {

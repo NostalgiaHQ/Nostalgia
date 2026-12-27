@@ -48,6 +48,7 @@ it("offers the game audio playback and no capture device even when the browser h
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia }, userActivation: { hasBeenActive: true } });
   const empty = new Uint8Array();
   const { runtime } = await bootEngine({
+    mod: "cstrike",
     canvas: { getContext: () => null } as unknown as HTMLCanvasElement,
     modules: { xash: readFileSync(wasm), menu: empty, server: empty, filesystem: empty, render: empty, client: empty },
     net: {} as BootOptions["net"],

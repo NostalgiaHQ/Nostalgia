@@ -1,10 +1,10 @@
-import type { ListedMode } from "@nostalgia/protocol";
+import type { GoldSrcMode } from "@nostalgia/protocol";
 import { WAR3_FRAME } from "./match/war3Art";
 
 type Scene = {
   name: string;
-  /** The wallpaper. */
-  image: string;
+  /** The wallpaper; without one, the mode's colour. */
+  image: string | null;
   /** The mode's drawn crest, if it has one; the others have their name in lettering, its second part in the accent. */
   frame: string | null;
   lettering: readonly [string, string?];
@@ -43,6 +43,20 @@ const scenes = {
     lettering: ["Zombie ", "Plague"],
     tagline: "Counter-Strike 1.6",
   },
+  hlffa: {
+    name: "Deathmatch",
+    image: null,
+    frame: null,
+    lettering: ["Death", "match"],
+    tagline: "Half-Life",
+  },
+  hltdm: {
+    name: "Team Deathmatch",
+    image: null,
+    frame: null,
+    lettering: ["Team ", "Deathmatch"],
+    tagline: "Half-Life",
+  },
 } satisfies Record<string, Scene>;
 
 type SceneMode = keyof typeof scenes;
@@ -56,7 +70,9 @@ export type LoadingArt = Omit<Scene, "image" | "frame"> & {
 
 // The desktop and self-hosted builds copy these alongside the map pictures and race portraits.
 export const LOADING_FILES = [
-  ...new Set(Object.values(scenes).flatMap(({ image, frame }) => (frame ? [image, frame] : [image]))),
+  ...new Set(
+    Object.values(scenes).flatMap(({ image, frame }: Scene) => [image, frame].filter((file) => file !== null)),
+  ),
 ];
 
 /**
@@ -64,7 +80,7 @@ export const LOADING_FILES = [
  * can be shared across modes, so a mode's own look needs a server or registry that names it. An unnamed mode gets the
  * game's: Classic's wallpaper under Counter-Strike's name.
  */
-export function loadingArt(mode: ListedMode | undefined, pictures: string | undefined): LoadingArt {
+export function loadingArt(mode: GoldSrcMode | undefined, pictures: string | undefined): LoadingArt {
   const known = mode !== undefined && mode !== "unknown";
   const { name, image, frame, lettering, tagline }: Scene = known
     ? scenes[mode]

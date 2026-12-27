@@ -115,4 +115,13 @@ describe("join commands", () => {
     expect(sendsPassword("back\\slash")).toBe(false);
     expect(sendsPassword("line\nbreak")).toBe(false);
   });
+
+  it("gives Half-Life its own controls and none of Counter-Strike's", () => {
+    const commands = joinCommands({ ...at, mod: "valve", adminKey: "secret", adminPassword: "secret" });
+    for (const command of ["bind y messagemode", "bind TAB +showscores", "bind MOUSE1 +attack", "bind c +duck"])
+      expect(commands).toContain(command);
+    // Its servers have no admins to know, no radio, no shops and no HUD of ours.
+    expect(commands.join("\n")).not.toMatch(/_oa|_pw|_hud|radio|buy|_extended_menus/);
+    expect(joinCommands({ ...at, mod: "valve", hasGameConfig: true })).not.toContain("bind w +forward");
+  });
 });

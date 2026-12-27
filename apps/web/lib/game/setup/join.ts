@@ -1,6 +1,7 @@
 // From what the player chose to what a join needs (session.ts JoinSetup): the resolution the engine draws at, the
 // console commands, and the spray as a PNG in the game folder. The browser parts (canvas, fetch) are passed in or kept
 // at the bottom, so the composition is unit tested.
+import type { GameMod } from "@nostalgia/protocol";
 import type { JoinSetup } from "../session";
 import { detectCountry, flagCommand } from "../country";
 import { pixelRatioFor } from "./graphics";
@@ -10,9 +11,9 @@ import {
   type Logo,
   logoPath,
   readLogo,
-  SPRAY_FILE,
   SPRAY_SIZE,
   sprayFits,
+  sprayFile,
   type SprayLogo,
   sprayRgb,
   tintLogo,
@@ -20,6 +21,8 @@ import {
 import { nostalgiaSpray, paintSpray } from "./sprays";
 
 export type JoinSetupDeps = {
+  /** The game to join: Counter-Strike unless given. */
+  mod?: GameMod;
   detectCountry?: () => Promise<string | null>;
   /** The canvas the engine draws on: its CSS height and the screen's pixel ratio set the resolution. */
   canvas: { clientHeight: number };
@@ -33,7 +36,8 @@ export async function joinSetupFor(setup: PlaySetup, deps: JoinSetupDeps): Promi
   // A spray that can't be made, or that the engine wouldn't send, only means joining without one.
   const [made, flag] = await Promise.all([
     deps.sprayPng().catch(() => undefined),
-    flagCommand(setup.flag, deps.detectCountry ?? detectCountry),
+    // Half-Life's scoreboard shows no flags, so nothing about the player's country is looked up or sent.
+    deps.mod === "valve" ? undefined : flagCommand(setup.flag, deps.detectCountry ?? detectCountry),
   ]);
   const spray = made && sprayFits(made) ? made : undefined;
   return {
@@ -42,8 +46,8 @@ export async function joinSetupFor(setup: PlaySetup, deps: JoinSetupDeps): Promi
       pixelRatio: () => pixelRatioFor(resolution, deps.canvas.clientHeight, deps.devicePixelRatio()),
       antialias,
     },
-    commands: [flag, ...setupCommands(setup, spray !== undefined)],
-    files: spray ? [{ path: SPRAY_FILE, data: spray }] : [],
+    commands: [...(flag === undefined ? [] : [flag]), ...setupCommands(setup, spray !== undefined, deps.mod)],
+    files: spray ? [{ path: sprayFile(deps.mod), data: spray }] : [],
   };
 }
 

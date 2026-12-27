@@ -58,7 +58,7 @@ async function run() {
     map: server.map,
     setup: Promise.resolve({ name: "WT" + browser }),
     signal: abort.signal,
-    builds: { base: location.origin + "/build/", ...NOSTALGIA_BUILDS },
+    builds: { base: location.origin + "/build/cstrike/", ...NOSTALGIA_BUILDS },
     onStatus(status) {
       if (status.detail !== previous) {
         previous = status.detail;

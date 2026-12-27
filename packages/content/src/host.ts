@@ -9,6 +9,7 @@ import {
   ContentManifest,
   type ContentFile,
   type EngineModuleName,
+  type GameMod,
   GamePath,
   screenImages,
 } from "@nostalgia/protocol";
@@ -17,6 +18,8 @@ import { indexFiles, resolve as resolveFile, resolvePrecache, selectMapFiles, ty
 import { trimWad } from "./wad";
 
 export type ContentSources = {
+  /** The game the server runs: Counter-Strike unless given. */
+  mod?: GameMod;
   /** A trusted folder holding valve/ and cstrike/: Valve's game data. Read only. */
   game: string;
   /**
@@ -25,15 +28,15 @@ export type ContentSources = {
    * files are game files to clients, sent with the maps that need them. Read only.
    */
   pack?: string | readonly string[];
-  /** The game server's own cstrike folder, where its plugins and their files are. */
+  /** The game server's own folder of its game, where its plugins and their files are. */
   server: string;
-  /** The engine's and the Counter-Strike client's WebAssembly modules. */
+  /** The engine's and the game client's WebAssembly modules (client.ts buildFiles). */
   engine: Record<EngineModuleName, string>;
   /** Packs that ship with the engine and client builds rather than with the game, by game path. */
   extras: Record<string, string>;
   /** Game files any match opens (data/base-files.txt, read with parseFileList). */
   base: readonly string[];
-  /** Files the server's plugins make clients download, relative to cstrike/ (pluginPrecache). */
+  /** Files the server's plugins make clients download, relative to the game's folder (pluginPrecache). */
   precache(): string[];
 };
 
@@ -54,6 +57,8 @@ export type ContentHost<M = ContentManifest> = {
 const CLIENT_DIRS = ["sound", "models", "sprites", "gfx", "maps", "overviews", "resource"];
 /** File types a client loads; the engine's own temporary files (.ztmp) and anything else stay out. */
 const CLIENT_TYPES = /\.(wav|mp3|mdl|spr|tga|bmp|wad|bsp|res|txt)$/i;
+/** Half-Life's story, which no deathmatch server changes to: its chapters, its tutorial and its demo. */
+const STORY_MAP = /^(c\d+a\d|t0a0|hldemo)/i;
 const MAP_NAME = /^[A-Za-z0-9_\-.]{1,32}$/;
 /** Trimmed WADs are kept in memory until clients have fetched them: a few MB per map, the newest up to this much. */
 const TRIMMED_BYTES = 64 * 1024 * 1024;
@@ -98,7 +103,7 @@ export function createGameContent(
     allow?: (path: string) => boolean;
   },
 ) {
-  const { game, server, extras = {}, pack, allow } = sources;
+  const { mod = "cstrike", game, server, extras = {}, pack, allow } = sources;
   const packs: readonly string[] = typeof pack === "string" ? [pack] : (pack ?? []);
   const hashes = new Map<string, { key: string; sha256: string }>();
   const trimmed = new Map<string, Uint8Array>();
@@ -122,17 +127,17 @@ export function createGameContent(
   // finds them first.
   function reindex(): FileIndex {
     const files: { path: string; size: number; extra?: boolean }[] = [];
-    for (const dir of ["valve", "cstrike"]) walk(game, join(game, dir), files);
+    for (const dir of mod === "valve" ? ["valve"] : ["valve", "cstrike"]) walk(game, join(game, dir), files);
     packFiles = new Map();
     for (const folder of packs.toReversed()) {
       const added: { path: string; size: number }[] = [];
       walk(folder, folder, added);
       for (const f of added) {
-        packFiles.set(`cstrike/${f.path}`, join(folder, f.path));
-        files.push({ path: `cstrike/${f.path}`, size: f.size, extra: true });
+        packFiles.set(`${mod}/${f.path}`, join(folder, f.path));
+        files.push({ path: `${mod}/${f.path}`, size: f.size, extra: true });
       }
     }
-    gameIndex = indexFiles(allow ? files.filter((f) => allow(f.path)) : files);
+    gameIndex = indexFiles(allow ? files.filter((f) => allow(f.path)) : files, mod);
     return gameIndex;
   }
 
@@ -149,10 +154,10 @@ export function createGameContent(
   }
 
   function serverFile(path: string): string | undefined {
-    if (!GamePath.safeParse(path).success || !path.startsWith("cstrike/")) return undefined;
-    const precached = sources.precache().includes(path.slice("cstrike/".length));
+    if (!GamePath.safeParse(path).success || !path.startsWith(`${mod}/`)) return undefined;
+    const precached = sources.precache().includes(path.slice(mod.length + 1));
     if (!precached && (!CLIENT_DIRS.includes(path.split("/")[1] ?? "") || !CLIENT_TYPES.test(path))) return undefined;
-    const file = join(server, path.slice("cstrike/".length));
+    const file = join(server, path.slice(mod.length + 1));
     return isFile(file) ? file : undefined;
   }
 
@@ -172,9 +177,52 @@ export function createGameContent(
     for (const dir of CLIENT_DIRS) walk(server, join(server, dir), files);
     return files
       .filter((f) => !isPacks(f.path))
-      .map((f) => ({ path: `cstrike/${f.path}`, size: f.size }))
+      .map((f) => ({ path: `${mod}/${f.path}`, size: f.size }))
       .filter((f) => CLIENT_TYPES.test(f.path) && GamePath.safeParse(f.path).success)
-      .map((f) => ({ ...f, sha256: sha256File(join(server, f.path.slice("cstrike/".length))) }));
+      .map((f) => ({ ...f, sha256: sha256File(join(server, f.path.slice(mod.length + 1))) }));
+  }
+
+  type MapNeeds = { wads: string[]; skies: string[]; textures: string[]; entityResources: string[] };
+  const needs = new Map<string, { key: string; needs: MapNeeds }>();
+
+  /** What a map takes from the shared files. */
+  function needsOf(bsp: Uint8Array): MapNeeds {
+    const { wads, sky } = readMapInfo(bsp);
+    return { wads, skies: sky ? [sky] : [], textures: externalTextures(bsp), entityResources: entityResources(bsp) };
+  }
+
+  /**
+   * What `own` and every other deathmatch map take together. A Half-Life server has no plugin to tell the page of a map
+   * change ahead, so its engine loads the next map from the files already there: each texture WAD is trimmed to what all
+   * the maps use, one 15 MB set that also stays the same from map to map.
+   */
+  function withOtherMaps(idx: FileIndex, own: MapNeeds): MapNeeds {
+    const all = [own];
+    for (const [key, { path }] of idx.files) {
+      const name = /^valve\/maps\/([^/]+)\.bsp$/.exec(key)?.[1];
+      if (!name || STORY_MAP.test(name)) continue;
+      const file = real(path);
+      const { size, mtimeMs } = statSync(file);
+      const stamp = `${size}:${mtimeMs}`;
+      let known = needs.get(file);
+      if (known?.key !== stamp) {
+        try {
+          known = { key: stamp, needs: needsOf(readFileSync(file)) };
+        } catch {
+          // A map cut short on disk is no reason to turn away players of the others.
+          continue;
+        }
+        needs.set(file, known);
+      }
+      all.push(known.needs);
+    }
+    const every = (pick: (n: MapNeeds) => string[]) => [...new Set(all.flatMap(pick))].sort();
+    return {
+      wads: every((n) => n.wads.map((wad) => wad.toLowerCase())),
+      skies: every((n) => n.skies),
+      textures: every((n) => n.textures),
+      entityResources: every((n) => n.entityResources),
+    };
   }
 
   function manifest(map: string): GameManifest | undefined {
@@ -189,16 +237,15 @@ export function createGameContent(
       idx,
       {
         map,
-        ...readMapInfo(bsp),
-        textures: externalTextures(bsp),
-        entityResources: entityResources(bsp),
+        ...(mod === "valve" ? withOtherMaps(idx, needsOf(bsp)) : needsOf(bsp)),
         hostages: classes.has("hostage_entity"),
         vip: classes.has("func_vip_safetyzone"),
         resFile: lines(resolveFile(idx, `maps/${map}.res`)),
         detailFile: lines(resolveFile(idx, `maps/${map}_detail.txt`)),
         overviewFile: lines(resolveFile(idx, `overviews/${map}.txt`)),
       },
-      [...sources.base, ...screenImages],
+      // The in-game screens the images are for are Counter-Strike's.
+      mod === "cstrike" ? [...sources.base, ...screenImages] : sources.base,
     );
 
     const precache = resolvePrecache(idx, sources.precache());
@@ -217,7 +264,7 @@ export function createGameContent(
 
     const custom = customFiles();
     for (const rel of precache.missing) {
-      const path = `cstrike/${rel}`;
+      const path = `${mod}/${rel}`;
       const file = serverFile(path);
       if (file && !custom.some((f) => f.path === path))
         custom.push({ path, size: statSync(file).size, sha256: sha256File(file) });

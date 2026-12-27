@@ -29,7 +29,7 @@ await build({
   platform: "browser",
   format: "esm",
   target: "es2022",
-  define: { NOSTALGIA_BUILDS: JSON.stringify(builds) },
+  define: { NOSTALGIA_BUILDS: JSON.stringify(builds.cstrike) },
 });
 writeFileSync(
   join(site, "index.html"),

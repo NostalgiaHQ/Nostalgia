@@ -1,5 +1,5 @@
 // Quake III Arena's server for the site's page: from the site's list, then as its host says it is now.
-import { ALL_GAMES_QUERY, GameServerList, type ListedGameServer, REGISTRY_PATH } from "@nostalgia/protocol";
+import { ALL_GAMES_QUERY, type ListedGameServer, readGameServers, REGISTRY_PATH } from "@nostalgia/protocol";
 import { loadServer, type ServerLoad } from "@/lib/quake3/server";
 import { findPlace, type Get, type Place } from "../place";
 
@@ -11,7 +11,7 @@ export function quake3Place(search: string, get: Get, local = false): Promise<Qu
   const list = async () => {
     const response = await get(REGISTRY_PATH + ALL_GAMES_QUERY, { cache: "no-store", redirect: "error" });
     if (!response.ok) return [];
-    const { servers } = GameServerList.parse(await response.json());
+    const { servers } = readGameServers(await response.json());
     return servers.filter((server) => server.game === "quake3");
   };
   return findPlace(search, list, local);

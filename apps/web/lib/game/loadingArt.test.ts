@@ -31,6 +31,10 @@ it("shows the game's own name and wallpaper when the server names no mode", () =
     });
 });
 
+it("shows Half-Life's modes in their colour, under Half-Life's name", () => {
+  expect(loadingArt("hltdm", "maps")).toMatchObject({ mode: "hltdm", tagline: "Half-Life", image: null });
+});
+
 it("keeps the mode's words without a picture folder", () => {
   expect(loadingArt("war3", undefined)).toMatchObject({ name: "War3FT", image: null, frame: null });
 });

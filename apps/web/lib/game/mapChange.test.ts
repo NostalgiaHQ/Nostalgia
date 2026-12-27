@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GIVE_UP_MS, holdEsc, holdKey, LOOK_EVERY_MS, nextMap, STALE_MS, watchNextMap } from "./mapChange";
+import {
+  GIVE_UP_MS,
+  holdEsc,
+  holdKey,
+  LOOK_EVERY_MS,
+  mapNow,
+  nextMap,
+  SAME_MAP_MS,
+  STALE_MS,
+  watchNextMap,
+} from "./mapChange";
 import type { SlotCount } from "./slotWait";
 
 const on = (map?: string): SlotCount => ({ players: 4, slots: 16, map });
@@ -141,5 +151,32 @@ describe("keys while the next map loads", () => {
     holdEsc(key("Escape", "keyup"));
     holdEsc(key("KeyW", "keydown"));
     expect(held).toEqual(["keydown Escape default", "keydown Escape", "keypress Escape default", "keypress Escape"]);
+  });
+});
+
+describe("the map a server changed to", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+  const states = (...maps: (string | null)[]) => {
+    const look = vi.fn(async () => {
+      const map = maps.length > 1 ? maps.shift() : maps[0];
+      return map ? { players: 1, slots: 8, map } : null;
+    });
+    return look;
+  };
+
+  it("is the first other map its state names", async () => {
+    const found = mapNow(states("crossfire", null, "stalkyard"), "Crossfire", new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(2 * LOOK_EVERY_MS);
+    expect(await found).toBe("stalkyard");
+  });
+
+  it("is the same map once the state had time to change, as for a restart", async () => {
+    let map: string | undefined;
+    void mapNow(states("crossfire"), "crossfire", new AbortController().signal).then((name) => (map = name));
+    await vi.advanceTimersByTimeAsync(SAME_MAP_MS - LOOK_EVERY_MS);
+    expect(map).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(LOOK_EVERY_MS);
+    expect(map).toBe("crossfire");
   });
 });
