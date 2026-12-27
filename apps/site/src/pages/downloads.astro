@@ -25,11 +25,11 @@ const first: Record<System, string> = {
     "Not notarized yet: the first time, right-click the app and choose <b>Open</b>, or allow it under <b>System Settings › Privacy &amp; Security</b>.",
   Linux: "Make the AppImage executable (<code>chmod +x</code>) and run it.",
 };
-// The released apps (0.22.2), a different screen on each system, so switching systems shows more of both.
+// The apps themselves, a different screen on each system, so switching systems shows more of both.
 type Shot = { src: ImageMetadata; alt: string };
 const shots: Record<System, { serverShot: Shot; clientShot: Shot }> = {
   Windows: {
-    serverShot: { src: serverWindows, alt: "Nostalgia Server running on de_dust2 with 12 bots: uptime, next map and console" },
+    serverShot: { src: serverWindows, alt: "Nostalgia Server running on de_dust2 with 12 bots: who's playing, the next map and the uptime" },
     clientShot: { src: clientWindows, alt: "Nostalgia's game client: the servers on frag16.com, by game mode, with ping" },
   },
   macOS: {
@@ -38,7 +38,7 @@ const shots: Record<System, { serverShot: Shot; clientShot: Shot }> = {
   },
   Linux: {
     serverShot: { src: serverLinux, alt: "Nostalgia Server's bots: filling the server to 12, their skill and team" },
-    clientShot: { src: clientLinux, alt: "Nostalgia's game client: a profile's spray, crosshair, controls and graphics" },
+    clientShot: { src: clientLinux, alt: "Nostalgia's game client: a profile's name, flag, spray and crosshair" },
   },
 };
 

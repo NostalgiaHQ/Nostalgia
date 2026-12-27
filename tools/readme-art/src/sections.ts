@@ -85,7 +85,7 @@ export const SECTIONS: Section[] = [
   {
     id: "server-app",
     heading: "Server app",
-    alt: "Nostalgia Server's desktop app on Windows, macOS and Linux: the Server tab, Plugins and Bots",
+    alt: "Nostalgia Server's desktop app on Windows, macOS and Linux: its players, plugins and bots",
     stage: 4 / 3,
     thumb: 4 / 3,
     columns: 1,
@@ -93,9 +93,9 @@ export const SECTIONS: Section[] = [
       {
         id: "server",
         shot: "apps/server-windows.webp",
-        label: "Server",
+        label: "Players",
         tag: "Windows",
-        text: "Online on de_dust2 with 12 bots: uptime, the next map and the console",
+        text: "Online on de_dust2 with 12 bots: who's playing, the next map and the uptime",
         frame: { kind: "window", os: "Windows", title: "Nostalgia Server" },
       },
       {
@@ -137,7 +137,7 @@ export const SECTIONS: Section[] = [
         shot: "apps/client-linux.webp",
         label: "Profile settings",
         tag: "Linux",
-        text: "A profile's spray, crosshair, controls and graphics",
+        text: "A profile's name, flag, spray and crosshair, with its controls and graphics a click away",
         frame: { kind: "window", os: "Linux", title: "Nostalgia" },
       },
       {

@@ -16,7 +16,7 @@ in the browser.
 <table>
   <tr>
     <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-macos.webp"><img src="../apps/site/src/assets/shots/apps/client-macos.webp" width="100%" alt="Who's playing? on macOS: the profiles Ace, Kestrel and Viper, and Add profile"></a><br><sub><b>Who's playing?</b> · macOS</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: name, spray, crosshair, controls and graphics"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: the name, flag, spray and crosshair, with controls and graphics a click away"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
     <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-windows.webp"><img src="../apps/site/src/assets/shots/apps/client-windows.webp" width="100%" alt="The servers on frag16.com on Windows, by game mode, with their ping"></a><br><sub><b>Servers</b> · Windows</sub></td>
   </tr>
 </table>
