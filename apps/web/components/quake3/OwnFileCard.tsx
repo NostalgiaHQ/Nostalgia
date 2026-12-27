@@ -10,9 +10,12 @@ const STEAM_FOLDER = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Quake 3
 /** Opens Steam on this computer at the game, to install it. */
 const STEAM_INSTALL = "steam://install/2200";
 
+/** What keeps the file: a website's page knows no better than its browser, and the game client says its own name. */
+export type Keeper = "browser" | "Nostalgia";
+
 /** What the card says while a file is read. */
-export const busyWords = ({ step, bytes }: AddProgress, size: number) => ({
-  title: step === "checking" ? "Checking your file" : "Keeping it in this browser",
+export const busyWords = ({ step, bytes }: AddProgress, size: number, keeper: Keeper = "browser") => ({
+  title: step === "checking" ? "Checking your file" : `Keeping it in ${keeper === "browser" ? "this browser" : keeper}`,
   count: `${megabytes(bytes)} of ${megabytes(size)} MB`,
   // Two readings of the file, the copy after the check.
   share: ((step === "checking" ? 0 : 1) + Math.min(1, bytes / size)) / 2,
@@ -23,6 +26,7 @@ type Props = {
   /** The file is in: `kept` when it stays for the next visit. */
   onAdded: (kept: boolean) => void;
   exit: { href: string; label: string };
+  keeper?: Keeper;
 };
 
 function Copy({ text }: { text: string }) {
@@ -43,7 +47,7 @@ function Copy({ text }: { text: string }) {
   );
 }
 
-export function OwnFileCard({ file, onAdded, exit }: Props) {
+export function OwnFileCard({ file, onAdded, exit, keeper = "browser" }: Props) {
   const { name, size } = file;
   const [at, setAt] = useState<AddProgress | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -61,7 +65,10 @@ export function OwnFileCard({ file, onAdded, exit }: Props) {
     try {
       added = await file.add(chosen, setAt, signal);
     } catch {
-      added = { kind: "wrong", problem: "The browser couldn't read the file. Choose it again." };
+      added = {
+        kind: "wrong",
+        problem: `${keeper === "browser" ? "The browser" : keeper} couldn't read the file. Choose it again.`,
+      };
     }
     if (signal.aborted) return;
     setAt(null);
@@ -102,7 +109,7 @@ export function OwnFileCard({ file, onAdded, exit }: Props) {
   }, []);
 
   if (at) {
-    const { title, count, share } = busyWords(at, size);
+    const { title, count, share } = busyWords(at, size, keeper);
     const done = Math.round(share * 100);
     return (
       <section className={css.card} aria-label={title}>
@@ -140,7 +147,8 @@ export function OwnFileCard({ file, onAdded, exit }: Props) {
         </p>
       ) : (
         <p className={css.reason}>
-          Add your own copy of one file, <code>{name}</code>, and play. This browser keeps it for next time.
+          Add your own copy of one file, <code>{name}</code>, and play. {keeper === "browser" ? "This browser" : keeper}{" "}
+          keeps it for next time.
         </p>
       )}
       <div className={css.drop} data-over={over || undefined}>

@@ -210,6 +210,15 @@ describe("the device's own copies", () => {
     expect(await store.has("baseq3", PAK0)).toBe(false);
   });
 
+  it("are kept under the site a page of another scheme names, which the browser's cache asks for", async () => {
+    const { kept, storage } = cacheStorage();
+    const store = await openPackStore(storage, "https://packs.test");
+    await store.put("demoq3", CODE, new Uint8Array(3));
+    await store.put("demoq3", { ...CODE, tag: tagOf(4) }, new Uint8Array(3));
+    expect([...kept.keys()]).toEqual([`https://packs.test/__nostalgia-quake3/demoq3/${CODE.name}?${tagOf(4)}`]);
+    expect(await store.has("demoq3", { ...CODE, tag: tagOf(4) })).toBe(true);
+  });
+
   it("are only a loss of time where the browser keeps nothing", async () => {
     const store = await openPackStore(undefined);
     await store.put("demoq3", PAK0, new Uint8Array(6));

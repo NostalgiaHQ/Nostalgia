@@ -52,9 +52,6 @@ export type PackStore = {
 const CACHE = "nostalgia-quake3-v1";
 const FOLDER = "/__nostalgia-quake3/";
 
-const packPath = (base: string, name: string) => `${FOLDER}${base}/${encodeURIComponent(name)}`;
-const packKey = (base: string, pack: Pack) => `${packPath(base, pack.name)}?${encodeURIComponent(pack.tag)}`;
-
 /** Marks the player's own copy among the kept packs. */
 const OWN = "x-nostalgia-own";
 const TYPE = { "Content-Type": "application/octet-stream" };
@@ -70,11 +67,16 @@ const counted = (file: Blob, arrived: (bytes: number) => void): ReadableStream<U
     }),
   );
 
-/** The browser's Cache Storage as a pack store; without it (a private window, plain http) nothing is kept. */
-export async function openPackStore(storage: Pick<CacheStorage, "open"> | undefined): Promise<PackStore> {
+/**
+ * The browser's Cache Storage as a pack store; without it (a private window, plain http) nothing is kept. It takes
+ * http(s) addresses only, so a page of another scheme (the game client's) names a `site` for the packs to be under.
+ */
+export async function openPackStore(storage: Pick<CacheStorage, "open"> | undefined, site = ""): Promise<PackStore> {
   const cache = await storage?.open(CACHE).catch(() => undefined);
   /** The player's own files that the device couldn't keep, while the page is open. */
   const held = new Map<string, Blob>();
+  const packPath = (base: string, name: string) => `${site}${FOLDER}${base}/${encodeURIComponent(name)}`;
+  const packKey = (base: string, pack: Pack) => `${packPath(base, pack.name)}?${encodeURIComponent(pack.tag)}`;
 
   /** Makes room for a pack: older copies of it go, except the player's own. */
   async function clear(kept: Cache, base: string, pack: Pack): Promise<void> {

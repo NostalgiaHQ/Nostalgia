@@ -6,7 +6,7 @@ import { fullscreenKeys, useIsFullscreen } from "@/lib/game/fullscreenState";
 import type { Box } from "@/lib/quake3/commands";
 import type { Quake3Setup } from "@/lib/quake3/setup";
 import { useModal } from "../game/setup/modal";
-import { ChevIcon, FullscreenIcon, LeaveIcon, LinkIcon, PictureIcon, PlayIcon } from "../Icons";
+import { ChevIcon, FullscreenIcon, LeaveIcon, LinkIcon, PictureIcon, PlayIcon, PowerIcon } from "../Icons";
 import css from "./Quake3.module.scss";
 import { SetupRows } from "./SetupRows";
 
@@ -19,13 +19,15 @@ type Props = {
   box: Box;
   invite: string;
   onChange: (setup: Quake3Setup) => void;
-  onFullscreen: () => void;
+  /** Left out where the window is full screen by itself. */
+  onFullscreen?: () => void;
+  quit?: { run: () => void; keys?: string };
   onResume: () => void;
   onLeave: () => void;
 };
 
 export function GameMenu(props: Props) {
-  const { server, map, fps, ping, setup, box, invite, onChange, onFullscreen, onResume, onLeave } = props;
+  const { server, map, fps, ping, setup, box, invite, onChange, onFullscreen, quit, onResume, onLeave } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const resume = useRef<HTMLButtonElement>(null);
   const [settings, setSettings] = useState(false);
@@ -84,7 +86,7 @@ export function GameMenu(props: Props) {
               <PictureIcon />
               Settings<small>Picture, weapon, mouse</small>
             </button>
-            {document.fullscreenEnabled && (
+            {onFullscreen && document.fullscreenEnabled && (
               <button type="button" onClick={onFullscreen}>
                 <FullscreenIcon />
                 {fullscreen ? "Leave full screen" : "Full screen"}
@@ -100,6 +102,13 @@ export function GameMenu(props: Props) {
               <LeaveIcon />
               Leave server
             </button>
+            {quit && (
+              <button type="button" onClick={quit.run}>
+                <PowerIcon />
+                Quit Nostalgia
+                {quit.keys && <kbd>{quit.keys}</kbd>}
+              </button>
+            )}
           </div>
         </>
       )}
