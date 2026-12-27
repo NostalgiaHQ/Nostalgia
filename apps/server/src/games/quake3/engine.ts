@@ -13,14 +13,12 @@ import { pk3 } from './pk3.ts'
 
 const execFile = promisify(execFileCallback)
 
-/**
- * The release's file for each system. The macOS one runs on both of Apple's processors. Windows has none: its server
- * has no console to type into.
- */
+/** The release's file for each system. The macOS one runs on both of Apple's processors. */
 export const builds: Readonly<Record<string, string>> = {
   'linux-x64': 'ioq3ded-linux-x64.tar.gz',
   'darwin-arm64': 'ioq3ded-macos.tar.gz',
-  'darwin-x64': 'ioq3ded-macos.tar.gz'
+  'darwin-x64': 'ioq3ded-macos.tar.gz',
+  'win32-x64': 'ioq3ded-windows-x64.tar.gz'
 }
 export const build: string | undefined = builds[process.platform + '-' + process.arch]
 
