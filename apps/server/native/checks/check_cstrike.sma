@@ -44,7 +44,7 @@ public join()
 	// As bot plugins do: the game builds its player, which clears the fake client flag, so it is set again. The next
 	// userinfo change then makes AMX Mod X count the client. Xash applies that change on the next frame.
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server check", "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server check", "127.0.0.1", reject, charsmax(reject))
 	dllfunc(DLLFunc_ClientPutInServer, g_Bot)
 	set_pev(g_Bot, pev_flags, pev(g_Bot, pev_flags) | FL_FAKECLIENT)
 	set_user_info(g_Bot, "model", "gign")

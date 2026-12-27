@@ -38,7 +38,7 @@ public join()
 	new reject[128]
 	g_Player = engfunc(EngFunc_CreateFakeClient, name)
 	if (g_Player) {
-		dllfunc(DLLFunc_ClientConnect, g_Player, name, "127.0.0.1", reject)
+		dllfunc(DLLFunc_ClientConnect, g_Player, name, "127.0.0.1", reject, charsmax(reject))
 		dllfunc(DLLFunc_ClientPutInServer, g_Player)
 		set_pev(g_Player, pev_flags, pev(g_Player, pev_flags) | FL_FAKECLIENT)
 		set_user_info(g_Player, "model", "gign")
