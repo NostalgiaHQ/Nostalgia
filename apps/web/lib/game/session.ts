@@ -15,6 +15,7 @@ import {
   writeGameFile,
 } from "./engine/boot";
 import { classify, describeRejection, type Rejection } from "./engine/console";
+import { requireGraphics } from "./engine/graphics";
 import { JoinWatch, type JoinStep } from "./engine/joinWatch";
 import { LeaveWatch } from "./engine/leaving";
 import { watchMapLoads } from "./engine/mapLoads";
@@ -159,6 +160,8 @@ type Attempt = { connected: Deferred<void>; ingame: Deferred<void>; refused: Def
 
 export async function joinServer(opts: JoinOptions): Promise<Engine> {
   const { signal, mod = "cstrike" } = opts;
+  // Before the downloads: without it the engine can't start. Xash3D asks for WebGL 2 only.
+  requireGraphics(["webgl2"]);
   const status: JoinStatus = {
     stage: "engine",
     progress: { engine: 0, files: 0, map: 0, connect: 0 },

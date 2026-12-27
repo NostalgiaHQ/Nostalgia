@@ -1,6 +1,7 @@
 import { ContentManifest, engineModules } from "@nostalgia/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BootOptions } from "./engine/boot";
+import { NO_GRAPHICS } from "./engine/graphics";
 import { STALL_MS } from "./engine/joinWatch";
 import {
   CHANGE_STALLED,
@@ -16,6 +17,8 @@ import type { SlotCount } from "./slotWait";
 // A join against a stand-in engine and server: the engine runs whatever it's told, and the server answers each
 // connect from a script, with the lines the real engine logs.
 const fake = vi.hoisted(() => ({
+  /** What the browser draws with; none on a computer without 3D graphics. */
+  webgl: ["webgl2", "webgl"] as string[],
   boots: 0,
   onLine: (_line: string) => {},
   /** What the server answers the nth connect with (n from 1). */
@@ -120,6 +123,12 @@ const connects = () => fake.commands.filter((c) => c.startsWith("connect "));
 
 beforeEach(() => {
   Object.assign(fake, { boots: 0, connects: 0, commands: [], files: new Map(), downloaded: [], quit: 0 });
+  fake.webgl = ["webgl2", "webgl"];
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      getContext: (version: string) => (fake.webgl.includes(version) ? { getExtension: () => null } : null),
+    }),
+  });
   // The tests' joins don't stop, so each would go on watching the engine's file opens.
   engine.em.FS.open = fsOpen;
   vi.stubGlobal("window", { alert: () => {}, devicePixelRatio: 1, addEventListener: () => {} });
@@ -181,6 +190,17 @@ describe("keyboard defaults at join", () => {
     expect(fake.downloaded).toContain("cstrike/config.cfg");
     expect(fake.commands).not.toContain("bind w +forward");
     expect(fake.commands).toContain("bind c +duck");
+  });
+});
+
+describe("a computer without 3D graphics", () => {
+  it.each([[[]], [["webgl"]]])("is told so before anything downloads (it has %j)", async (webgl) => {
+    fake.webgl = webgl;
+    const fetched = vi.fn();
+    vi.stubGlobal("fetch", fetched);
+    await expect(joinServer(options())).rejects.toThrow(NO_GRAPHICS);
+    expect(fetched).not.toHaveBeenCalled();
+    expect(fake.boots).toBe(0);
   });
 });
 
