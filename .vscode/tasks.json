@@ -1,0 +1,79 @@
+{
+  // Setup, checks and builds, from Terminal > Run Task. What runs and stays running is in launch.json.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Set up",
+      "detail": "Dependencies, .env, the game files' link and the web client's build. Safe to run again after a pull.",
+      "type": "shell",
+      "command": "npm run setup",
+      "problemMatcher": []
+    },
+    {
+      "label": "Set up, with the server's plugins",
+      "detail": "The same, and builds AMX Mod X (Apple Silicon, a few minutes).",
+      "type": "shell",
+      "command": "npm run setup -- --amxx",
+      "problemMatcher": []
+    },
+    {
+      "label": "Prepare the local server list",
+      "detail": "Brings the Worker's local database up to date.",
+      "type": "shell",
+      "command": "npx wrangler d1 migrations apply frag16 --local",
+      // Without a question to answer.
+      "options": { "cwd": "${workspaceFolder}/apps/registry", "env": { "CI": "1" } },
+      "problemMatcher": []
+    },
+    {
+      "label": "All checks",
+      "detail": "What has to pass before a push, side by side.",
+      "dependsOn": ["Lint", "Format check", "Type check", "Tests", "Server tests"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint",
+      "type": "shell",
+      "command": "npm run lint",
+      "presentation": { "group": "checks" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Format check",
+      "type": "shell",
+      "command": "npm run format:check",
+      "presentation": { "group": "checks" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Type check",
+      "type": "shell",
+      "command": "npm run typecheck",
+      "presentation": { "group": "checks" },
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "Tests",
+      "type": "shell",
+      "command": "npm test",
+      "presentation": { "group": "checks" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Server tests",
+      "type": "shell",
+      "command": "npm run test:server",
+      "presentation": { "group": "checks" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build the site",
+      "detail": "Its pages and /play/, into apps/site/dist.",
+      "type": "shell",
+      "command": "npm run build -w @nostalgia/site",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

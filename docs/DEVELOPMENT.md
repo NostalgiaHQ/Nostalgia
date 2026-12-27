@@ -99,6 +99,32 @@ downloads it, keeps it in `.cache/dev-server`, and reads game data through `-rod
 The [WebTransport experiment](../tools/dev-bridge/webtransport/README.md) runs a separate local browser test
 against that game or a temporary Linux container. It checks file downloads, certificate fingerprints and gameplay.
 
+### The Docker page without Docker
+
+```sh
+npm run dev:page --prefix apps/server   # http://localhost:8080  the image's control page and play pages
+```
+
+It gets what the image carries (both engines and the map pack) on its first run, and again when their pins move, builds
+the pages and starts them. It keeps everything in `.cache/local-docker`, with `data` in place of the image's volume, and
+its servers are never listed. A variable you set yourself wins, such as `NOSTALGIA_WEB_PORT` or `NOSTALGIA_DATA`.
+
+### In VS Code
+
+**Run and Debug** (`.vscode/launch.json`) starts each part above in a terminal of its own, with the debugger attached to
+its Node processes, so breakpoints work:
+
+| Entry | Starts |
+| --- | --- |
+| Everything | All of the parts below. Heavy: nine processes and their builds |
+| Web client, with a game server | The web client's four parts; open http://localhost:3000/dev/play |
+| Site, with its server list | The site with live reload at http://localhost:4321, and the Worker it asks for servers |
+| Server, Game client, Site, Web client | One part on its own. The name says its address |
+
+**Terminal > Run Task** (`.vscode/tasks.json`) has **Set up** for a fresh clone, each check, and **All checks**, which runs
+them side by side and is the default test task. A new part goes in both the list and **Everything**;
+`scripts/vscode.test.ts` checks that, and that every script the files name exists.
+
 ### Checks
 
 `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` and `npm run test:server`. A pre-commit hook

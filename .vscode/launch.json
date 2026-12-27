@@ -1,0 +1,120 @@
+{
+  // Every part of Nostalgia, from Run and Debug. Each runs in a terminal of its own with the debugger attached to its
+  // Node processes; the groups at the top start several. First time: run the task "Set up" (Terminal > Run Task).
+  // What each part is: docs/DEVELOPMENT.md, "In VS Code".
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Server: desktop app",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run server",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "2 apps", "order": 1 }
+    },
+    {
+      "name": "Server: Docker page (localhost:8080)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:page --prefix apps/server",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "2 apps", "order": 2 }
+    },
+    {
+      "name": "Game client: desktop app",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm start --prefix apps/client",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "2 apps", "order": 3 }
+    },
+    {
+      "name": "Site: pages with live reload (localhost:4321)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev -w @nostalgia/site",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "3 site", "order": 1 }
+    },
+    {
+      // The built site with /play/, and the server list, which here also takes servers on this network.
+      "name": "Site: Worker with the server list (127.0.0.1:8787)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev -w @nostalgia/registry -- --var ALLOW_PRIVATE:1",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Prepare the local server list",
+      "presentation": { "group": "3 site", "order": 2 }
+    },
+    {
+      "name": "Web client: pages (localhost:3000/dev/play)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:web",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "4 web client", "order": 1 }
+    },
+    {
+      "name": "Web client: game files (127.0.0.1:4100)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:content",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "4 web client", "order": 2 }
+    },
+    {
+      "name": "Web client: bridge (127.0.0.1:4101)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:bridge",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "4 web client", "order": 3 }
+    },
+    {
+      "name": "Web client: game server (127.0.0.1:27115)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:server",
+      "cwd": "${workspaceFolder}",
+      "presentation": { "group": "4 web client", "order": 4 }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Everything",
+      "configurations": [
+        "Server: desktop app",
+        "Server: Docker page (localhost:8080)",
+        "Game client: desktop app",
+        "Site: pages with live reload (localhost:4321)",
+        "Site: Worker with the server list (127.0.0.1:8787)",
+        "Web client: pages (localhost:3000/dev/play)",
+        "Web client: game files (127.0.0.1:4100)",
+        "Web client: bridge (127.0.0.1:4101)",
+        "Web client: game server (127.0.0.1:27115)"
+      ],
+      "stopAll": true,
+      "presentation": { "group": "1 groups", "order": 1 }
+    },
+    {
+      "name": "Web client, with a game server",
+      "configurations": [
+        "Web client: pages (localhost:3000/dev/play)",
+        "Web client: game files (127.0.0.1:4100)",
+        "Web client: bridge (127.0.0.1:4101)",
+        "Web client: game server (127.0.0.1:27115)"
+      ],
+      "stopAll": true,
+      "presentation": { "group": "1 groups", "order": 2 }
+    },
+    {
+      "name": "Site, with its server list",
+      "configurations": [
+        "Site: pages with live reload (localhost:4321)",
+        "Site: Worker with the server list (127.0.0.1:8787)"
+      ],
+      "stopAll": true,
+      "presentation": { "group": "1 groups", "order": 3 }
+    }
+  ]
+}
