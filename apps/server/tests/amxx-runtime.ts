@@ -25,7 +25,7 @@ import { defaults as hldmDefaults } from '../src/games/hldm/config.ts'
 import { plan as planHldm } from '../src/games/hldm/launch.ts'
 import { libraryNames } from '../src/games/goldsrc/libraries.ts'
 import { quickXp, savedXp } from '../src/games/cs16/war3.ts'
-import type { PluginOptions } from '../src/games/cs16/settings.ts'
+import type { PluginOptions } from '../src/games/goldsrc/settings.ts'
 
 const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const BUNDLE = path.join(SERVER_APP, 'build', bundleName)

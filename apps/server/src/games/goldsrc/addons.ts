@@ -21,3 +21,6 @@ export function managedAddons(root: string, mod: Mod): string {
   }
   return addons
 }
+
+/** The folder AMX Mod X's plugins keep their data in, under the engine folder `root`. */
+export const dataDir = (root: string, mod: Mod): string => path.join(root, mod, 'addons', 'amxmodx', 'data')

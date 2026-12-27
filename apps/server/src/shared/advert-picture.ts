@@ -1,7 +1,7 @@
 // The advertisement picture setting's pure parts: its value, how sprites and pixels travel as text, and the summary.
 import { TRANSPARENT_INDEX } from './quantize.ts'
 import { readSprite, spriteFormats } from './sprite.ts'
-import type { PluginOptions } from '../games/cs16/settings.ts'
+import type { PluginOptions } from '../games/goldsrc/settings.ts'
 import type { AdvertPictureInfo } from './types.ts'
 
 /** The plugin's id and its picture setting, as PluginOptions keys them. */

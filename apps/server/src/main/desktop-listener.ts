@@ -1,6 +1,6 @@
 import type { PlayNews, PlaySites, StartPlay } from './desktop-play.ts'
 import { type Game, listenForPlay } from './direct.ts'
-import { bridgeFile, ownAddresses } from '../games/cs16/local-host.ts'
+import { bridgeFile, ownAddresses } from '../games/goldsrc/local-host.ts'
 import path from 'node:path'
 import { contentOf, type SiteState } from './site-content.ts'
 

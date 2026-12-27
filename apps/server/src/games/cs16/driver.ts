@@ -8,6 +8,7 @@ import { control, modeProblem } from './control.ts'
 import { hasGameData } from './game-folder.ts'
 import { plan, refreshConfig } from './launch.ts'
 import { query, queryPlayers } from '../goldsrc/query.ts'
+import { tellLocalAdmin } from '../goldsrc/plugin-run.ts'
 import * as run from './run.ts'
 import type { Cs16Settings } from './settings.ts'
 import { downloadGame, NO_STEAM } from './steam.ts'
@@ -37,6 +38,6 @@ export const cs16Driver: GameDriver<Cs16Settings, run.Cs16Notes> = {
   commands: run.commands,
   mapChanged: run.mapChanged,
   online: run.online,
-  answered: run.answered,
+  answered: tellLocalAdmin,
   rotate: run.rotate
 }

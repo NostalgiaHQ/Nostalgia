@@ -1,15 +1,8 @@
 // What a Counter-Strike 1.6 server has beyond the settings every game's server has: AMX Mod X and its plugins, the
 // game's rules, YaPB's bots and whether players on the host's computer are admins. Types only, so pages may import it;
 // config.ts checks them.
-import type { CommonSettings, Plugin } from '../../shared/types.ts'
-
-/**
- * Each plugin's settings, by plugin and then setting, as the IDs of the chosen values: `{ war3ft: { xp: 'saved' } }`.
- * Every setting in the catalog has a value, the default unless the host chose another, whether or not the plugin runs.
- */
-export type PluginOptions = Record<string, Record<string, string>>
-
-export type AmxxSettings = { enabled: boolean; plugins: string[]; options: PluginOptions }
+import type { CommonSettings } from '../../shared/types.ts'
+import type { PluginSettings, PluginView } from '../goldsrc/settings.ts'
 
 /** Game rules a host can change, saved with the server and applied as console variables. */
 export type Rules = {
@@ -55,19 +48,15 @@ export type Bots = {
 }
 
 /** A Counter-Strike 1.6 server's settings. `listed` also puts it on Xash3D's master servers. */
-export type Cs16Settings = CommonSettings & {
-  game: 'cs16'
-  amxx: AmxxSettings
-  rules: Rules
-  bots: Bots
-  /** Players joining from this computer are admins (desktop app only; Docker can't tell who is local). */
-  localAdmin: boolean
-}
+export type Cs16Settings = CommonSettings &
+  PluginSettings & {
+    game: 'cs16'
+    rules: Rules
+    bots: Bots
+  }
 
 /** What a Counter-Strike 1.6 server's pages get beyond the common snapshot. */
-export type Cs16View = {
-  catalog: Plugin[]
-  amxxAvailable: boolean
+export type Cs16View = PluginView & {
   /** The installed game library doesn't fit the AMX Mod X build's gamedata, so its plugins can't read player data. */
   gamedataMismatch: boolean
   /** YaPB is in the engine folder. Engines installed before Nostalgia Server shipped bots lack it until installBots runs. */

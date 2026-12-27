@@ -9,7 +9,6 @@ import {
   adminsFile,
   applyOffline,
   consoleCommand,
-  dataDir,
   type Entry,
   fields,
   formatEntries,
@@ -23,13 +22,15 @@ import {
   view,
   withRoles,
   writeEntries
-} from '../src/games/cs16/admins.ts'
+} from '../src/games/goldsrc/admins.ts'
 import { defaults } from '../src/main/config.ts'
-import { changeOf } from '../src/games/cs16/control.ts'
+import { dataDir } from '../src/games/goldsrc/addons.ts'
+import { changeOf } from '../src/games/goldsrc/admin-control.ts'
 import { createController } from '../src/main/controller.ts'
 import { type Run, Server } from '../src/main/server.ts'
 import { notes } from '../src/games/cs16/run.ts'
 
+const checked = (input: unknown) => validateAction(input, ['T', 'CT', 'SPEC'])
 const now = Date.UTC(2026, 11, 13, 12)
 const seconds = now / 1000
 const hash = (text: string) => sha256(text)
@@ -94,8 +95,8 @@ test('invite codes are easy to read out, and kept as the plugin keeps them', () 
 })
 
 test('actions from the page are checked before anything reaches the server', () => {
-  assert.deepEqual(validateAction({ kind: 'ban', userid: 12, minutes: 0 }), { kind: 'ban', userid: 12, minutes: 0 })
-  assert.deepEqual(validateAction({ kind: 'grant', userid: 3, role: 'admin', extra: 1 }), {
+  assert.deepEqual(checked({ kind: 'ban', userid: 12, minutes: 0 }), { kind: 'ban', userid: 12, minutes: 0 })
+  assert.deepEqual(checked({ kind: 'grant', userid: 3, role: 'admin', extra: 1 }), {
     kind: 'grant',
     userid: 3,
     role: 'admin'
@@ -117,7 +118,7 @@ test('actions from the page are checked before anything reaches the server', () 
     { kind: 'password', name: 'Line\nbreak', password: 'secret', role: 'admin' },
     { kind: 'remove', id: -2 }
   ]) {
-    assert.throws(() => validateAction(bad), Error, JSON.stringify(bad))
+    assert.throws(() => checked(bad), Error, JSON.stringify(bad))
   }
 })
 
@@ -199,14 +200,14 @@ function engine(): string {
 test('the file is written only into an engine folder, and in an addons folder Nostalgia Server manages', () => {
   const root = engine()
   const entries = parseEntries(file, now)
-  writeEntries(root, entries)
-  assert.deepEqual(readEntries(root, now), entries)
+  writeEntries(root, 'cstrike', entries)
+  assert.deepEqual(readEntries(root, 'cstrike', now), entries)
   assert.ok(fs.existsSync(path.join(root, 'cstrike/addons/.nostalgia')))
-  assert.throws(() => writeEntries(path.join(root, 'missing'), entries), /Install the engine/)
+  assert.throws(() => writeEntries(path.join(root, 'missing'), 'cstrike', entries), /Install the engine/)
   const other = engine()
   fs.mkdirSync(path.join(other, 'cstrike/addons'))
-  assert.throws(() => writeEntries(other, entries), /unmanaged/)
-  assert.deepEqual(readEntries(path.join(root, 'missing')), [])
+  assert.throws(() => writeEntries(other, 'cstrike', entries), /unmanaged/)
+  assert.deepEqual(readEntries(path.join(root, 'missing'), 'cstrike'), [])
 })
 
 test('the controller edits the file while stopped, and sends the plugin its commands while online', async () => {
@@ -220,14 +221,14 @@ test('the controller edits the file while stopped, and sends the plugin its comm
   }
   assert.match(result.code, /^[A-Z2-9]{3}-[A-Z2-9]{3}$/)
   assert.equal(result.invites.length, 1)
-  const saved = fs.readFileSync(path.join(dataDir(root), adminsFile), 'utf8')
+  const saved = fs.readFileSync(path.join(dataDir(root, 'cstrike'), adminsFile), 'utf8')
   assert.ok(saved.includes(sha256(normalCode(result.code))) && !saved.includes(normalCode(result.code)))
   await assert.rejects(async () => controller.handlers.adminAction({ kind: 'kick', userid: 3 }), /Start the server/)
-  assert.deepEqual(controller.handlers.admins(undefined), view(readEntries(root)))
+  assert.deepEqual(controller.handlers.admins(undefined), view(readEntries(root, 'cstrike')))
 
   // Online: the line goes to the console, and the answer waits for the plugin to write its file.
   const sent: string[] = []
-  const entries: Entry[] = readEntries(root)
+  const entries: Entry[] = readEntries(root, 'cstrike')
   controller.server.run = {
     settings: { ...controller.settings(), amxx: { enabled: true, plugins: [] } },
     notes: notes({ amxxLoaded: true }),
@@ -241,6 +242,7 @@ test('the controller edits the file while stopped, and sends the plugin its comm
           () =>
             writeEntries(
               root,
+              'cstrike',
               entries.filter(entry => !line.endsWith(' ' + entry.id))
             ),
           100
@@ -310,8 +312,11 @@ test("while the server runs, the Players section's roster carries each player's 
     socket.send(reply, peer.port, peer.address)
   })
   const root = engine()
-  writeEntries(root, parseEntries(file, now))
-  fs.writeFileSync(path.join(dataDir(root), 'nostalgia_players.ini'), '"12" "2" "0" "Viper"\n"13" "0" "1" "Sable"\n')
+  writeEntries(root, 'cstrike', parseEntries(file, now))
+  fs.writeFileSync(
+    path.join(dataDir(root, 'cstrike'), 'nostalgia_players.ini'),
+    '"12" "2" "0" "Viper"\n"13" "0" "1" "Sable"\n'
+  )
   const server = new Server(() => {
     throw Error('not started')
   })
@@ -323,7 +328,7 @@ test("while the server runs, the Players section's roster carries each player's 
     { name: 'Viper', score: 3, seconds: 60, userid: 12, role: 'admin', bot: false },
     { name: 'Sable', score: 1, seconds: -1, userid: 13, bot: true }
   ])
-  assert.equal(server.state.adminsChanged, fs.statSync(path.join(dataDir(root), adminsFile)).mtimeMs)
+  assert.equal(server.state.adminsChanged, fs.statSync(path.join(dataDir(root, 'cstrike'), adminsFile)).mtimeMs)
   // Without AMX Mod X there is no plugin to ask.
   const plain: Run = { ...run, settings: { ...settings, amxx: { enabled: false, plugins: [], options: {} } } }
   server.run = plain

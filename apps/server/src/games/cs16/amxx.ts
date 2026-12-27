@@ -1,11 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { defaultRules } from './options.ts'
-import { choiceCvars, chosen, pluginSettings } from './plugins.ts'
-import type { AmxxSettings, PluginOptions, Rules } from './settings.ts'
+import { choiceCvars, normalizeOptions, optionCvars, pluginSettings } from '../goldsrc/plugins.ts'
+import type { AmxxSettings } from '../goldsrc/settings.ts'
+import type { Rules } from './settings.ts'
 import type { Plugin, PluginOption } from '../../shared/types.ts'
 import type { AdvertStore } from '../../main/advert-store.ts'
-import { ADVERT_PICTURE_SETTING, pictureOf, pictureValue } from '../../shared/advert-picture.ts'
+import { ADVERT_PICTURE_SETTING, pictureOf } from '../../shared/advert-picture.ts'
 import { advertEditor, advertEditorPlugin, advertFiles, advertId, installAdvert } from '../../main/advert.ts'
 import { coreFiles, inBundle, installGamedata, openAddons, supported, writeLists } from '../goldsrc/amxx.ts'
 import { moduleFile } from '../goldsrc/libraries.ts'
@@ -360,42 +361,9 @@ export function war3Config(text: string, choices: Readonly<Record<string, string
     .join('\n')
 }
 
-/** The console variables the host's choices set for the plugins that are on, as amxx.cfg lines. */
-export function optionCvars({ enabled, plugins, options }: AmxxSettings): string[] {
-  if (!enabled) return []
-  return catalog
-    .filter(plugin => plugins.includes(plugin.id))
-    .flatMap(plugin => Object.entries(choiceCvars(plugin, options)).map(([name, value]) => `${name} ${value}`))
-}
-
-const choose = (setting: PluginOption, value: unknown): string => chosen(setting, value)?.id ?? ''
-
 /** The catalog's plugin with this id. An id the catalog doesn't have gets a plugin with no settings. */
 const fromCatalog = (id: string): Plugin =>
   catalog.find(plugin => plugin.id === id) ?? { id, name: id, description: '' }
-
-/**
- * A value for every setting in the catalog: the one given where it's one of the setting's choices, else the default.
- * Settings the catalog doesn't have are dropped.
- */
-function normalizeOptions(input: unknown): PluginOptions {
-  if (input !== undefined && (typeof input !== 'object' || input === null || Array.isArray(input))) {
-    throw Error('Invalid AMX Mod X settings.')
-  }
-  const given = (input ?? {}) as Record<string, unknown>
-  const options: PluginOptions = {}
-  for (const plugin of catalog.filter(p => p.options?.length)) {
-    const values = given[plugin.id]
-    const chosen = typeof values === 'object' && values !== null ? (values as Record<string, unknown>) : {}
-    options[plugin.id] = Object.fromEntries(
-      (plugin.options ?? []).map(setting => [
-        setting.id,
-        setting.kind === 'picture' ? pictureValue(chosen[setting.id]) : choose(setting, chosen[setting.id])
-      ])
-    )
-  }
-  return options
-}
 
 /** The modules a plugin needs: its own, and those of every choice its settings have, whichever is chosen. */
 function pluginModules(plugin: Plugin): string[] {
@@ -479,7 +447,7 @@ export function validateAmxx(input: unknown = { enabled: false, plugins: [] }): 
   const plugins = catalog
     .filter(p => !(deathmatch && p.id === 'nadedrop') && ((enabled && p.required) || chosen.includes(p.id)))
     .map(p => p.id)
-  return { enabled, plugins, options: normalizeOptions(value.options) }
+  return { enabled, plugins, options: normalizeOptions(catalog, value.options) }
 }
 
 // War3FT's and Zombie Plague's files are checked only when a server selects them, so a bundle built
@@ -571,7 +539,7 @@ export function writeAmxxConfig(
       'csstats_rank 0',
       ...pluginCvars(rules),
       'nostalgia_local_admin ' + (localAdmin ? '1' : '0'),
-      ...optionCvars(amxx),
+      ...optionCvars(catalog, amxx),
       ''
     ].join('\n')
   )

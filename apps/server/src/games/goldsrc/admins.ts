@@ -5,19 +5,16 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { AdminAction, AdminView, Player, Role, Team } from '../../shared/types.ts'
-import { managedAddons } from '../goldsrc/addons.ts'
+import { dataDir, managedAddons } from './addons.ts'
+import type { Mod } from './query.ts'
 
 export const roles: readonly Role[] = ['moderator', 'admin', 'owner']
-export const teams: readonly Team[] = ['T', 'CT', 'SPEC']
 export const adminsFile = 'nostalgia_admins.ini'
 export const playersFile = 'nostalgia_players.ini'
 /** How long an invite code works, in minutes. */
 export const inviteMinutes = 10
 /** The longest ban the host can give, in minutes: a year. 0 bans until the ban is lifted. */
 export const longestBan = 525_600
-
-/** The plugin's data folder in an engine folder. */
-export const dataDir = (root: string): string => path.join(root, 'cstrike', 'addons', 'amxmodx', 'data')
 
 const types = ['admin', 'invite', 'ban'] as const
 const matches = ['key', 'password', 'code', 'id', 'ip', 'name'] as const
@@ -92,19 +89,19 @@ export function formatEntries(entries: readonly Entry[]): string {
   )
 }
 
-export function readEntries(root: string, now = Date.now()): Entry[] {
+export function readEntries(root: string, mod: Mod, now = Date.now()): Entry[] {
   try {
-    return parseEntries(fs.readFileSync(path.join(dataDir(root), adminsFile), 'utf8'), now)
+    return parseEntries(fs.readFileSync(path.join(dataDir(root, mod), adminsFile), 'utf8'), now)
   } catch {
     return []
   }
 }
 
-export function writeEntries(root: string, entries: readonly Entry[]): void {
-  if (!fs.existsSync(path.join(root, 'cstrike'))) throw Error('Install the engine first, under Game files.')
-  managedAddons(root, 'cstrike')
-  fs.mkdirSync(dataDir(root), { recursive: true })
-  fs.writeFileSync(path.join(dataDir(root), adminsFile), formatEntries(entries))
+export function writeEntries(root: string, mod: Mod, entries: readonly Entry[]): void {
+  if (!fs.existsSync(path.join(root, mod))) throw Error('Install the engine first, under Game files.')
+  managedAddons(root, mod)
+  fs.mkdirSync(dataDir(root, mod), { recursive: true })
+  fs.writeFileSync(path.join(dataDir(root, mod), adminsFile), formatEntries(entries))
 }
 
 const order = (role: Role | '') => roles.indexOf(role as Role)
@@ -164,8 +161,8 @@ export function checkPassword(password: unknown): string {
   return password
 }
 
-/** Checks an action from the page. */
-export function validateAction(input: unknown): AdminAction {
+/** Checks an action from the page, on a server whose players can move to these teams. */
+export function validateAction(input: unknown, teams: readonly Team[]): AdminAction {
   const action = (input ?? {}) as Record<string, unknown>
   const userid = () => {
     if (!isUserid(action.userid)) throw Error('That player has left.')
@@ -183,7 +180,7 @@ export function validateAction(input: unknown): AdminAction {
     case 'kick':
       return { kind: 'kick', userid: userid() }
     case 'team':
-      if (!teams.includes(action.team as Team)) throw Error('Choose a team: T, CT or spectators.')
+      if (!teams.includes(action.team as Team)) throw Error('Choose one of the game’s teams, or the spectators.')
       return { kind: 'team', userid: userid(), team: action.team as Team }
     case 'ban': {
       const minutes = action.minutes
@@ -292,15 +289,15 @@ export function withRoles(roster: readonly Player[], players: ReturnType<typeof 
 }
 
 /** Reads the players file, or nothing when the plugin hasn't written one. */
-export function readPlayers(root: string): ReturnType<typeof parsePlayers> {
+export function readPlayers(root: string, mod: Mod): ReturnType<typeof parsePlayers> {
   try {
-    return parsePlayers(fs.readFileSync(path.join(dataDir(root), playersFile), 'utf8'))
+    return parsePlayers(fs.readFileSync(path.join(dataDir(root, mod), playersFile), 'utf8'))
   } catch {
     return new Map()
   }
 }
 
 /** When the admins file last changed, or 0 when there is none. */
-export function changedAt(root: string): number {
-  return fs.statSync(path.join(dataDir(root), adminsFile), { throwIfNoEntry: false })?.mtimeMs ?? 0
+export function changedAt(root: string, mod: Mod): number {
+  return fs.statSync(path.join(dataDir(root, mod), adminsFile), { throwIfNoEntry: false })?.mtimeMs ?? 0
 }

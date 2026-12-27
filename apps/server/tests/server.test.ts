@@ -18,7 +18,6 @@ import {
   gunLevels,
   mapChangePlugin,
   mapList,
-  optionCvars,
   prepare,
   rulesPlugin,
   smokePlugin,
@@ -45,7 +44,15 @@ import * as zombie from '../src/games/cs16/zombie.ts'
 import { defaultRules } from '../src/games/cs16/options.ts'
 import { PALETTE_SIZE, writeSprite } from '../src/shared/sprite.ts'
 import { STOCK_MAPS } from '../src/games/cs16/maps.ts'
-import { choiceClimbs, choiceCvars, chosen, climbKey, pluginSettings, withOption } from '../src/games/cs16/plugins.ts'
+import {
+  choiceClimbs,
+  choiceCvars,
+  chosen,
+  climbKey,
+  optionCvars,
+  pluginSettings,
+  withOption
+} from '../src/games/goldsrc/plugins.ts'
 
 const REVISION = '29594522d2426af66cf18f9e5a0f4b3aee21bd95'
 
@@ -1003,7 +1010,7 @@ test("CSDM's and GunGame's settings go to amxx.cfg, for the mode that's on", t =
   prepare(root, bundle, validateAmxx({ enabled: true, plugins: ['nostalgia_gungame'], options: gungame }))
   assert.deepEqual(config(), ['mp_freeforall 0', 'nostalgia_gg_kills 3'])
   // Without AMX Mod X, nothing.
-  assert.deepEqual(optionCvars({ enabled: false, plugins: ['nostalgia_gungame'], options: gungame }), [])
+  assert.deepEqual(optionCvars(catalog, { enabled: false, plugins: ['nostalgia_gungame'], options: gungame }), [])
   // A save while the server runs rewrites them with the rest, for the next map.
   refreshConfig(root, {
     ...defaults(),
