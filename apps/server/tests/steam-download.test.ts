@@ -287,7 +287,9 @@ test('what a page sends as an account is checked, and never repeated', () => {
   for (const code of ['', 'AB12', 'AB 12', 12345]) assert.throws(() => steamCode(code), /five letters and digits/)
 })
 
-test('progress counts what is on the disk, not the size a file will have', t => {
+// Windows gives a file its whole size at once unless it is marked sparse, and the tool only runs in the Linux container.
+const whole = process.platform === 'win32' && 'files have no holes here'
+test('progress counts what is on the disk, not the size a file will have', { skip: whole }, t => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-steam-written-'))
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }))
   const size = 8 * 1024 * 1024
