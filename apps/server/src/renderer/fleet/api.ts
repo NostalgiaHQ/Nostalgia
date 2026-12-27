@@ -33,6 +33,10 @@ const calls = (call: Call, upload: Upload) => ({
   restartStale: (game: GameId) => call<Fleet>('restartStale', game),
   refreshMaps: () => call<Fleet>('refreshMaps'),
   downloadGame: (download: GameDownload) => call<Fleet>('downloadGame', download),
+  /** Installs or updates a game's engine for the servers that need it. */
+  installEngines: (game: GameId) => call<Fleet>('installEngines', game),
+  /** Asks the host for the folder with a game's own files. */
+  chooseFolder: (game: GameId) => call<Fleet>('chooseFolder', game),
   checkUpdates: () => call<Updates>('checkUpdates'),
   seenUpdates: () => call<Updates>('seenUpdates')
 })

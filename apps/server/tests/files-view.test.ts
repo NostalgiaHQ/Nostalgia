@@ -1,6 +1,7 @@
-// The container's Game files page (src/renderer/fleet/files-view.ts): what each game's row says and offers.
+// The Game files page (src/renderer/fleet/files-view.ts, engines-view.ts): what each game's row says and offers.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { enginesView } from '../src/renderer/fleet/engines-view.ts'
 import { type FilesAction, gameDataView, restartView } from '../src/renderer/fleet/files-view.ts'
 import { type Game, GAMES } from '../src/shared/games.ts'
 import type { FullGame, Progress, SharedFiles, SteamState } from '../src/shared/types.ts'
@@ -42,6 +43,43 @@ test("the game data's row says whether it's here, on its way or missing, in the 
   assert.equal(gameDataView(other, missing).text, 'A free download.')
   assert.equal(gameDataView(other, { ...missing, downloading: true }).text, 'Starting…')
   assert.match(gameDataView(other, found).text, /Every Another Game server/)
+})
+
+test('on the desktop the host chooses the folder of a game it has itself', () => {
+  const chosen: SharedFiles = { found: false, steam: false, downloading: false, folder: '', chosen: true }
+  assert.deepEqual(gameDataView(cs16, chosen), {
+    tone: 'missing',
+    text: 'Choose a folder that holds valve and cstrike.',
+    buttons: [{ action: 'folder', label: 'Choose folder' }]
+  })
+  assert.deepEqual(gameDataView(cs16, { ...chosen, found: true, folder: '/games/hl' }), {
+    tone: 'ok',
+    text: '/games/hl',
+    buttons: [{ action: 'folder', label: 'Change folder' }]
+  })
+})
+
+test("a game's engines are installed and updated together, except where a server runs", () => {
+  const all = { missing: 0, outdated: 0, waiting: 0, installing: false }
+  assert.deepEqual(enginesView(quake3, all, { count: 0 }), { text: 'Comes with your first Quake III Arena server.' })
+  assert.deepEqual(enginesView(quake3, all, { count: 2 }), { text: quake3.files.engine })
+  const missing = { ...all, missing: 1 }
+  assert.deepEqual(enginesView(cs16, missing, { count: 2 }).button, { label: 'Install engine', disabled: false })
+  assert.deepEqual(enginesView(cs16, { ...missing, installing: true }, { count: 2 }).button, {
+    label: 'Installing…',
+    disabled: true
+  })
+  const old = { ...all, outdated: 2 }
+  assert.deepEqual(enginesView(cs16, old, { count: 2 }).button, { label: 'Update engine', disabled: false })
+  assert.equal(enginesView(cs16, old, { count: 2, asked: true }).button?.label, 'Updating…')
+  assert.equal(
+    enginesView(cs16, { ...old, waiting: 1 }, { count: 2 }).button?.disabled,
+    false,
+    'one can be updated now'
+  )
+  const stuck = enginesView(cs16, { ...old, waiting: 2 }, { count: 2 })
+  assert.equal(stuck.button?.disabled, true)
+  assert.match(stuck.text, /Stop the servers to install it/)
 })
 
 test('a game with a full version offers it from the start, and says how far the container is with it', () => {

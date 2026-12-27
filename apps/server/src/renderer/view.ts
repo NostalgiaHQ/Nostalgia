@@ -176,12 +176,13 @@ export function accessNote(
  */
 export function hint(
   state: ServerState,
-  setup: { installed: boolean; engineOutdated: boolean; folder: string }
+  setup: { installed: boolean; installing?: boolean; engineOutdated: boolean; gameData: { found: boolean } }
 ): string | undefined {
   if (state.status === 'Failed') return state.error ?? 'The server stopped unexpectedly. Check the console.'
   if (isActive(state.status)) return undefined
+  if (setup.installing) return 'Installing the engine…'
   if (!setup.installed) return 'Set up the engine to get started.'
-  if (!setup.folder) return 'Choose the folder with the game files to get started.'
+  if (!setup.gameData.found) return 'Add the game files to get started.'
   if (setup.engineOutdated) return 'An engine update is ready in the app settings, under Game files.'
   return undefined
 }

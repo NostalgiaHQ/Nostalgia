@@ -1,9 +1,10 @@
-// Game files in the container's settings window (design/quake3-full-game.html): a row for each game, with the download of
-// its own files, and for a game whose full version the host brings, its way in: from Steam (steam.ts) or as an upload of
+// Game files in the settings window (design/quake3-full-game.html): a row for each game, with the download of its own
+// files or the folder the host has them in, and for a game whose full version the host brings, its way in: from Steam (steam.ts) or as an upload of
 // its main file, then its free patch.
 import { type Game, type GameId, GAMES } from '../../shared/games.ts'
-import { $, element, errorMessage } from '../dom.ts'
+import { $, element, errorMessage, on } from '../dom.ts'
 import { askLicence } from '../licence.ts'
+import { renderPack } from '../map-pack-view.ts'
 import { notify } from '../notify.ts'
 import { fleetApi } from './api.ts'
 import { type FilesAction, gameDataView, restartView } from './files-view.ts'
@@ -136,7 +137,9 @@ const ACTIONS: Readonly<Record<FilesAction, (game: GameId) => unknown>> = {
   patch,
   full: show,
   steamStop: steam.stop,
-  stop: () => upload?.abort.abort()
+  stop: () => upload?.abort.abort(),
+  // The answer comes once the host has chosen, or closed the choice.
+  folder: async game => setFleet(await fleetApi().chooseFolder(game))
 }
 
 function row(id: GameId): Row {
@@ -211,6 +214,15 @@ export function init(): void {
     show()
     void send(game, file).catch(error => notify(errorMessage(error)))
   })
+  on(
+    '#refreshMaps',
+    'click',
+    async () => {
+      setFleet(await fleetApi().refreshMaps())
+      notify('Map pack refreshed for all servers.')
+    },
+    notify
+  )
   steam.init()
   $('#fullGameUseSteam').addEventListener('click', () => shown && signIn(shown))
   $('#steamBack').addEventListener('click', () => shown && void signedOut(shown))
@@ -224,6 +236,7 @@ export function init(): void {
 
 export function render(data: ListData): void {
   const { fleet, progress, files } = data
+  renderPack(fleet.mapPack)
   renderRestarts(data)
   // Another page may have brought the files meanwhile.
   if (shown && step(shown) !== 'none') show()
@@ -247,7 +260,8 @@ export function render(data: ListData): void {
     buttons.dataset.made = made
     buttons.replaceChildren(
       ...view.buttons.map(({ action, label }, index) => {
-        const last = index === view.buttons.length - 1 && action !== 'stop'
+        const last =
+          index === view.buttons.length - 1 && action !== 'stop' && !(action === 'folder' && view.tone === 'ok')
         const button = element('button', label, last ? 'btn primary' : 'btn')
         button.type = 'button'
         button.dataset.action = action

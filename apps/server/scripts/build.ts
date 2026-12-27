@@ -86,7 +86,7 @@ export async function buildApp(): Promise<void> {
       platform: 'browser',
       format: 'iife',
       target: 'chrome140',
-      entryPoints: [from('src/renderer/main.ts')],
+      entryPoints: [from('src/renderer/desktop/main.ts')],
       outfile: path.join(ui, 'app.js')
     }),
     festive('chrome140', path.join(ui, 'festive.js')),

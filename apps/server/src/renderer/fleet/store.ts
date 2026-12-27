@@ -1,4 +1,4 @@
-// The Docker page's copy of the container's servers and what they share, with change notifications.
+// The page's copy of its host's servers and what they share, with change notifications.
 import type { GameId } from '../../shared/games.ts'
 import type { PageFiles } from './files-view.ts'
 import type { Fleet, FleetServer, GameProgress, Progress, Updates } from '../../shared/types.ts'

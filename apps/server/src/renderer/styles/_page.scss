@@ -1,5 +1,6 @@
-// The page: the picture, the header, the server on the stage beside its live panel, and the dock. The desktop window's
-// dock holds the server's sections, the Docker page's the container's servers.
+// The page: the picture, the header, the server on the stage beside its live panel, and the dock. The desktop window has
+// the app's servers in a rail on the left and the picked one's sections in the dock; the Docker page's dock holds the
+// container's servers.
 @use 'mixins' as *;
 
 .wall {
@@ -53,6 +54,14 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
+
+  .desktop & {
+    margin-inline-start: var(--rail);
+  }
+}
+
+.desktop {
+  --rail: 96px;
 }
 
 .titlebar {
@@ -72,11 +81,6 @@
   button,
   .festive-host {
     -webkit-app-region: no-drag;
-  }
-
-  // macOS draws the traffic lights over the header (trafficLightPosition in main.ts).
-  .mac & {
-    padding-inline-start: 88px;
   }
 
   @include phone {
@@ -340,36 +344,66 @@
   min-height: 0;
 }
 
-.dock {
-  display: flex;
-  gap: 6px;
-  justify-self: center;
-  max-width: calc(100% - 32px);
-  margin-block-end: 16px;
-  padding: 9px 10px 7px;
-  overflow-x: auto;
-  border-radius: 22px;
-  @include no-scrollbar;
+// A server as its mode's picture, with a lamp for how it stands and its name under it.
+@mixin server {
+  .pic {
+    width: 54px;
+    height: 54px;
+    @include mode-picture(auto 150%);
+    border: 0;
+    border-radius: 14px;
+  }
 
-  button {
-    display: grid;
-    flex: none;
-    justify-items: center;
-    gap: 5px;
-    width: 78px;
-    padding: 3px 3px 1px;
-    border-radius: 12px;
-    color: var(--text-2);
-    font-size: 12px;
-    font-weight: 500;
+  &:is([data-status='Offline'], [data-status='Failed']) .pic {
+    filter: grayscale(0.9) brightness(0.7);
+  }
 
-    &:focus-visible {
-      outline-offset: -1px;
+  .dot {
+    position: absolute;
+    inset: auto -2px -2px auto;
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--solid);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--text);
+
+    .pic {
+      box-shadow:
+        0 0 0 2px var(--solid),
+        0 0 0 4px var(--fill);
     }
+  }
+}
 
-    &:disabled {
-      opacity: 0.45;
-    }
+@mixin add-server {
+  .pic {
+    width: 54px;
+    height: 54px;
+    border: 1.5px dashed var(--muted);
+    border-radius: 14px;
+  }
+}
+
+// What a dock's and a rail's buttons share: a picture with a name under it.
+@mixin picture-button {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 5px;
+  padding: 3px 3px 1px;
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+
+  &:focus-visible {
+    outline-offset: -1px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
   }
 
   .label {
@@ -395,8 +429,82 @@
     }
   }
 
-  button:hover:not(:disabled) .pic {
+  &:hover:not(:disabled) .pic {
     transform: translateY(-2px);
+  }
+}
+
+// The desktop app's servers, down the left side of the window.
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: var(--rail);
+  // Clear of the traffic lights macOS draws over it (trafficLightPosition in main.ts).
+  padding: 56px 0 16px;
+  overflow-y: auto;
+  border-width: 0 1px 0 0;
+  box-shadow: none;
+  -webkit-app-region: drag;
+  @include no-scrollbar;
+
+  :root:not(.mac) & {
+    padding-block-start: 16px;
+  }
+
+  button {
+    @include picture-button;
+    width: 86px;
+    -webkit-app-region: no-drag;
+  }
+
+  .fleet,
+  .group-of {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .fleet {
+    gap: 16px;
+  }
+
+  .game {
+    max-width: 86px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .fleet button {
+    @include server;
+  }
+
+  .plus {
+    @include add-server;
+  }
+}
+
+.dock {
+  display: flex;
+  gap: 6px;
+  justify-self: center;
+  max-width: calc(100% - 32px);
+  margin-block-end: 16px;
+  padding: 9px 10px 7px;
+  overflow-x: auto;
+  border-radius: 22px;
+  @include no-scrollbar;
+
+  button {
+    @include picture-button;
+    width: 78px;
   }
 
   [aria-selected='true'] {
@@ -426,44 +534,17 @@
   }
 
   .fleet button {
+    @include server;
     width: 94px;
-
-    .pic {
-      width: 54px;
-      height: 54px;
-      @include mode-picture(auto 150%);
-      border: 0;
-      border-radius: 14px;
-    }
-
-    &:is([data-status='Offline'], [data-status='Failed']) .pic {
-      filter: grayscale(0.9) brightness(0.7);
-    }
   }
 
-  .plus .pic {
-    width: 54px;
-    height: 54px;
-    border: 1.5px dashed var(--muted);
-    border-radius: 14px;
+  .plus {
+    @include add-server;
   }
 
-  .dot {
-    position: absolute;
-    inset: auto -2px -2px auto;
-    width: 14px;
-    height: 14px;
-    border: 3px solid var(--solid);
-  }
-
-  [aria-pressed='true'] {
-    color: var(--text);
-
-    .pic {
-      box-shadow:
-        0 0 0 2px var(--solid),
-        0 0 0 4px var(--fill);
-    }
+  // The rail says each group's game; here the line between them does.
+  .game {
+    display: none;
   }
 
   @include phone {

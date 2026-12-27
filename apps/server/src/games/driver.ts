@@ -7,7 +7,7 @@ import type { ConsoleKind } from '../main/console.ts'
 import type { GameStatus } from '../main/registry.ts'
 import type { Server } from '../main/server.ts'
 import type { SteamDownload } from '../main/steam-download.ts'
-import type { Content } from '../main/web-content.ts'
+import type { SiteState } from '../main/site-content.ts'
 import type { GameView } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type {
@@ -117,10 +117,10 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   /** What the game adds to the status frag16.com's list shows. */
   status?(): GameStatus
   /**
-   * What frag16.com's play page gets from this server while it is listed. Without it the page gets Counter-Strike's
-   * answers (main/web-content.ts).
+   * What frag16.com's play page may know of this server while it is listed, as it is now. Without it the page gets
+   * Counter-Strike's (main/controller.ts).
    */
-  site?(): Content
+  site?(): SiteState
   /** Settings were read from disk and checked; true writes the checked ones back, as after an upgrade of their form. */
   loaded?(previous: Record<string, unknown>, settings: S): boolean
   /** A page's save, checked as settings: the ones to save, or an error for what the page may not change. */

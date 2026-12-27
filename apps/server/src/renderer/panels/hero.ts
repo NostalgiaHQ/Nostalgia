@@ -84,7 +84,7 @@ export function render(data: AppData): void {
   // A long name in smaller letters, so it takes the same room.
   name.classList.toggle('long', name.textContent.length > 22)
 
-  const words = hint(state, { ...data, folder: settings.folder })
+  const words = hint(state, data)
   const line = $('#hint')
   line.textContent = words ?? ''
   line.hidden = !words

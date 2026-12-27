@@ -1,5 +1,6 @@
-// The Docker page's dock (design/server-glass.html, Stage): the container's servers as pictures of their modes, grouped
-// by game, with the one on the stage marked. The left and right arrow keys go from one to the next.
+// The host's servers as pictures of their modes, grouped by game, with the one on the stage marked: the Docker page's dock
+// (design/server-glass.html, Stage) and the desktop app's rail (design/desktop-games.html). Arrow keys go from one to
+// the next.
 import { GAMES } from '../../shared/games.ts'
 import type { FleetServer } from '../../shared/types.ts'
 import { $, $$, element } from '../dom.ts'
@@ -9,6 +10,11 @@ import { addBlock, dockLabel, neighbour } from '../fleet/view.ts'
 
 /** What the arrow keys already move in. */
 const OWN_ARROWS = 'input, select, textarea, [role="tablist"], [role="radiogroup"], [role="menu"], .log'
+/** The keys of a row of servers, which work anywhere on the page, and of a column, which work on its buttons. */
+const KEYS: Readonly<Record<'row' | 'column', Readonly<Record<string, number>>>> = {
+  row: { ArrowLeft: -1, ArrowRight: 1 },
+  column: { ArrowUp: -1, ArrowDown: 1 }
+}
 
 let pick: ((id: number) => void) | undefined
 let data: ListData | undefined
@@ -31,15 +37,16 @@ function item(server: FleetServer, selected: boolean): HTMLButtonElement {
   return node
 }
 
-export function init(options: { pick(id: number): void; add(): void }): void {
+export function init(options: { pick(id: number): void; add(): void; keys: 'row' | 'column' }): void {
   pick = options.pick
   $('#addServer').addEventListener('click', options.add)
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || !data) return
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+    const step = KEYS[options.keys][event.key]
     const from = event.target as Element
     // Arrows belong to a field, a strip of tabs or a window while the host is in one.
     if (!step || document.querySelector('dialog[open]') || from.closest(OWN_ARROWS)) return
+    if (options.keys === 'column' && !from.closest('#fleet')) return
     const next = neighbour(data.fleet.servers, data.selected, step)
     if (next === undefined) return
     event.preventDefault()
@@ -62,7 +69,10 @@ export function render(next: ListData): void {
     const group = element('div', undefined, 'group-of')
     group.setAttribute('role', 'group')
     group.setAttribute('aria-label', game.name)
-    group.append(...servers.map(server => item(server, server.id === selected)))
+    // Read out as the group's name already; the dock leaves it out.
+    const heading = element('span', game.name, 'game')
+    heading.setAttribute('aria-hidden', 'true')
+    group.append(heading, ...servers.map(server => item(server, server.id === selected)))
     return [group]
   })
   root.replaceChildren(...groups)

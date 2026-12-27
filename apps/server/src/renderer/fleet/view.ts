@@ -1,4 +1,4 @@
-// The Docker page's servers and what they share: what each part says and allows. Kept free of
+// A host's servers and what they share: what each part says and allows. Kept free of
 // the DOM so the rules are unit tested (tests/list-view.test.ts).
 import { gameOfMode } from '../../shared/games.ts'
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
@@ -33,7 +33,7 @@ export const countLine = ({ servers, max }: Pick<Fleet, 'servers' | 'max'>): str
 
 /** Why a server can't be deleted now, or undefined when it can. */
 export function deleteBlock(server: FleetServer, servers: readonly FleetServer[]): string | undefined {
-  if (servers.length <= 1) return 'The container keeps at least one server.'
+  if (servers.length <= 1) return 'Keep at least one server.'
   if (isActive(server.status)) return 'Stop it first.'
   return undefined
 }
@@ -42,12 +42,21 @@ export function deleteBlock(server: FleetServer, servers: readonly FleetServer[]
 export const otherPorts = (servers: readonly FleetServer[]): PortUser[] =>
   servers.map(({ name, port }) => ({ name, port }))
 
-/** The first free port for a new server. */
-export const freePort = (fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort'>): number | undefined =>
+/** The desktop app: its page has no port, and nothing stands between its servers and the network. */
+const isDesktop = ({ webPort }: Pick<Fleet, 'webPort'>): boolean => !webPort
+
+/**
+ * The first free port for a new server of `mode`: on the desktop from its game's usual one on, and in a container among
+ * those the examples publish, whatever the game.
+ */
+export const freePort = (
+  fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort'>,
+  mode: GameMode = 'classic'
+): number | undefined =>
   nextPort(
     otherPorts(fleet.servers).map(user => user.port),
     fleet.webPort,
-    undefined,
+    isDesktop(fleet) ? gameOfMode(mode).port : undefined,
     fleet.servicePort
   )
 
@@ -59,9 +68,14 @@ export type PortCheck = {
 }
 
 /** What the port field says as the host types: free, outside what the examples publish, or taken. */
-export function portCheck(port: number, fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort'>): PortCheck {
+export function portCheck(
+  port: number,
+  fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort'>,
+  mode?: GameMode
+): PortCheck {
   const problem = portProblem(port, otherPorts(fleet.servers), fleet.webPort, fleet.servicePort)
-  if (problem) return { tone: 'bad', text: problem, fix: freePort(fleet) }
+  if (problem) return { tone: 'bad', text: problem, fix: freePort(fleet, mode) }
+  if (isDesktop(fleet)) return { tone: 'ok', text: 'None of your servers uses this port.' }
   const { first, last } = PUBLISHED_PORTS
   if (port < first || port > last)
     return { tone: 'warn', text: `Free, but outside ${first}–${last}: publish it too, then recreate the container.` }
@@ -90,7 +104,7 @@ export function newDraft(fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort
   return {
     name: from ? freeName(from.name, fleet.servers) : modeName(mode, fleet.servers),
     mode,
-    port: freePort(fleet) ?? FIRST_PORT,
+    port: freePort(fleet, mode) ?? FIRST_PORT,
     slots: from?.slots ?? modeSlots(mode)
   }
 }
@@ -113,7 +127,7 @@ export function sources(mode: GameMode, servers: readonly FleetServer[]): Source
 /** Why the add window can't add another server, or undefined when it can. */
 export const addBlock = ({ servers, max, nextPort }: Pick<Fleet, 'servers' | 'max' | 'nextPort'>): string | undefined =>
   servers.length >= max
-    ? `One container runs ${max} servers at most.`
+    ? `Nostalgia Server runs ${max} servers at most.`
     : nextPort === null
       ? 'No port is free.'
       : undefined

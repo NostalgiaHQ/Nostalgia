@@ -1,4 +1,4 @@
-// The Docker page's Add a server window: the mode as pictures, the name, the port with its check as the host types, the
+// The Add a server window: the mode as pictures, the name, the port with its check as the host types, the
 // players, and where the rules, bots and maps start from. Then the check before a server is deleted.
 import type { GameMode } from '../../shared/modes.ts'
 import type { FleetServer, ServerDraft } from '../../shared/types.ts'
@@ -8,13 +8,15 @@ import { notify } from '../notify.ts'
 import { closable, openWindow } from '../windows.ts'
 import { fleetApi } from './api.ts'
 import { current, type ListData, server as serverNow, setFleet } from './store.ts'
-import { addBlock, modeName, modeSlots, newDraft, portCheck, sources } from './view.ts'
+import { addBlock, freePort, modeName, modeSlots, newDraft, portCheck, sources } from './view.ts'
 
 let tiles: ModeTiles | undefined
 /** The host typed a name: picking another mode leaves it. */
 let named = false
 /** The host chose the number of players: picking another mode leaves it. */
 let sized = false
+/** The host typed a port: picking another mode leaves it. */
+let ported = false
 let saving = false
 /** What the page does with a server that was just added. */
 let added: (id: number) => void = () => undefined
@@ -56,7 +58,7 @@ function fillSources(data: ListData): void {
 /** The port's check, the offer of a free one, and whether the window can be sent: run as the host types and as the
  * other servers change. */
 function check(data: ListData): void {
-  const result = portCheck(field('newPort').valueAsNumber, data.fleet)
+  const result = portCheck(field('newPort').valueAsNumber, data.fleet, mode())
   const note = $('#portCheck')
   note.dataset.tone = result.tone
   note.textContent = result.text
@@ -78,6 +80,7 @@ export function openAdd(from?: FleetServer): void {
   const values = newDraft(data.fleet, from)
   named = !!from
   sized = !!from
+  ported = false
   saving = false
   $('#serverDialogTitle').textContent = from ? `Duplicate ${from.name}` : 'Add a server'
   tiles?.set(values.mode)
@@ -119,8 +122,7 @@ export function confirmDelete(server: FleetServer): void {
   const box = $<HTMLDialogElement>('#deleteDialog')
   box.dataset.id = String(server.id)
   $('#deleteTitle').textContent = `Delete ${server.name}?`
-  $('#deleteText').textContent =
-    `${server.name} and its folder on the data volume go, and port ${server.port} is free again.`
+  $('#deleteText').textContent = `${server.name} and its folder go, and port ${server.port} is free again.`
   box.returnValue = ''
   box.showModal()
 }
@@ -144,13 +146,19 @@ export function init(onAdded: (id: number) => void): void {
     if (!named) field('newName').value = modeName(picked, data.fleet.servers)
     // So do the players: each game has its own usual number.
     if (!sized) field('newSlots').value = String(modeSlots(picked))
+    // On the desktop each game has its own usual port too.
+    if (!ported) field('newPort').value = String(freePort(data.fleet, picked) ?? '')
     fillSources(data)
+    check(data)
   })
   $('#serverForm').addEventListener('submit', event => {
     event.preventDefault()
     void submit()
   })
-  field('newPort').addEventListener('input', () => check(current()))
+  field('newPort').addEventListener('input', () => {
+    ported = true
+    check(current())
+  })
   $('#usePort').addEventListener('click', () => {
     field('newPort').value = $('#usePort').dataset.port ?? ''
     check(current())

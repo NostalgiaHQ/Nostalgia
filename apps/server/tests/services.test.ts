@@ -1,5 +1,5 @@
 import { appendFile, mkdtemp, rename, rm, truncate, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import net, { type AddressInfo } from 'node:net'
 import { X509Certificate, createPrivateKey } from 'node:crypto'
@@ -7,6 +7,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { certificates, rotationDue } from '../src/main/certificate.ts'
 import { createServices, servicesPort } from '../src/main/services.ts'
+import { contentOf, type SiteState } from '../src/main/site-content.ts'
 import { localAccess } from '../src/main/local-play.ts'
 import { type Game, pacer, playRoute, sendFile, transferQueue } from '../src/main/direct.ts'
 import { downloadUrl } from '../src/main/downloads.ts'
@@ -143,29 +144,87 @@ test('an unlisted Docker game can use WebTransport without advertising public we
   assert.equal(host.localPlay(27015, origin), undefined)
 })
 
-test("a game with answers of its own gives them to the site's page, but not through the desktop app's listener", async t => {
-  const port = async () => {
-    const temp = net.createServer()
-    await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))
-    const free = (temp.address() as AddressInfo).port
-    await new Promise(resolve => temp.close(resolve))
-    return free
+async function freePort(): Promise<number> {
+  const temp = net.createServer()
+  await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))
+  const { port } = temp.address() as AddressInfo
+  await new Promise(resolve => temp.close(resolve))
+  return port
+}
+const handlers = { file: () => undefined, status: () => undefined }
+const arena: SiteState = {
+  game: 'quake3',
+  where: { folder: '', root: '', edition: 'demo', playerFiles: 'server' },
+  server: {
+    game: 'quake3',
+    mode: 'q3ffa',
+    name: 'Arena',
+    map: 'q3dm17',
+    players: 0,
+    slots: 8,
+    port: 27960,
+    edition: 'demo',
+    ownFiles: false
   }
-  const handlers = { file: () => undefined, status: () => undefined }
-  const close = t.mock.fn(async () => {})
-  const content = Object.assign(async () => ({ kind: 'missing' as const }), { close })
-  const docker = createServices(await port(), undefined, false)
-  t.after(() => docker.detach(27960))
-  await docker.attach(27960, '127.0.0.1', handlers, content, () => {})
-  assert.equal(docker.registration(27960).fingerprints?.length, 2)
-  await docker.detach(27960)
-  assert.equal(close.mock.callCount(), 1)
+}
 
-  const desktop = createServices(await port(), undefined, true)
+test("a game's answers follow what its server says of itself", async () => {
+  let state = arena
+  const answers = contentOf(() => state)
+  assert.deepEqual(await answers('server.json', ''), { kind: 'json', body: arena.server })
+  state = { ...arena, server: null }
+  assert.deepEqual(await answers('server.json', ''), { kind: 'missing' })
+  await answers.close()
+})
+
+test('a game is open to the site while its listener runs, and a desktop app without one says it is not', async t => {
+  const docker = createServices(await freePort())
+  t.after(() => docker.detach(27960))
+  await docker.attach(
+    27960,
+    '127.0.0.1',
+    handlers,
+    () => arena,
+    () => {}
+  )
+  assert.equal(docker.registration(27960).fingerprints?.length, 2)
+
+  t.mock.method(console, 'error', () => {})
+  const desktop = createServices(await freePort(), undefined, join(tmpdir(), 'nostalgia-no-listener'))
   t.after(() => desktop.detach(27960))
-  await desktop.attach(27960, '127.0.0.1', handlers, content, () => {})
+  await desktop.attach(
+    27960,
+    '127.0.0.1',
+    handlers,
+    () => arena,
+    () => {}
+  )
   assert.equal(desktop.registration(27960).fingerprints, undefined)
   assert.equal(desktop.available(27960), false)
+})
+
+test('a server the network reaches opens the listener wider for all, and one for this computer stays there', async t => {
+  const lan = Object.values(networkInterfaces())
+    .flat()
+    .find(item => item?.family === 'IPv4' && !item.internal)?.address
+  if (!lan) return t.skip('no network')
+  const port = await freePort()
+  const host = createServices(port)
+  t.after(async () => {
+    await host.detach(27015)
+    await host.detach(27016)
+  })
+  const get = (at: string, game: number) =>
+    fetch(`http://${at}:${port}/servers/${game}/nostalgia/status?nonce=abcdefghijklmnop`).then(({ status }) => status)
+  await host.attach(27015, '127.0.0.1', handlers, undefined, () => {})
+  await assert.rejects(get(lan, 27015), 'nothing listens there')
+  await host.attach(27016, '0.0.0.0', handlers, undefined, () => {})
+  // 503: the server is there, and offline.
+  assert.deepEqual(
+    [await get('127.0.0.1', 27015), await get('127.0.0.1', 27016), await get(lan, 27016)],
+    [503, 503, 503]
+  )
+  assert.equal(await get(lan, 27015), 404, 'still for this computer alone')
 })
 
 test('two game routes share a live QUIC listener, rotate together and detach independently', async t => {
@@ -195,7 +254,11 @@ test('two game routes share a live QUIC listener, rotate together and detach ind
           ...host.registration(gamePort)
         })
       },
-      { dir: import.meta.dirname, game: '', server: '', running: () => ({ ...state, mode: 'classic' }) },
+      () => ({
+        game: 'cs16',
+        folders: { dir: import.meta.dirname, game: '', server: '' },
+        server: { ...state, mode: 'classic' }
+      }),
       changed,
       true
     )

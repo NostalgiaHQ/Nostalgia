@@ -7,7 +7,6 @@ import { mapsFor } from './maps.ts'
 import { playServer } from './play.ts'
 import { editionPlayed } from './run.ts'
 import type { Quake3Settings } from './settings.ts'
-import { siteContent } from './site.ts'
 
 /** The folder in the engine folder whose files players' games may fetch. The server puts none there. */
 export const SERVED = 'served'
@@ -31,22 +30,19 @@ export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Se
       return !!host.server.run && next !== null && edition() !== next
     },
     status: () => ({ edition: edition() ?? undefined }),
-    site: () =>
-      siteContent({
-        // Where players get the files is the host's word from the moment it is saved, not from the next start.
-        where: () => ({
-          folder: running().folder,
-          root,
-          edition: edition(),
-          playerFiles: host.settings().playerFiles
-        }),
-        running: () =>
-          playServer({
-            state: host.server.state,
-            settings: { ...running(), playerFiles: host.settings().playerFiles },
-            edition: edition()
-          })
-      }),
+    site: () => {
+      // Where players get the files is the host's word from the moment it is saved, not from the next start.
+      const { playerFiles } = host.settings()
+      return {
+        game: 'quake3',
+        where: { folder: running().folder, root, edition: edition(), playerFiles },
+        server: playServer({
+          state: host.server.state,
+          settings: { ...running(), playerFiles },
+          edition: edition()
+        })
+      }
+    },
     incoming: next => next,
     // The mode is the game type, which the server reads as it starts.
     startup: settings => settings.mode,

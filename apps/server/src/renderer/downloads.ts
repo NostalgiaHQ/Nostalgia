@@ -2,6 +2,8 @@
 // what it would clash with waits for it.
 import { apply, current, redraw } from './store.ts'
 import type { Snapshot } from '../shared/types.ts'
+import { fleetApi } from './fleet/api.ts'
+import { setFleet } from './fleet/store.ts'
 
 export type Download = 'engine' | 'bots' | 'game'
 let running: Download | undefined
@@ -27,8 +29,7 @@ const engineTask = (): Promise<Snapshot> =>
 
 export const installEngine = (): Promise<void> => download('engine', engineTask)
 
-/** Asks for the folder with the game's files and saves it. Cancelling the choice changes nothing. */
+/** Asks for the folder with the files of the shown server's game. Cancelling the choice changes nothing. */
 export async function chooseFolder(): Promise<void> {
-  const folder = await window.nostalgia.browse()
-  if (folder) apply(await window.nostalgia.save({ ...current().settings, folder }))
+  setFleet(await fleetApi().chooseFolder(current().game))
 }

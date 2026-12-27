@@ -1,5 +1,6 @@
-// A game's own files when one container runs several servers of it: one folder, read only to each, downloaded once for
-// all of them (Valve's game data, from Steam). A server's page that asks while the download runs waits for that one rather than starting another.
+// A game's own files when one host runs several servers of it: one folder, read only to each, downloaded once for all of
+// them (Valve's game data, from Steam). A server's page that asks while the download runs waits for that one rather than
+// starting another.
 import type { LogLevel, Progress } from '../shared/types.ts'
 import type { GameDriver } from '../games/driver.ts'
 
@@ -18,8 +19,8 @@ export type SharedGameData = {
 export type GameDataHost = {
   /** The game whose files they are. */
   driver: Pick<GameDriver, 'hasData' | 'canDownload' | 'noDownload' | 'download'>
-  /** The folder that holds them, or will. */
-  folder: string
+  /** The folder that holds them, or will: the desktop app's host may choose another. */
+  folder: () => string
   /** SteamCMD (its path, after any interpreter), where this host has it. */
   steam?: readonly string[]
   /** A download's progress, then null when it ends. */
@@ -48,9 +49,9 @@ export function createGameData({
       if (running) return running
       if (closed) return Promise.reject(Error('Nostalgia Server is stopping.'))
       if (!driver.canDownload(steam)) return Promise.reject(Error(driver.noDownload))
-      if (driver.hasData(folder)) return Promise.resolve()
+      if (driver.hasData(folder())) return Promise.resolve()
       abort = new AbortController()
-      running = run(steam, folder, log, abort.signal, progress).finally(() => {
+      running = run(steam, folder(), log, abort.signal, progress).finally(() => {
         running = null
         if (!closed) changed()
       })

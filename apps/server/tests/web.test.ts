@@ -373,7 +373,7 @@ for (const target of ['docker', 'desktop'] as const)
     )
     const { metafile } = await build({
       absWorkingDir: root,
-      entryPoints: [target === 'docker' ? 'src/renderer/docker/main.ts' : 'src/renderer/main.ts'],
+      entryPoints: [target === 'docker' ? 'src/renderer/docker/main.ts' : 'src/renderer/desktop/main.ts'],
       bundle: true,
       write: false,
       metafile: true,

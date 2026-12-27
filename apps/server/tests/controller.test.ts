@@ -7,7 +7,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { defaults } from '../src/main/config.ts'
 import { cs16 } from './cs16.ts'
-import type { Content } from '../src/main/web-content.ts'
+import type { SiteState } from '../src/main/site-content.ts'
 import { createController, type Host } from '../src/main/controller.ts'
 import { ENGINE_PIN } from '../src/main/engine-pin.ts'
 import { build, RELEASE_FILE } from '../src/main/runtime.ts'
@@ -44,20 +44,22 @@ test("a host's fixed settings hold over the saved ones", () => {
   assert.equal(controller.snapshot().settings.folder, '/data/game')
 })
 
-test('a host with no folder picker keeps the game data it started with', async () => {
-  const controller = createController(host())
-  await assert.rejects(
-    Promise.resolve().then(() => controller.handlers.browse(undefined)),
-    /keeps its game data/
-  )
-})
+test("a server's game folder is its host's to say: a save can't change it, and it follows the host's new one", () => {
+  let folder = '/games/first'
+  const own = host({ folder: () => folder })
+  fs.writeFileSync(own.file, JSON.stringify({ ...defaults(), folder: '/somewhere/else' }))
+  const controller = createController(own)
+  assert.equal(controller.settings().folder, '/games/first')
+  folder = '/games/second'
+  assert.equal(controller.settings().folder, '/games/first', 'until it is told')
+  controller.moved()
+  assert.equal(controller.settings().folder, '/games/second')
+  assert.equal((JSON.parse(fs.readFileSync(own.file, 'utf8')) as { folder: string }).folder, '/games/second')
 
-test('the game data found without asking is used only when nothing was saved', () => {
-  const found = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-game-'))
-  assert.equal(createController(host({ defaultFolder: found })).settings().folder, found)
-  const saved = host({ defaultFolder: found })
-  fs.writeFileSync(saved.file, JSON.stringify({ ...defaults(), folder: '' }))
-  assert.equal(createController(saved).settings().folder, '')
+  const elsewhere = host()
+  fs.writeFileSync(elsewhere.file, JSON.stringify(defaults('q3ffa')))
+  const alone = createController(elsewhere)
+  assert.throws(() => alone.handlers.save({ ...alone.settings(), folder: '/other' }), /keeps its game files/)
 })
 
 test('a closed controller starts nothing more', async () => {
@@ -277,10 +279,11 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
       fingerprints: undefined
     })
     // What frag16.com's play page gets: the game's own answers, not Counter-Strike's folders.
-    const site = attached[0]?.play as Content
-    const answer = await site('server.json', '')
-    assert.equal(answer.kind === 'json' && (answer.body as { map: string }).map, 'q3dm17')
-    assert.equal((await site('files/pak0.pk3', '')).kind, 'missing')
+    const { play } = attached[0] as { play: () => SiteState }
+    const site = play()
+    assert.equal(site.game, 'quake3')
+    assert.equal(site.server?.map, 'q3dm17')
+    assert.deepEqual(site.game === 'quake3' && [site.where.folder, site.where.edition], [folder, 'demo'])
 
     // Counter-Strike's own calls are refused, and so is a save that would make it another game's server.
     assert.throws(() => controller.handlers.admins(undefined), /Quake III Arena servers have no admins/)

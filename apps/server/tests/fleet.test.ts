@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import { supported } from '../src/games/cs16/amxx.ts'
 import { defaults } from '../src/main/config.ts'
 import { cs16 } from './cs16.ts'
@@ -21,6 +21,7 @@ import {
 } from '../src/main/fleet.ts'
 import { createGameData } from '../src/main/game-data.ts'
 import { driverOf } from '../src/main/games.ts'
+import { ENGINE_ENV, SERVER, SERVER_CODE } from '../src/games/quake3/engine.ts'
 import type { downloadGame } from '../src/games/cs16/steam.ts'
 import type { Fleet, FleetServer, GameProgress, Progress, ServerStatus } from '../src/shared/types.ts'
 
@@ -266,7 +267,7 @@ test("a new server can start from another server's rules, bots and maps", async 
   }
 })
 
-test('one container runs eight servers at most', async () => {
+test('one host runs eight servers at most', async () => {
   const { fleet: instance } = fleet()
   try {
     for (let port = 27016; port < 27016 + MAX_SERVERS - 1; port++)
@@ -473,10 +474,86 @@ test('the full version of a game comes in from the host, for a game that has one
   }
 })
 
+/** Puts a stand-in for ioquake3 where NOSTALGIA_QUAKE3_ENGINE has servers install their engine from. */
+function quake3Build(t: TestContext): void {
+  const build = temp('build')
+  const code = path.join(build, 'baseq3', 'vm')
+  fs.mkdirSync(code, { recursive: true })
+  fs.writeFileSync(path.join(code, SERVER_CODE), '')
+  fs.writeFileSync(path.join(build, SERVER), '')
+  const before = process.env[ENGINE_ENV]
+  process.env[ENGINE_ENV] = build
+  t.after(() => {
+    if (before === undefined) delete process.env[ENGINE_ENV]
+    else process.env[ENGINE_ENV] = before
+  })
+}
+
+test('on the desktop each new server brings its engine, and one call installs those that are missing', async t => {
+  quake3Build(t)
+  const { data, fleet: instance } = fleet({ webPort: 0, downloadsEngines: true, folder: () => '' })
+  try {
+    assert.deepEqual(instance.view().engines?.quake3, { missing: 0, outdated: 0, waiting: 0, installing: false })
+    await add(instance, { ...draft, name: 'Arena', mode: 'q3ffa', port: 27960 })
+    while (instance.get(2)!.installing()) await new Promise(resolve => setTimeout(resolve, 5))
+    assert.equal(instance.view().engines?.quake3.missing, 0)
+    // One that lost its engine gets it again.
+    fs.rmSync(path.join(data, 'servers', '2', 'engine-v1'), { recursive: true })
+    assert.equal(instance.view().engines?.quake3.missing, 1)
+    const again = (await instance.handlers.installEngines('quake3')) as Fleet
+    assert.equal(again.engines?.quake3.missing, 0)
+    await assert.rejects(Promise.resolve(instance.handlers.installEngines('doom')), /Choose a game/)
+  } finally {
+    await instance.close()
+  }
+})
+
+test("the desktop's host chooses a game's folder for all its servers, while they stand still", async () => {
+  const chosen = temp('steam')
+  const empty = temp('empty')
+  let folder = ''
+  const answers: (string | undefined)[] = [undefined, empty, chosen]
+  const { data, fleet: instance } = fleet({
+    webPort: 0,
+    folder: () => folder,
+    choose: {
+      games: ['cs16'],
+      ask: async () => answers.shift(),
+      keep: (_game, next) => {
+        folder = next
+      }
+    }
+  })
+  gameFiles(chosen)
+  const choose = (game: string) => Promise.resolve(instance.handlers.chooseFolder(game)) as Promise<Fleet>
+  try {
+    await add(instance, draft)
+    assert.equal(instance.view().gameData.cs16.chosen, true)
+    assert.equal(instance.view().gameData.quake3.chosen, undefined)
+    assert.equal((await choose('cs16')).gameData.cs16.found, false, 'the host thought better of it')
+    await assert.rejects(choose('cs16'), /That folder has no Counter-Strike 1\.6/)
+    assert.equal(folder, '')
+    await assert.rejects(choose('quake3'), /keeps that game’s files itself/)
+    const list = await choose('cs16')
+    assert.equal(list.gameData.cs16.found, true)
+    for (const id of [1, 2]) assert.equal(instance.get(id)!.settings().folder, chosen)
+    const saved = JSON.parse(fs.readFileSync(path.join(data, 'servers', '2', 'server.json'), 'utf8')) as {
+      folder: string
+    }
+    assert.equal(saved.folder, chosen)
+    // A server that runs reads the folder it has now.
+    instance.get(2)!.server.run = {} as never
+    await assert.rejects(choose('cs16'), /Stop Nostalgia Zombie first/)
+    instance.get(2)!.server.run = undefined as never
+  } finally {
+    await instance.close()
+  }
+})
+
 test("the shared game data can't download without SteamCMD, and stops its download on close", async () => {
   const folder = temp('game')
   const driver = driverOf('cs16')
-  const none = createGameData({ driver, folder, progress: () => {}, changed: () => {} })
+  const none = createGameData({ driver, folder: () => folder, progress: () => {}, changed: () => {} })
   await assert.rejects(
     none.download(() => {}),
     /cannot download game data/
@@ -484,7 +561,7 @@ test("the shared game data can't download without SteamCMD, and stops its downlo
   let aborted = false
   const running = createGameData({
     driver,
-    folder,
+    folder: () => folder,
     steam: ['steamcmd'],
     progress: () => {},
     changed: () => {},
@@ -518,14 +595,20 @@ test("the shared game data asks its game's driver whether the files are there an
       runs++
     }
   }
-  const data = createGameData({ driver, folder, progress: () => {}, changed: () => {} })
+  const data = createGameData({ driver, folder: () => folder, progress: () => {}, changed: () => {} })
   assert.equal(data.steam, true, 'this game needs no SteamCMD')
   await data.download(() => {})
   assert.equal(runs, 1)
   has = true
   await data.download(() => {})
   assert.equal(runs, 1, 'files that are there are not downloaded again')
-  const withSteam = createGameData({ driver, folder, steam: ['steamcmd'], progress: () => {}, changed: () => {} })
+  const withSteam = createGameData({
+    driver,
+    folder: () => folder,
+    steam: ['steamcmd'],
+    progress: () => {},
+    changed: () => {}
+  })
   await assert.rejects(
     withSteam.download(() => {}),
     /without Steam only/
