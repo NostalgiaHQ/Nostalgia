@@ -1,7 +1,9 @@
 // Installs the real engine, CS server module and YaPB from the pinned engine release into a temporary folder, then runs a real
 // server the way Nostalgia Server does: bots fill it, settings saved while it runs reach it, and it stops cleanly. CI runs
-// this on Linux and Windows; it runs on macOS too. It needs two things:
-//   GAME_DATA_DIR or server-data    the folder holding valve/ and cstrike/ (Valve's game data, never committed)
+// this on Linux and Windows; it runs on macOS too. A Half-Life Deathmatch server then runs on the same engine, with the
+// library native/build.py made. It needs two things:
+//   GAME_DATA_DIR or server-data    the folder holding valve/ and cstrike/ (Valve's game data, never committed), with
+//                                   de_dust2 and crossfire
 //   network access                  to GitHub, for the engine downloads and YaPB's navigation graph
 // Set NOSTALGIA_ENGINE to an installed engine folder to copy it instead of downloading, and LIVE_CONSOLE=xrcon to reach
 // the console the Windows way (XRCON and the engine log) on another system.
@@ -17,7 +19,10 @@ import { defaults } from '../src/main/config.ts'
 import { validate } from './cs16.ts'
 import type { ConsoleKind } from '../src/main/console.ts'
 import { plan } from '../src/games/cs16/launch.ts'
-import { query } from '../src/games/goldsrc/query.ts'
+import { type Mod, query } from '../src/games/goldsrc/query.ts'
+import * as hldm from '../src/games/hldm/config.ts'
+import { plan as planHldm } from '../src/games/hldm/launch.ts'
+import { BUNDLE_FOLDER, libraryName } from '../src/games/hldm/library.ts'
 import { botsInstalled, install, installBots, installed } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
 
@@ -40,6 +45,73 @@ async function until<T>(
     if (value !== undefined && value !== false) return value
   }
   throw Error(`Timed out after ${seconds} s waiting for ${what}.`)
+}
+
+/** Stops `server`, and checks that its engine quit by itself: Stop kills it after 2 s, and reports Offline either way. */
+async function stop(server: Server, mod: Mod): Promise<void> {
+  const engine = server.run?.child
+  assert.ok(engine, 'the server runs the engine')
+  await Promise.race([
+    server.stop(),
+    delay(15000).then(() => {
+      throw Error('The server did not stop in 15 s.')
+    })
+  ])
+  assert.equal(engine.signalCode, null, 'the engine quit when told to, without being killed')
+  assert.equal(server.state.status, 'Offline')
+  assert.equal(await query(PORT, mod), undefined)
+}
+
+/** Never leaves a server behind, whatever failed. */
+async function kill(server: Server): Promise<void> {
+  const child = server.run?.child
+  if (child && child.exitCode === null) {
+    child.kill('SIGKILL')
+    await delay(1000)
+  }
+}
+
+/** A Half-Life Deathmatch server on the engine in `root`: it starts, takes a rule while it runs, and stops. */
+async function checkHalfLife(root: string): Promise<void> {
+  const server = new Server(settings => ({
+    ...planHldm(settings, root, BUNDLE),
+    ...(CONSOLE ? { console: CONSOLE } : {})
+  }))
+  server.on('log', ({ level, message }) => console.log(`[half-life ${level}] ${message}`))
+  try {
+    const settings = hldm.validate({
+      ...hldm.defaults('hltdm'),
+      name: 'Nostalgia Half-Life Live',
+      folder: GAME,
+      port: PORT,
+      map: 'crossfire'
+    })
+    await server.start(settings)
+    const online = await until(
+      'the Half-Life server to answer queries',
+      90,
+      () => server.state.status === 'Online' && query(PORT, 'valve')
+    )
+    assert.equal(online.map, 'crossfire')
+    const library = libraryName()
+    if (BUNDLE && library) {
+      assert.deepEqual(
+        fs.readFileSync(path.join(root, 'valve', 'dlls', library)),
+        fs.readFileSync(path.join(BUNDLE, BUNDLE_FOLDER, library)),
+        'the server runs the library this build made'
+      )
+    }
+    server.configure({ ...settings, name: 'Nostalgia Half-Life Renamed' })
+    await until(
+      "the Half-Life server's new name",
+      20,
+      async () => (await query(PORT, 'valve'))?.name === 'Nostalgia Half-Life Renamed'
+    )
+    await stop(server, 'valve')
+    console.log('Live Half-Life checks passed.')
+  } finally {
+    await kill(server)
+  }
 }
 
 async function main(): Promise<void> {
@@ -98,26 +170,11 @@ async function main(): Promise<void> {
       server.logs.some(entry => entry.level === 'output'),
       'the console shows the server output'
     )
-    // Stop kills the engine if quit hasn't ended it in 2 s, and still reports Offline: only the process shows which.
-    const engine = server.run?.child
-    assert.ok(engine, 'the server runs the engine')
-    await Promise.race([
-      server.stop(),
-      delay(15000).then(() => {
-        throw Error('The server did not stop in 15 s.')
-      })
-    ])
-    assert.equal(engine.signalCode, null, 'the engine quit when told to, without being killed')
-    assert.equal(server.state.status, 'Offline')
-    assert.equal(await query(PORT, 'cstrike'), undefined)
+    await stop(server, 'cstrike')
     console.log('Live server checks passed.')
+    await checkHalfLife(root)
   } finally {
-    // Never leave a server behind, whatever failed.
-    const child = server.run?.child
-    if (child && child.exitCode === null) {
-      child.kill('SIGKILL')
-      await delay(1000)
-    }
+    await kill(server)
     fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })
   }
 }

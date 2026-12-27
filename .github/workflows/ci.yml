@@ -28,7 +28,7 @@ permissions:
 
 env:
   # The game data subset the live servers run on; bump the version when trim-game-data.ts changes.
-  GAME_DATA_KEY: game-data-de_dust2-v1
+  GAME_DATA_KEY: game-data-de_dust2-crossfire-v1
 
 jobs:
   checks:
@@ -180,19 +180,24 @@ jobs:
           sudo apt-get install -y -qq lib32gcc-s1
           mkdir -p "$RUNNER_TEMP/steamcmd"
           curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$RUNNER_TEMP/steamcmd"
+          complete() {
+            for file in cstrike/maps/de_dust2.bsp valve/maps/crossfire.bsp valve/gfx.wad; do
+              [ -f "$RUNNER_TEMP/hlds/$file" ] || return 1
+            done
+          }
           # SteamCMD often needs more than one pass for app 90.
           for attempt in 1 2 3 4 5; do
             echo "SteamCMD game data download, attempt $attempt of 5"
             "$RUNNER_TEMP/steamcmd/steamcmd.sh" +force_install_dir "$RUNNER_TEMP/hlds" +login anonymous \
               +app_set_config 90 mod cstrike +app_update 90 validate +quit || true
-            if [ -f "$RUNNER_TEMP/hlds/cstrike/maps/de_dust2.bsp" ] && [ -f "$RUNNER_TEMP/hlds/valve/gfx.wad" ]; then break; fi
+            if complete; then break; fi
           done
           # A partial download would be cached under the key and reused until it changes.
-          if [ ! -f "$RUNNER_TEMP/hlds/cstrike/maps/de_dust2.bsp" ] || [ ! -f "$RUNNER_TEMP/hlds/valve/gfx.wad" ]; then
+          if ! complete; then
             echo "::error::SteamCMD left the game data incomplete; not caching it." >&2
             exit 1
           fi
-          node apps/server/scripts/trim-game-data.ts "$RUNNER_TEMP/hlds" .cache/game-data de_dust2
+          node apps/server/scripts/trim-game-data.ts "$RUNNER_TEMP/hlds" .cache/game-data de_dust2 crossfire
           du -sh .cache/game-data
       - if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
@@ -278,7 +283,7 @@ jobs:
           NOSTALGIA_ENGINE: ${{ runner.temp }}/engine
           GAME_DATA_DIR: ${{ github.workspace }}/.cache/game-data
           CHECK_LOG: ${{ runner.temp }}/checks.log
-      # A server with bots, and with AMX Mod X where Nostalgia Server runs it.
+      # A Counter-Strike server with bots, and with AMX Mod X where Nostalgia Server runs it, then a Half-Life one.
       - run: node apps/server/tests/live-server.ts
         env:
           NOSTALGIA_ENGINE: ${{ runner.temp }}/engine

@@ -1,10 +1,11 @@
 // Runs the Docker image the way a host would and checks it end to end. It exposes the game ports on UDP and shared services on UDP and TCP, and
 // SteamCMD runs. With no game data, the list and the first server's page offer the download and the server would be
 // listed. With game data in the volume (and unlisted, for a check), a second server can be added beside the first on
-// a port of its own, and none on a port taken; the first, started from its page's API, answers queries with AMX Mod X
+// a port of its own, and none on a port taken; a Half-Life one starts with the image's own library and its play page
+// lists its map's files; the first, started from its page's API, answers queries with AMX Mod X
 // loaded, its play page lists the map's files, serves the map pictures and WebTransport reaches the server, the server
 // stops cleanly, and the container stops on SIGTERM. CI runs it on the image it built.
-//   node tests/docker-smoke.ts <image> <folder holding valve and cstrike>
+//   node tests/docker-smoke.ts <image> <folder holding valve and cstrike, with de_dust2 and crossfire>
 import assert from 'node:assert/strict'
 import { execFile as execFileCallback } from 'node:child_process'
 import fs from 'node:fs'
@@ -14,7 +15,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { chromium } from 'playwright-core'
 import { build } from 'esbuild'
-import { parseInfo, query } from '../src/games/goldsrc/query.ts'
+import { type Mod, parseInfo, query } from '../src/games/goldsrc/query.ts'
 import { PUBLISHED_PORTS } from '../src/shared/ports.ts'
 import type { Fleet, Snapshot, SnapshotOf } from '../src/shared/types.ts'
 
@@ -50,7 +51,7 @@ async function call<T>(name: string, arg?: unknown, base = '/servers/1/'): Promi
 }
 
 // Exercise the actual browser transport, including the page's referrer policy and the published UDP port.
-async function queryThroughWebTransport(play: string) {
+async function queryThroughWebTransport(play: string, mod: Mod) {
   const { outputFiles } = await build({
     absWorkingDir: path.resolve(import.meta.dirname, '..'),
     entryPoints: ['../web/lib/game/transport/open.ts'],
@@ -97,15 +98,18 @@ async function queryThroughWebTransport(play: string) {
       Array.from(Buffer.from('\xff\xff\xff\xffTSource Engine Query\0', 'latin1'))
     )
     assert.deepEqual(sockets, [])
-    return parseInfo(Buffer.from(bytes), 'cstrike')
+    return parseInfo(Buffer.from(bytes), mod)
   } finally {
     await browser.close()
   }
 }
 
-/** The play page, its content for the map being played, and its connection to the server. */
-async function checkPlay(map: string): Promise<void> {
-  const play = `http://127.0.0.1:${WEB}/servers/1/play/`
+/** A server's play page, its content for the map being played, and its connection to the server. */
+async function checkPlay(
+  map: string,
+  { id, port, mod }: { id: number; port: number; mod: Mod } = { id: 1, port: PORT, mod: 'cstrike' }
+): Promise<void> {
+  const play = `http://127.0.0.1:${WEB}/servers/${id}/play/`
   assert.match(await (await fetch(play)).text(), /play\.js/, 'the play page is in the image')
   // The page names the map the server's state has, which its next status check (every 2 s) brings up to date after a
   // map change: a query can answer with the new map first.
@@ -118,20 +122,40 @@ async function checkPlay(map: string): Promise<void> {
     files: { path: string }[]
   }
   assert.ok(
-    manifest.files.some(file => file.path === `cstrike/maps/${map}.bsp`),
+    manifest.files.some(file => file.path === `${mod}/maps/${map}.bsp`),
     'the manifest lists the map'
   )
-  const direct = await fetch(`http://127.0.0.1:27023/servers/${PORT}/nostalgia/status?nonce=abcdefghijklmnop`)
+  const direct = await fetch(`http://127.0.0.1:27023/servers/${port}/nostalgia/status?nonce=abcdefghijklmnop`)
   assert.equal(((await direct.json()) as { map: string }).map, map)
   const picture = await fetch(play + 'maps/de_dust2.backdrop.jpg')
   assert.equal(picture.headers.get('content-type'), 'image/jpeg', 'the map pictures are in the image')
   assert.ok((await picture.arrayBuffer()).byteLength > 0)
   const engine = await fetch(play + 'content/engine/xash.wasm')
   assert.equal((await engine.arrayBuffer()).byteLength, manifest.engine.xash?.size, 'the engine downloads')
-  const info = await queryThroughWebTransport(play)
+  const info = await queryThroughWebTransport(play, mod)
   assert.ok(info)
   assert.equal(info.map, map)
   console.log(`The play page lists ${manifest.files.length} files for ${map}, and WebTransport reaches the server.`)
+}
+
+/** A Half-Life server beside the first: the image's own library runs it, and people can play it in a browser. */
+async function checkHalfLife(): Promise<void> {
+  const port = PORT + 1
+  const { servers } = await call<Fleet>(
+    'addServer',
+    { name: 'Black Mesa', mode: 'hltdm', port, slots: 8, from: null },
+    '/'
+  )
+  const id = servers.at(-1)!.id
+  const page = `/servers/${id}/`
+  const status = async () => (await call<Snapshot>('snapshot', undefined, page)).state.status
+  await call('start', undefined, page)
+  await until('the Half-Life server to come online', 90, async () => (await status()) === 'Online')
+  await checkPlay('crossfire', { id, port, mod: 'valve' })
+  await call('stop', undefined, page)
+  await until('the Half-Life server to stop', 20, async () => (await status()) === 'Offline')
+  await call('removeServer', id, '/')
+  console.log('A Half-Life server runs, and its play page reaches it.')
 }
 
 /** A data volume the container's user (uid 1000) can write, with the game data in it or not. */
@@ -280,6 +304,7 @@ async function main(): Promise<void> {
     assert.ok(!snapshot.maps.some(map => map.startsWith('zm_')), 'a Classic server offers no Zombie Plague maps')
     await call('removeServer', 2, '/')
     console.log('A second server is added on a port of its own, and deleted.')
+    await checkHalfLife()
     await call('start')
     await until(
       'the server to come online',
