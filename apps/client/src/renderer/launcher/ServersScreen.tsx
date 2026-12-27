@@ -1,28 +1,21 @@
-// Servers (design/game-client.html, option B): the selected server's map fills the window; a glass list on the left
-// has who's playing, search and the modes, and the servers, pinned ones on top; the map's name and Join sit at the
-// bottom. The list is frag16.com's, with each server's ping and players asked of it over UDP. Arrows move, Enter or a
-// double-click joins, Esc goes back to Who's playing?.
-import { GAME_MODES, QUAKE3_MODES } from "@nostalgia/protocol";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { PinIcon, SearchIcon } from "@/components/Icons";
-import { ProfileAvatar } from "@/components/game/setup/ProfileAvatar";
-import type { PlayerProfile } from "@/lib/game/setup/profiles";
-import { ago, count, MODES } from "../../../../site/src/lib/servers";
-import type { ClientApi, Probe, ServerListView } from "../../shared/api";
+// Servers (design/desktop-games.html, Stage): the picked server fills the window, with its facts and Join; one list of
+// both games' servers is on the right, pinned ones on top; the game modes are in the dock. The list is frag16.com's, with
+// each server's ping and players asked of it over UDP. Arrows move, Enter or a double-click joins, Esc goes back to
+// Who's playing?.
+import { useEffect, useRef, useState } from "react";
+import { PinIcon, PlayIcon, SearchIcon } from "@/components/Icons";
+import { ago, count, GAMES } from "../../../../site/src/lib/servers";
+import type { ClientApi } from "../../shared/api";
 import { Backdrop } from "./Backdrop";
-import { pingLevel, pingText } from "./format";
+import { pingLevel, pingText, playersText } from "./format";
 import css from "./Launcher.module.scss";
-import { filterRows, type ServerRow, type Shown, serverRows, stepRow } from "./list";
-import { ModeIcon } from "./ModeIcon";
-
-/** How often the list is fetched again while the screen is open: frag16.com counts every fetch. */
-const LIST_EVERY_MS = 120_000;
-/** How often each server is asked again for its ping and players: UDP to the servers themselves, free. */
-const PROBE_EVERY_MS = 20_000;
+import { filterRows, type ServerRow, serverRows, type Shown, stepRow } from "./list";
+import { ModeDock } from "./ModeDock";
+import { HOME_PICTURE, modeName, rowThumb, scenePictures } from "./modes";
+import { useServers } from "./useServers";
 
 type Props = {
   api: ClientApi;
-  profile: PlayerProfile;
   pins: readonly string[];
   onTogglePin: (address: string) => void;
   onSwitch: () => void;
@@ -31,76 +24,16 @@ type Props = {
   busy: boolean;
 };
 
-/** frag16.com's list, and what each server and each pinned one said when last asked. */
-function useServers(api: ClientApi, pins: readonly string[]) {
-  const [view, setView] = useState<ServerListView | null>(null);
-  const [probes, setProbes] = useState<ReadonlyMap<string, Probe | null>>(new Map());
-  const [loading, setLoading] = useState(true);
-  const known = useRef<string[]>([]);
-  const pinned = useRef(pins);
-  pinned.current = pins;
+const GAME_TABS = [
+  { game: undefined, name: "All" },
+  { game: "cs16", name: "Counter-Strike" },
+  { game: "quake3", name: "Quake III" },
+] as const;
 
-  const ask = useCallback(
-    (addresses: readonly string[]) => {
-      for (const address of new Set(addresses)) {
-        void api.servers.probe(address).then(
-          (probe) => setProbes((m) => new Map(m).set(address, probe)),
-          () => setProbes((m) => new Map(m).set(address, null)),
-        );
-      }
-    },
-    [api],
-  );
-
-  const load = useCallback(
-    async (refresh: boolean) => {
-      setLoading(true);
-      try {
-        const next = await api.servers.list(refresh);
-        setView(next);
-        known.current = next.servers.map((s) => s.address);
-        ask([...known.current, ...pinned.current]);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [api, ask],
-  );
-
-  useEffect(() => {
-    void load(false);
-    const list = setInterval(() => void load(false), LIST_EVERY_MS);
-    return () => clearInterval(list);
-  }, [load]);
-  useEffect(() => {
-    ask(pins);
-    const again = setInterval(() => ask([...known.current, ...pins]), PROBE_EVERY_MS);
-    return () => clearInterval(again);
-  }, [ask, pins]);
-
-  return { view, probes, loading, refresh: () => void load(true) };
-}
-
-/** "12 + 2 bots of 20", for the hero. */
-function playersLine(row: ServerRow): string {
-  const bots = Math.min(row.bots, row.players);
-  const people = row.players - bots;
-  return `${people}${bots ? ` + ${bots} bot${bots === 1 ? "" : "s"}` : ""} of ${row.slots} players`;
-}
-
-function Bar({ row }: { row: ServerRow }) {
-  const fill = row.slots > 0 ? Math.min(100, Math.round((row.players / row.slots) * 100)) : 0;
-  return (
-    <span className={row.slots > 0 && row.players >= row.slots ? `${css.bar} ${css.full}` : css.bar}>
-      <i style={{ width: `${fill}%` }} />
-    </span>
-  );
-}
-
-export function ServersScreen({ api, profile, pins, onTogglePin, onSwitch, onJoin, busy }: Props) {
+export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }: Props) {
   const { view, probes, loading, refresh } = useServers(api, pins);
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<Shown["mode"]>(undefined);
+  const [shown, setShown] = useState<Shown>({});
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -108,10 +41,18 @@ export function ServersScreen({ api, profile, pins, onTogglePin, onSwitch, onJoi
     return () => clearInterval(tick);
   }, []);
 
-  const rows = filterRows(serverRows(view?.servers ?? [], probes, pins), { query, mode });
+  const rows = filterRows(serverRows(view?.servers ?? [], probes, pins), { query, ...shown });
   const current = rows.find((r) => r.address === selected) ?? rows[0];
-  const pinnedRows = rows.filter((r) => r.pinned);
-  const restRows = rows.filter((r) => !r.pinned);
+  const pinned = rows.filter((r) => r.pinned);
+  const rest = rows.filter((r) => !r.pinned);
+
+  // The page takes the picked server's colour.
+  const mode = current?.mode;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (mode) root.dataset.mode = mode;
+    return () => void delete root.dataset.mode;
+  }, [mode]);
 
   const keys = useRef({ rows, current, query });
   keys.current = { rows, current, query };
@@ -137,66 +78,71 @@ export function ServersScreen({ api, profile, pins, onTogglePin, onSwitch, onJoi
     return () => window.removeEventListener("keydown", onKey);
   }, [busy, onJoin, onSwitch]);
 
-  const totalPeople = (view?.servers ?? []).reduce((n, s) => n + Math.max(0, s.players - s.bots), 0);
+  const people = (view?.servers ?? []).reduce((n, s) => n + Math.max(0, s.players - s.bots), 0);
   const canRefresh = !loading && view !== null && now >= view.refreshAt;
-
   const row = (r: ServerRow) => (
-    <li key={r.address} className={r.address === current?.address ? `${css.row} ${css.on}` : css.row}>
-      <button
-        id={rowId(r.address)}
-        type="button"
-        className={css.pick}
-        aria-current={r.address === current?.address}
-        onClick={() => setSelected(r.address)}
-        onDoubleClick={() => onJoin(r)}
-      >
-        <span className={css.rowName}>
-          <b>{r.name}</b>
-          <small>
-            <ModeIcon mode={r.mode} /> <span className={css.mono}>{r.map || "—"}</span>
-            {r.country ? ` · ${r.country}` : r.listed ? "" : " · not listed now"}
-          </small>
-        </span>
-        <span className={css.rowPlayers}>
-          <Bar row={r} />
-          <small>
-            {r.players}/{r.slots}
-          </small>
-        </span>
-        <span className={`${css.rowPing} ${typeof r.ping === "number" ? css[pingLevel(r.ping)] : css.muted}`}>
-          {pingText(r.ping)}
-        </span>
-      </button>
-      <button
-        type="button"
-        className={r.pinned ? `${css.pin} ${css.pinned}` : css.pin}
-        aria-pressed={r.pinned}
-        aria-label={r.pinned ? `Unpin ${r.name}` : `Pin ${r.name} to the top`}
-        title={r.pinned ? "Unpin" : "Pin to the top"}
-        onClick={() => onTogglePin(r.address)}
-      >
-        <PinIcon width={14} height={14} />
-      </button>
-    </li>
+    <Row
+      key={r.address}
+      row={r}
+      picked={r === current}
+      onPick={() => setSelected(r.address)}
+      onJoin={() => onJoin(r)}
+    />
   );
 
   return (
     <>
-      <Backdrop map={current?.map ?? "de_dust2"} dim={!current} />
-      <section className={`${css.glass} ${css.list}`} aria-label="Servers">
-        <div className={css.me}>
-          <ProfileAvatar avatar={profile.avatar} name={profile.setup.name} size={30} />
-          <span>
-            <b>{profile.setup.name}</b>
-            <small>Playing as</small>
-          </span>
-          <button type="button" className="btn" onClick={onSwitch}>
-            Switch
-          </button>
-        </div>
-        <div className={css.filters}>
+      <Backdrop pictures={current ? scenePictures(current) : [HOME_PICTURE]} mode={current?.mode} soft={!current} />
+      <div className={css.main}>
+        {current ? (
+          <section key={current.address} className={css.now} aria-label={current.name}>
+            <p className={css.line}>
+              {GAMES[current.game].name}
+              {current.mode !== "unknown" && `, ${modeName(current.mode)}`}
+            </p>
+            <h1>{current.name}</h1>
+            <dl>
+              <div>
+                <dt>Map</dt>
+                <dd>{current.map || "Not known"}</dd>
+              </div>
+              <div>
+                <dt>Players</dt>
+                <dd>{playersText(current)}</dd>
+              </div>
+              <div>
+                <dt>Ping</dt>
+                <dd>{pingText(current.ping)}</dd>
+              </div>
+            </dl>
+            <div className={css.acts}>
+              <button type="button" className="btn primary lg" onClick={() => onJoin(current)}>
+                <PlayIcon />
+                Join
+              </button>
+              <button
+                type="button"
+                className="btn lg"
+                aria-pressed={current.pinned}
+                title={current.pinned ? "Take it off the top of the list" : "Keep it at the top of the list"}
+                onClick={() => onTogglePin(current.address)}
+              >
+                <PinIcon />
+                {current.pinned ? "Unpin" : "Pin"}
+              </button>
+            </div>
+            <p className={css.address}>
+              {current.address}
+              {current.country && ` · ${current.country}`}
+              {!current.listed && " · not on frag16.com now"}
+            </p>
+          </section>
+        ) : (
+          <span />
+        )}
+        <section className={css.panel} aria-label="Servers">
           <label className={css.search}>
-            <SearchIcon width={14} height={14} />
+            <SearchIcon />
             <input
               type="search"
               value={query}
@@ -206,99 +152,95 @@ export function ServersScreen({ api, profile, pins, onTogglePin, onSwitch, onJoi
               spellCheck={false}
             />
           </label>
-          <div className={css.chips} role="group" aria-label="Mode">
-            {[undefined, ...GAME_MODES, ...QUAKE3_MODES].map((m) => (
+          <div className={css.games} role="group" aria-label="Game">
+            {GAME_TABS.map(({ game, name }) => (
               <button
-                key={m ?? "all"}
+                key={name}
                 type="button"
-                className={m === mode ? `${css.chip} ${css.on}` : css.chip}
-                aria-pressed={m === mode}
-                onClick={() => setMode(m)}
+                aria-pressed={shown.game === game && (game !== undefined || !shown.mode)}
+                onClick={() => setShown(game ? { game } : {})}
               >
-                {m && <ModeIcon mode={m} />}
-                {m ? MODES[m] : "All"}
+                {name}
               </button>
             ))}
           </div>
-        </div>
-        <div className={css.rows}>
-          {pinnedRows.length > 0 && (
-            <>
-              <h2 className={css.group}>Pinned</h2>
-              <ul>{pinnedRows.map(row)}</ul>
-              {restRows.length > 0 && <h2 className={css.group}>All servers</h2>}
-            </>
-          )}
-          <ul>{restRows.map(row)}</ul>
-          {rows.length === 0 && (
-            <p className={css.empty}>
-              {view?.error && !view.servers.length
-                ? view.error
-                : loading && !view
-                  ? "Asking frag16.com for servers…"
-                  : query || mode
-                    ? "No server matches."
-                    : "No servers online right now."}
-            </p>
-          )}
-        </div>
-        <div className={css.foot}>
-          <span>
-            {view && view.generatedAt > 0
-              ? `${count(view.servers.length, "server")} · ${count(totalPeople, "player")} · frag16.com, ${ago(view.generatedAt, now)}`
-              : ""}
-            {view?.error && view.servers.length > 0 && <span className={css.problem}> {view.error}</span>}
-          </span>
-          <button type="button" className="btn" disabled={!canRefresh} onClick={refresh}>
-            Refresh
-          </button>
-        </div>
-      </section>
-      {current && (
-        <section className={css.hero} aria-label={current.name}>
-          <div className={css.mapName}>{current.map || "—"}</div>
-          <div className={css.serverName}>{current.name}</div>
-          <div className={css.chips}>
-            {current.mode !== "unknown" && (
-              <span className={css.chip}>
-                <ModeIcon mode={current.mode} />
-                {MODES[current.mode]}
-              </span>
+          <div className={css.rows}>
+            {pinned.length > 0 && (
+              <>
+                <h2>Pinned</h2>
+                <ul>{pinned.map(row)}</ul>
+                {rest.length > 0 && <h2>All servers</h2>}
+              </>
             )}
-            <span className={css.chip}>{playersLine(current)}</span>
-            <span
-              className={`${css.chip} ${typeof current.ping === "number" ? css[pingLevel(current.ping)] : css.muted}`}
-            >
-              {pingText(current.ping)}
-            </span>
-            <span className={css.chip}>
-              {current.country ? `${current.country} · ` : ""}
-              {current.address}
-            </span>
+            <ul>{rest.map(row)}</ul>
+            {rows.length === 0 && (
+              <p className={css.empty}>
+                {view?.error && !view.servers.length
+                  ? view.error
+                  : loading && !view
+                    ? "Asking frag16.com for servers…"
+                    : query || shown.game || shown.mode
+                      ? "No server matches."
+                      : "No servers online right now."}
+              </p>
+            )}
           </div>
-          <div className={css.act}>
-            <button type="button" className="btn primary lg" onClick={() => onJoin(current)}>
-              Join ▸
+          <footer className={css.foot}>
+            <span>
+              {view && view.generatedAt > 0 && (
+                <>
+                  {count(view.servers.length, "server")}, {count(people, "player")} · {ago(view.generatedAt, now)}
+                </>
+              )}
+              {view?.error && view.servers.length > 0 && <span className={css.problem}> {view.error}</span>}
+            </span>
+            <button type="button" className="btn" disabled={!canRefresh} onClick={refresh}>
+              Refresh
             </button>
-            <button
-              type="button"
-              className="btn"
-              aria-pressed={current.pinned}
-              onClick={() => onTogglePin(current.address)}
-            >
-              <PinIcon width={14} height={14} />
-              {current.pinned ? "Unpin" : "Pin to the top"}
-            </button>
-            <span className={css.muted}>Enter, or double-click a server</span>
-          </div>
+          </footer>
         </section>
-      )}
+      </div>
+      <ModeDock shown={shown} onShow={setShown} />
     </>
+  );
+}
+
+type RowProps = { row: ServerRow; picked: boolean; onPick: () => void; onJoin: () => void };
+
+function Row({ row, picked, onPick, onJoin }: RowProps) {
+  const picture = rowThumb(row);
+  return (
+    <li>
+      <button
+        id={rowId(row.address)}
+        type="button"
+        className={css.row}
+        aria-current={picked}
+        onClick={onPick}
+        onDoubleClick={onJoin}
+      >
+        <span className={css.icon} data-mode={row.mode}>
+          {picture && <img src={picture} alt="" />}
+        </span>
+        <span className={css.words}>
+          <b>{row.name}</b>
+          <small>{[modeName(row.mode), row.map, row.country].filter(Boolean).join(" · ")}</small>
+        </span>
+        <span className={css.numbers}>
+          <b>
+            {row.players}/{row.slots}
+          </b>
+          <small data-level={typeof row.ping === "number" ? pingLevel(row.ping) : undefined}>
+            {pingText(row.ping)}
+          </small>
+        </span>
+      </button>
+    </li>
   );
 }
 
 /** Enter joins from the list, the search or nowhere in particular; on any other button it presses that button. */
 const joinsOnEnter = (target: EventTarget | null) =>
-  !(target instanceof HTMLButtonElement) || target.classList.contains(css.pick ?? "");
+  !(target instanceof HTMLButtonElement) || target.classList.contains(css.row ?? "");
 
 const rowId = (address: string) => `server-${address.replaceAll(/[^\w-]/g, "_")}`;

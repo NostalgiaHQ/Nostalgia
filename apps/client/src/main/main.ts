@@ -193,7 +193,7 @@ async function openWindow(): Promise<void> {
     height: 760,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: "#3e4637",
+    backgroundColor: "#09090b",
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

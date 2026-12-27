@@ -1,73 +1,45 @@
-// Who's playing? (design/game-client.html, option B): the profiles as glass tiles over a dimmed map. Pick yourself and
-// press Next; the pencil opens the profile's settings (the play page's setup window, with Done), and its avatar there
-// the profile editor. A new profile opens in its settings as soon as it's made (profileSettings.ts). Opened from a
-// nostalgia:// link, it names that server and Next is Join.
+// Who's playing? (design/desktop-games.html): the profiles as glass tiles. Pick yourself and press Next; the pencil opens
+// the profile's settings (ProfileWindows.tsx). Opened from a nostalgia:// link, it names that server and Next is Join.
+import type { ListedGame } from "@nostalgia/protocol";
 import { useEffect, useState } from "react";
+import { PlayIcon } from "@/components/Icons";
 import { ProfileAvatar } from "@/components/game/setup/ProfileAvatar";
-import { PlaySetupWindow } from "@/components/game/setup/PlaySetupWindow";
-import { ProfileEditor } from "@/components/game/setup/ProfileEditor";
-import type { ProfileBook } from "@/lib/game/setup/profileBook";
-import { draftPassword, editDraft, newDraft, type ProfileDraft } from "@/lib/game/setup/profileDraft";
-import { MAX_PROFILES, nameTaken, type PlayerProfile } from "@/lib/game/setup/profiles";
-import { nameProblem } from "@/lib/game/setup/setup";
+import { MAX_PROFILES, type PlayerProfile } from "@/lib/game/setup/profiles";
 import { Backdrop } from "./Backdrop";
+import { PencilIcon, PlusIcon } from "./Icons";
 import css from "./Launcher.module.scss";
-import { makeProfile, openSettings, type Settings } from "./profileSettings";
-
-/** The content the spray picker reads Half-Life's logos from (src/main/host.ts LOCAL_CONTENT). */
-const LOCAL_CONTENT = "content/local/";
-const STORAGE_FULL = "Couldn't keep it: the storage is full.";
+import { HOME_PICTURE } from "./modes";
 
 /** A server a nostalgia:// link opened, and what it said about itself. */
-export type LinkTarget = { address: string; name?: string; map?: string };
+export type LinkTarget = { address: string; name?: string; map?: string; game?: ListedGame };
 
 type Props = {
-  book: ProfileBook;
   profiles: readonly PlayerProfile[];
-  /** Reads the profiles again after a change. */
-  onChanged: () => void;
   picked: string | undefined;
   onPick: (id: string) => void;
   /** Next, or Join for a link, as the profile `id`. */
   onNext: (id: string) => void;
+  onSettings: (id: string) => void;
+  onAdd: () => void;
   link: LinkTarget | null;
   onDropLink: () => void;
   /** A window is open over the screen: the screen's keys wait. */
-  onBusy: (busy: boolean) => void;
-  /** The launcher has a window of its own open (joining): the keys wait. */
-  blocked: boolean;
+  busy: boolean;
 };
 
-type Editing = { id: string | undefined; draft: ProfileDraft };
-
-export function WhoScreen({
-  book,
-  profiles,
-  onChanged,
-  picked,
-  onPick,
-  onNext,
-  link,
-  onDropLink,
-  onBusy,
-  blocked,
-}: Props) {
-  const [settings, setSettings] = useState<Settings | undefined>(undefined);
-  const [editing, setEditing] = useState<Editing | undefined>(undefined);
-  const busy = settings !== undefined || editing !== undefined;
-  useEffect(() => onBusy(busy), [busy, onBusy]);
+export function WhoScreen({ profiles, picked, onPick, onNext, onSettings, onAdd, link, onDropLink, busy }: Props) {
   // The first run has no profile yet: the editor asks for one, once.
   const empty = profiles.length === 0;
   const [askedFirst, setAskedFirst] = useState(false);
   useEffect(() => {
     if (!empty || askedFirst) return;
     setAskedFirst(true);
-    setEditing({ id: undefined, draft: newDraft([]) });
-  }, [empty, askedFirst]);
+    onAdd();
+  }, [empty, askedFirst, onAdd]);
 
   // Arrows move between the profiles, Enter goes on as the one picked (or the tile it's pressed on), Esc drops a link.
   useEffect(() => {
-    if (busy || blocked) return;
+    if (busy) return;
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector("dialog[open]")) return;
       const ids = profiles.map((p) => p.id);
@@ -89,155 +61,67 @@ export function WhoScreen({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [busy, blocked, profiles, picked, onPick, onNext, link, onDropLink]);
-
-  const showSettings = (id: string) => {
-    const opened = openSettings(book, id);
-    if (opened) setSettings(opened);
-  };
-  const saveSettings = () => {
-    if (!settings) return;
-    const kept = profiles.find((p) => p.id === settings.id)?.setup.name ?? settings.setup.name;
-    const name = nameProblem(settings.setup.name) === undefined ? settings.setup.name.trim() : kept;
-    book.save(settings.id, { setup: { ...settings.setup, name } }, settings.picture);
-    setSettings(undefined);
-    onChanged();
-  };
-
-  const openEditor = (id: string | undefined) => {
-    const edited = id === undefined ? undefined : profiles.find((p) => p.id === id);
-    setEditing({ id, draft: edited ? editDraft(edited) : newDraft(profiles) });
-  };
-  const copyFrom = profiles.find((p) => p.id === picked);
-  const saveEditor = (draft: ProfileDraft): string | undefined => {
-    if (!editing) return undefined;
-    if (editing.id === undefined) {
-      const made = makeProfile(book, draft, copyFrom);
-      if (!made) return STORAGE_FULL;
-      setEditing(undefined);
-      onChanged();
-      onPick(made.id);
-      setSettings(made);
-      return undefined;
-    }
-    const name = draft.name.trim();
-    const password = draftPassword(draft);
-    const id = editing.id;
-    const kept = profiles.find((p) => p.id === id);
-    if (!kept) return STORAGE_FULL;
-    // The settings window open for this profile keeps what it changed, with the new name.
-    const here = settings?.id === id ? settings : undefined;
-    const setup = { ...(here?.setup ?? kept.setup), name };
-    if (!book.save(id, { avatar: draft.avatar, password, setup }, here?.picture)) return STORAGE_FULL;
-    if (here) setSettings({ ...here, setup });
-    setEditing(undefined);
-    onChanged();
-    return undefined;
-  };
-  const deleteEdited = () => {
-    const id = editing?.id;
-    if (id === undefined) return;
-    book.remove(id);
-    setEditing(undefined);
-    if (settings?.id === id) setSettings(undefined);
-    onChanged();
-  };
-
-  const inSettings = settings && profiles.find((p) => p.id === settings.id);
-  const edited = editing?.id === undefined ? undefined : profiles.find((p) => p.id === editing.id);
-  const linkName = link && (link.name || link.address);
+  }, [busy, profiles, picked, onPick, onNext, link, onDropLink]);
 
   return (
     <>
-      <Backdrop map={link?.map || "de_inferno"} dim />
+      <Backdrop pictures={[HOME_PICTURE]} />
       <div className={css.center}>
-        <h1 className={css.title}>Who&apos;s playing?</h1>
-        <p className={css.sub}>
+        <h1>Who&apos;s playing?</h1>
+        <p>
           {link
-            ? `Joining ${linkName}${link.map ? ` · ${link.map}` : ""}`
-            : "Pick yourself, then Next. The pencil edits a profile and all its settings."}
+            ? `Joining ${link.name || link.address}${link.map ? `, on ${link.map}` : ""}`
+            : "Your name and settings go with you into both games."}
         </p>
-        <ul className={css.tiles}>
+        <ul className={css.people}>
           {profiles.map((p) => (
             <li key={p.id}>
               <button
                 id={tileId(p.id)}
                 type="button"
-                className={`${css.glass} ${css.tile}`}
+                className={css.person}
                 data-profile={p.id}
                 aria-pressed={p.id === picked}
                 onClick={() => onPick(p.id)}
                 onDoubleClick={() => onNext(p.id)}
               >
-                <ProfileAvatar avatar={p.avatar} name={p.setup.name} size={84} />
+                <ProfileAvatar avatar={p.avatar} name={p.setup.name} size={78} />
                 <b>{p.setup.name}</b>
-                <small>{p.password.kind !== "none" ? <span className={css.tag}>Admin</span> : " "}</small>
               </button>
               <button
                 type="button"
-                className={css.pen}
+                className={css.edit}
                 aria-label={`${p.setup.name}'s settings`}
                 title="Settings"
-                onClick={() => showSettings(p.id)}
+                onClick={() => onSettings(p.id)}
               >
-                ✎
+                <PencilIcon />
               </button>
             </li>
           ))}
           {profiles.length < MAX_PROFILES && (
             <li>
-              <button type="button" className={`${css.glass} ${css.tile}`} onClick={() => openEditor(undefined)}>
-                <span className={css.plus} aria-hidden="true">
-                  +
+              <button type="button" className={css.person} onClick={onAdd}>
+                <span className={css.plus}>
+                  <PlusIcon />
                 </span>
                 <b>Add profile</b>
-                <small>{" "}</small>
               </button>
             </li>
           )}
         </ul>
-        <div className={css.next}>
-          <button type="button" className="btn primary lg" disabled={!picked} onClick={() => picked && onNext(picked)}>
-            {link ? "Join ▸" : "Next ▸"}
-          </button>
-          {link ? (
-            <button type="button" className={css.quiet} onClick={onDropLink}>
+        <div className={css.acts}>
+          {link && (
+            <button type="button" className="btn lg" onClick={onDropLink}>
               Not now
             </button>
-          ) : (
-            <span className={css.muted}>Enter</span>
           )}
+          <button type="button" className="btn primary lg" disabled={!picked} onClick={() => picked && onNext(picked)}>
+            {link && <PlayIcon />}
+            {link ? "Join" : "Next"}
+          </button>
         </div>
       </div>
-      {settings && inSettings && (
-        <PlaySetupWindow
-          key={settings.id}
-          profile={inSettings}
-          setup={settings.setup}
-          onSetup={(next) =>
-            setSettings((s) => s && { ...s, setup: typeof next === "function" ? next(s.setup) : next })
-          }
-          picture={settings.picture}
-          onPicture={(picture) => setSettings((s) => s && { ...s, picture })}
-          nameTaken={nameTaken(profiles, settings.setup.name, settings.id)}
-          contentBase={LOCAL_CONTENT}
-          onEdit={() => openEditor(settings.id)}
-          onPlay={saveSettings}
-          onCancel={() => setSettings(undefined)}
-        />
-      )}
-      {editing && (editing.id === undefined || edited) && (
-        <ProfileEditor
-          editing={edited}
-          initial={editing.draft}
-          profiles={profiles}
-          copyFrom={copyFrom}
-          inClear={false}
-          onCancel={() => setEditing(undefined)}
-          onSave={saveEditor}
-          onDelete={deleteEdited}
-        />
-      )}
     </>
   );
 }

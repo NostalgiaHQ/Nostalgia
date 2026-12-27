@@ -4,7 +4,8 @@
 //   preload.cjs     the preload (src/preload), CommonJS, as sandboxed preloads require
 //   ui/             the pages: index.html (the launcher), game.html (Counter-Strike's page) and quake3.html (Quake III
 //                   Arena's), their scripts and styles, with the bundled packages' licences in *.LEGAL.txt; maps/, the
-//                   map pictures (apps/site/public/maps); art/, the modes' (apps/server/src/assets/art); and ioquake3,
+//                   map pictures (apps/site/public/maps); art/, the modes' (apps/server/src/assets/art), with
+//                   small square ones in art/small; and ioquake3,
 //                   the engine quake3.html starts, with its licence
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
@@ -14,9 +15,11 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { build, type BuildOptions, type Plugin } from "esbuild";
 import * as sass from "sass";
+import sharp from "sharp";
 import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
 import { copyMapPictures } from "../../play/scripts/pictures";
 import { copyQuake3Engine } from "../../play/scripts/quake3";
+import { ART_NAMES, THUMB_SIZE } from "../../site/src/lib/games";
 import { ART, PICTURES } from "../src/renderer/pictures";
 
 const app = resolve(import.meta.dirname, "..");
@@ -99,7 +102,18 @@ await Promise.all([
 ]);
 for (const [, , html] of pages) copyFileSync(join(app, "src", "renderer", html), join(ui, html));
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(ui, PICTURES));
-cpSync(join(repo, "apps", "server", "src", "assets", "art"), join(ui, ART), { recursive: true });
+const art = join(repo, "apps", "server", "src", "assets", "art");
+cpSync(art, join(ui, ART), { recursive: true });
+// Cut as frag16.com's are (apps/site/src/pages/art).
+mkdirSync(join(ui, ART, "small"));
+await Promise.all(
+  ART_NAMES.map((name) =>
+    sharp(join(art, `${name}.webp`))
+      .resize(THUMB_SIZE, THUMB_SIZE, { fit: "cover", position: "attention" })
+      .webp({ quality: 72 })
+      .toFile(join(ui, ART, "small", `${name}.webp`)),
+  ),
+);
 await copyQuake3Engine(repo, ui);
 copyFileSync(join(repo, "packages", "content", "data", "base-files.txt"), join(dist, "base-files.txt"));
 

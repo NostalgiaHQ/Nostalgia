@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { installLine, megabytes, pingLevel, pingText } from "./format";
+import { cs16Files, installLine, megabytes, pingLevel, pingText, playersText } from "./format";
 
 describe("the launcher's words", () => {
   it("say sizes in megabytes", () => {
@@ -27,5 +27,29 @@ describe("the launcher's words", () => {
   it("say a ping", () => {
     expect([pingLevel(18), pingLevel(60), pingLevel(140)]).toEqual(["good", "warn", "bad"]);
     expect([pingText(18), pingText(null), pingText(undefined)]).toEqual(["18 ms", "No answer", "…"]);
+  });
+
+  it("say who plays, bots apart", () => {
+    expect(playersText({ players: 12, bots: 0, slots: 20 })).toBe("12 of 20");
+    expect(playersText({ players: 5, bots: 2, slots: 20 })).toBe("3 + 2 bots of 20");
+    expect(playersText({ players: 1, bots: 1, slots: 8 })).toBe("0 + 1 bot of 8");
+    // A count from the list, older than the bots'.
+    expect(playersText({ players: 1, bots: 4, slots: 8 })).toBe("0 + 1 bot of 8");
+  });
+
+  it("say what of Counter-Strike's files is here", () => {
+    const status = { installing: null, note: null, mapPack: true } as const;
+    expect(cs16Files({ ...status, game: null })).toMatchObject({
+      ready: false,
+      text: expect.stringMatching(/^Free from Steam/),
+    });
+    expect(cs16Files({ ...status, game: { from: "steam", folder: "/hl" } })).toEqual({
+      ready: true,
+      text: "Found in your Steam library",
+    });
+    expect(cs16Files({ ...status, mapPack: false, game: { from: "chosen", folder: "/hl" } })).toEqual({
+      ready: false,
+      text: "In the folder you chose. Its map pack is to come, 106 MB.",
+    });
   });
 });

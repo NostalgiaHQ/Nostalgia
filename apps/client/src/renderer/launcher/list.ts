@@ -5,7 +5,7 @@ import type { ListedGame, ListedGameServer, ListedMode, ListedQuake3Mode } from 
 import { GAMES, MODES } from "../../../../site/src/lib/servers";
 import type { Probe } from "../../shared/api";
 
-type Mode = ListedMode | ListedQuake3Mode;
+export type Mode = ListedMode | ListedQuake3Mode;
 
 export type ServerRow = {
   address: string;

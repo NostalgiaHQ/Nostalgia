@@ -1,5 +1,6 @@
-// The launcher's words for sizes, progress and ping.
+// The launcher's words for sizes, progress, players and ping.
 import type { GameFilesStatus } from "../../shared/api";
+import type { ServerRow } from "./list";
 
 /** "8.4 MB", or "612 MB" from 10 MB up. */
 export function megabytes(bytes: number): string {
@@ -25,3 +26,25 @@ export const pingLevel = (ping: number): "good" | "warn" | "bad" => (ping < 50 ?
 /** A row's ping as the list shows it. */
 export const pingText = (ping: number | null | undefined): string =>
   typeof ping === "number" ? `${ping} ms` : ping === null ? "No answer" : "…";
+
+/** "12 of 20", or "3 + 2 bots of 20" when bots play. */
+export function playersText({ players, bots, slots }: Pick<ServerRow, "players" | "bots" | "slots">): string {
+  const playing = Math.min(bots, players);
+  const more = playing ? ` + ${playing} bot${playing === 1 ? "" : "s"}` : "";
+  return `${players - playing}${more} of ${slots}`;
+}
+
+/** Whether Counter-Strike's files are all here, and where they are or what they take. */
+export function cs16Files({ game, mapPack }: GameFilesStatus): { ready: boolean; text: string } {
+  if (!game)
+    return {
+      ready: false,
+      text: "Free from Steam, with no account: about 700 MB. Or use a Half-Life folder you have.",
+    };
+  const found = {
+    steam: "Found in your Steam library",
+    chosen: "In the folder you chose",
+    download: "Downloaded from Steam",
+  }[game.from];
+  return mapPack ? { ready: true, text: found } : { ready: false, text: `${found}. Its map pack is to come, 106 MB.` };
+}

@@ -3,18 +3,22 @@ import { memoryStorage, openProfileBook } from "../../../../web/lib/game/setup/p
 import { newDraft } from "../../../../web/lib/game/setup/profileDraft";
 import { MAX_PROFILES } from "../../../../web/lib/game/setup/profiles";
 import { defaultSetup, withProfile } from "../../../../web/lib/game/setup/setup";
-import { makeProfile, openSettings } from "./profileSettings";
+import { startSetup } from "../../../../web/lib/quake3/setup";
+import { keepSettings, makeProfile, openSettings } from "./profileSettings";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgo=";
+
+/** Quake III Arena's settings before anyone changed them. */
+const quake3 = (name: string) => ({ ...startSetup(), name });
 
 const openBook = () => openProfileBook({ local: memoryStorage(), session: memoryStorage(), server: "client" });
 
 describe("a profile's settings window", () => {
   it("opens a new profile in its settings window, so it's set up before it plays", () => {
     const book = openBook();
-    const opened = makeProfile(book, { ...newDraft([]), name: "  Ana ", ask: true }, undefined);
+    const opened = makeProfile(book, memoryStorage(), { ...newDraft([]), name: "  Ana ", ask: true }, undefined);
     const [made] = book.list();
-    expect(opened).toEqual({ id: made!.id, setup: defaultSetup("Ana"), picture: null });
+    expect(opened).toEqual({ id: made!.id, setup: defaultSetup("Ana"), picture: null, quake3: quake3("Ana") });
     expect(made!.password).toEqual({ kind: "ask" });
   });
 
@@ -23,29 +27,58 @@ describe("a profile's settings window", () => {
     const tuned = { ...withProfile(defaultSetup("Dad"), "best"), spray: { kind: "picture" as const } };
     const dad = book.add({ name: "Dad", avatar: { kind: "initials", colour: "sand" }, password: { kind: "none" } })!;
     book.save(dad.id, { setup: tuned }, PICTURE);
-    const opened = makeProfile(book, { ...newDraft(book.list()), name: "Twin", copy: true }, dad);
+    const opened = makeProfile(book, memoryStorage(), { ...newDraft(book.list()), name: "Twin", copy: true }, dad);
     expect(opened).toMatchObject({ setup: { ...tuned, name: "Twin" }, picture: PICTURE });
     expect(opened!.id).not.toBe(dad.id);
+  });
+
+  it("keeps both games' settings on Done, and copies both to a copy", () => {
+    const book = openBook();
+    const local = memoryStorage();
+    const dad = makeProfile(book, local, { ...newDraft([]), name: "Dad" }, undefined)!;
+    keepSettings(book, local, {
+      ...dad,
+      setup: withProfile(dad.setup, "best"),
+      quake3: { ...dad.quake3, fieldOfView: 110 },
+    });
+    expect(openSettings(book, local, dad.id)).toMatchObject({
+      setup: withProfile(defaultSetup("Dad"), "best"),
+      quake3: { fieldOfView: 110 },
+    });
+    const draft = { ...newDraft(book.list()), name: "Twin" };
+    const twin = makeProfile(book, local, { ...draft, copy: true }, book.list()[0]);
+    expect(twin?.quake3).toEqual({ ...quake3("Twin"), fieldOfView: 110 });
+    const kid = makeProfile(book, local, { ...draft, name: "Kid" }, book.list()[0]);
+    expect(kid?.quake3).toEqual(quake3("Kid"));
   });
 
   it("starts from the defaults when the draft doesn't ask to copy", () => {
     const book = openBook();
     const dad = book.add({ name: "Dad", avatar: { kind: "initials", colour: "sand" }, password: { kind: "none" } })!;
     book.save(dad.id, { setup: withProfile(defaultSetup("Dad"), "best") });
-    expect(makeProfile(book, { ...newDraft(book.list()), name: "Kid" }, dad)?.setup).toEqual(defaultSetup("Kid"));
+    expect(makeProfile(book, memoryStorage(), { ...newDraft(book.list()), name: "Kid" }, dad)?.setup).toEqual(
+      defaultSetup("Kid"),
+    );
   });
 
   it("opens nothing when the profile can't be kept", () => {
     const book = openBook();
     for (let i = 0; i < MAX_PROFILES; i++)
       book.add({ name: `Player ${i}`, avatar: { kind: "initials", colour: "sand" }, password: { kind: "none" } });
-    expect(makeProfile(book, { ...newDraft(book.list()), name: "One more" }, undefined)).toBeUndefined();
+    expect(
+      makeProfile(book, memoryStorage(), { ...newDraft(book.list()), name: "One more" }, undefined),
+    ).toBeUndefined();
   });
 
   it("opens a kept profile as it is, and nothing for one that's gone", () => {
     const book = openBook();
     const ana = book.add({ name: "Ana", avatar: { kind: "initials", colour: "sand" }, password: { kind: "none" } })!;
-    expect(openSettings(book, ana.id)).toEqual({ id: ana.id, setup: defaultSetup("Ana"), picture: null });
-    expect(openSettings(book, "gone")).toBeUndefined();
+    expect(openSettings(book, memoryStorage(), ana.id)).toEqual({
+      id: ana.id,
+      setup: defaultSetup("Ana"),
+      picture: null,
+      quake3: quake3("Ana"),
+    });
+    expect(openSettings(book, memoryStorage(), "gone")).toBeUndefined();
   });
 });
