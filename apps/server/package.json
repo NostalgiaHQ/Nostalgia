@@ -5,7 +5,7 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "description": "Nostalgia Game Server: a Counter-Strike 1.6 server (Xash3D FWGS, AMX Mod X) on your own machine",
+  "description": "Nostalgia Game Server: Counter-Strike 1.6 (Xash3D FWGS, AMX Mod X) and Quake III Arena servers on your own machine",
   "author": "Nostalgia",
   "main": "dist/main.cjs",
   "scripts": {

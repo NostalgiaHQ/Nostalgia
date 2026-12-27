@@ -139,7 +139,7 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- /readme-art:cards-install -->
 
 Docker is the way to host: one container runs up to 8 servers, the control page and browser play. The
-[server app](docs/server-app.md) hosts one server from your own computer, and the [game client](docs/client-app.md)
+[server app](docs/server-app.md) hosts up to 8 from your own computer, and the [game client](docs/client-app.md)
 plays any server frag16.com lists. Every download is also on [frag16.com](https://frag16.com/downloads/) and the
 [releases page](https://github.com/NostalgiaHQ/Nostalgia/releases).
 

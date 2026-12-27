@@ -1,8 +1,8 @@
 # Nostalgia Server app
 
-Nostalgia Game Server as a desktop app for Windows, macOS and Linux: a real Counter-Strike 1.6 server on the
-computer it's installed on, with the same controls as the Docker image's control page. Close its window and it keeps
-hosting from the menu bar or the system tray. It's free and needs no account.
+Nostalgia Game Server as a desktop app for Windows, macOS and Linux: real Counter-Strike 1.6 and Quake III Arena
+servers on the computer it's installed on, up to 8 at once, with the same controls as the Docker image's control page.
+Close its window and it keeps hosting from the menu bar or the system tray. It's free and needs no account.
 
 <p align="center">
   <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-game-server-windows-x64.exe"><img src="assets/readme/download-windows.png" width="196" alt="Download Nostalgia Server for Windows (x64 installer)"></a>
@@ -10,8 +10,7 @@ hosting from the menu bar or the system tray. It's free and needs no account.
   <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-game-server-linux-x64.AppImage"><img src="assets/readme/download-linux.png" width="196" alt="Download Nostalgia Server for Linux (x64 AppImage)"></a>
 </p>
 
-The desktop app runs one server and accepts browser players. To run several servers (up to 8) or keep a server
-running on a home server or VPS, [host with Docker](../README.md#host-with-docker).
+To keep servers running on a home server or VPS, [host with Docker](../README.md#host-with-docker).
 
 <table>
   <tr>
@@ -43,11 +42,25 @@ the first time:
 3. **Open Nostalgia Server**, then **Start**. The first server runs `de_dust2` with 22 slots on UDP port 27015, and
    shows **Online** once it answers. Click its address to copy it.
 
+## Add servers
+
+The strip on the left has your servers, by game, each with a lamp that shows whether it's online. **Add server** makes
+another: pick a Counter-Strike or Quake game mode, and its name, port and players. Each server has its own settings,
+admins and engine; servers of one game share its files.
+
+For the first Quake III Arena server, choose **Download the demo**: id Software's free demo, with four maps, about
+47 MB. If you own the game, add it under **App settings › Game files › Get the full game** with the `pak0.pk3` from your
+copy's `baseq3` folder. The app then adds id's free 1.32 patch.
+
+**General** has **Duplicate** and **Delete** for the server you're on. Servers don't start by themselves when you open
+the app.
+
 ## Host
 
-The window shows the server over its game mode's picture: the map, players, uptime and the next map. The dock opens its
+The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock opens its
 sections: **Players**, **Console**, **Maps** (the rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin
-and game mode), **Admins** and **General**. **Change mode** switches to another game mode. The [features](FEATURES.md) cover what each one does.
+and game mode), **Admins** and **General**. A Quake server has no bots, plugins or admins to set. **Change mode**
+switches to another mode of the same game. The [features](FEATURES.md) cover what each one does.
 
 - The map changes live for everyone; the startup map, players, network and port change while the server is stopped.
 - Game rules and bots apply without a restart. Plugins and game modes apply at the next start.
@@ -62,8 +75,8 @@ and game mode), **Admins** and **General**. **Change mode** switches to another 
 - **Local network (LAN)**: players on your network, at this computer's local address. Use it on a network you trust.
 - **Internet, listed publicly**: anyone. While it's online the server is on
   [frag16.com's server list](https://frag16.com/servers/) and in Xash3D's internet server list, once frag16.com can
-  reach it. Forward UDP 27015 (or your chosen game port) and **TCP and UDP 27023** to this computer and
-  allow it through the computer's firewall. The line under the address says whether it's listed, or what to fix.
+  reach it. Forward each server's UDP port (27015 for the first, 27960 for the first Quake one) and **TCP and UDP
+  27023**, which they share, to this computer and allow them through the computer's firewall. The line under the address says whether it's listed, or what to fix.
 
 Players on frag16.com press **Play** on your server to play it in their browser or in
 [Nostalgia's game client](client-app.md). With another [Xash3D FWGS client](https://github.com/FWGS/cs16-client#installation),
@@ -73,9 +86,9 @@ or your public address from the internet.
 ## In the background
 
 Close or minimize the window and Nostalgia Server moves to the **menu bar** on macOS or the **system tray** on Windows
-and Linux. The server, the map rotation and the status checks keep running. Its icon's menu shows the map and players,
-starts and stops hosting, copies the address and brings the window back. **Quit Nostalgia Server** stops the server and
-closes the app. On a Linux desktop without status icons, open the app again to bring its window back.
+and Linux. The servers, their map rotations and the status checks keep running. Its icon's menu shows each server's map
+and players, starts and stops it, copies its address and brings the window back. **Quit Nostalgia Server** stops every
+server and closes the app. On a Linux desktop without status icons, open the app again to bring its window back.
 
 ## Updates
 
@@ -83,12 +96,12 @@ The app checks GitHub for a new release when it starts and every 6 hours. The be
 release, and opens **Updates**: whether a newer release is out, its
 installer for this system, and what each release brought.
 
-The app doesn't update itself. Quit it, which stops the server, and install the new one over it: on macOS drag it into
+The app doesn't update itself. Quit it, which stops the servers, and install the new one over it: on macOS drag it into
 Applications (right-click › **Open** the first time again), on Windows run the installer, on Linux put the new
 AppImage in place of the old one and make it executable. The server's settings, engine and admins stay.
 
 Some releases come with a newer Xash3D engine, with its security fixes. The app then says an engine update is ready: stop
-the server and choose **App settings › Game files › Update engine**. Settings, admins, plugins and rankings stay.
+the servers of that game and choose **App settings › Game files › Update engine**. Settings, admins, plugins and rankings stay.
 
 ## More
 
