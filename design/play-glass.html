@@ -28,7 +28,7 @@ ul{padding-left:20px;max-width:84ch;margin:14px 0 0}li{margin-top:8px}li b{color
 </head>
 <body><main>
 <h1>Counter-Strike’s play page in glass</h1>
-<p class="lead">Three layouts for the settings before a match, the loading screen and the Esc menu. The HUD, scoreboard, radar and every other screen of the match stay exactly as they are. The frames are working mockups: open the sections, move the sliders, press Picture.</p>
+<p class="lead">Three layouts for the settings before a match, the loading screen and the Esc menu. The HUD, scoreboard, radar and every other screen of the match stay exactly as they are. The frames are working mockups: open the sections, move the sliders, press Picture. Chosen on 27 December 2026: <b>B, Window</b>. Its loading screen has <a href="play-glass-loading.html">options of its own</a>.</p>
 <nav aria-label="Options"><div><a href="#a">A Card</a><a href="#b">B Window</a><a href="#c">C Dock</a></div><div id="modes"><span>Game mode:</span></div></nav>
 <div id="out"></div>
 <section><h2>The same in all three</h2><ul>
@@ -40,8 +40,8 @@ ul{padding-left:20px;max-width:84ch;margin:14px 0 0}li{margin-top:8px}li b{color
 </ul></section>
 </main>
 <script>
-const O=[['a','Card','Recommended','The layout of the Quake play page. The server fills the screen and one card holds your name, the graphics preset and Play. Each group of settings opens inside the card.','Both games work the same way. Most visits need only the first card, then Play. The card turns into the progress, so nothing jumps.','Settings have a narrow column, so Display and Effects scroll more than in B.'],
-['b','Window','','One large window with the sections down its side: today’s layout in glass. Loading shows the map across the whole screen.','Nothing to learn again, and room for every setting. The most striking loading screen. The game client’s settings window already looks like this.','It covers the server’s picture, and shows every section to someone who only wants to press Play.'],
+const O=[['a','Card','','The layout of the Quake play page. The server fills the screen and one card holds your name, the graphics preset and Play. Each group of settings opens inside the card.','Both games work the same way. Most visits need only the first card, then Play. The card turns into the progress, so nothing jumps.','Settings have a narrow column, so Display and Effects scroll more than in B.'],
+['b','Window','Chosen','One large window with the sections down its side: today’s layout in glass. Loading shows the map across the whole screen.','Nothing to learn again, and room for every setting. The most striking loading screen. The game client’s settings window already looks like this.','It covers the server’s picture, and shows every section to someone who only wants to press Play.'],
 ['c','Dock','','The sections stand in a dock along the bottom, as on the site’s home page and the server app. The dock turns into the progress, and into the Esc menu.','Shows the most of the picture. The Esc menu leaves the match in view, so you see who is coming.','Your name and graphics are one click away. On phones the dock takes a third of the screen.']];
 const ROWS=[['before','Before you play',''],['before','Settings open',{a:'+Display',b:'+Display',c:'+Display'}],['loading','Loading',''],['esc','The Esc menu','']];
 let mode='classic';const modes={classic:'Classic',zombie:'Zombie Plague',war3:'Warcraft 3',csdm:'Deathmatch',gungame:'GunGame'};
