@@ -1,6 +1,14 @@
 // Counter-Strike 1.6's rules and bots: defaults, the values each one may take and when a change reaches a running server. Shared by
 // the main process, which checks and applies them, and the renderer, which draws their controls.
+import type { TeamInfo } from '../game.ts'
 import type { Bots, Rules } from './settings.ts'
+
+/** Where an admin can move players. */
+export const TEAMS: readonly TeamInfo[] = [
+  { id: 'T', name: 'Terrorists' },
+  { id: 'CT', name: 'Counter-terrorists' },
+  { id: 'SPEC', name: 'Spectators' }
+]
 
 /** When a change saved while the server runs takes effect. */
 export type Applies = 'now' | 'next round' | 'next map' | 'new players' | 'new bots'

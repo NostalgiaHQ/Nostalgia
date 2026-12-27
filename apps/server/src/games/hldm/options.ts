@@ -1,5 +1,6 @@
 // Half-Life Deathmatch's rules as its Rules section shows them, and the console variable each one is. Pure, so pages
 // may import it.
+import type { TeamInfo } from '../game.ts'
 import type { HldmMode } from './modes.ts'
 import type { HldmRules } from './settings.ts'
 
@@ -19,6 +20,13 @@ export const RULE_CVARS: Readonly<Record<keyof HldmRules, string>> = {
   footsteps: 'mp_footsteps',
   forceRespawn: 'mp_forcerespawn'
 }
+
+/** Where an admin can move players. Team Deathmatch's teams are named for the player models they wear. */
+export const TEAMS: readonly TeamInfo[] = [
+  { id: 'hgrunt', name: 'Soldiers' },
+  { id: 'scientist', name: 'Scientists' },
+  { id: 'SPEC', name: 'Spectators' }
+]
 
 /** The values each limit walks through. 0 is no limit. */
 export const limitSteps: Readonly<Record<HldmLimit, readonly number[]>> = {

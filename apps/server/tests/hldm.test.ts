@@ -12,7 +12,17 @@ import { checkData, cycleFile, plan } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
 import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
 import { formatLimit, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
-import { begin, changeMap, configure, type HldmRun, online, rotate } from '../src/games/hldm/run.ts'
+import {
+  begin,
+  changeMap,
+  commands,
+  configure,
+  heard,
+  type HldmRun,
+  mapChanged,
+  online,
+  rotate
+} from '../src/games/hldm/run.ts'
 import type { HldmSettings } from '../src/games/hldm/settings.ts'
 import { supported } from '../src/games/goldsrc/amxx.ts'
 import { parseInfo } from '../src/games/goldsrc/query.ts'
@@ -121,7 +131,7 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
   write(path.join(root, build?.[2] ?? ''))
   write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
   assert.throws(() => plan(made, root, bundle), /lacks Half-Life's game library/)
-  write(path.join(bundle, BUNDLE_FOLDER, library))
+  for (const file of required()) write(path.join(bundle, file), file)
   const { args, options, console } = plan(made, root, bundle)
   const line = args.join(' ')
   assert.match(line, /-game valve\b/)
@@ -168,16 +178,58 @@ test('a server loads AMX Mod X with gamedata for its own library', { skip: !buil
   assert.ok(!fs.existsSync(path.join(root, 'cstrike', 'addons')), "Counter-Strike's folder is left alone")
 })
 
-test('a server whose bundle lacks AMX Mod X runs the game alone', { skip: !build || !supported }, () => {
-  const { root, bundle } = withAmxx()
-  fs.rmSync(path.join(bundle, 'halflife/gamedata'), { recursive: true })
-  assert.ok(!plan(settings({ folder: gameFolder() }), root, bundle).args.includes('-dll'))
+test(
+  'a server runs its locked plugins and those its host chose, each in this game’s build',
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const folder = gameFolder(['crossfire', 'stalkyard'])
+    const amxx = { enabled: true, plugins: ['ping_kicker'], options: { ping_kicker: { limit: '150' } } }
+    plan(settings({ folder, amxx, localAdmin: true, map: 'crossfire' }), root, bundle)
+    const addons = path.join(root, 'valve', 'addons', 'amxmodx')
+    const read = (file: string) => fs.readFileSync(path.join(addons, file), 'utf8').trim().split('\n')
+    const chosen = ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'ping_kicker'].map(id => id + '.amxx')
+    assert.deepEqual(read('configs/plugins.ini'), chosen)
+    // Counter-Strike's own builds have the same names at the top of the bundle.
+    for (const file of chosen) assert.deepEqual(read('plugins/' + file), ['halflife/' + file])
+    assert.deepEqual(read('configs/amxx.cfg'), ['nostalgia_local_admin 1', 'nostalgia_maxping 150'])
+    assert.deepEqual(read('data/nostalgia_maplist.ini').slice(1), ['crossfire', 'stalkyard'])
+    assert.ok(read('data/nostalgia_hosts.ini').includes('127.0.0.1'))
+    const sounds = fs.readdirSync(path.join(root, 'valve/sound/nostalgia'))
+    assert.ok(sounds.includes('humiliation.wav'))
+    assert.ok(!sounds.includes('prepare.wav'), "a round's sounds stay out of a game without rounds")
+  }
+)
+
+test('plugins are checked: known ones only, the locked ones always on, a value for each setting', () => {
+  const amxx = (value: unknown) => validate({ ...settings(), amxx: value }).amxx
+  assert.throws(() => amxx({ enabled: true, plugins: ['war3ft'] }), /Invalid AMX Mod X settings/)
+  assert.throws(() => amxx({ plugins: [] }), /Invalid AMX Mod X settings/)
+  const on = amxx({ enabled: true, plugins: ['welcome'], options: { ping_kicker: { limit: 'fast' } } })
+  assert.deepEqual(on.plugins, ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'welcome'])
+  assert.deepEqual(on.options, { ping_kicker: { limit: '200' } })
+  // A server from before the game had plugins gets them, but no new admins.
+  const { amxx: _amxx, localAdmin: _localAdmin, ...before } = settings()
+  assert.equal(validate(before).localAdmin, false)
+  assert.deepEqual(validate(before).amxx, defaults().amxx)
 })
+
+test(
+  'a system without AMX Mod X runs the game alone, and a build that lost it says so',
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const off = { amxx: { enabled: false, plugins: [], options: {} }, localAdmin: false }
+    assert.deepEqual(prepare(root, null, off), [])
+    fs.rmSync(path.join(bundle, 'halflife/votekick.amxx'))
+    assert.throws(() => plan(settings({ folder: gameFolder() }), root, bundle), /AMX Mod X files are missing/)
+  }
+)
 
 test("an addons folder Nostalgia Server didn't make is left alone", { skip: !supported }, () => {
   const { root, bundle } = withAmxx()
   write(path.join(root, 'valve/addons/mine.txt'))
-  assert.throws(() => prepare(root, bundle), /unmanaged addons folder/)
+  assert.throws(() => prepare(root, bundle, settings()), /unmanaged addons folder/)
 })
 
 test('a save reaches a running server through its console: only what changed', () => {
@@ -217,6 +269,29 @@ test('a match that ends at its limits plays the map again, or the next one of th
   assert.deepEqual(sent.slice(1), ['say Next map: boot_camp, in 30 seconds.'], 'players are told once')
   rotate(run, { next: 'boot_camp', until, players: 2 }, tools, until)
   assert.deepEqual(changed, ['boot_camp'])
+})
+
+test('the console says what the plugins do: ready, a new game, and who is who', () => {
+  const { run, sent } = running()
+  run.root = temp('root')
+  heard(run, '[Nostalgia] AMX Mod X core loaded')
+  for (const line of ['[Nostalgia] Ultimate Sounds 1.7 ready', '[Nostalgia] Admins ready']) heard(run, line)
+  const data = path.join(run.root, 'valve/addons/amxmodx/data')
+  write(path.join(data, 'nostalgia_players.ini'), '"7" "2" "0" "Gordon"\n')
+  const state = online(run, [{ name: 'Gordon', score: 2, seconds: 9 }])
+  assert.deepEqual(state.roster, [{ name: 'Gordon', score: 2, seconds: 9, userid: 7, role: 'admin', bot: false }])
+  assert.deepEqual([state.amxxLoaded, state.unconfirmed], [true, []])
+  assert.ok(commands(run).includes('amxx plugins'))
+  mapChanged(run, { log: () => assert.fail('it started'), changeMap: () => {} })
+  assert.equal(sent.at(-1), 'amxx plugins')
+  // A new game gives the map its whole time again.
+  run.mapSince = 1
+  run.notes.announced = 'stalkyard 5'
+  heard(run, '[Nostalgia] New game')
+  assert.ok((run.mapSince ?? 0) > 1)
+  assert.equal(run.notes.announced, undefined)
+  heard(run, 'L 12/27/2026 - 15:00:00: -------- Mapchange to crossfire --------')
+  assert.deepEqual(online(run, []).unconfirmed, ['ultimate_sounds', 'nostalgia_admin'])
 })
 
 test("another game's server on the port isn't taken for this one's", () => {

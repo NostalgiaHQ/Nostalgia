@@ -27,6 +27,9 @@ once, while the server runs or not.
 Admins open their menu with <kbd>~</kbd> or <kbd>F2</kbd> to kick, ban, slap, change the map and start votes. While they
 are dead or spectating, the browser and desktop clients show a hint with both keys in the bottom-right corner.
 
+On a Half-Life server, admins use the game's console instead: the commands start with `oa_`, such as `oa_kick` and
+`oa_team`. The host's **Players** tab works the same for both games.
+
 ## Without Steam
 
 There are no Steam accounts. The browser client gives each player a secret of its own for each server, which the

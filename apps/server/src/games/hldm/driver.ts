@@ -7,7 +7,8 @@ import { query, queryPlayers } from '../goldsrc/query.ts'
 import { defaults, validate } from './config.ts'
 import { control } from './control.ts'
 import { hasGameData } from './game-folder.ts'
-import { plan, writeConfig } from './launch.ts'
+import { tellLocalAdmin } from '../goldsrc/plugin-run.ts'
+import { plan, refreshConfig } from './launch.ts'
 import * as run from './run.ts'
 import type { HldmSettings } from './settings.ts'
 
@@ -21,18 +22,19 @@ export const hldmDriver: GameDriver<HldmSettings, run.HldmNotes> = {
   control,
   defaults,
   validate,
-  refresh: writeConfig,
+  refresh: refreshConfig,
   plan: (data, root, bundle) => plan(data, root, bundle),
   query: port => query(port, 'valve'),
   players: queryPlayers,
   hasData: hasGameData,
   begin: run.begin,
-  heard: () => {},
+  heard: run.heard,
   configure: run.configure,
   downloadFrom: url => `sv_downloadurl "${url}"`,
   changeMap: (current, map) => run.changeMap(current, map),
   commands: run.commands,
   mapChanged: run.mapChanged,
   online: run.online,
+  answered: tellLocalAdmin,
   rotate: (current, due, _pack, tools) => run.rotate(current, due, tools)
 }

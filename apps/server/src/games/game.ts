@@ -2,7 +2,7 @@
 // and which sections a server of it has. Each game's own folder (games/<id>/game.ts) holds its entry; shared/games.ts collects them. Nothing here or in
 // those entries may load main-process code, as the pages import them.
 import type { GameMode } from '../shared/modes.ts'
-import type { CommonSettings } from '../shared/types.ts'
+import type { CommonSettings, Team } from '../shared/types.ts'
 
 /** The parts of a server its page can show, by the ids of their panels. */
 export type Section = 'terminal' | 'roster' | 'rotation' | 'rules' | 'bots' | 'plugins' | 'admins' | 'general'
@@ -20,6 +20,9 @@ export type Picture =
   | 'q3ctf'
   | 'hlffa'
   | 'hltdm'
+
+/** Somewhere an admin can move a player: `name` stands after "Move to" and "the". */
+export type TeamInfo = { id: Team; name: string }
 
 export type ModeInfo = {
   id: GameMode
@@ -88,6 +91,8 @@ export type Game<Id extends string = string, S extends CommonSettings = CommonSe
   publicList: string | null
   files: GameFiles
   modes: readonly ModeInfo[]
+  /** Where an admin can move the players of a server running `mode`, for a game with an admin plugin. */
+  teams?(mode: GameMode): readonly TeamInfo[]
   /** `maps` (those a server running `mode` offers) in the groups the map selectors show, each map in one. */
   mapGroups(maps: readonly string[], mode: GameMode): MapGroup[]
   /** The mode a server with these settings runs: one of `modes`. */

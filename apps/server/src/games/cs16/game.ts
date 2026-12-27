@@ -3,6 +3,7 @@ import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import type { Game, ModeInfo, Picture } from '../game.ts'
 import { mapGroups } from './maps.ts'
 import { inMode, modeOf } from './modes.ts'
+import { TEAMS } from './options.ts'
 import type { Cs16Settings } from './settings.ts'
 
 const mode = (id: GameMode, text: string, picture: Picture): ModeInfo => ({
@@ -35,6 +36,7 @@ export const cs16 = {
     mode('csdm', 'Back in a second', 'csdm'),
     mode('gungame', 'A gun every two kills', 'gungame')
   ],
+  teams: () => TEAMS,
   mapGroups,
   modeOf: (settings: Cs16Settings) => modeOf(settings),
   withMode: (settings: Cs16Settings, mode: GameMode) => inMode(settings, mode)

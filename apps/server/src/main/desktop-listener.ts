@@ -14,8 +14,8 @@ function add(gamePort: number, site: SiteState): void {
   games.set(gamePort, {
     content: contentOf(() => states.get(gamePort) ?? site),
     sessions: new Set(),
-    // Counter-Strike's admin plugin takes players on this computer for the host, unless they came through here.
-    ...(site.game === 'cs16'
+    // The GoldSrc games' admin plugin takes players on this computer for the host, unless they came through here.
+    ...(site.game !== 'quake3'
       ? {
           own: () => ownAddresses(),
           link: bridgeFile(path.join(site.folders.server, 'addons', 'amxmodx', 'data'))

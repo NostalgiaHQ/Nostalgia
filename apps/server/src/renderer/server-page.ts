@@ -22,16 +22,10 @@ import * as store from './store.ts'
 let told: string | undefined
 /** The game whose sections the page shows. */
 let shown: GameId | undefined
-/** Counter-Strike's own parts are built, which takes its catalog: a page may open on a server of another game. */
-let cs16Started = false
-
-/** Shows the sections of a snapshot's game, and builds the game's own parts the first time a server of it shows. */
+/** Shows the sections of a snapshot's game, with its own plugins in theirs. */
 function showGame(snapshot: Snapshot): void {
-  if (snapshot.game === 'cs16' && !cs16Started) {
-    cs16Started = true
-    plugins.init(snapshot)
-  }
   if (snapshot.game === shown) return
+  if ('catalog' in snapshot) plugins.list(snapshot.catalog)
   shown = snapshot.game
   // Parts of a section that belong to one game show for its servers only.
   for (const part of $$('[data-game]')) part.hidden = part.dataset.game !== shown
@@ -53,6 +47,7 @@ export function startServer(snapshot: Snapshot, strips: readonly [HTMLElement, (
   rotation.init(data)
   settings.init()
   players.init()
+  plugins.init()
   admins.init()
   terminal.init(snapshot.logs)
   changeMode.init()

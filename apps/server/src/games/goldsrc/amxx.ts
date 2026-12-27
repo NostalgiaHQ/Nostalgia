@@ -35,7 +35,7 @@ export interface Addons {
   folder: string
   /** Writes a file of the folder, with a line end after it. */
   write(file: string, contents: string): void
-  /** Copies a file of the bundle's top folder into one of these folders. */
+  /** Copies a file of the bundle into one of these folders, under its own name. */
   copy(file: string, folder: string): void
 }
 
@@ -43,7 +43,8 @@ export interface Addons {
 export function openAddons(root: string, bundle: string, mod: Mod, modules: readonly string[]): Addons {
   const folder = managedAddons(root, mod)
   for (const dir of FOLDERS) fs.mkdirSync(path.join(folder, dir), { recursive: true })
-  const copy = (file: string, to: string) => fs.copyFileSync(path.join(bundle, file), path.join(folder, to, file))
+  const copy = (file: string, to: string) =>
+    fs.copyFileSync(path.join(bundle, file), path.join(folder, to, path.basename(file)))
   copy(library('metamod'), 'metamod/dlls')
   copy(library('amxmodx'), 'amxmodx/dlls')
   for (const name of modules) copy(moduleFile(name), 'amxmodx/modules')
@@ -80,3 +81,15 @@ export function writeLists({ write }: Addons, { library: game, modules, plugins,
   write('amxmodx/configs/plugins.ini', plugins.join('\n'))
   return ['-dll', 'addons/metamod/dlls/' + library('metamod')]
 }
+
+/** The admin plugin's list of the server's maps, under amxmodx/data. */
+export const mapList = 'nostalgia_maplist.ini'
+
+export const writeMapList = ({ write }: Addons, maps: readonly string[]): void =>
+  write(
+    'amxmodx/data/' + mapList,
+    ['; Written by Nostalgia Server: the maps admins can change to and vote on.', ...maps].join('\n')
+  )
+
+/** The admin plugin's variable that makes players on the server's own computer admins, for amxx.cfg. */
+export const localAdminCvar = (on: boolean): string => `nostalgia_local_admin ${on ? 1 : 0}`

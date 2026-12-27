@@ -8,7 +8,18 @@ import type { Plugin, PluginOption } from '../../shared/types.ts'
 import type { AdvertStore } from '../../main/advert-store.ts'
 import { ADVERT_PICTURE_SETTING, pictureOf } from '../../shared/advert-picture.ts'
 import { advertEditor, advertEditorPlugin, advertFiles, advertId, installAdvert } from '../../main/advert.ts'
-import { coreFiles, inBundle, installGamedata, openAddons, supported, writeLists } from '../goldsrc/amxx.ts'
+import {
+  coreFiles,
+  inBundle,
+  installGamedata,
+  localAdminCvar,
+  openAddons,
+  supported,
+  writeLists,
+  writeMapList
+} from '../goldsrc/amxx.ts'
+import { announcerFiles, installAnnouncer, KILL_SOUNDS, ROUND_SOUNDS } from '../goldsrc/announcer.ts'
+import { pingKicker, welcome } from '../goldsrc/catalog.ts'
 import { moduleFile } from '../goldsrc/libraries.ts'
 import { build } from '../../main/runtime.ts'
 import { climbs, killXp, quickXp, savedXp, startLevels, xpRates } from './war3.ts'
@@ -284,31 +295,8 @@ export const catalog: Plugin[] = [
       }
     ]
   },
-  { id: 'welcome', name: 'Welcome message', description: 'Greet players in chat when they join.' },
-  {
-    id: 'ping_kicker',
-    name: 'High ping kicker',
-    description:
-      'Warn players in chat while their ping is above the limit, and kick them if it stays there for 30 seconds. Admins are never kicked.',
-    options: [
-      {
-        id: 'limit',
-        name: 'Ping limit',
-        description: 'The ping above which players are warned, then kicked.',
-        default: '200',
-        choices: [
-          { ping: 150, description: 'Strict: for players near the server.' },
-          { ping: 200, description: 'For most servers.' },
-          { ping: 300, description: 'Lenient: for players far away or on slow connections.' }
-        ].map(({ ping, description }) => ({
-          id: String(ping),
-          name: `${ping} ms`,
-          description,
-          cvars: { nostalgia_maxping: String(ping) }
-        }))
-      }
-    ]
-  },
+  welcome,
+  pingKicker,
   {
     id: advertId,
     name: 'Advertisement',
@@ -390,8 +378,6 @@ export const botsPlugin = 'nostalgia_bots.amxx'
 export const smokePlugin = 'nostalgia_smoke.amxx'
 export const smokeSprite = 'sprites/nostalgia_smoke.spr'
 const coreModules = ['csx', 'cstrike', 'fakemeta']
-/** The admin plugin's list of the server's maps, under amxmodx/data. */
-export const mapList = 'nostalgia_maplist.ini'
 // Gamedata the core and its modules read, under amxmodx/data in both the bundle and the server. The whole folder is
 // installed. These files must be in it. Its offsets fit one ReGameDLL revision, which regamedll.txt names.
 export const gamedata = [
@@ -401,23 +387,7 @@ export const gamedata = [
 ]
 // The game library this platform's engine runs, which the gamedata is measured for and Metamod loads.
 export const gameLibrary = 'cstrike/dlls/' + (build?.[3] ?? 'cs_arm64.dylib')
-export const sounds = [
-  'godlike9',
-  'headshot9',
-  'holyshit',
-  'humiliation',
-  'killingspree',
-  'ludacrisskill',
-  'maytheforce9',
-  'megakill9',
-  'monsterkill9',
-  'multikill9',
-  'oneandonly9',
-  'prepare',
-  'rampage9',
-  'ultrakill9',
-  'wickedsick'
-].map(name => name + '.wav')
+export const sounds: readonly string[] = [...KILL_SOUNDS, ...ROUND_SOUNDS]
 
 /**
  * Checks AMX Mod X settings from disk or IPC and normalises them: required plugins are on where applicable, and every plugin
@@ -479,8 +449,7 @@ export function available(bundle: string | null, plugins: readonly string[] = []
       ...(plugins.includes(advertId) || editor ? advertFiles : []),
       ...(editor ? [advertId + '.amxx', advertEditorPlugin] : []),
       ...(war3 ? ['war3FT.txt', 'wc3.css', ...war3Configs.map(file => 'war3ft/' + file)] : []),
-      'source/ultimate_sounds.txt',
-      ...sounds.map(file => 'source/sounds/' + file)
+      ...announcerFiles(sounds)
     ])
   )
 }
@@ -535,13 +504,7 @@ export function writeAmxxConfig(
   // Identify players by name on servers without Steam IDs.
   fs.writeFileSync(
     path.join(root, 'cstrike/addons/amxmodx/configs/amxx.cfg'),
-    [
-      'csstats_rank 0',
-      ...pluginCvars(rules),
-      'nostalgia_local_admin ' + (localAdmin ? '1' : '0'),
-      ...optionCvars(catalog, amxx),
-      ''
-    ].join('\n')
+    ['csstats_rank 0', ...pluginCvars(rules), localAdminCvar(localAdmin), ...optionCvars(catalog, amxx), ''].join('\n')
   )
 }
 
@@ -568,7 +531,7 @@ export function prepare(
   if (missing) throw Error(`${missing.name} is not in this build yet. Turn it off, or run npm run build:amxx.`)
 
   const installed = openAddons(root, bundle, 'cstrike', coreModules)
-  const { folder: addons, write, copy } = installed
+  const { folder: addons, copy } = installed
   copy(rulesPlugin, 'amxmodx/plugins')
   if (warmup(plugins)) copy(warmupPlugin, 'amxmodx/plugins')
   copy(mapChangePlugin, 'amxmodx/plugins')
@@ -589,7 +552,7 @@ export function prepare(
   copy('csstats.amxx', 'amxmodx/data')
   copy('statsx.txt', 'amxmodx/data/lang')
   installGamedata(installed, gamedataFits(root, bundle) ? path.join(bundle, 'gamedata') : null)
-  copyLanguageAndSounds(root, bundle)
+  installAnnouncer(root, bundle, 'cstrike', sounds)
   const modules = [...coreModules]
   for (const plugin of catalog.filter(p => plugins.includes(p.id))) {
     const extra = pluginSettings(plugin, options).flatMap(({ choice }) => choice.modules ?? [])
@@ -627,27 +590,11 @@ export function prepare(
   // Warmup releases the first live round before map rotation sees its HLTV event.
   const core = [rulesPlugin, bloodPlugin, botsPlugin]
   if (warmup(plugins)) core.push(warmupPlugin)
-  write(
-    'amxmodx/data/' + mapList,
-    ['; Written by Nostalgia Server: the maps admins can change to and vote on.', ...maps].join('\n')
-  )
+  writeMapList(installed, maps)
   return writeLists(installed, {
     library: path.posix.relative('cstrike', gameLibrary),
     modules,
     plugins: [...core, mapChangePlugin, smokePlugin, ...files],
     core: ['csstats addons/amxmodx/data/csstats.dat', 'csstats_score addons/amxmodx/data/csstats.amxx']
   })
-}
-
-function copyLanguageAndSounds(root: string, bundle: string): void {
-  const game = path.join(root, 'cstrike')
-  const target = path.join(game, 'sound/nostalgia')
-  fs.mkdirSync(target, { recursive: true })
-  for (const file of sounds) {
-    fs.copyFileSync(path.join(bundle, 'source/sounds', file), path.join(target, file))
-  }
-  fs.copyFileSync(
-    path.join(bundle, 'source/ultimate_sounds.txt'),
-    path.join(game, 'addons/amxmodx/data/lang/ultimate_sounds.txt')
-  )
 }

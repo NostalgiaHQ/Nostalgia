@@ -44,7 +44,7 @@ export type Host = {
   hasTray: boolean
   /** SteamCMD (its path, after any interpreter), where this host can download the game data with it. */
   steam?: readonly string[]
-  /** Settings this host decides, which saved settings never change. `localAdmin` is Counter-Strike's. */
+  /** Settings this host decides, which saved settings never change. `localAdmin` is the GoldSrc games'. */
   fixed?: Partial<Pick<CommonSettings, 'folder' | 'lan' | 'listed'>> & { localAdmin?: boolean }
   /** The game folder this host decides for each game's servers, which comes before `fixed.folder`. `moved` has the
    * controller ask again. */

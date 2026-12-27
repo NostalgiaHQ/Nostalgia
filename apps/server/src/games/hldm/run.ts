@@ -3,6 +3,15 @@
 // main/server.ts, which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, RunTools } from '../driver.ts'
+import {
+  heardPlugins,
+  listPlugins,
+  NEW_GAME_LINE,
+  pluginCommands,
+  type PluginNotes,
+  pluginState,
+  type ReadyLines
+} from '../goldsrc/plugin-run.ts'
 import { announceThenChange, type Announced, type Due } from '../rotation.ts'
 import { checkData, cycleFile } from './launch.ts'
 import { ALL_MAPS } from './maps.ts'
@@ -10,14 +19,28 @@ import { ruleCvars } from './options.ts'
 import type { HldmSettings } from './settings.ts'
 
 /** What Half-Life Deathmatch remembers about a running server. */
-export type HldmNotes = Announced & {
-  /** The map the game was told to go to as a match ends. */
-  after?: string
-}
+export type HldmNotes = Announced &
+  PluginNotes & {
+    /** The map the game was told to go to as a match ends. */
+    after?: string
+  }
 
 export type HldmRun = GameRun<HldmSettings, HldmNotes>
 
-export const begin = (): HldmNotes => ({})
+export const begin = (): HldmNotes => ({ readyPlugins: new Set() })
+
+const pluginReady: ReadyLines = new Map([
+  ['[Nostalgia] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
+  ['[Nostalgia] Admins ready', 'nostalgia_admin'],
+  ['[Nostalgia] Welcome plugin ready', 'welcome'],
+  ['[Nostalgia] High ping kicker ready', 'ping_kicker']
+])
+
+export function heard(run: HldmRun, text: string): void {
+  heardPlugins(run, text, pluginReady)
+  // An admin's new game gives the map its time again, so the next change isn't the one players were told of.
+  if (text === NEW_GAME_LINE) run.notes.announced = undefined
+}
 
 /** The name and the rules reach a running server at once; its mode is read only as it starts. */
 export function configure(run: HldmRun, next: HldmSettings, rotationChanged: boolean): string[] {
@@ -35,9 +58,10 @@ export function changeMap(run: HldmRun, map: string): string {
   return 'changelevel ' + map
 }
 
-export const commands = (): string[] => ['status']
+export const commands = (run: HldmRun): string[] => ['status', ...pluginCommands(run)]
 
-export function mapChanged(run: HldmRun): void {
+export function mapChanged(run: HldmRun, tools: RunTools): void {
+  listPlugins(run, tools)
   run.notes.announced = undefined
 }
 
@@ -51,7 +75,7 @@ function goToAfter(run: HldmRun, map: string): void {
 /** A server without a rotation plays its map again when a match ends. */
 export function online(run: HldmRun, players: Player[] | undefined): Partial<ServerState> {
   if (!run.settings.rotate && run.map && ALL_MAPS.includes(run.map)) goToAfter(run, run.map)
-  return { roster: players }
+  return pluginState(run, players, 'valve', pluginReady)
 }
 
 /** Carries out the rotation. A match that ends at its limits before the map's time is up goes to the same next map. */

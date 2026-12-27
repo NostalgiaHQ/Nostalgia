@@ -17,7 +17,6 @@ import {
   gameRevision,
   gunLevels,
   mapChangePlugin,
-  mapList,
   prepare,
   rulesPlugin,
   smokePlugin,
@@ -27,7 +26,7 @@ import {
   warmupPlugin,
   war3Config
 } from '../src/games/cs16/amxx.ts'
-import { bundleName, supported } from '../src/games/goldsrc/amxx.ts'
+import { bundleName, supported, mapList } from '../src/games/goldsrc/amxx.ts'
 import { advertConfig, advertSpots, advertSprite, spriteName } from '../src/main/advert.ts'
 import { defaults, saveAndRefresh, saveSettings } from '../src/main/config.ts'
 import { validate } from './cs16.ts'

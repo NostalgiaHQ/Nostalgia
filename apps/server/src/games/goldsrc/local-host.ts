@@ -122,3 +122,12 @@ export function bridgeFile(dir: string) {
     }
   }
 }
+
+/**
+ * Readies the admin plugin's two files for a server that starts, with players on this computer as admins or not. Ports a
+ * crashed run left listed mean nothing to this one: the bridge lists its own as sessions open.
+ */
+export function prepareLocalAdmin(root: string, mod: Mod, on: boolean): void {
+  fs.rmSync(path.join(dataDir(root, mod), BRIDGE_FILE), { force: true })
+  if (on) writeHosts(root, mod)
+}

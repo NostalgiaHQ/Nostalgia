@@ -179,10 +179,14 @@ test('plugin status and hints', () => {
   assert.equal(amxxStatus({ available: true, enabled: true, state: { status: 'Offline' } }), 'Enabled')
   assert.equal(amxxStatus({ available: true, enabled: true, state: { ...online, amxxLoaded: true } }), 'Loaded')
   assert.equal(amxxStatus({ available: true, enabled: true, state: online }), 'Unconfirmed')
-  assert.match(pluginHint({ available: true, state: { ...online, unconfirmed: ['welcome'] } }), /unconfirmed/)
-  assert.match(pluginHint({ available: true, state: online }), /Stop the server/)
-  assert.match(pluginHint({ available: true, state: { status: 'Offline' } }), /One game mode at a time/)
-  assert.doesNotMatch(pluginHint({ available: true, state: { status: 'Stopping' } }), /Stop the server/)
+  assert.match(
+    pluginHint({ modes: true, available: true, state: { ...online, unconfirmed: ['welcome'] } }),
+    /unconfirmed/
+  )
+  assert.match(pluginHint({ modes: true, available: true, state: online }), /Stop the server/)
+  assert.match(pluginHint({ modes: true, available: true, state: { status: 'Offline' } }), /One game mode at a time/)
+  assert.doesNotMatch(pluginHint({ modes: false, available: true, state: { status: 'Offline' } }), /game mode/)
+  assert.doesNotMatch(pluginHint({ modes: true, available: true, state: { status: 'Stopping' } }), /Stop the server/)
 })
 
 test("a plugin's settings say why they can't change, or when a change applies", () => {

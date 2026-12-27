@@ -6,7 +6,7 @@ import { adminCount, roleNames, timeLeft, viaText } from '../admins-view.ts'
 import { $, copyText, element, errorMessage, on } from '../dom.ts'
 import { plural } from '../format.ts'
 import { notify } from '../notify.ts'
-import { type AppData, apply, current } from '../store.ts'
+import { type AppData, apply, current, hasPlugins } from '../store.ts'
 import { currentSection, onSelect } from '../nav.ts'
 import { busyReason } from '../view.ts'
 
@@ -227,7 +227,7 @@ export function reset(): void {
 }
 
 export function render(data: AppData): void {
-  if (data.game !== 'cs16') return
+  if (!hasPlugins(data)) return
   const { amxxAvailable, state, settings, updates } = data
   // Docker can't tell who is on the server's own computer, so it has no such rule.
   $('#localAdminGroup').hidden = updates.install === 'docker'

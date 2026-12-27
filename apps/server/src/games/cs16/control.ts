@@ -2,7 +2,7 @@
 // admin switch, YaPB's download, the advertisement pictures, and which maps and files a server has.
 import fs from 'node:fs'
 import path from 'node:path'
-import type { AdvertImage, AdvertPictureInfo, Team } from '../../shared/types.ts'
+import type { AdvertImage, AdvertPictureInfo } from '../../shared/types.ts'
 import { AdvertImageError, checkImage, imageToSprite } from '../../shared/advert-image.ts'
 import { describeSprite, fromBase64, pictureOf } from '../../shared/advert-picture.ts'
 import { mapsFor } from './maps.ts'
@@ -13,9 +13,11 @@ import * as amxx from './amxx.ts'
 import { extraMaps, PACK_FILES, runnable } from './map-pack.ts'
 import { botsInstalled, installBots } from '../../main/runtime.ts'
 import { supported } from '../goldsrc/amxx.ts'
+import { keepsLocked } from '../goldsrc/plugins.ts'
 import type { ControlHost, GameControl } from '../driver.ts'
 import { checkData, plan } from './launch.ts'
 import { modeOf, withMode } from './modes.ts'
+import { TEAMS } from './options.ts'
 import type { Cs16Settings } from './settings.ts'
 
 /** Why AMX Mod X settings can't run with this bundle, if they can't: it lacks AMX Mod X or a chosen plugin. */
@@ -36,14 +38,15 @@ export function modeProblem(settings: Cs16Settings, bundle: string | null): stri
   return `${amxx.catalog.find(entry => entry.id === plugin[0])?.name} is not in this build.`
 }
 
-/** The teams the admin plugin moves players to (native/plugins/nostalgia_admin.sma, oa_team). */
-const TEAMS: readonly Team[] = ['T', 'CT', 'SPEC']
-
 export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settings> {
   const { root, bundle, pack } = host
   const pictures =
     host.adverts ?? createAdvertStore(path.join(host.dir, 'adverts'), () => [pictureOf(host.settings().amxx.options)])
-  const admins = adminControl(host, 'cstrike', TEAMS)
+  const admins = adminControl(
+    host,
+    'cstrike',
+    TEAMS.map(team => team.id)
+  )
   let spotMaps: number | undefined
   /** How many maps the bundle has advertisement spots for, read once: the bundle doesn't change while running. */
   const advertMaps = (): number | undefined => {
@@ -103,18 +106,8 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
     loaded: (previous, settings) => supported && JSON.stringify(previous.amxx) !== JSON.stringify(settings.amxx),
     incoming(next, input) {
       const current = host.settings()
-      const data = input as Partial<Cs16Settings>
-      if (
-        supported &&
-        (!data.amxx?.enabled ||
-          amxx.required.some(
-            id =>
-              // A mode change may remove a locked plugin or restore one absent from the previous form.
-              current.amxx.plugins.includes(id) && next.amxx.plugins.includes(id) && !data.amxx?.plugins.includes(id)
-          ))
-      ) {
+      if (supported && !keepsLocked(amxx.required, current.amxx, next.amxx, input))
         throw Error('AMX Mod X and all locked plugins are required on this server.')
-      }
       // The Admins section's switch saves this one, so a form with an older value must not undo it.
       return { ...next, localAdmin: current.localAdmin }
     },

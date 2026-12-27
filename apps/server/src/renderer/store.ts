@@ -1,4 +1,5 @@
 // The renderer's copy of the main process's state, with change notifications.
+import type { PluginView } from '../games/goldsrc/settings.ts'
 import type { GameId } from '../shared/games.ts'
 import type { Progress, ServerState, Snapshot, Updates } from '../shared/types.ts'
 
@@ -34,6 +35,18 @@ export function currentOf<Id extends GameId>(game: Id): GameData<Id> {
   const value = current()
   if (value.game !== game) throw Error('The page shows a server of another game now.')
   return value as GameData<Id>
+}
+
+/** The page's data while it shows a server whose game has plugins and admins. */
+export type PluginData = Extract<AppData, PluginView>
+
+export const hasPlugins = (value: AppData): value is PluginData => 'amxxAvailable' in value
+
+/** The page's data, which must be of a server with plugins. */
+export function currentPlugins(): PluginData {
+  const value = current()
+  if (!hasPlugins(value)) throw Error('The page shows a server of another game now.')
+  return value
 }
 
 /** Takes a server state update. */

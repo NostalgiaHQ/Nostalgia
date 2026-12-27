@@ -4,8 +4,7 @@ import type { Cs16Settings as Settings } from './settings.ts'
 import type { Launch } from '../driver.ts'
 import type { AdvertStore } from '../../main/advert-store.ts'
 import { prepare, writeAmxxConfig } from './amxx.ts'
-import { dataDir } from '../goldsrc/addons.ts'
-import { BRIDGE_FILE, writeHosts } from '../goldsrc/local-host.ts'
+import { prepareLocalAdmin } from '../goldsrc/local-host.ts'
 import { prepareBots, writeBotConfig } from './bots.ts'
 import { validate } from './config.ts'
 import { gameFiles, isFile } from './game-folder.ts'
@@ -76,9 +75,7 @@ export function plan(
     pictures,
     settings.localAdmin
   )
-  // Ports a crashed run left listed mean nothing to this one; the bridge lists its own as sessions open.
-  fs.rmSync(path.join(dataDir(root, 'cstrike'), BRIDGE_FILE), { force: true })
-  if (metamod.length > 0 && settings.localAdmin) writeHosts(root, 'cstrike')
+  prepareLocalAdmin(root, 'cstrike', metamod.length > 0 && settings.localAdmin)
   const bots = prepareBots(root, settings, metamod.length > 0)
   // YaPB looks for a map's graph in its own folder before its database, which an offline server can't reach.
   if (botsInstalled(root)) installGraphs(root, pack)

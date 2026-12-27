@@ -23,6 +23,7 @@ import type { Launch } from '../src/games/driver.ts'
 import type { Mod } from '../src/games/goldsrc/query.ts'
 import { defaults as hldmDefaults } from '../src/games/hldm/config.ts'
 import { plan as planHldm } from '../src/games/hldm/launch.ts'
+import { catalog as hldmCatalog } from '../src/games/hldm/plugins.ts'
 import { libraryNames } from '../src/games/goldsrc/libraries.ts'
 import { quickXp, savedXp } from '../src/games/cs16/war3.ts'
 import type { PluginOptions } from '../src/games/goldsrc/settings.ts'
@@ -407,6 +408,22 @@ test(
     )
     if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.halflife`, run.log)
     assertChecks(run)
+  }
+)
+
+test(
+  "Nostalgia Server's plugins run a Half-Life team match: admins, teams, a vote kick, the announcer and a new game",
+  { skip, timeout: TIMEOUT + 15_000 },
+  async () => {
+    const made = hldmDefaults('hltdm')
+    const amxx = { ...made.amxx, plugins: hldmCatalog.map(plugin => plugin.id) }
+    const run = await runGame(
+      'valve',
+      root => planHldm({ ...made, amxx, map: 'crossfire', slots: 6, port: PORT, folder: GAME }, root, BUNDLE),
+      path.join(CHECKS, 'halflife_plugins')
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.halflife-plugins`, run.log)
+    assertChecks(run, modeProblems(run.log, 'The admin plugin', '[Nostalgia] Admins ready'))
   }
 )
 

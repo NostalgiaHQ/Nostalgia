@@ -5,6 +5,7 @@ import { hldm } from './game.ts'
 import { ALL_MAPS, startingMaps } from './maps.ts'
 import { type HldmMode, hldmMode, isHldmMode } from './modes.ts'
 import { type HldmLimit, LIMIT_LABELS, SWITCHES } from './options.ts'
+import { validateAmxx } from './plugins.ts'
 import type { HldmRules, HldmSettings } from './settings.ts'
 
 /** The most each limit can be; each may be 0, for none. */
@@ -59,7 +60,9 @@ export function defaults(mode: GameMode = 'hlffa'): HldmSettings {
     folder: '',
     rotate: false,
     mode: own,
-    rules: defaultRules(own)
+    rules: defaultRules(own),
+    amxx: validateAmxx(),
+    localAdmin: true
   }
 }
 
@@ -67,5 +70,15 @@ export function defaults(mode: GameMode = 'hlffa'): HldmSettings {
 export function validate(data: Record<string, unknown>): HldmSettings {
   const common = commonSettings(data, ALL_MAPS)
   if (!isHldmMode(data.mode)) throw Error("Choose one of Half-Life Deathmatch's modes.")
-  return { game: hldm.id, ...common, mode: data.mode, rules: validateRules(data.rules, data.mode) }
+  // Off unless saved on, as Counter-Strike's: an update must not make admins of players on this computer.
+  const localAdmin = data.localAdmin ?? false
+  if (typeof localAdmin !== 'boolean') throw Error('Invalid admin setting.')
+  return {
+    game: hldm.id,
+    ...common,
+    mode: data.mode,
+    rules: validateRules(data.rules, data.mode),
+    amxx: validateAmxx(data.amxx),
+    localAdmin
+  }
 }

@@ -79,3 +79,20 @@ export function normalizeOptions(catalog: readonly Plugin[], input: unknown): Pl
   }
   return options
 }
+
+/**
+ * Whether a page's save, `input`, leaves AMX Mod X and the locked plugins (`required`) on. `next` is the save as it was
+ * checked, which puts them back: a mode change may remove one, or restore one the page's form didn't have.
+ */
+export function keepsLocked(
+  required: readonly string[],
+  current: AmxxSettings,
+  next: AmxxSettings,
+  input: unknown
+): boolean {
+  const given = (input as { amxx?: Partial<AmxxSettings> } | null)?.amxx
+  return (
+    !!given?.enabled &&
+    !required.some(id => current.plugins.includes(id) && next.plugins.includes(id) && !given.plugins?.includes(id))
+  )
+}

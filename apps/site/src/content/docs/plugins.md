@@ -59,9 +59,15 @@ back at their own spawns.
 A listed server's mode shows on [Servers](/servers/): Classic without a game mode, or Zombie Plague, Warcraft 3,
 CSDM or GunGame.
 
+## Half-Life servers
+
+Half-Life Deathmatch servers run Ultimate Sounds, Vote kick and Admins, and you can switch on the Welcome message and the
+High ping kicker. The other plugins and the game modes above are Counter-Strike's. On Half-Life anyone in the game with
+5 kills can start a vote kick, alive or dead, and everyone on the server votes.
+
 ## Vote kick
 
-Start one while dead from `/votekick` in chat or `votekick` in the console. You need 5 kills, and may start one vote
+On Counter-Strike, start one while dead from `/votekick` in chat or `votekick` in the console. You need 5 kills, and may start one vote
 every 5 minutes. Your team's other players get 30 seconds to vote; it passes with 60% and at least 2 yes votes, so a
 team needs 3 people. The player is kept out for 5 minutes. Admins can't be voted off.
 

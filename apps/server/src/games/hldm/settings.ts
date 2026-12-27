@@ -1,6 +1,8 @@
-// What a Half-Life Deathmatch server has beyond the settings every game's server has: its mode and the game's rules.
+// What a Half-Life Deathmatch server has beyond the settings every game's server has: its mode, the
+// game's rules, and its plugins and admins.
 // Pages import it, so it holds types only; config.ts checks them.
 import type { CommonSettings } from '../../shared/types.ts'
+import type { PluginSettings, PluginView } from '../goldsrc/settings.ts'
 import type { HldmMode } from './modes.ts'
 
 /** The game's rules a host can change, saved with the server and applied as console variables. */
@@ -21,14 +23,15 @@ export type HldmRules = {
 }
 
 /** A Half-Life Deathmatch server's settings. `listed` also puts it on Xash3D's master servers. */
-export type HldmSettings = CommonSettings & {
-  game: 'hldm'
-  mode: HldmMode
-  rules: HldmRules
-}
+export type HldmSettings = CommonSettings &
+  PluginSettings & {
+    game: 'hldm'
+    mode: HldmMode
+    rules: HldmRules
+  }
 
 /** What a Half-Life Deathmatch server's pages get beyond the common snapshot. */
-export type HldmView = {
+export type HldmView = PluginView & {
   /** This build has the game's server library. */
   gameLibrary: boolean
 }
