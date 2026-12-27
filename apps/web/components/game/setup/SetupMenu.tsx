@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from "react";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import { choiceIndex } from "./choiceKeys";
 import { ProfileAvatar } from "./ProfileAvatar";
@@ -14,17 +15,29 @@ const paths = {
 
 export type Section = keyof typeof paths;
 const sections = Object.keys(paths) as Section[];
+/** Another game's settings in the same window, for a page whose profiles play both (the game client's launcher). */
+export type OtherGame = {
+  /** What Counter-Strike's own sections are under then. */
+  own: string;
+  name: string;
+  section: string;
+  panel: ReactNode;
+};
+/** A section of the window: one of its own, or the other game's. */
+export type Place = Section | "other";
 
 type Props = {
   profile: PlayerProfile;
   name: string;
-  section: Section;
-  onSection: (section: Section) => void;
+  section: Place;
+  onSection: (section: Place) => void;
+  other?: OtherGame;
   onSwitch?: () => void;
   onEdit: () => void;
 };
 
-export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit }: Props) {
+export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, other }: Props) {
+  const places: readonly Place[] = other ? [...sections, "other"] : sections;
   return (
     <div className={css.rail}>
       <button type="button" className={css.person} onClick={onSwitch ?? onEdit}>
@@ -38,36 +51,39 @@ export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit 
         </svg>
       </button>
       <nav aria-label="Setup sections">
-        {sections.map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={section === item}
-            tabIndex={section === item ? 0 : -1}
-            onKeyDown={(event) => {
-              const at = choiceIndex(event.key, sections.indexOf(item), sections.length);
-              if (at === undefined) return;
-              event.preventDefault();
-              onSection(sections[at]!);
-              event.currentTarget.parentElement?.querySelectorAll("button")[at]?.focus();
-            }}
-            onClick={() => onSection(item)}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+        {places.map((item) => (
+          <Fragment key={item}>
+            {other && item === "Spray" && <h3>{other.own}</h3>}
+            {other && item === "other" && <h3>{other.name}</h3>}
+            <button
+              type="button"
+              aria-pressed={section === item}
+              tabIndex={section === item ? 0 : -1}
+              onKeyDown={(event) => {
+                const at = choiceIndex(event.key, places.indexOf(item), places.length);
+                if (at === undefined) return;
+                event.preventDefault();
+                onSection(places[at]!);
+                event.currentTarget.closest("nav")?.querySelectorAll("button")[at]?.focus();
+              }}
+              onClick={() => onSection(item)}
             >
-              <path d={paths[item]} />
-            </svg>
-            {item}
-          </button>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d={paths[item === "other" ? "Controls" : item]} />
+              </svg>
+              {item === "other" ? other?.section : item}
+            </button>
+          </Fragment>
         ))}
       </nav>
     </div>
