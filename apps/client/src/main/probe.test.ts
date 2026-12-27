@@ -1,7 +1,7 @@
 import dgram from "node:dgram";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { inTurns, probe, probePlayers } from "./a2s";
+import { probePlayers, probeServer } from "./probe";
 
 /** A Source-style A2S_INFO answer, as Xash3D sends it. */
 function infoPacket(name: string, map: string, players: number, slots: number, bots: number): Buffer {
@@ -45,11 +45,19 @@ async function gameServer(answer: (request: Buffer) => Buffer | undefined, chall
   return (server.address() as AddressInfo).port;
 }
 
+/** What ioquake3 answers a getstatus with. */
+const status = (name: string, map: string, ...players: string[]) =>
+  Buffer.from(
+    `\xff\xff\xff\xffstatusResponse\n\\sv_hostname\\${name}\\mapname\\${map}\\sv_maxclients\\12\n${players.join("\n")}\n`,
+    "latin1",
+  );
+const isStatus = (request: Buffer) => request.toString("latin1", 4).startsWith("getstatus");
+
 describe("asking a server about itself", () => {
   it("reads its name, map, players and bots, and times the answer, through a challenge", async () => {
     const port = await gameServer(() => infoPacket("Dust2 only", "de_dust2", 14, 20, 2));
-    const got = await probe("127.0.0.1", port);
-    expect(got).toMatchObject({ name: "Dust2 only", map: "de_dust2", players: 14, slots: 20, bots: 2 });
+    const got = await probeServer("127.0.0.1", port, "cs16");
+    expect(got).toMatchObject({ game: "cs16", name: "Dust2 only", map: "de_dust2", players: 14, slots: 20, bots: 2 });
     expect(got!.ping).toBeGreaterThanOrEqual(0);
     expect(got!.ping).toBeLessThan(1000);
   });
@@ -61,7 +69,7 @@ describe("asking a server about itself", () => {
         { name: "Ruta", score: 19, seconds: 300.5 },
       ]),
     );
-    expect(await probePlayers("127.0.0.1", port)).toEqual([
+    expect(await probePlayers("127.0.0.1", port, "cs16")).toEqual([
       { name: "Vilkas", score: 24, seconds: 600 },
       { name: "Ruta", score: 19, seconds: 300 },
     ]);
@@ -69,23 +77,38 @@ describe("asking a server about itself", () => {
 
   it("gives up on a server that doesn't answer, or isn't Counter-Strike", async () => {
     const silent = await gameServer(() => undefined, false);
-    expect(await probe("127.0.0.1", silent, 150)).toBeUndefined();
+    expect(await probeServer("127.0.0.1", silent, "cs16", 150)).toBeUndefined();
     const other = await gameServer(() => Buffer.from("\xff\xff\xff\xffIxhalf-life\0", "latin1"), false);
-    expect(await probe("127.0.0.1", other, 150)).toBeUndefined();
+    expect(await probeServer("127.0.0.1", other, "cs16", 150)).toBeUndefined();
   });
-});
 
-describe("work in turns", () => {
-  it("runs a few at once and keeps the order", async () => {
-    let running = 0;
-    let most = 0;
-    const out = await inTurns([5, 1, 4, 2, 3], 2, async (n) => {
-      most = Math.max(most, ++running);
-      await new Promise((r) => setTimeout(r, n));
-      running--;
-      return n * 10;
+  it("reads a Quake III Arena server, its bots and its players", async () => {
+    const port = await gameServer(
+      (request) =>
+        isStatus(request) ? status("^1Railgun^7 Lounge", "q3dm17", '12 25 "Ace"', '9 0 "Sarge"') : undefined,
+      false,
+    );
+    expect(await probeServer("127.0.0.1", port, "quake3")).toMatchObject({
+      game: "quake3",
+      name: "Railgun Lounge",
+      map: "q3dm17",
+      players: 2,
+      slots: 12,
+      bots: 1,
     });
-    expect(out).toEqual([50, 10, 40, 20, 30]);
-    expect(most).toBe(2);
+    expect(await probePlayers("127.0.0.1", port, "quake3")).toEqual([
+      { name: "Ace", score: 12, seconds: 0 },
+      { name: "Sarge", score: 9, seconds: 0 },
+    ]);
+    expect(await probeServer("127.0.0.1", port, "cs16", 150)).toBeUndefined();
+  });
+
+  it("finds out the game of a server nobody lists", async () => {
+    const quake = await gameServer((request) => (isStatus(request) ? status("Arena", "q3dm7") : undefined), false);
+    expect((await probeServer("127.0.0.1", quake))?.game).toBe("quake3");
+    const cs = await gameServer((request) => (isStatus(request) ? undefined : infoPacket("Dust", "de_dust", 0, 20, 0)));
+    expect((await probeServer("127.0.0.1", cs))?.game).toBe("cs16");
+    const silent = await gameServer(() => undefined, false);
+    expect(await probeServer("127.0.0.1", silent, undefined, 100)).toBeUndefined();
   });
 });

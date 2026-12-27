@@ -1,9 +1,10 @@
-// frag16.com's server list, as the client shows it: GET /api/servers, which every fetch counts as one Worker request
+// frag16.com's server list, as the client shows it: GET /api/servers?games=all, every game's servers, which every fetch counts as one Worker request
 // on Cloudflare's free plan (100,000 a day). So the client asks at most once every 30 seconds, as long as Cloudflare
 // keeps the list anyway, and a Refresh sooner than 10 seconds after the last fetch answers from the one it has.
-import { type ListedServer, ServerList } from "@nostalgia/protocol";
+import { ALL_GAMES_QUERY, ListedGameServer, REGISTRY_PATH } from "@nostalgia/protocol";
+import { z } from "zod";
 
-export const LIST_URL = "https://frag16.com/api/servers";
+export const LIST_URL = `https://frag16.com${REGISTRY_PATH}${ALL_GAMES_QUERY}`;
 /** How long a fetched list answers before the next fetch, in milliseconds: frag16.com caches it as long. */
 export const LIST_FRESH_MS = 30_000;
 /** How soon after a fetch a Refresh may fetch again, in milliseconds. */
@@ -11,7 +12,7 @@ export const REFRESH_MIN_MS = 10_000;
 const TIMEOUT_MS = 8000;
 
 export type ListResult = {
-  servers: ListedServer[];
+  servers: ListedGameServer[];
   /** When frag16.com made the list, or 0 before any fetch worked. */
   generatedAt: number;
   /** Why the last fetch failed, while the list shown is an older one (or none). */
@@ -19,6 +20,18 @@ export type ListResult = {
 };
 
 type Fetch = (url: string, init: { signal: AbortSignal; headers: Record<string, string> }) => Promise<Response>;
+
+const List = z.object({ servers: z.array(z.unknown()), generatedAt: z.number() });
+
+/** The list's servers this release knows. A server of a later game or mode is left out, and costs nobody the rest. */
+function parseList(body: unknown): { servers: ListedGameServer[]; generatedAt: number } {
+  const { servers, generatedAt } = List.parse(body);
+  const known = servers.flatMap((server) => {
+    const read = ListedGameServer.safeParse(server);
+    return read.success ? [read.data] : [];
+  });
+  return { servers: known, generatedAt };
+}
 
 export function createServerList({
   fetch,
@@ -40,8 +53,7 @@ export function createServerList({
         headers: { accept: "application/json" },
       });
       if (!response.ok) throw Error(`frag16.com answered ${response.status}.`);
-      const list = ServerList.parse(await response.json());
-      const result = { servers: list.servers, generatedAt: list.generatedAt };
+      const result = parseList(await response.json());
       last = { at: now(), result };
       return result;
     } catch (error) {
@@ -70,11 +82,11 @@ export function createServerList({
       return last ? last.at + REFRESH_MIN_MS : 0;
     },
     /** The listed server at `address` (ip:port), from the list as last fetched. */
-    find(address: string): ListedServer | undefined {
+    find(address: string): ListedGameServer | undefined {
       return last?.result.servers.find((s) => s.address === address);
     },
   };
 }
 
 /** What the host reads of the list. */
-export type ServerListSource = Pick<ReturnType<typeof createServerList>, "get" | "refreshAt">;
+export type ServerListSource = Pick<ReturnType<typeof createServerList>, "get" | "refreshAt" | "find">;

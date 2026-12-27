@@ -1,11 +1,13 @@
 // What the window asks of the main process (src/shared/api.ts), answered from this computer: frag16.com's list, each
-// server's ping and players, and a join made ready (the server's own files fetched, its content served to the game).
+// server's ping and players, and a join made ready: a Counter-Strike server's own files fetched and its content served
+// to the game, or a Quake III Arena server's direct connection found for its page to use.
 // Electron stays out of it: main.ts gives it Electron's fetch and folders, and wires its answers to IPC.
 import { join } from "node:path";
 import { buildFiles } from "@nostalgia/content/node";
 import { PACK_FILES } from "../../../server/src/games/cs16/map-pack.ts";
+import { type ListedGameServer, servicePath } from "@nostalgia/protocol";
 import type { Prepared, ServerListView } from "../shared/api";
-import { type Probe, type ProbedPlayer, probe as probeServer, probePlayers } from "./a2s";
+import { type Probe, type ProbedPlayer, probePlayers, probeServer } from "./probe";
 import { type ClientContent, createClientContent, type ServerContent } from "./content";
 import type { GameFiles } from "./game-files";
 import { formatAddress, type Lookup, parseAddress, resolveAddress, type ServerAddress } from "./link";
@@ -55,6 +57,8 @@ export type ClientHostOptions = {
 
 export function createClientHost(options: ClientHostOptions) {
   const { paths, build, gameFiles, list, fetch, lookup, probe = probeServer, players = probePlayers } = options;
+  /** The hosts Quake III Arena's page may connect to: those of the servers got ready for it. */
+  const reachable = new Set<string>();
   const sync = options.sync ?? syncServerFiles;
   const limited = inLimit(PROBES_AT_ONCE);
   /** Each prepared server's content, by its folder's name. */
@@ -81,6 +85,62 @@ export function createClientHost(options: ClientHostOptions) {
     return parsed;
   }
 
+  /** Counter-Strike: the server's own files fetched into its folder, and its content served. */
+  async function prepareCs16(
+    server: ServerAddress,
+    listed: ListedGameServer | undefined,
+    probing: Promise<Probe | undefined>,
+    onProgress?: (progress: SyncProgress) => void,
+  ): Promise<Prepared & { server: ServerAddress }> {
+    const { game, mapPack } = gameFiles.status();
+    if (!game || !mapPack) throw Error("The game files aren't installed yet.");
+    const folder = serverFolder(paths, server);
+    const servicePort = listed ? listed.servicePort : "discover";
+    const [files, answer] = await Promise.all([
+      sync({ address: server, servicePort, folder, fetch, onProgress }).then(
+        (result) => ({ kind: result.kind }),
+        (error: unknown) => ({ kind: "failed" as const, message: (error as Error).message }),
+      ),
+      probing,
+    ]);
+    const name = `${server.host}_${server.port}`;
+    contents.set(name, clientContent(game.folder).forServer(folder));
+    return {
+      game: "cs16",
+      server,
+      address: formatAddress(server),
+      contentBase: `content/${name}/`,
+      probe: answer ?? null,
+      files,
+    };
+  }
+
+  /**
+   * Quake III Arena: the page plays over the direct connection its host gives frag16.com's list, and gets the game's
+   * files over it too, so only a listed server can be joined.
+   */
+  function prepareQuake3(
+    server: ServerAddress,
+    listed: ListedGameServer | undefined,
+    answer: Probe | null,
+  ): Prepared & { server: ServerAddress } {
+    if (!listed)
+      throw Error("frag16.com doesn't list this Quake III Arena server right now, so Nostalgia can't join it.");
+    const { servicePort, fingerprints } = listed;
+    if (!servicePort || !fingerprints?.length)
+      throw Error("This server takes no players from Nostalgia right now. Choose another server.");
+    const origin = `https://${server.host}:${servicePort}`;
+    reachable.add(origin);
+    return {
+      game: "quake3",
+      server,
+      address: formatAddress(server),
+      base: origin + servicePath(server.port),
+      fingerprints,
+      probe: answer,
+    };
+  }
+
   return {
     /** The content of the prepared server whose folder is named `name`, for app://nostalgia/content/<name>/. */
     content(name: string): ServerContent | undefined {
@@ -96,56 +156,36 @@ export function createClientHost(options: ClientHostOptions) {
     },
 
     async probe(text: unknown): Promise<Probe | null> {
-      const { host, port } = address(text);
-      return (await limited(() => probe(host, port))) ?? null;
+      const server = address(text);
+      const game = list.find(formatAddress(server))?.game;
+      return (await limited(() => probe(server.host, server.port, game))) ?? null;
     },
 
     async players(text: unknown): Promise<ProbedPlayer[] | null> {
-      const { host, port } = address(text);
-      return (await limited(() => players(host, port))) ?? null;
+      const server = address(text);
+      const game = list.find(formatAddress(server))?.game;
+      return (await limited(() => players(server.host, server.port, game))) ?? null;
     },
 
+    /** The origins Quake III Arena's page may connect to, for its policy (scheme.ts). */
+    reachable: (): readonly string[] => [...reachable],
+
     /**
-     * Gets a join to `text` (host:port) ready: the address resolved, the server's own files fetched into its folder,
-     * and its content served. Throws when the game files aren't installed or the address isn't a server's.
+     * Gets a join to `text` (host:port) ready, in its game's way. Throws when the address isn't a server's, or when
+     * the server can't be joined.
      */
     async prepare(
       text: unknown,
       onProgress?: (progress: SyncProgress) => void,
     ): Promise<Prepared & { server: ServerAddress }> {
-      const given = address(text);
-      const { game, mapPack } = gameFiles.status();
-      if (!game || !mapPack) throw Error("The game files aren't installed yet.");
-      const server = await resolveAddress(given, lookup);
-      const folder = serverFolder(paths, server);
-      const [files, answer] = await Promise.all([
-        list
-          .get()
-          .then(({ servers }) => {
-            const listed = servers.find((entry) => entry.address === formatAddress(server));
-            return sync({
-              address: server,
-              servicePort: listed ? listed.servicePort : "discover",
-              folder,
-              fetch,
-              onProgress,
-            });
-          })
-          .then(
-            (result) => ({ kind: result.kind }),
-            (error: unknown) => ({ kind: "failed" as const, message: (error as Error).message }),
-          ),
-        probe(server.host, server.port),
-      ]);
-      const name = `${server.host}_${server.port}`;
-      contents.set(name, clientContent(game.folder).forServer(folder));
-      return {
-        server,
-        address: formatAddress(server),
-        contentBase: `content/${name}/`,
-        probe: answer ?? null,
-        files,
-      };
+      const server = await resolveAddress(address(text), lookup);
+      const { servers } = await list.get();
+      const listed = servers.find((entry) => entry.address === formatAddress(server));
+      const probing = probe(server.host, server.port, listed?.game);
+      const game = listed?.game ?? (await probing)?.game ?? "cs16";
+      return game === "quake3"
+        ? prepareQuake3(server, listed, (await probing) ?? null)
+        : prepareCs16(server, listed, probing, onProgress);
     },
   };
 }

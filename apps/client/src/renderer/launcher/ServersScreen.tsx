@@ -2,7 +2,7 @@
 // has who's playing, search and the modes, and the servers, pinned ones on top; the map's name and Join sit at the
 // bottom. The list is frag16.com's, with each server's ping and players asked of it over UDP. Arrows move, Enter or a
 // double-click joins, Esc goes back to Who's playing?.
-import { GAME_MODES } from "@nostalgia/protocol";
+import { GAME_MODES, QUAKE3_MODES } from "@nostalgia/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PinIcon, SearchIcon } from "@/components/Icons";
 import { ProfileAvatar } from "@/components/game/setup/ProfileAvatar";
@@ -12,7 +12,7 @@ import type { ClientApi, Probe, ServerListView } from "../../shared/api";
 import { Backdrop } from "./Backdrop";
 import { pingLevel, pingText } from "./format";
 import css from "./Launcher.module.scss";
-import { filterRows, type ModeFilter, type ServerRow, serverRows, stepRow } from "./list";
+import { filterRows, type ServerRow, type Shown, serverRows, stepRow } from "./list";
 import { ModeIcon } from "./ModeIcon";
 
 /** How often the list is fetched again while the screen is open: frag16.com counts every fetch. */
@@ -100,7 +100,7 @@ function Bar({ row }: { row: ServerRow }) {
 export function ServersScreen({ api, profile, pins, onTogglePin, onSwitch, onJoin, busy }: Props) {
   const { view, probes, loading, refresh } = useServers(api, pins);
   const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<ModeFilter>("all");
+  const [mode, setMode] = useState<Shown["mode"]>(undefined);
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -207,16 +207,16 @@ export function ServersScreen({ api, profile, pins, onTogglePin, onSwitch, onJoi
             />
           </label>
           <div className={css.chips} role="group" aria-label="Mode">
-            {(["all", ...GAME_MODES] as const).map((m) => (
+            {[undefined, ...GAME_MODES, ...QUAKE3_MODES].map((m) => (
               <button
-                key={m}
+                key={m ?? "all"}
                 type="button"
                 className={m === mode ? `${css.chip} ${css.on}` : css.chip}
                 aria-pressed={m === mode}
                 onClick={() => setMode(m)}
               >
-                {m !== "all" && <ModeIcon mode={m} />}
-                {m === "all" ? "All" : MODES[m]}
+                {m && <ModeIcon mode={m} />}
+                {m ? MODES[m] : "All"}
               </button>
             ))}
           </div>
@@ -236,7 +236,7 @@ export function ServersScreen({ api, profile, pins, onTogglePin, onSwitch, onJoi
                 ? view.error
                 : loading && !view
                   ? "Asking frag16.com for servers…"
-                  : query || mode !== "all"
+                  : query || mode
                     ? "No server matches."
                     : "No servers online right now."}
             </p>

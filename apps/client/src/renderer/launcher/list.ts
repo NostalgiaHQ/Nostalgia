@@ -1,15 +1,18 @@
-// The Servers screen's list: frag16.com's servers with what each says now over UDP (its name, map, players and ping),
+// The Servers screen's list: frag16.com's servers of both games with what each says now over UDP (its name, map, players and ping),
 // and the pinned ones on top, those frag16.com doesn't list now included. Pinned first, then by ping: servers that
 // answered before those that didn't or haven't yet, then most people, then by name.
-import type { ListedMode, ListedServer } from "@nostalgia/protocol";
-import { MODES } from "../../../../site/src/lib/servers";
+import type { ListedGame, ListedGameServer, ListedMode, ListedQuake3Mode } from "@nostalgia/protocol";
+import { GAMES, MODES } from "../../../../site/src/lib/servers";
 import type { Probe } from "../../shared/api";
+
+type Mode = ListedMode | ListedQuake3Mode;
 
 export type ServerRow = {
   address: string;
+  game: ListedGame;
   name: string;
   map: string;
-  mode: ListedMode;
+  mode: Mode;
   players: number;
   bots: number;
   slots: number;
@@ -21,15 +24,16 @@ export type ServerRow = {
   listed: boolean;
 };
 
-export type ModeFilter = ListedMode | "all";
-export type RowFilter = { query: string; mode: ModeFilter };
+/** What the list shows: every server, one game's, or one mode's. A game has its modes, so picking either drops the other. */
+export type Shown = { game?: ListedGame; mode?: Mode };
+export type RowFilter = Shown & { query: string };
 
 const people = (row: ServerRow) => Math.max(0, row.players - row.bots);
 /** Servers that answered come first, by ping; then those not asked yet, then those that didn't answer. */
 const pingOrder = (row: ServerRow) => (typeof row.ping === "number" ? row.ping : row.ping === undefined ? 1e6 : 2e6);
 
 export function serverRows(
-  listed: readonly ListedServer[],
+  listed: readonly ListedGameServer[],
   probes: ReadonlyMap<string, Probe | null>,
   pins: readonly string[],
 ): ServerRow[] {
@@ -38,6 +42,7 @@ export function serverRows(
     const probe = probes.get(server.address);
     rows.set(server.address, {
       address: server.address,
+      game: server.game,
       name: probe?.name || server.name,
       map: probe?.map || server.map,
       mode: server.mode,
@@ -55,6 +60,8 @@ export function serverRows(
     const probe = probes.get(address);
     rows.set(address, {
       address,
+      // Until it answers, a server nobody lists is taken for Counter-Strike's, as an address alone always was.
+      game: probe?.game ?? "cs16",
       name: probe?.name || address,
       map: probe?.map ?? "",
       mode: "unknown",
@@ -77,12 +84,12 @@ export function serverRows(
   );
 }
 
-/** The rows the search and the mode chip let through, in their order. Pinned rows filter as the rest do. */
-export function filterRows(rows: readonly ServerRow[], { query, mode }: RowFilter): ServerRow[] {
+/** The rows the search and the picked game or mode let through, in their order. Pinned rows filter as the rest do. */
+export function filterRows(rows: readonly ServerRow[], { query, game, mode }: RowFilter): ServerRow[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return rows.filter((row) => {
-    if (mode !== "all" && row.mode !== mode) return false;
-    const text = `${row.name} ${row.map} ${MODES[row.mode]} ${row.address}`.toLowerCase();
+    if ((game && row.game !== game) || (mode && row.mode !== mode)) return false;
+    const text = `${row.name} ${row.map} ${GAMES[row.game].name} ${MODES[row.mode]} ${row.address}`.toLowerCase();
     return words.every((word) => text.includes(word));
   });
 }

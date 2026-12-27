@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { ServerContent } from "./content";
-import { APP_ORIGIN, createAppScheme, isGamePage, PAGE_POLICY, pageFile } from "./scheme";
+import { APP_ORIGIN, createAppScheme, isGamePage, pageFile, pagePolicy } from "./scheme";
 
 const root = mkdtempSync(join(tmpdir(), "nostalgia-scheme-"));
 const ui = join(root, "ui");
@@ -49,7 +49,7 @@ describe("app://nostalgia", () => {
     const page = await get("/");
     expect(page.status).toBe(200);
     expect(page.headers.get("content-type")).toBe("text/html; charset=utf-8");
-    expect(page.headers.get("content-security-policy")).toBe(PAGE_POLICY);
+    expect(page.headers.get("content-security-policy")).toBe(pagePolicy());
     expect(await page.text()).toContain("<title>Nostalgia</title>");
 
     const picture = await get("/maps/de_dust2.jpg");
@@ -59,6 +59,16 @@ describe("app://nostalgia", () => {
     expect((await get("/maps/none.jpg")).status).toBe(404);
     // War3FT's race portraits.
     expect((await get("/maps/war3-race.orc.webp")).headers.get("content-type")).toBe("image/webp");
+  });
+
+  it("lets only Quake III Arena's page reach a host, and only those got ready for it", async () => {
+    for (const page of ["index.html", "game.html", "quake3.html"]) writeFileSync(join(ui, page), "");
+    const handler = createAppScheme({ ui, content: () => undefined, reachable: () => ["https://203.0.113.9:27023"] });
+    const policy = async (path: string) =>
+      (await handler(new Request(APP_ORIGIN + path))).headers.get("content-security-policy");
+    expect(await policy("/quake3.html")).toContain("connect-src 'self' blob: data: https://203.0.113.9:27023;");
+    for (const path of ["/", "/index.html", "/game.html"]) expect(await policy(path)).toBe(pagePolicy());
+    expect(pagePolicy()).toContain("connect-src 'self' blob: data:;");
   });
 
   it("never reads outside the pages' folder", async () => {
@@ -85,10 +95,11 @@ describe("app://nostalgia", () => {
   });
 });
 
-describe("the game page", () => {
-  it("is game.html of the app's own origin, whatever its query or hash", () => {
+describe("a game's page", () => {
+  it("is game.html or quake3.html of the app's own origin, whatever its query or hash", () => {
     expect(isGamePage("app://nostalgia/game.html")).toBe(true);
     expect(isGamePage("app://nostalgia/game.html?x=1#y")).toBe(true);
+    expect(isGamePage("app://nostalgia/quake3.html")).toBe(true);
     expect(isGamePage(`${APP_ORIGIN}/index.html`)).toBe(false);
     expect(isGamePage("app://nostalgia/game.html.evil")).toBe(false);
     expect(isGamePage("https://frag16.com/game.html")).toBe(false);

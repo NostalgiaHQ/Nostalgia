@@ -7,7 +7,7 @@ import { openProfileBook } from "@/lib/game/setup/profileBook";
 import { touchesProfiles } from "@/lib/game/setup/profileStore";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import type { ClientApi, GameFilesStatus } from "../../shared/api";
-import { type JoinRequest, prepareJoin, takeNote, takePassedLink } from "../join";
+import { GAME_PAGES, type JoinRequest, prepareJoin, takeNote, takePassedLink } from "../join";
 import { Backdrop } from "./Backdrop";
 import { FilesScreen } from "./FilesScreen";
 import { JoinCard, type JoinPhase } from "./JoinCard";
@@ -114,7 +114,7 @@ export function Launcher({ api, local, session }: Props) {
     prepareJoin(api, session, request, (progress) =>
       setJoining((j) => j && { ...j, phase: { kind: "preparing", progress } }),
     ).then(
-      () => location.assign("game.html"),
+      ({ game }) => location.assign(GAME_PAGES[game]),
       (error: unknown) =>
         setJoining((j) => j && { ...j, phase: { kind: "failed", message: (error as Error).message } }),
     );

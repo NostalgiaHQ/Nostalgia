@@ -4,7 +4,8 @@ import dgram from 'node:dgram'
 import type { Player, ServerInfo } from '../../shared/types.ts'
 
 const HEADER = Buffer.alloc(4, 255)
-const request = Buffer.concat([HEADER, Buffer.from('getstatus\n', 'latin1')])
+/** The question `parseStatus` reads the answer to. */
+export const STATUS_REQUEST = Buffer.concat([HEADER, Buffer.from('getstatus\n', 'latin1')])
 const ANSWER = 'statusResponse\n'
 
 /** A server's answer: what it says about itself, and who is on it. */
@@ -68,7 +69,7 @@ export function status(port: number): Promise<Status | undefined> {
       if (answer) finish(answer)
     })
     try {
-      socket.connect(port, '127.0.0.1', () => socket.send(request))
+      socket.connect(port, '127.0.0.1', () => socket.send(STATUS_REQUEST))
     } catch {
       // An unusable port (such as 0) has nothing to answer.
       finish()

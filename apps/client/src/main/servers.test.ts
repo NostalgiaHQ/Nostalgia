@@ -10,6 +10,7 @@ const listed = {
   players: 14,
   bots: 2,
   slots: 20,
+  game: "cs16",
   mode: "classic",
   version: "0.1.0",
   since: 1,
@@ -64,6 +65,17 @@ describe("frag16.com's server list", () => {
     tick(LIST_FRESH_MS);
     expect((await list.get()).error).toBe("Couldn't reach frag16.com.");
     expect(list.find("203.0.113.24:27015")?.name).toBe("Dust2 only");
+  });
+
+  it("has every game's servers, and leaves out one this release doesn't know", async () => {
+    const quake = { ...listed, address: "203.0.113.24:27960", game: "quake3", mode: "q3duel", edition: "demo" };
+    const later = [
+      { ...listed, game: "doom" },
+      { ...listed, mode: "surf" },
+    ];
+    const { list, fetch } = setup([() => Response.json({ servers: [listed, ...later, quake], generatedAt: 5 })]);
+    expect((await list.get()).servers).toEqual([listed, quake]);
+    expect(fetch).toHaveBeenCalledWith("https://frag16.com/api/servers?games=all", expect.anything());
   });
 
   it("refuses a list that isn't one", async () => {

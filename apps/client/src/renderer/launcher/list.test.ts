@@ -1,24 +1,27 @@
-import type { ListedServer } from "@nostalgia/protocol";
+import type { ListedGameServer } from "@nostalgia/protocol";
 import { describe, expect, it } from "vitest";
 import type { Probe } from "../../shared/api";
 import { filterRows, serverRows, stepRow } from "./list";
 
-const listed = (address: string, name: string, extra: Partial<ListedServer> = {}): ListedServer => ({
-  id: address.replaceAll(/\W/g, "").slice(0, 10).padEnd(10, "x"),
-  address,
-  country: "LT",
-  name,
-  map: "de_dust2",
-  players: 4,
-  bots: 0,
-  slots: 20,
-  mode: "classic",
-  version: "0.1.0",
-  since: 1,
-  checkedAt: 2,
-  ...extra,
-});
+const listed = (address: string, name: string, extra: object = {}) =>
+  ({
+    id: address.replaceAll(/\W/g, "").slice(0, 10).padEnd(10, "x"),
+    address,
+    country: "LT",
+    name,
+    map: "de_dust2",
+    players: 4,
+    bots: 0,
+    slots: 20,
+    game: "cs16",
+    mode: "classic",
+    version: "0.1.0",
+    since: 1,
+    checkedAt: 2,
+    ...extra,
+  }) as ListedGameServer;
 const probe = (ping: number, extra: Partial<Probe> = {}): Probe => ({
+  game: "cs16",
   ping,
   name: "",
   map: "",
@@ -35,12 +38,14 @@ describe("the Servers screen's list", () => {
     listed("203.0.113.3:27015", "Quiet"),
     listed("203.0.113.4:27015", "Not asked yet", { players: 12, bots: 2 }),
     listed("203.0.113.5:27015", "Zombies", { mode: "zombie", map: "zm_pack" }),
+    listed("203.0.113.6:27960", "Railguns", { game: "quake3", mode: "q3ffa", map: "q3dm17" }),
   ];
   const probes = new Map<string, Probe | null>([
     ["203.0.113.1:27015", probe(120)],
     ["203.0.113.2:27015", probe(18, { name: "Close by, renamed", map: "de_inferno", players: 7 })],
     ["203.0.113.3:27015", null],
     ["203.0.113.5:27015", probe(40)],
+    ["203.0.113.6:27960", probe(60, { game: "quake3" })],
     ["198.51.100.9:27015", probe(25, { name: "Our own server", map: "cs_office", players: 2, slots: 10 })],
   ]);
 
@@ -52,6 +57,7 @@ describe("the Servers screen's list", () => {
       ["192.0.2.1:27015", true, undefined],
       ["Close by, renamed", false, 18],
       ["Zombies", false, 40],
+      ["Railguns", false, 60],
       ["Not asked yet", false, undefined],
       ["Quiet", false, null],
     ]);
@@ -59,11 +65,22 @@ describe("the Servers screen's list", () => {
     expect(rows[0]).toMatchObject({ map: "cs_office", slots: 10, mode: "unknown", country: null, listed: false });
   });
 
+  it("shows both games, or the one picked", () => {
+    const rows = serverRows(list, probes, []);
+    const names = (filter: object) => filterRows(rows, { query: "", ...filter }).map((r) => r.name);
+    expect(names({})).toHaveLength(6);
+    expect(names({ game: "quake3" })).toEqual(["Railguns"]);
+    expect(names({ game: "cs16" })).toHaveLength(5);
+    expect(names({ query: "quake" })).toEqual(["Railguns"]);
+    const pinned = new Map([["192.0.2.7:27960", probe(5, { game: "quake3", name: "A friend's" })]]);
+    expect(serverRows([], pinned, ["192.0.2.7:27960"])[0]).toMatchObject({ game: "quake3", name: "A friend's" });
+  });
+
   it("filters by words and mode, pinned rows as the rest", () => {
     const rows = serverRows(list, probes, ["203.0.113.5:27015"]);
     expect(filterRows(rows, { query: "", mode: "zombie" }).map((r) => r.name)).toEqual(["Zombies"]);
-    expect(filterRows(rows, { query: "inferno close", mode: "all" }).map((r) => r.name)).toEqual(["Close by, renamed"]);
-    expect(filterRows(rows, { query: "zombie plague", mode: "all" }).map((r) => r.name)).toEqual(["Zombies"]);
+    expect(filterRows(rows, { query: "inferno close" }).map((r) => r.name)).toEqual(["Close by, renamed"]);
+    expect(filterRows(rows, { query: "zombie plague" }).map((r) => r.name)).toEqual(["Zombies"]);
     expect(filterRows(rows, { query: "203.0.113.3", mode: "classic" }).map((r) => r.name)).toEqual(["Quiet"]);
   });
 

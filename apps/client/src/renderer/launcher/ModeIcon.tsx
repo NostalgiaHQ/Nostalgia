@@ -1,6 +1,6 @@
 // The game modes' icons, as frag16.com's server list draws them (apps/site ModeIcons.astro): on a 16-pixel grid in
 // the theme's colours.
-import type { ListedMode } from "@nostalgia/protocol";
+import type { ListedMode, ListedQuake3Mode } from "@nostalgia/protocol";
 import type { ReactNode } from "react";
 
 const crisp = { shapeRendering: "crispEdges" } as const;
@@ -54,10 +54,10 @@ const PATHS: Record<ListedMode, ReactNode> = {
   ),
 };
 
-export function ModeIcon({ mode, size = 16 }: { mode: ListedMode; size?: number }) {
+export function ModeIcon({ mode, size = 16 }: { mode: ListedMode | ListedQuake3Mode; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" style={{ flex: "none" }}>
-      {PATHS[mode]}
+      {mode in PATHS ? PATHS[mode as ListedMode] : PATHS.unknown}
     </svg>
   );
 }
