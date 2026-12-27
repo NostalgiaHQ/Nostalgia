@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site mockup</title>
+<style>
+/* Mockup for design/site-glass.html: ?v=A|B|C&p=home|servers|mode|docs&t=dark|light. Colours are the glass tokens. */
+:root{color-scheme:dark;--bg:#09090b;--text:#fafafa;--text-2:#e4e4e7;--muted:#bcbcc4;--dim:#8f8f99;--good:#4ade9b;--glass:rgb(20 20 24/52%);--blur:blur(40px) saturate(1.6);--line:rgb(255 255 255/14%);--row:rgb(255 255 255/6%);--hover:rgb(255 255 255/9%);--solid:#131316;--fill:#fafafa;--on-fill:#141416;--accent:#f0b35a;--on:rgb(255 255 255/16%);--shade:linear-gradient(90deg,rgb(0 0 0/74%),rgb(0 0 0/40%) 42%,rgb(0 0 0/14%) 72%),linear-gradient(rgb(0 0 0/48%),transparent 22%,transparent 50%,rgb(0 0 0/72%));--lift:0 12px 32px -10px rgb(0 0 0/40%),inset 0 1px 0 rgb(255 255 255/6%)}
+[data-t=light]{color-scheme:light;--bg:#ececef;--text:#18181b;--text-2:#3f3f46;--muted:#52525b;--dim:#6b6b75;--good:#0f7a4c;--line:rgb(0 0 0/12%);--row:rgb(0 0 0/3%);--hover:rgb(0 0 0/6%);--solid:#fff;--fill:#18181b;--on-fill:#fff;--on:rgb(0 0 0/9%);--accent:#a8660c}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}ul,ol{list-style:none;padding:0}
+.wrap{width:min(1320px,100% - 2*max(32px,4vw));margin:0 auto}.band>.wrap{width:min(1320px,100%)}
+.on-art{color:#fafafa;--text:#fafafa;--text-2:#e4e4e7;--muted:#d0d0d6;--line:rgb(255 255 255/16%);--row:rgb(255 255 255/7%);--hover:rgb(255 255 255/10%);--good:#4ade9b;--accent:#f0b35a;--on:rgb(255 255 255/16%);--fill:#fafafa;--on-fill:#141416}
+.glass{background:var(--glass);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:20px;box-shadow:var(--lift)}
+header{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:22px;padding:20px max(32px,4vw)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:650;font-size:18px;margin-right:auto}
+.nav{display:flex;padding:4px;border-radius:14px}
+.nav a{padding:7px 15px;border-radius:10px;font-size:14.5px;font-weight:500;color:var(--text-2)}
+.nav a[aria-current],.nav a:hover{background:var(--on);color:#fff}
+.gh{font-size:14.5px;font-weight:500}
+.art{position:absolute;inset:0;overflow:hidden;background:#111}
+.art img{width:100%;height:100%;object-fit:cover;object-position:60% 30%;display:block}
+.art::after{content:"";position:absolute;inset:0;background:var(--shade)}
+h1{font-size:clamp(38px,5.4vw,68px);line-height:1.02;letter-spacing:-.035em;font-weight:680;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.025em;font-weight:660;text-wrap:balance}
+h3{font-size:17px;font-weight:620;letter-spacing:-.01em}
+.lead{font-size:18px;color:var(--text-2);max-width:54ch;margin-top:16px}
+.eyebrow{display:flex;gap:9px;align-items:center;font-size:15px;font-weight:500;margin-bottom:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:9px;height:46px;padding:0 20px;border-radius:13px;font-weight:600;font-size:15px;background:var(--row);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.btn.main{background:var(--fill);color:var(--on-fill);border-color:transparent}
+.small{font-size:14px;color:var(--muted)}
+.stage{position:relative;min-height:100vh;display:grid;grid-template-rows:1fr auto;padding:96px max(32px,4vw) 22px;gap:22px;isolation:isolate}
+.stage>.art{z-index:-1}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:40px;align-items:end}
+.list{padding:16px}
+.list .top{display:flex;justify-content:space-between;align-items:baseline;padding:2px 6px 12px}
+.srv{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}
+.srv img{width:44px;height:44px;border-radius:11px;object-fit:cover}
+.srv b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srv small{font-size:13px;color:var(--muted)}
+.play{height:32px;padding:0 14px;border-radius:9px;background:var(--on);font-size:13.5px;font-weight:600;display:grid;place-items:center}
+.dock{justify-self:center;display:flex;gap:6px;padding:10px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.dock a{display:grid;gap:6px;justify-items:center;width:92px;flex:none;padding:6px 4px;border-radius:13px;font-size:12.5px;font-weight:500;text-align:center}
+.dock a:hover,.dock a[aria-current]{background:var(--on)}
+.dock img{width:58px;height:58px;border-radius:15px;object-fit:cover;object-position:60% 25%}
+.dock a[aria-current] img{outline:2px solid #fff;outline-offset:2px}
+.dock hr{width:1px;height:auto;border:0;background:var(--line);margin:6px 4px}
+.sec{padding-block:clamp(48px,7vw,88px)}
+.sec+.sec{padding-top:0}
+.sec>.lead{margin-bottom:28px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px}
+.card{background:var(--solid);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card p{color:var(--muted);font-size:15px;margin-top:6px}
+.card .n{color:var(--accent);font-weight:650;font-size:14px;display:block;margin-bottom:10px}
+.modes{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px}
+.mode{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;display:flex;align-items:end;padding:18px;color:#fff;isolation:isolate}
+.mode img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;object-position:62% 30%}
+.mode::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgb(0 0 0/86%));z-index:-1}
+.mode p{font-size:14px;color:#e4e4e7;margin-top:3px}
+.shot{border-radius:20px;overflow:hidden;border:1px solid var(--line);margin-top:28px}
+.shot img{width:100%;display:block}
+footer{border-top:1px solid var(--line);padding-block:40px 34px;font-size:14px;color:var(--muted)}
+footer .cols{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px}
+footer b{display:block;color:var(--text);margin-bottom:9px;font-weight:600}
+footer li{padding:3px 0}
+/* B: chapters */
+.chap{position:relative;min-height:92vh;display:flex;align-items:end;padding:90px max(32px,4vw) 56px;isolation:isolate}
+.chap.first{min-height:100vh}
+.chap>.art{z-index:-1}
+.chap.right{justify-content:end}
+.chap.right .art::after{background:linear-gradient(270deg,rgb(0 0 0/78%),rgb(0 0 0/40%) 42%,rgb(0 0 0/10%) 72%),linear-gradient(rgb(0 0 0/36%),transparent 25%,transparent 55%,rgb(0 0 0/60%))}
+.chap .txt{max-width:560px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.facts li{padding:5px 12px;border-radius:99px;background:rgb(255 255 255/12%);font-size:13.5px;font-weight:500}
+/* C: launcher */
+.launch{position:relative;min-height:100vh;display:grid;justify-items:center;align-content:center;text-align:center;padding:110px max(20px,4vw) 60px;isolation:isolate;gap:0}
+.launch>.art{z-index:-1}.launch .art::after{background:linear-gradient(rgb(0 0 0/58%),rgb(0 0 0/36%) 45%,rgb(0 0 0/82%))}
+.search{display:flex;align-items:center;gap:14px;width:min(680px,100%);height:60px;margin-top:34px;padding:0 20px;border-radius:17px;background:#fff;color:#55555f;font-size:17px;text-align:left;box-shadow:0 20px 50px -18px rgb(0 0 0/60%)}
+.search kbd{margin-left:auto;font:600 13px system-ui;padding:4px 9px;border-radius:7px;background:#eee;border:1px solid #ddd}
+.apps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;margin-top:38px}
+.apps a{width:92px;font-size:13.5px;font-weight:500;display:grid;gap:8px;justify-items:center}
+.apps img{width:68px;height:68px;border-radius:18px;object-fit:cover;object-position:60% 25%;box-shadow:0 8px 20px -8px #000}
+/* inner pages */
+.band{position:relative;padding:118px max(32px,4vw) 92px;isolation:isolate}.band>.art{z-index:-1}
+.band h1{font-size:clamp(34px,4.4vw,54px)}
+.pull{margin-top:-58px;position:relative;z-index:1}
+.sheet{background:var(--solid);border:1px solid var(--line);border-radius:20px;box-shadow:var(--lift)}
+.filters{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.filters span{height:38px;display:flex;align-items:center;padding:0 14px;border-radius:11px;background:var(--row);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.filters span:first-child{flex:1 1 220px}
+.filters .on{background:var(--on);color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--dim);text-align:left;padding:12px 18px}td{padding:11px 18px;border-top:1px solid var(--line)}
+td .srv{border:0;padding:0;grid-template-columns:40px minmax(0,1fr)}td .srv img{width:40px;height:40px}
+.doc{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start}
+.toc{padding:12px;font-size:14.5px}.toc a{display:block;padding:7px 12px;border-radius:9px;color:var(--text-2)}.toc a[aria-current]{background:var(--on);font-weight:600;color:var(--text)}
+.prose{padding:clamp(22px,3.4vw,44px);max-width:none}.prose>*{max-width:68ch}.prose h2{font-size:24px;margin:30px 0 8px}.prose p,.prose li{color:var(--text-2);margin-top:10px}
+.prose ol{list-style:decimal;padding-left:22px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--row);padding:2px 6px;border-radius:6px}
+pre{background:var(--row);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:12px;overflow:auto}pre code{background:none;padding:0}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:1fr}.modes{grid-template-columns:1fr 1fr}footer .cols{grid-template-columns:1fr 1fr}.doc{grid-template-columns:1fr}}
+@media(max-width:640px){.wrap{width:calc(100% - 36px)}.stage,.chap,.band{padding-inline:18px}header{padding:14px 18px;gap:12px}.nav a:nth-child(n+3),.gh{display:none}.stage{padding-top:46vh}.stage .art{bottom:auto;height:74vh}.stage .art::after{background:linear-gradient(rgb(0 0 0/45%),rgb(0 0 0/10%) 20%,rgb(9 9 11/70%) 62%,var(--bg))}[data-t=light] .stage .art::after{background:linear-gradient(rgb(0 0 0/45%),rgb(0 0 0/10%) 20%,rgb(9 9 11/80%) 62%,#09090b)}.stage{background:#09090b}.dock{justify-self:stretch}.chap{min-height:84vh}.launch{padding-inline:18px}.apps{gap:14px 10px}.apps a{width:76px;font-size:12.5px}.hide{display:none}.first .art img{object-position:24% 30%}td,th{padding-inline:12px}.lead{font-size:16.5px}}
+</style>
+</head>
+<body>
+<script>
+const q=new URLSearchParams(location.search),v=q.get('v')||'A',p=q.get('p')||'home'
+document.documentElement.dataset.t=q.get('t')||'dark'
+const A='../../apps/server/src/assets/art/'
+const LOGO='<svg viewBox="0 0 128 128" width="28" height="28" aria-hidden="true"><g fill="none" stroke-width="13.4"><path stroke="#ee4540" d="M13 118V60A51 51 0 0 1 115 60V118"/><path stroke="#ff8a34" d="M26 118V60A38 38 0 0 1 102 60V118"/><path stroke="#ffd046" d="M39 118V60A25 25 0 0 1 89 60V118"/></g><path stroke="#22b8a7" stroke-width="7" d="M64 80V118"/><circle cx="64" cy="75" r="12.5" fill="#22b8a7"/><circle cx="60" cy="71" r="3.4" fill="#fff0cf"/></svg>'
+const MODES=[['classic','Classic','Bomb and hostage maps by the 1.6 rules, with bots to fill the teams.'],['zombie','Zombie Plague','One player is infected. The rest hold out until the round ends.'],['war3','Warcraft 3','Pick a race, earn experience and buy skills between rounds.'],['csdm','Deathmatch','Respawn at once, choose your guns and keep shooting.'],['gungame','GunGame','Every kill hands you the next weapon. The knife wins it.'],['q3ffa','Free for All','Quake III Arena, everyone against everyone.'],['q3tdm','Team Deathmatch','Red against blue in the arena.'],['q3duel','Tournament','One against one. The winner stays on.']]
+const SRV=[['Friday Night Classic','de_dust2','18 / 22','classic'],['Zombie Night','zm_ice_attack','24 / 32','zombie'],['Frozen Throne 24/7','de_aztec','11 / 20','war3'],['Rail Arena','q3dm17','6 / 8','q3ffa'],['GunGame Turbo','de_inferno','9 / 16','gungame']]
+const pic=(m,o='')=>`<img src="${A}${m}.webp" alt="" ${o}>`
+const head=on=>`<header class="on-art"><a class="brand" href="#">${LOGO}Nostalgia</a><nav class="nav glass">${['Servers','Host a server','Games','Downloads','Docs'].map(t=>`<a href="#"${t===on?' aria-current="page"':''}>${t}</a>`).join('')}</nav><a class="gh" href="#">GitHub</a></header>`
+const srv=n=>SRV.slice(0,n).map(([a,b,c,m])=>`<a class="srv" href="#">${pic(m)}<span><b>${a}</b><small>${b} · ${c}</small></span><span class="play">Play</span></a>`).join('')
+const foot=()=>`<footer><div class="wrap cols"><div><b>Nostalgia</b>Free, self-hosted servers for the games you grew up with. No account.</div>${[['Counter-Strike 1.6',['Classic servers','Zombie Plague servers','Warcraft 3 servers','Deathmatch servers','GunGame servers']],['Quake III Arena',['Quake 3 servers','Host Quake 3']],['Host',['Docker','Windows, macOS, Linux','Make it public']],['Play',['Server list','Play in a browser','Game client']]].map(([h,l])=>`<div><b>${h}</b><ul>${l.map(x=>`<li><a href="#">${x}</a></li>`).join('')}</ul></div>`).join('')}</div></footer>`
+const steps=()=>`<section class="sec wrap"><h2>From nothing to playing in three steps</h2><div class="cards">${[['Host','Run one Docker container on a home server or small VPS, or install the desktop app.'],['Go public','Turn on public listing and forward the ports. Your server joins the list by itself.'],['Play','Press Play on any server. It opens in a browser tab or in the game client.']].map(([a,b],i)=>`<div class="card"><span class="n">Step ${i+1}</span><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></section>`
+const feats=()=>`<section class="sec wrap"><h2>Everything a server needs, on one page</h2><p class="lead">Start and stop, change the map live, watch the console and manage players, from a computer or a phone.</p><div class="cards">${[['Bots that make room','YaPB bots fill the server to the number you choose and leave as people join.'],['Plugins built in','Sounds, stats, vote kick, admins and grenade drops, each with a switch.'],['Rules without config files','Friendly fire, round and buy time, start money, all talk and more.'],['Up to 8 servers','One container runs them side by side, each with its own mode, maps and admins.'],['Admins without Steam','Owners, admins and moderators join by invite code.'],['Play in a browser','Nothing to install for the people you invite.']].map(([a,b])=>`<div class="card"><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></section>`
+const modes=n=>`<section class="sec wrap"><h2>Two games, eight ways to play</h2><p class="lead">Each has a page of its own: what it is, how to host it and who's playing now.</p><div class="modes">${MODES.slice(0,n).map(([m,a,b])=>`<a class="mode" href="#">${pic(m,'loading="lazy"')}<div><h3>${a}</h3><p>${b}</p></div></a>`).join('')}</div></section>`
+const home={
+A:()=>`<main><section class="stage on-art"><div class="art" id="art">${pic('classic','fetchpriority="high"')}</div><div class="split"><div><p class="eyebrow"><span class="dot"></span>Counter-Strike 1.6 and Quake III Arena</p><h1>Host your own CS 1.6 server</h1><p class="lead">A real Counter-Strike 1.6 server in one Docker container or a desktop app. Pick the map, the bots and the plugins, press Start, and friends join from their browser.</p><div class="cta"><a class="btn main" href="#">Host with Docker</a><a class="btn" href="#">Get the app</a></div><p class="small" style="margin-top:14px">Free. No account. Linux, Windows and macOS.</p></div><div class="list glass"><div class="top"><h2 style="font-size:17px;letter-spacing:-.01em">Playing now</h2><a class="small" href="#">All servers</a></div>${srv(5)}</div></div><nav class="dock glass" aria-label="Game modes">${MODES.map(([m,a],i)=>(i===5?'<hr>':'')+`<a href="#" data-m="${m}"${i?'':' aria-current="true"'}>${pic(m)}${a}</a>`).join('')}</nav></section>${steps()}${feats()}${modes(8)}</main>`,
+B:()=>`<main><section class="chap first on-art"><div class="art">${pic('classic','fetchpriority="high"')}</div><div class="txt"><p class="eyebrow"><span class="dot"></span>Free and self-hosted</p><h1>Counter-Strike 1.6 servers, hosted by you</h1><p class="lead">One Docker container or a desktop app runs the server. Friends join from their browser.</p><div class="cta"><a class="btn main" href="#">Host a server</a><a class="btn" href="#">Browse servers</a></div></div></section>${[['zombie','Zombie Plague','Someone in the round is infected, and it spreads with every claw. Humans buy time with nades and good corners; zombies pick a class and hunt.',['Infection, nemesis and survivor rounds','Zombie classes','Ammo packs and extra items']],['war3','Warcraft 3: Frozen Throne','Choose a race and level it up as you play. Skills, ultimates and a shop turn every map into a different game.',['Races with skills and ultimates','Saved or quick experience','Shop menus on 9 and 0']],['q3ffa','Quake III Arena','The arena that started it, on the free demo or on your own full copy, in the same container.',['Free for All and Tournament','Team Deathmatch and Capture the Flag','Plays in the browser']]].map(([m,a,b,f],i)=>`<section class="chap on-art ${i%2?'':'right'}"><div class="art">${pic(m,'loading="lazy"')}</div><div class="txt"><h2>${a}</h2><p class="lead">${b}</p><ul class="facts">${f.map(x=>`<li>${x}</li>`).join('')}</ul><div class="cta"><a class="btn main" href="#">Play now</a><a class="btn" href="#">How to host it</a></div></div></section>`).join('')}${steps()}${feats()}</main>`,
+C:()=>`<main><section class="launch on-art"><div class="art">${pic('home','fetchpriority="high"')}</div><p class="eyebrow"><span class="dot"></span>68 people playing on 14 servers</p><h1>Play CS 1.6 in your browser</h1><p class="lead">Find a server and join in one click, or host your own for free.</p><div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search servers, maps or modes<kbd>/</kbd></div><nav class="apps" aria-label="Game modes">${MODES.map(([m,a])=>`<a href="#">${pic(m)}${a}</a>`).join('')}</nav><div class="cta" style="margin-top:38px"><a class="btn" href="#">Host a server</a><a class="btn" href="#">Download the client</a></div></section><section class="sec wrap"><h2>Playing now</h2><div class="sheet" style="margin-top:22px;padding:6px 14px">${srv(5)}</div></section>${steps()}${feats()}</main>`}
+const table=()=>`<table><thead><tr><th>Server</th><th class="hide">Map</th><th>Players</th><th style="width:110px"></th></tr></thead><tbody>${SRV.map(([a,b,c,m])=>`<tr><td><span class="srv">${pic(m)}<span><b>${a}</b><small>${MODES.find(x=>x[0]===m)[1]}</small></span></span></td><td class="hide">${b}</td><td>${c}</td><td><a class="play" href="#">Play</a></td></tr>`).join('')}</tbody></table>`
+const pages={
+servers:()=>head('Servers')+`<main><section class="band on-art"><div class="art">${pic('home')}</div><div class="wrap" style="padding:0"><h1>Counter-Strike 1.6 and Quake 3 servers</h1><p class="lead">Every public server Nostalgia knows, checked every 3 minutes. Press Play to join from your browser.</p></div></section><div class="wrap pull"><div class="sheet"><div class="filters"><span>Search servers, maps or modes</span><span class="on">All</span><span>Counter-Strike 1.6</span><span>Quake III Arena</span><span>Hide empty</span></div>${table()}</div></div><section class="sec wrap"><h2>Pick a way to play</h2><div class="modes">${MODES.slice(0,4).map(([m,a,b])=>`<a class="mode" href="#">${pic(m,'loading="lazy"')}<div><h3>${a} servers</h3><p>${b}</p></div></a>`).join('')}</div></section></main>`,
+mode:()=>head('Games')+`<main><section class="stage on-art" style="min-height:78vh"><div class="art">${pic('zombie')}</div><div class="split"><div><p class="eyebrow">Counter-Strike 1.6</p><h1>Zombie Plague servers</h1><p class="lead">One player is infected and it spreads with every claw. Join a server now, or host your own with one switch.</p><div class="cta"><a class="btn main" href="#">Play now</a><a class="btn" href="#">Host it</a></div></div><div class="list glass"><div class="top"><h2 style="font-size:17px;letter-spacing:-.01em">Zombie servers online</h2></div>${[1,0,2].map(()=>'').join('')}<a class="srv" href="#">${pic('zombie')}<span><b>Zombie Night</b><small>zm_ice_attack · 24 / 32</small></span><span class="play">Play</span></a><a class="srv" href="#">${pic('zombie')}<span><b>Last Human Standing</b><small>zm_dust_world · 13 / 32</small></span><span class="play">Play</span></a></div></div></section><section class="sec wrap"><h2>How a round goes</h2><p class="lead">A short countdown to pick guns and a spot. Then someone turns. Zombies choose a class and hunt; humans earn ammo packs for damage and spend them on extra items.</p><div class="cards">${[['Infection','The first zombie infects others until nobody is left, or time runs out.'],['Nemesis','One monster with great strength against everyone.'],['Survivor','One human, heavily armed, against a room of zombies.']].map(([a,b])=>`<div class="card"><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></section><section class="sec wrap"><h2>Host a Zombie Plague server</h2><p class="lead">Add a server, choose Zombie Plague and press Start. Maps, classes and round types are ready.</p><a class="btn main" href="#">Set it up</a></section></main>`,
+docs:()=>head('Docs')+`<main><section class="band on-art" style="padding-bottom:86px"><div class="art">${pic('home')}</div><div class="wrap" style="padding:0"><p class="eyebrow small">Docs / Host</p><h1>How to host a Counter-Strike 1.6 server</h1></div></section><div class="wrap pull doc" style="padding-bottom:60px"><nav class="sheet toc" aria-label="On this page">${['Docker','The desktop app','Make it public','Keep it private','Updates and settings'].map((t,i)=>`<a href="#"${i?'':' aria-current="true"'}>${t}</a>`).join('')}</nav><article class="sheet prose"><p style="margin-top:0">Run one Docker container, with up to 8 servers in it, on a home server or a small VPS, or install the desktop app on the computer you play on. Both are free and need no account.</p><h2>1. Start it</h2><p>Run the install script on the machine. It checks for Docker, writes <code>compose.yaml</code> and starts it:</p><pre><code>curl -fsSL https://frag16.com/install.sh | sh</code></pre><h2>2. Open the page</h2><p>Go to port 8080 on that machine. On the first run it offers to download the game data from Steam.</p><h2>3. Start the server</h2><p>Pick a map, a mode, plugins and bots, then press <b>Start</b>. Players on your own network can join straight away.</p></article></div></main>`}
+document.body.insertAdjacentHTML('beforeend',(p==='home'?head()+home[v]():pages[p]())+foot())
+for(const a of document.querySelectorAll('[data-m]'))a.onclick=e=>{e.preventDefault();document.querySelector('.dock [aria-current]').removeAttribute('aria-current');a.setAttribute('aria-current','true');document.querySelector('#art img').src=A+a.dataset.m+'.webp'}
+for(const a of document.querySelectorAll('a[href="#"]'))a.addEventListener('click',e=>e.preventDefault())
+</script>
+</body>
+</html>
