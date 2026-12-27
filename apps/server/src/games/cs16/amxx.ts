@@ -4,20 +4,14 @@ import { defaultRules } from './options.ts'
 import { choiceCvars, chosen, pluginSettings } from './plugins.ts'
 import type { AmxxSettings, PluginOptions, Rules } from './settings.ts'
 import type { Plugin, PluginOption } from '../../shared/types.ts'
-import { managedAddons } from './addons.ts'
 import type { AdvertStore } from '../../main/advert-store.ts'
 import { ADVERT_PICTURE_SETTING, pictureOf, pictureValue } from '../../shared/advert-picture.ts'
 import { advertEditor, advertEditorPlugin, advertFiles, advertId, installAdvert } from '../../main/advert.ts'
-import { library, metamodPlatform, moduleFile } from './libraries.ts'
+import { coreFiles, inBundle, installGamedata, openAddons, supported, writeLists } from '../goldsrc/amxx.ts'
+import { moduleFile } from '../goldsrc/libraries.ts'
 import { build } from '../../main/runtime.ts'
 import { climbs, killXp, quickXp, savedXp, startLevels, xpRates } from './war3.ts'
 import * as zombie from './zombie.ts'
-
-/** The systems native/build.py builds AMX Mod X for, as platform-arch. */
-export const builtFor = ['darwin-arm64', 'linux-x64', 'win32-x64']
-export const supported = builtFor.includes(process.platform + '-' + process.arch)
-/** The bundle's folder under build/ in a checkout and under the app's resources: amxx-darwin-arm64, amxx-win32-x64… */
-export const bundleName = 'amxx-' + process.platform + '-' + process.arch
 
 /** GunGame's gun levels (native/plugins/gungame.inc): every level of its ladder but the grenade and the knife. */
 export const gunLevels = 21
@@ -495,9 +489,8 @@ export function available(bundle: string | null, plugins: readonly string[] = []
   const checked = catalog.filter(p => !packs.has(p.id) && (p.id !== 'war3ft' || war3))
   return (
     !!bundle &&
-    [
-      library('metamod'),
-      library('amxmodx'),
+    inBundle(bundle, [
+      ...coreFiles(),
       rulesPlugin,
       mapChangePlugin,
       ...(warmup(plugins) ? [warmupPlugin] : []),
@@ -520,7 +513,7 @@ export function available(bundle: string | null, plugins: readonly string[] = []
       ...(war3 ? ['war3FT.txt', 'wc3.css', ...war3Configs.map(file => 'war3ft/' + file)] : []),
       'source/ultimate_sounds.txt',
       ...sounds.map(file => 'source/sounds/' + file)
-    ].every(file => fs.statSync(path.join(bundle, file), { throwIfNoEntry: false })?.isFile())
+    ])
   )
 }
 
@@ -606,24 +599,8 @@ export function prepare(
   const missing = unavailable(bundle, plugins)
   if (missing) throw Error(`${missing.name} is not in this build yet. Turn it off, or run npm run build:amxx.`)
 
-  const addons = managedAddons(root)
-  for (const dir of [
-    'metamod/dlls',
-    'amxmodx/dlls',
-    'amxmodx/configs',
-    'amxmodx/modules',
-    'amxmodx/plugins',
-    'amxmodx/logs',
-    'amxmodx/data/lang'
-  ]) {
-    fs.mkdirSync(path.join(addons, dir), { recursive: true })
-  }
-  const write = (file: string, contents: string) => fs.writeFileSync(path.join(addons, file), contents + '\n')
-  const copy = (file: string, folder: string) =>
-    fs.copyFileSync(path.join(bundle, file), path.join(addons, folder, file))
-  copy(library('metamod'), 'metamod/dlls')
-  copy(library('amxmodx'), 'amxmodx/dlls')
-  for (const name of coreModules) copy(moduleFile(name), 'amxmodx/modules')
+  const installed = openAddons(root, bundle, 'cstrike', coreModules)
+  const { folder: addons, write, copy } = installed
   copy(rulesPlugin, 'amxmodx/plugins')
   if (warmup(plugins)) copy(warmupPlugin, 'amxmodx/plugins')
   copy(mapChangePlugin, 'amxmodx/plugins')
@@ -643,24 +620,8 @@ export function prepare(
   )
   copy('csstats.amxx', 'amxmodx/data')
   copy('statsx.txt', 'amxmodx/data/lang')
-  // Replace the folder, so files a newer bundle no longer ships do not linger. Offsets measured for another game
-  // library would read the wrong fields, so without a match modules find no gamedata and report it.
-  fs.rmSync(path.join(addons, 'amxmodx/data/gamedata'), { recursive: true, force: true })
-  if (gamedataFits(root, bundle)) {
-    fs.cpSync(path.join(bundle, 'gamedata'), path.join(addons, 'amxmodx/data/gamedata'), { recursive: true })
-  }
+  installGamedata(installed, gamedataFits(root, bundle) ? path.join(bundle, 'gamedata') : null)
   copyLanguageAndSounds(root, bundle)
-  write('metamod/config.ini', 'gamedll ' + path.posix.relative('cstrike', gameLibrary))
-  write('metamod/plugins.ini', `${metamodPlatform()} addons/amxmodx/dlls/${library('amxmodx')}`)
-  // 65536 disables the upstream bytecode optimizer on this interpreter.
-  write(
-    'amxmodx/configs/core.ini',
-    [
-      'optimizer 65536',
-      'csstats addons/amxmodx/data/csstats.dat',
-      'csstats_score addons/amxmodx/data/csstats.amxx'
-    ].join('\n')
-  )
   const modules = [...coreModules]
   for (const plugin of catalog.filter(p => plugins.includes(p.id))) {
     const extra = pluginSettings(plugin, options).flatMap(({ choice }) => choice.modules ?? [])
@@ -690,7 +651,6 @@ export function prepare(
     const leftOut = pluginSettings(fromCatalog('zombie_plague'), options).flatMap(({ choice }) => choice.without ?? [])
     zombie.install(root, bundle, leftOut)
   }
-  write('amxmodx/configs/modules.ini', [...new Set(modules)].join('\n'))
   writeAmxxConfig(root, rules, amxx, localAdmin)
   const files = plugins.filter(id => !packs.has(id)).map(id => id + '.amxx')
   // The placement editor, for development, shows the advertisement plugin's pictures, so it brings that plugin along.
@@ -699,12 +659,16 @@ export function prepare(
   // Warmup releases the first live round before map rotation sees its HLTV event.
   const core = [rulesPlugin, bloodPlugin, botsPlugin]
   if (warmup(plugins)) core.push(warmupPlugin)
-  write('amxmodx/configs/plugins.ini', [...core, mapChangePlugin, smokePlugin, ...files].join('\n'))
   write(
     'amxmodx/data/' + mapList,
     ['; Written by Nostalgia Server: the maps admins can change to and vote on.', ...maps].join('\n')
   )
-  return ['-dll', 'addons/metamod/dlls/' + library('metamod')]
+  return writeLists(installed, {
+    library: path.posix.relative('cstrike', gameLibrary),
+    modules,
+    plugins: [...core, mapChangePlugin, smokePlugin, ...files],
+    core: ['csstats addons/amxmodx/data/csstats.dat', 'csstats_score addons/amxmodx/data/csstats.amxx']
+  })
 }
 
 function copyLanguageAndSounds(root: string, bundle: string): void {

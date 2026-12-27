@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
-import { supported } from '../src/games/cs16/amxx.ts'
+import { supported } from '../src/games/goldsrc/amxx.ts'
 import { defaults } from '../src/main/config.ts'
 import { cs16 } from './cs16.ts'
 import {

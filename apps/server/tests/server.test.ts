@@ -10,7 +10,6 @@ import {
   available,
   bloodPlugin,
   botsPlugin,
-  bundleName,
   catalog,
   gamedata,
   gamedataMismatch,
@@ -25,16 +24,16 @@ import {
   smokePlugin,
   smokeSprite,
   sounds,
-  supported,
   validateAmxx,
   warmupPlugin,
   war3Config
 } from '../src/games/cs16/amxx.ts'
+import { bundleName, supported } from '../src/games/goldsrc/amxx.ts'
 import { advertConfig, advertSpots, advertSprite, spriteName } from '../src/main/advert.ts'
 import { defaults, saveAndRefresh, saveSettings } from '../src/main/config.ts'
 import { validate } from './cs16.ts'
 import { stdioLink } from '../src/main/console.ts'
-import { library, metamodPlatform, moduleFile } from '../src/games/cs16/libraries.ts'
+import { library, metamodPlatform, moduleFile } from '../src/games/goldsrc/libraries.ts'
 import { plan, refreshConfig } from '../src/games/cs16/launch.ts'
 import { checkPort } from '../src/main/console.ts'
 import { parseInfo, parsePlayers, queryPlayers } from '../src/games/goldsrc/query.ts'

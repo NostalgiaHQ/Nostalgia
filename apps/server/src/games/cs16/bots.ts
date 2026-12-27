@@ -4,8 +4,8 @@ import path from 'node:path'
 import tls from 'node:tls'
 import { defaultBots, skills } from './options.ts'
 import type { Bots, Cs16Settings as Settings } from './settings.ts'
-import { managedAddons } from './addons.ts'
-import { metamodPlatform } from './libraries.ts'
+import { managedAddons } from '../goldsrc/addons.ts'
+import { metamodPlatform } from '../goldsrc/libraries.ts'
 import { botPath, botsInstalled } from '../../main/runtime.ts'
 
 const teams = ['any', 'T', 'CT'] as const
@@ -150,7 +150,7 @@ export function prepareBots(root: string, { bots }: Pick<Settings, 'bots'>, meta
     if (bots.enabled) throw Error('Bots need YaPB. Download it under Bots, or turn bots off.')
     return []
   }
-  managedAddons(root)
+  managedAddons(root, 'cstrike')
   fs.mkdirSync(conf(root, 'extra'), { recursive: true })
   writeBotConfig(root, bots)
   fs.writeFileSync(conf(root, 'custom.cfg'), custom)

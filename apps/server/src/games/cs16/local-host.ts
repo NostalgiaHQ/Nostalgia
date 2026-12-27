@@ -8,7 +8,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { managedAddons } from './addons.ts'
+import { managedAddons } from '../goldsrc/addons.ts'
 
 export const HOSTS_FILE = 'nostalgia_hosts.ini'
 export const BRIDGE_FILE = 'nostalgia_bridge.ini'
@@ -72,7 +72,7 @@ function writeAtomic(file: string, text: string): void {
 
 /** Writes this computer's addresses for the admin plugin. */
 export function writeHosts(root: string, own: ReadonlySet<string> = ownAddresses()): void {
-  managedAddons(root)
+  managedAddons(root, 'cstrike')
   const dir = dataFolder(root)
   fs.mkdirSync(dir, { recursive: true })
   writeAtomic(path.join(dir, HOSTS_FILE), formatHosts(own))

@@ -17,7 +17,7 @@
 //   NOSTALGIA_VERSION   the image's version, which the list and the version check use (set when the image is built)
 import fs from 'node:fs'
 import path from 'node:path'
-import * as amxx from '../games/cs16/amxx.ts'
+import * as amxx from '../games/goldsrc/amxx.ts'
 import type { Controller } from '../main/controller.ts'
 import { createFleet, serverPaths } from '../main/fleet.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'

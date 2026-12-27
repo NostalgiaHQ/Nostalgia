@@ -13,6 +13,7 @@ import * as amxx from './amxx.ts'
 import { hostsKeeper } from './local-host.ts'
 import { extraMaps, PACK_FILES, runnable } from './map-pack.ts'
 import { botsInstalled, installBots } from '../../main/runtime.ts'
+import { supported } from '../goldsrc/amxx.ts'
 import type { ControlHost, GameControl } from '../driver.ts'
 import { checkData, plan } from './launch.ts'
 import { modeOf, withMode } from './modes.ts'
@@ -109,12 +110,12 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
       advertMaps: advertMaps()
     }),
     // The plugins a profile names change between releases: the checked list is the one to keep.
-    loaded: (previous, settings) => amxx.supported && JSON.stringify(previous.amxx) !== JSON.stringify(settings.amxx),
+    loaded: (previous, settings) => supported && JSON.stringify(previous.amxx) !== JSON.stringify(settings.amxx),
     incoming(next, input) {
       const current = host.settings()
       const data = input as Partial<Cs16Settings>
       if (
-        amxx.supported &&
+        supported &&
         (!data.amxx?.enabled ||
           amxx.required.some(
             id =>

@@ -5,7 +5,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { AdminAction, AdminView, Player, Role, Team } from '../../shared/types.ts'
-import { managedAddons } from './addons.ts'
+import { managedAddons } from '../goldsrc/addons.ts'
 
 export const roles: readonly Role[] = ['moderator', 'admin', 'owner']
 export const teams: readonly Team[] = ['T', 'CT', 'SPEC']
@@ -102,7 +102,7 @@ export function readEntries(root: string, now = Date.now()): Entry[] {
 
 export function writeEntries(root: string, entries: readonly Entry[]): void {
   if (!fs.existsSync(path.join(root, 'cstrike'))) throw Error('Install the engine first, under Game files.')
-  managedAddons(root)
+  managedAddons(root, 'cstrike')
   fs.mkdirSync(dataDir(root), { recursive: true })
   fs.writeFileSync(path.join(dataDir(root), adminsFile), formatEntries(entries))
 }

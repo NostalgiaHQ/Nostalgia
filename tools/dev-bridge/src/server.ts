@@ -13,6 +13,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as amxx from "../../../apps/server/src/games/cs16/amxx.ts";
+import { bundleName, supported } from "../../../apps/server/src/games/goldsrc/amxx.ts";
 import { prepareBots } from "../../../apps/server/src/games/cs16/bots.ts";
 import * as config from "../../../apps/server/src/main/config.ts";
 // The dev game server runs Counter-Strike: its own check gives back its own settings.
@@ -29,7 +30,7 @@ const SERVER_APP = join(ROOT, "apps", "server");
 
 const GAME_DIR = resolve(process.env.GAME_DATA_DIR ?? join(SERVER_APP, "server-data"));
 const ENGINE = join(ROOT, ".cache", "dev-server", "engine");
-const BUNDLE = amxx.supported ? join(SERVER_APP, "build", amxx.bundleName) : null;
+const BUNDLE = supported ? join(SERVER_APP, "build", bundleName) : null;
 const PORT = Number(process.env.SERVER_PORT ?? 27115);
 const MAP = process.env.MAP ?? "de_dust2";
 const PLUGINS = (process.env.AMXX_PLUGINS ?? "")

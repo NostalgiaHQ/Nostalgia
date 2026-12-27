@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { builtFor } from '../src/games/cs16/amxx.ts'
-import { libraryNames } from '../src/games/cs16/libraries.ts'
+import { builtFor } from '../src/games/goldsrc/amxx.ts'
+import { libraryNames } from '../src/games/goldsrc/libraries.ts'
 
 // The AMX Mod X core finds a module by name with this suffix, and Metamod reads a plugins.ini line only when it
 // starts with its own OS's word, so each must match what native/build.py builds and what loads it.
