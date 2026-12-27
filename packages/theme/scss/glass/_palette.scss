@@ -1,0 +1,118 @@
+// The glass look's palettes, with no output of their own: `tokens` puts them on the page by its `data-theme`, and
+// frag16.com by the visitor's own setting. Colours that a picture shows through, and what is written on them.
+@use "sass:map";
+
+/// Light words on dark glass: the look over a picture, and the dark theme's.
+@mixin dark {
+  --bg: #09090b;
+  --text: #fafafa;
+  --bright: #fafafa;
+  --text-2: #e4e4e7;
+  --muted: #bcbcc4;
+  --dim: #8f8f99;
+
+  --good: #4ade9b;
+  --warn: #fbbf24;
+  --bad: #ff8a7a;
+  --bad-text: #ff9d8f;
+  --good-text: #c7f7de;
+  --good-bg: rgb(74 222 155 / 16%);
+  --bad-bg: rgb(255 107 90 / 16%);
+
+  // Glass: cards and the dock over the picture, windows over the page.
+  --glass: rgb(20 20 24 / 52%);
+  --window: rgb(26 26 30 / 72%);
+  --blur: blur(40px) saturate(1.6);
+  --line: rgb(255 255 255 / 14%);
+  --row: rgb(255 255 255 / 6%);
+  --row-hover: rgb(255 255 255 / 9%);
+  --on: rgb(255 255 255 / 16%);
+  --off: rgb(255 255 255 / 18%);
+  --thumb: #fff;
+  --field: rgb(255 255 255 / 7%);
+  --solid: #1c1c20;
+  --fill: #fafafa;
+  --on-fill: #141416;
+  --veil: rgb(0 0 0 / 38%);
+  --rest: 0 1px 3px rgb(0 0 0 / 30%);
+  --lift: 0 2px 4px -2px rgb(0 0 0 / 25%), 0 12px 32px -10px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  --deep: 0 32px 80px -16px rgb(0 0 0 / 65%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  --words: 0 1px 2px rgb(0 0 0 / 40%);
+}
+
+/// Dark words on white glass.
+@mixin light {
+  --bg: #ececef;
+  --text: #18181b;
+  --bright: #18181b;
+  --text-2: #3f3f46;
+  --muted: #52525b;
+  --dim: #6b6b75;
+  --good: #0f7a4c;
+  --warn: #8a5200;
+  --bad: #b3261e;
+  --bad-text: #a3201a;
+  --good-text: #0b5a38;
+  --good-bg: rgb(15 122 76 / 12%);
+  --bad-bg: rgb(179 38 30 / 10%);
+  --glass: rgb(255 255 255 / 88%);
+  --window: rgb(255 255 255 / 94%);
+  --line: rgb(0 0 0 / 12%);
+  --row: rgb(0 0 0 / 3%);
+  --row-hover: rgb(0 0 0 / 6%);
+  --on: rgb(0 0 0 / 9%);
+  --off: rgb(0 0 0 / 24%);
+  --field: #fff;
+  --solid: #fff;
+  --fill: #18181b;
+  --on-fill: #fff;
+  --veil: rgb(0 0 0 / 24%);
+  --lift: 0 1px 2px rgb(0 0 0 / 6%), 0 10px 28px -12px rgb(0 0 0 / 22%);
+  --deep: 0 30px 70px -20px rgb(0 0 0 / 38%);
+  --words: none;
+}
+
+/// Each game mode's accent on dark and, dark enough to see, on white.
+$accents: (
+  "classic": (
+    dark: #f0b35a,
+    light: #a8660c,
+  ),
+  "war3": (
+    dark: #7cc4ff,
+    light: #1f6fb5,
+  ),
+  "zombie": (
+    dark: #a5d93f,
+    light: #4d7a00,
+  ),
+  "csdm": (
+    dark: #ff7a66,
+    light: #c23c28,
+  ),
+  "gungame": (
+    dark: #ff9d45,
+    light: #b85c00,
+  ),
+  "q3ffa": (
+    dark: #ff6b4a,
+    light: #b8321a,
+  ),
+  "q3tdm": (
+    dark: #3fd0c0,
+    light: #0f7a70,
+  ),
+  "q3duel": (
+    dark: #e6c14a,
+    light: #8a6a00,
+  ),
+  "q3ctf": (
+    dark: #b48cff,
+    light: #6a3fc4,
+  ),
+);
+
+/// `mode`'s accent in `theme`, dark or light.
+@function accent($mode, $theme) {
+  @return map.get($accents, $mode, $theme);
+}
