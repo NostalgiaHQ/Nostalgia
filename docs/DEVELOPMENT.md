@@ -2,7 +2,7 @@
 
 One repository for Nostalgia Game Server (`apps/server`: the desktop app and the Docker image that host
 Counter-Strike 1.6 servers) and the Nostalgia website, which lists those servers and lets people join them from the
-browser. Theme: Retro Panel; Nostalgia Server has its own glass look (`design/server-glass.html`). The work the server app has
+browser. Theme: the glass look (`design/server-glass.html`); Counter-Strike's in-match screens keep the Retro Panel. The work the server app has
 to do to fit in is tracked in `index-todo.html`. Rules for changing the code are in [AGENTS.md](../AGENTS.md).
 
 ## Layout
@@ -17,7 +17,7 @@ to do to fit in is tracked in `index-todo.html`. Rules for changing the code are
 | `apps/registry` | frag16.com's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too, with the servers written into its pages. |
 | `apps/site` | frag16.com's pages: an Astro site built to static files (home, servers, host guide, game modes, downloads, docs). |
 | `packages/protocol` | Zod schemas and constants shared by everything: the registry's routes and payloads, the content manifest, player names. |
-| `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Nostalgia Server and the site. |
+| `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), the glass look (`scss/glass`), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Nostalgia Server and the site. |
 | `tools/dev-content`, `tools/dev-bridge` | Development-only file server, game server launcher and WebTransport-to-UDP bridge for the web client. |
 | `tools/map-pictures` | Renders the maps' pictures for the server list, the loading screen and the radar from a game folder (below). |
 | `tools/readme-art` | Makes the README's slideshows, thumbnails and cards from the site's screenshots (below). |
@@ -190,7 +190,7 @@ The servers page then loads `/api/servers` in the browser. It filters by mode an
 list, and keeps the mode and the sort in its address (`?mode=zombie&sort=map&dir=desc`, defaults left out). Each row
 has a 76 × 46 map thumbnail: a picture listed in the manifest in `packages/protocol/src/maps.ts` (served from
 `public/maps/`, loaded lazily), or the map's name tile for any other map, or when a picture fails to load. The game's
-loading screen reads the same manifest for its full-bleed picture, so each map's entry names a file at both sizes,
+loading screen reads the same manifest for its framed picture, so each map's entry names a file at both sizes,
 `thumb` (96 × 60) and `backdrop` (1280 × 800), and each app passes the folder it serves them from: the site its
 `public/maps/`, the play page the `maps/` folder its build copies them into.
 

@@ -22,18 +22,6 @@ describe("game screen styles", () => {
     }
   });
 
-  it("fades the map's picture in only where motion is welcome, under a scrim", () => {
-    const rule = (selector: string) =>
-      [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, s]) => s?.trim() === selector)?.[2] ?? "";
-    expect(rule(".art")).toMatch(/opacity:\s*0;/);
-    expect(rule(".art[data-shown]")).toMatch(/opacity:\s*1;/);
-    expect(rule(".art")).not.toMatch(/transition/);
-    const motion = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
-    expect(motion).toMatch(/\.art\s*\{\s*transition:\s*opacity/);
-    expect(rule(".scrim")).toMatch(/radial-gradient/);
-    expect(rule(".picture")).toMatch(/object-fit:\s*cover/);
-  });
-
   const rule = (text: string, selector: string) =>
     [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, s]) => s?.trim() === selector)?.[2] ?? "";
 
@@ -70,5 +58,43 @@ describe("game screen styles", () => {
   it("names no keys on the chips on a touch screen", () => {
     const touch = css.slice(css.indexOf("@media (hover: none)"));
     expect(touch).toMatch(/\.chip kbd\s*\{\s*display:\s*none/);
+  });
+});
+
+// The engine starts under the loading screen, and the match goes on under the Picture panel.
+describe("the loading screen's styles", () => {
+  const root = join(import.meta.dirname, "../../../..");
+  const css = compile(join(import.meta.dirname, "LoadingView.module.scss"), {
+    loadPaths: [join(root, "node_modules")],
+  }).css;
+  const rule = (text: string, selector: string) =>
+    [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, s]) => s?.trim() === selector)?.[2] ?? "";
+
+  it("covers the engine with an opaque view that blurs nothing", () => {
+    expect(rule(css, ".loading")).toMatch(/inset:\s*0/);
+    expect(rule(css, ".loading")).toMatch(/background:\s*var\(--ink\)/);
+    expect(css).not.toMatch(/backdrop-filter|filter:\s*blur/);
+  });
+
+  it("fades the map's picture in only where motion is welcome", () => {
+    expect(rule(css, ".picture")).toMatch(/opacity:\s*0;/);
+    expect(rule(css, ".picture[data-shown]")).toMatch(/opacity:\s*1;/);
+    expect(rule(css, ".picture")).not.toMatch(/transition/);
+    const motion = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
+    expect(motion).toMatch(/\.picture\s*\{\s*transition:\s*opacity/);
+  });
+});
+
+describe("the page's own styles", () => {
+  const root = join(import.meta.dirname, "../../../..");
+  const css = compile(join(root, "apps/web/app/globals.scss"), { loadPaths: [join(root, "node_modules")] }).css;
+
+  it("keeps the glass look inside its windows, so the HUD over the match keeps its own", () => {
+    const glass = css.slice(css.lastIndexOf("@layer glass"));
+    const selectors = [...glass.slice(glass.indexOf("{") + 1).matchAll(/([^{}]+)\{/g)].map(([, s]) => s!.trim());
+    expect(selectors.length).toBeGreaterThan(10);
+    for (const list of selectors)
+      for (const selector of list.split(/,(?![^(]*\))/))
+        expect(selector.trim()).toMatch(/^(\[data-mode="?\w+"?\] )?\.glass\b/);
   });
 });

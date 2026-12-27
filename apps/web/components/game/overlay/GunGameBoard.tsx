@@ -35,7 +35,10 @@ export function GunGameBoard({ store, game, rows, serverName, map, pictures }: P
 
   return (
     <section className={css.grid} aria-label={`GunGame scoreboard · ${serverName}`} data-dense={racers.length > 10}>
-      <div className={css.banner} style={art ? ({ "--scene": `url("${art.image}")` } as CSSProperties) : undefined}>
+      <div
+        className={css.banner}
+        style={art.image ? ({ "--scene": `url("${art.image}")` } as CSSProperties) : undefined}
+      >
         <GunGameTitle>
           {map} / {racers.length} players
         </GunGameTitle>

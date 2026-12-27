@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { expect, it } from "vitest";
-import { loadingArt } from "./loadingArt";
+import { LOADING_FILES, loadingArt } from "./loadingArt";
 import { progressPercent } from "./content/plan";
 
 it("uses the mode's art in both bundled and hosted picture folders", () => {
@@ -11,22 +13,32 @@ it("uses the mode's art in both bundled and hosted picture folders", () => {
     image: "/maps/outbreak-squad.webp",
     frame: "/maps/quarantine.webp",
   });
-  expect(loadingArt("gungame", "maps/")).toEqual({
-    mode: "gungame",
-    name: "GunGame",
-    image: "maps/switchback.webp",
+  expect(loadingArt("gungame", "maps/")).toMatchObject({ mode: "gungame", image: "maps/switchback.webp", frame: null });
+  expect(loadingArt("csdm", "/maps/")).toMatchObject({ mode: "csdm", image: "/maps/dead-heat.webp", frame: null });
+  expect(loadingArt("classic", "maps")).toMatchObject({
+    mode: "classic",
+    image: "maps/desert-squad.webp",
     frame: null,
   });
-  expect(loadingArt("csdm", "/maps/")).toEqual({
-    mode: "csdm",
-    name: "CSDM",
-    image: "/maps/dead-heat.webp",
-    frame: null,
-  });
-  expect(loadingArt("csdm", undefined)).toBeUndefined();
-  expect(loadingArt("gungame", undefined)).toBeUndefined();
-  for (const mode of ["unknown", "classic", undefined] as const) expect(loadingArt(mode, "maps")).toBeUndefined();
-  expect(loadingArt("war3", undefined)).toBeUndefined();
+});
+
+it("shows the game's own name and wallpaper when the server names no mode", () => {
+  for (const mode of ["unknown", undefined] as const)
+    expect(loadingArt(mode, "maps")).toMatchObject({
+      mode: "classic",
+      name: "Counter-Strike",
+      image: "maps/desert-squad.webp",
+    });
+});
+
+it("keeps the mode's words without a picture folder", () => {
+  expect(loadingArt("war3", undefined)).toMatchObject({ name: "War3FT", image: null, frame: null });
+});
+
+it("ships every mode's wallpaper with the map pictures", () => {
+  const folder = join(import.meta.dirname, "../../../site/public/maps");
+  expect(LOADING_FILES).toContain("desert-squad.webp");
+  for (const file of LOADING_FILES) expect(existsSync(join(folder, file)), file).toBe(true);
 });
 
 it("counts overlapping downloads, without rounding up to completion early", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-// The Esc menu (design/pause-menu.html, C): the game and its HUD under darkened glass, and in the middle a live line
+// The Esc menu (design/play-glass.html, B): the game and its HUD under darkened glass, and in the middle a live line
 // saying the match goes on, the server, a big Resume and the rest as tiles. The game screen opens it on Esc, and when
 // full screen ends without its own button; lib/game/gameMenu works out what it offers. While open it keeps the
 // keyboard: the arrows and Tab move through it, Enter and Space press, F2 opens the admin bar, and only key ups reach
@@ -292,7 +292,7 @@ export function GameMenu({
 
   if (panel && picture && onPicture)
     return (
-      <div className={`${css.cover} ${css.clear}`}>
+      <div className={`glass ${css.cover} ${css.clear}`}>
         <section ref={root} className={css.panel} role="dialog" aria-modal="true" aria-label="Picture">
           <h2>Picture</h2>
           <div className={css.row}>
@@ -325,7 +325,7 @@ export function GameMenu({
     );
 
   return (
-    <div className={css.cover}>
+    <div className={`glass ${css.cover}`}>
       <section ref={root} className={css.menu} role="dialog" aria-modal="true" aria-label={`Menu: ${server}`}>
         {store && <LiveLine store={store} />}
         <h2 className={css.who}>
@@ -333,8 +333,7 @@ export function GameMenu({
         </h2>
         <button type="button" data-resume="" className={css.resume} onClick={() => onPick("resume")}>
           <PlayIcon />
-          <span className={css.label}>Resume</span>
-          <small>Back to the game</small>
+          <span>Resume</span>
           <kbd>Esc</kbd>
         </button>
         <div className={css.tiles}>{items.filter((i) => i !== "resume").map(tile)}</div>

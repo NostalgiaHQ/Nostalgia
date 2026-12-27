@@ -1,13 +1,12 @@
 "use client";
 
-// Option A in design/before-you-play.html. PlayStart owns the join draft so changing sections never
+// Option B in design/play-glass.html. PlayStart owns the join draft so changing sections never
 // resets a choice. The desktop launcher reuses these panels with Done/Cancel and its own profile editor.
 import Link from "next/link";
 import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem, type PlaySetup } from "@/lib/game/setup/setup";
-import { LogoIcon } from "../../Icons";
 import type { GameServerInfo } from "../GameScreen";
 import { backdropOf } from "../mapArt";
 import { ControlSettings } from "./ControlSettings";
@@ -40,14 +39,6 @@ type Props = {
   /** Another game the profile has settings for, in a section of its own. */
   other?: OtherGame;
 };
-
-function CloseMark() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <path d="M1 1l8 8M9 1 1 9" />
-    </svg>
-  );
-}
 
 export function PlaySetupWindow({
   server,
@@ -91,7 +82,7 @@ export function PlaySetupWindow({
   return (
     <dialog
       ref={dialog}
-      className={`${shared.setup} ${css.dialog}`}
+      className={`glass ${shared.setup} ${css.dialog}`}
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault();
@@ -100,25 +91,15 @@ export function PlaySetupWindow({
       onClose={() => reopen(dialog.current, false)}
     >
       <form
-        className={`win raised ${css.window}`}
+        className={`win ${css.window}`}
         onSubmit={(event) => {
           event.preventDefault();
           if (!problem) onPlay();
         }}
       >
-        <div className="win-title">
-          <LogoIcon />
-          <span id={id}>{onCancel ? "Profile settings" : "Before you play"}</span>
-          {onCancel ? (
-            <button type="button" className={shared.close} onClick={onCancel} aria-label="Cancel" title="Cancel">
-              <CloseMark />
-            </button>
-          ) : (
-            <Link className={shared.close} href={exitHref} aria-label="Back" title="Back">
-              <CloseMark />
-            </Link>
-          )}
-        </div>
+        <h1 className="sr-only" id={id}>
+          {onCancel ? "Profile settings" : "Before you play"}
+        </h1>
         <div className={css.middle}>
           <SetupMenu
             profile={profile}

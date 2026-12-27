@@ -24,6 +24,13 @@ describe("the Esc menu's styles", () => {
     expect(cover).toMatch(/radial-gradient/);
   });
 
+  it("blurs the game once: not again in the window, nor behind the Picture panel", () => {
+    expect(rule(".menu")).toMatch(/background:\s*var\(--window\)/);
+    expect(rule(".menu")).not.toMatch(/backdrop-filter/);
+    expect(rule(".panel")).not.toMatch(/backdrop-filter/);
+    expect(rule(".clear")).toMatch(/(?<!-webkit-)backdrop-filter:\s*none/);
+  });
+
   it("drops the blur for players who ask for less transparency", () => {
     expect(rule(".cover", media("(prefers-reduced-transparency: reduce)"))).toMatch(
       /(?<!-webkit-)backdrop-filter:\s*none/,
