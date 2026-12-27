@@ -57,7 +57,10 @@ export function CsdmBoard({ rows, freeForAll, kills, serverName, map, pictures }
   const list = useScoreboardScroll();
   return (
     <section className={css.board} aria-label="CSDM scoreboard" data-dense={Math.max(left.length, right.length) > 10}>
-      <div className={css.banner} style={art ? ({ "--scene": `url("${art.image}")` } as CSSProperties) : undefined}>
+      <div
+        className={css.banner}
+        style={art.image ? ({ "--scene": `url("${art.image}")` } as CSSProperties) : undefined}
+      >
         <CsdmTitle compact />
       </div>
       <div className={css.summary}>

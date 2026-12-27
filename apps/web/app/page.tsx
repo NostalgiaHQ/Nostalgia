@@ -18,6 +18,11 @@ const PAGES = [
     about: "The in-game HUD in each moment of a match, without a game running.",
   },
   {
+    href: "/dev/screens",
+    name: "Screens preview",
+    about: "The settings, loading screen, Esc menu and end windows in each game mode, without a game running.",
+  },
+  {
     href: "/dev/engine",
     name: "Engine",
     about: "The engine alone on a local map, listing every file it opens (for the pack builder).",

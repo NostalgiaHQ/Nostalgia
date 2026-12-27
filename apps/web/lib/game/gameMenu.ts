@@ -131,3 +131,12 @@ export function matchLine(state: Pick<MatchState, "hud" | "teams" | "spectator" 
     health: state.spectator.mode === SPEC.none && state.hud.health > 0 ? state.hud.health : null,
   };
 }
+
+/**
+ * What takes focus as the menu shows its tiles or its Picture panel: Resume as it opens, so Enter goes back to the game;
+ * the panel's first slider; and the Picture tile on the way back from the panel. `before` is what showed until now.
+ */
+export function focusOn(before: "tiles" | "panel" | null, now: "tiles" | "panel"): "resume" | "slider" | "picture" {
+  if (now === "panel") return "slider";
+  return before === "panel" ? "picture" : "resume";
+}

@@ -40,7 +40,10 @@ export function LoadoutScreen({
 
   return (
     <section className={css.picker} aria-label="Your guns" data-step={active}>
-      <div className={css.banner} style={art ? ({ "--scene": `url("${art.image}")` } as CSSProperties) : undefined}>
+      <div
+        className={css.banner}
+        style={art.image ? ({ "--scene": `url("${art.image}")` } as CSSProperties) : undefined}
+      >
         <CsdmTitle compact />
         <button type="button" aria-label="Close picker" onClick={() => press("Escape")}>
           ×

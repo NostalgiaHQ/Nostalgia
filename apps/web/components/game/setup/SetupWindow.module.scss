@@ -1,120 +1,112 @@
+// The setup window (design/play-glass.html, option B): the profile and the sections down the side, the open section
+// beside them, and Play along the bottom. On a phone it fills the screen, with the sections in a row along the top.
 @use "@nostalgia/theme/scss" as theme;
 
+$phone: "(max-width: 730px)";
+
 .dialog[open] {
-  width: min(804px, calc(100% - 16px));
-  height: min(562px, calc(100% - 32px));
-  max-height: none;
-  font-size: 13px;
+  inline-size: min(960px, calc(100% - 48px));
+  block-size: min(624px, calc(100% - 48px));
+  max-block-size: none;
 }
 
 .window {
-  height: 100%;
-  min-height: 0;
-  :global(.win-title) {
-    height: 34px;
-    gap: 9px;
-    > svg {
-      width: 20px;
-      height: 20px;
-    }
-  }
-  button:focus-visible,
-  a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -4px;
-  }
+  block-size: 100%;
+  min-block-size: 0;
 }
 
 .middle {
   display: flex;
   flex: 1;
-  min-height: 0;
+  min-block-size: 0;
 }
+
 .rail,
 .pane {
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--hi) var(--lo);
 }
+
 .rail {
-  width: 208px;
+  display: flex;
+  flex-direction: column;
   flex: none;
-  padding: 14px 11px;
-  background: var(--bg);
-  border-inline-end: 1px solid var(--lo);
+  gap: 14px;
+  inline-size: 228px;
+  padding: 18px 12px;
+  border-inline-end: 1px solid var(--line);
+  background: color-mix(in srgb, var(--veil) 48%, transparent);
 
   nav {
     display: grid;
-    gap: 3px;
+    gap: 2px;
   }
+
   // The games' names, where the window has settings for two.
   h3 {
-    margin: 10px 12px 2px;
-    font: bold 11px var(--title);
+    margin: 12px 12px 4px;
     color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
   }
+
   button {
     display: flex;
-    width: 100%;
     align-items: center;
-    text-align: start;
     gap: 12px;
-    cursor: pointer;
+    inline-size: 100%;
+    border: 0;
+    border-radius: 11px;
+    background: none;
     color: var(--text-2);
+    text-align: start;
+    cursor: pointer;
+
     &:hover {
-      background: var(--row-hover);
-      color: var(--bright);
+      background: var(--row);
     }
   }
+
   nav button {
-    min-height: 42px;
-    svg {
-      width: 18px;
-      height: 18px;
-    }
+    min-block-size: 44px;
     padding: 0 12px;
-    background: transparent;
-    border: 0;
-    border-inline-start: 3px solid transparent;
+    font-weight: 500;
+
+    svg {
+      inline-size: 18px;
+      block-size: 18px;
+    }
+
     &[aria-pressed="true"] {
-      background: color-mix(in srgb, var(--accent) 25%, var(--bg));
-      border-color: var(--accent);
-      color: var(--bright);
-      font-weight: bold;
-      svg {
-        color: var(--accent-text);
-      }
-      &::after {
-        content: "›";
-        margin-inline-start: auto;
-        color: var(--accent-text);
-        font-size: 18px;
-      }
+      background: var(--on);
+      color: var(--text);
+      font-weight: 600;
     }
   }
 }
 
 .person {
-  padding: 8px;
-  margin-bottom: 14px;
-  background: var(--panel);
-  @include theme.raised;
+  padding: 5px 8px;
+
   > span:nth-child(2) {
-    min-width: 0;
     flex: 1;
+    min-inline-size: 0;
   }
+
   b {
     display: block;
-    font-size: 14px;
-    color: var(--bright);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
     @include theme.ellipsis;
   }
+
   small {
     display: block;
-    margin-top: 3px;
-    font-size: 11.5px;
+    color: var(--muted);
+    font-size: 12.5px;
   }
+
   > svg {
     flex: none;
   }
@@ -122,39 +114,44 @@
 
 .pane {
   flex: 1;
-  min-width: 0;
-  padding: 20px 24px;
+  min-inline-size: 0;
+  padding: 22px 26px;
+
+  // It takes focus when a shortcut opens it, so the keyboard goes on from its top.
   &:focus-visible {
-    outline: 1px dotted var(--accent-text);
     outline-offset: -3px;
   }
+
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 10px;
+    min-block-size: 38px;
+    margin-block-end: 12px;
+
     > small {
-      font-size: 12px;
-      color: var(--text-2);
+      color: var(--muted);
+      font-size: 13px;
     }
   }
+
   h2 {
     margin: 0;
-    color: var(--bright);
-    font: bold 19px/1.25 var(--title);
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
-  :global(.btn) {
-    height: 32px;
-    gap: 8px;
-  }
+
   > p,
   .admin p {
-    font-size: 12px;
-    line-height: 1.35;
-    color: var(--text-2);
-    margin: 5px 0 0;
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.4;
   }
+
   .problem,
   .admin .problem {
     color: var(--warn);
@@ -163,110 +160,106 @@
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
-  column-gap: 14px;
-  row-gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
 }
+
 .nickname {
   display: grid;
   grid-row: span 2;
   grid-template-rows: subgrid;
 }
+
 .nickname,
 .admin > label {
-  font-weight: bold;
-  color: var(--bright);
+  color: var(--muted);
+  font-size: 13px;
 }
-.nickname > span,
-.admin > div > div {
-  height: 36px;
-}
-.nickname small,
-.admin small {
-  font-weight: normal;
-  color: var(--text-2);
-}
+
 .admin {
-  margin-top: 14px;
+  margin-block-start: 16px;
+
   > div {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-top: 6px;
+    gap: 16px;
+    margin-block-start: 6px;
+
+    > div {
+      flex: 1;
+      min-inline-size: 0;
+    }
   }
-  > div > div {
-    flex: 1;
-    min-width: 0;
-  }
+
   :global(.chk) {
-    font-size: 12px;
-  }
-  input::placeholder {
-    font-size: 12px;
-    font-weight: normal;
     color: var(--text-2);
+    font-size: 13px;
   }
+
   button {
-    background: none;
-    border: 0;
+    block-size: 100%;
     padding: 0 4px;
-    height: 100%;
-    color: var(--accent-text);
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font-size: 13px;
     cursor: pointer;
-    font-size: 12px;
+
+    &:hover {
+      color: var(--text);
+    }
   }
 }
+
 .group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 14px 0 8px;
-  font: bold 11px var(--title);
-  color: var(--accent-text);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  &::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--lo);
-    box-shadow: 0 1px var(--inner-hi);
-  }
+  margin: 22px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
 }
+
 .shortcuts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+
   button {
-    display: block;
-    padding: 5px;
-    background: var(--panel-2);
-    color: var(--bright);
-    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--row);
     text-align: start;
-    @include theme.raised;
+    cursor: pointer;
+
     &:hover {
-      background: var(--row-hover);
+      background: var(--on);
     }
+
     > div {
-      height: 94px;
+      flex: none;
+      inline-size: 116px;
+      block-size: 78px;
+      border-radius: 10px;
     }
+
     > span {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      padding: 8px 7px 4px;
+      min-inline-size: 0;
     }
-    > span::after {
-      content: "›";
-      grid-area: 1/2/3/3;
-      color: var(--text-2);
-      font-size: 18px;
+
+    b {
+      display: block;
+      font-weight: 600;
     }
   }
+
   small {
-    font-size: 12px;
-    color: var(--text-2);
+    display: block;
+    color: var(--muted);
+    font-size: 12.5px;
+    @include theme.ellipsis;
   }
 }
 
@@ -275,223 +268,168 @@
   flex: none;
   align-items: center;
   gap: 10px;
-  min-height: 65px;
   padding: 12px 16px;
-  background: var(--panel-2);
-  border-top: 1px solid var(--lo);
-  box-shadow: inset 0 1px var(--inner-hi);
+  border-block-start: 1px solid var(--line);
+  background: color-mix(in srgb, var(--veil) 48%, transparent);
+
   :global(.btn) {
-    height: 37px;
-    min-width: 74px;
+    min-block-size: 50px;
+    padding-inline: 20px;
+    border-radius: 13px;
   }
+
   .play {
-    min-width: 132px;
-    gap: 8px;
-    font: bold 15px var(--title);
-    &:not(:disabled) {
-      background: var(--accent);
-      color: var(--on-accent);
-      border-color: color-mix(in srgb, var(--accent), white 50%) var(--lo) var(--lo)
-        color-mix(in srgb, var(--accent), white 50%);
-      &:hover {
-        background: color-mix(in srgb, var(--accent), white 12%);
-      }
-    }
-    kbd {
-      padding: 1px 4px;
-      border: 1px solid currentColor;
-      font: 11px var(--ui);
-      opacity: 0.75;
-    }
-  }
-}
-.issue,
-.problem {
-  font-size: 12px;
-  color: var(--warn);
-}
-.issue {
-  background: none;
-  border: 0;
-  padding: 6px;
-  cursor: pointer;
-  text-decoration: underline;
-}
-.server {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 10px;
-  color: var(--text-2);
-  font-size: 12px;
-  span,
-  b {
-    display: block;
-    @include theme.ellipsis;
-  }
-  b {
-    color: var(--bright);
-    font: bold 14px var(--mono);
-  }
-  img {
-    width: 60px;
-    height: 38px;
-    object-fit: cover;
-    border: 1px solid var(--lo);
+    min-inline-size: 170px;
+    font-size: 16px;
   }
 }
 
-@media (max-width: 730px) {
+.issue,
+.problem {
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.issue {
+  padding: 8px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.server {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+
+  > span {
+    @include theme.ellipsis;
+  }
+
+  b {
+    display: block;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    @include theme.ellipsis;
+  }
+
+  img {
+    flex: none;
+    inline-size: 66px;
+    block-size: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+}
+
+@media #{$phone} {
   .dialog[open] {
-    height: min(720px, calc(100% - 16px));
+    inline-size: 100%;
+    block-size: 100%;
   }
-  .window :global(.win-title) {
-    height: 40px;
-    :is(button, a) {
-      width: 32px;
-      height: 32px;
-    }
+
+  .window {
+    border: 0;
+    border-radius: 0;
   }
+
   .middle {
     flex-direction: column;
   }
+
   .rail {
-    width: 100%;
-    padding: 8px;
-    max-height: 42%;
+    gap: 8px;
+    inline-size: 100%;
+    padding: 12px;
     border: 0;
-    border-bottom: 1px solid var(--lo);
+    border-block-end: 1px solid var(--line);
+
+    h3 {
+      display: none;
+    }
+
     nav {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 4px;
     }
+
     nav button {
-      min-height: 40px;
-      padding: 0 2px;
-      justify-content: center;
-      gap: 6px;
-      font-size: 12px;
-      border: 0;
-      border-bottom: 2px solid transparent;
-      &[aria-pressed="true"]::after {
-        display: none;
-      }
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 4px;
+      min-block-size: 52px;
+      padding: 0;
+      font-size: 11.5px;
     }
   }
-  .person {
-    padding: 4px 9px 4px 4px;
-    margin-bottom: 8px;
-    > span:first-child {
-      width: 34px;
-      height: 34px;
-      font-size: 14px;
-    }
-    > span:nth-child(2) {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    small {
-      margin-top: 0;
-      white-space: nowrap;
-    }
-  }
+
   .pane {
-    padding: 16px 13px;
-    h2 {
-      font-size: 17px;
-    }
-    :global(.btn) {
-      height: 38px;
-      padding-inline: 8px;
-    }
+    padding: 16px;
   }
-  .fields {
-    column-gap: 8px;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+
+  .fields,
+  .shortcuts {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .nickname small {
-    display: none;
+
+  .nickname {
+    margin-block-end: 8px;
   }
+
   .admin > div {
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
+    gap: 6px;
+
+    > div {
+      flex: none;
+    }
   }
-  .admin > div > div {
-    flex: none;
-  }
+
   .admin :global(.chk) {
-    min-height: 32px;
+    min-block-size: 34px;
   }
-  .shortcuts {
-    gap: 7px;
-    button {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      > div {
-        width: 44px;
-        height: 44px;
-        flex: none;
-      }
-      > span {
-        display: block;
-        min-width: 0;
-        padding: 0;
-      }
-      > span::after {
-        display: none;
-      }
-    }
-    small {
-      display: block;
-      font-size: 11px;
-      @include theme.ellipsis;
-    }
-  }
+
   .footer {
-    min-height: 0;
-    gap: 7px;
-    padding: 9px;
-    :global(.btn) {
-      height: 42px;
-      min-width: 60px;
-    }
-    .play {
-      min-width: 95px;
-    }
-    kbd,
-    img {
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+
+    // The two buttons share the width, unless something has to be put right first.
+    .server,
+    .server + *,
+    kbd {
       display: none;
     }
+
+    :global(.btn) {
+      flex: 1;
+      min-inline-size: 0;
+    }
   }
 }
-@media (max-width: 365px) {
-  .rail nav svg,
-  .pane header small {
-    display: none;
-  }
-  .pane h2 {
-    font-size: 15px;
-  }
-  .shortcuts button > div {
-    width: 32px;
-    height: 32px;
-  }
-}
-@media (max-height: 510px) {
+
+// A phone on its side: the sections' names go, and the bars shrink.
+@media #{$phone} and (max-height: 510px), (max-height: 420px) {
   .rail {
-    padding: 4px;
+    padding: 6px 12px;
+
+    nav button {
+      min-block-size: 36px;
+    }
   }
-  .person {
-    margin-bottom: 4px;
-  }
-  .rail nav button {
-    min-height: 32px;
-  }
+
   .footer {
-    padding: 4px 8px;
-    min-height: 0;
+    padding-block: 6px;
+
+    :global(.btn) {
+      min-block-size: 40px;
+    }
   }
 }

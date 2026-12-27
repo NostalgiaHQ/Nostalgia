@@ -1,0 +1,283 @@
+// The loading screen, one for every game mode (design/play-glass-loading.html, option 1): the mode's wallpaper and
+// title, the map in a frame beside its name, and the progress in a strip of glass along the bottom. Nothing here blurs:
+// the engine starts under this view, and the browser would work a blur out again with every frame it draws.
+@use "@nostalgia/theme/scss" as theme;
+
+$phone: "(max-width: 700px)";
+$short: "(max-height: 480px) and (min-width: 701px)";
+
+.loading {
+  --edge: max(clamp(18px, 3.1vw, 64px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --ink: #08090b;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(14px, 3.4vh, 34px);
+  padding: 0 var(--edge) max(clamp(14px, 3.4vh, 34px), env(safe-area-inset-bottom));
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ink);
+
+  @media #{$phone} {
+    --edge: 10px;
+    padding-block-end: max(10px, env(safe-area-inset-bottom));
+  }
+}
+
+// The wallpaper, darkened behind the title, the map's name and the strip.
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(64% 60% at 12% 86%, rgb(8 9 11 / 86%), rgb(8 9 11 / 56%) 52%, transparent),
+    linear-gradient(0deg, var(--ink), rgb(8 9 11 / 80%) 16%, transparent 46%),
+    linear-gradient(rgb(0 0 0 / 42%), transparent 22%),
+    var(--scene) var(--at, center 36%) / cover no-repeat,
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 26%, var(--ink)), var(--ink) 72%);
+
+  // On a phone the picture is cut to a column: each mode keeps its subject in it.
+  @media #{$phone} {
+    background:
+      linear-gradient(0deg, var(--ink) 12%, rgb(8 9 11 / 72%) 42%, transparent 72%),
+      linear-gradient(rgb(0 0 0 / 50%), transparent 24%),
+      var(--scene) var(--at-phone, center) / cover no-repeat,
+      radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 26%, var(--ink)), var(--ink) 72%);
+  }
+}
+
+.title {
+  position: absolute;
+  inset: clamp(14px, 3.4vh, 40px) auto auto var(--edge);
+
+  @media #{$phone} {
+    inset: 16px auto auto 16px;
+  }
+}
+
+.destination {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 40px);
+  text-shadow: 0 2px 6px rgb(0 0 0 / 60%);
+
+  @media #{$phone} {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    padding-inline: 8px;
+  }
+}
+
+// Classic's picture has its bomb on the left and a bare wall on the right.
+@media not all and #{$phone} {
+  .loading[data-mode="classic"] {
+    .destination {
+      flex-direction: row-reverse;
+      text-align: end;
+    }
+
+    .scene {
+      background:
+        radial-gradient(64% 62% at 84% 86%, rgb(8 9 11 / 90%), rgb(8 9 11 / 62%) 52%, transparent),
+        linear-gradient(0deg, var(--ink), rgb(8 9 11 / 70%) 14%, transparent 38%),
+        linear-gradient(rgb(0 0 0 / 42%), transparent 22%),
+        var(--scene) center 36% / cover no-repeat;
+    }
+  }
+}
+
+.loading[data-mode="csdm"] {
+  --at-phone: 14% center;
+}
+
+.loading[data-mode="war3"],
+.loading[data-mode="zombie"] {
+  --at-phone: 72% center;
+}
+
+// The map in its frame. The picture fades in once loaded; one that fails takes the frame with it.
+.tile {
+  flex: none;
+  inline-size: clamp(190px, min(21vw, 36vh), 440px);
+  aspect-ratio: 1.6;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgb(26 26 30 / 72%);
+  box-shadow: var(--lift);
+
+  @media #{$phone} {
+    inline-size: min(230px, 62vw, 36vh);
+  }
+
+  @media #{$short} {
+    inline-size: 130px;
+    border-radius: 14px;
+    padding: 5px;
+  }
+}
+
+.picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+  opacity: 0;
+
+  &[data-shown] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 0.4s ease-out;
+  }
+
+  @media #{$short} {
+    border-radius: 10px;
+  }
+}
+
+.description {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+
+  strong {
+    color: var(--accent);
+    font-size: clamp(14px, 1.2vw, 20px);
+    font-weight: 650;
+  }
+
+  b {
+    font-size: clamp(40px, min(6vw, 11vh), 120px);
+    font-weight: 680;
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--text-2);
+    font-size: clamp(14px, 1.25vw, 22px);
+  }
+
+  // The longest map names keep to two lines, and a descender under the last isn't cut.
+  b {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    padding-block-end: 0.12em;
+  }
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 30px;
+  padding: 16px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgb(20 20 24 / 78%);
+  box-shadow: var(--lift);
+
+  @media #{$phone} {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}
+
+.progress {
+  min-inline-size: 0;
+}
+
+.transfer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 9px;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    @include theme.ellipsis;
+  }
+}
+
+.segs,
+.seglab {
+  display: grid;
+  grid-template-columns: var(--stages);
+  gap: 7px;
+
+  // Equal enough for every stage's name to fit.
+  @media #{$phone} {
+    grid-template-columns: 1fr 1.65fr 1fr 1fr;
+  }
+}
+
+.segs span {
+  display: block;
+  block-size: 6px;
+  border-radius: 9px;
+  background: var(--off);
+  overflow: hidden;
+
+  i {
+    display: block;
+    block-size: 100%;
+    border-radius: 9px;
+    background: var(--accent);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: width 0.15s linear;
+    }
+  }
+}
+
+.seglab {
+  margin-block-start: 7px;
+  color: var(--muted);
+  font-size: 12.5px;
+
+  span {
+    @include theme.ellipsis;
+  }
+
+  .on {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  @media #{$phone} {
+    font-size: 11px;
+  }
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-inline-size: 0;
+
+  span {
+    display: grid;
+    min-inline-size: 0;
+    max-inline-size: 16em;
+  }
+
+  small {
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  b {
+    font-size: 15px;
+    @include theme.ellipsis;
+  }
+}

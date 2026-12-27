@@ -6,7 +6,6 @@
 // (lib/game/fullscreen). The desktop app keeps the game full screen itself, so there it offers no way in or out. A full
 // server offers Keep trying, which waits for a slot in the engine already running (design/join-full-server.html, A).
 import type { ListedMode } from "@nostalgia/protocol";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { adminKey } from "@/lib/game/adminKey";
@@ -42,12 +41,12 @@ import type { SlotCount, WaitStatus } from "@/lib/game/slotWait";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { openTransport, type BridgeTarget } from "@/lib/game/transport/open";
 import { titleUntilSeen, waitTitle } from "@/lib/game/waitView";
-import { LogoIcon } from "../Icons";
 import { fullscreenKeys, useIsFullscreen } from "@/lib/game/fullscreenState";
 import { CornerButtons } from "./CornerButtons";
 import { FullServerWindow } from "./FullServerWindow";
 import { GameMenu, type GameMenuExtras, type MenuPick } from "./GameMenu";
-import { LoadingView, MapBackdrop } from "./LoadingView";
+import { EndWindow } from "./EndWindow";
+import { LoadingBackdrop, LoadingView } from "./LoadingView";
 import { radarOf } from "./mapArt";
 import { GameOverlay } from "./overlay/GameOverlay";
 import { PlayStart } from "./setup/PlayStart";
@@ -510,7 +509,7 @@ export function GameScreen({
   };
 
   return (
-    <div className={css.game} data-phase={phase.kind}>
+    <div className={css.game} data-phase={phase.kind} data-mode={server.mode}>
       <canvas
         ref={canvas}
         id="canvas"
@@ -592,7 +591,7 @@ export function GameScreen({
         />
       )}
       {(phase.kind === "full" || phase.kind === "waiting") && (
-        <div className={css.end}>
+        <div className={`glass ${css.end}`}>
           <FullServerWindow
             server={server}
             why={phase.refusal.why}
@@ -606,28 +605,16 @@ export function GameScreen({
         </div>
       )}
       {/* The game's last picture would show through the window's shade: the engine's console, after a drop. */}
-      {(phase.kind === "failed" || phase.kind === "ended") && <MapBackdrop map={map} pictures={pictures} />}
+      {(phase.kind === "failed" || phase.kind === "ended") && <LoadingBackdrop server={server} pictures={pictures} />}
       {(phase.kind === "failed" || phase.kind === "ended") && (
-        <div className={css.end}>
-          <section className="win raised" aria-label={phase.kind === "failed" ? "Couldn't join" : "Left the server"}>
-            <div className="win-title">
-              <LogoIcon />
-              {phase.kind === "failed" ? `Couldn't join ${server.name}` : `Left ${server.name}`}
-            </div>
-            <div className="win-body">
-              <p className={phase.kind === "failed" ? "note err" : "note"}>{phase.message}</p>
-              <div className="form">
-                <div className="row">
-                  <Link className="btn" href={exit.href}>
-                    {exit.label}
-                  </Link>
-                  <button type="button" className="btn primary" onClick={() => window.location.reload()}>
-                    Try again
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
+        <div className={`glass ${css.end}`}>
+          <EndWindow
+            kind={phase.kind}
+            server={server.name}
+            message={phase.message}
+            exit={exit}
+            onAgain={() => window.location.reload()}
+          />
         </div>
       )}
     </div>

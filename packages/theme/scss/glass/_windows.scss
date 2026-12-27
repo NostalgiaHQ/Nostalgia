@@ -1,0 +1,180 @@
+// The glass look's windows and controls, under the class names Counter-Strike's play page shares with the game client:
+// `.win`, `.btn`, `.field`, `.chk` and the rest. No output of its own: a page wholly in glass includes `controls`, and
+// one with another look around its windows (the play page, whose HUD keeps the Retro Panel) includes `scope`.
+@use "palette";
+
+@mixin controls {
+  kbd {
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: color-mix(in srgb, currentcolor 15%, transparent);
+    font: 500 11px/1 var(--ui);
+    white-space: nowrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex: none;
+    block-size: auto;
+    min-block-size: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--field);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--on);
+    }
+
+    &:active:not(:disabled) {
+      padding-block: 0;
+      border-color: var(--line);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    &.primary {
+      border-color: var(--fill);
+      background: var(--fill);
+      color: var(--on-fill);
+      font-weight: 600;
+
+      &:hover:not(:disabled) {
+        background: var(--fill);
+        opacity: 0.9;
+      }
+    }
+
+    &.lg {
+      min-block-size: 46px;
+      padding: 0 20px;
+    }
+  }
+
+  .win {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--window);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--deep);
+    overflow: hidden;
+  }
+
+  .win-title {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 10px;
+    block-size: auto;
+    min-block-size: 54px;
+    padding: 0 12px 0 20px;
+    border-block-end: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    svg {
+      inline-size: 20px;
+      block-size: 20px;
+    }
+  }
+
+  .win-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px 20px 20px;
+  }
+
+  .field {
+    min-inline-size: 0;
+    block-size: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--field);
+
+    &.wide {
+      inline-size: 100%;
+    }
+  }
+
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+
+    input {
+      appearance: auto;
+      inline-size: 16px;
+      block-size: 16px;
+      margin: 0;
+      border: 0;
+      accent-color: var(--accent);
+
+      &:checked::after {
+        content: none;
+      }
+    }
+  }
+}
+
+/// Glass inside `$selector` on a page with another look: its tokens, type and controls, and the accent of the game mode
+/// that an element around it names in `data-mode`.
+@mixin scope($selector: ".glass") {
+  #{$selector} {
+    @include palette.look;
+
+    color: var(--text);
+    font: 400 14px/1.45 var(--ui);
+    -webkit-font-smoothing: antialiased;
+
+    @include controls;
+
+    &,
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--off) transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .note {
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--row);
+
+      &.err {
+        border-color: var(--bad);
+        background: var(--bad-bg);
+        color: var(--bad-text);
+      }
+    }
+  }
+
+  @each $mode, $colors in palette.$accents {
+    [data-mode="#{$mode}"] #{$selector} {
+      --accent: #{palette.accent($mode, dark)};
+    }
+  }
+}

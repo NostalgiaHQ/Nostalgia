@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SPEC } from "./engine/spectator";
-import { escapeIn, leftBy, matchLine, menuFocus, menuItems, menuNote, pictureFocus } from "./gameMenu";
+import { escapeIn, focusOn, leftBy, matchLine, menuFocus, menuItems, menuNote, pictureFocus } from "./gameMenu";
 import { initialState } from "./match/state";
 
 describe("the Esc menu's items", () => {
@@ -151,5 +151,16 @@ describe("keys in the Picture panel", () => {
   it("has Esc go back to the tiles, and close the menu from them", () => {
     expect(escapeIn(true)).toBe("back");
     expect(escapeIn(false)).toBe("toggle");
+  });
+});
+
+describe("what takes focus", () => {
+  it("is Resume as the menu opens, so Enter goes back to the game", () => {
+    expect(focusOn(null, "tiles")).toBe("resume");
+  });
+
+  it("is the first slider in the Picture panel, and the Picture tile on the way back", () => {
+    expect(focusOn("tiles", "panel")).toBe("slider");
+    expect(focusOn("panel", "tiles")).toBe("picture");
   });
 });

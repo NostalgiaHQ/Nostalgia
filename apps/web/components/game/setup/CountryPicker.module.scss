@@ -6,69 +6,61 @@
 }
 
 .label {
-  color: var(--bright);
-  font-weight: bold;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 36px;
-  padding: 3px 8px;
-  color: var(--bright);
-  background: var(--bg);
+  gap: 9px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 3px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--field);
+  font-size: 15px;
   cursor: pointer;
-  @include theme.sunken;
 
-  &:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 1px;
-  }
-
-  @media (max-width: 400px) {
-    gap: 4px;
-    padding-inline: 4px;
-    font-size: 12px;
+  &:hover {
+    background: var(--on);
   }
 }
 
 .selectedName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include theme.ellipsis;
 }
 
 .autoIcon,
 .hiddenFlag {
   flex: none;
-  width: 16px;
-  height: 12px;
+  inline-size: 16px;
+  block-size: 12px;
 }
 
 .autoIcon {
   fill: none;
-  stroke: var(--accent-text);
+  stroke: var(--text-2);
   stroke-width: 1.4;
 }
 
 .hiddenFlag {
   display: grid;
   place-items: center;
-  color: #a3ad99;
+  color: var(--muted);
 
   svg {
     display: block;
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    block-size: 100%;
   }
 }
 
 .chevron {
   flex: none;
-  width: 10px;
-  height: 10px;
+  inline-size: 11px;
+  block-size: 11px;
   margin-inline-start: auto;
   fill: none;
   stroke: currentcolor;
@@ -78,92 +70,80 @@
 .panel {
   grid-column: 1 / -1;
   display: grid;
-  gap: 6px;
-  min-width: 0;
-  padding: 8px;
-  background: var(--panel-2);
-  @include theme.sunken;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--row);
 }
 
 .searchLabel {
-  font-size: 10.5px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .search {
-  width: 100%;
-  min-width: 0;
-  min-height: 30px;
-  padding: 4px 8px;
-  color: var(--bright);
-  background: var(--bg);
-  font: 11px var(--ui);
-  @include theme.sunken;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 1px;
-  }
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 38px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
 
   &::placeholder {
     color: var(--muted);
-  }
-
-  @media (max-width: 400px) {
-    gap: 4px;
-    padding-inline: 4px;
-    font-size: 12px;
   }
 }
 
 .regions {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--field);
 
   button {
-    min-width: 0;
-    min-height: 26px;
-    padding: 2px 3px;
+    min-inline-size: 0;
+    min-block-size: 32px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
     color: var(--text-2);
-    background: var(--row);
-    font: 10px var(--ui);
+    font-size: 12.5px;
     cursor: pointer;
-    @include theme.raised;
+
+    &:hover {
+      color: var(--text);
+    }
 
     &[aria-pressed="true"] {
-      color: var(--bright);
-      background: var(--sel);
-      @include theme.sunken;
-    }
-
-    &:focus-visible {
-      outline: 1px dotted var(--accent-text);
-      outline-offset: -3px;
-    }
-
-    @include theme.narrow {
-      min-height: 34px;
+      background: var(--on);
+      color: var(--text);
+      font-weight: 600;
     }
   }
 
-  @include theme.narrow {
+  @media (max-width: 730px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 .resultCount {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .options {
   display: grid;
-  gap: 5px;
-  max-height: 190px;
+  gap: 6px;
+  max-block-size: 220px;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--hi) var(--lo);
 }
 
 .choiceGroup,
@@ -173,11 +153,9 @@
 }
 
 .groupTitle {
-  padding: 3px 4px 1px;
+  padding: 5px 9px 2px;
   color: var(--muted);
-  font: bold 9px var(--title);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12.5px;
 }
 
 .countryOptions {
@@ -189,66 +167,56 @@
 .option {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 28px;
-  padding: 3px 5px;
-  color: var(--text);
-  background: transparent;
+  gap: 9px;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding: 3px 9px;
+  border-radius: 9px;
   text-align: start;
   cursor: pointer;
 
   &[data-active="true"] {
-    background: var(--sel);
-    color: var(--sel-text);
+    background: var(--on);
   }
 
   &[aria-selected="true"] {
-    box-shadow: inset 2px 0 var(--accent-text);
-  }
-
-  &:focus-visible {
-    outline: 1px dotted var(--accent-text);
-    outline-offset: -2px;
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
 }
 
 .specialOption {
-  min-height: 36px;
+  min-block-size: 46px;
 }
 
 .optionCopy {
   display: grid;
-  min-width: 0;
+  min-inline-size: 0;
 
   b {
-    font-size: 11px;
-    font-weight: normal;
+    font-weight: 500;
   }
 
   small {
     color: var(--muted);
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 
 .optionName {
-  overflow: hidden;
-  font-size: 10.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 13px;
+  @include theme.ellipsis;
 }
 
 .countryCode {
   flex: none;
   margin-inline-start: auto;
-  color: var(--muted);
-  font: 9px var(--mono);
+  color: var(--dim);
+  font-size: 11px;
 }
 
 .empty {
   margin: 0;
-  padding: 8px 4px;
+  padding: 10px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
 }

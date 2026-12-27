@@ -1,9 +1,11 @@
 // Global styles: the shared Retro Panel theme in cascade layers. Component styles live in CSS Modules next to
-// their components and are unlayered, so they override these without specificity fights.
+// their components and are unlayered, so they override these without specificity fights. The windows around a match
+// (settings, loading, the Esc menu) have the glass look instead: everything in `.glass`, in the last layer.
 @use "sass:meta";
 @use "@nostalgia/theme/scss" as theme;
+@use "@nostalgia/theme/scss/glass/windows";
 
-@layer tokens, base, components, shell;
+@layer tokens, base, components, shell, glass;
 
 @layer tokens {
   @include theme.custom-properties;
@@ -19,4 +21,8 @@
 
 @layer shell {
   @include meta.load-css("@nostalgia/theme/scss/shell");
+}
+
+@layer glass {
+  @include windows.scope;
 }

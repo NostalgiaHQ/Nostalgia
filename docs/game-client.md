@@ -38,27 +38,33 @@ a browser, without the site. **Play** in the image's page header opens it while 
   folder (`scripts/pictures.ts`, every file the manifest lists, or the build fails), and the page passes that folder to
   the game screen as `pictures`. They ship in the image, so the loading screen needs no internet.
 
-### The map's picture (`components/game/LoadingView.tsx`, `mapArt.ts`)
+### The loading screen (`components/game/LoadingView.tsx`, `lib/game/loadingArt.ts`)
 
-Behind the setup window and the loading screen is the map's full-screen picture, the `backdrop` (1280 × 800) the
-manifest in `@nostalgia/protocol/maps` lists for it: our own renders of the 25 stock maps (`tools/map-pictures`, see
-docs/DEVELOPMENT.md), the same files as frag16.com's server list. It's cropped to fill the window (`object-fit:
-cover`) and fades in over 0.4 s once it has loaded, only where `prefers-reduced-motion` allows it; otherwise it
-appears at once. A scrim (scanlines, a dark ellipse behind the name and a gradient that deepens at the bottom) keeps
-the map's name and the progress strip readable on any picture. A map without a picture, or a picture that fails to
-load, gets a survey grid instead (`design/radar-extras.html`, 1A), as the radar shows such a map: the name in outline
-and, under it, what kind of map its prefix says it is (`@nostalgia/protocol/mapKind`: "Bomb defusal" for `de_`); the
-site's server list draws such a map's thumbnail as a small grid in its kind's colour. The web app's dev pages serve the
-same files from `apps/site/public/maps` (`app/dev/maps`, `lib/game/devMaps.ts`).
-The setup window's backdrop and the loading screen are separate views; the second shows a picture the first already
-loaded without fading it in again (`mapArt.ts` remembers what the page has shown).
+One screen for every game mode (`design/play-glass-loading.html`, option 1): the mode's wallpaper and title, the map in
+a frame beside its name, and the progress in a strip along the bottom. `loadingArt` names each mode's files; a server
+that reports no mode gets Classic's wallpaper under Counter-Strike's name. The wallpaper alone stands behind the setup
+window, and with the title behind the window a join ends in. Nothing on this screen blurs, since the engine starts
+under it.
+
+The framed picture is the map's `backdrop` (1280 × 800) from the manifest in `@nostalgia/protocol/maps`: our own renders
+of the 25 stock maps (`tools/map-pictures`, see docs/DEVELOPMENT.md), the same files as frag16.com's server list. It
+fades in over 0.4 s once it has loaded, only where `prefers-reduced-motion` allows it; one the page has shown already
+appears at once (`mapArt.ts`). A map without a picture, or one that fails to load, has no frame. Beside the server's
+name stands what kind of map its prefix says it is (`@nostalgia/protocol/mapKind`: "Bomb defusal" for `de_`).
+
+The settings, the loading screen, the Esc menu and the end windows have the glass look (`design/play-glass.html`, option
+B), and the HUD over the match keeps the Retro Panel. Both looks name their tokens alike, so everything in glass sits in
+a `.glass` element, where `@nostalgia/theme/scss/glass/windows` sets the glass values and controls (`app/globals.scss`).
+The game client's launcher is glass throughout and includes the same controls. `/dev/screens` shows each of these
+screens without a game running (`?screen=loading&mode=zombie&map=de_nuke`); the dev pages serve the pictures from
+`apps/site/public/maps` (`app/dev/maps`, `lib/game/devMaps.ts`).
 
 The image ships the engine and client WebAssembly, so the GPL source offer for our build applies to it as it does to
 the site.
 
 ### Play setup (`lib/game/setup`, `components/game/setup`)
 
-Before joining, the play page opens **Before you play** over the map (design/before-you-play.html, option A).
+Before joining, the play page opens **Before you play** over the mode's wallpaper (design/play-glass.html, option B).
 The profile switcher sits above six sections in the sidebar. On phones the sections sit above the active panel.
 **Profile** has the name, scoreboard flag, optional admin password and shortcuts to **Spray** and **Crosshair**.
 **Controls** includes mouse sensitivity, hand settings, the FPS counter and luck roulette. **Display** holds the
@@ -492,7 +498,7 @@ any server, because they read what the server already sends every client:
   Esc no longer does there, and its tile reads Exit full screen while full screen. Where Esc can't be kept (Firefox,
   Safari), full screen ending any way but our own button or Alt+Enter opens the Esc menu, with a line saying the
   browser did it (`menuNote` in `lib/game/gameMenu.ts`).
-- **Esc menu** (`components/game/GameMenu.tsx`, `lib/game/gameMenu.ts`; `design/pause-menu.html`, option C): the whole
+- **Esc menu** (`components/game/GameMenu.tsx`, `lib/game/gameMenu.ts`; `design/play-glass.html`, option B): the whole
   game, HUD included, goes under darkened, blurred glass, with a live line (the round's clock, the score, your health:
   the match goes on), the server and map, a big Resume, and the rest as tiles: Full screen (Exit full screen while in
   it), Admin menu for admins, Copy invite link, Leave server, and Quit Nostalgia in the desktop app. Each client passes

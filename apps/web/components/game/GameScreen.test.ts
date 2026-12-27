@@ -23,33 +23,55 @@ function screen(mode: GameServerInfo["mode"], setup = true) {
   );
 }
 
-it.each([
+const MODES = [
+  ["classic", "desert-squad.webp", "Counter-Strike 1.6"],
   ["csdm", "dead-heat.webp", "Deathmatch"],
   ["gungame", "switchback.webp", "Race to the knife"],
   ["war3", "winter-squad.webp", "war3-scoreboard.webp"],
   ["zombie", "outbreak-squad.webp", "quarantine.webp"],
-] as const)("shows the %s scene and title behind setup before joining", (mode, image, title) => {
+] as const;
+
+it.each(MODES)("shows only %s's wallpaper behind the setup window", (mode, image, title) => {
   const html = screen(mode);
   expect(html).toContain("Before you play");
   const backdrop = html.split("<dialog")[0]!;
   expect(backdrop).toContain(`data-mode="${mode}"`);
   expect(backdrop).toContain(`/maps/${image}`);
-  expect(backdrop).toContain(title);
+  // The window would cover half of it.
+  expect(backdrop).not.toContain(title);
   expect(backdrop).not.toContain('role="status"');
   expect(backdrop).not.toContain("Joining server");
   expect(backdrop).not.toContain("Cancel");
 });
 
-it("keeps the map behind setup for classic servers", () => {
-  const backdrop = screen("classic").split("<dialog")[0]!;
-  expect(backdrop).toContain("/maps/de_dust2.backdrop.jpg");
-  expect(backdrop).toContain("<b>de_dust2</b>");
+it.each(MODES)("shows %s's wallpaper and title while joining", (mode, image, title) => {
+  const html = screen(mode, false);
+  expect(html).toContain(`/maps/${image}`);
+  expect(html).toContain(title);
 });
 
-it("shows join progress and Cancel with the mode artwork when joining", () => {
-  const html = screen("csdm", false);
-  expect(html).toContain("/maps/dead-heat.webp");
-  expect(html).toContain('role="status"');
-  expect(html).toContain("Joining server");
-  expect(html).toContain("Cancel");
+it("gives a server that names no mode the game's wallpaper and name", () => {
+  const html = screen("unknown", false);
+  expect(html).toContain("/maps/desert-squad.webp");
+  expect(html).toContain("Counter-<i>Strike</i>");
+  expect(html).not.toContain(">Classic<");
+});
+
+it.each(["classic", "csdm", "gungame", "war3", "zombie", "unknown"] as const)(
+  "shows the map, the join's progress and Cancel on %s's wallpaper",
+  (mode) => {
+    const html = screen(mode, false);
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Joining server");
+    expect(html).toContain("/maps/de_dust2.backdrop.jpg");
+    expect(html).toContain("<b>de_dust2</b>");
+    expect(html).toContain("Test · Bomb defusal · 2 of 16 players");
+    expect(html).toContain("Cancel");
+  },
+);
+
+it("puts the settings and the loading screen in glass, in the mode's colours", () => {
+  expect(screen("zombie")).toMatch(/<div [^>]*data-phase="loading" data-mode="zombie"/);
+  expect(screen("zombie")).toMatch(/<dialog class="glass /);
+  expect(screen("zombie", false)).toMatch(/class="glass [^"]*"[^>]*role="status"|role="status"[^>]*class="glass /);
 });

@@ -72,6 +72,39 @@
   --words: none;
 }
 
+/// The whole look on one element and what's in it: dark glass, its shades, type and accent. `tokens` puts it on the page;
+/// `windows` puts it on part of a page that has another look around it.
+@mixin look {
+  color-scheme: dark;
+  @include dark;
+
+  // The shade that keeps white words readable on any picture.
+  --shade:
+    linear-gradient(90deg, rgb(0 0 0 / 74%), rgb(0 0 0 / 40%) 42%, rgb(0 0 0 / 14%) 72%),
+    linear-gradient(rgb(0 0 0 / 48%), transparent 22%, transparent 58%, rgb(0 0 0 / 70%));
+  --shade-phone: linear-gradient(rgb(0 0 0 / 45%), rgb(0 0 0 / 12%) 16%, rgb(0 0 0 / 62%) 42%, rgb(0 0 0 / 80%));
+  --shade-tile: linear-gradient(transparent 20%, rgb(0 0 0 / 82%));
+  --tile-text: #fafafa;
+  --tile-text-2: #e4e4e7;
+
+  --accent: #f0b35a;
+  --on-accent: #141210;
+  --scene: none;
+
+  --ui: system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+  --mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  // What the shared festive card asks for (@nostalgia/theme/scss/festive).
+  --title: var(--ui);
+  --panel: var(--solid);
+  --hi: var(--line);
+  --lo: var(--line);
+  --inner-hi: transparent;
+  --accent-text: var(--accent);
+  --drop: var(--lift);
+}
+
 /// Each game mode's accent on dark and, dark enough to see, on white.
 $accents: (
   "classic": (

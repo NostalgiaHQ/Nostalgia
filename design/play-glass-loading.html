@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter-Strike loading screens in glass: options</title>
+<!-- Three options for the loading screen that goes with play-glass.html's B: the mode's wallpaper with a preview of the
+     map. The frames are play-glass/app.html, a working mockup. -->
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1b1b1f;color:#e4e4e7;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1560px;margin:0 auto;padding:clamp(20px,4vw,52px) max(18px,3vw)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.03em;margin:0 0 12px;color:#fff}h2{font-size:28px;letter-spacing:-.02em;margin:0;color:#fff}h3{margin:30px 0 10px;font-size:18px;color:#fff}
+p{margin:0;max-width:80ch}.lead{color:#c6c6ce}
+section{margin-top:52px;padding-top:30px;border-top:1px solid #3a3a42;scroll-margin-top:64px}
+.k{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#f0b35a;color:#141210;font-weight:700;margin-right:11px}
+.rec{margin-left:10px;padding:3px 10px;border-radius:99px;background:#4ade9b;color:#0b2417;font:600 13px system-ui;vertical-align:4px}
+.about{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px 30px;margin:14px 0 6px;font-size:15.5px}.about b{color:#fff}
+.pair{display:grid;grid-template-columns:minmax(0,1280fr) minmax(0,380fr);gap:18px;align-items:start}
+.fr{position:relative;overflow:hidden;border-radius:14px;border:1px solid #45454e;background:#000}.d{aspect-ratio:1280/760}.p{aspect-ratio:390/780;border-radius:26px}
+iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0}.d iframe{width:1280px;height:760px}.p iframe{width:390px;height:780px}
+a{color:#f7c67c}:focus-visible{outline:2px solid #f7c67c;outline-offset:3px}.open{margin-top:8px;font-size:14px}
+nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:26px;padding:10px 0;background:#1b1b1f;border-bottom:1px solid #3a3a42;font-size:14.5px}
+nav div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}nav button,nav a{font:inherit;color:#fff;text-decoration:none;background:#2a2a30;border:1px solid #45454e;border-radius:10px;padding:8px 13px;cursor:pointer}nav button[aria-pressed=true]{background:#fafafa;color:#141416}
+ul{padding-left:20px;max-width:84ch;margin:14px 0 0}li{margin-top:8px}li b{color:#fff}
+@media(max-width:820px){.about,.pair{grid-template-columns:minmax(0,1fr)}.p{width:min(340px,100%);margin-inline:auto}}
+</style>
+</head>
+<body><main>
+<h1>One loading screen for every mode</h1>
+<p class="lead">Classic gets its own wallpaper and title, as the other modes have, and every mode shows a preview of the map being loaded. All five use the same layout, in the glass look of the window you chose. Switch the mode to compare them.</p>
+<nav aria-label="Options"><div><a href="#o1">1 Framed map</a><a href="#o2">2 Map model</a><a href="#o3">3 Briefing card</a></div><div id="modes"><span>Game mode:</span></div><div><button id="change" aria-pressed="false">Map change in a match</button></div></nav>
+<div id="out"></div>
+<section><h2>The same in all three</h2><ul>
+<li><b>Classic’s title</b> is plain lettering made for this page. It isn’t Counter-Strike’s logo, which is Valve’s.</li>
+<li><b>The other modes keep</b> their wallpapers and their titles.</li>
+<li><b>A map without pictures</b>, such as a host’s own, shows its name and what kind of map it is, with no empty frame.</li>
+<li><b>Changing map</b> in a match uses the same screen, with Leave server in place of Cancel.</li>
+<li><b>Every map picture is already on the site.</b> Of the wallpapers, only Classic’s has to be added to these pages.</li>
+</ul></section>
+</main>
+<script>
+const O=[['Framed map','Chosen','The map preview in a glass frame beside the map’s name, with the progress in a bar along the bottom. The closest to what the other modes have today.','The wallpaper stays clear in every mode. The map’s name is the biggest thing on the screen.','The preview is the smallest of the three. In Classic it stands on the right, so it doesn’t cover the bomb.'],
+['Map model','','The map from above, cut out and tilted like a model on a table, floating over the wallpaper.','The most striking, and it shows the routes through the map.','It covers the right half of the wallpaper: the elf in Warcraft 3 and the zombie in Zombie Plague. Maps with a plain shape look flat.'],
+['Briefing card','','One glass card with a large preview, the kind of map and each step of the loading.','Shows the preview and the progress in most detail.','It covers the right side of the wallpaper, and most of it on phones. It looks the least like the other modes’ screens today.']];
+let mode='classic',change=false;const modes={classic:'Classic',zombie:'Zombie Plague',war3:'Warcraft 3',csdm:'Deathmatch',gungame:'GunGame'};
+out.innerHTML=O.map(([n,rec,what,pro,con],i)=>{const k=i+1;return `<section id="o${k}"><h2><span class="k">${k}</span>${n}${rec?`<span class="rec">${rec}</span>`:''}</h2><div class="about"><p>${what}</p><p><b>For:</b> ${pro}</p><p><b>Against:</b> ${con}</p></div><div class="pair" style="margin-top:18px"><div class="fr d"><iframe loading="lazy" title="${n}, desktop" data-k="${k}"></iframe></div><div class="fr p"><iframe loading="lazy" title="${n}, phone" data-k="${k}"></iframe></div></div><p class="open"><a data-k="${k}" target="_blank">Open it on its own</a></p></section>`}).join('');
+const bar=document.getElementById('modes'),turn=document.getElementById('change');
+const fill=()=>{for(const e of document.querySelectorAll('[data-k]')){const u=`play-glass/app.html#b-loading${e.dataset.k}+${mode}${change?'+change':''}`;if(e.tagName==='A')e.href=u;else e.src=u}for(const b of bar.querySelectorAll('button'))b.ariaPressed=String(b.dataset.m===mode);turn.ariaPressed=String(change)};
+for(const m in modes){const b=document.createElement('button');b.dataset.m=m;b.textContent=modes[m];b.onclick=()=>{mode=m;fill()};bar.append(b)}turn.onclick=()=>{change=!change;fill()};
+const fit=()=>{for(const f of document.querySelectorAll('.fr'))f.firstChild.style.transform=`scale(${f.clientWidth/(f.classList.contains('d')?1280:390)})`};
+fill();fit();addEventListener('resize',fit);
+</script></body></html>

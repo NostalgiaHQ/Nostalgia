@@ -1,13 +1,21 @@
 "use client";
 
-// The Esc menu (design/pause-menu.html, C): the game and its HUD under darkened glass, and in the middle a live line
+// The Esc menu (design/play-glass.html, B): the game and its HUD under darkened glass, and in the middle a live line
 // saying the match goes on, the server, a big Resume and the rest as tiles. The game screen opens it on Esc, and when
 // full screen ends without its own button; lib/game/gameMenu works out what it offers. While open it keeps the
 // keyboard: the arrows and Tab move through it, Enter and Space press, F2 opens the admin bar, and only key ups reach
 // the game, so a key held as it opened is let go.
 import { type MutableRefObject, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { copyText } from "@/lib/game/clipboard";
-import { matchLine, menuFocus, type MenuItem, menuItems, type MenuNote, pictureFocus } from "@/lib/game/gameMenu";
+import {
+  focusOn,
+  matchLine,
+  menuFocus,
+  type MenuItem,
+  menuItems,
+  type MenuNote,
+  pictureFocus,
+} from "@/lib/game/gameMenu";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
 import {
@@ -153,7 +161,8 @@ export function GameMenu({
   back,
 }: Props) {
   const root = useRef<HTMLElement>(null);
-  const resume = useRef<HTMLButtonElement>(null);
+  /** What the menu showed before, for where focus goes. */
+  const showed = useRef<"tiles" | "panel" | null>(null);
   const admin = useAdmin(store);
   const [copy, setCopy] = useState<Copy>("idle");
   const [panel, setPanel] = useState(false);
@@ -169,8 +178,6 @@ export function GameMenu({
   const pick = useRef(onPick);
   pick.current = onPick;
 
-  useEffect(() => resume.current?.focus({ preventScroll: true }), []);
-
   useEffect(() => {
     if (!back) return;
     back.current = () => {
@@ -183,12 +190,12 @@ export function GameMenu({
     };
   }, [back]);
 
-  // Opening the panel puts focus on its first slider; going back, on the Picture tile.
   useEffect(() => {
-    const at = root.current;
-    if (!at) return;
-    if (panel) at.querySelector<HTMLElement>('input[type="range"]')?.focus({ preventScroll: true });
-    else at.querySelector<HTMLElement>("[data-picture]")?.focus({ preventScroll: true });
+    const now = panel ? "panel" : "tiles";
+    const to = focusOn(showed.current, now);
+    showed.current = now;
+    const at = { resume: "[data-resume]", slider: 'input[type="range"]', picture: "[data-picture]" }[to];
+    root.current?.querySelector<HTMLElement>(at)?.focus({ preventScroll: true });
   }, [panel]);
 
   useEffect(() => {
@@ -285,7 +292,7 @@ export function GameMenu({
 
   if (panel && picture && onPicture)
     return (
-      <div className={`${css.cover} ${css.clear}`}>
+      <div className={`glass ${css.cover} ${css.clear}`}>
         <section ref={root} className={css.panel} role="dialog" aria-modal="true" aria-label="Picture">
           <h2>Picture</h2>
           <div className={css.row}>
@@ -318,16 +325,15 @@ export function GameMenu({
     );
 
   return (
-    <div className={css.cover}>
+    <div className={`glass ${css.cover}`}>
       <section ref={root} className={css.menu} role="dialog" aria-modal="true" aria-label={`Menu: ${server}`}>
         {store && <LiveLine store={store} />}
         <h2 className={css.who}>
           <b>{server}</b> <span>{map}</span>
         </h2>
-        <button ref={resume} type="button" className={css.resume} onClick={() => onPick("resume")}>
+        <button type="button" data-resume="" className={css.resume} onClick={() => onPick("resume")}>
           <PlayIcon />
-          <span className={css.label}>Resume</span>
-          <small>Back to the game</small>
+          <span>Resume</span>
           <kbd>Esc</kbd>
         </button>
         <div className={css.tiles}>{items.filter((i) => i !== "resume").map(tile)}</div>

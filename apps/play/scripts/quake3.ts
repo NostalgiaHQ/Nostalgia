@@ -65,7 +65,8 @@ export async function pinnedEngine(cache: string, pin: Quake3EnginePin = QUAKE3_
     writeFileSync(join(temp, ARCHIVE), data);
     const files = join(temp, "files");
     mkdirSync(files);
-    execFileSync("tar", ["-xf", join(temp, ARCHIVE), "-C", files]);
+    // Named from inside the folder: Git's tar on Windows takes the D: of a whole path for another computer's name.
+    execFileSync("tar", ["-xf", `../${ARCHIVE}`], { cwd: files });
     try {
       renameSync(files, folder);
     } catch (error) {

@@ -1,7 +1,9 @@
-import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { delimiter, join } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkEngine, ENGINE_FILES, licenceText, pinnedEngine } from "./quake3";
 
 const folder = (script: string, files: readonly string[] = ENGINE_FILES) => {
@@ -9,6 +11,11 @@ const folder = (script: string, files: readonly string[] = ENGINE_FILES) => {
   for (const file of files) writeFileSync(join(at, file), file.endsWith(".js") ? script : "wasm");
   return at;
 };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("the browser engine the page is built with", () => {
   it("has to take the page's commands and say how the connection goes", () => {
@@ -28,5 +35,31 @@ describe("the browser engine the page is built with", () => {
     const cache = mkdtempSync(join(tmpdir(), "nostalgia-quake3-cache-"));
     await expect(pinnedEngine(cache, { release: "engine-x", commit: "", files: {} })).rejects.toThrow(/names no/);
     expect(readdirSync(cache)).toEqual([]);
+  });
+
+  // A tar in front of the system's that, as Git's on Windows does, takes what is before a colon for a computer's name.
+  it.skipIf(process.platform === "win32")("unpacks with a tar that reads D: as another computer", async () => {
+    const work = mkdtempSync(join(tmpdir(), "nostalgia-quake3-tar-"));
+    const [bin, cache] = [join(work, "bin"), join(work, "D:", "cache")];
+    mkdirSync(bin);
+    const path = process.env.PATH ?? "";
+    writeFileSync(
+      join(bin, "tar"),
+      `#!/bin/sh\ncase "$2" in *:*) echo "Cannot connect" >&2; exit 128;; esac\nPATH='${path}' exec tar "$@"\n`,
+      { mode: 0o755 },
+    );
+    execFileSync("tar", ["-czf", "engine.tar.gz", "-C", folder("script"), ...ENGINE_FILES], { cwd: work });
+    const data = readFileSync(join(work, "engine.tar.gz"));
+    vi.stubGlobal("fetch", async () => new Response(data));
+    vi.stubEnv("PATH", bin + delimiter + path);
+
+    const file = { size: data.length, sha256: createHash("sha256").update(data).digest("hex") };
+    const engine = await pinnedEngine(cache, {
+      release: "engine-x",
+      commit: "",
+      files: { "ioquake3-web.tar.gz": file },
+    });
+    expect(readdirSync(engine).toSorted()).toEqual([...ENGINE_FILES]);
+    expect(readdirSync(cache)).toEqual(["ioquake3-web@engine-x"]);
   });
 });

@@ -1,11 +1,57 @@
 import type { ListedMode } from "@nostalgia/protocol";
 import { WAR3_FRAME } from "./match/war3Art";
 
+type Scene = {
+  name: string;
+  /** The wallpaper. */
+  image: string;
+  /** The mode's drawn crest, if it has one; the others have their name in lettering, its second part in the accent. */
+  frame: string | null;
+  lettering: readonly [string, string?];
+  tagline: string;
+};
+
+const classic: Scene = {
+  name: "Classic",
+  image: "desert-squad.webp",
+  frame: null,
+  lettering: ["Classic"],
+  tagline: "Counter-Strike 1.6",
+};
+
 const scenes = {
-  csdm: { name: "CSDM", image: "dead-heat.webp", frame: null },
-  gungame: { name: "GunGame", image: "switchback.webp", frame: null },
-  war3: { name: "War3FT", image: "winter-squad.webp", frame: WAR3_FRAME },
-  zombie: { name: "Zombie Plague", image: "outbreak-squad.webp", frame: "quarantine.webp" },
+  classic,
+  csdm: { name: "CSDM", image: "dead-heat.webp", frame: null, lettering: ["CS", "DM"], tagline: "Deathmatch" },
+  gungame: {
+    name: "GunGame",
+    image: "switchback.webp",
+    frame: null,
+    lettering: ["Gun", "Game"],
+    tagline: "Race to the knife",
+  },
+  war3: {
+    name: "War3FT",
+    image: "winter-squad.webp",
+    frame: WAR3_FRAME,
+    lettering: ["War3", "FT"],
+    tagline: "Counter-Strike 1.6",
+  },
+  zombie: {
+    name: "Zombie Plague",
+    image: "outbreak-squad.webp",
+    frame: "quarantine.webp",
+    lettering: ["Zombie ", "Plague"],
+    tagline: "Counter-Strike 1.6",
+  },
+} satisfies Record<string, Scene>;
+
+type SceneMode = keyof typeof scenes;
+
+/** A mode's pictures and words. Without a picture folder, only the words. */
+export type LoadingArt = Omit<Scene, "image" | "frame"> & {
+  mode: SceneMode;
+  image: string | null;
+  frame: string | null;
 };
 
 // The desktop and self-hosted builds copy these alongside the map pictures and race portraits.
@@ -13,11 +59,17 @@ export const LOADING_FILES = [
   ...new Set(Object.values(scenes).flatMap(({ image, frame }) => (frame ? [image, frame] : [image]))),
 ];
 
-/** Maps can be shared across modes. Only use a theme when the server or registry identifies it. */
-export function loadingArt(mode: ListedMode | undefined, pictures: string | undefined) {
-  if ((mode !== "csdm" && mode !== "war3" && mode !== "zombie" && mode !== "gungame") || pictures === undefined)
-    return undefined;
-  const { name, image, frame } = scenes[mode];
-  const base = pictures.replace(/\/$/, "");
-  return { mode, name, image: base + "/" + image, frame: frame && base + "/" + frame };
+/**
+ * What the loading screen shows for `mode`, with its files under `pictures`, the folder the page serves them from. Maps
+ * can be shared across modes, so a mode's own look needs a server or registry that names it. An unnamed mode gets the
+ * game's: Classic's wallpaper under Counter-Strike's name.
+ */
+export function loadingArt(mode: ListedMode | undefined, pictures: string | undefined): LoadingArt {
+  const known = mode !== undefined && mode !== "unknown";
+  const { name, image, frame, lettering, tagline }: Scene = known
+    ? scenes[mode]
+    : { ...classic, name: "Counter-Strike", lettering: ["Counter-", "Strike"], tagline: "1.6" };
+  const file = (at: string | null) =>
+    pictures === undefined || at === null ? null : `${pictures.replace(/\/$/, "")}/${at}`;
+  return { mode: known ? mode : "classic", name, lettering, tagline, image: file(image), frame: file(frame) };
 }

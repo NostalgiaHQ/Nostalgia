@@ -86,14 +86,14 @@ export function FullServerWindow({ server, why, count, wait, waited, exit, onKee
   const next = wait && !wait.trying && !count ? Math.max(0, Math.ceil((wait.nextTryAt - now) / 1000)) : 0;
 
   return (
-    <section className={`win raised ${css.window}`} role="dialog" aria-labelledby={title}>
+    <section className={`win ${css.window}`} role="dialog" aria-labelledby={title}>
       <div className="win-title">
         <LogoIcon />
         <span id={title}>{heading}</span>
       </div>
       <div className="win-body">
         {!waiting && (
-          <p className={`note ${css.note}`}>
+          <p className="note">
             {refusalNote(why, count?.slots ?? null)}
             {waited !== undefined && ` You waited ${waitClock(waited)}.`}
           </p>

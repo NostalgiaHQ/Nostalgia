@@ -53,7 +53,7 @@ to change or reuse it as above. Running the official Nostalgia Game Server relea
 ## UX and UI
 
 - **UX/UI is a top priority.** Every screen should feel polished, fast and consistent with the chosen theme
-  (Retro Panel for the game client, the glass look in `design/server-glass.html` for Nostalgia Server and the site), at
+  (the glass look in `design/server-glass.html`; Retro Panel only for Counter-Strike's in-match HUD and screens), at
   desktop and phone sizes, in light and dark modes, with keyboard access and visible focus.
 - **Options before big UI decisions.** Before building a new screen, a layout, navigation, or a major component or
   interaction, make a page of visual options under `design/` (mockups the user can compare) and let the user pick.

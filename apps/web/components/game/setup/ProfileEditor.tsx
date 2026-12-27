@@ -74,7 +74,7 @@ export function ProfileEditor({
   return (
     <dialog
       ref={dialog}
-      className={css.setup}
+      className={`glass ${css.setup}`}
       aria-labelledby={`${id}-title`}
       // Esc cancels, as the close button does.
       onCancel={(e) => {
@@ -83,7 +83,7 @@ export function ProfileEditor({
       }}
     >
       <form
-        className={`win raised ${css.window}`}
+        className={`win ${css.window}`}
         onSubmit={(e) => {
           e.preventDefault();
           if (!avatarOnly && !check.ok) return;

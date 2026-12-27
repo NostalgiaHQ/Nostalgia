@@ -32,12 +32,12 @@ export function ProfilePicker({ server, profiles, last, exitHref, onPick, onEdit
   return (
     <dialog
       ref={dialog}
-      className={`${css.setup} ${pcss.who}`}
+      className={`glass ${css.setup} ${pcss.who}`}
       aria-labelledby={`${id}-title`}
       onCancel={(e) => e.preventDefault()}
       onClose={() => reopen(dialog.current, false)}
     >
-      <div className={`win raised ${css.window}`}>
+      <div className={`win ${css.window}`}>
         <div className="win-title">
           <LogoIcon />
           <span id={`${id}-title`}>Who&apos;s playing?</span>
