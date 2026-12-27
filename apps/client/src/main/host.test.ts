@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { Probe } from "./a2s";
+import type { ListedGameServer } from "@nostalgia/protocol";
+import type { Probe } from "./probe";
 import type { GameFilesStatus } from "./game-files";
 import { createClientHost, type ClientHostOptions, LOCAL_CONTENT, PROBES_AT_ONCE } from "./host";
 import { clientPaths } from "./paths";
@@ -21,7 +22,7 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-const answer: Probe = { ping: 31, name: "Dust2 only", map: "de_dust2", players: 3, slots: 20, bots: 0 };
+const answer: Probe = { game: "cs16", ping: 31, name: "Dust2 only", map: "de_dust2", players: 3, slots: 20, bots: 0 };
 const ready: GameFilesStatus = { game: null, mapPack: true, installing: null, note: null };
 
 function setup(overrides: Partial<ClientHostOptions> = {}) {
@@ -33,6 +34,7 @@ function setup(overrides: Partial<ClientHostOptions> = {}) {
     list: {
       get: async (refresh) => ({ servers: [], generatedAt: refresh ? 2 : 1 }),
       refreshAt: () => 12_345,
+      find: () => undefined,
     },
     fetch: async () => new Response(""),
     lookup: async (name) => (name === "play.example.com" ? "198.51.100.7" : Promise.reject(Error("ENOTFOUND"))),
@@ -82,6 +84,7 @@ describe("the client host", () => {
     const progress: unknown[] = [];
     const prepared = await host.prepare("play.example.com:27016", (p) => progress.push(p));
     expect(prepared).toEqual({
+      game: "cs16",
       server: { host: "198.51.100.7", port: 27016 },
       address: "198.51.100.7:27016",
       contentBase: "content/198.51.100.7_27016/",
@@ -111,7 +114,9 @@ describe("the client host", () => {
       sync: async () => Promise.reject(Error("The server's file sound/a.wav didn't arrive whole.")),
     });
     const prepared = await host.prepare("203.0.113.5:27015");
-    expect(prepared.files).toEqual({ kind: "failed", message: "The server's file sound/a.wav didn't arrive whole." });
+    expect(prepared).toMatchObject({
+      files: { kind: "failed", message: "The server's file sound/a.wav didn't arrive whole." },
+    });
     expect(host.content("203.0.113.5_27015")).toBeDefined();
   });
 
@@ -122,5 +127,61 @@ describe("the client host", () => {
     await expect(setup().host.prepare("gone.example.com")).rejects.toThrow(
       "Couldn't find the server gone.example.com.",
     );
+  });
+});
+
+describe("a Quake III Arena server", () => {
+  const pins = ["a".repeat(64)];
+  const listed = {
+    game: "quake3",
+    address: "203.0.113.9:27960",
+    servicePort: 27023,
+    fingerprints: pins,
+  } as ListedGameServer;
+  const said: Probe = { ...answer, game: "quake3", map: "q3dm17" };
+  const listing = (...servers: ListedGameServer[]): Partial<ClientHostOptions> => ({
+    // No game files here: the server sends what its maps need.
+    gameFiles: { status: () => ready },
+    list: {
+      get: async () => ({ servers, generatedAt: 1 }),
+      refreshAt: () => 0,
+      find: (address) => servers.find((server) => server.address === address),
+    },
+    probe: async (_host, _port, game) => (game === "cs16" ? undefined : said),
+  });
+
+  it("is ready with its host's direct connection, the only place its page may reach", async () => {
+    const { host, synced } = setup(listing(listed));
+    expect(host.reachable()).toEqual([]);
+    expect(await host.prepare("203.0.113.9:27960")).toEqual({
+      game: "quake3",
+      server: { host: "203.0.113.9", port: 27960 },
+      address: "203.0.113.9:27960",
+      base: "https://203.0.113.9:27023/servers/27960/",
+      fingerprints: pins,
+      probe: said,
+    });
+    expect(host.reachable()).toEqual(["https://203.0.113.9:27023"]);
+    expect(synced).toEqual([]);
+  });
+
+  it("is asked in its own game's words", async () => {
+    const asked: unknown[] = [];
+    const { host } = setup({
+      ...listing(listed),
+      probe: async (_host, port, game) => void asked.push([port, game]) as undefined,
+    });
+    await host.probe("203.0.113.9:27960");
+    await host.probe("203.0.113.9:27961");
+    expect(asked).toEqual([
+      [27960, "quake3"],
+      [27961, undefined],
+    ]);
+  });
+
+  it("can't be joined when nobody lists it, or when it takes no connections from pages", async () => {
+    await expect(setup(listing()).host.prepare("203.0.113.9:27960")).rejects.toThrow("doesn't list this Quake III");
+    const closed = { ...listed, fingerprints: undefined };
+    await expect(setup(listing(closed)).host.prepare("203.0.113.9:27960")).rejects.toThrow("takes no players");
   });
 });

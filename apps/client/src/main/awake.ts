@@ -1,4 +1,4 @@
-// Keeps the screen awake while a match is open (the game page, game.html), so it doesn't dim or go to sleep while the
+// Keeps the screen awake while a match is open (a game's page, scheme.ts), so it doesn't dim or go to sleep while the
 // player watches a round without touching anything. The launcher lets it sleep as usual. Electron's powerSaveBlocker
 // does the keeping (main.ts); this decides when.
 import { isGamePage } from "./scheme";

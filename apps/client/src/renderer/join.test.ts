@@ -29,9 +29,10 @@ function memory(): Storage & { items: Map<string, string> } {
 }
 
 const prepared: Prepared = {
+  game: "cs16",
   address: "198.51.100.7:27016",
   contentBase: "content/198.51.100.7_27016/",
-  probe: { ping: 20, name: "Zombie night", map: "zm_pack", players: 5, slots: 24, bots: 2 },
+  probe: { game: "cs16", ping: 20, name: "Zombie night", map: "zm_pack", players: 5, slots: 24, bots: 2 },
   files: { kind: "synced" },
 };
 
@@ -64,7 +65,9 @@ describe("a join, from the launcher to the game page", () => {
     expect(await prepareJoin(client, session, request, (p) => progress.push(p))).toBe(prepared);
     expect(progress).toEqual([{ done: 1, total: 2, files: 0, of: 1 }]);
     expect(listeners).toEqual([]);
-    expect(readTicket(session)).toEqual({
+    expect(readTicket(session, "quake3")).toBeUndefined();
+    expect(readTicket(session, "cs16")).toEqual({
+      game: "cs16",
       address: "198.51.100.7:27016",
       contentBase: "content/198.51.100.7_27016/",
       profile: "p1",
@@ -72,6 +75,28 @@ describe("a join, from the launcher to the game page", () => {
       listed: true,
       server: { name: "Zombie night", map: "zm_pack", players: 5, slots: 24, region: "LT", mode: "zombie" },
     });
+  });
+
+  it("gives Quake III Arena's page the server's own connection", async () => {
+    const session = memory();
+    const quake: Prepared = {
+      game: "quake3",
+      address: "198.51.100.7:27960",
+      probe: null,
+      base: "https://198.51.100.7:27023/servers/27960/",
+      fingerprints: ["a".repeat(64)],
+    };
+    const listed = { name: "Railguns", country: "LT", mode: "q3duel" as const };
+    await prepareJoin(api(quake).api, session, { address: quake.address, profile: "p1", listed });
+    const ticket = readTicket(session, "quake3");
+    expect(ticket).toMatchObject({
+      base: quake.base,
+      fingerprints: quake.fingerprints,
+      server: { name: "Railguns", mode: "q3duel", region: "LT" },
+    });
+    expect(inviteLink(ticket!)).toBe("https://frag16.com/play/quake3/?server=198.51.100.7:27960");
+    session.setItem(JOIN_KEY, JSON.stringify({ ...ticket, base: "https://evil.test/servers/27960/" }));
+    expect(readTicket(session, "quake3")).toBeUndefined();
   });
 
   it("names a server that didn't answer by the list's name, or else its address", async () => {
@@ -82,7 +107,7 @@ describe("a join, from the launcher to the game page", () => {
       profile: "p1",
       listed: { name: "Listed", country: null, mode: "unknown" },
     });
-    expect(readTicket(session)?.server).toEqual({
+    expect(readTicket(session, "cs16")?.server).toEqual({
       name: "Listed",
       map: "",
       players: 0,
@@ -91,29 +116,30 @@ describe("a join, from the launcher to the game page", () => {
       mode: "unknown",
     });
     await prepareJoin(api(quiet).api, session, { address: "a", profile: "p1" });
-    expect(readTicket(session)?.server.name).toBe("198.51.100.7:27016");
-    expect(readTicket(session)?.listed).toBe(false);
+    expect(readTicket(session, "cs16")?.server.name).toBe("198.51.100.7:27016");
+    expect(readTicket(session, "cs16")?.listed).toBe(false);
   });
 
   it("reads no ticket that isn't one", () => {
     const session = memory();
-    expect(readTicket(session)).toBeUndefined();
-    expect(readTicket(null)).toBeUndefined();
+    expect(readTicket(session, "cs16")).toBeUndefined();
+    expect(readTicket(null, "cs16")).toBeUndefined();
     for (const text of ["{", "null", '{"address":"a"}']) {
       session.setItem(JOIN_KEY, text);
-      expect(readTicket(session)).toBeUndefined();
+      expect(readTicket(session, "cs16")).toBeUndefined();
     }
     // A content base outside content/ is refused: the page reads only what the main process serves there.
     session.setItem(
       JOIN_KEY,
       JSON.stringify({
+        game: "cs16",
         address: "a",
         contentBase: "../../etc/",
         profile: "p",
         server: { name: "", map: "", players: 0, slots: 0, region: null },
       }),
     );
-    expect(readTicket(session)).toBeUndefined();
+    expect(readTicket(session, "cs16")).toBeUndefined();
   });
 
   it("hands why a match ended to the launcher, once", () => {
@@ -139,14 +165,14 @@ describe("a link handed back from a match", () => {
 
 describe("the Esc menu's invite link", () => {
   it("is frag16.com's web play for a listed server, which anyone can open in a browser", () => {
-    expect(inviteLink({ address: "198.51.100.7:27016", listed: true })).toBe(
+    expect(inviteLink({ game: "cs16", address: "198.51.100.7:27016", listed: true })).toBe(
       "https://frag16.com/play/?server=198.51.100.7:27016",
     );
   });
 
   it("is a nostalgia:// link this app opens for a server frag16.com doesn't list, or a ticket from before", () => {
     for (const listed of [false, undefined]) {
-      const link = inviteLink({ address: "198.51.100.7:27016", listed });
+      const link = inviteLink({ game: "cs16", address: "198.51.100.7:27016", listed });
       expect(link).toBe("nostalgia://198.51.100.7:27016");
       expect(parseLink(link)).toEqual({ host: "198.51.100.7", port: 27016 });
     }

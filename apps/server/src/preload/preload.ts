@@ -1,33 +1,20 @@
 // Sandboxed preload: exposes a small, typed API to the renderer. Bundled to CommonJS, as sandboxed preloads require.
 import { contextBridge, ipcRenderer } from 'electron'
-import {
-  channels,
-  type LogEntry,
-  type NostalgiaApi,
-  type Progress,
-  type ServerState,
-  type Snapshot
-} from '../shared/types.ts'
+import type { DesktopBridge } from '../shared/desktop.ts'
 
-const invoke = (name: string) => async (arg?: unknown) => {
-  const { result, error } = (await ipcRenderer.invoke(name, arg)) as { result?: unknown; error?: string }
+async function invoke(channel: 'server' | 'fleet' | 'hide', arg?: unknown): Promise<unknown> {
+  const { result, error } = (await ipcRenderer.invoke(channel, arg)) as { result?: unknown; error?: string }
   if (error) throw Error(error)
   return result
 }
 
-const api = {
+const bridge: DesktopBridge = {
   mac: process.platform === 'darwin',
-  web: false,
-  ...Object.fromEntries(channels.map(name => [name, invoke(name)])),
-  hide: () => ipcRenderer.invoke('hide'),
-  playPage: async () => null,
-  onState: (callback: (state: ServerState) => void) =>
-    ipcRenderer.on('state', (_, data: ServerState) => callback(data)),
-  onLog: (callback: (entry: LogEntry) => void) => ipcRenderer.on('log', (_, entry: LogEntry) => callback(entry)),
-  onRefresh: (callback: (snapshot: Snapshot) => void) =>
-    ipcRenderer.on('refresh', (_, data: Snapshot) => callback(data)),
-  onProgress: (callback: (progress: Progress | null) => void) =>
-    ipcRenderer.on('progress', (_, data: Progress | null) => callback(data))
-} as unknown as NostalgiaApi
+  server: call => invoke('server', call),
+  fleet: call => invoke('fleet', call),
+  hide: () => invoke('hide'),
+  onServer: callback => void ipcRenderer.on('server', (_, news) => callback(news)),
+  onFleet: callback => void ipcRenderer.on('fleet', (_, news) => callback(news))
+}
 
-contextBridge.exposeInMainWorld('nostalgia', api)
+contextBridge.exposeInMainWorld('nostalgiaDesktop', bridge)

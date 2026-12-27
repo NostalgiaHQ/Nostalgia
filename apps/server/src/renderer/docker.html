@@ -65,54 +65,7 @@
     <div class="pane">
       <header class="head"><h2></h2><button class="round" type="button" data-close aria-label="Close" title="Close"><svg><use href="#i-x"/></svg></button></header>
       <!-- shared:appearance -->
-      <section class="scroll" data-page="files" role="tabpanel" aria-label="Game files">
-        <div class="stack" id="filesList">
-        <p class="muted">Every server in this container shares these files.</p>
-        <div class="group rows" id="gameDataRows"></div>
-          <!-- Servers that started before a game's full version arrived. -->
-          <div class="group rows" id="staleRows" role="status" hidden></div>
-        <div class="group rows">
-          <div class="setting"><span class="name">Nostalgia map pack<small id="mapPackState" role="status"></small></span><button class="btn" id="refreshMaps" type="button" aria-describedby="mapPackState" title="Download the full pack again for all servers. Running servers switch on restart.">Re-fetch maps</button></div>
-        </div>
-        </div>
-        <!-- How to bring a game's full version (docker/files.ts), in place of the rows. -->
-        <div class="stack" id="fullGame" role="group" aria-labelledby="fullGameTitle" hidden>
-          <h3 id="fullGameTitle"></h3>
-          <p class="muted" id="fullGameNeeds"></p>
-          <div class="sources">
-          <div class="group source" id="fullGameSteam"><b>I have it on Steam</b><p class="muted" id="fullGameSteamText"></p><button class="btn primary" id="fullGameUseSteam" type="button" aria-describedby="fullGameSteamText">Use Steam</button></div>
-          <div class="group source"><b>I have the files</b><p class="muted" id="fullGameWhere"></p><button class="btn primary" id="fullGameFile" type="button" aria-describedby="fullGameWhere"></button><input type="file" id="fullGameInput" accept=".pk3" aria-label="The game's main file" hidden></div>
-          </div>
-          <div class="actions"><span class="sp"></span><button class="btn" id="fullGameBack" type="button">Back</button></div>
-        </div>
-        <!-- The sign-in to Steam (docker/steam.ts), in place of the two sources. -->
-        <div class="stack steam" id="steam" role="group" aria-labelledby="steamTitle" hidden>
-          <h3 id="steamTitle">Sign in to Steam</h3>
-          <div class="scan" id="steamQr">
-            <svg class="qr" id="steamCode" role="img" aria-label="QR code to sign in to Steam" data-waiting><path/></svg>
-            <div class="stack">
-              <ol><li>Open the Steam app on your phone.</li><li>Choose Steam Guard, then scan this code.</li><li>Approve the sign-in.</li></ol>
-              <p class="muted">Your account must own <span id="steamGame"></span>. We never see your password.</p>
-            </div>
-          </div>
-          <form class="stack" id="steamAccount" hidden>
-            <p class="muted">Used once for this download, never saved.</p>
-            <div class="fields">
-              <label>Account name<input class="field" id="steamName" required maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-              <label>Password<input class="field" id="steamPassword" type="password" required maxlength="128" autocomplete="off"></label>
-              <label>Steam Guard code<input class="field" id="steamFirstCode" maxlength="8" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="If Steam asks for one"></label>
-            </div>
-            <div class="actions"><button class="btn primary" type="submit">Sign in and download</button></div>
-          </form>
-          <form class="stack" id="steamGuard" hidden>
-            <div class="fields"><label>Steam Guard code<input class="field" id="steamGuardCode" required maxlength="8" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"></label></div>
-            <div class="actions"><button class="btn primary" type="submit">Go on</button></div>
-          </form>
-          <p class="says" id="steamSays" role="status"></p>
-          <p class="muted" id="steamUnsafe" hidden>A name and password can’t be sent from here: this page came over plain HTTP, so others on the network could read them. For that, open it over HTTPS or on the machine itself.</p>
-          <div class="actions"><button class="btn" id="steamAgain" type="button" hidden>Get a new code</button><button class="btn" id="steamByName" type="button">Use name and password</button><button class="btn" id="steamByCode" type="button" hidden>Use a QR code</button><span class="sp"></span><button class="btn" id="steamBack" type="button">Back</button></div>
-        </div>
-      </section>
+      <!-- shared:files -->
       <section class="scroll" data-page="network" role="tabpanel" aria-label="Network">
         <p class="muted" id="publishNote"></p>
         <pre class="group" id="publish" aria-label="The ports: lines of a compose file"></pre>
@@ -125,33 +78,6 @@
       </section>
       <!-- shared:updates -->
     </div>
-  </dialog>
-
-  <!-- A new server, or a copy of one (docker/add-server.ts). -->
-  <dialog class="win form-window" id="serverDialog" aria-labelledby="serverDialogTitle">
-    <form method="dialog" id="serverForm">
-      <header class="head"><h2 id="serverDialogTitle">Add a server</h2><button class="round" type="button" data-close aria-label="Close" title="Close"><svg><use href="#i-x"/></svg></button></header>
-      <div class="scroll">
-        <div class="modes" id="addTiles"></div>
-        <div class="fields">
-          <label class="grow">Name<input class="field" id="newName" required maxlength="48" autocomplete="off" spellcheck="false"></label>
-          <label>Port<input class="field" id="newPort" type="number" min="1024" max="65535" required aria-describedby="portCheck"></label>
-          <label>Players<input class="field" id="newSlots" type="number" min="2" max="32" required></label>
-          <label class="wide">Start from<select class="field" id="newFrom"></select></label>
-        </div>
-        <p class="note err" id="serverError" role="alert" hidden></p>
-      </div>
-      <footer class="foot"><span class="port-check" id="portCheck" role="status"></span><button class="btn sm" id="usePort" type="button" hidden></button><span class="sp"></span><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" id="serverSubmit">Add server</button></footer>
-    </form>
-  </dialog>
-
-  <dialog class="win confirm-window" id="deleteDialog" aria-labelledby="deleteTitle">
-    <form method="dialog">
-      <h2 id="deleteTitle">Delete server</h2>
-      <p id="deleteText"></p>
-      <p class="muted">Its settings, maps, plugins and admins go with it. The game files stay, for the other servers.</p>
-      <div class="actions"><span class="sp"></span><button class="btn" value="cancel" autofocus>Keep it</button><button class="btn danger" value="delete">Delete</button></div>
-    </form>
   </dialog>
 
   <dialog class="win confirm-window admin-window" id="lockWindow" aria-labelledby="lockTitle">

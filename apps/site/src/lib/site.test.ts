@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CLIENT_APPS, clientLink, RELEASES, SERVER_APPS, webLink } from "./site";
+import { CLIENT_APPS, clientLink, RELEASES, SERVER_APPS, waysIn, webLink } from "./site";
 
 type Builder = { build: Record<"mac" | "win" | "linux", { target: string; artifactName: string }> };
 const builder = (app: string) =>
@@ -44,4 +44,12 @@ describe("Play on downloaded client", () => {
     expect(clientLink("203.0.113.7:27015")).toBe("nostalgia://203.0.113.7:27015");
     expect(clientLink("play.example.com:27016")).toBe("nostalgia://play.example.com:27016");
   });
+});
+
+it("offers the ways in that a listed server has", () => {
+  const fingerprints = ["a".repeat(64)];
+  expect(waysIn({ game: "cs16", fingerprints })).toEqual({ web: true, client: true });
+  expect(waysIn({ game: "cs16" })).toEqual({ web: false, client: true });
+  expect(waysIn({ game: "quake3", fingerprints })).toEqual({ web: true, client: true });
+  expect(waysIn({ game: "quake3", fingerprints: [] })).toEqual({ web: false, client: false });
 });

@@ -1,6 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { startSetup } from "@/lib/quake3/setup";
+import { GameMenu } from "./GameMenu";
 import { LicenceText, LicenceWindow } from "./LicenceWindow";
 import { busyWords } from "./OwnFileCard";
 import { megabytes, speedAt, stepState, timeLeft, waited } from "./progress";
@@ -71,6 +73,35 @@ it("the player's own file fills the bar once over its check and its copy", () =>
     0, 0.5, 0.5, 1,
   ]);
   expect(busyWords({ step: "checking", bytes: 221_000_000 }, 479_493_658).count).toBe("221 of 479 MB");
+  expect(busyWords({ step: "keeping", bytes: 0 }, 200).title).toBe("Keeping it in this browser");
+  expect(busyWords({ step: "keeping", bytes: 0 }, 200, "Nostalgia").title).toBe("Keeping it in Nostalgia");
+});
+
+describe("the Esc menu", () => {
+  const nothing = () => {};
+  const props = {
+    server: "Railgun Lounge",
+    map: "q3dm17",
+    fps: 60,
+    ping: 20,
+    setup: startSetup(() => 0),
+    box: { width: 1440, height: 900, ratio: 2 },
+    invite: "",
+    onChange: nothing,
+    onResume: nothing,
+    onLeave: nothing,
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("offers full screen on a page, and quitting in the game client instead", () => {
+    vi.stubGlobal("document", { fullscreenEnabled: true, addEventListener: nothing, removeEventListener: nothing });
+    const page = renderToStaticMarkup(createElement(GameMenu, { ...props, onFullscreen: nothing }));
+    expect(page).toContain("Full screen");
+    expect(page).not.toContain("Quit Nostalgia");
+    const client = renderToStaticMarkup(createElement(GameMenu, { ...props, quit: { run: nothing, keys: "⌘Q" } }));
+    expect(client).not.toContain("ull screen");
+    expect(client).toContain("Quit Nostalgia<kbd>⌘Q</kbd>");
+  });
 });
 
 describe("the licence of the game files", () => {

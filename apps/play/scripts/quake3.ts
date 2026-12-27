@@ -88,6 +88,17 @@ Their source code: https://github.com/${QUAKE3_ENGINE_REPOSITORY}/tree/${release
 
 ${licence}`;
 
+/** Copies the browser engine and its licence into `out`, beside the page that starts it. */
+export async function copyQuake3Engine(repo: string, out: string): Promise<void> {
+  const engine = process.env[ENGINE_ENV] || (await pinnedEngine(join(repo, ".cache", "vendor")));
+  checkEngine(engine);
+  for (const file of ENGINE_FILES) copyFileSync(join(engine, file), join(out, file));
+  // A build of one's own has none, and isn't passed on.
+  const licence = join(engine, "COPYING.txt");
+  if (existsSync(licence))
+    writeFileSync(join(out, LICENCE_FILE), licenceText(readFileSync(licence, "utf8"), QUAKE3_ENGINE_PIN));
+}
+
 /**
  * Copies what the page's bundle doesn't make into `out`: the page (`html`, or the one Nostalgia Server serves), the engine
  * with its licence, and the modes' pictures.
@@ -97,13 +108,7 @@ export async function copyQuake3Page(
   out: string,
   html = readFileSync(join(repo, "apps", "play", "src", "quake3", "index.html"), "utf8"),
 ): Promise<void> {
-  const engine = process.env[ENGINE_ENV] || (await pinnedEngine(join(repo, ".cache", "vendor")));
-  checkEngine(engine);
-  for (const file of ENGINE_FILES) copyFileSync(join(engine, file), join(out, file));
-  // A build of one's own has none, and isn't passed on.
-  const licence = join(engine, "COPYING.txt");
-  if (existsSync(licence))
-    writeFileSync(join(out, LICENCE_FILE), licenceText(readFileSync(licence, "utf8"), QUAKE3_ENGINE_PIN));
+  await copyQuake3Engine(repo, out);
   writeFileSync(join(out, "index.html"), html);
   for (const { picture } of quake3.modes) {
     if (!picture) continue;

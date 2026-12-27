@@ -1,9 +1,10 @@
 # Nostalgia game client
 
-A desktop app (Electron) for playing on the servers in frag16.com's list. It runs Nostalgia's WebAssembly engine with the
-web app's game screen (`apps/web` `components/game`), every Nostalgia overlay included. The game's datagrams go straight
-to the server over UDP from the main process, with no WebSocket bridge, so it joins any server in the list across the
-internet.
+A desktop app (Electron) for playing on the servers in frag16.com's list, Counter-Strike 1.6 and Quake III Arena. Each
+game runs in its own WebAssembly engine, on a page of its own, with the web app's screen for it (`apps/web`
+`components/game` and `components/quake3`). Counter-Strike's datagrams go straight to the server over UDP from the main
+process, so it joins any server in the list across the internet. Quake III Arena's go over WebTransport from the page to
+the server's host, as in the browser.
 
 ## Download
 
@@ -15,30 +16,39 @@ From the [latest release](https://github.com/NostalgiaHQ/Nostalgia/releases/late
 | macOS (Apple Silicon) | [nostalgia-client-macos-arm64.dmg](https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-macos-arm64.dmg) |
 | Linux (x64) | [nostalgia-client-linux-x64.AppImage](https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-linux-x64.AppImage) |
 
-The installers aren't signed yet: on macOS right-click the app and choose **Open** the first time, on Windows choose
+The installers aren't signed: on macOS right-click the app and choose **Open** the first time, on Windows choose
 **More info › Run anyway** if SmartScreen stops the installer, and on Linux make the AppImage executable. CI builds
 them for every release of Nostalgia Server, under the same version (`.github/workflows/ci.yml`, the `client` job).
 
 ## What it does
 
-- **Game files.** On the first run it uses Half-Life from Steam where it's installed: Steam's own folders and every
+- **Counter-Strike's files.** The first join that needs them opens Game files, and goes on once they're here; the top
+  bar opens it too. It uses Half-Life from Steam where it's installed: Steam's own folders and every
   library they list, read where they are. A folder the player chose comes first. Without either, it downloads
   SteamCMD from Valve, and with it the Half-Life dedicated server's files (app 90 with Counter-Strike, signed in
   anonymously), into its own folder, about 600 MB. Then it fetches Nostalgia's map pack, the release Nostalgia Server pins.
   See `src/main/game-files.ts`.
-- **Servers.** frag16.com's list (`GET /api/servers`), fetched at most every 30 seconds, with each server's ping and
-  players asked over UDP (A2S_INFO, A2S_PLAYER), as a game's server browser does.
-- **Joining.** Before a join it fetches the server's own files (sounds, models, maps of its plugins) from a Nostalgia
+- **Quake III Arena's files.** Nothing to install: the server's host sends the packs its maps need over the connection
+  the game then plays on, and Chromium's Cache Storage keeps them (`src/renderer/quake3/main.tsx`). A host that may not
+  send the full game asks for the player's own `pak0.pk3`.
+- **Servers.** frag16.com's list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
+  each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/quake3.ts`), as a
+  game's server browser does.
+- **Joining Counter-Strike.** Before a join it fetches the server's own files (sounds, models, maps of its plugins) from a Nostalgia
   Server's game port (`GET /nostalgia/files`), checked by SHA-256. The game then reads every file from this computer
   through `app://nostalgia/content/<server>/`, so nothing downloads while it loads. What the engine still asks the server
   for as it joins (Valve's own sounds and models a plugin precaches, mostly) the game page answers from this computer
   too (`apps/web/lib/game/engine/downloads.ts`). The game opens in full screen, Esc kept for the game; leaving it brings the
   launcher back in its window. The client keeps the display awake during a match (`src/main/awake.ts`) and asks
   Chromium to use the faster GPU on machines with two (`src/main/chromium.ts`).
-- **nostalgia:// links.** frag16.com's **Play with client** opens `nostalgia://<address>:<port>`. The link opens the app on
+- **Joining Quake III Arena.** The list has the fingerprints of the certificate the host serves WebTransport with, and
+  the join asks for the list again so they're current. Only `quake3.html` may connect anywhere, and only to hosts a join
+  got ready (`src/main/scheme.ts`, `pagePolicy`). A Nostalgia Server takes the app's origin, `app://nostalgia`, beside the
+  site's (`packages/protocol/src/webPlay.ts`).
+- **nostalgia:// links.** frag16.com's **Play on downloaded client** opens `nostalgia://<address>:<port>`. The link opens the app on
   that server; the player still presses Join.
 - **Profiles.** The player profiles the play page has, kept in the app: each holds its name, spray, crosshair, mouse,
-  graphics and admin password. **Who's playing?** shows them as tiles: pick yours, then Next. A new profile opens in
+  graphics and admin password, and its Quake III Arena settings (`src/renderer/quake3/settings.ts`). **Who's playing?** shows them as tiles: pick yours, then Next. A new profile opens in
   its settings, to set it up before it plays.
 - **Pins.** A server's pin keeps it at the top of the list, even when frag16.com no longer lists it.
 
@@ -48,8 +58,8 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
 |---|---|
 | `src/main` | The main process: game files, the server list and probes, a join's files and content, UDP links, `app://`, the update check |
 | `src/preload` | The sandboxed preload: `window.nostalgia` (`src/shared/api.ts`) |
-| `src/renderer` | The pages: the launcher (`index.html`) and the game page (`game.html`) |
-| `scripts/build.ts` | Bundles everything into `dist/`, with the engine, the client build and the map pictures |
+| `src/renderer` | The pages: the launcher (`index.html`), Counter-Strike (`game.html`) and Quake III Arena (`quake3.html`) |
+| `scripts/build.ts` | Bundles everything into `dist/`, with the engines, the client build and the maps' and modes' pictures |
 
 The main process reads some of Nostalgia Server's own modules directly (SteamCMD, the map pack, A2S parsing), as
 `apps/play` does.

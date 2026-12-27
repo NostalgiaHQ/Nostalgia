@@ -1,6 +1,6 @@
 // Where the site's links go: the repository, its releases and the sponsor pages, and the site's own sections.
 
-import type { ListedGame } from "@nostalgia/protocol";
+import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 
 export const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
 export const RELEASES = `${REPO}/releases`;
@@ -68,3 +68,12 @@ export const TABS: readonly { id: Section; label: string; href: string }[] = [
   { id: "downloads", label: "Downloads", href: "/downloads/" },
   { id: "docs", label: "Docs", href: "/docs/" },
 ];
+
+/**
+ * How a listed server can be joined from here. The browser needs the server's certificate fingerprints; so does the game
+ * client for Quake III Arena, which it joins as the browser does. Counter-Strike's it reaches over UDP, always.
+ */
+export function waysIn({ game, fingerprints }: Pick<ListedGameServer, "game" | "fingerprints">) {
+  const web = Boolean(fingerprints?.length);
+  return { web, client: web || game === "cs16" };
+}

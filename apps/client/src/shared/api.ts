@@ -1,17 +1,17 @@
 // What the preload (src/preload/preload.ts) gives the window as `window.nostalgia`, and the IPC channels behind it. The
 // window asks; the main process (src/main/main.ts) answers from the computer: game files, frag16.com's list, UDP to
 // game servers. Nothing here lets the page reach any other file, address or program.
-import type { ListedServer } from "@nostalgia/protocol";
-import type { Probe, ProbedPlayer } from "../main/a2s";
+import type { ListedGameServer } from "@nostalgia/protocol";
 import type { GameFilesStatus } from "../main/game-files";
+import type { Probe, ProbedPlayer } from "../main/probe";
 import type { SyncProgress } from "../main/server-files";
 import type { ClientUpdates } from "./updates";
 
-export type { ClientUpdates, GameFilesStatus, ListedServer, Probe, ProbedPlayer, SyncProgress };
+export type { ClientUpdates, GameFilesStatus, ListedGameServer, Probe, ProbedPlayer, SyncProgress };
 
 /** frag16.com's list as the client last fetched it. */
 export type ServerListView = {
-  servers: ListedServer[];
+  servers: ListedGameServer[];
   /** When frag16.com made the list, or 0 before any fetch worked. */
   generatedAt: number;
   /** Why the last fetch failed, while the list shown is an older one (or none). */
@@ -20,20 +20,28 @@ export type ServerListView = {
   refreshAt: number;
 };
 
-/** What a join needs before the game opens: the server's own files here, and where the game reads its content. */
+/** What a join needs before the game opens. */
 export type Prepared = {
-  /** The server's address as ip:port, the address the game's link opens. */
+  /** The server's address as ip:port. */
   address: string;
+  /** What the server said when asked just now, or null when it didn't answer. */
+  probe: Probe | null;
+} & (PreparedCs16 | PreparedQuake3);
+
+/** Counter-Strike: the server's own files are here, and the game page's link opens `address`. */
+type PreparedCs16 = {
+  game: "cs16";
   /** Where the game page reads the server's content (the content protocol), relative to the page. */
   contentBase: string;
-  /** The server answered A2S_INFO: what it said, or null when it didn't answer. */
-  probe: Probe | null;
   /**
    * The server's own files: here (`synced`), not listed by the server (not a Nostalgia Server, or an older one), or not
    * fetched, with why. Either way the game joins, and its own downloads fill what's missing, slowly.
    */
   files: { kind: "synced" | "unlisted" } | { kind: "failed"; message: string };
 };
+
+/** Quake III Arena: where the server's host takes the page's connection (WebTransport), and its certificates. */
+type PreparedQuake3 = { game: "quake3"; base: string; fingerprints: string[] };
 
 /** Calls `callback` for each event, until the function returned is called. */
 type Subscribe<T extends unknown[]> = (callback: (...args: T) => void) => () => void;
@@ -52,7 +60,7 @@ export type ClientApi = {
   };
   servers: {
     list(refresh?: boolean): Promise<ServerListView>;
-    /** A2S_INFO to `address` (host:port): its ping and what it says now, or null when it doesn't answer. */
+    /** Asks the server at `address` (host:port) about itself: its ping and what it says, or null for no answer. */
     probe(address: string): Promise<Probe | null>;
     players(address: string): Promise<ProbedPlayer[] | null>;
   };
@@ -63,10 +71,10 @@ export type ClientApi = {
     onLink: Subscribe<[]>;
   };
   game: {
-    /** Gets the server at `address` ready: its own files fetched, and its content set up for the game page. */
+    /** Gets the server at `address` ready to join, in its game's way. */
     prepare(address: string): Promise<Prepared>;
     onPrepare: Subscribe<[SyncProgress]>;
-    /** Opens a UDP link to `address` (ip:port, as prepare gave it). Resolves with its id once it can send. */
+    /** Opens a UDP link to the Counter-Strike server at `address` (ip:port, as prepare gave it). Resolves with its id once it can send. */
     open(address: string): Promise<number>;
     send(id: number, datagram: Uint8Array): void;
     close(id: number): void;

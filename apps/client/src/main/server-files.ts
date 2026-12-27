@@ -14,7 +14,7 @@ import {
   type ServerFile,
   ServerFiles,
 } from "@nostalgia/protocol";
-import { inTurns } from "./a2s";
+import { inTurns } from "./turns";
 import { formatAddress, type ServerAddress } from "./link";
 
 /** At most this much of a server's own files, in bytes: a server's plugins and maps, not a second game. */

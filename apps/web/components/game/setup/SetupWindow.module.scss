@@ -48,6 +48,12 @@
     display: grid;
     gap: 3px;
   }
+  // The games' names, where the window has settings for two.
+  h3 {
+    margin: 10px 12px 2px;
+    font: bold 11px var(--title);
+    color: var(--muted);
+  }
   button {
     display: flex;
     width: 100%;

@@ -47,6 +47,13 @@ export type Quake3ScreenProps = {
   look: () => Promise<{ map: string; players: number } | null>;
   invite: string;
   exit: { href: string; label: string };
+  /** What the game client does its own way: the player has chosen and pressed Join before this page opens. */
+  client?: Quake3Client;
+};
+
+export type Quake3Client = {
+  /** Closes the app, from the Esc menu. The window plays full screen by itself, so nothing here offers that. */
+  quit: { run: () => void; keys?: string };
 };
 
 const NOT_STARTED: SessionView = { step: "engine", files: null, played: false, fps: 0, ping: 0, reason: null };
@@ -65,7 +72,7 @@ const boxOf = (canvas: HTMLCanvasElement | null): Box => ({
 });
 
 export function Quake3Screen(props: Quake3ScreenProps) {
-  const { server, picture, own, licence, keep, open, look, invite, exit } = props;
+  const { server, picture, own, licence, keep, open, look, invite, exit, client } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [setup, setSetup] = useState(props.setup);
   /** Where the player's own file is: in this browser, in the page while it is open, or not here yet. */
@@ -120,7 +127,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
       if (isFullscreenShortcut(e)) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (!e.repeat) void toggleFullscreen();
+        if (!e.repeat && !client) void toggleFullscreen();
         return;
       }
       // The licence window closes itself on Esc, and the guard above keeps the key from the engine.
@@ -133,7 +140,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
     };
     window.addEventListener("keydown", onKey, { capture: true });
     return () => window.removeEventListener("keydown", onKey, { capture: true });
-  }, [session, playing, menu, reading, openMenu, resume]);
+  }, [session, playing, menu, reading, openMenu, resume, client]);
 
   // The player took the mouse back, or left full screen by themselves: they are after a menu.
   useEffect(() => {
@@ -179,6 +186,14 @@ export function Quake3Screen(props: Quake3ScreenProps) {
     keep(chosen);
     setSession(open(chosen, boxOf(canvas.current), canvas.current));
   };
+  // Joined from the launcher: nothing is left to ask, but for a file the player has to bring.
+  const join = useRef(play);
+  join.current = play;
+  const goes = client !== undefined && (!own || ownAt !== null);
+  useEffect(() => {
+    if (goes) join.current(setup);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, as the setup is when it may start
+  }, [goes]);
   const leave = () => {
     void (session?.leave() ?? Promise.resolve()).then(() => window.location.assign(exit.href));
   };
@@ -226,17 +241,24 @@ export function Quake3Screen(props: Quake3ScreenProps) {
             </dl>
           </div>
           {!session && own && !ownAt ? (
-            <OwnFileCard file={own} onAdded={(kept) => setOwnAt(kept ? "browser" : "page")} exit={exit} />
+            <OwnFileCard
+              file={own}
+              onAdded={(kept) => setOwnAt(kept ? "browser" : "page")}
+              exit={exit}
+              keeper={client ? "Nostalgia" : "browser"}
+            />
           ) : !session ? (
-            <SetupCard setup={setup} box={box} onChange={change} onPlay={play}>
-              {own && (
-                <OwnFileRow
-                  name={own.name}
-                  kept={ownAt === "browser"}
-                  onRemove={() => void own.remove().then(() => setOwnAt(null))}
-                />
-              )}
-            </SetupCard>
+            client ? null : (
+              <SetupCard setup={setup} box={box} onChange={change} onPlay={play}>
+                {own && (
+                  <OwnFileRow
+                    name={own.name}
+                    kept={ownAt === "browser"}
+                    onRemove={() => void own.remove().then(() => setOwnAt(null))}
+                  />
+                )}
+              </SetupCard>
+            )
           ) : view.step === "ended" ? (
             <section className={css.card} role="alert">
               <h2>The game has ended</h2>
@@ -261,7 +283,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
             <i />
             {view.ping} ms
           </p>
-          {!fullscreen && (
+          {!fullscreen && !client && (
             <div className={css.rounds}>
               <button type="button" aria-label="Menu" title="Menu (Esc)" onClick={openMenu}>
                 <MenuIcon />
@@ -294,7 +316,8 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           box={box}
           invite={invite}
           onChange={change}
-          onFullscreen={() => void toggleFullscreen().then(resume)}
+          onFullscreen={client ? undefined : () => void toggleFullscreen().then(resume)}
+          quit={client?.quit}
           onResume={resume}
           onLeave={leave}
         />

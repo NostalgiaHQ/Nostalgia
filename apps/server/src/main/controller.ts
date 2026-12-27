@@ -24,6 +24,7 @@ import { playServer } from '../web/play.ts'
 import { createGamePort } from './game-port.ts'
 import { createPackStore, type PackStore } from './pack-store.ts'
 import { createRegistry, statusOf } from './registry.ts'
+import type { SiteState } from './site-content.ts'
 import { Server } from './server.ts'
 import { createUpdates, type UpdateCheck } from './updates.ts'
 
@@ -41,15 +42,12 @@ export type Host = {
   /** One shared download and installed folder across the container. */
   packs?: PackStore
   hasTray: boolean
-  /** Game data to use when no settings were saved yet, if that folder exists. */
-  defaultFolder?: string
-  /** Asks for a game folder. A host without it keeps the folder it starts with. */
-  pick?: () => Promise<string | undefined>
   /** SteamCMD (its path, after any interpreter), where this host can download the game data with it. */
   steam?: readonly string[]
   /** Settings this host decides, which saved settings never change. `localAdmin` is Counter-Strike's. */
   fixed?: Partial<Pick<CommonSettings, 'folder' | 'lan' | 'listed'>> & { localAdmin?: boolean }
-  /** The game folder this host decides for each game's servers, which comes before `fixed.folder`. */
+  /** The game folder this host decides for each game's servers, which comes before `fixed.folder`. `moved` has the
+   * controller ask again. */
   folder?: (game: GameId) => string
   /** Called whenever what the host shows about the server outside the window may have changed. */
   changed?: () => void
@@ -101,8 +99,6 @@ export function createController(host: Host) {
       const previous: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
       settings = validate(previous, pack())
       read = { previous: (previous ?? {}) as Record<string, unknown>, checked: settings }
-    } else if (host.defaultFolder && fs.existsSync(host.defaultFolder)) {
-      settings.folder = host.defaultFolder
     }
   } catch {
     server.log('Could not read settings. Using defaults.', 'error')
@@ -110,9 +106,9 @@ export function createController(host: Host) {
   // A server keeps the game its settings name. Everything this controller knows of the game, it asks these two.
   const driver = driverOf(settings.game)
   /** What the host decides of this server's settings. */
-  const fixed = { ...host.fixed, ...(host.folder ? { folder: host.folder(settings.game) } : {}) }
+  const fixed = () => ({ ...host.fixed, ...(host.folder ? { folder: host.folder(settings.game) } : {}) })
   const sharedData = host.gameData?.(settings.game)
-  settings = { ...settings, ...fixed }
+  settings = { ...settings, ...fixed() }
   const control: GameControl<Settings> = driver.control({
     root,
     bundle,
@@ -120,7 +116,7 @@ export function createController(host: Host) {
     dir: path.dirname(file),
     server,
     settings: () => settings,
-    fixed,
+    fixed: fixed(),
     adverts: host.adverts,
     save: next => (settings = saveAndRefresh(file, root, next, !!server.run, pack())),
     snapshot: () => snapshot(),
@@ -129,7 +125,6 @@ export function createController(host: Host) {
   })
   let installation: Promise<void> | null = null
   let abort: AbortController | undefined
-  let selectedFolder: string | undefined
   let gameDownload = false
   let closing = false
 
@@ -180,17 +175,15 @@ export function createController(host: Host) {
     const { own, packFiles } = served()
     // Only a listed server has anything for frag16.com's play page.
     const dir = listed && host.registry ? host.directDir : undefined
-    const site = !dir
-      ? undefined
-      : control.site
-        ? control.site()
-        : {
-            dir,
-            game: running().folder,
-            server: own,
-            pack: packFiles,
-            running: () => playServer({ state: server.state, settings: running() })
-          }
+    const folders = !!dir && { dir, game: running().folder, server: own, pack: packFiles }
+    const counterStrike = folders
+      ? (): SiteState => ({
+          game: 'cs16',
+          folders,
+          server: playServer({ state: server.state, settings: running() })
+        })
+      : undefined
+    const site = counterStrike && (control.site ?? counterStrike)
     const bind = lan ? '0.0.0.0' : '127.0.0.1'
     const open = shared
       ? await shared.attach(port, bind, routes, site, registry.refresh, host.install === 'docker').then(
@@ -257,6 +250,7 @@ export function createController(host: Host) {
       mapPack: packs.view(pack()),
       installed: driver.runtime.installed(root),
       engineOutdated: driver.runtime.outdated(root),
+      installing: !!installation,
       address: address(),
       state: server.state,
       logs: server.logs,
@@ -276,12 +270,13 @@ export function createController(host: Host) {
   }
 
   function requireIdle() {
-    if (server.run || installation || closing || sharedData?.downloading())
-      throw Error('Wait for the current operation to finish.')
+    if (server.run || installation || closing) throw Error('Wait for the current operation to finish.')
   }
 
   function start() {
     requireIdle()
+    // The game's files are still on their way. An engine may come at the same time: it has its own folder.
+    if (sharedData?.downloading()) throw Error('Wait for the current operation to finish.')
     if (settings.port === shared?.port)
       throw Error('Choose a different game port. This port is reserved for web play and downloads.')
     return server.start(settings)
@@ -336,13 +331,6 @@ export function createController(host: Host) {
 
   const common: Partial<Record<Channel, (arg: unknown) => unknown>> = {
     snapshot,
-    browse: async () => {
-      requireIdle()
-      if (!host.pick) throw Error('This server keeps its game data where it started.')
-      const folder = await host.pick()
-      if (folder) selectedFolder = folder
-      return folder
-    },
     save: input => {
       if (server.state.status !== 'Online') requireIdle()
       const checked = validate(input, pack())
@@ -350,7 +338,7 @@ export function createController(host: Host) {
       const clash = checked.port === settings.port ? undefined : host.portProblem?.(checked.port)
       if (checked.port === shared?.port) throw Error('This port is reserved for web play and downloads.')
       if (clash) throw Error(clash)
-      const next: Settings = { ...control.incoming(checked, input), ...fixed }
+      const next: Settings = { ...control.incoming(checked, input), ...fixed() }
       if (
         server.run &&
         (STARTUP.some(key => settings[key] !== next[key]) ||
@@ -359,8 +347,7 @@ export function createController(host: Host) {
         throw Error('Stop the server to change startup settings.')
       }
       control.check(next)
-      if (next.folder !== settings.folder && next.folder !== selectedFolder)
-        throw Error('Use Browse to choose game data.')
+      if (next.folder !== settings.folder) throw Error('A server keeps its game files where its host has them.')
       if (next.folder) checkMaps(next)
       settings = saveAndRefresh(file, root, next, !!server.run, pack())
       control.saved?.()
@@ -381,7 +368,7 @@ export function createController(host: Host) {
       const shared = sharedData
       if (shared) {
         if (driver.hasData(settings.folder)) return snapshot()
-        if (server.run || installation || closing) throw Error('Wait for the current operation to finish.')
+        if (server.run || closing) throw Error('Wait for the current operation to finish.')
         try {
           await shared.download(server.log.bind(server))
         } catch (error) {
@@ -439,6 +426,7 @@ export function createController(host: Host) {
   if (!host.packs) packs.start()
 
   return {
+    root,
     server,
     handlers,
     pack,
@@ -453,6 +441,12 @@ export function createController(host: Host) {
     installing: () => !!installation,
     /** A download or the game server is running. */
     active: () => !!(server.run || installation || (!host.packs && packs.view().downloading)),
+    /** Takes the game folder its host has now, while the server is stopped. */
+    moved: () => {
+      settings = { ...settings, ...fixed() }
+      if (fs.existsSync(file)) saveSettings(file, settings, pack())
+      changed()
+    },
     /** Starts the server unless something else runs; for menus outside the window. */
     startIfIdle: () => {
       if (!server.run && !installation && !closing) void start()

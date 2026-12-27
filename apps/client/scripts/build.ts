@@ -2,19 +2,25 @@
 //   main.mjs        the main process (src/main), ES modules: the map pack's fetcher it shares with Nostalgia Server
 //                   (apps/server/scripts/fetch-maps.ts) awaits at its top level, which CommonJS can't hold
 //   preload.cjs     the preload (src/preload), CommonJS, as sandboxed preloads require
-//   ui/             the pages: index.html (the launcher) and game.html (the game page), their scripts and styles, with
-//                   the bundled packages' licences in *.LEGAL.txt, and maps/, the map pictures (apps/site/public/maps)
+//   ui/             the pages: index.html (the launcher), game.html (Counter-Strike's page) and quake3.html (Quake III
+//                   Arena's), their scripts and styles, with the bundled packages' licences in *.LEGAL.txt; maps/, the
+//                   map pictures (apps/site/public/maps); art/, the modes' (apps/server/src/assets/art), with
+//                   small square ones in art/small; and ioquake3,
+//                   the engine quake3.html starts, with its licence
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
 //   base-files.txt  game files any match opens (packages/content)
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { build, type BuildOptions, type Plugin } from "esbuild";
 import * as sass from "sass";
+import sharp from "sharp";
 import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
 import { copyMapPictures } from "../../play/scripts/pictures";
-import { PICTURES } from "../src/renderer/pictures";
+import { copyQuake3Engine } from "../../play/scripts/quake3";
+import { ART_NAMES, THUMB_SIZE } from "../../site/src/lib/games";
+import { ART, PICTURES } from "../src/renderer/pictures";
 
 const app = resolve(import.meta.dirname, "..");
 const repo = resolve(app, "../..");
@@ -75,6 +81,7 @@ mkdirSync(ui, { recursive: true });
 const pages = [
   ["launcher/main.tsx", "launcher.js", "index.html"],
   ["game/main.tsx", "game.js", "game.html"],
+  ["quake3/main.tsx", "quake3.js", "quake3.html"],
 ] as const;
 await Promise.all([
   build({
@@ -95,6 +102,19 @@ await Promise.all([
 ]);
 for (const [, , html] of pages) copyFileSync(join(app, "src", "renderer", html), join(ui, html));
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(ui, PICTURES));
+const art = join(repo, "apps", "server", "src", "assets", "art");
+cpSync(art, join(ui, ART), { recursive: true });
+// Cut as frag16.com's are (apps/site/src/pages/art).
+mkdirSync(join(ui, ART, "small"));
+await Promise.all(
+  ART_NAMES.map((name) =>
+    sharp(join(art, `${name}.webp`))
+      .resize(THUMB_SIZE, THUMB_SIZE, { fit: "cover", position: "attention" })
+      .webp({ quality: 72 })
+      .toFile(join(ui, ART, "small", `${name}.webp`)),
+  ),
+);
+await copyQuake3Engine(repo, ui);
 copyFileSync(join(repo, "packages", "content", "data", "base-files.txt"), join(dist, "base-files.txt"));
 
 // The engine's and the client's files, in the folders the main process reads them from (src/main/host.ts).

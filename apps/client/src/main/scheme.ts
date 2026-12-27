@@ -6,17 +6,18 @@ import { createReadStream, promises as fs } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
 import type { ContentReply } from "@nostalgia/content/node";
-import { COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
+import { CLIENT_ORIGIN, COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
 import type { ServerContent } from "./content";
 
-export const APP_SCHEME = "app";
-export const APP_HOST = "nostalgia";
-export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
-/** The game page, which plays full screen; the launcher is index.html. */
-export const GAME_PAGE = `${APP_ORIGIN}/game.html`;
+export const APP_ORIGIN = CLIENT_ORIGIN;
+export const [APP_SCHEME, APP_HOST] = CLIENT_ORIGIN.split("://") as [string, string];
+/** Quake III Arena's page, the one page that connects to a server itself. */
+const QUAKE3_PAGE = "quake3.html";
+/** The pages that play a game, full screen; the launcher is index.html. */
+const GAME_PAGES = ["game.html", QUAKE3_PAGE].map((page) => `${APP_ORIGIN}/${page}`);
 
-/** Whether the window is on the game page at `url`, whatever its query or hash. */
-export const isGamePage = (url: string): boolean => url.split(/[?#]/, 1)[0] === GAME_PAGE;
+/** Whether the window is on a game's page at `url`, whatever its query or hash. */
+export const isGamePage = (url: string): boolean => GAME_PAGES.includes(url.split(/[?#]/, 1)[0]!);
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -35,23 +36,25 @@ const TYPES: Record<string, string> = {
 
 /**
  * The pages' policy. The engine evaluates the JavaScript its WebAssembly side modules carry (Emscripten's EM_ASM), so
- * scripts need 'unsafe-eval'; they still come from this origin alone. The page reaches nothing outside it: frag16.com
- * and the game servers are the main process's to reach.
+ * scripts need 'unsafe-eval'; they still come from this origin alone. A page reaches nothing outside it but the hosts in
+ * `reach`: frag16.com and Counter-Strike's servers are the main process's to reach, and Quake III Arena's page connects
+ * to the hosts of the servers got ready for it (host.ts), no other.
  */
-export const PAGE_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "media-src 'self' blob:",
-  "font-src 'self' data:",
-  "connect-src 'self' blob: data:",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "frame-ancestors 'none'",
-].join("; ");
+export const pagePolicy = (reach: readonly string[] = []): string =>
+  [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "font-src 'self' data:",
+    ["connect-src 'self' blob: data:", ...reach].join(" "),
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+  ].join("; ");
 
 const COMMON = { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-cache" };
 
@@ -102,12 +105,19 @@ export type SchemeOptions = {
   fetchCountry?: (url: string, init: RequestInit) => Promise<Response>;
   /** The pages' folder. */
   ui: string;
+  /** The hosts Quake III Arena's page may connect to. */
+  reachable?: () => readonly string[];
   /** The content of the server whose folder is named `server` (paths.ts serverFolder), once a join prepared it. */
   content: (server: string) => ServerContent | undefined;
 };
 
 /** Answers the window's requests to app://nostalgia (Electron's protocol.handle). */
-export function createAppScheme({ ui, content, fetchCountry }: SchemeOptions): (request: Request) => Promise<Response> {
+export function createAppScheme({
+  ui,
+  content,
+  fetchCountry,
+  reachable = () => [],
+}: SchemeOptions): (request: Request) => Promise<Response> {
   return async (request) => {
     const url = new URL(request.url);
     if (url.host !== APP_HOST) return plain(404, "Not found");
@@ -140,6 +150,8 @@ export function createAppScheme({ ui, content, fetchCountry }: SchemeOptions): (
     }
     const file = pageFile(ui, path);
     if (!file) return plain(404, "Not found");
-    return fileResponse(file, file.endsWith(".html") ? { "Content-Security-Policy": PAGE_POLICY } : {});
+    if (!file.endsWith(".html")) return fileResponse(file);
+    const reach = path === QUAKE3_PAGE ? reachable() : [];
+    return fileResponse(file, { "Content-Security-Policy": pagePolicy(reach) });
   };
 }

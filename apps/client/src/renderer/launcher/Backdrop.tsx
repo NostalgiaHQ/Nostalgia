@@ -1,19 +1,18 @@
-// A screen's backdrop: a map's picture, full bleed (the loading screen's, @nostalgia/protocol maps), under a scrim that
-// keeps the glass panels readable. Dimmed and blurred behind the screens that aren't about a map.
-import { mapPicture } from "@nostalgia/protocol/maps";
+// A screen's backdrop: the picked server's picture, full bleed, under a shade that keeps words readable. Blurred behind
+// the screens that aren't about a server.
 import { useState } from "react";
-import { PICTURES } from "../pictures";
 import css from "./Launcher.module.scss";
+import type { Mode } from "./list";
 
-export function Backdrop({ map, dim = false }: { map: string; dim?: boolean }) {
-  const picture = mapPicture(map, "backdrop", PICTURES);
-  const [failed, setFailed] = useState<string | null>(null);
+/** `pictures` best first: one that doesn't load gives way to the next, and with none left the mode's colours show. */
+export function Backdrop({ pictures, mode, soft }: { pictures: readonly string[]; mode?: Mode; soft?: boolean }) {
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  const src = pictures.find((picture) => !failed.includes(picture));
   return (
-    <div className={dim ? `${css.backdrop} ${css.dim}` : css.backdrop} aria-hidden="true">
-      {picture && failed !== picture.src && (
-        <img key={picture.src} src={picture.src} alt="" decoding="async" onError={() => setFailed(picture.src)} />
+    <div className={css.wall} data-soft={soft || undefined} data-mode={mode} aria-hidden="true">
+      {src && (
+        <img key={src} src={src} alt="" decoding="async" onError={() => setFailed((sources) => [...sources, src])} />
       )}
-      <div className={css.scrim} />
     </div>
   );
 }

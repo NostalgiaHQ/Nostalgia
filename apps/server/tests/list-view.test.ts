@@ -7,6 +7,7 @@ import {
   deleteBlock,
   dockLabel,
   freeName,
+  freePort,
   modeName,
   modeSlots,
   neighbour,
@@ -15,10 +16,10 @@ import {
   publishNote,
   publishText,
   sources
-} from '../src/renderer/docker/view.ts'
+} from '../src/renderer/fleet/view.ts'
 import type { Fleet, FleetServer } from '../src/shared/types.ts'
 
-// The Docker page's servers (src/renderer/docker/): what it says and allows, without a page.
+// A host's servers (src/renderer/fleet/): what the pages say and allow, without a page.
 const server = (id: number, extra: Partial<FleetServer> = {}): FleetServer => ({
   id,
   name: `Server ${id}`,
@@ -82,7 +83,7 @@ test('a server is deleted only when stopped, and never the last one', () => {
   const two = [server(1), server(2, { status: 'Online' })]
   assert.equal(deleteBlock(two[0]!, two), undefined)
   assert.equal(deleteBlock(two[1]!, two), 'Stop it first.')
-  assert.equal(deleteBlock(two[0]!, [two[0]!]), 'The container keeps at least one server.')
+  assert.equal(deleteBlock(two[0]!, [two[0]!]), 'Keep at least one server.')
 })
 
 test('the port check names the server in the way and offers a free port', () => {
@@ -93,6 +94,18 @@ test('the port check names the server in the way and offers a free port', () => 
   assert.equal(portCheck(Number.NaN, list).tone, 'bad', 'an empty field')
   assert.deepEqual(portCheck(27017, list), { tone: 'ok', text: 'Free in this container, on UDP.' })
   assert.equal(portCheck(27040, list).tone, 'warn', 'free, but not among the ports the examples publish')
+})
+
+test("on the desktop a new server takes its game's usual port, and no range of ports is published", () => {
+  const list = fleet([server(1)], { webPort: 0 })
+  assert.equal(newDraft(list).port, 27016)
+  assert.equal(freePort(list, 'q3ffa'), 27960)
+  const arena = server(2, { game: 'quake3', mode: 'q3ffa', port: 27960 })
+  const both = { ...list, servers: [...list.servers, arena] }
+  assert.equal(newDraft(both, arena).port, 27961)
+  assert.deepEqual(portCheck(28000, list, 'q3ffa'), { tone: 'ok', text: 'None of your servers uses this port.' })
+  assert.deepEqual(portCheck(27960, both, 'q3ffa'), { tone: 'bad', text: 'Server 2 uses 27960.', fix: 27961 })
+  assert.equal(freePort(fleet([server(1)]), 'q3ffa'), 27016, 'a container publishes one range for every game')
 })
 
 test('a new server gets a name of its own, the next free port and the default players', () => {
@@ -126,7 +139,7 @@ test('a new server starts from its mode’s defaults or from a server of its gam
 test('the list takes eight servers, and needs a free port for another', () => {
   assert.equal(addBlock(fleet([server(1)])), undefined)
   const eight = Array.from({ length: 8 }, (_, index) => server(index + 1))
-  assert.equal(addBlock(fleet(eight)), 'One container runs 8 servers at most.')
+  assert.equal(addBlock(fleet(eight)), 'Nostalgia Server runs 8 servers at most.')
   assert.equal(addBlock(fleet([server(1)], { nextPort: null })), 'No port is free.')
 })
 

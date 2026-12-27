@@ -26,7 +26,7 @@ function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
 }
 
 const session = storage("sessionStorage");
-const ticket = readTicket(session);
+const ticket = readTicket(session, "cs16");
 if (!ticket) location.replace(LAUNCHER);
 else {
   const { address, contentBase, profile, password, server } = ticket;

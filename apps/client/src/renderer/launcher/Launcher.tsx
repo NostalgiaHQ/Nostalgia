@@ -1,25 +1,27 @@
-// The launcher (index.html; design/game-client.html, option B): the game files on the first run, then Who's playing?
-// and Servers. A join gets its server ready and opens the game page (game.html), which comes back here on Servers
-// when the match ends, with why in a toast. A nostalgia:// link opens Who's playing? naming its server, and Next joins it.
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { LogoIcon } from "@/components/Icons";
+// The launcher (index.html; design/desktop-games.html, Stage): Who's playing?, then the servers of both games. A join gets
+// its server ready and opens its game's page, which comes back here on Servers when the match ends, with why in a toast.
+// The first Counter-Strike join gets the game's files first. A nostalgia:// link opens Who's playing? naming its server, and Next joins it.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ListedGame } from "@nostalgia/protocol";
 import { openProfileBook } from "@/lib/game/setup/profileBook";
 import { touchesProfiles } from "@/lib/game/setup/profileStore";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import type { ClientApi, GameFilesStatus } from "../../shared/api";
-import { type JoinRequest, prepareJoin, takeNote, takePassedLink } from "../join";
-import { Backdrop } from "./Backdrop";
+import { GAME_PAGES, type JoinRequest, prepareJoin, takeNote, takePassedLink } from "../join";
 import { FilesScreen } from "./FilesScreen";
 import { JoinCard, type JoinPhase } from "./JoinCard";
+import { cs16Files } from "./format";
 import css from "./Launcher.module.scss";
 import type { ServerRow } from "./list";
 import { readPins, togglePin } from "./pins";
+import { useProfileWindows } from "./ProfileWindows";
 import { ServersScreen } from "./ServersScreen";
-import { UpdatesDrawer, useUpdates, VersionButton } from "./Updates";
+import { TopBar } from "./TopBar";
+import { UpdatesDrawer, useUpdates } from "./Updates";
 import { type LinkTarget, WhoScreen } from "./WhoScreen";
 
 /** A server to join, with what the list says about it when it's listed. */
-type JoinTarget = { address: string; name: string; listed?: JoinRequest["listed"] };
+type JoinTarget = { address: string; name: string; game: ListedGame; listed?: JoinRequest["listed"] };
 
 type Props = { api: ClientApi; local: Storage; session: Storage };
 
@@ -54,9 +56,10 @@ export function Launcher({ api, local, session }: Props) {
     [book],
   );
 
+  const windows = useProfileWindows({ book, local, profiles, onChanged: reread, picked: profile?.id, onPick: pick });
+
   // Back from a match, this window has chosen who's playing: it opens on Servers.
-  const [screen, setScreen] = useState<"who" | "servers">(() => (book.tab().chosen ? "servers" : "who"));
-  const [busy, setBusy] = useState(false);
+  const [screen, setScreen] = useState<"who" | "servers" | "files">(() => (book.tab().chosen ? "servers" : "who"));
 
   const [files, setFiles] = useState<GameFilesStatus | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -64,11 +67,13 @@ export function Launcher({ api, local, session }: Props) {
     void api.gameFiles.status().then(setFiles);
     return api.gameFiles.onChange(setFiles);
   }, [api]);
-  // With the game here, only the map pack can be missing: it comes on its own, unless it failed or was stopped.
+  /** A Counter-Strike server picked before the game's files were here: it's joined once they are. */
+  const [waiting, setWaiting] = useState<{ target: JoinTarget; who: PlayerProfile } | null>(null);
+  const ready = files !== null && cs16Files(files).ready;
+  // With the game here, only the map pack is missing, and a join that waits for it needs no more asking.
   useEffect(() => {
-    if (files?.game && !files.mapPack && !files.installing && !files.note) void api.gameFiles.install();
-  }, [api, files]);
-  const ready = !!files?.game && files.mapPack;
+    if (waiting && files?.game && !files.mapPack && !files.installing && !files.note) void api.gameFiles.install();
+  }, [api, files, waiting]);
 
   const [pins, setPins] = useState(() => readPins(local));
   const togglePinned = useCallback((address: string) => setPins(togglePin(local, address)), [local]);
@@ -84,7 +89,10 @@ export function Launcher({ api, local, session }: Props) {
         setScreen("who");
         api.servers.probe(address).then(
           (probe) =>
-            probe && setLink((l) => (l?.address === address ? { address, name: probe.name, map: probe.map } : l)),
+            probe &&
+            setLink((l) =>
+              l?.address === address ? { address, name: probe.name, map: probe.map, game: probe.game } : l,
+            ),
           () => {},
         );
       });
@@ -114,20 +122,35 @@ export function Launcher({ api, local, session }: Props) {
     prepareJoin(api, session, request, (progress) =>
       setJoining((j) => j && { ...j, phase: { kind: "preparing", progress } }),
     ).then(
-      () => location.assign("game.html"),
+      ({ game }) => location.assign(GAME_PAGES[game]),
       (error: unknown) =>
         setJoining((j) => j && { ...j, phase: { kind: "failed", message: (error as Error).message } }),
     );
   };
   const join = (target: JoinTarget, who: PlayerProfile | undefined = profile) => {
     if (!who) return setScreen("who");
-    if (who.password.kind === "ask") setJoining({ target, who, phase: { kind: "password" } });
+    if (target.game === "cs16" && !ready) {
+      setProblem(null);
+      setWaiting({ target, who });
+      return setScreen("files");
+    }
+    // Only Counter-Strike's servers have admins by password.
+    if (target.game === "cs16" && who.password.kind === "ask") setJoining({ target, who, phase: { kind: "password" } });
     else prepare(target, who, undefined);
   };
+  const joinNow = useRef(join);
+  joinNow.current = join;
+  useEffect(() => {
+    if (!waiting || !ready) return;
+    setWaiting(null);
+    setScreen("servers");
+    joinNow.current(waiting.target, waiting.who);
+  }, [waiting, ready]);
   const joinRow = (row: ServerRow) =>
     join({
       address: row.address,
       name: row.name,
+      game: row.game,
       listed: row.listed ? { name: row.name, country: row.country, mode: row.mode } : undefined,
     });
   /** Next, as `id` (the profile picked, unless a key or a double-click on another said). */
@@ -135,49 +158,62 @@ export function Launcher({ api, local, session }: Props) {
     const who = profiles.find((p) => p.id === id);
     if (!who) return;
     pick(who.id);
-    if (link) join({ address: link.address, name: link.name || link.address }, who);
+    // A link names no game. One that didn't answer is taken for Counter-Strike's, as an address alone always was.
+    if (link) join({ address: link.address, name: link.name || link.address, game: link.game ?? "cs16" }, who);
     else setScreen("servers");
   };
 
+  const busy = windows.open || joining !== null;
+  const onServers = screen === "servers" && profile !== undefined && !link;
+
   return (
     <main className={css.launcher}>
-      <header className={css.top}>
-        <LogoIcon width={18} height={18} />
-        <span>NOSTALGIA</span>
-        {updates ? (
-          <VersionButton view={updates} onOpen={() => setShowUpdates(true)} />
-        ) : (
-          <span className={css.version}>{api.version}</span>
-        )}
-      </header>
-      {!files ? (
-        <Backdrop map="de_dust2" dim />
-      ) : !ready ? (
-        <FilesScreen api={api} status={files} problem={problem} onProblem={setProblem} />
-      ) : screen === "servers" && profile && !link ? (
+      <TopBar
+        version={api.version}
+        updates={updates}
+        onUpdates={() => setShowUpdates(true)}
+        onFiles={files && screen !== "files" ? () => setScreen("files") : undefined}
+        me={
+          onServers
+            ? { profile, onSwitch: () => setScreen("who"), onSettings: () => windows.showSettings(profile.id) }
+            : undefined
+        }
+      />
+      {screen === "files" && files ? (
+        <FilesScreen
+          api={api}
+          status={files}
+          waiting={waiting?.target.name}
+          problem={problem}
+          onProblem={setProblem}
+          onBack={() => {
+            setWaiting(null);
+            setScreen(book.tab().chosen ? "servers" : "who");
+          }}
+        />
+      ) : onServers ? (
         <ServersScreen
           api={api}
-          profile={profile}
           pins={pins}
           onTogglePin={togglePinned}
           onSwitch={() => setScreen("who")}
           onJoin={joinRow}
-          busy={busy || joining !== null}
+          busy={busy}
         />
       ) : (
         <WhoScreen
-          book={book}
           profiles={profiles}
-          onChanged={reread}
           picked={profile?.id}
           onPick={pick}
           onNext={next}
+          onSettings={windows.showSettings}
+          onAdd={windows.addProfile}
           link={link}
           onDropLink={() => setLink(null)}
-          onBusy={setBusy}
-          blocked={joining !== null}
+          busy={busy}
         />
       )}
+      {windows.windows}
       {joining && (
         <JoinCard
           server={joining.target.name}

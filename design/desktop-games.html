@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop apps with both games: options</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1b1b1f;color:#e4e4e7;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:clamp(20px,4vw,52px) max(18px,3vw)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.03em;margin:0 0 12px;color:#fff}h2{font-size:26px;letter-spacing:-.02em;margin:0;color:#fff}h3{margin:0 0 4px;font-size:17px;color:#fff}
+p{margin:0;max-width:76ch}.lead{color:#bcbcc4}
+section{margin-top:56px;padding-top:30px;border-top:1px solid #3a3a42}
+.k{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f0b35a;color:#141210;font-weight:700;margin-right:11px}
+.rec{margin-left:10px;padding:3px 10px;border-radius:99px;background:#4ade9b;color:#0b2417;font:600 12.5px system-ui;vertical-align:4px}
+.about{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px 30px;margin:14px 0 18px;font-size:15px}.about b{color:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}figure{margin:0}
+.fr{position:relative;overflow:hidden;border-radius:14px;border:1px solid #45454e;container-type:inline-size;background:#000}
+.fr.s{aspect-ratio:1060/794}.fr.c{aspect-ratio:1180/762}
+.fr iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0}
+.s iframe{width:1060px;height:794px}.c iframe{width:1180px;height:762px}
+.open{margin-top:8px;font-size:14px}a{color:#f7c67c}a:focus-visible{outline:2px solid #f7c67c;outline-offset:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px 22px;margin-top:20px}.two .pair{margin-top:10px}
+ol{padding-left:22px;max-width:80ch;margin:16px 0 0}li{margin-top:10px}li b{color:#fff}
+@media(max-width:820px){.about,.two,.pair{grid-template-columns:minmax(0,1fr)}}
+
+h1+.lead+h2,.part{margin-top:64px;font-size:34px}.part+.lead{margin-top:8px}</style>
+</head>
+<body><main>
+<h1>Both desktop apps, both games</h1>
+<p class="lead">Nostalgia Server makes Counter-Strike 1.6 and Quake III Arena servers, and the game client plays both, in the glass look. Chosen on 27 December 2026: <b>the rail</b> for Nostalgia Server and <b>Stage</b> for the client. The frames are working mockups at the apps’ own window sizes: click the servers, the sections and Add server.</p>
+<h2 class="part">1. Nostalgia Server: where the servers go</h2>
+<p class="lead">The app runs one server today, so it has no place to add or switch. Every option runs up to 8 servers of either game at once, and uses the Add server window the Docker page already has.</p>
+<section id="s1"><h2><span class="k">1</span>Rail<span class=rec>Chosen</span></h2><div class="about"><p>Servers stand in a rail on the left, grouped by game, with Add server under them. The dock keeps the sections of the one you picked.</p><p><b>For:</b> Every server and whether it runs is always in view, and Add server is hard to miss. The dock you chose stays as it is.</p><p><b>Against:</b> Takes 92 pixels of the window’s width.</p></div><div class="pair"><figure><div class="fr s"><iframe src="desktop-games/app.html#s-rail" title="The rail, with a Counter-Strike server" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#s-rail">Open it on its own</a> · The rail, with a Counter-Strike server</p></figure><figure><div class="fr s"><iframe src="desktop-games/app.html#s-rail+2" title="A Quake server: six sections, no plugins or admins" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#s-rail+2">Open it on its own</a> · A Quake server: six sections, no plugins or admins</p></figure></div></section>
+<section id="s2"><h2><span class="k">2</span>Title bar menu</h2><div class="about"><p>The picked server’s name sits in the title bar and opens a list of the others, with Add server at its end.</p><p><b>For:</b> Closest to today’s window. Someone with one server sees almost no change.</p><p><b>Against:</b> Other servers are hidden until you open the menu, so one that stopped goes unnoticed.</p></div><figure><div class="fr s"><iframe src="desktop-games/app.html#s-menu" title="The menu, open" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#s-menu">Open it on its own</a> · The menu, open</p></figure></section>
+<section id="s3"><h2><span class="k">3</span>Stage, as on the Docker page</h2><div class="about"><p>The servers take the dock, and the sections move into a Manage window.</p><p><b>For:</b> One layout for both editions.</p><p><b>Against:</b> Console, maps, bots and the rest are each a click further away. It undoes the Dock layout you picked for the desktop.</p></div><figure><div class="fr s"><iframe src="desktop-games/app.html#s-stage" title="Servers in the dock" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#s-stage">Open it on its own</a> · Servers in the dock</p></figure></section>
+<section><h2>Add server, the same in all three</h2><p class="lead" style="margin:8px 0 16px">Picking a mode picks the game. A new Quake server starts on id’s free demo after its licence is accepted; the full game is added in the app’s settings.</p><div class="pair"><figure><div class="fr s"><iframe src="desktop-games/app.html#s-rail+add" title="The Add server window" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#s-rail+add">Open it on its own</a> · The Add server window</p></figure></div></section>
+<h2 class="part">2. The game client: how you find a server</h2>
+<p class="lead">One list for both games. Counter-Strike servers show their map; Quake servers show their mode’s picture, as we have no pictures of id’s maps.</p>
+<section id="c1"><h2><span class="k">1</span>Stage<span class=rec>Chosen</span></h2><div class="about"><p>The picked server fills the window. The list is on the right, with a switch between the games, and the game modes are in the dock.</p><p><b>For:</b> The same layout as the server page and the site’s home, and closest to how the client works now: arrows to move, Enter to join.</p><p><b>Against:</b> Shows one server’s picture at a time.</p></div><div class="pair"><figure><div class="fr c"><iframe src="desktop-games/app.html#c-stage" title="A Counter-Strike server picked" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#c-stage">Open it on its own</a> · A Counter-Strike server picked</p></figure><figure><div class="fr c"><iframe src="desktop-games/app.html#c-stage+1" title="A Quake server picked" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#c-stage+1">Open it on its own</a> · A Quake server picked</p></figure></div></section>
+<section id="c2"><h2><span class="k">2</span>Library</h2><div class="about"><p>A shelf of cards for each game, with one search over both.</p><p><b>For:</b> Many servers and pictures at a glance.</p><p><b>Against:</b> Needs scrolling once there are more than a dozen servers, and a click on a card has less room for details before you join.</p></div><figure><div class="fr c"><iframe src="desktop-games/app.html#c-library" title="A shelf for each game" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#c-library">Open it on its own</a> · A shelf for each game</p></figure></section>
+<section id="c3"><h2><span class="k">3</span>Game first</h2><div class="about"><p>You pick the game, then see only its servers.</p><p><b>For:</b> The strongest first impression.</p><p><b>Against:</b> One more step before every match, and a busy server in the other game stays out of sight.</p></div><figure><div class="fr c"><iframe src="desktop-games/app.html#c-games" title="Picking the game" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#c-games">Open it on its own</a> · Picking the game</p></figure></section>
+<section><h2>The client’s other screens, whichever you pick</h2><p class="lead" style="margin:8px 0 16px">One profile for both games: the name is shared, and each game has its own settings.</p><div class="two"><figure><div class="fr c"><iframe src="desktop-games/app.html#c-who" title="Who’s playing?" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#c-who">Open it on its own</a> · Who’s playing?</p></figure><figure><div class="fr c"><iframe src="desktop-games/app.html#c-files" title="Game files" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#c-files">Open it on its own</a> · Game files</p></figure><figure><div class="fr c"><iframe src="desktop-games/app.html#c-settings" title="Profile settings, with a part for each game" loading="lazy"></iframe></div><p class="open"><a href="desktop-games/app.html#c-settings">Open it on its own</a> · Profile settings, with a part for each game</p></figure></div></section>
+<section><h2>What stays, and what it takes</h2><ol>
+<li><b>In a match nothing changes.</b> Counter-Strike keeps its own HUD, menus and radar in the green look, and Quake keeps the game screen you picked. Glass costs drawing time, and speed in the game comes first.</li>
+<li><b>Quake in the client plays like the web page does:</b> the same engine and screen, connected straight to the server, with its files kept on the computer.</li>
+<li><b>Quake servers on Windows need one more piece.</b> The Windows build of the Quake server takes no commands from another program, so our fork of its engine needs a small change and a new release. macOS and Linux work with the engine we have.</li>
+<li><b>Your current server stays.</b> It becomes the first one in the list.</li>
+</ol></section>
+</main>
+<script>
+const fit=new ResizeObserver(es=>es.forEach(({target:t,contentRect:r})=>{t.firstElementChild.style.transform=`scale(${r.width/(t.classList.contains('s')?1060:1180)})`}))
+document.querySelectorAll('.fr').forEach(f=>fit.observe(f))
+</script>
+</body></html>

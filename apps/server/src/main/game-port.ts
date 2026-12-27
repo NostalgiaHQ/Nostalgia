@@ -27,10 +27,15 @@ function reply(response: http.ServerResponse, code: number, body: string): void 
   response.end(body)
 }
 
+/** The other end is this computer. */
+const isLocal = ({ socket }: http.IncomingMessage): boolean =>
+  /^(?:::1|(?:::ffff:)?127\.\d+\.\d+\.\d+)$/.test(socket.remoteAddress ?? '')
+
 function answer(
   request: http.IncomingMessage,
   response: http.ServerResponse,
-  handlers: GamePortHandlers | Map<number, GamePortHandlers>
+  handlers: GamePortHandlers | Map<number, GamePortHandlers>,
+  ownOnly: (gamePort: number) => boolean
 ): void {
   const method = request.method ?? ''
   let url: URL
@@ -43,7 +48,7 @@ function answer(
   if (handlers instanceof Map) {
     const route = /^\/servers\/([1-9]\d{3,4})(\/.*)$/.exec(url.pathname)
     const game = route && handlers.get(Number(route[1]))
-    if (!game) return reply(response, 404, '{"error":"Not found."}')
+    if (!game || (ownOnly(Number(route[1])) && !isLocal(request))) return reply(response, 404, '{"error":"Not found."}')
     handlers = game
     url.pathname = route?.[2] ?? '/'
   }
@@ -84,11 +89,15 @@ function answer(
     .pipe(response)
 }
 
-/** Answers the registry's check and players' downloads on TCP `port`. Rejects if it can't listen (the port is taken). */
+/**
+ * Answers the registry's check and players' downloads on TCP `port`. Rejects if it can't listen (the port is taken).
+ * `ownOnly` names the games on a shared listener that only this computer may ask about.
+ */
 export function listenOnGamePort(
   port: number,
   handlers: GamePortHandlers | Map<number, GamePortHandlers>,
-  host = '0.0.0.0'
+  host = '0.0.0.0',
+  ownOnly: (gamePort: number) => boolean = () => false
 ): Promise<http.Server> {
   const server = http.createServer(
     {
@@ -99,7 +108,7 @@ export function listenOnGamePort(
       // A game's downloader may leave it out; there is only one site here.
       requireHostHeader: false
     },
-    (request, response) => answer(request, response, handlers)
+    (request, response) => answer(request, response, handlers, ownOnly)
   )
   server.maxConnections = handlers instanceof Map ? MAX_CONNECTIONS * 8 : MAX_CONNECTIONS
   server.setTimeout(IDLE_MS, socket => socket.destroy())

@@ -15,7 +15,7 @@ import { isReleaseTag, pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-q
 import type { RunTools } from '../src/games/driver.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
 import { quake3Driver } from '../src/games/quake3/driver.ts'
-import type { Quake3EnginePin } from '../src/games/quake3/engine-pin.ts'
+import { QUAKE3_ENGINE_PIN, type Quake3EnginePin } from '../src/games/quake3/engine-pin.ts'
 import {
   build as engineBuild,
   builds as engineBuilds,
@@ -49,7 +49,7 @@ import {
 } from '../src/games/quake3/run.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
 import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
-import { tar } from '../src/main/runtime.ts'
+import { builds as cs16Builds, tar } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
 import { modeOf, withMode } from '../src/shared/games.ts'
 import { imageEngine, seedEngine, STAMP } from '../src/web/seed.ts'
@@ -384,9 +384,14 @@ test(
   }
 )
 
+test('every system the desktop app ships for has an engine of both games, in the pinned release', () => {
+  assert.deepEqual(Object.keys(engineBuilds).toSorted(), Object.keys(cs16Builds).toSorted())
+  for (const file of Object.values(engineBuilds)) assert.ok(QUAKE3_ENGINE_PIN.files[file], file)
+})
+
 test("a pin names every archive of the fork's release, and needs each system's server and the browser client", () => {
   const asset = (name: string) => ({ name, size: name.length, sha256: 'c'.repeat(64) })
-  const names = [...new Set(Object.values(engineBuilds)), 'ioq3ded-windows-x64.tar.gz', WEB_CLIENT]
+  const names = [...new Set(Object.values(engineBuilds)), WEB_CLIENT]
   const pin = pinOf('engine-2027-01-20', 'abc', [...names.map(asset), asset('SHA256SUMS')])
   assert.deepEqual(Object.keys(pin.files).toSorted(), names.toSorted(), 'the list of sums is no archive')
   assert.deepEqual(pin.files[WEB_CLIENT], { size: WEB_CLIENT.length, sha256: 'c'.repeat(64) })

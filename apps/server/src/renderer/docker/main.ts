@@ -9,15 +9,17 @@ import { type AppData, current, subscribe } from '../store.ts'
 import { pageTitle } from '../view.ts'
 import { connect, serverPage } from '../web-api.ts'
 import { pagedWindow } from '../windows.ts'
-import * as add from './add-server.ts'
+import * as add from '../fleet/add-server.ts'
 import { initLock } from './admin.ts'
-import { fleetApi, listen } from './api.ts'
+import { fleetApi } from '../fleet/api.ts'
+import { listen, callContainer } from './api.ts'
 import * as container from './container.ts'
-import * as files from './files.ts'
-import * as dock from './fleet-dock.ts'
+import * as files from '../fleet/files.ts'
+import * as actions from '../fleet/server-actions.ts'
+import * as dock from '../fleet/server-list.ts'
 import * as manage from './manage.ts'
-import * as store from './store.ts'
-import { chosen, deleteBlock } from './view.ts'
+import * as store from '../fleet/store.ts'
+import { chosen } from '../fleet/view.ts'
 
 /** Shows a server's address in the browser's bar, so a reload or a bookmark opens the page on it. */
 const showAddress = (id: number) => history.replaceState(null, '', serverPage(id))
@@ -41,28 +43,9 @@ function follow({ fleet, selected }: store.ListData): void {
   if (first && !fleet.servers.some(server => server.id === selected)) show(first.id)
 }
 
-function initActions(): void {
-  $('#serverActions').hidden = false
-  $('#accessRow').hidden = true
-  $('#duplicate').addEventListener('click', () => {
-    const server = store.server(store.current().selected)
-    if (server) add.openAdd(server)
-  })
-  $('#deleteServer').addEventListener('click', () => {
-    const server = store.server(store.current().selected)
-    if (server) add.confirmDelete(server)
-  })
-}
-
-function renderActions({ fleet, selected }: store.ListData): void {
-  const server = fleet.servers.find(item => item.id === selected)
-  const blocked = server && deleteBlock(server, fleet.servers)
-  $<HTMLButtonElement>('#deleteServer').disabled = !!blocked
-  $('#deleteNote').textContent = blocked ?? 'Its settings, maps and admins go with it.'
-}
-
 async function start(): Promise<void> {
-  const fleet = await fleetApi.servers()
+  callContainer()
+  const fleet = await fleetApi().servers()
   const id = chosen(fleet.servers, location.pathname)
   if (id === undefined) throw Error('This container has no servers. Restart it.')
   store.start(fleet, id)
@@ -75,9 +58,11 @@ async function start(): Promise<void> {
   }
   subscribe(showServer)
   showServer(current())
-  dock.init({ pick: show, add: () => add.openAdd() })
+  dock.init({ pick: show, add: () => add.openAdd(), keys: 'row' })
   add.init(show)
-  initActions()
+  // Docker's port mapping decides who reaches a server.
+  $('#accessRow').hidden = true
+  actions.init()
   initLock()
   container.init()
   files.init()
@@ -86,13 +71,13 @@ async function start(): Promise<void> {
   updates.init(
     {
       updates: () => store.current().fleet.updates,
-      check: fleetApi.checkUpdates,
-      seen: fleetApi.seenUpdates,
+      check: () => fleetApi().checkUpdates(),
+      seen: () => fleetApi().seenUpdates(),
       set: store.setUpdates
     },
     settings
   )
-  for (const part of [dock.render, container.render, files.render, add.render, renderActions, follow])
+  for (const part of [dock.render, container.render, files.render, add.render, actions.render, follow])
     store.subscribe(part)
   store.subscribe(({ fleet }) => updates.render(fleet))
   store.setFleet(fleet)

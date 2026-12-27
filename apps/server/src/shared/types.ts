@@ -154,6 +154,8 @@ export type CommonSnapshot = {
   installed: boolean
   /** The installed engine is another build than the one this version of Nostalgia Server was tested with. */
   engineOutdated: boolean
+  /** Its engine, or the bots for it, are being installed now. */
+  installing: boolean
   address: string
   state: ServerState
   logs: LogEntry[]
@@ -235,9 +237,15 @@ export type UploadPart = { id: string; at: number; size: number; data: Uint8Arra
 /** A game's own files in a container: their state, and the folder every server of the game reads them from. */
 export type SharedFiles = GameData & {
   folder: string
+  /** The host chooses the folder on its own computer: the desktop app's, for a game it doesn't download itself. */
+  chosen?: true
   /** Only for a game with a full version that the host brings. */
   fullGame?: FullGame
 }
+
+/** How many of a game's servers lack its engine, how many have an older one (`waiting`: those of them that run, which
+ * have to stop first), and whether one is being installed now. */
+export type GameEngines = { missing: number; outdated: number; waiting: number; installing: boolean }
 
 /** The files of a game to download into a container, and the id of the licence its host accepted for them, if any. */
 export type GameDownload = { game: GameId; licence?: string }
@@ -254,7 +262,6 @@ export type NostalgiaApi = {
   /** The page runs in a browser, served by the Docker image's web server, not in the desktop app. */
   web: boolean
   snapshot(): Promise<Snapshot>
-  browse(): Promise<string | undefined>
   save(settings: Settings): Promise<Snapshot>
   install(): Promise<Snapshot>
   /** Replaces the engine with the build this version was tested with. The server must be stopped. */
@@ -294,7 +301,6 @@ export type NostalgiaApi = {
 /** IPC channels the renderer may invoke; each maps to an `NostalgiaApi` method of the same name. */
 export const channels = [
   'snapshot',
-  'browse',
   'save',
   'install',
   'updateEngine',
@@ -333,7 +339,7 @@ export type AdvertPictureInfo = {
   pixels: string
 }
 
-/** One server on the Docker page's list of the servers its container runs. */
+/** One server on the list of the servers a container or the desktop app runs. */
 export type FleetServer = {
   id: number
   name: string
@@ -352,22 +358,26 @@ export type FleetServer = {
   listed: boolean
   /** Its engine and the game data are in place, so it can start. */
   ready: boolean
+  /** Its engine is being installed now. */
+  installing?: true
   /** It runs on older game files than the container has now, and takes those when it restarts. */
   stale?: true
 }
 
-/** The Docker page's list: every server the container runs, and what they share. */
+/** Every server a container or the desktop app runs, and what they share. */
 export type Fleet = {
   servers: FleetServer[]
-  /** The most servers one container runs. */
+  /** The most servers one host runs. */
   max: number
-  /** The page's own port, which no server may take. */
+  /** The page's own port, which no server may take, or 0 in the desktop app, whose page has none. */
   webPort: number
   servicePort?: number
   /** The port a new server gets unless the host types another, or null when none is free. */
   nextPort: number | null
   /** Each game's own files, which every server of the game shares. */
   gameData: Readonly<Record<GameId, SharedFiles>>
+  /** Each game's engines, where the servers download their own: in the desktop app. */
+  engines?: Readonly<Record<GameId, GameEngines>>
   mapPack: MapPackStatus
   updates: Updates
 }
@@ -379,7 +389,7 @@ export type NewServer = ServerDraft & { from: number | null }
 /** New choices for the server with this id. */
 export type ServerEdit = ServerDraft & { id: number }
 
-/** The calls the Docker page's list makes, at /api/<name>; a server's own page makes `channels` under its path. */
+/** The calls about the list of servers: the Docker page makes them at /api/<name>; a server's own page makes `channels` under its path. */
 export const fleetChannels = [
   'servers',
   'addServer',
@@ -395,6 +405,8 @@ export const fleetChannels = [
   'steamCode',
   'steamStop',
   'restartStale',
+  'installEngines',
+  'chooseFolder',
   'refreshMaps',
   'checkUpdates',
   'seenUpdates'

@@ -28,13 +28,11 @@ export function JoinCard({ server, profile, phase, onPassword, onBack }: Props) 
 
   return (
     <div className={css.joining} role="dialog" aria-modal="true" aria-label={`Joining ${server}`}>
-      <div className={`${css.glass} ${css.joinCard}`}>
-        <b>
-          Joining {server} as {profile}
-        </b>
+      <div className={css.window}>
+        <h2>Joining {server}</h2>
         {phase.kind === "password" && (
           <form
-            className={css.joinForm}
+            className={css.form}
             onSubmit={(e) => {
               e.preventDefault();
               if (!wrong) onPassword(password || undefined);
@@ -57,12 +55,12 @@ export function JoinCard({ server, profile, phase, onPassword, onBack }: Props) 
             <p className={wrong ? css.problem : css.muted}>
               {wrong ?? "Asked at each join and never kept. Leave it empty to play without admin."}
             </p>
-            <div className={css.actions}>
+            <div className={css.acts}>
               <button type="button" className="btn" onClick={onBack}>
                 Back
               </button>
               <button type="submit" className="btn primary lg" disabled={wrong !== undefined}>
-                Join ▸
+                Join
               </button>
             </div>
           </form>
@@ -72,12 +70,13 @@ export function JoinCard({ server, profile, phase, onPassword, onBack }: Props) 
             <p>
               {files
                 ? `Getting the server's own files · ${progress.files} of ${progress.of} · ${megabytes(progress.done)} of ${megabytes(progress.total)}`
-                : "Getting the server ready…"}
+                : `Getting the server ready for ${profile}…`}
             </p>
             <div className={css.track}>
               <i
                 style={{
-                  width: files && progress.total > 0 ? `${Math.round((progress.done / progress.total) * 100)}%` : "0%",
+                  inlineSize:
+                    files && progress.total > 0 ? `${Math.round((progress.done / progress.total) * 100)}%` : "0%",
                 }}
               />
             </div>
@@ -88,7 +87,7 @@ export function JoinCard({ server, profile, phase, onPassword, onBack }: Props) 
             <p className={css.problem} role="alert">
               {phase.message}
             </p>
-            <div className={css.actions}>
+            <div className={css.acts}>
               <button type="button" className="btn" onClick={onBack}>
                 Back
               </button>

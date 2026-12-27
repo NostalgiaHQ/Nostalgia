@@ -1,9 +1,7 @@
 import path from 'node:path'
 import { app, Menu, type MenuItemConstructorOptions, nativeImage, Tray } from 'electron'
-import type { ServerState, Settings } from '../shared/types.ts'
-
-export type TrayActions = { show(): void; start(): void; stop(): void; copy(): void }
-type TrayView = { state: ServerState; settings: Settings; installed: boolean; installing: boolean }
+import type { FleetServer } from '../shared/types.ts'
+import { type TrayAction, type TrayItem, trayMenu } from './tray-menu.ts'
 
 const mac = process.platform === 'darwin'
 let tray: Tray | undefined
@@ -22,37 +20,21 @@ export function create(show: () => void): void {
 }
 
 // Avoid rebuilding an open native menu on every poll or roster update.
-export function refresh({ state, settings, installed, installing }: TrayView, actions: TrayActions): void {
+export function refresh(servers: readonly FleetServer[], run: (action: TrayAction) => void): void {
   if (!tray) return
-  const online = state.status === 'Online'
-  const running = !['Offline', 'Failed'].includes(state.status)
-  const ready = installed && !!settings.folder
-  const name = state.name || settings.name
-  const summary = online
-    ? `Online · ${state.map} · ${state.players}/${state.slots} players`
-    : installing
-      ? 'Installing engine…'
-      : state.status
-  const key = JSON.stringify([name, summary, ready])
+  const view = trayMenu(servers)
+  const key = JSON.stringify(view)
   if (previous === key) return
   previous = key
-
-  const items: MenuItemConstructorOptions[] = [
-    { label: name, enabled: false },
-    { label: summary, enabled: false },
-    { type: 'separator' },
-    { label: 'Show Nostalgia Server', id: 'show', click: actions.show }
-  ]
-  if (running) {
-    items.push({ label: 'Copy server address', id: 'copy', click: actions.copy })
-    if (state.status !== 'Starting' && state.status !== 'Stopping')
-      items.push({ label: 'Stop server', id: 'stop', click: actions.stop })
-  } else if (ready && !installing) {
-    items.push({ label: 'Start server', id: 'start', click: actions.start })
+  const template = (item: TrayItem): MenuItemConstructorOptions => {
+    if (item === 'separator') return { type: 'separator' }
+    if (item.items) return { label: item.label, submenu: item.items.map(template) }
+    const { action } = item
+    if (!action) return { label: item.label, enabled: false }
+    return { label: item.label, id: item.id, click: () => (action.do === 'quit' ? app.quit() : run(action)) }
   }
-  items.push({ type: 'separator' }, { label: 'Quit Nostalgia Server', id: 'quit', click: () => app.quit() })
-  menu = Menu.buildFromTemplate(items)
-  tray.setToolTip(`Nostalgia Server · ${name}\n${summary}`)
+  menu = Menu.buildFromTemplate(view.items.map(template))
+  tray.setToolTip(view.tooltip)
   tray.setContextMenu(menu)
 }
 

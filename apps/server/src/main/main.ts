@@ -1,24 +1,29 @@
 // Electron main process. Bundled to dist/main.cjs; __dirname is dist/, next to ui/, preload.cjs and the tray icons.
-// It gives the controller a window, a tray, a folder picker and the clipboard.
+// It gives the app's servers (fleet.ts) a window, a tray, a folder picker and the clipboard.
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, type IpcMainInvokeEvent, shell } from 'electron'
 import { repositoryLink } from '../../../../packages/protocol/src/releases.ts'
-import { channels } from '../shared/types.ts'
+import { type DesktopUpload, type FleetCall, type ServerCall, serverTopics } from '../shared/desktop.ts'
+import { GAMES } from '../shared/games.ts'
+import { channels, fleetChannels } from '../shared/types.ts'
 import * as amxx from '../games/cs16/amxx.ts'
-import { type Controller, createController } from './controller.ts'
+import type { Controller } from './controller.ts'
+import { createFleet, type FleetInstance } from './fleet.ts'
+import { createGameFolders } from './game-folders.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'
 import { PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createServices, servicesPort } from './services.ts'
 import { registryUrl } from './registry.ts'
 import * as tray from './tray.ts'
+import type { TrayAction } from './tray-menu.ts'
 
 const page = path.join(__dirname, 'ui', 'index.html')
 /** Where the app keeps what it ships beside its code: its resources, or build/ in a checkout. */
 const resources = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'build')
 const bundle = amxx.supported ? path.join(resources, amxx.bundleName) : null
 const pack = packAt(path.join(resources, PACK_FOLDER))
-let controller: Controller
+let fleet: FleetInstance
 let win: BrowserWindow
 let quitting = false
 let shutdown: Promise<void> | undefined
@@ -51,25 +56,25 @@ function showWindow() {
   if (win.isMinimized()) win.restore()
   win.show()
   win.focus()
-  if (hidden) win.webContents.send('refresh', controller.snapshot())
+  // What it missed while it was hidden.
+  if (hidden) fleet.refresh()
+}
+
+/** Tells the window something, unless it's hidden. */
+function tell(channel: 'server' | 'fleet', news: unknown) {
+  if (!background && win && !win.isDestroyed()) win.webContents.send(channel, news)
+}
+
+function runTray(action: TrayAction) {
+  if (!('server' in action)) return action.do === 'show' ? showWindow() : app.quit()
+  const controller = fleet.get(action.server)
+  if (action.do === 'start') controller?.startIfIdle()
+  else if (action.do === 'stop') void controller?.server.stop()
+  else if (controller) clipboard.writeText(controller.address())
 }
 
 function refreshTray() {
-  if (!hasTray || quitting) return
-  tray.refresh(
-    {
-      state: controller.server.state,
-      settings: controller.settings(),
-      installed: controller.installed(),
-      installing: controller.installing()
-    },
-    {
-      show: showWindow,
-      start: controller.startIfIdle,
-      stop: () => controller.server.stop(),
-      copy: () => clipboard.writeText(controller.address())
-    }
-  )
+  if (hasTray && !quitting) tray.refresh(fleet.view().servers, runTray)
 }
 
 function handle(channel: string, action: (arg: unknown) => unknown): void {
@@ -88,37 +93,73 @@ function handle(channel: string, action: (arg: unknown) => unknown): void {
   })
 }
 
-function configure() {
-  controller = createController({
-    root: path.join(app.getPath('userData'), 'engine-v1'),
-    file: path.join(app.getPath('userData'), 'server.json'),
-    bundle,
-    pack,
-    packFetch: fetch,
-    hasTray,
-    defaultFolder: app.isPackaged ? undefined : path.join(app.getAppPath(), 'server-data'),
-    pick: async () => {
-      const { filePaths } = await dialog.showOpenDialog(win, {
-        title: 'Choose the folder containing cstrike and valve',
-        properties: ['openDirectory']
-      })
-      return filePaths[0]
-    },
-    changed: refreshTray,
-    services: createServices(servicesPort(), registryUrl(process.env.NOSTALGIA_REGISTRY)),
-    directDir: path.join(
-      app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked', 'dist') : __dirname,
-      'direct'
-    ),
-    registry: registryUrl(process.env.NOSTALGIA_REGISTRY),
-    version: app.getVersion(),
-    install: 'desktop',
-    releases: GITHUB_RELEASES
-  })
-  for (const channel of channels) {
-    const action = controller.handlers[channel]
-    handle(channel, channel === 'copy' ? kind => clipboard.writeText(String(action(kind))) : action)
+/** Runs a page's call about one of the servers. */
+function serverCall(input: unknown): unknown {
+  const { id, name, arg } = (input ?? {}) as Partial<ServerCall>
+  const controller = typeof id === 'number' ? fleet.get(id) : undefined
+  if (!controller) throw Error('That server is gone.')
+  if (!name || !channels.includes(name)) throw Error('Unknown call.')
+  const result = controller.handlers[name](arg)
+  return name === 'copy' ? clipboard.writeText(String(result)) : result
+}
+
+/** Runs a page's call about the list of servers. */
+function fleetCall(input: unknown): unknown {
+  const { name, arg } = (input ?? {}) as Partial<FleetCall>
+  if (name === 'uploadPart') {
+    const { game, ...part } = arg as DesktopUpload
+    return fleet.upload(game, part)
   }
+  if (!name || !fleetChannels.includes(name)) throw Error('Unknown call.')
+  return fleet.handlers[name](arg)
+}
+
+function configure() {
+  const data = app.getPath('userData')
+  const folders = createGameFolders(data, app.isPackaged ? undefined : path.join(app.getAppPath(), 'server-data'))
+  const directDir = path.join(
+    app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked', 'dist') : __dirname,
+    'direct'
+  )
+  const registry = registryUrl(process.env.NOSTALGIA_REGISTRY)
+  fleet = createFleet({
+    data,
+    folder: folders.of,
+    choose: {
+      games: ['cs16'],
+      ask: async game => {
+        const { filePaths } = await dialog.showOpenDialog(win, {
+          title: `Choose ${GAMES[game].files.own}`,
+          properties: ['openDirectory']
+        })
+        return filePaths[0]
+      },
+      keep: folders.keep
+    },
+    // The window is the page: no server's port can clash with it.
+    webPort: 0,
+    downloadsEngines: true,
+    host: {
+      bundle,
+      pack,
+      packFetch: fetch,
+      hasTray,
+      services: createServices(servicesPort(), registry, directDir),
+      directDir,
+      registry,
+      version: app.getVersion(),
+      install: 'desktop',
+      releases: GITHUB_RELEASES
+    },
+    attach: (id: number, controller: Controller) => {
+      for (const topic of serverTopics)
+        controller.server.on(topic, (data: unknown) => tell('server', { id, topic, data }))
+    }
+  })
+  for (const topic of ['servers', 'refresh', 'progress'] as const)
+    fleet.events.on(topic, (data: unknown) => tell('fleet', { topic, data }))
+  handle('server', serverCall)
+  handle('fleet', fleetCall)
   handle('hide', hideWindow)
 }
 
@@ -126,9 +167,9 @@ async function open() {
   configure()
   win = new BrowserWindow({
     title: 'Nostalgia Game Server',
-    width: 1060,
+    width: 1180,
     height: 800,
-    minWidth: 760,
+    minWidth: 840,
     minHeight: 640,
     backgroundColor: '#09090b',
     autoHideMenuBar: true,
@@ -149,15 +190,10 @@ async function open() {
   })
   win.webContents.on('will-navigate', event => event.preventDefault())
   win.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
-  for (const topic of ['state', 'log', 'progress', 'refresh']) {
-    controller.server.on(topic, (data: unknown) => {
-      if (!background && !win.isDestroyed()) win.webContents.send(topic, data)
-    })
-  }
   if (hasTray) {
     tray.create(showWindow)
     refreshTray()
-    controller.server.on('state', refreshTray)
+    for (const topic of ['servers', 'refresh']) fleet.events.on(topic, refreshTray)
     win.on('minimize', hideWindow)
     win.on('close', event => {
       if (quitting) return
@@ -179,9 +215,9 @@ else {
   app.on('will-quit', tray.destroy)
   app.on('before-quit', event => {
     quitting = true
-    if (!controller) return
-    const active = controller.active()
-    const closed = controller.close()
+    if (!fleet) return
+    const active = fleet.active()
+    const closed = fleet.close()
     if (!active) return
     event.preventDefault()
     shutdown ??= closed.then(() => app.quit())

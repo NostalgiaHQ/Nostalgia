@@ -6,14 +6,15 @@ import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { _electron, type ElectronApplication } from 'playwright-core'
+import { _electron, type ElectronApplication, type Page } from 'playwright-core'
 import { identity } from '../src/main/certificate.ts'
-import { desktopPlay } from '../src/main/desktop-play.ts'
+import { desktopPlay, type PlaySites } from '../src/main/desktop-play.ts'
 import { query } from '../src/games/cs16/query.ts'
+import { CODE, ENGINE_ENV, SERVER, SERVER_CODE } from '../src/games/quake3/engine.ts'
 import type * as Tray from '../src/main/tray.ts'
 import type { SnapshotOf } from '../src/shared/types.ts'
 
-/** The desktop app's server runs Counter-Strike. */
+/** The desktop app's first server runs Counter-Strike. */
 type Cs16Snapshot = SnapshotOf<'cs16'>
 
 const mac = process.platform === 'darwin'
@@ -52,21 +53,68 @@ async function checkWindow(app: ElectronApplication, visible: boolean): Promise<
 // Exercise the actual bundled Node executable and QUIC module even in runs without a game engine.
 async function checkListener() {
   const dir = path.resolve(import.meta.dirname, '../dist/direct')
-  const listener = await desktopPlay(
-    0,
-    '127.0.0.1',
-    'https://frag16.com',
-    27015,
-    { dir, game: dir, server: dir, running: () => null },
-    await identity(Date.now())
-  )
+  const arena = { folder: dir, root: dir, edition: null, playerFiles: 'server' } as const
+  let sites: PlaySites = [
+    { gamePort: 27015, site: { game: 'cs16', folders: { dir, game: dir, server: dir }, server: null } }
+  ]
+  const listener = await desktopPlay(dir, 0, '127.0.0.1', 'https://frag16.com', () => sites, await identity(Date.now()))
   try {
+    assert.ok(listener.alive)
+    // Servers of either game come and go while it runs.
+    sites = [...sites, { gamePort: 27960, site: { game: 'quake3', where: arena, server: null } }]
+    listener.update()
+    sites = sites.slice(1)
+    listener.update()
+    await delay(300)
     assert.ok(listener.alive)
     assert.equal(listener.active, 0)
   } finally {
     await listener.close()
   }
   assert.equal(listener.alive, false)
+}
+
+/** A folder that Quake servers take for a build of their engine, so adding one downloads nothing. */
+function quake3Engine(folder: string): string {
+  const code = path.join(folder, 'baseq3', CODE)
+  fs.mkdirSync(code, { recursive: true })
+  fs.writeFileSync(path.join(code, SERVER_CODE), '')
+  fs.writeFileSync(path.join(folder, SERVER), '')
+  return folder
+}
+
+/** Adds a Quake server beside the first one, goes between the two, and deletes it. */
+async function checkRail(page: Page): Promise<void> {
+  const names = () => page.locator('#fleet .label').allInnerTexts()
+  assert.equal((await names()).length, 1)
+  await page.click('#addServer')
+  await page.check('#addTiles input[value="q3ffa"]', { force: true })
+  assert.equal(await page.inputValue('#newPort'), '27960', "its game's usual port")
+  await page.fill('#newName', 'Desktop Arena')
+  await page.click('#serverSubmit')
+  // It has its engine, and still needs the game's files.
+  await page.waitForSelector('#setup[open]')
+  await page.waitForSelector('#setupEngine.ready')
+  assert.equal(await page.innerText('#setupDownload'), 'Download the demo')
+  assert.equal(await page.isVisible('#setupBrowse'), false)
+  await page.click('#setupSkip')
+  assert.equal(await page.innerText('#name'), 'Desktop Arena')
+  assert.equal((await names()).length, 2)
+  assert.equal(await page.locator('#dock [data-section="plugins"]').count(), 0, 'Quake has no plugins')
+  // The arrows go up and down the rail.
+  await page.focus('#fleet [aria-pressed="true"]')
+  await page.keyboard.press('ArrowUp')
+  await page.waitForSelector('#dock [data-section="plugins"]')
+  assert.notEqual(await page.innerText('#name'), 'Desktop Arena')
+  await page.keyboard.press('ArrowDown')
+  await page.waitForSelector('#dock [data-section="plugins"]', { state: 'detached' })
+  await page.click('#dock [data-section="general"]')
+  await page.click('#deleteServer')
+  await page.click('#deleteDialog [value="delete"]')
+  await page.waitForFunction(() => document.querySelectorAll('#fleet .label').length === 1)
+  await page.waitForSelector('#dock [data-section="plugins"]')
+  assert.equal(await page.isDisabled('#deleteServer'), true, 'one server stays')
+  await page.click('[data-section="roster"]')
 }
 
 async function test(): Promise<void> {
@@ -81,7 +129,12 @@ async function test(): Promise<void> {
     app = await _electron.launch({
       executablePath: electron,
       args: ['--user-data-dir=' + temp, '.'],
-      env: { ...process.env, NOSTALGIA_TEST: '1', NOSTALGIA_REGISTRY: '0' }
+      env: {
+        ...process.env,
+        NOSTALGIA_TEST: '1',
+        NOSTALGIA_REGISTRY: '0',
+        [ENGINE_ENV]: quake3Engine(path.join(temp, 'quake3-build'))
+      }
     })
     const page = await app.firstWindow()
     const logText = async () => (await page.textContent('#logs')) ?? ''
@@ -115,6 +168,7 @@ async function test(): Promise<void> {
       })
       await checkWindow(app, true)
     }
+    await checkRail(page)
     // The dock opens on Players; its sections answer arrow keys and Cmd/Ctrl+number.
     assert.equal(await page.getAttribute('[data-section="roster"]', 'aria-selected'), 'true')
     await page.focus('[data-section="roster"]')
@@ -139,11 +193,9 @@ async function test(): Promise<void> {
     assert.ok(await page.isEnabled('#refreshMaps'))
     assert.ok(await page.innerText('#mapPackState'))
     if (process.env.LIVE && !process.env.ENGINE) {
-      await page.click('#install')
-      await page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#install')?.disabled, null, {
-        timeout: 120000
-      })
-      assert.equal(await page.innerText('#error'), '')
+      await page.click('#engineRows button:visible')
+      await page.waitForSelector('#engineRows button:visible', { state: 'hidden', timeout: 120000 })
+      assert.ok((await page.evaluate(() => window.nostalgia.snapshot())).installed)
     }
     await page.keyboard.press('Escape')
     await page.waitForSelector('#appWindow', { state: 'hidden' })
@@ -200,15 +252,19 @@ async function test(): Promise<void> {
     assert.match(await page.innerText('#empty'), /Players|playing/)
     // Exercise roster rendering without requiring a second game installation.
     await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.webContents.send('state', {
-        status: 'Online',
-        players: 2,
-        slots: 16,
-        map: 'de_dust2',
-        roster: [
-          { name: '<tester>', score: 4, seconds: 75 },
-          { name: 'Bot', score: -1, seconds: -1 }
-        ]
+      BrowserWindow.getAllWindows()[0]?.webContents.send('server', {
+        id: 1,
+        topic: 'state',
+        data: {
+          status: 'Online',
+          players: 2,
+          slots: 16,
+          map: 'de_dust2',
+          roster: [
+            { name: '<tester>', score: 4, seconds: 75 },
+            { name: 'Bot', score: -1, seconds: -1 }
+          ]
+        }
       })
     })
     await page.waitForSelector('#roster tbody tr')
@@ -216,12 +272,16 @@ async function test(): Promise<void> {
     assert.equal(await page.locator('#roster tbody tr').count(), 2)
     // With the admin plugin, a player has a role and a menu of actions; Esc goes up a level, then closes it.
     await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.webContents.send('state', {
-        status: 'Online',
-        players: 1,
-        slots: 16,
-        map: 'de_dust2',
-        roster: [{ name: 'Moss', score: 2, seconds: 30, userid: 7, role: 'admin', bot: false }]
+      BrowserWindow.getAllWindows()[0]?.webContents.send('server', {
+        id: 1,
+        topic: 'state',
+        data: {
+          status: 'Online',
+          players: 1,
+          slots: 16,
+          map: 'de_dust2',
+          roster: [{ name: 'Moss', score: 2, seconds: 30, userid: 7, role: 'admin', bot: false }]
+        }
       })
     })
     await page.waitForSelector('#roster button[aria-label="Actions for Moss"]')
@@ -238,12 +298,16 @@ async function test(): Promise<void> {
     assert.equal(await page.evaluate(() => document.querySelector('#playerMenu')?.matches(':popover-open')), false)
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Actions for Moss')
     await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.webContents.send('state', { status: 'Offline' })
+      BrowserWindow.getAllWindows()[0]?.webContents.send('server', {
+        id: 1,
+        topic: 'state',
+        data: { status: 'Offline' }
+      })
     })
     // While the server starts or stops, the main button and what the server would refuse wait.
     for (const status of ['Starting', 'Stopping']) {
       await app.evaluate(({ BrowserWindow }, status) => {
-        BrowserWindow.getAllWindows()[0]?.webContents.send('state', { status })
+        BrowserWindow.getAllWindows()[0]?.webContents.send('server', { id: 1, topic: 'state', data: { status } })
       }, status)
       await page.waitForSelector(`#status[data-status="${status}"]`)
       assert.equal(await page.innerText('#toggle'), status + '…')
@@ -251,7 +315,11 @@ async function test(): Promise<void> {
         assert.equal(await page.isDisabled(id), true, `${id} while ${status}`)
     }
     await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.webContents.send('state', { status: 'Offline' })
+      BrowserWindow.getAllWindows()[0]?.webContents.send('server', {
+        id: 1,
+        topic: 'state',
+        data: { status: 'Offline' }
+      })
     })
     await page.waitForSelector('#toggle:enabled')
     assert.equal(await page.isEnabled('#save'), true)

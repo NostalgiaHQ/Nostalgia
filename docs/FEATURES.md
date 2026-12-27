@@ -157,22 +157,24 @@ Each switch saves at once and applies at the next start. The plugin list is in
 
 ## Nostalgia's game client
 
-A desktop app for Windows, macOS and Linux that plays every server on frag16.com ([guide](client-app.md)):
+A desktop app for Windows, macOS and Linux that plays every server on frag16.com, Counter-Strike 1.6 and Quake III
+Arena ([guide](client-app.md)):
 
-- **Game files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about 600 MB), then
-  Nostalgia's map pack.
+- **Counter-Strike's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
+  600 MB), then Nostalgia's map pack, the first time you join one of its servers.
+- **Nothing to install for Quake III Arena**: each server sends the files its maps need, kept for next time.
 - **Who's playing?**: a profile for each player on the computer, with their name, avatar, spray, crosshair, controls,
-  graphics and admin password.
-- **Servers**: frag16.com's list with each server's ping and players, a search, a filter by game mode, and pins that
-  keep a server at the top.
+  graphics and admin password, and settings of their own for Quake III Arena.
+- **Servers**: both games in one list with each server's ping and players, a search, a filter by game or mode, and pins
+  that keep a server at the top.
 - **nostalgia:// links**: **Play › Play on downloaded client** on frag16.com opens the server in the client.
-- Each server's own sounds, models and maps are fetched before the join, so the game loads everything from your
+- Each Counter-Strike server's own sounds, models and maps are fetched before the join, so the game loads everything from your
   computer.
 
 ## Nostalgia's HUD
 
-Every way of playing (the browser, the control page's Play and the game client) shows Nostalgia's own screens over the
-game, on any server:
+Every way of playing Counter-Strike (the browser, the control page's Play and the game client) shows Nostalgia's own
+screens over the game, on any server:
 
 - A broadcast-style HUD: health, armour, money, the round clock and the score.
 - A **radar** that turns with you, over a picture of the map from above, with the bomb, its carrier and your

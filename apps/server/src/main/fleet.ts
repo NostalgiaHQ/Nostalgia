@@ -1,16 +1,17 @@
-// The servers one Docker container runs (design/multi-server.html, option A): a controller each, with its own engine
-// folder and settings file, sharing the version check and, with the other servers of its game, the game's own files
-// and their download. Server 1 keeps the paths a single server always had, so a volume from before has it where it
-// was; each added server has a folder in servers/.
+// The servers one Docker container (design/multi-server.html, option A) or one desktop app (design/desktop-games.html)
+// runs: a controller each, with its own engine folder and settings file, sharing the version check and, with the other
+// servers of its game, the game's own files and their download. Server 1 keeps the paths a single server always had, so
+// a volume or an app from before has it where it was; each added server has a folder in servers/.
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import path from 'node:path'
-import { GAME_IDS, type GameId, isGameId, modeOf, requireLicence, withMode } from '../shared/games.ts'
+import { GAME_IDS, type GameId, GAMES, isGameId, modeOf, requireLicence, withMode } from '../shared/games.ts'
 import { isGameMode } from '../shared/modes.ts'
 import { nextPort, portProblem, type PortUser } from '../shared/ports.ts'
 import type {
   Fleet,
   FleetServer,
+  GameEngines,
   fleetChannels,
   GameDownload,
   GameProgress,
@@ -32,7 +33,7 @@ import type { FullGameIntake, GameDriver, Log } from '../games/driver.ts'
 import { steamAccount, steamCode, type SteamDownload } from './steam-download.ts'
 import { createUpdates } from './updates.ts'
 
-/** The most servers one container runs: as many as frag16.com lists from one address. */
+/** The most servers one host runs: as many as frag16.com lists from one address. */
 export const MAX_SERVERS = 8
 /** The list of servers, by id, in the order the page shows them, and which of them are running. */
 export const LIST_FILE = 'servers.json'
@@ -139,17 +140,32 @@ export function summary(id: number, controller: Controller): FleetServer {
     ...(state.status === 'Failed' && state.error ? { error: state.error } : {}),
     listed: online && controller.listing()?.status === 'listed',
     ready: controller.installed() && driverOf(settings.game).hasData(settings.folder),
+    ...(controller.installing() ? { installing: true as const } : {}),
     ...(controller.stale() ? { stale: true as const } : {})
   }
 }
 
+/** How the host of the desktop app gives a game's own files: from a folder it chooses on its computer. */
+export type FolderChoice = {
+  /** The games whose files it chooses; the app keeps any other game's itself. */
+  games: readonly GameId[]
+  /** Asks for the folder: undefined when the host thinks better of it. */
+  ask(game: GameId): Promise<string | undefined>
+  /** Remembers it, so `folder` then says it. */
+  keep(game: GameId, folder: string): void
+}
+
 export type FleetOptions = {
-  /** The data volume. */
+  /** The data volume, or the desktop app's own folder. */
   data: string
   /** The folder each game's servers read its own files from: one a game, so they download once for all of them. */
   folder: (game: GameId) => string
-  /** The page's port, which no server may take. */
+  /** Lets the host choose that folder, where it has them on its own computer. */
+  choose?: FolderChoice
+  /** The page's port, which no server may take, or 0 for the desktop app, whose page has none. */
   webPort: number
+  /** The servers download their engines, as in the desktop app: each new one starts with that. */
+  downloadsEngines?: boolean
   /** SteamCMD, where this host can download the game data with it. */
   steam?: readonly string[]
   /** DepotDownloader, where this host can download a game its host owns with it (main/depot-tool.ts). */
@@ -210,6 +226,9 @@ export function createFleet(options: FleetOptions) {
       ) ?? null,
     mapPack: packs.view(),
     gameData: Object.fromEntries(GAME_IDS.map(game => [game, files(game)])) as Record<GameId, SharedFiles>,
+    ...(options.downloadsEngines
+      ? { engines: Object.fromEntries(GAME_IDS.map(game => [game, engines(game)])) as Record<GameId, GameEngines> }
+      : {}),
     updates: updates.view()
   })
 
@@ -239,7 +258,7 @@ export function createFleet(options: FleetOptions) {
       game,
       createGameData({
         driver: driverOf(game),
-        folder: folder(game),
+        folder: () => folder(game),
         steam: options.steam,
         run: options.download,
         progress: value => {
@@ -269,7 +288,7 @@ export function createFleet(options: FleetOptions) {
   )
   const intakeOf = (game: unknown): FullGameIntake => {
     const intake = isGameId(game) ? intakes.get(game) : undefined
-    if (!intake) throw Error('Choose a game whose full version this container can take in.')
+    if (!intake) throw Error('Choose a game whose full version this host can take in.')
     return intake
   }
   /** A page's call about Steam: the download from there of the game it names, and the fleet once `task` has run. */
@@ -278,7 +297,7 @@ export function createFleet(options: FleetOptions) {
     task: (steam: SteamDownload, log: Log) => void | Promise<void>
   ): Promise<Fleet> => {
     const { steam } = intakeOf(game)
-    if (!steam) throw Error('This container can’t download from Steam with an account.')
+    if (!steam) throw Error('This host can’t download from Steam with an account.')
     await task(steam, logOf(game as GameId))
     return view()
   }
@@ -290,8 +309,54 @@ export function createFleet(options: FleetOptions) {
       found: driverOf(game).hasData(folder(game)),
       steam: shared.steam,
       downloading: shared.downloading(),
-      folder: folder(game)
+      folder: folder(game),
+      ...(options.choose?.games.includes(game) ? { chosen: true as const } : {})
     }
+  }
+  /** The engines of a game's servers, each of which has its own. */
+  const engines = (game: GameId): GameEngines => {
+    const all = serversOf(game)
+    const { runtime } = driverOf(game)
+    const root = (controller: Controller) => controller.root
+    return {
+      missing: all.filter(controller => !controller.installed()).length,
+      outdated: all.filter(controller => runtime.outdated(root(controller))).length,
+      waiting: all.filter(controller => !!controller.server.run && runtime.outdated(root(controller))).length,
+      installing: all.some(controller => controller.installing())
+    }
+  }
+
+  /** Installs a game's engine for the servers that lack it, and updates it for those that stand still, one by one. */
+  async function installEngines(game: unknown): Promise<Fleet> {
+    if (!isGameId(game)) throw Error('Choose a game this version of Nostalgia Server runs.')
+    for (const controller of serversOf(game)) {
+      if (closing || controller.server.run || controller.installing()) continue
+      // Each does nothing where there is nothing for it to do.
+      await controller.handlers.install(undefined)
+      await controller.handlers.updateEngine(undefined)
+    }
+    return view()
+  }
+
+  /** Asks the host for the folder with a game's own files, which all its servers then use. */
+  async function chooseFolder(game: unknown): Promise<Fleet> {
+    const { choose } = options
+    if (!isGameId(game) || !choose?.games.includes(game)) throw Error('This host keeps that game’s files itself.')
+    const idle = () => {
+      const running = serversOf(game).find(controller => controller.active())
+      if (running) throw Error(`Stop ${running.settings().name} first.`)
+    }
+    idle()
+    const chosen = await choose.ask(game)
+    if (!chosen) return view()
+    if (!driverOf(game).hasData(chosen))
+      throw Error(`That folder has no ${GAMES[game].name}. Choose ${GAMES[game].files.own}.`)
+    // One may have been started while the host was choosing.
+    idle()
+    choose.keep(game, chosen)
+    for (const controller of serversOf(game)) controller.moved()
+    refresh()
+    return view()
   }
 
   /**
@@ -359,7 +424,7 @@ export function createFleet(options: FleetOptions) {
   }
 
   function add(input: unknown): void {
-    if (ids.length >= MAX_SERVERS) throw Error(`One container runs ${MAX_SERVERS} servers at most.`)
+    if (ids.length >= MAX_SERVERS) throw Error(`Nostalgia Server runs ${MAX_SERVERS} servers at most.`)
     const draft = parseDraft(input)
     const from = (input as Partial<NewServer>).from ?? null
     const source = from === null ? undefined : target(from)
@@ -375,9 +440,11 @@ export function createFleet(options: FleetOptions) {
     try {
       fs.mkdirSync(path.dirname(paths.file), { recursive: true })
       fs.writeFileSync(paths.file, JSON.stringify(settings, null, 2), { mode: 0o600 })
-      open(id)
+      const controller = open(id)
       ids = [...ids, id]
       save()
+      // It tells how that goes itself, and offers it again after a failure.
+      if (options.downloadsEngines) void Promise.resolve(controller.handlers.install(undefined)).catch(() => {})
     } catch (error) {
       controllers.get(id)?.close()
       controllers.delete(id)
@@ -414,7 +481,7 @@ export function createFleet(options: FleetOptions) {
     adverts.clean()
   }
 
-  /** Where a download of a game's files is told: the console of the game's first server, and so the container's log. */
+  /** Where a download of a game's files is told: the console of the game's first server, and so a container's log. */
   function logOf(game: GameId): Log {
     const first = serversOf(game)[0]
     return first ? first.server.log.bind(first.server) : () => {}
@@ -479,6 +546,8 @@ export function createFleet(options: FleetOptions) {
       )
       return view()
     },
+    installEngines,
+    chooseFolder,
     refreshMaps: async () => {
       await packs.refresh()
       return view()
@@ -518,6 +587,14 @@ export function createFleet(options: FleetOptions) {
     /** Takes a part of the main file of a game's full version, from a page. */
     upload: async (game: string, part: UploadPart) => intakeOf(game).part(part),
     resume,
+    /** Has every page take the whole of what it shows again. */
+    refresh,
+    /** A server, a download or an upload is running. */
+    active: () =>
+      [...controllers.values()].some(controller => controller.active()) ||
+      [...gameData.values()].some(shared => shared.downloading()) ||
+      [...intakes.values()].some(intake => intake.view().busy) ||
+      packs.view().downloading,
     /** Stops every server and the download, and resolves once all have ended. */
     close: async () => {
       closing = true

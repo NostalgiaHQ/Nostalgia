@@ -161,7 +161,7 @@ function wire(): void {
   });
   handle(INVOKE.gamePrepare, async (address) => {
     const { server, ...prepared } = await host.prepare(address, (progress) => send(EVENTS.prepare, progress));
-    links.allow(server);
+    if (prepared.game === "cs16") links.allow(server);
     return prepared;
   });
   handle(INVOKE.gameOpen, (address) => {
@@ -181,10 +181,10 @@ function wire(): void {
 }
 
 /**
- * What the game asks of the browser: the mouse to itself, and the clipboard for its invite link. Nothing else: the
- * window, not the page, makes the game full screen.
+ * What a game asks of the browser: the mouse to itself, the clipboard for its invite link, and to keep the packs a Quake
+ * III Arena server sent when the disk fills up. Nothing else: the window, not the page, makes the game full screen.
  */
-const GAME_PERMISSIONS = new Set(["pointerLock", "clipboard-sanitized-write"]);
+const GAME_PERMISSIONS = new Set(["pointerLock", "clipboard-sanitized-write", "persistent-storage"]);
 
 async function openWindow(): Promise<void> {
   win = new BrowserWindow({
@@ -193,7 +193,7 @@ async function openWindow(): Promise<void> {
     height: 760,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: "#3e4637",
+    backgroundColor: "#09090b",
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -293,6 +293,7 @@ else {
       createAppScheme({
         ui: path.join(dist, "ui"),
         content: (name) => host.content(name),
+        reachable: host.reachable,
         fetchCountry: (url, init) => net.fetch(url, init),
       }),
     );

@@ -1,14 +1,14 @@
-// What the container's Game files page says of each game's files, and what the host can do about them. Kept free of the
+// What the Game files page says of each game's files, and what the host can do about them. Kept free of the
 // DOM so the rules are unit tested (tests/files-view.test.ts).
 import type { Game } from '../../shared/games.ts'
 import type { FleetServer, Progress, SharedFiles, SteamState } from '../../shared/types.ts'
 import { downloadLabel, downloadShare } from '../view.ts'
 
 /**
- * What a button of a game's row does: its own files, its full version, that version's patch, an end to an upload, or an
- * end to the sign-in to Steam or the download from there.
+ * What a button of a game's row does: its own files, the folder they are in, its full version, that version's patch, an
+ * end to an upload, or an end to the sign-in to Steam or the download from there.
  */
-export type FilesAction = 'download' | 'full' | 'patch' | 'stop' | 'steamStop'
+export type FilesAction = 'download' | 'folder' | 'full' | 'patch' | 'stop' | 'steamStop'
 
 export type FilesButton = { action: FilesAction; label: string }
 
@@ -56,7 +56,7 @@ function steamRow(steam: SteamState | undefined, progress?: Progress): GameDataV
 /** The row of a game's own files: here for every server of the game, on their way, or missing. */
 export function gameDataView(
   { name, files }: Pick<Game, 'name' | 'files'>,
-  { found, steam, downloading, folder, fullGame }: SharedFiles,
+  { found, steam, downloading, folder, fullGame, chosen }: SharedFiles,
   { asked, progress, upload, problem }: PageFiles = {}
 ): GameDataView {
   const { full, download } = files
@@ -80,6 +80,10 @@ export function gameDataView(
     const free: FilesButton[] = steam ? [{ action: 'download', label: download.label }] : []
     return said({ tone: 'missing', text: download.text, buttons: [get, ...free] })
   }
+  if (chosen && !steam)
+    return found
+      ? { tone: 'ok', text: folder, buttons: [{ action: 'folder', label: 'Change folder' }] }
+      : { tone: 'missing', text: `Choose ${files.own}.`, buttons: [{ action: 'folder', label: 'Choose folder' }] }
   if (found) return { tone: 'ok', text: `Installed. Every ${name} server uses them.`, buttons: [] }
   return steam
     ? said({ tone: 'missing', text: download.text, buttons: [{ action: 'download', label: download.label }] })

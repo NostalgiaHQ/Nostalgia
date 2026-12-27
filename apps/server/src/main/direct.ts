@@ -8,6 +8,7 @@ import type { Identity } from './certificate.ts'
 import { isOwnAddress } from '../games/cs16/local-host.ts'
 import { createLinkLimits, tokenBucket } from '../../../play/src/server/limits.ts'
 import { assembler, fragments } from '../../../../packages/protocol/src/webPackets.ts'
+import { CLIENT_ORIGIN } from '../../../../packages/protocol/src/webPlay.ts'
 import {
   requestReceiver,
   LANES,
@@ -214,6 +215,7 @@ export type Game = {
   link?: (localPort: number, host: boolean) => () => void
 }
 
+/** Which game a connection may play: a public one from the site (`origin`) or the game client, else one its ticket is for. */
 export function playRoute(header: Record<string, string>, origin: string, games: Map<number, Game>) {
   const match = /^\/servers\/([1-9]\d{3,4})\/play(?:\/([^/]+))?$/.exec(header[':path'] ?? '')
   if (!match || !header.origin) return
@@ -223,7 +225,8 @@ export function playRoute(header: Record<string, string>, origin: string, games:
   const ticket = match[2]
   if (ticket) {
     if (game.local?.accepts(header.origin, ticket)) return { game, port, content: undefined }
-  } else if (header.origin === origin && game.content) return { game, port, content: game.content }
+  } else if ((header.origin === origin || header.origin === CLIENT_ORIGIN) && game.content)
+    return { game, port, content: game.content }
 }
 
 export async function listenForPlay(

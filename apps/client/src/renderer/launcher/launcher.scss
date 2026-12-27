@@ -1,0 +1,214 @@
+// The launcher's own stylesheet: the glass look's tokens and controls. The windows it shares with the play page
+// (apps/web/components/game/setup) are written against the Retro Panel's tokens and classes, so this file gives those
+// their glass values too. The Retro Panel's globals stay out: the two looks name their tokens alike.
+@use "@nostalgia/theme/scss/glass/mixins" as *;
+@use "@nostalgia/theme/scss/glass/tokens";
+
+// In a layer, so that every component's own styles come first.
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    block-size: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 400 14px/1.45 var(--ui);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  svg {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .muted,
+  .lbl {
+    color: var(--muted);
+  }
+
+  .mono {
+    font-family: var(--mono);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex: none;
+    min-block-size: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--field);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover:not(:disabled) {
+      background: var(--on);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    &.primary {
+      border-color: var(--fill);
+      background: var(--fill);
+      color: var(--on-fill);
+
+      &:hover:not(:disabled) {
+        background: var(--fill);
+        opacity: 0.9;
+      }
+    }
+
+    &.lg {
+      min-block-size: 46px;
+      padding: 0 20px;
+
+      svg {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+
+      &:not(.primary, :hover) {
+        background: var(--glass);
+        backdrop-filter: var(--blur);
+      }
+    }
+  }
+
+  // ---------- The windows shared with the play page ----------
+  dialog:has(> .win) {
+    --panel: transparent;
+    --panel-2: var(--row);
+    --bg: rgb(0 0 0 / 22%);
+    --sel: var(--on);
+    --sel-text: var(--text-2);
+    --bar: var(--accent);
+    --accent-text: var(--accent);
+    --chevron: none;
+
+    :is(button, input, select, img, canvas) {
+      border-radius: 9px;
+    }
+
+    :is([role="radio"], [role="switch"], [aria-pressed]) {
+      border-radius: 8px;
+    }
+  }
+
+  .win {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--window);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--deep);
+    overflow: hidden;
+  }
+
+  .win-title {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 9px;
+    padding: 0 14px 0 18px;
+    border-block-end: 1px solid var(--line);
+    font-weight: 600;
+
+    // Its close button is glass, not the accent's.
+    --accent: transparent;
+    --on-accent: var(--text);
+  }
+
+  // The button that goes on is white, as everywhere here.
+  .win > .win-title ~ :last-child {
+    --accent: var(--fill);
+    --on-accent: var(--on-fill);
+  }
+
+  .raised,
+  .sunken {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .field {
+    min-inline-size: 0;
+    block-size: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--field);
+
+    &.wide {
+      inline-size: 100%;
+    }
+  }
+
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+
+    input {
+      inline-size: 16px;
+      block-size: 16px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

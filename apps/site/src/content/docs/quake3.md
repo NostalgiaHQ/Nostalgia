@@ -1,27 +1,28 @@
 ---
 title: Host Quake III Arena
-description: Add a Quake III Arena server to your container, start on the free demo, and bring the full game from Steam or your own copy.
+description: Add a Quake III Arena server in Docker or the desktop app, start on the free demo, and bring the full game from Steam or your own copy.
 order: 7
 search: How to host a Quake III Arena server
 ---
 
-The Docker image runs Quake III Arena beside Counter-Strike 1.6, on the same page and with the same
-[setup](/host/#docker). The desktop app runs Counter-Strike only.
+Nostalgia Server runs Quake III Arena beside Counter-Strike 1.6, [with Docker](/host/#docker) and in the
+[desktop app](/host/#desktop), with the same controls.
 
 ## Start with the demo
 
-1. On the control page choose **Add a server** and pick a Quake III Arena mode: Free for All, Team Deathmatch,
+1. Choose **Add a server** and pick a Quake III Arena mode: Free for All, Team Deathmatch,
    Tournament (one on one) or Capture the Flag.
 2. Choose **Download the demo** and accept id Software's licence. It is free, about 47 MB, and has four maps:
    `q3dm1`, `q3dm7`, `q3dm17` and `q3tourney2`. None of them is for Capture the Flag, which needs the full game.
-3. Press **Start**, then **Play** to join from your browser.
+3. Press **Start**. In Docker, **Play** then joins from your browser. A listed server has **Play** on
+   [the server list](/servers/) too, wherever it runs.
 
 ## Get the full game
 
-The full game has 30 maps. You need to own it: Nostalgia can't supply its files. Open the container's settings, choose
-**Game files**, then **Get the full game** in Quake III Arena's row.
+The full game has 30 maps. You need to own it: Nostalgia can't supply its files. Open the container's or app's settings,
+choose **Game files**, then **Get the full game** in Quake III Arena's row.
 
-**From Steam**, about 510 MB:
+**From Steam**, about 510 MB, in Docker (the desktop app takes the file from your Steam copy, below):
 
 1. Choose **Use Steam**. A QR code appears.
 2. In the Steam app on your phone open **Steam Guard**, scan the code and approve the sign-in.

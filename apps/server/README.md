@@ -1,6 +1,6 @@
 # Nostalgia Game Server
 
-Nostalgia Game Server (Nostalgia Server for short) is an Electron desktop manager for one native Counter-Strike 1.6 dedicated server on your computer, a trusted LAN or the internet. It uses Xash3D FWGS and the matching CS server module, with no Steam client, Steam login or remote administration service. The same server and its controls also come as a Docker image with a web page (see [Docker](#docker)).
+Nostalgia Game Server (Nostalgia Server for short) is an Electron desktop manager for up to 8 native Counter-Strike 1.6 and Quake III Arena dedicated servers on your computer, a trusted LAN or the internet. Counter-Strike uses Xash3D FWGS and the matching CS server module, and Quake [our build of ioquake3](https://github.com/NostalgiaHQ/Nostalgia-ioquake3), with no Steam client, Steam login or remote administration service. The same server and its controls also come as a Docker image with a web page (see [Docker](#docker)).
 
 Counter-Strike: Source support is deferred. Its [dedicated server](https://steamdb.info/app/232330/depots/) targets Windows and Linux, and we have not verified a Steam-free option for players.
 
@@ -14,7 +14,7 @@ The profile points to `server-data/` in this workspace. Keep that folder in plac
 
 On macOS, click the arrow at the right of the header, minimize the window, or close it. Nostalgia Server moves to the menu bar and hides its Dock icon. The server, map timer and status checks stay active while the Mac is awake. The hidden dashboard pauses its clock and receives the latest logs and status when restored.
 
-Click the rainbow arch in the menu bar to check the current map and player count, start or stop hosting, copy the address, or choose **Show Nostalgia Server**. Opening the application again also restores the same window. Choose **Quit Nostalgia Server** to shut down the server and exit. On Windows and Linux, the corresponding menu is in the system tray. On a Linux desktop that shows no status icons, open Nostalgia Server again to bring its window back.
+Click the rainbow arch in the menu bar to check the current map and player count, start or stop hosting, copy the address, or choose **Show Nostalgia Server**. Opening the application again also restores the same window. With several servers, each has a line of its own there. Choose **Quit Nostalgia Server** to shut down every server and exit. On Windows and Linux, the corresponding menu is in the system tray. On a Linux desktop that shows no status icons, open Nostalgia Server again to bring its window back.
 
 ## New installations
 
@@ -26,7 +26,8 @@ Nostalgia Server is tested on Apple Silicon macOS, and in CI on x64 Linux and Wi
 
 ## Hosting and joining
 
-- The dock opens the server's sections: **Players**, **Console**, **Maps**, **Rules**, **Bots**, **Plugins**, **Admins** and **General**. General changes the server name live. Stop hosting to change player capacity, startup map, network, UDP port or game folder.
+- The rail on the left has the app's servers, by game, and **Add server**. Each has its own settings and engine. Counter-Strike servers share the folder you chose; Quake ones share the app's `quake3/` folder, with id Software's demo or the full game you add under **App settings › Game files**. The servers share TCP and UDP port 27023 for downloads and web play.
+- The dock opens the picked server's sections: **Players**, **Console**, **Maps**, **Rules**, **Bots**, **Plugins**, **Admins** and **General**. General changes the server name live. Stop hosting to change player capacity, startup map, network, UDP port or game folder.
 - **Change mode** picks another game mode from pictures. A running server stops, then starts again in the new mode. The page's picture and colours follow the mode; under **App settings › Appearance** you can choose plain dark or light instead, and how see-through the panels are.
 - **Map** selects a startup map while offline. While online it switches maps immediately for everyone, leaving the startup setting intact.
 - **Players** shows names, scores and connected times returned by the engine. Refreshes run every two seconds. A server may withhold the detailed roster.
@@ -133,7 +134,7 @@ CSDM and GunGame use ReGameDLL's own deathmatch settings (`mp_round_infinite`, `
 
 **Zombie Plague** is the full ZP 5.0.8: zombie and human classes, ammo packs, extra items, and its seven game modes. In an infection round one random player starts as a zombie, and zombies turn the humans they hit into zombies. The last human takes normal damage to allow a round to finish. M opens its menu. See [native plugin notes](native/README.md) for source credits, audio details and build limitations.
 
-**Loaded** means the native core reported startup. Use **List in console** or `amxx plugins` to see which scripts actually ran. The console also accepts `amxx version`, `amxx modules` and `meta list` when enabled. The app keeps one server per Electron user-data directory. Each directory owns its own `server.json` selections and `engine-v1/cstrike/addons/` tree. It can share the read-only game folder with another profile. Use distinct UDP ports for simultaneous processes. There is no in-app multi-server selector yet.
+**Loaded** means the native core reported startup. Use **List in console** or `amxx plugins` to see which scripts actually ran. The console also accepts `amxx version`, `amxx modules` and `meta list` when enabled. Each server owns its `server.json` selections and `engine-v1/cstrike/addons/` tree: the first in the app's user-data folder, each added one in `servers/<id>/`. `servers.json` lists them, and `folders.json` has the Counter-Strike folder you chose, which they share.
 
 The experimental build combines [FWGS Metamod-P](https://github.com/FWGS/metamod-p) and the [AMX Mod X 1.10 core](https://github.com/alliedmodders/amxmodx) with a 64-bit Pawn interpreter. It only loads selections from the bundled catalog in a managed installation. Keep the engine and game directories trusted. Nostalgia Server regenerates its config files on startup and leaves plugin data and logs in the server folder. Move any existing unmanaged `addons` folder aside before starting the server.
 

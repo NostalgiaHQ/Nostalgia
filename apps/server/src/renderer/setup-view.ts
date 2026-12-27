@@ -4,7 +4,14 @@ import type { GameData, Progress } from '../shared/types.ts'
 import { downloadLabel } from './view.ts'
 
 /** `files` are the words of the server's game for its engine and its own files. */
-export type SetupData = { installed: boolean; gameData: GameData; folder: string; files: GameFiles }
+export type SetupData = {
+  installed: boolean
+  /** The engine is on its way, whoever asked for it. */
+  installing?: boolean
+  gameData: GameData
+  folder: string
+  files: GameFiles
+}
 
 export type SetupView = {
   engineDone: boolean
@@ -27,7 +34,7 @@ export const showSetup = ({ installed, gameData }: Pick<SetupData, 'installed' |
 /** What the window says and allows. `busy` is what this page is waiting for: the engine, or the game's files before
  * SteamCMD reports anything. */
 export function setupView(
-  { installed, gameData, folder, files }: SetupData,
+  { installed, installing = false, gameData, folder, files }: SetupData,
   { web, progress, busy }: { web: boolean; progress: Progress | null; busy?: 'engine' | 'game' }
 ): SetupView {
   return {
@@ -36,14 +43,15 @@ export function setupView(
       ? files.engine
       : web
         ? 'Missing from this image. Use an official Nostalgia Server image.'
-        : busy === 'engine'
+        : busy === 'engine' || installing
           ? 'Downloading and verifying files…'
           : 'Downloaded from GitHub and checked for you.',
-    install: !installed && !web,
+    install: !installed && !installing && !web,
     gameDone: gameData.found,
     note: gameNote(gameData, folder, files, web, progress, busy === 'game'),
     download: gameData.steam && !gameData.found && !(busy === 'game' || gameData.downloading || progress),
-    browse: !web && !gameData.found,
+    // A game this host can download needs no folder of the host's own.
+    browse: !web && !gameData.found && !gameData.steam,
     canOpen: installed && gameData.found
   }
 }
@@ -61,6 +69,6 @@ function gameNote(
   const running = busy || gameData.downloading || !!progress
   if (progress) return web ? `${downloadLabel(progress)} · or ${mount}.` : downloadLabel(progress)
   if (running) return files.download.starting
-  if (!web) return `Choose ${files.own}.`
+  if (!web) return gameData.steam ? files.download.text : `Choose ${files.own}.`
   return gameData.steam ? `${files.download.text} Or ${mount}.` : `This image can't download it: ${mount}.`
 }

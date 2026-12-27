@@ -10,7 +10,6 @@ import {
   amxxBlocked,
   botSentence,
   botsBlocked,
-  engineView,
   capacityLabel,
   fillLimit,
   modeLock,
@@ -282,12 +281,13 @@ test('the roster and the line under the name say what is missing, and nothing wh
     'No one is playing. The address under the name is how they join.'
   )
   assert.equal(rosterEmpty(online), 'Waiting for player details…')
-  const ready = { installed: true, engineOutdated: false, folder: '/games/hl' }
+  const ready = { installed: true, engineOutdated: false, gameData: { found: true } }
   assert.equal(
-    hint({ status: 'Offline' }, { ...ready, installed: false, folder: '' }),
+    hint({ status: 'Offline' }, { ...ready, installed: false, gameData: { found: false } }),
     'Set up the engine to get started.'
   )
-  assert.match(hint({ status: 'Offline' }, { ...ready, folder: '' }) ?? '', /^Choose the folder/)
+  assert.equal(hint({ status: 'Offline' }, { ...ready, installed: false, installing: true }), 'Installing the engine…')
+  assert.match(hint({ status: 'Offline' }, { ...ready, gameData: { found: false } }) ?? '', /^Add the game files/)
   assert.equal(hint({ status: 'Offline' }, ready), undefined)
   assert.match(hint({ status: 'Offline' }, { ...ready, engineOutdated: true }) ?? '', /Game files/)
   assert.equal(hint(online, { ...ready, engineOutdated: true }), undefined)
@@ -690,6 +690,15 @@ test('the desktop app installs the engine itself and lets the host browse for th
   assert.deepEqual([view.install, view.browse, view.download, view.canOpen], [true, true, false, false])
   assert.match(setupView(data, { web: false, progress: null, busy: 'engine' }).engineNote, /^Downloading/)
   assert.equal(setupView(data, { web: true, progress: null }).install, false, 'the image brings its own engine')
+  // A server that was just added installs its engine by itself.
+  const coming = setupView({ ...data, installing: true }, { web: false, progress: null })
+  assert.equal(coming.install, false)
+  assert.match(coming.engineNote, /^Downloading/)
+  // Quake's demo is a download on the desktop too, so there is no folder to look for.
+  const quake3 = { ...data, gameData: { ...data.gameData, steam: true }, files: GAMES.quake3.files }
+  const demo = setupView(quake3, { web: false, progress: null })
+  assert.deepEqual([demo.download, demo.browse], [true, false])
+  assert.equal(demo.note, GAMES.quake3.files.download.text)
 })
 
 test('the server needs setting up until the engine, a folder and the game data in it are all there', () => {
@@ -816,20 +825,6 @@ test('a map selector refills when the maps on offer change, and keeps its choice
   assert.equal(groupOf('cs_deathmatch'), 'GunGame maps', 'a map that suits GunGame shows under it there')
   fillMaps(choice, mapsFor('classic'), 'classic')
   assert.equal(groupOf('cs_deathmatch'), 'Nostalgia map pack', 'and with the pack elsewhere')
-})
-
-test('the engine row installs, updates when the build is outdated, and waits for the server to stop', () => {
-  const idle = { active: false, downloading: false, other: false }
-  const none = { installed: false, engineOutdated: false }
-  const old = { installed: true, engineOutdated: true }
-  assert.deepEqual(engineView(none, idle).button, { label: 'Install engine', disabled: false })
-  assert.equal(engineView({ installed: true, engineOutdated: false }, idle).button, undefined)
-  assert.deepEqual(engineView(old, idle).button, { label: 'Update engine', disabled: false })
-  assert.match(engineView(old, { ...idle, active: true }).text, /Stop the server/)
-  assert.equal(engineView(old, { ...idle, active: true }).button?.disabled, true)
-  assert.equal(engineView(old, { ...idle, other: true }).button?.disabled, true)
-  assert.deepEqual(engineView(old, { ...idle, downloading: true }).button, { label: 'Updating…', disabled: true })
-  assert.deepEqual(engineView(none, { ...idle, downloading: true }).button, { label: 'Installing…', disabled: true })
 })
 
 test('each server is asked whether it has a play page, once: one game has it and another has none', async () => {

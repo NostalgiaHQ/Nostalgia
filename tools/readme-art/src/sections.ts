@@ -85,9 +85,9 @@ export const SECTIONS: Section[] = [
   {
     id: "server-app",
     heading: "Server app",
-    alt: "Nostalgia Server's desktop app on Windows, macOS and Linux: its players, plugins and bots",
-    stage: 4 / 3,
-    thumb: 4 / 3,
+    alt: "Nostalgia Server's desktop app on Windows, macOS and Linux: a Counter-Strike server's players and plugins, and a Quake III Arena server's maps",
+    stage: 3 / 2,
+    thumb: 3 / 2,
     columns: 1,
     slides: [
       {
@@ -95,7 +95,7 @@ export const SECTIONS: Section[] = [
         shot: "apps/server-windows.webp",
         label: "Players",
         tag: "Windows",
-        text: "Online on de_dust2 with 12 bots: who's playing, the next map and the uptime",
+        text: "A server of each game: de_dust2 with 12 bots, who's playing and the next map",
         frame: { kind: "window", os: "Windows", title: "Nostalgia Server" },
       },
       {
@@ -107,11 +107,11 @@ export const SECTIONS: Section[] = [
         frame: { kind: "window", os: "macOS", title: "Nostalgia Server", inset: true },
       },
       {
-        id: "bots",
+        id: "quake3",
         shot: "apps/server-linux.webp",
-        label: "Bots",
+        label: "Quake III Arena",
         tag: "Linux",
-        text: "Bots fill the server to 12 and leave as people join; their skill and team",
+        text: "A Quake III Arena server beside it: the map rotation, with minutes for each map",
         frame: { kind: "window", os: "Linux", title: "Nostalgia Server" },
       },
     ],
@@ -137,7 +137,7 @@ export const SECTIONS: Section[] = [
         shot: "apps/client-linux.webp",
         label: "Profile settings",
         tag: "Linux",
-        text: "A profile's name, flag, spray and crosshair, with its controls and graphics a click away",
+        text: "A profile's name, flag, spray and crosshair, with both games' controls and graphics a click away",
         frame: { kind: "window", os: "Linux", title: "Nostalgia" },
       },
       {
@@ -145,7 +145,7 @@ export const SECTIONS: Section[] = [
         shot: "apps/client-windows.webp",
         label: "Servers",
         tag: "Windows",
-        text: "Every server on frag16.com, by game mode, with its ping",
+        text: "Counter-Strike and Quake III Arena servers in one list, with their ping",
         frame: { kind: "window", os: "Windows", title: "Nostalgia" },
       },
       {

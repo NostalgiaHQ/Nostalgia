@@ -1,47 +1,39 @@
 // The launcher's version check (Updates.tsx; design/client-updates.html, option A): the top bar's version, lit amber
-// while an update is out, and the Updates drawer on the right, under the top bar.
-@use "@nostalgia/theme/scss" as theme;
-
-$top: 40px;
-
+// while an update is out, and the Updates drawer on the right.
 .version {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-inline-start: auto;
-  padding: 4px 6px;
+  padding: 6px 10px;
   border: 1px solid transparent;
+  border-radius: 99px;
   background: none;
-  font: 11px var(--ui);
-  letter-spacing: 0;
-  color: var(--muted);
+  font: 13px var(--ui);
+  color: var(--text-2);
   cursor: pointer;
 
   &:hover {
+    background: var(--on);
     color: var(--bright);
-  }
-
-  &:focus-visible {
-    outline: 1px dotted var(--accent-text);
-    outline-offset: 1px;
   }
 }
 
 // An update is out: amber, with its own Update mark.
 .lit {
-  padding-inline: 8px 4px;
+  padding-inline: 12px 5px;
   border-color: color-mix(in srgb, var(--warn) 55%, transparent);
-  background: color-mix(in srgb, var(--warn) 14%, rgb(14 16 12 / 80%));
-  font-weight: bold;
+  background: color-mix(in srgb, var(--warn) 14%, rgb(16 16 19 / 80%));
+  font-weight: 600;
   color: var(--warn);
 
   &:hover {
-    background: color-mix(in srgb, var(--warn) 24%, rgb(14 16 12 / 85%));
+    background: color-mix(in srgb, var(--warn) 24%, rgb(16 16 19 / 85%));
     color: var(--warn);
   }
 
   b {
-    padding: 1px 7px;
+    padding: 2px 9px;
+    border-radius: 99px;
     background: var(--warn);
     color: var(--on-accent);
   }
@@ -56,25 +48,27 @@ $top: 40px;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 25%, transparent);
 }
 
-// A modal dialog in the top layer, pinned right under the top bar. Nothing dims the launcher behind it.
+// A modal dialog in the top layer, on the right.
 .drawer {
   position: fixed;
-  inset: $top 0 0 auto;
-  inline-size: min(430px, 100%);
+  inset: 12px 12px 12px auto;
+  inline-size: min(430px, 100% - 24px);
   max-inline-size: none;
   block-size: auto;
   max-block-size: none;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-inline-start: 1px solid var(--hi);
-  background: var(--panel);
-  box-shadow: -18px 0 40px rgb(0 0 0 / 45%);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--window);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--deep);
   color: var(--text);
-  font: 12px/1.4 var(--ui);
+  font: 13px/1.45 var(--ui);
+  overflow: hidden;
 
   &::backdrop {
-    background: transparent;
+    background: var(--veil);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -100,27 +94,29 @@ $top: 40px;
 .head {
   display: flex;
   align-items: center;
-  padding: 12px 12px 10px 16px;
-  border-block-end: 1px solid var(--lo);
+  padding: 14px 12px 10px 22px;
+  border-block-end: 1px solid var(--line);
 
   h2 {
     margin: 0;
-    font: bold 15px var(--title);
+    font: 600 19px var(--ui);
     color: var(--bright);
   }
 }
 
 .close {
   margin-inline-start: auto;
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: 36px;
+  block-size: 36px;
   border: 0;
+  border-radius: 50%;
   background: none;
-  font: bold 16px/1 var(--ui);
+  font: 20px/1 var(--ui);
   color: var(--muted);
   cursor: pointer;
 
   &:hover {
+    background: var(--on);
     color: var(--bright);
   }
 }
@@ -128,14 +124,17 @@ $top: 40px;
 .body {
   flex: 1;
   overflow: auto;
-  padding: 14px 16px;
+  padding: 16px 22px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--off) transparent;
   user-select: text;
 }
 
 .card {
-  padding: 12px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
   background: var(--row);
-  @include theme.sunken;
 }
 
 .title {
@@ -143,7 +142,7 @@ $top: 40px;
   margin: 0;
   align-items: center;
   gap: 8px;
-  font: bold 14px var(--title);
+  font: 600 15px var(--ui);
   color: var(--bright);
 }
 
@@ -169,7 +168,7 @@ $top: 40px;
 }
 
 .file {
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   color: var(--muted);
 }
 
@@ -184,10 +183,8 @@ $top: 40px;
 
 .section {
   margin: 16px 0 8px;
-  font: bold 11px var(--ui);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent-text);
+  font: 500 13px var(--ui);
+  color: var(--muted);
 }
 
 .releases {
@@ -198,9 +195,10 @@ $top: 40px;
   list-style: none;
 
   > li {
-    padding: 9px 11px;
-    background: var(--panel-2);
-    @include theme.raised;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--row);
   }
 
   ul {
@@ -229,19 +227,20 @@ $top: 40px;
   align-items: baseline;
   gap: 8px;
   margin: 0 0 6px;
-  font: bold 13px var(--title);
+  font: 600 14px var(--ui);
   color: var(--bright);
 }
 
 .when {
-  font: 11px var(--ui);
+  font: 12px var(--ui);
   color: var(--muted);
 }
 
 .fresh,
 .have {
-  padding: 0 6px;
-  font: bold 10px var(--ui);
+  padding: 1px 8px;
+  border-radius: 99px;
+  font: 600 11px var(--ui);
 }
 
 .fresh {
@@ -251,16 +250,17 @@ $top: 40px;
 
 .have {
   border: 1px solid var(--dim);
-  font-weight: normal;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .kind {
   flex: none;
-  min-inline-size: 46px;
-  padding: 0 5px;
-  border: 1px solid currentcolor;
-  font: bold 10px var(--ui);
+  min-inline-size: 52px;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, currentcolor 45%, transparent);
+  border-radius: 99px;
+  font: 600 11px var(--ui);
   text-align: center;
   color: var(--muted);
 }
@@ -270,7 +270,7 @@ $top: 40px;
 }
 
 .fix {
-  color: var(--accent-text);
+  color: var(--accent);
 }
 
 .performance {
