@@ -45,7 +45,8 @@ export type Released = {
 
 const RELEASED: Released = { main: MAIN_PACK, patch: PATCH_PACKS, installer: PATCH_INSTALLER, mirrors: MIRRORS }
 
-const inBase = (name: string): string => path.join(BASE_GAME.full, name)
+// With a forward slash on every system: it also names files in id's archives and in what Steam's tool lists.
+const inBase = (name: string): string => `${BASE_GAME.full}/${name}`
 
 export function createIntake(host: FullGameHost, released: Released = RELEASED): FullGameIntake {
   const { folder, changed, progress, steamTool } = host
