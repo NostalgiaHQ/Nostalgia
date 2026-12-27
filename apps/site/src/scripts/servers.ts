@@ -25,7 +25,7 @@ import {
   type View,
   viewQuery,
 } from "../lib/servers";
-import { CLIENT_DOWNLOADS, clientLink, webLink } from "../lib/site";
+import { CLIENT_DOWNLOADS, clientLink, waysIn, webLink } from "../lib/site";
 import css from "../styles/servers.module.scss";
 import { fetchServers } from "./api";
 import { countryFlags } from "./country";
@@ -90,16 +90,8 @@ function moveFocus(menu: HTMLElement, event: KeyboardEvent): void {
  */
 function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCellElement {
   const cell = element("td", "srv-play");
-  // The game client plays Counter-Strike only, so another game has one way in, if any, and needs no menu.
-  if (server.game !== "cs16") {
-    if (!server.fingerprints?.length) return cell;
-    const play = element("a", "button primary small srv-button");
-    play.href = webLink(server.address, server.game);
-    play.setAttribute("aria-label", `Play on ${server.name}`);
-    play.append(symbol("play-go"), "Play");
-    cell.append(play);
-    return cell;
-  }
+  const ways = waysIn(server);
+  if (!ways.client) return cell;
   const menu = element("div", css.menu);
   menu.id = `play-menu-${++menus}`;
   menu.popover = "auto";
@@ -115,7 +107,7 @@ function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCell
   button.append(symbol("play-go"), "Play", element("span", css.caret, "▾"));
 
   const web = element("a", css.item);
-  web.href = webLink(server.address);
+  web.href = webLink(server.address, server.game);
   web.setAttribute("role", "menuitem");
   web.append(symbol("play-web"), element("span", undefined, "Play on web"));
   web.addEventListener("click", () => menu.hidePopover());
@@ -132,7 +124,7 @@ function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCell
   const get = element("a", undefined, "Download Nostalgia ▸");
   get.href = CLIENT_DOWNLOADS;
   foot.append(get);
-  if (server.fingerprints?.length) menu.append(web);
+  if (ways.web) menu.append(web);
   menu.append(client, rule, foot);
 
   menu.addEventListener("beforetoggle", (event) => {

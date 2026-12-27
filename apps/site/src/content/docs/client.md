@@ -1,12 +1,12 @@
 ---
 title: Play with Nostalgia's client
-description: "Nostalgia's game client for Windows, macOS and Linux: installing it, its first run, profiles, the server list and nostalgia:// links."
+description: "Nostalgia's game client plays Counter-Strike 1.6 and Quake III Arena servers on Windows, macOS and Linux: installing it, game files, profiles, the server list and nostalgia:// links."
 order: 2
-search: CS 1.6 game client for Windows, macOS and Linux
+search: CS 1.6 and Quake 3 game client for Windows, macOS and Linux
 ---
 
-Nostalgia's game client plays on every server listed on frag16.com, with Nostalgia's own HUD, scoreboard, menus and radar.
-It's a desktop app for Windows, macOS and Linux: free, with no account.
+Nostalgia's game client plays every server listed on frag16.com: Counter-Strike 1.6, with Nostalgia's own HUD,
+scoreboard, menus and radar, and Quake III Arena. It's a desktop app for Windows, macOS and Linux: free, with no account.
 
 ## Install it
 
@@ -15,13 +15,17 @@ Download it for your system from the [Downloads page](/downloads/), or from the
 Nostalgia Server.
 
 - **Windows** (x64): if SmartScreen stops the installer, choose **More info › Run anyway**.
-- **macOS** (Apple Silicon): the app isn't notarized yet, so the first time, right-click it and choose **Open**, or
+- **macOS** (Apple Silicon): the app isn't notarized, so the first time, right-click it and choose **Open**, or
   allow it under **System Settings › Privacy & Security**.
 - **Linux** (x64): make the AppImage executable (`chmod +x nostalgia-client-linux-x64.AppImage`) and run it.
 
-## The first run: game files
+## Game files
 
-Counter-Strike 1.6 plays with Valve's own files, fetched once for every server.
+**Quake III Arena** has nothing to install. The first time you join a server it sends the files its maps need, and the
+client keeps them for next time. For maps of the full game, a server may ask for your own copy's `pak0.pk3`.
+
+**Counter-Strike 1.6** plays with Valve's own files, fetched once for every server. The client asks for them when you
+first join one of its servers, or from **Game files**, the folder in the top bar, before that.
 
 - **Half-Life in your Steam library?** The client uses it where it is.
 - **Otherwise, Download** gets the files from Steam with SteamCMD, signed in anonymously (no Steam account needed),
@@ -30,12 +34,12 @@ Counter-Strike 1.6 plays with Valve's own files, fetched once for every server.
   Debian and Ubuntu).
 - **Or Choose folder…** to use a Half-Life folder you already have: the one holding `valve/` and `cstrike/`.
 
-Then it fetches Nostalgia's map pack, about 106 MB. You need about 1.5 GB free in all.
+Then it fetches Nostalgia's map pack, about 106 MB, and joins the server you picked. You need about 1.5 GB free in all.
 
 ## Who's playing?
 
-Each player on the computer has a profile: a name, an avatar, a spray, a crosshair, mouse and graphics settings, and
-an admin password for servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
+Each player on the computer has a profile for both games: a name, an avatar, a spray, a crosshair, mouse and graphics
+settings for each game, and an admin password for Counter-Strike servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
 pencil edits a profile's settings, and **Add profile** makes another.
 
 Under **Scoreboard flag**, choose **Automatic** to let frag16.com estimate your country when you join, search for a
@@ -48,10 +52,11 @@ or owner on servers that share badges.
 
 ## Servers
 
-The list is frag16.com's, with each server's ping and players asked from the server itself. Search by name, map or
-mode, or pick a mode. The pin keeps a server at the top of the list, even when frag16.com no longer lists it. Pick a
-server and press **Join**, or <kbd>Enter</kbd>. Before each join the client fetches the server's own files (its
-sounds, models and maps), so the game loads everything from your computer.
+The list is frag16.com's, with both games in it and each server's ping and players asked from the server itself. The
+server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
+the dock below. **Pin** keeps a server at the top of the list, even when frag16.com no longer lists it. Press **Join**,
+or <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and
+maps), so the game loads everything from your computer.
 
 ## Open a server from frag16.com
 
@@ -65,6 +70,6 @@ example through AppImageLauncher.
 
 ## Where it keeps its files
 
-The game files, the map pack and each server's own files are in the client's folder: `~/Library/Application
+Both games' files, the map pack and each server's own files are in the client's folder: `~/Library/Application
 Support/Nostalgia` on macOS, `%APPDATA%\Nostalgia` on Windows and `~/.config/Nostalgia` on Linux. Deleting the folder removes
 them, and your profiles with them.

@@ -22,7 +22,7 @@ const apps = (home: string) =>
     },
     {
       name: "Nostalgia game client",
-      description: "Plays Counter-Strike 1.6 on the servers people host with Nostalgia.",
+      description: "Plays Counter-Strike 1.6 and Quake III Arena on the servers people host with Nostalgia.",
       operatingSystem: "Windows, macOS, Linux",
       url: new URL(CLIENT_DOWNLOADS, home).href,
     },
