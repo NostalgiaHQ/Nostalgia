@@ -2,6 +2,7 @@
 title: Admins
 description: Owners, admins and moderators without Steam accounts, by invite code, with an in-game menu.
 order: 6
+search: CS 1.6 server admins, moderators and invite codes
 ---
 
 Admins come in three roles:

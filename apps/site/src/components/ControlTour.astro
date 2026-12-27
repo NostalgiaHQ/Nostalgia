@@ -44,35 +44,33 @@ const steps = [
       ))
     }
   </div>
-  <div class={css.tourBody}>
-    <div class={css.stage} data-stage>
+      <div class={css.stage} data-stage>
       {
         steps.map((step, i) => (
-          <figure class={css.slide} data-slide hidden={i > 0} role="tabpanel" id={`tour-${i}`} aria-labelledby={`tour-tab-${i}`}>
+          <div class={css.slide} data-slide hidden={i > 0} role="tabpanel" id={`tour-${i}`} aria-labelledby={`tour-tab-${i}`}>
             <div class="shot">
               <Image
                 src={step.src}
                 alt={`The control page's ${step.label} ${i === 0 ? "list" : i === 7 ? "window" : "tab"}: ${step.text}`}
                 widths={[1080, 2160]}
-                sizes="(max-width: 1240px) 100vw, 1200px"
+                sizes="(max-width: 1400px) 92vw, 1320px"
                 loading="lazy"
               />
             </div>
-            <figcaption class={css.caption}>
+            <p class={css.caption}>
               <span>
                 <b>{step.label}</b>: {step.text}.
               </span>
               <span aria-hidden="true">
                 {i + 1} / {steps.length}
               </span>
-            </figcaption>
-          </figure>
+            </p>
+          </div>
         ))
       }
       <button class:list={[css.arrow, css.prev]} type="button" data-step="-1" aria-label="Previous screen">◀</button>
       <button class:list={[css.arrow, css.next]} type="button" data-step="1" aria-label="Next screen">▶</button>
     </div>
-  </div>
 </div>
 
 <script>

@@ -1,165 +1,122 @@
-// The downloads (design/site-play-downloads.html, 2B): Docker as a big gold button, a rule, then the desktop apps and
-// the game client as slim raised rows, each with the operating system's mark on the left.
-@use "@nostalgia/theme/scss" as *;
-
-$gold-hi: color-mix(in srgb, var(--accent) 55%, white);
-$gold-lo: color-mix(in srgb, var(--accent) 55%, black);
+// The downloads (design/site-play-downloads.html, 2B): Docker as a big card, then the desktop apps and the game client
+// as rows, each with the operating system's mark on the left.
+@use "look" as *;
 
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) auto minmax(0, 6fr);
-  gap: 18px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 24px;
+  margin-top: 24px;
 
   @include narrow {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-// Docker: the theme's gold button, at the size of a card.
 .docker {
   display: grid;
   align-content: start;
   gap: 8px;
-  padding: 18px;
-  background: var(--accent);
-  color: var(--on-accent);
+  padding: 26px;
+  background: var(--fill);
+  border-radius: 20px;
+  color: var(--on-fill);
   text-decoration: none;
-  border: 1px solid;
-  border-color: $gold-hi $gold-lo $gold-lo $gold-hi;
-  box-shadow: var(--drop);
 
   &:hover {
-    background: color-mix(in srgb, var(--accent) 88%, white);
-  }
-
-  &:active {
-    border-color: $gold-lo $gold-hi $gold-hi $gold-lo;
-  }
-
-  &:focus-visible {
-    outline: 1px dotted var(--on-accent);
-    outline-offset: -5px;
+    background: color-mix(in srgb, var(--fill) 90%, var(--accent));
   }
 
   svg {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
   }
 
   small {
-    font: bold 11px var(--ui);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 14px;
     opacity: 0.75;
   }
 
   b {
-    font: bold 22px/1.1 var(--title);
-  }
-
-  span {
-    font-size: 13.5px;
+    font-size: 27px;
+    font-weight: 660;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   .go {
-    margin-top: 6px;
-    font: bold 13.5px var(--ui);
-  }
-}
-
-// The separator between Docker and the rest: an etched line, as the game's dialogs divide their parts.
-.rule {
-  width: 0;
-  border-left: 1px solid var(--lo);
-  border-right: 1px solid var(--inner-hi);
-
-  @include narrow {
-    display: none;
+    margin-top: 10px;
+    font-weight: 650;
   }
 }
 
 .lists {
   display: grid;
   align-content: start;
-  gap: 12px;
+  gap: 24px;
 
+  h2,
   h3 {
-    position: relative;
-    margin: 0 0 6px;
-    font: bold 12px var(--ui);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    margin-bottom: 10px;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 24px;
   }
 
   ul {
-    display: grid;
-    gap: 6px;
     margin: 0;
     padding: 0;
+    overflow: hidden;
     list-style: none;
+    @include sheet(16px);
   }
-}
 
-// Where /#client lands: a little above the heading, so the line before it shows too.
-.anchor {
-  position: absolute;
-  top: -24px;
+  li + li {
+    border-top: 1px solid var(--line);
+  }
 }
 
 .row {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  background: var(--panel-2);
+  gap: 14px;
+  min-height: 54px;
+  padding: 10px 18px;
   color: var(--text);
-  font-size: 13.5px;
   text-decoration: none;
-  @include raised;
 
   &:hover {
     background: var(--row-hover);
-
-    b {
-      color: var(--accent-text);
-    }
   }
 
-  &:active {
-    border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  &:focus-visible {
+    outline-offset: -3px;
   }
 
   svg {
     width: 22px;
     height: 22px;
-    color: var(--accent-text);
   }
 
   b {
-    color: var(--bright);
+    font-weight: 600;
   }
 
   small {
+    margin-left: 6px;
     color: var(--muted);
-    font-size: 12.5px;
+    font-size: 14.5px;
   }
 
   i {
+    color: var(--muted);
     font-style: normal;
-    font-weight: bold;
-    color: var(--accent-text);
-  }
-
-  @include narrow {
-    padding-block: 10px;
   }
 }
 
 .more {
-  margin-top: 10px;
-  font-size: 13px;
+  margin-top: 16px;
   color: var(--muted);
+  font-size: 14.5px;
 }

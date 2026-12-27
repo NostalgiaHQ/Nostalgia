@@ -2,6 +2,7 @@
 title: Plugins and game modes
 description: The AMX Mod X plugins that come with the server, and its Zombie Plague, Warcraft 3, CSDM and GunGame game modes.
 order: 4
+search: CS 1.6 server plugins and game modes
 ---
 
 Nostalgia Game Server comes with AMX Mod X, built for Apple Silicon, Linux x64 and Windows x64. Open **Plugins**

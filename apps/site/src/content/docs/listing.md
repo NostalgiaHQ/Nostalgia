@@ -2,6 +2,7 @@
 title: Get listed on frag16.com
 description: How a server joins the list on Servers, what frag16.com checks, and what each message on the control page means.
 order: 3
+search: How to list your CS 1.6 server publicly
 ---
 
 A server shows up on [Servers](/servers/) while it's online, set to be listed, and reachable from the internet.

@@ -1,22 +1,6 @@
-// The server browser (design/server-row-options.html, B): filters, the table with its sortable headers, mode icons and
-// map thumbnails, each row's Play menu (design/site-play-downloads.html, 1A), and the rows that become cards on phones.
-@use "@nostalgia/theme/scss" as *;
-
-$thumb-width: 76px;
-$thumb-height: 46px;
-
-// A game's tag, in its own colour, before its name.
-.mark {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 20px;
-  background: var(--engine-bg);
-  color: var(--game);
-  font: bold 11px/1 var(--title);
-  @include sunken;
-}
+// The Servers page (design/site-glass.html): the filters, a sheet for each game with its table's sortable headers, and
+// the Play menu. The rows, which the Worker writes too, are in _rows.scss.
+@use "look" as *;
 
 [data-game] {
   --game: var(--team-t);
@@ -26,59 +10,152 @@ $thumb-height: 46px;
   --game: var(--quake);
 }
 
+// A game's tag, in its own colour, before its name.
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 24px;
+  background: color-mix(in srgb, var(--game) 18%, transparent);
+  border-radius: 7px;
+  color: var(--game);
+  font: 700 12px/1 var(--ui);
+}
+
 // Links to each game's block, with how many play it now: a long list of one game never hides the other.
 .jump {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--lo);
-  box-shadow: 0 1px 0 var(--inner-hi);
-  color: var(--text-2);
-  font-size: 13px;
+  gap: 8px 28px;
+  padding: 18px 22px 4px;
+  color: var(--muted);
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 
   > span {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 9px;
   }
 
-  @include narrow {
-    a {
-      padding-block: 8px;
+  a {
+    color: var(--bright);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
     }
   }
+
+  @include phone {
+    padding-inline: 16px;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 14px 22px 18px;
+  color: var(--text-2);
+  font-size: 15px;
+
+  @include phone {
+    padding-inline: 16px;
+  }
+}
+
+.search {
+  flex: 1 1 280px;
+}
+
+.field,
+.select {
+  height: 44px;
+  background-color: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+}
+
+.field {
+  width: 100%;
+  padding: 0 16px;
+
+  &::placeholder {
+    color: var(--dim);
+    opacity: 1;
+  }
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+}
+
+.select {
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+// The sort drop-down stands in for the headers, which phones don't show.
+.narrowOnly {
+  display: none;
+
+  @include narrow {
+    display: inline-flex;
+  }
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+}
+
+.updated {
+  color: var(--dim);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .block {
-  scroll-margin-top: 12px;
-
-  &[hidden],
-  [hidden] {
-    display: none;
-  }
+  scroll-margin-top: 16px;
 }
 
 .blockHead {
+  align-items: center;
   flex-wrap: nowrap;
   justify-content: flex-start;
-  border-left: 5px solid var(--game);
-
-  h2 {
-    margin: 0;
-  }
+  gap: 12px;
+  padding: 18px 22px 14px;
 
   button {
     margin-left: auto;
   }
 
   // The name over its count, so neither breaks.
-  @include narrow {
+  @include phone {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: 10px;
     row-gap: 0;
+    padding-inline: 16px;
 
     .mark,
     button {
@@ -95,103 +172,6 @@ $thumb-height: 46px;
   }
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--lo);
-  box-shadow: 0 1px 0 var(--inner-hi);
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.search {
-  flex: 1 1 260px;
-  max-width: 420px;
-}
-
-.field {
-  width: 100%;
-  height: 30px;
-  padding: 0 8px;
-  background: var(--bg);
-  color: var(--text);
-  border-radius: 0;
-  @include sunken;
-
-  &::placeholder {
-    color: var(--dim);
-  }
-
-  @include narrow {
-    height: 40px;
-  }
-}
-
-.pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-}
-
-.select {
-  height: 30px;
-  padding: 0 24px 0 8px;
-  appearance: none;
-  background: var(--bg) var(--chevron) no-repeat right 6px center / 12px;
-  color: var(--text);
-  border-radius: 0;
-  cursor: pointer;
-  @include sunken;
-
-  @include narrow {
-    height: 40px;
-  }
-}
-
-// The sort drop-down stands in for the headers, which phones don't show.
-.narrowOnly {
-  display: none;
-
-  @include narrow {
-    display: inline-flex;
-  }
-}
-
-.check {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  user-select: none;
-
-  input {
-    appearance: none;
-    display: grid;
-    place-items: center;
-    width: 15px;
-    height: 15px;
-    margin: 0;
-    background: var(--bg);
-    cursor: pointer;
-    @include sunken;
-
-    &:checked::after {
-      content: "✓";
-      color: var(--accent-text);
-      font: bold 12px/1 var(--ui);
-    }
-
-    @include narrow {
-      width: 20px;
-      height: 20px;
-    }
-  }
-}
-
 .scroller {
   overflow-x: auto;
 }
@@ -199,42 +179,23 @@ $thumb-height: 46px;
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
 
   th {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 13.5px;
+    font-weight: 500;
     text-align: left;
-    padding: 8px 12px;
-    background: var(--row);
-    border-bottom: 1px solid var(--lo);
-    font: bold 12px var(--ui);
-    color: var(--muted);
     white-space: nowrap;
+
+    &:first-child {
+      padding-left: 66px;
+    }
 
     [aria-pressed="true"] {
       color: var(--bright);
     }
-  }
-
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--lo);
-    white-space: nowrap;
-  }
-
-  @media (min-width: ($narrow + 1px)) and (max-width: 999px) {
-    th,
-    td {
-      padding-inline: 8px;
-    }
-  }
-
-  tbody tr:nth-child(even) td {
-    background: var(--row);
-  }
-
-  tbody tr:hover td,
-  tbody tr:focus-within td {
-    background: var(--row-hover);
   }
 
   @include narrow {
@@ -247,120 +208,11 @@ $thumb-height: 46px;
     tbody {
       display: block;
     }
-
-    tbody tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 96px;
-      grid-template-areas:
-        "name map"
-        "address address"
-        "players play";
-      gap: 12px 4px;
-      align-items: center;
-      padding: 12px;
-      border-bottom: 1px solid var(--lo);
-
-      @media (max-width: 366px) {
-        grid-template-areas:
-          "name name"
-          "map map"
-          "address address"
-          "players play";
-        gap: 8px 4px;
-        padding: 10px;
-      }
-    }
-
-    tbody tr:nth-child(even) {
-      background: var(--row);
-    }
-
-    tbody tr td,
-    tbody tr:nth-child(even) td,
-    tbody tr:focus-within td,
-    tbody tr:hover td {
-      padding: 0;
-      border: 0;
-      background: none;
-    }
-  }
-}
-
-.name {
-  grid-area: name;
-  width: 30%;
-
-  @include narrow {
-    width: auto;
-  }
-}
-
-.identity {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 12px;
-
-  strong {
-    align-self: end;
-    color: var(--bright);
-    font-size: 14px;
-    line-height: 1.28;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  @include narrow {
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 5px 8px;
-  }
-}
-
-.country {
-  display: grid;
-  place-items: center;
-  grid-row: span 2;
-  min-height: 36px;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: help;
-
-  img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    box-shadow: 0 0 0 1px var(--lo);
-  }
-
-  svg {
-    width: 24px;
-    height: 24px;
-    color: var(--text-2);
-  }
-}
-
-.tooltip {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  max-width: calc(100vw - 16px);
-  padding: 8px 11px;
-  color: var(--bright);
-  background: var(--console);
-  border: 1px solid var(--hi);
-  box-shadow: var(--drop-soft);
-  font: 13px var(--ui);
-  pointer-events: none;
-
-  strong {
-    color: var(--accent-text);
   }
 }
 
 .separator {
   margin-inline: 8px;
-  color: var(--muted);
-  font-weight: normal;
 }
 
 // A header that sorts: the whole label is the button, with the direction beside it.
@@ -368,7 +220,7 @@ $thumb-height: 46px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 0;
+  padding: 4px 0;
   background: none;
   border: 0;
   color: inherit;
@@ -381,306 +233,91 @@ $thumb-height: 46px;
 }
 
 .arrow {
-  font-size: 9px;
   color: var(--accent-text);
+  font-size: 9px;
 }
 
-.mode {
-  grid-column: 2;
-  align-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: fit-content;
-  padding: 1px 6px 1px 3px;
-  background: var(--bg);
-  color: var(--text-2);
-  font-size: 12px;
-  @include sunken;
-
-  svg {
-    width: 15px;
-    height: 15px;
-  }
-}
-
-.players {
-  grid-area: players;
-  font-variant-numeric: tabular-nums;
-
-  @media (min-width: ($narrow + 1px)) {
-    width: 14%;
-  }
-
-  > span {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-}
-
-.bar {
-  width: min(100%, 121px);
-  height: 9px;
-  background: var(--bg);
-  @include sunken;
-
-  @include narrow {
-    width: min(100%, 155px);
-  }
-
-  i {
-    display: block;
-    height: 100%;
-    background: var(--bar);
-  }
-
-  .full & i {
-    background: var(--bar-full);
-  }
-}
-
-.map {
-  grid-area: map;
-  font: 13px var(--mono);
-
-  @media (min-width: ($narrow + 1px)) {
-    width: 22%;
-
-    // Keep common map names on one line even beside a long server name or version.
-    > span > span:last-child {
-      min-width: 11ch;
-    }
-  }
-
-  > span {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    > span:last-child {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  @media (min-width: 367px) and (max-width: $narrow) {
-    font-size: 12px;
-    text-align: center;
-
-    > span {
-      flex-direction: column;
-      gap: 3px;
-    }
-  }
-}
-
-// The map's thumbnail, picture or name tile: always the same size, so rows never move as pictures load.
-.thumb {
-  display: block;
-  flex: none;
-  width: $thumb-width;
-  height: $thumb-height;
-  object-fit: cover;
-  background: var(--engine-bg);
-  @include sunken;
-}
-
-// A map without a picture (design/radar-extras.html, 1A): its name on a survey grid, as the game's radar and loading
-// screen show such a map, the grid's lines in its type's colour. Dark in either theme, as the map pictures are.
-.tile {
-  --line: rgb(226 232 219 / 22%);
-
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background:
-    linear-gradient(var(--line) 1px, transparent 0) 0 0 / 12px 12px,
-    linear-gradient(90deg, var(--line) 1px, transparent 0) 0 0 / 12px 12px,
-    #1b2017;
-
-  &[data-kind="de"] {
-    --line: color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-
-  &[data-kind="cs"] {
-    --line: color-mix(in srgb, var(--team-ct) 45%, transparent);
-  }
-
-  &[data-kind="as"] {
-    --line: color-mix(in srgb, var(--war3) 45%, transparent);
-  }
-
-  &[data-kind="quake3"] {
-    --line: color-mix(in srgb, var(--quake) 34%, transparent);
-  }
-
-  // Long names get smaller type, from the name's length (`--chars`), down to a size that still reads.
-  b {
-    max-width: 100%;
-    padding: 0 2px;
-    overflow: hidden;
-    font: bold clamp(6px, calc(70px / var(--chars, 6)), 10px) / 1 var(--mono);
-    color: #fff;
-    text-overflow: clip;
-    text-shadow: 0 1px 0 #000;
-    white-space: nowrap;
-  }
-
-  small {
-    position: absolute;
-    top: 1px;
-    left: 2px;
-    font: bold 6.5px/1 var(--ui);
-    color: #e2e8db;
-    opacity: 0.75;
-  }
-}
-
-.address {
-  grid-area: address;
-
-  > span:first-child {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  code {
-    padding: 0;
-    background: none;
-    color: var(--text);
-    font-size: 13px;
-    user-select: all;
-  }
-
-  @include narrow {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 4px 8px;
-  }
-}
-
-.version {
-  display: block;
-  margin-top: 2px;
-  color: var(--text-2);
-  font-size: 12px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-
-  @include narrow {
-    margin-top: 0;
-  }
-}
-
+// Over the last column, whose cells are the rows' own.
 .play {
-  grid-area: play;
   width: 1%;
-  text-align: right;
-
-  @include narrow {
-    width: auto;
-  }
 }
 
-.play .playButton {
-  // The same with the menu's arrow or without, so the columns of the games' tables line up.
-  min-width: 78px;
-  min-height: 34px;
-  justify-content: center;
+.tooltip {
+  position: fixed;
+  inset: auto;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 9px 13px;
+  background: var(--solid);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--deep);
+  color: var(--text-2);
+  font-size: 14px;
+  pointer-events: none;
 
-  svg {
-    width: 11px;
-    height: 11px;
-  }
-
-  &[aria-expanded="true"] {
-    border-color: color-mix(in srgb, var(--accent) 55%, black) color-mix(in srgb, var(--accent) 55%, white)
-      color-mix(in srgb, var(--accent) 55%, white) color-mix(in srgb, var(--accent) 55%, black);
-    background: color-mix(in srgb, var(--accent) 88%, black);
-  }
-
-  @include narrow {
-    width: 100%;
-    min-height: 38px;
-    justify-content: center;
+  strong {
+    color: var(--bright);
   }
 }
 
 .caret {
-  margin-left: -2px;
-  font-size: 9px;
+  margin-left: -3px;
+  font-size: 10px;
 }
 
-// The menu: a popover, drawn like the game's drop-downs. The script places it under its button.
+// The menu: a popover. The script places it under its button.
 .menu {
   position: fixed;
   inset: auto;
+  min-width: 270px;
   margin: 0;
-  min-width: 250px;
-  padding: 3px;
+  padding: 6px;
   overflow: visible;
-  background: var(--panel);
+  background: var(--solid);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--deep);
   color: var(--text);
-  font-size: 13px;
+  font-size: 15px;
   text-align: left;
   white-space: nowrap;
-  box-shadow: var(--drop);
-  @include raised;
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 6px 10px;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 9px;
   color: var(--text);
   text-decoration: none;
 
   svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
   }
 
-  @include narrow {
-    padding-block: 10px;
+  &:hover,
+  &:focus-visible {
+    background: var(--on);
+    outline-offset: -2px;
   }
-}
-
-a.item:hover,
-a.item:focus-visible {
-  background: var(--sel);
-  color: var(--sel-text);
-  outline: none;
 }
 
 .rule {
-  margin: 3px 2px;
-  border-top: 1px solid var(--lo);
-  border-bottom: 1px solid var(--inner-hi);
+  margin: 6px;
+  border-top: 1px solid var(--line);
 }
 
 .foot {
-  margin: 0;
-  padding: 5px 10px 4px;
-  font-size: 12px;
+  padding: 5px 12px 8px;
   color: var(--muted);
-}
-
-// The client's downloads in the Join panel.
-.get {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  font-size: 13.5px;
 }
 
 .message {
-  padding: 18px 12px;
+  padding: 4px 22px 20px;
   color: var(--text-2);
 
   &:empty {
@@ -690,19 +327,26 @@ a.item:focus-visible {
   &.error {
     color: var(--bad-text);
   }
+
+  @include phone {
+    padding-inline: 16px;
+  }
 }
 
 .join {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
 
   @include narrow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  // Below its panel's title a heading needs no space of its own.
-  :global(.prose) h3:first-child {
-    margin-top: 0;
-  }
+// The client's downloads in the Join sheet.
+.get {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

@@ -1,27 +1,23 @@
 // The servers page: loads the list, renders each game's block with the rows the filters let through in the chosen order,
 // folds the blocks, keeps the mode and the sort in the address, copies addresses, opens each server's Play menu, and refreshes while the page is visible.
-// Every server field is host-supplied text, so rows are built with textContent only.
+// Every server field is host-supplied text: rows come from lib/rows.ts, which escapes it, and the rest uses textContent.
 import type { GameServerList, ListedGame, ListedGameServer } from "@nostalgia/protocol";
-import { mapPicture } from "@nostalgia/protocol/maps";
-import { nameTile, PICTURES, THUMB } from "../lib/maps";
+import type { Html } from "../lib/html";
+import { mapTile, serverRow } from "../lib/rows";
 import {
   ago,
   type Block,
   blocks,
   count,
-  fill,
   type Filters,
   GAME_ORDER,
   GAMES,
   gameOfMode,
-  isFull,
   isModeFilter,
   isSortKey,
   type ModeFilter,
   modeChoices,
-  modeText,
   MODES,
-  playersText,
   readView,
   SORTS,
   toggleSort,
@@ -33,7 +29,6 @@ import { CLIENT_DOWNLOADS, clientLink, webLink } from "../lib/site";
 import css from "../styles/servers.module.scss";
 import { fetchServers } from "./api";
 import { countryFlags } from "./country";
-import { showLive, showLiveError } from "./live";
 
 /** The list is cached for 30 seconds and checked every 3 minutes; a minute between loads is plenty. */
 const REFRESH = 60_000;
@@ -94,11 +89,11 @@ function moveFocus(menu: HTMLElement, event: KeyboardEvent): void {
  * button's, or above when there's no room below.
  */
 function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCellElement {
-  const cell = element("td", css.play);
+  const cell = element("td", "srv-play");
   // The game client plays Counter-Strike only, so another game has one way in, if any, and needs no menu.
   if (server.game !== "cs16") {
     if (!server.fingerprints?.length) return cell;
-    const play = element("a", `button primary small ${css.playButton}`);
+    const play = element("a", "button primary small srv-button");
     play.href = webLink(server.address, server.game);
     play.setAttribute("aria-label", `Play on ${server.name}`);
     play.append(symbol("play-go"), "Play");
@@ -111,7 +106,7 @@ function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCell
   menu.setAttribute("role", "menu");
   menu.setAttribute("aria-label", `Play on ${server.name}`);
 
-  const button = element("button", `button primary small ${css.playButton}`);
+  const button = element("button", "button primary small srv-button");
   button.type = "button";
   button.popoverTargetElement = menu;
   button.setAttribute("aria-haspopup", "menu");
@@ -168,69 +163,26 @@ function closeMenus(): void {
   for (const menu of document.querySelectorAll<HTMLElement>(`.${css.menu}:popover-open`)) menu.hidePopover();
 }
 
-/** The map's name on a tile coloured by its type, for a map without a picture or one that didn't load. */
-function nameTileOf(map: string, game: ListedGame): HTMLSpanElement {
-  // Counter-Strike's prefixes say the map's type. Another game's names have none, and take the game's colour.
-  const { kind, tag, name } = game === "cs16" ? nameTile(map) : { kind: game, tag: "", name: map };
-  const tile = element("span", `${css.thumb} ${css.tile}`);
-  tile.dataset.kind = kind;
-  tile.style.setProperty("--chars", String(name.length));
-  tile.setAttribute("aria-hidden", "true");
-  if (tag) tile.append(element("small", undefined, tag));
-  tile.append(element("b", undefined, name));
-  return tile;
+/** The element some `markup` writes. */
+function build<T extends HTMLElement>(markup: Html): T {
+  const template = document.createElement("template");
+  template.innerHTML = String(markup);
+  return template.content.firstElementChild as T;
 }
 
-/** The map's thumbnail: its picture, loaded when the row scrolls near, or its name tile. */
-function thumbnail({ map, game }: ListedGameServer): HTMLElement {
-  const picture = game === "cs16" ? mapPicture(map, "thumb", PICTURES) : undefined;
-  if (!picture) return nameTileOf(map, game);
-  const image = element("img", css.thumb);
-  image.src = picture.src;
-  image.alt = "";
-  image.width = THUMB.width;
-  image.height = THUMB.height;
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.addEventListener("error", () => image.replaceWith(nameTileOf(map, game)), { once: true });
-  return image;
-}
-
+/** A server's row, with what needs a script in the places the Worker's rows leave for it. */
 function row(
   server: ListedGameServer,
   flags: ReturnType<typeof countryFlags>,
   onMenuClosed: () => void,
 ): HTMLTableRowElement {
-  const tr = element("tr", isFull(server) ? css.full : undefined);
-
-  const name = element("td", css.name);
-  const identity = element("span", css.identity);
-  const mode = element("span", css.mode);
-  mode.append(symbol(`mode-${server.mode}`), modeText(server));
-  identity.append(flags.button(server.country), element("strong", undefined, server.name), mode);
-  name.append(identity);
-
-  const players = element("td", css.players);
-  const wrap = element("span");
-  const bar = element("span", css.bar);
-  bar.setAttribute("aria-hidden", "true");
-  const level = element("i");
-  level.style.width = `${fill(server)}%`;
-  bar.append(level);
-  wrap.append(playersText(server), bar);
-  players.append(wrap);
-
-  const map = element("td", css.map);
-  const mapLine = element("span");
-  mapLine.append(thumbnail(server), element("span", undefined, server.map));
-  map.append(mapLine);
-
-  const address = element("td", css.address);
-  const line = element("span");
-  line.append(element("code", undefined, server.address), copyButton(server.address));
-  address.append(line, element("span", css.version, `Version ${server.version}`));
-
-  tr.append(name, map, address, players, playCell(server, onMenuClosed));
+  const tr = build<HTMLTableRowElement>(serverRow(server));
+  const slot = (name: string) => tr.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
+  slot("country").replaceWith(flags.button(server.country));
+  slot("address").append(copyButton(server.address));
+  slot("play").replaceWith(playCell(server, onMenuClosed));
+  const picture = tr.querySelector<HTMLImageElement>("img.srv-thumb");
+  picture?.addEventListener("error", () => picture.replaceWith(build(mapTile(server))), { once: true });
   return tr;
 }
 
@@ -387,7 +339,7 @@ export function start(): void {
   };
 
   const tick = () => {
-    if (list) updated.textContent = `Checked every 3 minutes · updated ${ago(list.generatedAt, Date.now())}`;
+    if (list) updated.textContent = `Updated ${ago(list.generatedAt, Date.now())}`;
   };
 
   const load = async () => {
@@ -398,7 +350,6 @@ export function start(): void {
     try {
       const first = !list;
       list = await fetchServers(controller.signal);
-      showLive(list);
       if (menuOpen()) held = true;
       else render();
       // The blocks show with their servers, so an address that names one can only be followed now.
@@ -406,7 +357,6 @@ export function start(): void {
       tick();
     } catch (error) {
       if (controller.signal.aborted) return;
-      showLiveError();
       if (!list) say("The server list can't be reached right now. Try again in a minute.", true);
       console.error(error);
     } finally {

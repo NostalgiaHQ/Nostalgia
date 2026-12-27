@@ -1,6 +1,7 @@
 ---
 // One docs page: the list of pages on the left, the page's text on the right.
 import { getCollection, render } from "astro:content";
+import Band from "../../components/Band.astro";
 import Site from "../../layouts/Site.astro";
 import css from "../../styles/guide.module.scss";
 
@@ -13,8 +14,9 @@ const { entry, docs } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<Site title={entry.data.title} section="docs" description={entry.data.description}>
-  <div class={css.layout}>
+<Site title={entry.data.search ?? entry.data.title} crumb={entry.data.title} section="docs" description={entry.data.description}>
+  <Band slot="hero" title={entry.data.title} lead={entry.data.description} />
+  <div class:list={["wrap pull", css.layout]}>
     <nav class:list={["panel", css.toc]} aria-label="Docs">
       <div class="panel-head"><a href="/docs/">Docs</a></div>
       <ul>
@@ -31,7 +33,6 @@ const { Content } = await render(entry);
     </nav>
     <article class={css.main}>
       <div class="panel">
-        <div class="panel-head"><h1>{entry.data.title}</h1></div>
         <div class="panel-body prose">
           <Content />
         </div>

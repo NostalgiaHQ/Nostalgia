@@ -8,6 +8,7 @@ import serverLinux from "../assets/shots/apps/server-linux.webp";
 import serverMac from "../assets/shots/apps/server-macos.webp";
 import serverWindows from "../assets/shots/apps/server-windows.webp";
 import AppWindow from "../components/AppWindow.astro";
+import Band from "../components/Band.astro";
 import Icon from "../components/Icon.astro";
 import Site from "../layouts/Site.astro";
 import { SYSTEM_ICONS } from "../lib/icons";
@@ -50,12 +51,19 @@ const systems = SERVER_APPS.map((serverApp) => ({
 ---
 
 <Site
-  title="Counter-Strike 1.6 server and game client downloads"
+  title="Download the CS 1.6 server and game client"
+  crumb="Downloads"
   section="downloads"
   description="Download the free Nostalgia server and game client for Windows, macOS or Linux, or install the self-hosted CS 1.6 server with one Docker command."
 >
-  <section class:list={["panel", css.intro]}>
-    <div class="panel-head"><h1>Downloads</h1><small>Free, no account</small></div>
+  <Band
+    slot="hero"
+    title="Download the CS 1.6 server and game client"
+    crumb="Downloads"
+    lead="Free, no account. Docker for a machine that stays on, or an app for Windows, macOS and Linux."
+  />
+  <div class="wrap pull stack">
+  <section class="panel" aria-label="Docker">
 
     <div class={css.docker}>
       <span class={css.mark}><Icon name="docker" /></span>
@@ -150,6 +158,8 @@ const systems = SERVER_APPS.map((serverApp) => ({
     Just want to play? Every server on <a href="/servers/">the list</a> also plays in a browser tab. Release notes and
     every file are on the <a href={RELEASES}>releases page</a>.
   </p>
+
+  </div>
 
   <noscript>
     <style>

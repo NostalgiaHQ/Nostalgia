@@ -1,0 +1,39 @@
+---
+// The home page's dock, as on Nostalgia Server's page: every mode, linked to its page. Pointing at one, or moving to it
+// with the keyboard, shows its picture behind the page (scripts/dock.ts).
+import { getImage } from "astro:assets";
+import { ART } from "../art";
+import { MODE_TILES, thumbSrc } from "../lib/games";
+import { GAME_ORDER, GAMES } from "../lib/servers";
+import css from "../styles/dock.module.scss";
+
+const pictures = await Promise.all(
+  MODE_TILES.map(async (tile) => {
+    const { src } = await getImage({ src: ART[tile.art].src, width: 1280, format: "webp", quality: 62 });
+    return { ...tile, picture: src };
+  }),
+);
+---
+
+<nav class={css.dock} aria-label="Game modes" data-dock>
+  {
+    GAME_ORDER.map((game) => (
+      <ul aria-label={GAMES[game].name}>
+        {pictures
+          .filter((tile) => tile.game === game)
+          .map((tile) => (
+            <li>
+              <a href={tile.href} data-picture={tile.picture}>
+                <img src={thumbSrc(tile.art)} alt="" width="56" height="56" />
+                {tile.name}
+              </a>
+            </li>
+          ))}
+      </ul>
+    ))
+  }
+</nav>
+
+<script>
+  import "../scripts/dock";
+</script>

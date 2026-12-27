@@ -1,0 +1,63 @@
+// The home page's dock of game modes: Counter-Strike's, a line, then Quake III Arena's.
+@use "look" as *;
+
+.dock {
+  justify-self: center;
+  display: flex;
+  max-width: 100%;
+  padding: 10px;
+  overflow-x: auto;
+  border-radius: 20px;
+  @include glass;
+  @include no-scrollbar;
+
+  ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul + ul {
+    margin-left: 10px;
+    padding-left: 10px;
+    border-left: 1px solid var(--line);
+  }
+
+  a {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 7px;
+    width: 96px;
+    height: 100%;
+    padding: 8px 4px;
+    border-radius: 13px;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--on);
+      color: var(--bright);
+    }
+
+    // Inside the dock, which clips what scrolls past its edge.
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  img {
+    border-radius: 15px;
+  }
+
+  @include narrow {
+    justify-self: stretch;
+  }
+}

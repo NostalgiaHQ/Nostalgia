@@ -1,0 +1,184 @@
+// The top of every page, on a picture: the whole screen on the home page (`stage`), less of it on a mode's page
+// (`short`), and a band over a page of text or a list.
+@use "look" as *;
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #111;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 30%;
+  }
+
+  // Another mode's picture, over the page's own (scripts/dock.ts).
+  img[data-over] {
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  img[data-shown] {
+    opacity: 1;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--shade);
+  }
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+  min-height: 100svh;
+  padding: 104px var(--gutter) 24px;
+
+  // A tall window doesn't stretch the picture out of shape.
+  @media (min-height: 1100px) {
+    min-height: 1000px;
+  }
+
+  h1 {
+    font-size: clamp(38px, 5.2vw, 68px);
+  }
+
+  @include narrow {
+    min-height: 0;
+    padding-top: clamp(220px, 44svh, 420px);
+    background: #09090b;
+
+    // The picture fades into the text under it, so neither gets in the other's way.
+    .art {
+      inset-block-end: auto;
+      height: clamp(420px, 74svh, 700px);
+
+      &::after {
+        background: linear-gradient(rgb(0 0 0 / 46%), rgb(0 0 0 / 8%) 22%, rgb(9 9 11 / 74%) 64%, #09090b);
+      }
+    }
+  }
+}
+
+.short {
+  min-height: min(78svh, 760px);
+  padding-bottom: clamp(28px, 4vw, 52px);
+
+  h1 {
+    font-size: clamp(34px, 4.6vw, 60px);
+  }
+
+  @include narrow {
+    min-height: 0;
+  }
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  align-items: end;
+  gap: 32px 48px;
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.eyebrow,
+.crumbs {
+  margin-bottom: 12px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.crumbs {
+  display: flex;
+  gap: 8px;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: " /";
+      color: var(--muted);
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.lead {
+  max-width: 56ch;
+  margin-top: 16px;
+  color: var(--text-2);
+  font-size: 18px;
+  text-wrap: pretty;
+
+  @include phone {
+    font-size: 17px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.small {
+  margin-top: 16px;
+  color: var(--text-2);
+  font-size: 14.5px;
+
+  a {
+    color: inherit;
+  }
+}
+
+.band {
+  position: relative;
+  isolation: isolate;
+  padding-block: 124px 96px;
+
+  .crumbs {
+    margin-bottom: 10px;
+  }
+
+  p:not(.lead) {
+    margin-top: 14px;
+    color: var(--text-2);
+    font-size: 17px;
+
+    a {
+      color: var(--bright);
+    }
+  }
+
+  @include phone {
+    padding-block: 104px 88px;
+  }
+}

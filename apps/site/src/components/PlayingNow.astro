@@ -1,0 +1,25 @@
+---
+// The servers people play on right now, in a panel over a page's picture. The Worker writes them into the page
+// (apps/registry/src/pages.ts); where it didn't, in development, the script asks for the list.
+import type { Playing } from "../lib/rows";
+
+interface Props {
+  playing: Playing;
+  title: string;
+}
+const { playing, title } = Astro.props;
+---
+
+<section class="now" aria-labelledby="now-title">
+  <div class="now-head">
+    <h2 id="now-title">{title}</h2>
+    <small data-playing-count={playing}></small>
+  </div>
+  <ul class="now-list" data-playing={playing}>
+    <li class="now-none">See them on the <a href="/servers/">server list</a>.</li>
+  </ul>
+</section>
+
+<script>
+  import "../scripts/playing";
+</script>

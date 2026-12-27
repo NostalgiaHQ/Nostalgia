@@ -1,0 +1,65 @@
+---
+// The footer: every page of the site in groups, so each is one link away from all others, and the project's own links.
+import { getCollection } from "astro:content";
+import { REPO, SPONSOR } from "../lib/site";
+import css from "../styles/footer.module.scss";
+
+const byOrder = <T extends { data: { order: number } }>(entries: T[]) => entries.sort((a, b) => a.data.order - b.data.order);
+const games = byOrder(await getCollection("games"));
+const docs = byOrder(await getCollection("docs"));
+
+const groups: { title: string; links: [string, string][] }[] = [
+  {
+    title: "Games",
+    links: games.map((game) => [game.data.playing === "quake3" ? game.data.name : `CS 1.6 ${game.data.name}`, `/games/${game.id}/`]),
+  },
+  {
+    title: "Host",
+    links: [
+      ["Host with Docker", "/host/#docker"],
+      ["The desktop app", "/host/#desktop"],
+      ["Make it public", "/host/#public"],
+      ["Downloads", "/downloads/"],
+    ],
+  },
+  { title: "Guides", links: docs.map((doc) => [doc.data.title, `/docs/${doc.id}/`]) },
+  {
+    title: "Project",
+    links: [
+      ["Server list", "/servers/"],
+      ["GitHub", REPO],
+      ["Latest release", `${REPO}/releases/latest`],
+      ["Sponsor", SPONSOR],
+    ],
+  },
+];
+---
+
+<footer class={css.footer}>
+  <div class="wrap">
+    <div class={css.groups}>
+      <p>
+        <b>Nostalgia</b>
+        Free, self-hosted servers for the games you grew up with. No account.
+      </p>
+      {
+        groups.map(({ title, links }) => (
+          <nav aria-label={title}>
+            <b>{title}</b>
+            <ul>
+              {links.map(([label, href]) => (
+                <li>
+                  <a href={href}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <p class={css.fine}>
+      © {new Date().getFullYear()} Nostalgia. Not affiliated with Valve or id Software. Counter-Strike and Quake III Arena
+      are their owners' trademarks.
+    </p>
+  </div>
+</footer>

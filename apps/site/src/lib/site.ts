@@ -57,13 +57,14 @@ export const clientLink = (address: string): string => `nostalgia://${address}`;
 export const webLink = (address: string, game: ListedGame = "cs16"): string =>
   `/play/${game === "cs16" ? "" : `${game}/`}?server=${encodeURIComponent(address).replace(/%3A/gi, ":")}`;
 
-export type Section = "home" | "servers" | "host" | "downloads" | "docs";
+export type Section = "home" | "servers" | "host" | "games" | "downloads" | "docs";
 
-/** The site's sections, across the top. `more` follows the label where there's room: not on phones. */
-export const TABS: readonly { id: Section; label: string; more?: string; href: string }[] = [
+/** The site's sections. The header links to all but Home, which its logo is. */
+export const TABS: readonly { id: Section; label: string; href: string }[] = [
   { id: "home", label: "Home", href: "/" },
   { id: "servers", label: "Servers", href: "/servers/" },
-  { id: "host", label: "Host", more: " a server", href: "/host/" },
+  { id: "host", label: "Host a server", href: "/host/" },
+  { id: "games", label: "Games", href: "/games/" },
   { id: "downloads", label: "Downloads", href: "/downloads/" },
   { id: "docs", label: "Docs", href: "/docs/" },
 ];

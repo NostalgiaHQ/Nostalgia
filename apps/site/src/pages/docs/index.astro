@@ -1,6 +1,7 @@
 ---
 // The docs' contents: every page with what it covers.
 import { getCollection } from "astro:content";
+import Band from "../../components/Band.astro";
 import Site from "../../layouts/Site.astro";
 import css from "../../styles/guide.module.scss";
 
@@ -9,11 +10,14 @@ const docs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.
 
 <Site
   title="Counter-Strike 1.6 server and client guides"
+  crumb="Docs"
   section="docs"
   description="Learn how to join a CS 1.6 server, get listed on Nostalgia, manage admins, configure bots and rules, and choose plugins and game modes."
 >
-  <section class="panel" aria-labelledby="docs-title">
-    <div class="panel-head"><h1 id="docs-title">Docs</h1><small>New here? Start with <a href="/host/">Host a server</a></small></div>
+  <Band slot="hero" title="Counter-Strike 1.6 server guides" crumb="Docs">
+    <p>New here? Start with <a href="/host/">how to host a server</a>.</p>
+  </Band>
+  <section class="wrap pull panel" aria-label="Guides">
     <ul class={css.index}>
       {
         docs.map((doc) => (

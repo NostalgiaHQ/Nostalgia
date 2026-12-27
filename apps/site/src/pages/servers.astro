@@ -1,8 +1,11 @@
 ---
 // The internet servers that frag16.com checks, like the game's own server browser, in a block for each game
-// (design/site-games.html, C). The page is static; its script fills the tables from /api/servers and keeps them fresh.
+// (design/site-games.html, C). The Worker writes the servers into the page (apps/registry/src/pages.ts); the page's script then takes
+// over from /api/servers and keeps them fresh.
 // Each row ends with Play (design/site-play-downloads.html, 1A).
+import Band from "../components/Band.astro";
 import ModeIcons from "../components/ModeIcons.astro";
+import ModeTiles from "../components/ModeTiles.astro";
 import PlayIcons from "../components/PlayIcons.astro";
 import Site from "../layouts/Site.astro";
 import { GAME_ORDER, GAMES, SORTS, type SortKey } from "../lib/servers";
@@ -15,15 +18,19 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
 ---
 
 <Site
-  title="Counter-Strike 1.6 and Quake III Arena servers to play online"
+  title="CS 1.6 and Quake 3 servers to play online"
+  crumb="Servers"
   section="servers"
   description="Find a Counter-Strike 1.6 or Quake III Arena server by map, game mode or player count, and join from your browser."
 >
-  <section class="panel" aria-labelledby="servers-title">
-    <div class="panel-head">
-      <h1 id="servers-title">Internet servers</h1>
-      <small data-updated>Checked every 3 minutes</small>
-    </div>
+  <Band
+    slot="hero"
+    title="Counter-Strike 1.6 and Quake 3 servers"
+    crumb="Servers"
+    lead="Every public server Nostalgia knows, checked every 3 minutes. Press Play to join from your browser."
+  />
+  <div class="wrap pull stack">
+  <section class="panel" aria-label="Find a server">
     <nav class={css.jump} aria-label="Games">
       {
         GAME_ORDER.map((game) => (
@@ -53,9 +60,9 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
       <label class={css.check}><input type="checkbox" data-hide-empty /> Hide empty</label>
       <label class={css.check}><input type="checkbox" data-hide-full /> Hide full</label>
       <button type="button" class="button small" data-refresh>Refresh</button>
+      <small class={css.updated} data-updated></small>
     </div>
     <p class={css.message} data-message role="status">
-      <noscript>The server list needs JavaScript.</noscript>
       <span data-loading>Loading servers…</span>
     </p>
   </section>
@@ -66,7 +73,7 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
         <div class={`panel-head ${css.blockHead}`}>
           <span class={css.mark} aria-hidden="true">{GAMES[game].mark}</span>
           <h2 id={`${game}-title`}>{GAMES[game].name}</h2>
-          <small data-online />
+          <small data-online={game} />
           <button type="button" class="button small" data-fold aria-expanded="true" aria-controls={`${game}-servers`}>
             <span data-fold-text>Fold</span>
             <span class="sr-only">{GAMES[game].name}</span>
@@ -94,16 +101,23 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
                   <th scope="col" class={css.play}><span class="sr-only">Play</span></th>
                 </tr>
               </thead>
-              <tbody data-rows />
+              <tbody data-rows={game} />
             </table>
           </div>
-          <p class={css.message} data-note />
+          <p class={css.message} data-note={game} />
         </div>
       </section>
     ))
   }
 
-  <section class={css.join}>
+  </div>
+
+  <section class="wrap section" aria-labelledby="ways">
+    <h2 id="ways">Pick a way to play</h2>
+    <ModeTiles suffix="servers" />
+  </section>
+
+  <section class:list={["wrap section", css.join]} aria-label="Joining and listing">
     <div class="panel">
       <div class="panel-head"><h2>Join a server</h2></div>
       <div class="panel-body prose">
@@ -142,7 +156,6 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
     </div>
   </section>
 
-  <span slot="status" data-live>Loading servers…</span>
   <svg width="0" height="0" class="sr-only" aria-hidden="true">
     <symbol id="country-unknown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
       <circle cx="12" cy="12" r="10" />

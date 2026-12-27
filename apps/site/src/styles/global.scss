@@ -1,24 +1,21 @@
-// The site's global styles: the shared Retro Panel theme in cascade layers, then the site's own primitives at a
-// reading size (the theme's are sized for the server app's dense controls). Page and component styles live in CSS
-// Modules and are unlayered, so they override these without specificity fights.
+// The site's global styles, in cascade layers: the glass look's tokens (Nostalgia Server's own, @nostalgia/theme) with the
+// site's, element defaults, and the primitives pages share. Page and component styles live in CSS Modules and are
+// unlayered, so they override these without specificity fights.
 @use "sass:meta";
-@use "@nostalgia/theme/scss" as theme;
 
-@layer tokens, base, components, site;
+@layer tokens, base, site;
 
 @layer tokens {
-  @include theme.custom-properties;
+  @include meta.load-css("@nostalgia/theme/scss/glass/tokens");
+  @include meta.load-css("tokens");
 }
 
 @layer base {
-  @include meta.load-css("@nostalgia/theme/scss/base");
-}
-
-@layer components {
-  @include meta.load-css("@nostalgia/theme/scss/components");
+  @include meta.load-css("base");
   @include meta.load-css("@nostalgia/theme/scss/festive");
 }
 
 @layer site {
   @include meta.load-css("primitives");
+  @include meta.load-css("rows");
 }

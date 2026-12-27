@@ -1,0 +1,66 @@
+---
+// A game mode's page (design/site-glass.html, "A page for each game mode"): its picture with the servers playing it now,
+// what it is and how to host it (content/games), screenshots, and the other modes.
+import { Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import Art from "../../components/Art.astro";
+import ModeTiles from "../../components/ModeTiles.astro";
+import PlayingNow from "../../components/PlayingNow.astro";
+import Site from "../../layouts/Site.astro";
+import { MODE_TILES } from "../../lib/games";
+import { SHOTS } from "../../shots";
+import css from "../../styles/game.module.scss";
+import hero from "../../styles/hero.module.scss";
+
+export async function getStaticPaths() {
+  return (await getCollection("games")).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { name, heading, title, description, lead, playing, art, shots } = entry.data;
+const { Content } = await render(entry);
+const page = `/games/${entry.id}/`;
+const others = MODE_TILES.filter(({ href }) => !href.startsWith(page));
+const all = playing === "quake3" ? "/servers/#quake3" : `/servers/?mode=${playing}`;
+---
+
+<Site title={title} crumb={name} section="games" description={description} art={art}>
+  <section slot="hero" class:list={["on-art", hero.stage, hero.short]} data-mode={art} aria-labelledby="title">
+    <Art name={art} />
+    <div class={hero.split}>
+      <div>
+        <nav class={hero.crumbs} aria-label="Breadcrumb"><a href="/games/">Games</a></nav>
+        <h1 id="title">{heading}</h1>
+        <p class={hero.lead}>{lead}</p>
+        <div class={hero.actions}>
+          <a class="button primary" href={all}>Find a server</a>
+          <a class="button" href={playing === "quake3" ? "/docs/quake3/" : "/host/"}>Host your own</a>
+        </div>
+      </div>
+      <PlayingNow playing={playing} title="Playing now" />
+    </div>
+  </section>
+
+  <div class:list={["wrap section", css.layout, { [css.alone!]: shots.length === 0 }]}>
+    <article class="prose">
+      <Content />
+    </article>
+    {
+      shots.length > 0 && (
+        <div class={css.shots}>
+          {shots.map((shot) => (
+            <figure>
+              <Image src={SHOTS[shot]!.src} alt={SHOTS[shot]!.alt} widths={[480, 960]} sizes="(max-width: 900px) 100vw, 480px" loading="lazy" />
+              <figcaption>{SHOTS[shot]!.alt}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <section class="wrap section" aria-labelledby="others">
+    <h2 id="others">Other ways to play</h2>
+    <ModeTiles tiles={others.slice(0, 4)} />
+  </section>
+</Site>

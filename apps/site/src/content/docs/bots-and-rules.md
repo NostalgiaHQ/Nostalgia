@@ -2,6 +2,7 @@
 title: Bots and game rules
 description: YaPB bots that fill empty slots and make room for people, and the game rules you can change without config files.
 order: 5
+search: CS 1.6 server bots (YaPB) and game rules
 ---
 
 ## Bots

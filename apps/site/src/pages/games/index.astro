@@ -1,0 +1,36 @@
+---
+// The games and their modes, each linked to its page.
+import Band from "../../components/Band.astro";
+import ModeTiles from "../../components/ModeTiles.astro";
+import Site from "../../layouts/Site.astro";
+import { MODE_TILES } from "../../lib/games";
+import { GAME_ORDER, GAMES } from "../../lib/servers";
+
+const about = {
+  cs16: "Five ways to play it. Each has its own servers on the list and one switch on your server.",
+  quake3: "The arena shooter, in a browser tab, on the free demo or the full game.",
+};
+---
+
+<Site
+  title="CS 1.6 game modes and Quake III Arena"
+  crumb="Games"
+  section="games"
+  description="Classic, Zombie Plague, Warcraft 3, deathmatch and GunGame for Counter-Strike 1.6, and Quake III Arena: how each plays, who's on now and how to host it."
+>
+  <Band
+    slot="hero"
+    title="CS 1.6 game modes and Quake III Arena"
+    crumb="Games"
+    lead="How each one plays, who's on now, and how to host it."
+  />
+  {
+    GAME_ORDER.map((game) => (
+      <section class="wrap section" aria-labelledby={GAMES[game].anchor}>
+        <h2 id={GAMES[game].anchor}>{GAMES[game].name}</h2>
+        <p class="section-lead">{about[game]}</p>
+        <ModeTiles tiles={MODE_TILES.filter((tile) => tile.game === game)} />
+      </section>
+    ))
+  }
+</Site>
