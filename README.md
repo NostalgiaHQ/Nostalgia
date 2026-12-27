@@ -44,7 +44,8 @@ server is listed on [frag16.com](https://frag16.com/servers/), where anyone can 
 [Nostalgia's game client](docs/client-app.md) or in another Xash3D client.
 
 It also runs **Quake III Arena** servers beside the Counter-Strike ones, in Docker and in the desktop app, with the same
-page and the same ways to play: on id Software's free demo, or on the full game if you own it.
+page and the same ways to play: on id Software's free demo, or on the full game if you own it. **Half-Life Deathmatch** servers run there too, on the
+game files Counter-Strike already has.
 
 It's free, needs no account, and keeps working offline.
 
@@ -118,6 +119,7 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 - **[Game modes](docs/FEATURES.md#game-modes)**: Zombie Plague, Warcraft 3, CSDM and GunGame, one switch each
 - **[Quake III Arena](docs/FEATURES.md#quake-iii-arena)**, in Docker: Free for All, Team Deathmatch, Tournament and
   Capture the Flag, in the browser
+- **[Half-Life Deathmatch](docs/FEATURES.md#half-life-deathmatch)**: Deathmatch and Team Deathmatch, in the browser
 - **[Plugins built in](docs/FEATURES.md#plugins)**: Ultimate Sounds, StatsX, vote kick, grenade drops and more
 - **[Bots that make room](docs/FEATURES.md#bots-and-game-rules)**: they fill the server and leave as people join
 - **[Admins without Steam](docs/FEATURES.md#admins-without-steam)**: invite codes, and a menu in the game
@@ -219,6 +221,11 @@ the first where it always was in the volume and the others under `/data/servers/
 maps. If you own the full game, **Game files** in the container's settings brings it from Steam, by scanning a QR code
 with the Steam app, or takes your own `pak0.pk3`. The [Quake III Arena guide](https://frag16.com/docs/quake3/) has the
 steps and what your players need.
+
+#### Host Half-Life Deathmatch
+
+**Add a server** and pick Deathmatch or Team Deathmatch. It needs no download of its own: Half-Life's files come with
+Counter-Strike's.
 
 #### Make it public
 

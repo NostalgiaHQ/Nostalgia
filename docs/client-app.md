@@ -1,7 +1,7 @@
 # Nostalgia game client
 
 Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/): Counter-Strike 1.6, with
-Nostalgia's own HUD, scoreboard, menus and radar, and Quake III Arena. It's a desktop app for Windows, macOS and Linux:
+Nostalgia's own HUD, scoreboard, menus and radar, Quake III Arena and Half-Life Deathmatch. It's a desktop app for Windows, macOS and Linux:
 free, with no account, and it reaches each server directly.
 
 <p align="center">
@@ -37,8 +37,8 @@ Nostalgia Server. The installers aren't signed, so the first time:
 **Quake III Arena** has nothing to install. The first time you join a server it sends the files its maps need, and the
 client keeps them for next time. For maps of the full game, a server may ask for your own copy's `pak0.pk3`.
 
-**Counter-Strike 1.6** plays with Valve's own files, fetched once for every server. The client asks for them when you
-first join one of its servers, or from **Game files**, the folder in the top bar, before that.
+**Counter-Strike 1.6** and **Half-Life** play with Valve's own files, one set for both, fetched once for every server. The client asks for them when you
+first join one of their servers, or from **Game files**, the folder in the top bar, before that.
 
 - **Half-Life in your Steam library?** The client uses it where it is.
 - **Otherwise, Download** gets the files from Steam with SteamCMD, signed in anonymously (no Steam account needed),

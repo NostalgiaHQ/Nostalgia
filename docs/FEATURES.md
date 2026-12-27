@@ -8,6 +8,7 @@ Everything Nostalgia does, in more detail. The [README](../README.md#features) p
 - [Several servers in one container](#several-servers-in-one-container)
 - [Game modes](#game-modes)
 - [Quake III Arena](#quake-iii-arena)
+- [Half-Life Deathmatch](#half-life-deathmatch)
 - [Plugins](#plugins)
 - [Bots and game rules](#bots-and-game-rules)
 - [Maps](#maps)
@@ -93,6 +94,16 @@ In Docker, a container runs Quake III Arena servers beside its Counter-Strike on
 
 [How to host it](https://frag16.com/docs/quake3/), step by step.
 
+## Half-Life Deathmatch
+
+Docker and the desktop app run Half-Life servers beside the others, on the same Xash3D engine as Counter-Strike with
+the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable).
+
+- **Deathmatch** and **Team Deathmatch**, with the map rotation and the frag and time limits on the control page.
+- **No download of its own**: Half-Life's files are part of the game data Counter-Strike uses.
+- **In the browser** or in Nostalgia's game client, with Half-Life's own HUD, chat and scoreboard.
+- Bots, plugins and admins are Counter-Strike's only.
+
 ## Plugins
 
 | Plugin | Default | What it does |
@@ -157,15 +168,15 @@ Each switch saves at once and applies at the next start. The plugin list is in
 
 ## Nostalgia's game client
 
-A desktop app for Windows, macOS and Linux that plays every server on frag16.com, Counter-Strike 1.6 and Quake III
-Arena ([guide](client-app.md)):
+A desktop app for Windows, macOS and Linux that plays every server on frag16.com, Counter-Strike 1.6, Quake III
+Arena and Half-Life ([guide](client-app.md)):
 
-- **Counter-Strike's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
-  600 MB), then Nostalgia's map pack, the first time you join one of its servers.
+- **Counter-Strike's and Half-Life's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
+  600 MB), then Nostalgia's map pack, the first time you join one of their servers.
 - **Nothing to install for Quake III Arena**: each server sends the files its maps need, kept for next time.
 - **Who's playing?**: a profile for each player on the computer, with their name, avatar, spray, crosshair, controls,
   graphics and admin password, and settings of their own for Quake III Arena.
-- **Servers**: both games in one list with each server's ping and players, a search, a filter by game or mode, and pins
+- **Servers**: every game in one list with each server's ping and players, a search, a filter by game or mode, and pins
   that keep a server at the top.
 - **nostalgia:// links**: **Play › Play on downloaded client** on frag16.com opens the server in the client.
 - Each Counter-Strike server's own sounds, models and maps are fetched before the join, so the game loads everything from your

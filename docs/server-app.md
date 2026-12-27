@@ -1,7 +1,7 @@
 # Nostalgia Server app
 
-Nostalgia Game Server as a desktop app for Windows, macOS and Linux: real Counter-Strike 1.6 and Quake III Arena
-servers on the computer it's installed on, up to 8 at once, with the same controls as the Docker image's control page.
+Nostalgia Game Server as a desktop app for Windows, macOS and Linux: real Counter-Strike 1.6, Quake III Arena and
+Half-Life servers on the computer it's installed on, up to 8 at once, with the same controls as the Docker image's control page.
 Close its window and it keeps hosting from the menu bar or the system tray. It's free and needs no account.
 
 <p align="center">
@@ -45,8 +45,8 @@ the first time:
 ## Add servers
 
 The strip on the left has your servers, by game, each with a lamp that shows whether it's online. **Add server** makes
-another: pick a Counter-Strike or Quake game mode, and its name, port and players. Each server has its own settings,
-admins and engine; servers of one game share its files.
+another: pick a Counter-Strike, Quake or Half-Life game mode, and its name, port and players. Each server has its own settings,
+admins and engine; servers of one game share its files, and Half-Life's come with Counter-Strike's.
 
 For the first Quake III Arena server, choose **Download the demo**: id Software's free demo, with four maps, about
 47 MB. If you own the game, add it under **App settings › Game files › Get the full game** with the `pak0.pk3` from your
@@ -59,7 +59,7 @@ the app.
 
 The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock opens its
 sections: **Players**, **Console**, **Maps** (the rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin
-and game mode), **Admins** and **General**. A Quake server has no bots, plugins or admins to set. **Change mode**
+and game mode), **Admins** and **General**. Quake and Half-Life servers have no bots, plugins or admins to set. **Change mode**
 switches to another mode of the same game. The [features](FEATURES.md) cover what each one does.
 
 - The map changes live for everyone; the startup map, players, network and port change while the server is stopped.

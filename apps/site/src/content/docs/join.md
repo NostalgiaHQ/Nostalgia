@@ -2,7 +2,7 @@
 title: Join a server
 description: Nostalgia's game client, another Xash3D client, or the browser, and how to connect to a server by its address.
 order: 1
-search: How to join a Counter-Strike 1.6 or Quake 3 server
+search: How to join a CS 1.6, Quake 3 or Half-Life server
 ---
 
 On [Servers](/servers/), press **Play** on a server and pick how to play:
@@ -38,7 +38,7 @@ computer running the server, `connect 127.0.0.1:27015` works.
 ## In the browser
 
 On [Servers](/servers/), **Play › Play on web** opens the game in the tab and joins the server. The first time you join
-a server, the browser downloads the game's files, about 100 MB for Counter-Strike and 50 MB for Quake III Arena's demo, and keeps them for next time. The browser connects directly to the game host over WebTransport. If your browser or network blocks it, try the downloaded client.
+a server, the browser downloads the game's files, about 100 MB for Counter-Strike and 50 MB for Quake III Arena's demo or Half-Life, and keeps them for next time. The browser connects directly to the game host over WebTransport. If your browser or network blocks it, try the downloaded client.
 If **Play on web** is missing, the host may need an update or may have web play disabled.
 Leaving the game takes you back to the server list.
 

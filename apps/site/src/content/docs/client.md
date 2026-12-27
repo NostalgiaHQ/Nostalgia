@@ -1,12 +1,12 @@
 ---
 title: Play with Nostalgia's client
-description: "Nostalgia's game client plays Counter-Strike 1.6 and Quake III Arena servers on Windows, macOS and Linux: installing it, game files, profiles, the server list and nostalgia:// links."
+description: "Nostalgia's game client plays Counter-Strike 1.6, Quake III Arena and Half-Life servers on Windows, macOS and Linux: installing it, game files, profiles, the server list and nostalgia:// links."
 order: 2
-search: CS 1.6 and Quake 3 game client for Windows, macOS and Linux
+search: CS 1.6, Quake 3 and Half-Life game client for Windows, macOS and Linux
 ---
 
 Nostalgia's game client plays every server listed on frag16.com: Counter-Strike 1.6, with Nostalgia's own HUD,
-scoreboard, menus and radar, and Quake III Arena. It's a desktop app for Windows, macOS and Linux: free, with no account.
+scoreboard, menus and radar, Quake III Arena and Half-Life Deathmatch. It's a desktop app for Windows, macOS and Linux: free, with no account.
 
 ## Install it
 
@@ -24,8 +24,8 @@ Nostalgia Server.
 **Quake III Arena** has nothing to install. The first time you join a server it sends the files its maps need, and the
 client keeps them for next time. For maps of the full game, a server may ask for your own copy's `pak0.pk3`.
 
-**Counter-Strike 1.6** plays with Valve's own files, fetched once for every server. The client asks for them when you
-first join one of its servers, or from **Game files**, the folder in the top bar, before that.
+**Counter-Strike 1.6** and **Half-Life** play with Valve's own files, one set for both, fetched once for every server. The client asks for them when you
+first join one of their servers, or from **Game files**, the folder in the top bar, before that.
 
 - **Half-Life in your Steam library?** The client uses it where it is.
 - **Otherwise, Download** gets the files from Steam with SteamCMD, signed in anonymously (no Steam account needed),
@@ -38,7 +38,7 @@ Then it fetches Nostalgia's map pack, about 106 MB, and joins the server you pic
 
 ## Who's playing?
 
-Each player on the computer has a profile for both games: a name, an avatar, a spray, a crosshair, mouse and graphics
+Each player on the computer has a profile for every game: a name, an avatar, a spray, a crosshair, mouse and graphics
 settings for each game, and an admin password for Counter-Strike servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
 pencil edits a profile's settings, and **Add profile** makes another.
 
