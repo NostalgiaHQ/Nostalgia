@@ -169,8 +169,12 @@ def compile_native():
     build('pawncc' + TARGET.executable, compiler, pawn + ['-Iamxx/compiler/libpc300'], TARGET.program)
 
 
+# The plugins that also run on Half-Life Deathmatch, each compiled for it too, with HALFLIFE defined.
+HALFLIFE_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
+
+
 def compile_halflife():
-    """Half-Life Deathmatch's game library, and the gamedata AMX Mod X reads beside it."""
+    """Half-Life Deathmatch's game library, the gamedata AMX Mod X reads beside it, and its plugins."""
     # Only macOS has strlcpy in every version of its C library.
     copies = platform.system() != 'Darwin'
     name = halflife.library_name(TARGET.name, TARGET.library)
@@ -182,15 +186,19 @@ def compile_halflife():
     folder.mkdir(parents=True)
     shutil.move(name, folder / name)
     halflife_gamedata.write('amxx/gamedata/common.games', folder / 'gamedata', TARGET.platform, flags)
+    # Counter-Strike's own builds of these keep the same names at the top of the bundle.
+    for plugin in HALFLIFE_PLUGINS:
+        compile_plugin(HERE / 'plugins' / (plugin + '.sma'), defines=['HALFLIFE=1'])
+        shutil.move(plugin + '.amxx', folder / (plugin + '.amxx'))
 
 
-def compile_plugin(source, includes=()):
+def compile_plugin(source, includes=(), defines=()):
     name = source.stem
     shutil.copy(source, source.name)
     # pawncc exits with 1 when it printed only warnings (upstream War3FT has some) and 2 on errors.
     pawncc = str(Path.cwd() / ('pawncc' + TARGET.executable))
     args = [pawncc, source.name, '-iamxx/plugins/include', '-i' + str(source.parent),
-            *['-i' + str(folder) for folder in includes], '-o' + name + '.amx', '-d0']
+            *['-i' + str(folder) for folder in includes], '-o' + name + '.amx', '-d0', *defines]
     code = subprocess.call(args)
     if code not in (0, 1):
         raise subprocess.CalledProcessError(code, args)
@@ -226,10 +234,10 @@ def main():
         compile_plugin(Path('war3ft/war3ft.sma'), [HERE / 'plugins'])
         compile_plugin(Path('amxx/plugins/cstrike/statsx.sma'))
         compile_plugin(Path('amxx/plugins/cstrike/csstats.sma'))
-        for source in sorted((HERE / 'plugins').glob('*.sma')):
-            compile_plugin(source)
         OUTPUT.mkdir(parents=True, exist_ok=True)
         compile_halflife()
+        for source in sorted((HERE / 'plugins').glob('*.sma')):
+            compile_plugin(source)
         (OUTPUT / 'sprites').mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
         shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
@@ -276,6 +284,7 @@ def main():
             'war3ft_warmup': [],
             # A Half-Life Deathmatch server, which has its own game library and gamedata.
             'halflife': [],
+            'halflife_plugins': [HERE / 'plugins'],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],

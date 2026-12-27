@@ -24,6 +24,8 @@ Upstream's Half-Life gamedata gives only the names. hlsdk-portable has a virtual
 
 `checks/halflife` runs in a Half-Life server of its own on crossfire. A fake client spawns, thinks, gets a weapon, draws and fires it, is hurt, dies and comes back, each seen by a hook from another part of the virtual table, up to its last function, and members the game wrote are read back.
 
+The plugins a Half-Life server runs (`HALFLIFE_PLUGINS` in `build.py`) come from the same sources as Counter-Strike's, compiled a second time with `HALFLIFE` defined, into `halflife/` under the same names. The build leaves out what Half-Life doesn't have (rounds, headshots in the death message, the CStrike module) and uses what it does: teams are player models, watching is the game's own `spectate`, and a new game starts the map again. Its chat has no colours, so `nostalgia_chat.inc` sends plain lines there. `checks/halflife_plugins` runs them all in a Team Deathmatch server: an admin signs in and moves players, kills are announced, the whole server votes a player off, and a new game starts. AMX Mod X takes menu keys only from the network, so the check hands the plugin its choice itself. A check that calls `DLLFunc_ClientConnect` must give the size of the reject reason after it; without it the server crashes.
+
 ## AMX Mod X core
 
 The core loads the common gamedata at start-up, as upstream does. The patch drops only the x86 `SV_DropClient` detour upstream sets up beside it. On a CS server, `menu_display` reads the player's joining state and open menu through that gamedata; `check_menus` shows a new-style menu to a fake client.

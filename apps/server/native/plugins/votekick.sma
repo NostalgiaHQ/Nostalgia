@@ -9,8 +9,12 @@
 // web players all come from one, the host's bridge or frag16.com's relay.
 // Waits and kicks outlive a map change in data/votekick.ini. Each player's state goes to them as StatusValue slots
 // (VK_SLOT_STATE), which only the web HUD reads.
+//
+// Half-Life Deathmatch gets a build of its own (HALFLIFE, native/build.py). Its dead come back at once and its free for
+// all has no teams, so there anyone in the game may start one, and the whole server votes, in both modes.
 #include <amxmodx>
 #include <amxmisc>
+#include "nostalgia_chat.inc"
 #include "votekick.inc"
 
 #define TASK_END 51300
@@ -20,7 +24,17 @@
 // The kinds of record kept: a player voted off, and a player waiting to start another vote.
 #define KIND_KICKED 1
 #define KIND_WAIT 2
-#define HELP "- while dead, asks your team to vote a teammate off"
+#if defined HALFLIFE
+	#define HELP "- asks the server to vote a player off"
+	#define VOTED_YOU_OFF "The players voted you off."
+	#define PLACE "server"
+	#define YOUR_PLACE "the server"
+#else
+	#define HELP "- while dead, asks your team to vote a teammate off"
+	#define VOTED_YOU_OFF "Your team voted you off."
+	#define PLACE "team"
+	#define YOUR_PLACE "your team"
+#endif
 
 new g_MsgStatusValue
 // The state and value each player was last sent; a state of -1 for none yet.
@@ -75,7 +89,7 @@ public client_authorized(id)
 	key_of(id, key, charsmax(key))
 	new left = until_of(KIND_KICKED, key) - get_systime()
 	if (left > 0)
-		server_cmd("kick #%d ^"Your team voted you off. You can come back in %d:%02d.^"", get_user_userid(id), left / 60, left % 60)
+		server_cmd("kick #%d ^"%s You can come back in %d:%02d.^"", get_user_userid(id), VOTED_YOU_OFF, left / 60, left % 60)
 }
 
 public client_disconnected(id)
@@ -125,23 +139,39 @@ bool:refused(id)
 		case VK_WAIT: say_to(id, "You can start another vote kick in %d:%02d.", value / 60, value % 60)
 		case VK_TEAM: {
 			if (value)
-				say_to(id, "A vote kick needs %d players on your team.", value)
+				say_to(id, "A vote kick needs %d players on %s.", value, YOUR_PLACE)
 			else
-				say_to(id, "No one on your team can be voted off.")
+				say_to(id, "No one on %s can be voted off.", YOUR_PLACE)
 		}
 	}
 	return true
 }
 
+// The team whose players a vote asks and may send away. On Half-Life that is everyone on the server.
+vote_team(id)
+{
+#if defined HALFLIFE
+	#pragma unused id
+	return 0
+#else
+	return get_user_team(id)
+#endif
+}
+
 state_of(id, &value)
 {
-	new team = get_user_team(id)
+	new team = vote_team(id)
 	new humans, targets
 	count_team(id, team, humans, targets)
 	new key[KEY_LEN]
 	key_of(id, key, charsmax(key))
 	new wait = max(until_of(KIND_WAIT, key) - get_systime(), 0)
-	return vk_state(team == 1 || team == 2, bool:is_user_alive(id), get_user_frags(id), wait, g_Running, humans, targets, value)
+#if defined HALFLIFE
+	new bool:mayAsk = true, bool:alive = false
+#else
+	new bool:mayAsk = team == 1 || team == 2, bool:alive = bool:is_user_alive(id)
+#endif
+	return vk_state(mayAsk, alive, get_user_frags(id), wait, g_Running, humans, targets, value)
 }
 
 // The humans on a team, and those of them other than `id` who can be voted off.
@@ -150,7 +180,7 @@ count_team(id, team, &humans, &targets)
 	humans = 0
 	targets = 0
 	for (new p = 1; p <= MaxClients; p++) {
-		if (!is_human(p) || get_user_team(p) != team)
+		if (!is_human(p) || vote_team(p) != team)
 			continue
 		humans++
 		if (p != id && !access(p, ADMIN_IMMUNITY))
@@ -166,9 +196,9 @@ bool:is_human(id)
 show_targets(id)
 {
 	new menu = menu_create("Vote kick: who should go?", "target_chosen")
-	new team = get_user_team(id), name[MAX_NAME_LENGTH], info[12]
+	new team = vote_team(id), name[MAX_NAME_LENGTH], info[12]
 	for (new p = 1; p <= MaxClients; p++) {
-		if (p == id || !is_human(p) || get_user_team(p) != team || access(p, ADMIN_IMMUNITY))
+		if (p == id || !is_human(p) || vote_team(p) != team || access(p, ADMIN_IMMUNITY))
 			continue
 		get_user_name(p, name, charsmax(name))
 		num_to_str(get_user_userid(p), info, charsmax(info))
@@ -191,7 +221,7 @@ public target_chosen(id, menu, item)
 	if (refused(id))
 		return PLUGIN_HANDLED
 	new target = find_player("k", str_to_num(info))
-	if (!target || !is_human(target) || get_user_team(target) != get_user_team(id) || access(target, ADMIN_IMMUNITY)) {
+	if (!target || !is_human(target) || vote_team(target) != vote_team(id) || access(target, ADMIN_IMMUNITY)) {
 		say_to(id, "That player can't be voted off now.")
 		return PLUGIN_HANDLED
 	}
@@ -205,12 +235,12 @@ start_vote(starter, target)
 	g_Target = target
 	g_TargetUserId = get_user_userid(target)
 	get_user_name(target, g_TargetName, charsmax(g_TargetName))
-	g_Team = get_user_team(starter)
+	g_Team = vote_team(starter)
 	g_Voters = 0
 	g_Yes = 1
 	g_No = 0
 	for (new p = 1; p <= MaxClients; p++) {
-		g_Voter[p] = p != target && is_human(p) && get_user_team(p) == g_Team
+		g_Voter[p] = p != target && is_human(p) && vote_team(p) == g_Team
 		g_Voted[p] = p == starter
 		if (g_Voter[p])
 			g_Voters++
@@ -221,7 +251,7 @@ start_vote(starter, target)
 	save_records()
 
 	new title[96], starterName[MAX_NAME_LENGTH]
-	formatex(title, charsmax(title), "Kick %s off the team?", g_TargetName)
+	formatex(title, charsmax(title), "Kick %s off the %s?", g_TargetName, PLACE)
 	g_VoteMenu = menu_create(title, "vote_chosen")
 	menu_additem(g_VoteMenu, "Yes")
 	menu_additem(g_VoteMenu, "No")
@@ -231,7 +261,7 @@ start_vote(starter, target)
 			menu_display(p, g_VoteMenu, 0, VK_VOTE_TIME)
 	}
 	get_user_name(starter, starterName, charsmax(starterName))
-	team_say("^4%s^1 wants ^4%s^1 off the team. Vote with 1 (yes) or 2 (no) within %d seconds.", starterName, g_TargetName, VK_VOTE_TIME)
+	team_say("^4%s^1 wants ^4%s^1 off the %s. Vote with 1 (yes) or 2 (no) within %d seconds.", starterName, g_TargetName, PLACE, VK_VOTE_TIME)
 	set_task(float(VK_VOTE_TIME), "end_vote", TASK_END)
 	decide_early()
 }
@@ -265,12 +295,12 @@ public end_vote()
 	new bool:passed = vk_outcome(g_Yes, g_No, g_Voters, true) > 0
 	new target = find_player("k", g_TargetUserId)
 	if (passed && target) {
-		team_say("^4%s^1 was voted off the team (%d of %d voted yes).", g_TargetName, g_Yes, g_Voters)
+		team_say("^4%s^1 was voted off the %s (%d of %d voted yes).", g_TargetName, PLACE, g_Yes, g_Voters)
 		new key[KEY_LEN]
 		key_of(target, key, charsmax(key))
 		remember(KIND_KICKED, key, get_systime() + VK_BAN_TIME)
 		save_records()
-		server_cmd("kick #%d ^"Your team voted you off. You can come back in %d minutes.^"", g_TargetUserId, VK_BAN_TIME / 60)
+		server_cmd("kick #%d ^"%s You can come back in %d minutes.^"", g_TargetUserId, VOTED_YOU_OFF, VK_BAN_TIME / 60)
 	} else {
 		team_say("The vote to kick ^4%s^1 failed (%d of %d voted yes, %d needed).", g_TargetName, g_Yes, g_Voters, vk_needed(g_Voters))
 	}
@@ -324,7 +354,7 @@ say_to(id, const text[], any:...)
 {
 	new message[192]
 	vformat(message, charsmax(message), text, 3)
-	client_print_color(id, print_team_default, "^4[Vote kick]^1 %s", message)
+	nostalgia_chat(id, "^4[Vote kick]^1 %s", message)
 }
 
 // To every human on the vote's team.
@@ -333,8 +363,8 @@ team_say(const text[], any:...)
 	new message[192]
 	vformat(message, charsmax(message), text, 2)
 	for (new p = 1; p <= MaxClients; p++) {
-		if (is_human(p) && get_user_team(p) == g_Team)
-			client_print_color(p, print_team_default, "^4[Vote kick]^1 %s", message)
+		if (is_human(p) && vote_team(p) == g_Team)
+			nostalgia_chat(p, "^4[Vote kick]^1 %s", message)
 	}
 }
 

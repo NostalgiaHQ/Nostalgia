@@ -1,6 +1,6 @@
 // High ping kicker: players whose ping stays above the server's limit are warned in chat, then kicked. Nostalgia Server's
-// own, doing what High Ping Kicker + ColorChat (amxx.pl, topic 46067) does, with its numbers as cvars and AMX Mod X's
-// own colour chat. ping_kicker.inc has the rules and their defaults:
+// own, doing what High Ping Kicker + ColorChat (amxx.pl, topic 46067) does, with its numbers as cvars and the chat
+// of nostalgia_chat.inc. ping_kicker.inc has the rules and their defaults:
 //   - every nostalgia_ping_interval seconds (10) each human's ping and packet loss are read;
 //   - above nostalgia_maxping (200 ms), or above nostalgia_maxloss percent of packets lost when that is set (0, no limit, by
 //     default), they are warned in chat, with the seconds left;
@@ -10,6 +10,7 @@
 // Messages say "percent" rather than "%", so no client can take it for the start of a format code.
 #include <amxmodx>
 #include <amxmisc>
+#include "nostalgia_chat.inc"
 #include "ping_kicker.inc"
 
 #define TASK_CHECK 51400
@@ -78,9 +79,9 @@ check_player(id, maxPing, maxLoss, checks, interval)
 warn(id, over, ping, loss, maxPing, maxLoss, seconds)
 {
 	if (over & HP_OVER_PING)
-		client_print_color(id, print_team_default, "^4[Ping]^1 Your ping is ^4%d ms^1, above this server's limit of ^4%d ms^1. You'll be kicked in %d seconds if it stays that high.", ping, maxPing, seconds)
+		nostalgia_chat(id, "^4[Ping]^1 Your ping is ^4%d ms^1, above this server's limit of ^4%d ms^1. You'll be kicked in %d seconds if it stays that high.", ping, maxPing, seconds)
 	else
-		client_print_color(id, print_team_default, "^4[Ping]^1 You're losing ^4%d percent^1 of packets, above this server's limit of ^4%d percent^1. You'll be kicked in %d seconds if it stays that high.", loss, maxLoss, seconds)
+		nostalgia_chat(id, "^4[Ping]^1 You're losing ^4%d percent^1 of packets, above this server's limit of ^4%d percent^1. You'll be kicked in %d seconds if it stays that high.", loss, maxLoss, seconds)
 }
 
 kick(id, over, ping, loss, maxPing, maxLoss)
@@ -92,7 +93,7 @@ kick(id, over, ping, loss, maxPing, maxLoss)
 	else
 		formatex(why, charsmax(why), "packet loss stayed above %d percent", maxLoss)
 	g_Strikes[id] = 0
-	client_print_color(0, print_team_default, "^4[Ping]^1 ^4%s^1 was kicked: their %s.", name, why)
+	nostalgia_chat(0, "^4[Ping]^1 ^4%s^1 was kicked: their %s.", name, why)
 	log_amx("Kicked ^"%s^" (ping %d ms, packet loss %d percent): their %s", name, ping, loss, why)
 	server_cmd("kick #%d ^"Your %s, this server's limit.^"", get_user_userid(id), why)
 }

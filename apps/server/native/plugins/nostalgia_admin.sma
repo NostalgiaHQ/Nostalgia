@@ -16,12 +16,19 @@
 // admin's command bar asks for its lists with oa_list, and gets them as console lines starting "[oa] ", which the web HUD
 // reads and keeps out of the console. Players with a role are never kicked for idling, so they can spectate as long as
 // they like.
+//
+// Half-Life Deathmatch gets a build of its own (HALFLIFE, native/build.py). It has no rounds, so there is no oa_restart
+// and a new game is the map from its start; its teams are the player models of Team Deathmatch; and it never kicks a
+// player for idling.
 #include <amxmodx>
 #include <amxmisc>
+#if !defined HALFLIFE
 #include <cstrike>
+#endif
 #include <fakemeta>
 #include <message_stocks>
 #include "nostalgia_admin.inc"
+#include "nostalgia_chat.inc"
 #include "nostalgia_hud.inc"
 #include "votekick.inc"
 
@@ -70,10 +77,14 @@ public plugin_init()
 	register_concmd("oa_ban", "cmd_ban", ADMIN_ALL, "<userid> <minutes, 0 until lifted> - bans a player", 0)
 	register_concmd("oa_slap", "cmd_slap", ADMIN_ALL, "<userid> - slaps a player", 0)
 	register_concmd("oa_slay", "cmd_slay", ADMIN_ALL, "<userid> - slays a player", 0)
+#if defined HALFLIFE
+	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <hgrunt|scientist|SPEC> - moves a player to a team", 0)
+#else
 	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <T|CT|SPEC> - moves a player to a team", 0)
+	register_concmd("oa_restart", "cmd_restart", ADMIN_ALL, "- restarts the round", 0)
+#endif
 	register_concmd("oa_map", "cmd_map", ADMIN_ALL, "<map> - changes the map", 0)
 	register_concmd("oa_vote", "cmd_vote", ADMIN_ALL, "[maps] - starts a vote for the next map", 0)
-	register_concmd("oa_restart", "cmd_restart", ADMIN_ALL, "- restarts the round", 0)
 	register_concmd("oa_newgame", "cmd_newgame", ADMIN_ALL, "- starts a new game on this map: scores, levels and the map timer", 0)
 	register_concmd("oa_bots", "cmd_bots", ADMIN_ALL, "<add|remove|kick> - adds or removes bots", 0)
 	register_concmd("oa_grant", "cmd_grant", ADMIN_ALL, "<userid> <moderator|admin> - gives a player a role", 0)
@@ -92,7 +103,9 @@ public plugin_init()
 	load_maps()
 	write_players()
 	set_task(1.0, "send_roles", _, _, _, "b")
+#if !defined HALFLIFE
 	set_task(1.0, "keep_staff", _, _, _, "b")
+#endif
 	set_task(60.0, "expire", _, _, _, "b")
 	server_print("[Nostalgia] Admins ready")
 }
@@ -408,6 +421,48 @@ public cmd_slay(id)
 	return PLUGIN_HANDLED
 }
 
+#if defined HALFLIFE
+// Team Deathmatch's teams (hldm/launch.ts), by the models their players wear, and what players call them.
+new const HL_TEAMS[][] = { "hgrunt", "scientist" }
+new const HL_TEAM_NAMES[][] = { "the soldiers", "the scientists" }
+
+public cmd_team(id)
+{
+	new target = target_of(id, 1)
+	if (!target || !allowed(id, OA_TEAM, target))
+		return PLUGIN_HANDLED
+	new text[16], team = -1
+	read_argv(2, text, charsmax(text))
+	for (new i = 0; i < sizeof(HL_TEAMS); i++)
+		if (equali(text, HL_TEAMS[i]))
+			team = i
+	new bool:watch = bool:equali(text, "SPEC")
+	if (team < 0 && !watch) {
+		tell(id, "Move them to hgrunt, scientist or SPEC.")
+		return PLUGIN_HANDLED
+	}
+	if (team >= 0 && !get_cvar_num("mp_teamplay")) {
+		tell(id, "Only Team Deathmatch has teams.")
+		return PLUGIN_HANDLED
+	}
+	new bool:watching = pev(target, pev_iuser1) != 0, model[16]
+	get_user_team(target, model, charsmax(model))
+	if (watch ? watching : (!watching && equali(model, HL_TEAMS[team])))
+		return PLUGIN_HANDLED
+	new actor[NAME_LEN], name[NAME_LEN]
+	actor_name(id, actor)
+	get_user_name(target, name, charsmax(name))
+	// The game's own ways: its spectate command goes in and out, and a player changes team with their model.
+	if (watch != watching)
+		engclient_cmd(target, "spectate")
+	if (!watch && !equali(model, HL_TEAMS[team])) {
+		set_user_info(target, "model", HL_TEAMS[team])
+		dllfunc(DLLFunc_ClientUserInfoChanged, target)
+	}
+	announce("%s moved %s to %s.", actor, name, watch ? "the spectators" : HL_TEAM_NAMES[team])
+	return PLUGIN_HANDLED
+}
+#else
 public cmd_team(id)
 {
 	new target = target_of(id, 1)
@@ -440,6 +495,7 @@ public cmd_team(id)
 	announce("%s moved %s to %s.", actor, name, label)
 	return PLUGIN_HANDLED
 }
+#endif
 
 public cmd_map(id)
 {
@@ -593,6 +649,7 @@ public do_change()
 	server_cmd("changelevel %s", g_ChangeTo)
 }
 
+#if !defined HALFLIFE
 public cmd_restart(id)
 {
 	if (!allowed(id, OA_RESTART))
@@ -603,6 +660,7 @@ public cmd_restart(id)
 	server_cmd("sv_restart 1")
 	return PLUGIN_HANDLED
 }
+#endif
 
 public cmd_newgame(id)
 {
@@ -616,9 +674,16 @@ public cmd_newgame(id)
 	announce("%s started a new game.", actor)
 	new ignored
 	ExecuteForward(g_NewGameForward, ignored)
-	// Nostalgia Server's host matches this line to restart the map timer (server.ts, NEW_GAME_LINE).
+	// Nostalgia Server's host matches this line to restart the map timer (goldsrc/plugin-run.ts, NEW_GAME_LINE).
 	server_print("[Nostalgia] New game")
+#if defined HALFLIFE
+	// Without a restart of its own, the game starts over with the map: scores, weapons and its time limit.
+	new map[32]
+	get_mapname(map, charsmax(map))
+	change_to(map, 3.0)
+#else
 	server_cmd("sv_restart 1")
+#endif
 	return PLUGIN_HANDLED
 }
 
@@ -699,7 +764,7 @@ public cmd_grant(id)
 	waive_local(id, target, role)
 	apply_role(target, max(role_of(target, ""), role))
 	announce("%s made %s %s %s.", actor, name, role == OA_MODERATOR ? "a" : "an", OA_ROLE_NAMES[role])
-	tell(target, "You're now %s %s on this server. Press F2 for the admin menu.", role == OA_MODERATOR ? "a" : "an", OA_ROLE_NAMES[role])
+	tell(target, "You're now %s %s on this server. %s", role == OA_MODERATOR ? "a" : "an", OA_ROLE_NAMES[role], how_to(target))
 	return PLUGIN_HANDLED
 }
 
@@ -765,7 +830,7 @@ public cmd_say(id)
 		return PLUGIN_HANDLED
 	}
 	if (equali(text, "/admin")) {
-		tell(id, g_Role[id] ? "Press F2 for the admin menu." : "Got an invite code? Type /admin and the code.")
+		tell(id, "%s", g_Role[id] ? how_to(id) : "Got an invite code? Type /admin and the code.")
 		return PLUGIN_HANDLED
 	}
 	return PLUGIN_CONTINUE
@@ -810,7 +875,7 @@ redeem(id, const typed[])
 	save_entries()
 	apply_role(id, max(role_of(id, ""), role))
 	announce("%s joined the admins as %s %s.", name, role == OA_MODERATOR ? "a" : "an", OA_ROLE_NAMES[role])
-	tell(id, "Press F2 for the admin menu.")
+	tell(id, "%s", how_to(id))
 }
 
 make_secret(secret[], len)
@@ -955,11 +1020,24 @@ refresh_all()
 
 // ---- To players ----
 
+// Where an admin's commands are. Half-Life's own HUD has no admin menu: a web HUD that says it is ours does.
+how_to(id)
+{
+	new text[64] = "Press F2 for the admin menu."
+#if defined HALFLIFE
+	if (!nostalgia_web_hud(id))
+		copy(text, charsmax(text), "Your commands start with oa_ in the console.")
+#else
+	#pragma unused id
+#endif
+	return text
+}
+
 tell(id, const text[], any:...)
 {
 	new message[192]
 	vformat(message, charsmax(message), text, 3)
-	if (id) client_print_color(id, print_team_default, "^4[Admin]^1 %s", message)
+	if (id) nostalgia_chat(id, "^4[Admin]^1 %s", message)
 	else server_print("[Nostalgia] %s", message)
 }
 
@@ -968,7 +1046,7 @@ announce(const text[], any:...)
 {
 	new message[192]
 	vformat(message, charsmax(message), text, 2)
-	client_print_color(0, print_team_default, "^4[Admin]^1 %s", message)
+	nostalgia_chat(0, "^4[Admin]^1 %s", message)
 	server_print("[Nostalgia] Admin: %s", message)
 }
 
@@ -1037,6 +1115,7 @@ send_badges(leaving)
 	}
 }
 
+#if !defined HALFLIFE
 // Each second, players with a role count as just having moved. ReGameDLL kicks a player as idle once the game time since
 // their last movement (CBasePlayer::m_fLastMovement) passes its limit (two rounds, or mp_autokick_timeout), and has no
 // setting that spares admins.
@@ -1048,6 +1127,7 @@ public keep_staff()
 			set_ent_data_float(p, "CBasePlayer", "m_fLastMovement", now)
 	}
 }
+#endif
 
 // ---- Files ----
 
