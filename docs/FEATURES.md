@@ -81,7 +81,7 @@ mode starts on them.
 
 ## Quake III Arena
 
-In Docker, a container runs Quake III Arena servers beside its Counter-Strike ones, on
+Docker and the desktop app run Quake III Arena servers beside the Counter-Strike ones, on
 [ioquake3](https://github.com/ioquake/ioq3).
 
 - **Free for All**, **Team Deathmatch**, **Tournament** (one on one, the winner stays) and **Capture the Flag**, with
@@ -89,7 +89,7 @@ In Docker, a container runs Quake III Arena servers beside its Counter-Strike on
 - **The free demo** with one button: 47 MB from a public copy of id Software's server, with four maps.
 - **The full game**, if you own it: from Steam, signed in with a QR code or a name and password that are never saved, or
   your own `pak0.pk3`. Each file is checked against the one id released, and id's free patch is added when it is missing.
-- **In the browser**, with nothing to install. With the full game you choose whether the server sends players its files or
+- **In the browser** or in Nostalgia's game client, with nothing to install. With the full game you choose whether the server sends players its files or
   they bring their own copy.
 
 [How to host it](https://frag16.com/docs/quake3/), step by step.

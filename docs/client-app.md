@@ -16,8 +16,8 @@ in the browser.
 <table>
   <tr>
     <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-macos.webp"><img src="../apps/site/src/assets/shots/apps/client-macos.webp" width="100%" alt="Who's playing? on macOS: the profiles Ace, Kestrel and Viper, and Add profile"></a><br><sub><b>Who's playing?</b> · macOS</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: the name, flag, spray and crosshair, with both games' controls and graphics a click away"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-windows.webp"><img src="../apps/site/src/assets/shots/apps/client-windows.webp" width="100%" alt="One list of Counter-Strike and Quake III Arena servers on Windows, with their ping, the picked server's picture behind it"></a><br><sub><b>Servers</b> · Windows</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: the name, flag, spray and crosshair, with each game's controls and graphics a click away"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-windows.webp"><img src="../apps/site/src/assets/shots/apps/client-windows.webp" width="100%" alt="One list of Counter-Strike, Quake III Arena and Half-Life servers on Windows, with their ping, the picked server's picture behind it"></a><br><sub><b>Servers</b> · Windows</sub></td>
   </tr>
 </table>
 
@@ -51,13 +51,13 @@ Then it fetches Nostalgia's map pack, about 106 MB, and joins the server you pic
 
 ## Who's playing?
 
-Each player on the computer has a profile for both games: a name, an avatar, a spray, a crosshair, mouse and graphics
+Each player on the computer has a profile for every game: a name, an avatar, a spray, a crosshair, mouse and graphics
 settings for each game, and an admin password for Counter-Strike servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
 pencil edits a profile, and **Add profile** makes another.
 
 ## Servers
 
-The list is frag16.com's, with both games in it and each server's ping and players asked from the server itself. The
+The list is frag16.com's, with all three games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top, even when frag16.com no longer lists it. Press **Join**, or
 <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and

@@ -10,8 +10,11 @@ const GAP = 4;
 /** Under an image on a line of its own: the line's descent. */
 const LINE = 5;
 
-/** The slideshow's bevelled edge, and the caption bar under its stage, in README pixels. */
-export const BEVEL = 2;
+/** The hairline round a slideshow and a card, how round they and the frames in them are, and the caption under a
+ * slideshow's stage, in README pixels. */
+export const EDGE = 1;
+export const RADIUS = 14;
+export const FRAME_RADIUS = 7;
 export const CAPTION = 48;
 
 /** Images are made at twice the size the README shows them, for sharp pictures on high density screens. */
@@ -19,13 +22,13 @@ export const SCALE = 2;
 
 /** The slideshow's stage, where each picture sits in its frame, for a slideshow `width` wide. */
 export function stageSize(width: number, aspect: number): { width: number; height: number } {
-  const stageWidth = width - 2 * BEVEL;
+  const stageWidth = width - 2 * EDGE;
   return { width: stageWidth, height: Math.round(stageWidth / aspect) };
 }
 
 /** A slideshow's whole height: its edges, stage and caption. */
 export function frameHeight(width: number, aspect: number): number {
-  return BEVEL + stageSize(width, aspect).height + CAPTION + BEVEL;
+  return EDGE + stageSize(width, aspect).height + CAPTION + EDGE;
 }
 
 /** How tall `count` thumbnails `width` wide stand in `columns`, a space between them and a line break after each row. */
@@ -44,9 +47,8 @@ export function balance(count: number, columns: number, stage: number, thumb: nu
   const content = README_WIDTH - 2 * CELL - 1;
   const gaps = (columns - 1) * GAP;
   // The slideshow takes what the thumbnails leave: w = content - gaps - columns * t. Its height
-  // (w - 2 BEVEL) / stage + CAPTION + 2 BEVEL equals the thumbnails' rows * (t / thumb + LINE); solved for t.
-  const t =
-    ((content - gaps - 2 * BEVEL) / stage + CAPTION + 2 * BEVEL - rows * LINE) / (rows / thumb + columns / stage);
+  // (w - 2 EDGE) / stage + CAPTION + 2 EDGE equals the thumbnails' rows * (t / thumb + LINE); solved for t.
+  const t = ((content - gaps - 2 * EDGE) / stage + CAPTION + 2 * EDGE - rows * LINE) / (rows / thumb + columns / stage);
   const width = Math.floor(t);
   return { slideshow: content - gaps - columns * width, thumb: width };
 }
@@ -125,3 +127,7 @@ export function plan(count: number, timing: Timing = TIMING): Step[] {
   }
   return steps;
 }
+
+/** A download button on an app's page, in README pixels: the pages show it this wide. */
+export const BUTTON_WIDTH = 196;
+export const BUTTON_HEIGHT = 60;

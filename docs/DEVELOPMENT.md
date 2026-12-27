@@ -245,14 +245,14 @@ before committing it, and commit them on their own, apart from code.
 
 The README shows the site's own screenshots (`apps/site/src/assets/shots`), so it and frag16.com show the same screens.
 `tools/readme-art` makes everything else from them with sharp: a slideshow for each section (Docker's control page,
-the server app and the game client) as an animated WebP, in which a progress bar fills under each picture and the next
-wipes in behind a gold edge; a thumbnail of each picture, which the README links to the screenshot itself; and the
-cards. It writes them to `docs/assets/readme/` and the tables and card rows between the `readme-art` markers in
+the server app and the game client) as an animated WebP, in which a pip fills under each picture and the next one wipes
+in; a thumbnail of each picture, which the README links to the screenshot itself; the
+cards; and the download buttons of `docs/server-app.md` and `docs/client-app.md`. It writes them to `docs/assets/readme/` and the tables and card rows between the `readme-art` markers in
 `README.md`, sized to fill GitHub's 810-pixel column with each slideshow as tall as its thumbnails.
 
 ```sh
-npm run readme-art                  # everything: about a minute and a half
-npm run readme-art -- client cards  # only these (docker, server-app, client, cards)
+npm run readme-art                  # everything: a little over a minute
+npm run readme-art -- client cards  # only these (docker, server-app, client, cards, buttons)
 ```
 
 What each section shows and says is `SECTIONS` in `tools/readme-art/src/sections.ts`, and the cards are `CARDS` there.

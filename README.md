@@ -5,26 +5,26 @@
   <img src="docs/assets/readme/logo-light.png" alt="Nostalgia" width="360">
 </picture>
 
-<h3>YOUR OWN CS 1.6 SERVER.</h3>
+<h3>Your own Counter-Strike 1.6, Quake III Arena and Half-Life servers.</h3>
 
-<p>Self-hosted. Free. No account. The classic is back.</p>
+<p>Self-hosted. Free. No account. The classics are back.</p>
 
 <p>
-  <a href="https://frag16.com/"><img src="https://img.shields.io/badge/Frag16.com-857818?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMTAiPjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQ2Ii8%2BPHBhdGggZD0iTTY0IDR2MjRNNjQgMTAwdjI0TTQgNjRoMjRNMTAwIDY0aDI0Ii8%2BPC9nPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik00NiA0Mkg1N1Y4Nkg0NlY1NEgzOVY0OVoiLz48cGF0aCBmaWxsPSIjZmZmIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik05MCA0Mkg3MEw2NCA0OFY4MEw3MCA4Nkg4NEw5MCA4MFY2NEw4NCA1OEg3M1Y1MUg5MFpNNzMgNjdIODFWNzdINzNaIi8%2BPC9zdmc%2B" alt="Frag16.com"></a>
-  <a href="https://frag16.com/servers/"><img src="https://img.shields.io/badge/Servers-4c5844" alt="Servers"></a>
-  <a href="https://frag16.com/downloads/"><img src="https://img.shields.io/badge/Downloads-4c5844" alt="Downloads"></a>
-  <a href="https://frag16.com/docs/"><img src="https://img.shields.io/badge/Docs-4c5844" alt="Docs"></a>
-  <a href="docs/FEATURES.md"><img src="https://img.shields.io/badge/Features-4c5844" alt="Features"></a>
+  <a href="https://frag16.com/"><img src="https://img.shields.io/badge/frag16.com-f0b35a" alt="frag16.com"></a>
+  <a href="https://frag16.com/servers/"><img src="https://img.shields.io/badge/Servers-27272a" alt="Servers"></a>
+  <a href="https://frag16.com/downloads/"><img src="https://img.shields.io/badge/Downloads-27272a" alt="Downloads"></a>
+  <a href="https://frag16.com/docs/"><img src="https://img.shields.io/badge/Docs-27272a" alt="Docs"></a>
+  <a href="docs/FEATURES.md"><img src="https://img.shields.io/badge/Features-27272a" alt="Features"></a>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/chip-divider-dark.svg"><img src="docs/assets/readme/chip-divider-light.svg" width="13" height="20" alt=""></picture>
-  <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest"><img src="https://img.shields.io/github/v/release/NostalgiaHQ/Nostalgia?label=Release&color=857818" alt="Latest release"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest"><img src="https://img.shields.io/github/v/release/NostalgiaHQ/Nostalgia?label=Release&color=f0b35a" alt="Latest release"></a>
   <a href="https://github.com/NostalgiaHQ/Nostalgia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/NostalgiaHQ/Nostalgia/ci.yml?branch=main&label=CI" alt="CI on main"></a>
-  <a href="https://github.com/NostalgiaHQ/Nostalgia/pkgs/container/nostalgia-game-server"><img src="https://img.shields.io/badge/Docker-nostalgia--game--server-4c5844?logo=docker&logoColor=white" alt="Docker image: nostalgia-game-server"></a>
-  <a href="https://frag16.com/downloads/"><img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-4c5844" alt="Windows, macOS and Linux"></a>
-  <a href="https://github.com/sponsors/TautvydasDerzinskas"><img src="https://img.shields.io/badge/Sponsor-c4b550?logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/pkgs/container/nostalgia-game-server"><img src="https://img.shields.io/badge/Docker-nostalgia--game--server-27272a?logo=docker&logoColor=white" alt="Docker image: nostalgia-game-server"></a>
+  <a href="https://frag16.com/downloads/"><img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-27272a" alt="Windows, macOS and Linux"></a>
+  <a href="https://github.com/sponsors/TautvydasDerzinskas"><img src="https://img.shields.io/badge/Sponsor-27272a?logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
 </p>
 
 <p>
-  <a href="https://frag16.com/servers/"><img src="https://img.shields.io/badge/%E2%96%B6%20Play%20CS%201.6%20in%20your%20browser-958831" alt="Play CS 1.6 in your browser, on frag16.com"></a>
+  <a href="https://frag16.com/servers/"><img src="https://img.shields.io/badge/%E2%96%B6%20Play%20in%20your%20browser-f0b35a" alt="Play in your browser, on frag16.com"></a>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/chip-divider-dark.svg"><img src="docs/assets/readme/chip-divider-light.svg" width="13" height="20" alt=""></picture>
   Nothing to install: pick a server on frag16.com and press <b>Play</b>
 </p>
@@ -33,19 +33,21 @@
 
 ## About
 
-Counter-Strike 1.6 is still one of the best shooters ever made, but hosting it used to mean dedicated server
-tools, config files and a plugin manager. Nostalgia does that part for you.
+Some of the best shooters ever made are over twenty years old, and hosting them used to mean dedicated server tools,
+config files and a plugin manager. Nostalgia does that part for you, for three of them:
 
-**Nostalgia Game Server** runs a real Counter-Strike 1.6 server in one Docker container on a home server or a
-small VPS, or as a desktop app on your own computer. You pick the map, the rules, the plugins and the bots on a clean
-control page, and press Start. Then press **Play**: the game opens in a browser tab and joins your server, with
+| | Game modes | Game files |
+|---|---|---|
+| **Counter-Strike 1.6** | Classic, Zombie Plague, Warcraft 3, Deathmatch, GunGame | From Steam, with no account |
+| **Quake III Arena** | Free for All, Team Deathmatch, Tournament, Capture the Flag | id Software's free demo, or the full game if you own it |
+| **Half-Life Deathmatch** | Deathmatch, Team Deathmatch | The ones Counter-Strike already has |
+
+**Nostalgia Game Server** runs them in one Docker container on a home server or a small VPS, or as a desktop app on
+your own computer: up to 8 servers side by side, of any of the three. You pick the game, the map and the rules on a
+clean control page, and press Start. Then press **Play**: the game opens in a browser tab and joins your server, with
 nothing to install. Friends on your network can join from their browsers too. Once you open the game port, your
-server is listed on [frag16.com](https://frag16.com/servers/), where anyone can play it in the browser, in
-[Nostalgia's game client](docs/client-app.md) or in another Xash3D client.
-
-It also runs **Quake III Arena** servers beside the Counter-Strike ones, in Docker and in the desktop app, with the same
-page and the same ways to play: on id Software's free demo, or on the full game if you own it. **Half-Life Deathmatch** servers run there too, on the
-game files Counter-Strike already has.
+server is listed on [frag16.com](https://frag16.com/servers/), where anyone can play it in the browser or in
+[Nostalgia's game client](docs/client-app.md).
 
 It's free, needs no account, and keeps working offline.
 
@@ -58,16 +60,16 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:docker -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/docker.webp" width="485" alt="The control page, a screen at a time: Server, Add a server, Console, Players, Maps, Plugins, Rules and Play"></td>
+    <td><img src="docs/assets/readme/slides/docker.webp" width="487" alt="The control page, a screen at a time: Server, Add a server, Console, Players, Maps, Plugins, Rules and Play"></td>
     <td align="center">
-      <a href="apps/site/src/assets/shots/control/server.webp"><img src="docs/assets/readme/thumbs/docker-server.webp" width="133" alt="Server: Who's playing, the map, what's next and every other server in the dock"></a>
-      <a href="apps/site/src/assets/shots/control/add-server.webp"><img src="docs/assets/readme/thumbs/docker-add-server.webp" width="133" alt="Add a server: Pick a game and a mode, and start from its defaults or a server you have"></a><br>
-      <a href="apps/site/src/assets/shots/control/console.webp"><img src="docs/assets/readme/thumbs/docker-console.webp" width="133" alt="Console: The live console, and any server command"></a>
-      <a href="apps/site/src/assets/shots/control/players.webp"><img src="docs/assets/readme/thumbs/docker-players.webp" width="133" alt="Players: Who's on, their role and score; kick, ban or make someone an admin"></a><br>
-      <a href="apps/site/src/assets/shots/control/maps.webp"><img src="docs/assets/readme/thumbs/docker-maps.webp" width="133" alt="Maps: The map rotation, in order, with minutes for each map"></a>
-      <a href="apps/site/src/assets/shots/control/plugins.webp"><img src="docs/assets/readme/thumbs/docker-plugins.webp" width="133" alt="Plugins: Ultimate Sounds, StatsX, vote kick and the game modes, one switch each"></a><br>
-      <a href="apps/site/src/assets/shots/control/rules.webp"><img src="docs/assets/readme/thumbs/docker-rules.webp" width="133" alt="Rules: Friendly fire, warmup, team balance, round and buy time, and when each applies"></a>
-      <a href="apps/site/src/assets/shots/control/play.webp"><img src="docs/assets/readme/thumbs/docker-play.webp" width="133" alt="Play: Play it in a browser tab, after choosing a name, spray, crosshair and graphics"></a>
+      <a href="apps/site/src/assets/shots/control/server.webp"><img src="docs/assets/readme/thumbs/docker-server.webp" width="132" alt="Server: Who's playing, the map, what's next and every other server in the dock"></a>
+      <a href="apps/site/src/assets/shots/control/add-server.webp"><img src="docs/assets/readme/thumbs/docker-add-server.webp" width="132" alt="Add a server: Pick a game and a mode, and start from its defaults or a server you have"></a><br>
+      <a href="apps/site/src/assets/shots/control/console.webp"><img src="docs/assets/readme/thumbs/docker-console.webp" width="132" alt="Console: The live console, and any server command"></a>
+      <a href="apps/site/src/assets/shots/control/players.webp"><img src="docs/assets/readme/thumbs/docker-players.webp" width="132" alt="Players: Who's on, their role and score; kick, ban or make someone an admin"></a><br>
+      <a href="apps/site/src/assets/shots/control/maps.webp"><img src="docs/assets/readme/thumbs/docker-maps.webp" width="132" alt="Maps: The map rotation, in order, with minutes for each map"></a>
+      <a href="apps/site/src/assets/shots/control/plugins.webp"><img src="docs/assets/readme/thumbs/docker-plugins.webp" width="132" alt="Plugins: Ultimate Sounds, StatsX, vote kick and the game modes, one switch each"></a><br>
+      <a href="apps/site/src/assets/shots/control/rules.webp"><img src="docs/assets/readme/thumbs/docker-rules.webp" width="132" alt="Rules: Friendly fire, warmup, team balance, round and buy time, and when each applies"></a>
+      <a href="apps/site/src/assets/shots/control/play.webp"><img src="docs/assets/readme/thumbs/docker-play.webp" width="132" alt="Play: Play it in a browser tab, after choosing a name, spray, crosshair and graphics"></a>
     </td>
   </tr>
 </table>
@@ -78,11 +80,11 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:server-app -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/server-app.webp" width="554" alt="Nostalgia Server's desktop app on Windows, macOS and Linux: a Counter-Strike server's players and plugins, and a Quake III Arena server's maps"></td>
+    <td><img src="docs/assets/readme/slides/server-app.webp" width="554" alt="Nostalgia Server's desktop app on Windows, macOS and Linux: a Counter-Strike server's players, a Quake III Arena server's maps and a Half-Life server's rules"></td>
     <td align="center">
-      <a href="apps/site/src/assets/shots/apps/server-windows.webp"><img src="docs/assets/readme/thumbs/server-app-server.webp" width="201" alt="Players (Windows): A server of each game: de_dust2 with 12 bots, who's playing and the next map"></a><br>
-      <a href="apps/site/src/assets/shots/apps/server-macos.webp"><img src="docs/assets/readme/thumbs/server-app-plugins.webp" width="201" alt="Plugins (macOS): Ultimate Sounds, StatsX, vote kick and the game modes, one switch each"></a><br>
-      <a href="apps/site/src/assets/shots/apps/server-linux.webp"><img src="docs/assets/readme/thumbs/server-app-quake3.webp" width="201" alt="Quake III Arena (Linux): A Quake III Arena server beside it: the map rotation, with minutes for each map"></a>
+      <a href="apps/site/src/assets/shots/apps/server-windows.webp"><img src="docs/assets/readme/thumbs/server-app-server.webp" width="201" alt="Counter-Strike 1.6 (Windows): de_dust2 with 12 bots, who's playing, and a server of each game on the left"></a><br>
+      <a href="apps/site/src/assets/shots/apps/server-macos.webp"><img src="docs/assets/readme/thumbs/server-app-quake3.webp" width="201" alt="Quake III Arena (macOS): The map rotation, in order, with minutes for each map"></a><br>
+      <a href="apps/site/src/assets/shots/apps/server-linux.webp"><img src="docs/assets/readme/thumbs/server-app-half-life.webp" width="201" alt="Half-Life Deathmatch (Linux): Frag and time limits, friendly fire, fall damage and the other rules"></a>
     </td>
   </tr>
 </table>
@@ -93,18 +95,18 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:client -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/client.webp" width="527" alt="Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Classic, Zombie Plague and Warcraft 3 in game"></td>
+    <td><img src="docs/assets/readme/slides/client.webp" width="527" alt="Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Counter-Strike's modes, Quake III Arena and Half-Life Deathmatch"></td>
     <td align="center">
       <a href="apps/site/src/assets/shots/apps/client-macos.webp"><img src="docs/assets/readme/thumbs/client-profiles.webp" width="112" alt="Who's playing? (macOS): Each player on the computer has a profile: pick yours, then Next"></a>
-      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="112" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with both games' controls and graphics a click away"></a><br>
-      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="112" alt="Servers (Windows): Counter-Strike and Quake III Arena servers in one list, with their ping"></a>
+      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="112" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with each game's controls and graphics a click away"></a><br>
+      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="112" alt="Servers (Windows): Counter-Strike, Quake III Arena and Half-Life servers in one list, with their ping"></a>
       <a href="apps/site/src/assets/shots/game/classic-mega-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-mega-kill.webp" width="112" alt="Classic (de_dust2): Ultimate Sounds calls a mega kill as a teammate fires an M4A1"></a><br>
       <a href="apps/site/src/assets/shots/game/classic-bomb-planted.webp"><img src="docs/assets/readme/thumbs/client-classic-bomb-planted.webp" width="112" alt="Classic (de_dust2): The bomb is planted at A, dual Elites drawn"></a>
-      <a href="apps/site/src/assets/shots/game/classic-multi-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-multi-kill.webp" width="112" alt="Classic (de_dust2): A multi kill, a Steyr AUG and the round timer counting the bomb"></a><br>
-      <a href="apps/site/src/assets/shots/game/zombie-infected.webp"><img src="docs/assets/readme/thumbs/client-zombie-infected.webp" width="112" alt="Zombie Plague: You're infected: choose a zombie class"></a>
-      <a href="apps/site/src/assets/shots/game/zombie-night-vision.webp"><img src="docs/assets/readme/thumbs/client-zombie-night-vision.webp" width="112" alt="Zombie Plague: Zombies charge the last human, seen through night vision"></a><br>
-      <a href="apps/site/src/assets/shots/game/war3-killing-spree.webp"><img src="docs/assets/readme/thumbs/client-war3-killing-spree.webp" width="112" alt="Warcraft 3: A killing spree wins the round, and the Orcish Horde earns 20 XP"></a>
-      <a href="apps/site/src/assets/shots/game/war3-select-race.webp"><img src="docs/assets/readme/thumbs/client-war3-select-race.webp" width="112" alt="Warcraft 3: Choosing a race: Undead, Human, Orc or Night Elf, or a hero"></a>
+      <a href="apps/site/src/assets/shots/game/zombie-infected.webp"><img src="docs/assets/readme/thumbs/client-zombie-infected.webp" width="112" alt="Zombie Plague: You're infected: choose a zombie class"></a><br>
+      <a href="apps/site/src/assets/shots/game/zombie-night-vision.webp"><img src="docs/assets/readme/thumbs/client-zombie-night-vision.webp" width="112" alt="Zombie Plague: Zombies charge the last human, seen through night vision"></a>
+      <a href="apps/site/src/assets/shots/game/war3-killing-spree.webp"><img src="docs/assets/readme/thumbs/client-war3-killing-spree.webp" width="112" alt="Warcraft 3: A killing spree wins the round, and the Orcish Horde earns 20 XP"></a><br>
+      <a href="apps/site/src/assets/shots/game/quake3-ready.webp"><img src="docs/assets/readme/thumbs/client-quake3-ready.webp" width="112" alt="Quake III Arena (q3dm17): A name, the picture size and the mouse, then straight into the arena"></a>
+      <a href="apps/site/src/assets/shots/game/halflife-crossfire.webp"><img src="docs/assets/readme/thumbs/client-halflife-crossfire.webp" width="112" alt="Half-Life Deathmatch (crossfire): Over the yard with a pistol, with Half-Life's own HUD"></a>
     </td>
   </tr>
 </table>
@@ -112,21 +114,32 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 
 ## Features
 
-- **[A real CS 1.6 server](docs/FEATURES.md#a-real-counter-strike-16-server)**: Xash3D FWGS with ReGameDLL, Metamod-P
-  and AMX Mod X, in Docker or on your computer
+**Every game**
+
 - **[One control page](docs/FEATURES.md#the-control-page)**: up to 8 servers, the map live, the console and the
   players, on a phone too
-- **[Game modes](docs/FEATURES.md#game-modes)**: Zombie Plague, Warcraft 3, CSDM and GunGame, one switch each
-- **[Quake III Arena](docs/FEATURES.md#quake-iii-arena)**, in Docker: Free for All, Team Deathmatch, Tournament and
-  Capture the Flag, in the browser
-- **[Half-Life Deathmatch](docs/FEATURES.md#half-life-deathmatch)**: Deathmatch and Team Deathmatch, in the browser
-- **[Plugins built in](docs/FEATURES.md#plugins)**: Ultimate Sounds, StatsX, vote kick, grenade drops and more
-- **[Bots that make room](docs/FEATURES.md#bots-and-game-rules)**: they fill the server and leave as people join
-- **[Admins without Steam](docs/FEATURES.md#admins-without-steam)**: invite codes, and a menu in the game
 - **[Play anywhere](docs/FEATURES.md#play-in-the-browser)**: in a browser tab, or in
   [Nostalgia's game client](docs/FEATURES.md#nostalgias-game-client)
 - **[Private, local or listed](docs/FEATURES.md#private-local-or-listed)**: your computer, your network, or
   frag16.com's server list
+
+**[Counter-Strike 1.6](docs/FEATURES.md#a-real-counter-strike-16-server)**, on Xash3D FWGS with ReGameDLL, Metamod-P and
+AMX Mod X
+
+- **[Game modes](docs/FEATURES.md#game-modes)**: Zombie Plague, Warcraft 3, CSDM and GunGame, one switch each
+- **[Plugins built in](docs/FEATURES.md#plugins)**: Ultimate Sounds, StatsX, vote kick, grenade drops and more
+- **[Bots that make room](docs/FEATURES.md#bots-and-game-rules)**: they fill the server and leave as people join
+- **[Admins without Steam](docs/FEATURES.md#admins-without-steam)**: invite codes, and a menu in the game
+
+**[Quake III Arena](docs/FEATURES.md#quake-iii-arena)**, on ioquake3
+
+- **Four modes**: Free for All, Team Deathmatch, Tournament and Capture the Flag
+- **The free demo in one press**, or the full game from Steam or your own copy
+
+**[Half-Life Deathmatch](docs/FEATURES.md#half-life-deathmatch)**, on Xash3D FWGS
+
+- **Deathmatch and Team Deathmatch** on nineteen maps, with Half-Life's own HUD and weapons
+- **Nothing more to download** beside a Counter-Strike server
 
 **[More features…](docs/FEATURES.md)**
 
@@ -147,8 +160,8 @@ plays any server frag16.com lists. Every download is also on [frag16.com](https:
 
 ### Host with Docker
 
-Everything runs in **one container**: up to 8 game servers (Xash3D FWGS with ReGameDLL, Metamod-P, AMX Mod X and
-YaPB bots), the control page and the browser play page. There's no database or second service to set up.
+Everything runs in **one container**: up to 8 game servers (Counter-Strike 1.6, Quake III Arena and Half-Life
+Deathmatch), the control page and the browser play page. There's no database or second service to set up.
 
 **You need** an x64 (amd64) machine with Docker and about 2 GB of free disk. Linux is the supported host: a home
 server or a small VPS is plenty. Docker Desktop on Windows and Intel Macs runs it too; Apple Silicon Macs can only
@@ -204,7 +217,7 @@ emulate it, so use the [server app](docs/server-app.md) there.
 
 #### Run several servers
 
-One container runs up to 8 servers, say a Classic, a War3FT and a Zombie Plague one, all on the same page.
+One container runs up to 8 servers, say a Counter-Strike, a Quake III Arena and a Half-Life one, all on the same page.
 **Add a server** on the list: choose its mode, name, port and players, and whether its rules, bots and maps start
 from the mode's defaults or from a server you already have. Each server needs a port of its own; the page checks as
 you type that no other server (and not the page) has it, and offers the next free one.
