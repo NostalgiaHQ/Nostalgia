@@ -6,7 +6,13 @@ import { Image } from "astro:assets";
 import { SHOTS } from "../shots";
 import css from "../styles/shots.module.scss";
 
-const MODES = { classic: "Classic", zombie: "Zombie Plague", war3: "Warcraft 3" } as const;
+const MODES = {
+  classic: "Classic",
+  zombie: "Zombie Plague",
+  war3: "Warcraft 3",
+  q3ffa: "Quake III Arena",
+  hlffa: "Half-Life",
+} as const;
 const shots = Object.values(SHOTS);
 ---
 

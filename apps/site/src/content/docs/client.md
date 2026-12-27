@@ -52,7 +52,7 @@ or owner on servers that share badges.
 
 ## Servers
 
-The list is frag16.com's, with both games in it and each server's ping and players asked from the server itself. The
+The list is frag16.com's, with all three games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top of the list, even when frag16.com no longer lists it. Press **Join**,
 or <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and

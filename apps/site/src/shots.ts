@@ -2,12 +2,14 @@
 import classicBomb from "./assets/shots/game/classic-bomb-planted.webp";
 import classicMega from "./assets/shots/game/classic-mega-kill.webp";
 import classicMulti from "./assets/shots/game/classic-multi-kill.webp";
+import halflifeCrossfire from "./assets/shots/game/halflife-crossfire.webp";
+import quake3Ready from "./assets/shots/game/quake3-ready.webp";
 import war3Race from "./assets/shots/game/war3-select-race.webp";
 import war3Spree from "./assets/shots/game/war3-killing-spree.webp";
 import zombieInfected from "./assets/shots/game/zombie-infected.webp";
 import zombieNight from "./assets/shots/game/zombie-night-vision.webp";
 
-export type Shot = { mode: "classic" | "zombie" | "war3"; src: ImageMetadata; alt: string };
+export type Shot = { mode: "classic" | "zombie" | "war3" | "q3ffa" | "hlffa"; src: ImageMetadata; alt: string };
 
 /** In the slideshow's order. */
 export const SHOTS: Record<string, Shot> = {
@@ -45,5 +47,15 @@ export const SHOTS: Record<string, Shot> = {
     mode: "war3",
     src: war3Race,
     alt: "Warcraft 3: choosing a race, Undead, Human, Orc or Night Elf, or a hero",
+  },
+  "quake3-ready": {
+    mode: "q3ffa",
+    src: quake3Ready,
+    alt: "Quake III Arena: a name, the picture size and the mouse, then straight into q3dm17",
+  },
+  "halflife-crossfire": {
+    mode: "hlffa",
+    src: halflifeCrossfire,
+    alt: "Half-Life Deathmatch: over the yard on crossfire, with a pistol",
   },
 };

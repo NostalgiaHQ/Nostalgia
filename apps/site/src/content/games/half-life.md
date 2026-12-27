@@ -5,8 +5,8 @@ title: Half-Life Deathmatch servers to play in a browser or host
 description: Play Half-Life Deathmatch in your browser with nothing to install, or host your own HLDM server for free with Docker or a desktop app.
 lead: Crossfire, Stalkyard and the rest, in a browser tab, on servers people run themselves.
 playing: hldm
-art: home
-shots: []
+art: hlffa
+shots: [halflife-crossfire]
 order: 7
 ---
 
