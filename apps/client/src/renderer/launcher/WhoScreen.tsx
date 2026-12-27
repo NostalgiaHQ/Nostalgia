@@ -71,7 +71,7 @@ export function WhoScreen({ profiles, picked, onPick, onNext, onSettings, onAdd,
         <p>
           {link
             ? `Joining ${link.name || link.address}${link.map ? `, on ${link.map}` : ""}`
-            : "Your name and settings go with you into both games."}
+            : "Your name and settings go with you into every game."}
         </p>
         <ul className={css.people}>
           {profiles.map((p) => (

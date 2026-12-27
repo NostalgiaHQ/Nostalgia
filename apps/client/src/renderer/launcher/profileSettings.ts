@@ -1,4 +1,4 @@
-// A profile's settings window (the play page's setup window, with Done): what it shows for both games, and keeps until
+// A profile's settings window (the play page's setup window, with Done): what it shows for each game, and keeps until
 // Done. A new profile opens in it as soon as it's made, as the play page opens one, so the player sets up its spray,
 // crosshair, mouse and graphics before it plays.
 import type { ProfileBook } from "../../../../web/lib/game/setup/profileBook";

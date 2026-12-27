@@ -65,7 +65,7 @@ describe("the Servers screen's list", () => {
     expect(rows[0]).toMatchObject({ map: "cs_office", slots: 10, mode: "unknown", country: null, listed: false });
   });
 
-  it("shows both games, or the one picked", () => {
+  it("shows every game, or the one picked", () => {
     const rows = serverRows(list, probes, []);
     const names = (filter: object) => filterRows(rows, { query: "", ...filter }).map((r) => r.name);
     expect(names({})).toHaveLength(6);

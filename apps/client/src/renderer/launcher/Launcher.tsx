@@ -1,4 +1,4 @@
-// The launcher (index.html; design/desktop-games.html, Stage): Who's playing?, then the servers of both games. A join gets
+// The launcher (index.html; design/desktop-games.html, Stage): Who's playing?, then the servers of every game. A join gets
 // its server ready and opens its game's page, which comes back here on Servers when the match ends, with why in a toast.
 // The first Counter-Strike join gets the game's files first. A nostalgia:// link opens Who's playing? naming its server, and Next joins it.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
