@@ -16,7 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { build, type BuildOptions, type Plugin } from "esbuild";
 import * as sass from "sass";
 import sharp from "sharp";
-import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
+import { ALL_BUILD_FILES, BASE_LISTS, fetchClients, HALFLIFE_LICENSE } from "@nostalgia/content/node";
 import { copyMapPictures } from "../../play/scripts/pictures";
 import { copyQuake3Engine } from "../../play/scripts/quake3";
 import { ART_NAMES, THUMB_SIZE } from "../../site/src/lib/games";
@@ -115,18 +115,18 @@ await Promise.all(
   ),
 );
 await copyQuake3Engine(repo, ui);
-copyFileSync(join(repo, "packages", "content", "data", "base-files.txt"), join(dist, "base-files.txt"));
+const data = join(repo, "packages", "content", "data");
+for (const list of Object.values(BASE_LISTS)) copyFileSync(join(data, list), join(dist, list));
 
-// The engine's and the client's files, in the folders the main process reads them from (src/main/host.ts).
-const vendor = join(repo, ".cache", "vendor", `cs16-client@${CS16_VERSION}`);
-await fetchClient(vendor);
+// The engine's and the games' client files, in the folders the main process reads them from (src/main/host.ts).
 const from = {
   engine: dirname(createRequire(join(repo, "apps", "play", "package.json")).resolve("xash3d-fwgs/xash.wasm")),
-  client: vendor,
+  ...(await fetchClients(join(repo, ".cache", "vendor"))),
 };
-for (const file of [...Object.values(ENGINE_MODULES), ...Object.values(EXTRA_PACKS)]) {
+for (const file of ALL_BUILD_FILES) {
   const target = join(dist, file.from, file.path);
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(join(from[file.from], file.path), target);
 }
+copyFileSync(join(data, HALFLIFE_LICENSE), join(dist, "halflife", "LICENSE"));
 console.log(`game client built in ${dist}`);

@@ -1,11 +1,11 @@
 // What the window asks of the main process (src/shared/api.ts), answered from this computer: frag16.com's list, each
-// server's ping and players, and a join made ready: a Counter-Strike server's own files fetched and its content served
+// server's ping and players, and a join made ready: a Counter-Strike or Half-Life server's own files fetched and its content served
 // to the game, or a Quake III Arena server's direct connection found for its page to use.
 // Electron stays out of it: main.ts gives it Electron's fetch and folders, and wires its answers to IPC.
 import { join } from "node:path";
-import { buildFiles } from "@nostalgia/content/node";
+import { BASE_LISTS, type BuildFile, buildFiles } from "@nostalgia/content/node";
 import { PACK_FILES } from "../../../server/src/games/cs16/map-pack.ts";
-import { type ListedGameServer, servicePath } from "@nostalgia/protocol";
+import { type GameMod, type ListedGameServer, servicePath } from "@nostalgia/protocol";
 import type { Prepared, ServerListView } from "../shared/api";
 import { type Probe, type ProbedPlayer, probePlayers, probeServer } from "./probe";
 import { type ClientContent, createClientContent, type ServerContent } from "./content";
@@ -44,8 +44,8 @@ function inLimit(limit: number) {
 
 export type ClientHostOptions = {
   paths: ClientPaths;
-  /** The engine's and the Counter-Strike client's builds, and base-files.txt, where scripts/build.ts put them. */
-  build: { engine: string; client: string; baseList: string };
+  /** The engine's and the games' client builds, and the folder with the base lists, where scripts/build.ts put them. */
+  build: Record<BuildFile["from"] | "lists", string>;
   gameFiles: Pick<GameFiles, "status">;
   list: ServerListSource;
   fetch: Fetch;
@@ -63,20 +63,22 @@ export function createClientHost(options: ClientHostOptions) {
   const limited = inLimit(PROBES_AT_ONCE);
   /** Each prepared server's content, by its folder's name. */
   const contents = new Map<string, ServerContent>();
-  let made: { game: string; content: ClientContent } | undefined;
+  let made: { game: string; contents: Partial<Record<GameMod, ClientContent>> } | undefined;
 
   /** The content for Valve's game data in `game`: made again when the game data moves (a folder chosen, say). */
-  function clientContent(game: string): ClientContent {
-    if (made?.game === game) return made.content;
-    contents.clear();
-    const content = createClientContent({
+  function clientContent(game: string, mod: GameMod = "cstrike"): ClientContent {
+    if (made?.game !== game) {
+      contents.clear();
+      made = { game, contents: {} };
+    }
+    return (made.contents[mod] ??= createClientContent({
+      mod,
       game,
-      mapPack: join(paths.mapPack, PACK_FILES),
-      ...buildFiles({ engine: build.engine, client: build.client }),
-      baseList: build.baseList,
-    });
-    made = { game, content };
-    return content;
+      // The map pack is Counter-Strike's.
+      ...(mod === "cstrike" ? { mapPack: join(paths.mapPack, PACK_FILES) } : {}),
+      ...buildFiles(build, mod),
+      baseList: join(build.lists, BASE_LISTS[mod]),
+    }));
   }
 
   function address(text: unknown): ServerAddress {
@@ -85,8 +87,9 @@ export function createClientHost(options: ClientHostOptions) {
     return parsed;
   }
 
-  /** Counter-Strike: the server's own files fetched into its folder, and its content served. */
-  async function prepareCs16(
+  /** Counter-Strike and Half-Life: the server's own files fetched into its folder, and its content served. */
+  async function prepareGoldSrc(
+    plays: "cs16" | "hldm",
     server: ServerAddress,
     listed: ListedGameServer | undefined,
     probing: Promise<Probe | undefined>,
@@ -104,9 +107,9 @@ export function createClientHost(options: ClientHostOptions) {
       probing,
     ]);
     const name = `${server.host}_${server.port}`;
-    contents.set(name, clientContent(game.folder).forServer(folder));
+    contents.set(name, clientContent(game.folder, plays === "hldm" ? "valve" : "cstrike").forServer(folder));
     return {
-      game: "cs16",
+      game: plays,
       server,
       address: formatAddress(server),
       contentBase: `content/${name}/`,
@@ -185,7 +188,7 @@ export function createClientHost(options: ClientHostOptions) {
       const game = listed?.game ?? (await probing)?.game ?? "cs16";
       return game === "quake3"
         ? prepareQuake3(server, listed, (await probing) ?? null)
-        : prepareCs16(server, listed, probing, onProgress);
+        : prepareGoldSrc(game, server, listed, probing, onProgress);
     },
   };
 }

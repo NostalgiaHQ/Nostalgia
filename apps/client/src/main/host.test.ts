@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ListedGameServer } from "@nostalgia/protocol";
+import { bsp } from "../../../../packages/content/src/fixtures";
 import type { Probe } from "./probe";
 import type { GameFilesStatus } from "./game-files";
 import { createClientHost, type ClientHostOptions, LOCAL_CONTENT, PROBES_AT_ONCE } from "./host";
@@ -29,7 +30,12 @@ function setup(overrides: Partial<ClientHostOptions> = {}) {
   const synced: Parameters<typeof syncServerFiles>[0][] = [];
   const host = createClientHost({
     paths: clientPaths(at("userData")),
-    build: { engine: at("build/engine"), client: at("build/client"), baseList: at("build/base-files.txt") },
+    build: {
+      engine: at("build/engine"),
+      client: at("build/client"),
+      halflife: at("build/halflife"),
+      lists: at("build"),
+    },
     gameFiles: { status: () => ({ ...ready, game: { folder: at("game"), from: "steam" } }) },
     list: {
       get: async (refresh) => ({ servers: [], generatedAt: refresh ? 2 : 1 }),
@@ -100,6 +106,35 @@ describe("the client host", () => {
     const own = host.content("198.51.100.7_27016")?.reply("custom/cstrike/sound/own.wav", new URLSearchParams());
     expect(own?.kind === "file" && readFileSync(own.file, "utf8")).toBe("own");
     expect(host.content("203.0.113.5_27015")).toBeUndefined();
+  });
+
+  it("gets a Half-Life server ready with Half-Life's content, and none of Counter-Strike's", async () => {
+    put("build/base-files-valve.txt", "valve/liblist.gam\ncstrike/liblist.gam\n");
+    put("game/valve/liblist.gam", 'game "Half-Life"');
+    for (const file of [
+      "engine/xash.wasm",
+      "engine/filesystem_stdio.wasm",
+      "engine/libref_webgl2.wasm",
+      "engine/libmenu.wasm",
+      "engine/valve/extras.pk3",
+      "halflife/cl_dll/client_emscripten_wasm32.wasm",
+      "halflife/dlls/hl_emscripten_wasm32.so",
+    ])
+      put(`build/${file}`, file);
+    mkdirSync(at("game/valve/maps"));
+    writeFileSync(at("game/valve/maps/crossfire.bsp"), bsp("{}", []));
+    const { host, synced } = setup({ probe: async () => ({ ...answer, game: "hldm", map: "crossfire" }) });
+    const prepared = await host.prepare("203.0.113.9:27015");
+    expect(prepared).toMatchObject({ game: "hldm", files: { kind: "synced" } });
+    expect(synced).toHaveLength(1);
+    const reply = host.content("203.0.113.9_27015")!.reply("manifest.json", new URLSearchParams({ map: "crossfire" }));
+    const { files, custom } = (reply as { body: { files: { path: string }[]; custom: { path: string }[] } }).body;
+    expect(files.map((f) => f.path).toSorted()).toEqual([
+      "valve/extras.pk3",
+      "valve/liblist.gam",
+      "valve/maps/crossfire.bsp",
+    ]);
+    expect(custom.map((f) => f.path)).toEqual(["valve/sound/own.wav"]);
   });
 
   it("serves the game data without a server, for the launcher, once there is game data", () => {

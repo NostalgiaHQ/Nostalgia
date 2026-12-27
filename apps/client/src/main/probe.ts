@@ -2,7 +2,7 @@
 // browser can't send UDP, which is why frag16.com's list shows no ping; the client can. Each game is asked in its own
 // words (a2s.ts, quake3.ts).
 import type { ListedGame } from "@nostalgia/protocol";
-import * as cs16 from "./a2s";
+import { cs16, goldSrc, hldm } from "./a2s";
 import * as quake3 from "./quake3";
 
 export type Probe = {
@@ -22,7 +22,9 @@ type Asks = {
   probe(host: string, port: number, timeout?: number): Promise<Probe | undefined>;
   probePlayers(host: string, port: number, timeout?: number): Promise<ProbedPlayer[] | undefined>;
 };
-const GAMES: Record<ListedGame, Asks> = { cs16, quake3 };
+const GAMES: Record<ListedGame, Asks> = { cs16, quake3, hldm };
+/** Each way to ask, once: a server whose game isn't known is asked in every one. */
+const WAYS: readonly Asks[] = [goldSrc, quake3];
 
 /** The first answer of those that come; undefined once none has. */
 async function first<T>(asked: Promise<T | undefined>[]): Promise<T | undefined> {
@@ -32,11 +34,9 @@ async function first<T>(asked: Promise<T | undefined>[]): Promise<T | undefined>
 
 /** Asks the server as `game`. A server whose game isn't known (one frag16.com doesn't list) is asked as each. */
 export const probeServer = (host: string, port: number, game?: ListedGame, timeout?: number) =>
-  game
-    ? GAMES[game].probe(host, port, timeout)
-    : first(Object.values(GAMES).map(({ probe }) => probe(host, port, timeout)));
+  game ? GAMES[game].probe(host, port, timeout) : first(WAYS.map(({ probe }) => probe(host, port, timeout)));
 
 export const probePlayers = (host: string, port: number, game?: ListedGame, timeout?: number) =>
   game
     ? GAMES[game].probePlayers(host, port, timeout)
-    : first(Object.values(GAMES).map((asks) => asks.probePlayers(host, port, timeout)));
+    : first(WAYS.map((asks) => asks.probePlayers(host, port, timeout)));

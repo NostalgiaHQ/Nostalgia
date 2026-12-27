@@ -29,6 +29,9 @@ const Ready = () => (
   </span>
 );
 
+/** Two games on one set of files: Steam's Counter-Strike has Half-Life's own under it. */
+const SHARED = `${GAMES.cs16.name} and Half-Life`;
+
 export function FilesScreen({ api, status, waiting, problem, onProblem, onBack }: Props) {
   const act = (action: () => Promise<unknown>) => {
     onProblem(null);
@@ -46,16 +49,16 @@ export function FilesScreen({ api, status, waiting, problem, onProblem, onBack }
         <h1>Game files</h1>
         <p>
           {waiting
-            ? `${waiting} needs Counter-Strike's files. You join as soon as they're here.`
+            ? `${waiting} needs the game's files. You join as soon as they're here.`
             : "Each game's files are fetched once, when you first play it."}
         </p>
         <div className={css.sheet}>
-          <section aria-label={GAMES.cs16.name}>
+          <section aria-label={SHARED}>
             <span className={css.icon}>
               <img src={modeThumb("classic")!} alt="" />
             </span>
             <div className={css.words}>
-              <b>{GAMES.cs16.name}</b>
+              <b>{SHARED}</b>
               <small>{text}</small>
             </div>
             {ready ? (

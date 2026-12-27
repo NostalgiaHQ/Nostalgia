@@ -67,7 +67,7 @@ export function Launcher({ api, local, session }: Props) {
     void api.gameFiles.status().then(setFiles);
     return api.gameFiles.onChange(setFiles);
   }, [api]);
-  /** A Counter-Strike server picked before the game's files were here: it's joined once they are. */
+  /** A Counter-Strike or Half-Life server picked before their files were here: it's joined once they are. */
   const [waiting, setWaiting] = useState<{ target: JoinTarget; who: PlayerProfile } | null>(null);
   const ready = files !== null && cs16Files(files).ready;
   // With the game here, only the map pack is missing, and a join that waits for it needs no more asking.
@@ -129,7 +129,7 @@ export function Launcher({ api, local, session }: Props) {
   };
   const join = (target: JoinTarget, who: PlayerProfile | undefined = profile) => {
     if (!who) return setScreen("who");
-    if (target.game === "cs16" && !ready) {
+    if (target.game !== "quake3" && !ready) {
       setProblem(null);
       setWaiting({ target, who });
       return setScreen("files");

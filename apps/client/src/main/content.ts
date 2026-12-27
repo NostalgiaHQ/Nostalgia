@@ -12,16 +12,18 @@ import {
   createContentHost,
   parseFileList,
 } from "@nostalgia/content/node";
-import type { ContentManifest, EngineModuleName } from "@nostalgia/protocol";
+import type { ContentManifest, EngineModuleName, GameMod } from "@nostalgia/protocol";
 
 export type ClientData = {
+  /** The game of the servers it's for: Counter-Strike unless given. */
+  mod?: GameMod;
   /** Valve's game data: the folder that holds valve/ and cstrike/. */
   game: string;
   /** Nostalgia's map pack, laid out as cstrike/, when it's installed. */
   mapPack?: string;
   engine: Record<EngineModuleName, string>;
   extras: Record<string, string>;
-  /** The file with the game files any match opens (packages/content data/base-files.txt). */
+  /** The file with the game files any match opens (packages/content BASE_LISTS). */
   baseList: string;
 };
 
@@ -39,6 +41,7 @@ export function createClientContent(data: ClientData) {
     const known = servers.get(folder);
     if (known) return known;
     const host = createContentHost({
+      mod: data.mod,
       game: data.game,
       pack: data.mapPack ? [folder, data.mapPack] : [folder],
       // Every one of the server's own files loads before the join, as the play page sends them all.

@@ -117,7 +117,7 @@ export function useProfileWindows({ book, local, profiles, onChanged, picked, on
             onPlay={saveSettings}
             onCancel={() => setSettings(undefined)}
             other={{
-              own: GAMES.cs16.name,
+              own: "CS 1.6 and Half-Life",
               name: GAMES.quake3.name,
               section: "Game settings",
               panel: (

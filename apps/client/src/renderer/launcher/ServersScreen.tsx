@@ -28,6 +28,7 @@ const GAME_TABS = [
   { game: undefined, name: "All" },
   { game: "cs16", name: "Counter-Strike" },
   { game: "quake3", name: "Quake III" },
+  { game: "hldm", name: "Half-Life" },
 ] as const;
 
 export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }: Props) {

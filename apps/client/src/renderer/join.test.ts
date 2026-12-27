@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
 import { parseLink } from "../main/link";
 import {
+  GAME_PAGES,
   inviteLink,
   JOIN_KEY,
   leaveNote,
   LINK_KEY,
   passLink,
   prepareJoin,
+  readGoldSrcTicket,
   readTicket,
   takeNote,
   takePassedLink,
@@ -75,6 +77,16 @@ describe("a join, from the launcher to the game page", () => {
       listed: true,
       server: { name: "Zombie night", map: "zm_pack", players: 5, slots: 24, region: "LT", mode: "zombie" },
     });
+  });
+
+  it("leaves a Half-Life server's ticket for the page both games share", async () => {
+    const session = memory();
+    const { api: client } = api({ ...prepared, game: "hldm" } as Prepared);
+    const listed = { name: "Listed", country: null, mode: "hltdm" as const };
+    await prepareJoin(client, session, { address: "play.example.com:27016", profile: "p1", listed });
+    expect(readTicket(session, "cs16")).toBeUndefined();
+    expect(readGoldSrcTicket(session)).toMatchObject({ game: "hldm", server: { mode: "hltdm" } });
+    expect(GAME_PAGES.hldm).toBe(GAME_PAGES.cs16);
   });
 
   it("gives Quake III Arena's page the server's own connection", async () => {

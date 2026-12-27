@@ -1,6 +1,6 @@
 // The game modes as the launcher shows them: their names, their pictures (Nostalgia Server's own), and the picture behind
 // a picked server.
-import { GAME_MODES, type ListedGame, QUAKE3_MODES } from "@nostalgia/protocol";
+import { GAME_MODES, HLDM_MODES, type ListedGame, QUAKE3_MODES } from "@nostalgia/protocol";
 import { mapPicture } from "@nostalgia/protocol/maps";
 import { artOf, MODE_TILES } from "../../../../site/src/lib/games";
 import { MODES } from "../../../../site/src/lib/servers";
@@ -11,9 +11,11 @@ import type { Mode, ServerRow } from "./list";
 export const GAME_DOCK: readonly { game: ListedGame; modes: readonly Mode[] }[] = [
   { game: "cs16", modes: GAME_MODES },
   { game: "quake3", modes: QUAKE3_MODES },
+  { game: "hldm", modes: HLDM_MODES },
 ];
 
-const tileOf = (mode: Mode) => MODE_TILES.find((tile) => tile.mode === mode);
+/** The site's tile for a mode with a picture of its own: Half-Life's shows the picture for no one mode. */
+const tileOf = (mode: Mode) => MODE_TILES.find((tile) => tile.mode === mode && tile.art !== "home");
 const small = (art: string) => `${ART}/small/${art}.webp`;
 
 export const modeName = (mode: Mode): string => tileOf(mode)?.name ?? MODES[mode];

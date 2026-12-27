@@ -3,13 +3,14 @@
 // process (transport.ts), and the game files come from this computer (store.ts), the engine's own downloads too
 // (downloads.ts). The window plays it full screen, and keeps it so (src/main/main.ts): its Esc menu has no way out of
 // full screen, but Quit; leaving goes back to the launcher, in its window.
+import { modOf } from "@nostalgia/protocol";
 import { createRoot } from "react-dom/client";
 import "@/app/globals.scss";
 import { GameScreen } from "@/components/game/GameScreen";
 import { memoryStorage, openProfileBook } from "@/lib/game/setup/profileBook";
 import { touchesProfiles } from "@/lib/game/setup/profileStore";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
-import { inviteLink, leaveNote, passLink, readTicket } from "../join";
+import { inviteLink, leaveNote, passLink, readGoldSrcTicket } from "../join";
 import { PICTURES } from "../pictures";
 import { localStore } from "../store";
 import { linkTransport } from "../transport";
@@ -26,14 +27,16 @@ function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
 }
 
 const session = storage("sessionStorage");
-const ticket = readTicket(session, "cs16");
+const ticket = readGoldSrcTicket(session);
 if (!ticket) location.replace(LAUNCHER);
 else {
   const { address, contentBase, profile, password, server } = ticket;
   document.title = `${server.name} · Nostalgia`;
+  // A server that names no mode is one of its game's all the same: the mode says which game the engine runs.
+  const mode = ticket.game === "hldm" && modOf(server.mode) !== "valve" ? "hlffa" : server.mode;
   // The engine's own downloads come from this computer (downloads.ts). Its class stands in for the browser's: SOCKFS
   // asks only for what DownloadSocket has.
-  installDownloads(contentReader(window.fetch.bind(window), contentBase));
+  installDownloads(contentReader(window.fetch.bind(window), contentBase), modOf(mode));
   const book = openProfileBook({
     local: storage("localStorage") ?? memoryStorage(),
     session: session ?? memoryStorage(),
@@ -58,7 +61,7 @@ else {
   });
   createRoot(document.getElementById("root")!).render(
     <GameScreen
-      server={{ id: address, amxx: false, ...server }}
+      server={{ id: address, amxx: false, ...server, mode }}
       name={book.open(profile)?.setup.name ?? "Player"}
       contentBase={contentBase}
       bridge={{ kind: "link", open: () => linkTransport(api.game, address) }}

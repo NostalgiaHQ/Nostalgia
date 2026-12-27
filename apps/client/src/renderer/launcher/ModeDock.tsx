@@ -1,4 +1,4 @@
-// The dock under the servers: every mode of both games by its picture. One shows its servers alone; All shows every one.
+// The dock under the servers: every mode of every game by its picture. One shows its servers alone; All shows every one.
 import { Fragment } from "react";
 import { GridIcon } from "./Icons";
 import css from "./Launcher.module.scss";

@@ -8,7 +8,7 @@ const art = (src: string) => join(import.meta.dirname, "../../../../server/src/a
 describe("the modes' pictures", () => {
   it("are there for every mode that has one, and nobody else's for one that hasn't", () => {
     const modes = GAME_DOCK.flatMap((game) => game.modes);
-    expect(modes).toHaveLength(9);
+    expect(modes).toHaveLength(11);
     const thumbs = modes.map(modeThumb).filter((src) => src !== null);
     expect(new Set(thumbs).size).toBe(thumbs.length);
     for (const src of [...thumbs, HOME_PICTURE]) expect(existsSync(art(src)), src).toBe(true);
@@ -21,14 +21,17 @@ describe("the modes' pictures", () => {
     ]);
     expect(scenePictures({ game: "quake3", mode: "q3duel", map: "q3dm6" })).toEqual(["art/q3duel.webp"]);
     expect(scenePictures({ game: "quake3", mode: "unknown", map: "" })).toEqual(["art/q3ffa.webp"]);
+    expect(modeThumb("hltdm")).toBeNull();
+    expect(scenePictures({ game: "hldm", mode: "hltdm", map: "crossfire" })).toEqual([]);
     expect(rowThumb({ game: "cs16", mode: "unknown" })).toBe("art/small/classic.webp");
   });
 });
 
 it("a mode is called what the site calls it", () => {
-  expect([modeName("csdm"), modeName("q3ctf"), modeName("unknown")]).toEqual([
+  expect([modeName("csdm"), modeName("q3ctf"), modeName("hlffa"), modeName("unknown")]).toEqual([
     "Deathmatch",
     "Capture the Flag",
+    "Deathmatch",
     "Other mode",
   ]);
 });

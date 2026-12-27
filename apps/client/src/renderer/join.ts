@@ -2,7 +2,7 @@
 // window's session storage: which server, how the page reaches it and its files, who's playing and what the list said about the server. The engine starts once a page,
 // so each join is a page of its own; a reload of that page joins again from the same ticket. A match that ends on its
 // own leaves why for the launcher, as the play page does for its list (apps/play back.ts).
-import { ListedMode, ListedQuake3Mode } from "@nostalgia/protocol";
+import { type ListedGameServer, ListedHldmMode, ListedMode, ListedQuake3Mode } from "@nostalgia/protocol";
 import { z } from "zod";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
 
@@ -22,15 +22,16 @@ const ticketOf = <M extends z.ZodType>(mode: M) => ({
     region: z.string().max(100).nullable(),
   }),
 });
-const Cs16Ticket = z.object({
-  game: z.literal("cs16"),
-  ...ticketOf(ListedMode),
+/** What the page of the games on Counter-Strike's engine needs besides. */
+const goldSrc = {
   contentBase: z.string().regex(/^content\/[\w.-]+\/$/),
   /** The profile's password, for a profile that asks for it each time. */
   password: z.string().max(200).optional(),
   /** frag16.com lists the server, so its web play opens it too (the Esc menu's invite link). */
   listed: z.boolean().optional(),
-});
+};
+const Cs16Ticket = z.object({ game: z.literal("cs16"), ...ticketOf(ListedMode), ...goldSrc });
+const HldmTicket = z.object({ game: z.literal("hldm"), ...ticketOf(ListedHldmMode), ...goldSrc });
 const Quake3Ticket = z.object({
   game: z.literal("quake3"),
   ...ticketOf(ListedQuake3Mode),
@@ -38,13 +39,17 @@ const Quake3Ticket = z.object({
   base: z.string().regex(/^https:\/\/[\d.]+:\d{4,5}\/servers\/\d{4,5}\/$/),
   fingerprints: z.array(z.string().regex(/^[a-f0-9]{64}$/)).min(1),
 });
-const Ticket = z.discriminatedUnion("game", [Cs16Ticket, Quake3Ticket]);
+const Ticket = z.discriminatedUnion("game", [Cs16Ticket, HldmTicket, Quake3Ticket]);
 export type JoinTicket = z.infer<typeof Ticket>;
-export type Cs16Ticket = z.infer<typeof Cs16Ticket>;
+export type GoldSrcTicket = z.infer<typeof Cs16Ticket> | z.infer<typeof HldmTicket>;
 export type Quake3Ticket = z.infer<typeof Quake3Ticket>;
 
 /** The page that plays each game. */
-export const GAME_PAGES: Record<JoinTicket["game"], string> = { cs16: "game.html", quake3: "quake3.html" };
+export const GAME_PAGES: Record<JoinTicket["game"], string> = {
+  cs16: "game.html",
+  hldm: "game.html",
+  quake3: "quake3.html",
+};
 
 type Session = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -64,6 +69,10 @@ export function readTicket<G extends JoinTicket["game"]>(
     return undefined;
   }
 }
+
+/** The ticket for the page Counter-Strike and Half-Life share. */
+export const readGoldSrcTicket = (storage: Session | null): GoldSrcTicket | undefined =>
+  readTicket(storage, "cs16") ?? readTicket(storage, "hldm");
 
 /** Why the last match ended, on which server. */
 export type LeftNote = { server: string; reason: string };
@@ -118,7 +127,7 @@ export type JoinRequest = {
   profile: string;
   password?: string;
   /** What frag16.com's list says about the server, when it's listed: its name, mode and country. */
-  listed?: { name: string; country: string | null; mode: ListedMode | ListedQuake3Mode };
+  listed?: { name: string; country: string | null; mode: ListedGameServer["mode"] };
 };
 
 /**
@@ -143,27 +152,33 @@ export async function prepareJoin(
       region: listed?.country ?? null,
     };
     // A mode of the other game would mean the list and the server disagree: the page then goes without.
-    writeTicket(
-      storage,
-      prepared.game === "cs16"
-        ? {
-            game: "cs16",
-            address,
-            profile,
-            password,
-            listed: listed !== undefined,
-            contentBase: prepared.contentBase,
-            server: { ...server, mode: ListedMode.safeParse(listed?.mode).data },
-          }
-        : {
-            game: "quake3",
-            address,
-            profile,
-            base: prepared.base,
-            fingerprints: prepared.fingerprints,
-            server: { ...server, mode: ListedQuake3Mode.safeParse(listed?.mode).data },
-          },
-    );
+    if (prepared.game === "quake3")
+      writeTicket(storage, {
+        game: "quake3",
+        address,
+        profile,
+        base: prepared.base,
+        fingerprints: prepared.fingerprints,
+        server: { ...server, mode: ListedQuake3Mode.safeParse(listed?.mode).data },
+      });
+    else {
+      const ticket = {
+        address,
+        profile,
+        password,
+        listed: listed !== undefined,
+        contentBase: prepared.contentBase,
+      };
+      const { game } = prepared;
+      if (game === "cs16")
+        writeTicket(storage, { ...ticket, game, server: { ...server, mode: ListedMode.safeParse(listed?.mode).data } });
+      else
+        writeTicket(storage, {
+          ...ticket,
+          game,
+          server: { ...server, mode: ListedHldmMode.safeParse(listed?.mode).data },
+        });
+    }
     return prepared;
   } finally {
     stop();
@@ -178,7 +193,7 @@ export const WEB_PLAY = "https://frag16.com/play/";
  * can open in a browser; otherwise a nostalgia:// link, which opens the server in this app.
  */
 export function inviteLink(
-  ticket: Pick<Cs16Ticket, "game" | "address" | "listed"> | Pick<Quake3Ticket, "game" | "address">,
+  ticket: Pick<GoldSrcTicket, "game" | "address" | "listed"> | Pick<Quake3Ticket, "game" | "address">,
 ): string {
   if (ticket.game === "quake3") return `${WEB_PLAY}quake3/?server=${ticket.address}`;
   return ticket.listed ? `${WEB_PLAY}?server=${ticket.address}` : `nostalgia://${ticket.address}`;

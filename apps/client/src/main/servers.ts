@@ -1,8 +1,7 @@
 // frag16.com's server list, as the client shows it: GET /api/servers?games=all, every game's servers, which every fetch counts as one Worker request
 // on Cloudflare's free plan (100,000 a day). So the client asks at most once every 30 seconds, as long as Cloudflare
 // keeps the list anyway, and a Refresh sooner than 10 seconds after the last fetch answers from the one it has.
-import { ALL_GAMES_QUERY, ListedGameServer, REGISTRY_PATH } from "@nostalgia/protocol";
-import { z } from "zod";
+import { ALL_GAMES_QUERY, type ListedGameServer, readGameServers, REGISTRY_PATH } from "@nostalgia/protocol";
 
 export const LIST_URL = `https://frag16.com${REGISTRY_PATH}${ALL_GAMES_QUERY}`;
 /** How long a fetched list answers before the next fetch, in milliseconds: frag16.com caches it as long. */
@@ -20,18 +19,6 @@ export type ListResult = {
 };
 
 type Fetch = (url: string, init: { signal: AbortSignal; headers: Record<string, string> }) => Promise<Response>;
-
-const List = z.object({ servers: z.array(z.unknown()), generatedAt: z.number() });
-
-/** The list's servers this release knows. A server of a later game or mode is left out, and costs nobody the rest. */
-function parseList(body: unknown): { servers: ListedGameServer[]; generatedAt: number } {
-  const { servers, generatedAt } = List.parse(body);
-  const known = servers.flatMap((server) => {
-    const read = ListedGameServer.safeParse(server);
-    return read.success ? [read.data] : [];
-  });
-  return { servers: known, generatedAt };
-}
 
 export function createServerList({
   fetch,
@@ -53,7 +40,7 @@ export function createServerList({
         headers: { accept: "application/json" },
       });
       if (!response.ok) throw Error(`frag16.com answered ${response.status}.`);
-      const result = parseList(await response.json());
+      const result = readGameServers(await response.json());
       last = { at: now(), result };
       return result;
     } catch (error) {
