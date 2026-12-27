@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Half-Life’s HUD</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--fill:rgb(255 255 255 / 8%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,p,ul,table{margin:0;padding:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em}
+p{color:var(--soft);max-width:72ch}h1+p{margin-top:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0 12px}
+.set{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 14px/1 inherit;font-family:inherit;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 15px;cursor:pointer}
+button:hover{background:rgb(255 255 255 / 16%)}button[aria-pressed=true]{background:var(--ink);color:#141416;border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}button:disabled{opacity:.4;cursor:default}
+.notes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px;margin-top:20px}
+.notes ul{list-style:none;color:var(--soft)}.notes li{padding:5px 0 5px 22px;position:relative}.notes li::before{content:"+";position:absolute;left:2px;color:#8fe0a5;font-weight:700}.notes .con li::before{content:"–";color:#ffb4a0}
+@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+
+/* The game. One designed pixel is 1/1280 of its width. */
+.game{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:clamp(8px,1.2vw,16px);box-shadow:0 0 0 1px var(--line),0 40px 90px -40px #000;background:#000}
+.game>*{--u:calc(100cqw / 1280)}
+.game>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hud{position:absolute;inset:0;font:calc(13 * var(--u))/1.35 system-ui,sans-serif;color:#fff;text-shadow:0 calc(1 * var(--u)) calc(2 * var(--u)) #000b}
+.hud svg{fill:currentColor;flex:none}
+.at{position:absolute;display:flex;gap:calc(8 * var(--u))}
+.tl{left:calc(22 * var(--u));top:calc(16 * var(--u))}.tr{right:calc(22 * var(--u));top:calc(16 * var(--u));flex-direction:column;align-items:flex-end;gap:calc(4 * var(--u))}
+.bl{left:calc(22 * var(--u));bottom:calc(16 * var(--u));flex-direction:column;align-items:flex-start}.br{right:calc(22 * var(--u));bottom:calc(16 * var(--u));flex-direction:column;align-items:flex-end}
+.tc{left:50%;top:calc(14 * var(--u));transform:translateX(-50%)}
+.row{display:flex;gap:calc(2 * var(--u));align-items:flex-end}
+.btn{display:flex;gap:calc(8 * var(--u));align-items:center;background:rgb(12 14 18 / 62%);border-radius:calc(6 * var(--u));padding:calc(7 * var(--u)) calc(11 * var(--u));font-weight:600}
+.btn kbd{font:calc(11 * var(--u)) ui-monospace,monospace;background:#fff2;border-radius:calc(4 * var(--u));padding:calc(2 * var(--u)) calc(6 * var(--u))}
+
+/* B: Counter-Strike's stripes (Vitals.module.scss) */
+.meter{position:relative;isolation:isolate;display:flex;align-items:center;gap:calc(7 * var(--u));min-width:calc(151 * var(--u));height:calc(60 * var(--u));padding:calc(6 * var(--u)) calc(21 * var(--u)) calc(19 * var(--u))}
+.meter::before{content:"";position:absolute;inset:0;transform:skewX(-13deg);background:rgb(8 14 18 / 34%);z-index:-1;border-top:calc(2 * var(--u)) solid #ffffff3b}
+.meter svg{width:calc(28 * var(--u));height:calc(28 * var(--u));color:var(--tone)}
+.meter b{font:italic 900 calc(36 * var(--u))/.95 Arial,sans-serif;letter-spacing:-.06em}
+.meter span{font:bold calc(18 * var(--u))/1 Verdana,sans-serif;color:var(--tone)}
+.meter small{font:bold calc(10 * var(--u))/1 Verdana,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#ffffffda}
+.rail{position:absolute;bottom:calc(8 * var(--u));left:calc(10 * var(--u));right:calc(18 * var(--u));height:calc(8 * var(--u));transform:skewX(-13deg);background:#ffffff55;--step:calc(100% / var(--n,10));mask:repeating-linear-gradient(90deg,#000 0 calc(var(--step) - 2 * var(--u)),transparent 0 var(--step))}
+.rail i{display:block;height:100%;width:var(--f);background:var(--tone)}
+.feed{display:flex;align-items:center;gap:calc(9 * var(--u));background:rgb(12 16 20 / 66%);border-radius:calc(4 * var(--u));padding:calc(4 * var(--u)) calc(10 * var(--u));font-weight:600}
+.feed svg{width:calc(44 * var(--u));height:calc(18 * var(--u))}
+.feed.me{box-shadow:inset 0 0 0 calc(1.5 * var(--u)) #ffcf5a}
+.clock{display:flex;align-items:stretch;font:bold calc(17 * var(--u))/1 Verdana,sans-serif}
+.clock>*{padding:calc(9 * var(--u)) calc(13 * var(--u));background:rgb(12 16 20 / 66%)}.clock small{font-size:calc(11 * var(--u));opacity:.75;font-weight:600}
+.clock>*+*{border-left:calc(1 * var(--u)) solid #fff2}
+.pick{display:flex;gap:calc(7 * var(--u));align-items:center;font-weight:600;background:linear-gradient(270deg,rgb(12 16 20 / 66%) 60%,transparent);padding:calc(3 * var(--u)) calc(9 * var(--u)) calc(3 * var(--u)) calc(26 * var(--u))}
+.slots{display:flex;gap:calc(3 * var(--u))}
+.slots div{background:rgb(8 14 18 / 40%);padding:calc(4 * var(--u)) calc(8 * var(--u));display:grid;justify-items:center;gap:calc(1 * var(--u));font:bold calc(10 * var(--u))/1.2 Verdana,sans-serif;color:#fffb}
+.slots svg{width:calc(46 * var(--u));height:calc(20 * var(--u))}.slots .on{color:#fff;box-shadow:inset 0 calc(-2 * var(--u)) var(--tone,#ffe19a);background:rgb(8 14 18 / 68%)}
+.board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(720 * var(--u));background:rgb(14 17 21 / 86%);border-radius:calc(10 * var(--u));padding:calc(18 * var(--u)) calc(20 * var(--u));box-shadow:0 0 0 calc(1 * var(--u)) #fff2}
+.board h3{margin:0;font:700 calc(20 * var(--u))/1.2 system-ui,sans-serif;display:flex;justify-content:space-between;align-items:baseline}.board h3 small{font-weight:500;font-size:calc(13 * var(--u));opacity:.75}
+.board table{width:100%;border-collapse:collapse;margin-top:calc(10 * var(--u));font-size:calc(14 * var(--u))}
+.board th{font:600 calc(11 * var(--u))/1 system-ui,sans-serif;opacity:.65;text-align:right;padding:calc(6 * var(--u))}.board td{text-align:right;padding:calc(6 * var(--u));border-top:calc(1 * var(--u)) solid #ffffff17;font-variant-numeric:tabular-nums}
+.board :is(th,td):nth-child(2){text-align:left}.board :is(th,td):first-child{width:calc(34 * var(--u));text-align:left;opacity:.7}.board .me td{background:rgb(255 207 90 / 15%)}
+.board .team td{font-weight:700;border-top:0;padding-top:calc(12 * var(--u));color:var(--c);opacity:1}
+.t1{--c:#ff9c5a;color:#ff9c5a}.t2{--c:#79c4ff;color:#79c4ff}
+
+/* C: the suit */
+.suit{--amber:#ffb62e;color:var(--amber);text-shadow:0 0 calc(7 * var(--u)) rgb(255 150 0 / 45%),0 calc(1 * var(--u)) calc(2 * var(--u)) #000}
+.dial{position:relative;width:calc(118 * var(--u));height:calc(118 * var(--u));display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,rgb(20 12 0 / 62%) 70%,rgb(20 12 0 / 22%))}
+.dial>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:6;filter:drop-shadow(0 0 calc(3 * var(--u)) rgb(255 150 0 / 55%))}
+.dial .off{stroke:rgb(255 182 46 / 20%)}
+.dial div{text-align:center;line-height:1}
+.dial b{display:block;font:600 calc(38 * var(--u))/1 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dial small{font:600 calc(10 * var(--u))/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.dial.s{width:calc(82 * var(--u));height:calc(82 * var(--u))}.dial.s b{font-size:calc(27 * var(--u))}.dial.s small{font-size:calc(8.5 * var(--u))}
+.suit .feed,.suit .pick,.suit .slots div{background:none;border:0}
+.suit .clock{background:radial-gradient(closest-side,rgb(20 12 0 / 74%),rgb(20 12 0 / 58%) 60%,transparent);padding:calc(9 * var(--u)) calc(34 * var(--u))}.suit .clock>*{background:none;border:0}
+.suit .feed{color:#ffd99a;padding-block:calc(2 * var(--u));font-weight:500}.suit .feed.me{box-shadow:none;color:#fff}.suit .feed svg{color:var(--amber)}
+.suit .clock{font:600 calc(22 * var(--u))/1 "Avenir Next","Segoe UI",system-ui,sans-serif;align-items:baseline}.suit .clock>*{padding-block:0}.suit .clock small{font-size:calc(12 * var(--u))}
+.suit .slots div{background:rgb(20 12 0 / 45%);color:rgb(255 182 46 / 75%);border-bottom:calc(1 * var(--u)) solid rgb(255 182 46 / 30%)}.suit .slots .on{color:var(--amber);box-shadow:none;border-bottom:calc(2 * var(--u)) solid var(--amber);background:linear-gradient(0deg,rgb(255 150 0 / 22%),transparent)}
+.suit .board{background:linear-gradient(180deg,rgb(28 17 2 / 88%),rgb(14 9 2 / 88%));border-radius:calc(3 * var(--u));box-shadow:0 0 0 calc(1 * var(--u)) rgb(255 182 46 / 45%),0 0 calc(40 * var(--u)) rgb(255 140 0 / 16%);color:#ffd99a}
+.suit .board h3{color:var(--amber);font-weight:600;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}.suit .board td{border-color:rgb(255 182 46 / 16%)}
+.suit .t1{--c:#ffb62e;color:#ffb62e}.suit .t2{--c:#8fd8ff;color:#8fd8ff}
+.lambda{font:400 calc(23 * var(--u))/1 Georgia,serif;margin-right:calc(9 * var(--u))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg class="sr" aria-hidden="true">
+<symbol id="hp" viewBox="0 0 32 32"><path d="M11 2h10v9h9v10h-9v9H11v-9H2V11h9z"/></symbol>
+<symbol id="ar" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M12 1h8v5l7 3v9l-4 2v10h-6V20h-2v10H9V20l-4-2V9l7-3zm2 9v6h4v-6z"/></symbol>
+<symbol id="am" viewBox="0 0 32 32"><path d="M3 25V10l3-6 3 6v15zm10 0V8l3-6 3 6v17zm10 0V10l3-6 3 6v15zM3 27h6v3H3zm10 0h6v3h-6zm10 0h6v3h-6z"/></symbol>
+<symbol id="light" viewBox="0 0 32 20"><path d="M2 6h15l7-4h4v16h-4l-7-4H2zM30 5h2v10h-2z"/></symbol>
+<symbol id="crowbar" viewBox="0 0 60 24"><path d="M5 17 44 6q9-3 12 2l-3 3q-3-3-8-1L7 21z"/></symbol>
+<symbol id="glock" viewBox="0 0 60 24"><path d="M12 3h35v7H31l-2 3h-5l-4 9h-9l4-12h-3z"/></symbol>
+<symbol id="mp5" viewBox="0 0 60 24"><path d="M3 5h11l3 2h21V5h6v3h13v3H44v2h-9l2 9h-6l-3-9h-5l-3 7h-6l3-7h-6L3 14z"/></symbol>
+<symbol id="gauss" viewBox="0 0 60 24"><path d="M3 7h10l4-3h16v3h22v2H33v2h22v2H33v3H21l-3 6h-7l3-7H3z"/></symbol>
+<symbol id="snark" viewBox="0 0 60 24"><path d="M14 13q0-8 12-8 14 0 20 8l-7 1 3 6h-3l-5-5h-8l-4 5h-3l2-6zm6-3a2 2 0 1 0 4 0 2 2 0 0 0-4 0z"/></symbol>
+</svg>
+<main>
+<h1>Half-Life’s HUD: three ways</h1>
+<p>Drawn over a real picture from our Half-Life server on crossfire. Switch the option, then see it with the scoreboard or in a team match. The players are made up.</p>
+<div class="bar">
+  <div class="set" role="group" aria-label="Option"><button data-o="A">A · The game’s own, tidied</button><button data-o="B">B · Like Counter-Strike’s</button><button data-o="C">C · The suit</button></div>
+  <div class="set" role="group" aria-label="Moment"><button data-m="play">Playing</button><button data-m="scores">Scoreboard</button></div>
+  <div class="set" role="group" aria-label="Mode"><button data-t="ffa">Free for all</button><button data-t="team">Team Deathmatch</button></div>
+</div>
+<div class="game"><img id="pic" alt="A Half-Life match on crossfire, seen past a red railing with a pistol in hand"><div id="hud" class="hud"></div></div>
+<div class="notes" aria-live="polite"><div><h2 id="name"></h2><ul id="pro"></ul></div><div class="con"><h2>What it costs</h2><ul id="con"></ul></div></div>
+</main>
+<script>
+const $ = s => document.querySelector(s), use = i => `<svg aria-hidden="true"><use href="#${i}"/></svg>`
+const state = { o: 'B', m: 'play', t: 'ffa' }
+const INFO = {
+  A: { name: 'A: the game’s own HUD, tidied', pro: ['Looks exactly as players remember it', 'Fixes what is wrong today: our Menu and Full screen buttons cover the flashlight', 'The smallest job, and nothing new can break in a match'],
+    con: ['No time left, frag limit or your place on screen', 'Its small sprites stay blurry on large, sharp screens', 'Half-Life stays the one game here without our scoreboard, chat and kill feed'] },
+  B: { name: 'B: the same HUD as Counter-Strike', pro: ['One look for both games: the same meters, kill feed, chat and scoreboard', 'Shows time left, the frag limit and your place, which Half-Life never did', 'Sharp at every screen size, and it follows the HUD size setting'],
+    con: ['Players lose the orange HUD they know', 'We have to build Half-Life’s client ourselves: the ready-made one hides player names and can’t switch its own HUD off', 'Weapon choice, pickups and the second kind of ammunition have to be drawn anew'] },
+  C: { name: 'C: our own HUD in the suit’s amber', pro: ['Everything B shows, but it still feels like Half-Life’s hazard suit', 'Gives the game its own character, as Zombie Plague and Warcraft 3 have theirs', 'Sharp at every screen size, and it follows the HUD size setting'],
+    con: ['The largest job: all of B’s work, our own build of the client included, plus a second look to draw and keep up', 'Thin amber lines need care over bright skies'] },
+}
+const FFA = [['Barney', 21, 9, 31], ['You', 18, 11, 24], ['Gina', 14, 12, 47], ['Dr. Kleiner', 9, 15, 38], ['Otis', 6, 17, 55]]
+const TEAM = [['t1', 'Hazard team', 38, [['You', 18, 11, 24], ['Gina', 14, 12, 47], ['Otis', 6, 17, 55]]], ['t2', 'Robots', 30, [['Barney', 21, 9, 31], ['Dr. Kleiner', 9, 15, 38]]]]
+const row = ([n, f, d, p], i) => `<tr class="${n === 'You' ? 'me' : ''}"><td>${i + 1}</td><td>${n}</td><td>${f}</td><td>${d}</td><td>${p}</td></tr>`
+const board = () => `<div class="board"><h3><span>${state.o === 'C' ? '<span class="lambda">λ</span>' : ''}Black Mesa</span><small>crossfire · 6:42 left · first to ${state.t === 'team' ? 50 : 30}</small></h3><table><tr><th></th><th>Player</th><th>Frags</th><th>Deaths</th><th>Ping</th></tr>${state.t === 'ffa' ? FFA.map(row).join('') : TEAM.map(([c, n, s, l]) => `<tr class="team ${c}"><td></td><td>${n}</td><td>${s}</td><td></td><td></td></tr>` + l.map(row).join('')).join('')}</table></div>`
+const team = () => state.t === 'team'
+const clock = () => `<div class="at tc clock">${team() ? '<span class="t1">38</span>' : '<span>2nd</span>'}<span>6:42</span>${team() ? '<span class="t2">30</span>' : '<span>18 <small>/ 30</small></span>'}</div>`
+const c = n => team() ? n : ''
+const feed = () => `<div class="at tr"><div class="feed"><span class="${c('t2')}">Barney</span>${use('gauss')}<span class="${c('t1')}">Otis</span></div><div class="feed me"><span class="${c('t1')}">You</span>${use('mp5')}<span class="${c('t2')}">Dr. Kleiner</span></div></div>`
+const slots = () => `<div class="slots">${[['crowbar', 1], ['glock', 2], ['mp5', 3], ['gauss', 4], ['snark', 5]].map(([w, n]) => `<div class="${w === 'mp5' ? 'on' : ''}">${use(w)}${n}</div>`).join('')}</div>`
+const meter = (icon, value, label, fill, tone, extra = '', n = 10) => `<div class="meter" style="--f:${fill}%;--tone:${tone};--n:${n}">${use(icon)}<b>${value}</b>${extra}<small>${label}</small><div class="rail"><i></i></div></div>`
+const pick = () => `<div class="pick">+ 5 crossbow bolts</div><div class="pick">+ Long jump module</div>`
+// A ring from the lower left to the lower right: 270 of its 360 degrees.
+const dial = (value, label, fill, small = '') => { const r = 45, all = 2 * Math.PI * r, part = all * .75; return `<div class="dial ${small}"><svg viewBox="0 0 100 100"><g transform="rotate(135 50 50)"><circle class="off" cx="50" cy="50" r="${r}" stroke-dasharray="${part} ${all}"/><circle cx="50" cy="50" r="${r}" stroke-dasharray="${part * fill / 100} ${all}"/></g></svg><div><b>${value}</b><small>${label}</small></div></div>` }
+const HUD = {
+  A: () => `<div class="at tl"><span class="btn">Menu <kbd>Esc</kbd></span><span class="btn">Full screen <kbd>⌥ Return</kbd></span></div>${state.m === 'play' ? `<div class="at" style="right:calc(22*var(--u));top:calc(16*var(--u));color:#e8a53a">${use('light').replace('<svg', '<svg style="width:calc(32*var(--u));height:calc(20*var(--u))"')}</div>` : ''}`,
+  B: () => clock() + feed() + (state.m === 'scores' ? board() : `<div class="at br" style="bottom:calc(92*var(--u));gap:calc(3*var(--u))">${pick()}</div>`) + `<div class="at bl"><div class="row">${meter('hp', 72, 'HP', 72, '#ff4946')}${meter('ar', 45, 'Suit', 45, '#8ed6ff')}</div></div><div class="at" style="left:50%;bottom:calc(16*var(--u));transform:translateX(-50%)">${slots()}</div><div class="at br"><div class="row">${meter('am', 4, 'Grenades', 40, '#ffb35c')}${meter('am', 38, 'MP5', 76, '#ffe19a', '<span>/ 150</span>', 25)}</div></div>`,
+  C: () => clock() + feed() + (state.m === 'scores' ? board() : `<div class="at br" style="bottom:calc(146*var(--u));gap:calc(3*var(--u))">${pick()}</div>`) + `<div class="at bl"><div class="row" style="gap:calc(8*var(--u))">${dial(72, 'Health', 72)}${dial(45, 'Suit', 45, 's')}</div></div><div class="at" style="left:50%;bottom:calc(20*var(--u));transform:translateX(-50%)">${slots()}</div><div class="at br"><div class="row" style="gap:calc(8*var(--u))">${dial(4, 'Grenades', 40, 's')}${dial(38, 'of 150', 76)}</div></div>`,
+}
+function draw() {
+  for (const k of ['o', 'm', 't']) for (const b of document.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', b.dataset[k] === state[k])
+  for (const b of document.querySelectorAll('[data-t]')) b.disabled = state.o === 'A'
+  $('#pic').src = 'half-life-hud/' + (state.o === 'A' ? (state.m === 'scores' ? 'own-scores.jpg' : 'own.jpg') : 'game.jpg')
+  $('#hud').className = 'hud' + (state.o === 'C' ? ' suit' : ''); $('#hud').innerHTML = HUD[state.o]()
+  const { name, pro, con } = INFO[state.o], li = l => l.map(t => `<li>${t}</li>`).join('')
+  $('#name').textContent = name; $('#pro').innerHTML = li(pro); $('#con').innerHTML = li(con)
+}
+const [, o, m, t] = /^#([ABC])-?(\w*)-?(\w*)/.exec(location.hash) ?? []
+if (o) Object.assign(state, { o, m: m || 'play', t: t || 'ffa' })
+document.addEventListener('click', e => { const b = e.target.closest('.set button'); if (!b) return; Object.assign(state, b.dataset); history.replaceState(null, '', `#${state.o}-${state.m}-${state.t}`); draw() })
+draw()
+</script>
+</body>
+</html>
