@@ -1,6 +1,7 @@
 // How a GoldSrc game's server starts on Xash3D: the engine's program, its command line and the console variables every
 // such server has. What a game adds is in its own folder (cs16/launch.ts, hldm/launch.ts).
 import path from 'node:path'
+import { type ConsoleKind, consoleKind } from '../../main/console.ts'
 import { build } from '../../main/runtime.ts'
 import type { CommonSettings } from '../../shared/types.ts'
 import type { Mod } from './query.ts'
@@ -60,8 +61,11 @@ export const serverArgs = ({ port, map, slots, lan, listed, folder }: CommonSett
   map
 ]
 
-/** The engine's program in an engine folder, and the environment it needs to find its libraries on this OS. */
-export function engineProcess(root: string): { file: string; env: NodeJS.ProcessEnv } {
+/**
+ * The engine's program in an engine folder, the environment it needs to find its libraries on this OS, and how its
+ * console is reached there.
+ */
+export function engineProcess(root: string): { file: string; env: NodeJS.ProcessEnv; console: ConsoleKind } {
   if (!build) throw Error('Nostalgia Server has no engine build for this system.')
   const env = { ...process.env }
   if (process.platform === 'darwin') {
@@ -70,5 +74,5 @@ export function engineProcess(root: string): { file: string; env: NodeJS.Process
   } else if (process.platform === 'linux') {
     env.LD_LIBRARY_PATH = root
   }
-  return { file: path.join(root, build[2]), env }
+  return { file: path.join(root, build[2]), env, console: consoleKind }
 }

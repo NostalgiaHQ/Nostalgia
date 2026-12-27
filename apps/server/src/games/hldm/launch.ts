@@ -62,6 +62,6 @@ export function plan(data: unknown, root: string, bundle: string | null = null):
   for (const map of ALL_MAPS) fs.writeFileSync(path.join(root, 'valve', cycleFile(map)), map + '\n')
   // The game picks its rules, with teams or without, before the first map's server.cfg is read.
   const args = ['+mp_teamplay', String(TEAMPLAY[settings.mode])]
-  const { file, env } = engineProcess(root)
-  return { file, args: [...args, ...serverArgs(settings, 'valve')], options: { cwd: root, env } }
+  const { file, env, console } = engineProcess(root)
+  return { file, args: [...args, ...serverArgs(settings, 'valve')], options: { cwd: root, env }, console }
 }

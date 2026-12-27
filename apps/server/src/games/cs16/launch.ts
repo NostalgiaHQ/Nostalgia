@@ -7,7 +7,6 @@ import { prepare, writeAmxxConfig } from './amxx.ts'
 import { BRIDGE_FILE, dataFolder, writeHosts } from './local-host.ts'
 import { prepareBots, writeBotConfig } from './bots.ts'
 import { validate } from './config.ts'
-import { consoleKind } from '../../main/console.ts'
 import { gameFiles, isFile } from './game-folder.ts'
 import { extraMaps, installGraphs, packMap, placePack, removePack, runnable } from './map-pack.ts'
 import { ruleCvars } from './rules.ts'
@@ -84,12 +83,12 @@ export function plan(
   if (botsInstalled(root)) installGraphs(root, pack)
   placePack(root, pack)
   const args = [...metamod, ...bots, ...serverArgs(settings, 'cstrike')]
-  const { file, env } = engineProcess(root)
+  const { file, env, console } = engineProcess(root)
   // The Windows bundle has the libraries' debug symbols. The engine's crash handler finds them on this path, so a crash
   // report names the function and line.
   const symbols = bundle && path.join(bundle, 'symbols')
   if (symbols && fs.existsSync(symbols)) {
     env._NT_SYMBOL_PATH = [symbols, env._NT_SYMBOL_PATH].filter(Boolean).join(';')
   }
-  return { file, args, options: { cwd: root, env }, bots: botsInstalled(root), console: consoleKind }
+  return { file, args, options: { cwd: root, env }, bots: botsInstalled(root), console }
 }

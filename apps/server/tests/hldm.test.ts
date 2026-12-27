@@ -15,6 +15,7 @@ import { begin, changeMap, configure, type HldmRun, online, rotate } from '../sr
 import type { HldmSettings } from '../src/games/hldm/settings.ts'
 import { parseInfo } from '../src/games/goldsrc/query.ts'
 import { WARNING } from '../src/games/rotation.ts'
+import { consoleKind } from '../src/main/console.ts'
 import { createGameFolders } from '../src/main/game-folders.ts'
 import { build } from '../src/main/runtime.ts'
 import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
@@ -119,13 +120,15 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
   write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
   assert.throws(() => plan(made, root, bundle), /lacks Half-Life's game library/)
   write(path.join(bundle, BUNDLE_FOLDER, library))
-  const { args, options } = plan(made, root, bundle)
+  const { args, options, console } = plan(made, root, bundle)
   const line = args.join(' ')
   assert.match(line, /-game valve\b/)
   assert.match(line, /\+mp_teamplay 1\b/)
   assert.match(line, /\+maxplayers 12 \+map crossfire$/)
   assert.ok(!args.some(arg => arg.includes(';')), 'the console would split a line there')
   assert.equal(options.cwd, root)
+  // Windows' engine reads no standard input: a launch that doesn't say so has a console that hears nothing.
+  assert.equal(console, consoleKind)
   const config = fs.readFileSync(path.join(root, 'valve', 'server.cfg'), 'utf8').split('\n')
   for (const expected of [
     'hostname "Black Mesa"',
