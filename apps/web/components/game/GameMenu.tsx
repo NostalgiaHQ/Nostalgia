@@ -7,7 +7,15 @@
 // the game, so a key held as it opened is let go.
 import { type MutableRefObject, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { copyText } from "@/lib/game/clipboard";
-import { matchLine, menuFocus, type MenuItem, menuItems, type MenuNote, pictureFocus } from "@/lib/game/gameMenu";
+import {
+  focusOn,
+  matchLine,
+  menuFocus,
+  type MenuItem,
+  menuItems,
+  type MenuNote,
+  pictureFocus,
+} from "@/lib/game/gameMenu";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
 import {
@@ -153,7 +161,8 @@ export function GameMenu({
   back,
 }: Props) {
   const root = useRef<HTMLElement>(null);
-  const resume = useRef<HTMLButtonElement>(null);
+  /** What the menu showed before, for where focus goes. */
+  const showed = useRef<"tiles" | "panel" | null>(null);
   const admin = useAdmin(store);
   const [copy, setCopy] = useState<Copy>("idle");
   const [panel, setPanel] = useState(false);
@@ -169,8 +178,6 @@ export function GameMenu({
   const pick = useRef(onPick);
   pick.current = onPick;
 
-  useEffect(() => resume.current?.focus({ preventScroll: true }), []);
-
   useEffect(() => {
     if (!back) return;
     back.current = () => {
@@ -183,12 +190,12 @@ export function GameMenu({
     };
   }, [back]);
 
-  // Opening the panel puts focus on its first slider; going back, on the Picture tile.
   useEffect(() => {
-    const at = root.current;
-    if (!at) return;
-    if (panel) at.querySelector<HTMLElement>('input[type="range"]')?.focus({ preventScroll: true });
-    else at.querySelector<HTMLElement>("[data-picture]")?.focus({ preventScroll: true });
+    const now = panel ? "panel" : "tiles";
+    const to = focusOn(showed.current, now);
+    showed.current = now;
+    const at = { resume: "[data-resume]", slider: 'input[type="range"]', picture: "[data-picture]" }[to];
+    root.current?.querySelector<HTMLElement>(at)?.focus({ preventScroll: true });
   }, [panel]);
 
   useEffect(() => {
@@ -324,7 +331,7 @@ export function GameMenu({
         <h2 className={css.who}>
           <b>{server}</b> <span>{map}</span>
         </h2>
-        <button ref={resume} type="button" className={css.resume} onClick={() => onPick("resume")}>
+        <button type="button" data-resume="" className={css.resume} onClick={() => onPick("resume")}>
           <PlayIcon />
           <span className={css.label}>Resume</span>
           <small>Back to the game</small>
