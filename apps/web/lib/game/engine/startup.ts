@@ -151,10 +151,10 @@ export function joinCommands({
     ...(cstrike ? ["setinfo _hud web"] : []),
     // How Nostalgia Server's admin plugin knows us again (lib/game/adminKey): only its letters, so it can't end the
     // command.
-    ...(cstrike && adminKey && /^[\w-]+$/.test(adminKey) ? [`setinfo _oa "${adminKey}"`] : []),
+    ...(adminKey && /^[\w-]+$/.test(adminKey) ? [`setinfo _oa "${adminKey}"`] : []),
     // A name and password admin: the plugin checks the name above and this password's hash. Only a password a quoted
     // console argument and the userinfo string can hold, as Nostalgia Server's Settings › Admins takes them.
-    ...(cstrike && adminPassword !== undefined && passwordProblem(adminPassword) === undefined
+    ...(adminPassword !== undefined && passwordProblem(adminPassword) === undefined
       ? [`setinfo _pw "${adminPassword}"`]
       : []),
     ...settings,

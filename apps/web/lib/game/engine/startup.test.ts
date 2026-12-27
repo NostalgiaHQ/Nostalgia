@@ -121,7 +121,10 @@ describe("join commands", () => {
     for (const command of ["bind y messagemode", "bind TAB +showscores", "bind MOUSE1 +attack", "bind c +duck"])
       expect(commands).toContain(command);
     // Its servers have no admins to know, no radio, no shops and no HUD of ours.
-    expect(commands.join("\n")).not.toMatch(/_oa|_pw|_hud|radio|buy|_extended_menus/);
+    expect(commands.join("\n")).not.toMatch(/_hud|radio|buy|_extended_menus/);
+    // Nostalgia Server's admin plugin runs on its Half-Life servers too.
+    expect(commands).toContain('setinfo _oa "secret"');
+    expect(commands).toContain('setinfo _pw "secret"');
     expect(joinCommands({ ...at, mod: "valve", hasGameConfig: true })).not.toContain("bind w +forward");
   });
 });

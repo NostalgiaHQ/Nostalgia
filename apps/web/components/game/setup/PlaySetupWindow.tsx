@@ -68,11 +68,7 @@ export function PlaySetupWindow({
   const id = useId();
   useModal(dialog, play);
 
-  const problem = nameProblem(setup.name)
-    ? "Check name"
-    : mod === "cstrike" && admin?.problem
-      ? "Check admin password"
-      : undefined;
+  const problem = nameProblem(setup.name) ? "Check name" : admin?.problem ? "Check admin password" : undefined;
   const map = server && backdropOf(server.map, pictures);
   // A shortcut leaves the panel that contained the focused button. Move focus into the new one.
   const open = (next: Place) => {
@@ -138,7 +134,7 @@ export function PlaySetupWindow({
                 mod={mod}
                 setup={setup}
                 setSetup={setSetup}
-                admin={mod === "cstrike" ? admin : undefined}
+                admin={admin}
                 nameTaken={nameTaken}
                 contentBase={contentBase}
                 picture={picture}
