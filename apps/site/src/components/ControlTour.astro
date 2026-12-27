@@ -1,26 +1,26 @@
 ---
 // The control page, a screen at a time (design/site-slides-downloads.html, part 2, option C): a strip of tabs like the
-// control page's own, from the list of servers through each of a server's tabs to the Play window, with arrows on the
-// picture (scripts/slides.ts). Taken from the official servers' container, real players' names and addresses swapped.
+// control page's own, from a server's page through its windows to the Play window, with arrows on the
+// picture (scripts/slides.ts). Taken from a server with bots on it; Play's is from the official servers.
 import { Image } from "astro:assets";
+import addServer from "../assets/shots/control/add-server.webp";
 import consoleShot from "../assets/shots/control/console.webp";
 import maps from "../assets/shots/control/maps.webp";
 import play from "../assets/shots/control/play.webp";
 import players from "../assets/shots/control/players.webp";
 import plugins from "../assets/shots/control/plugins.webp";
+import rules from "../assets/shots/control/rules.webp";
 import server from "../assets/shots/control/server.webp";
-import servers from "../assets/shots/control/servers.webp";
-import settings from "../assets/shots/control/settings.webp";
 import css from "../styles/shots.module.scss";
 
 const steps = [
-  { label: "Servers", src: servers, text: "every server in the container, with its map, players and port" },
-  { label: "Server", src: server, text: "change the map live; players, uptime and the console's latest lines" },
+  { label: "Server", src: server, text: "who's playing, the map, what's next and every other server in the dock" },
+  { label: "Add a server", src: addServer, text: "pick a game and a mode, and start from its defaults or from a server you have" },
   { label: "Console", src: consoleShot, text: "the live console, and any server command" },
   { label: "Players", src: players, text: "who's on, their role and score; kick, ban or make someone an admin" },
   { label: "Maps", src: maps, text: "the map rotation, in order, with minutes for each map" },
   { label: "Plugins", src: plugins, text: "Ultimate Sounds, StatsX, vote kick and the game modes, one switch each" },
-  { label: "Settings", src: settings, text: "name, starting map, players, game rules, bots and admins" },
+  { label: "Rules", src: rules, text: "friendly fire, warmup, team balance, round and buy time, and when each change applies" },
   { label: "Play", src: play, text: "play it in a browser tab, after choosing a name, spray, crosshair and graphics" },
 ];
 ---
@@ -51,7 +51,7 @@ const steps = [
             <div class="shot">
               <Image
                 src={step.src}
-                alt={`The control page's ${step.label} ${i === 0 ? "list" : i === 7 ? "window" : "tab"}: ${step.text}`}
+                alt={`Nostalgia Server's control page, ${step.label}: ${step.text}`}
                 widths={[1080, 2160]}
                 sizes="(max-width: 1400px) 92vw, 1320px"
                 loading="lazy"

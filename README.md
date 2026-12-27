@@ -57,15 +57,15 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:docker -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/docker.webp" width="485" alt="The control page, a screen at a time: Servers, Server, Console, Players, Maps, Plugins, Settings and Play"></td>
+    <td><img src="docs/assets/readme/slides/docker.webp" width="485" alt="The control page, a screen at a time: Server, Add a server, Console, Players, Maps, Plugins, Rules and Play"></td>
     <td align="center">
-      <a href="apps/site/src/assets/shots/control/servers.webp"><img src="docs/assets/readme/thumbs/docker-servers.webp" width="133" alt="Servers: Every server in the container, with its map, players and port"></a>
-      <a href="apps/site/src/assets/shots/control/server.webp"><img src="docs/assets/readme/thumbs/docker-server.webp" width="133" alt="Server: Change the map live; players, uptime and the console's latest lines"></a><br>
+      <a href="apps/site/src/assets/shots/control/server.webp"><img src="docs/assets/readme/thumbs/docker-server.webp" width="133" alt="Server: Who's playing, the map, what's next and every other server in the dock"></a>
+      <a href="apps/site/src/assets/shots/control/add-server.webp"><img src="docs/assets/readme/thumbs/docker-add-server.webp" width="133" alt="Add a server: Pick a game and a mode, and start from its defaults or a server you have"></a><br>
       <a href="apps/site/src/assets/shots/control/console.webp"><img src="docs/assets/readme/thumbs/docker-console.webp" width="133" alt="Console: The live console, and any server command"></a>
       <a href="apps/site/src/assets/shots/control/players.webp"><img src="docs/assets/readme/thumbs/docker-players.webp" width="133" alt="Players: Who's on, their role and score; kick, ban or make someone an admin"></a><br>
       <a href="apps/site/src/assets/shots/control/maps.webp"><img src="docs/assets/readme/thumbs/docker-maps.webp" width="133" alt="Maps: The map rotation, in order, with minutes for each map"></a>
       <a href="apps/site/src/assets/shots/control/plugins.webp"><img src="docs/assets/readme/thumbs/docker-plugins.webp" width="133" alt="Plugins: Ultimate Sounds, StatsX, vote kick and the game modes, one switch each"></a><br>
-      <a href="apps/site/src/assets/shots/control/settings.webp"><img src="docs/assets/readme/thumbs/docker-settings.webp" width="133" alt="Settings: Name, starting map, players, game rules, bots and admins"></a>
+      <a href="apps/site/src/assets/shots/control/rules.webp"><img src="docs/assets/readme/thumbs/docker-rules.webp" width="133" alt="Rules: Friendly fire, warmup, team balance, round and buy time, and when each applies"></a>
       <a href="apps/site/src/assets/shots/control/play.webp"><img src="docs/assets/readme/thumbs/docker-play.webp" width="133" alt="Play: Play it in a browser tab, after choosing a name, spray, crosshair and graphics"></a>
     </td>
   </tr>
