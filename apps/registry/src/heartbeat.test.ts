@@ -14,6 +14,7 @@ const status = (nonce: string, map = "de_dust2"): StatusReply => ({
   players: 4,
   bots: 0,
   slots: 16,
+  game: "cs16",
   mode: "classic",
   version: "0.1.0",
 });

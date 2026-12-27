@@ -8,10 +8,8 @@ import { hostConnection } from "@/lib/game/transport/webTransport";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { leaveNote } from "../../../play/src/page/back";
 import { Offline } from "../../../play/src/page/Offline";
-import { countPlayers, DOWNLOADS, inviteLink, joinPlace, loadServer } from "./join";
-
-const SERVERS = "/servers/";
-const exit = { href: SERVERS, label: "Back to servers" };
+import { EXIT, inviteLink, isLocal } from "../place";
+import { countPlayers, DOWNLOADS, joinPlace, loadServer } from "./join";
 
 function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
   try {
@@ -24,21 +22,19 @@ function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
 const root = createRoot(document.getElementById("root")!);
 const get = (url: string, init: RequestInit) =>
   fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(15000) });
-const place = await joinPlace(location.search, get, ["127.0.0.1", "localhost"].includes(location.hostname)).catch(
-  () => undefined,
-);
+const place = await joinPlace(location.search, get, isLocal(location.hostname)).catch(() => undefined);
 if (!place)
   root.render(
     <Offline
       message="This server isn't listed for web play right now. Try the downloaded client or choose another server."
-      exit={exit}
+      exit={EXIT}
     />,
   );
 else if (typeof WebTransport === "undefined")
   root.render(
     <Offline
       message="Web play needs a browser with WebTransport support. Update your browser or use the downloaded client."
-      exit={exit}
+      exit={EXIT}
     />,
   );
 else {
@@ -48,7 +44,7 @@ else {
   // Answer the WebAssembly engine's emulated HTTP downloads over this same session.
   installDownloads(contentReader(host.get, contentBase));
   const load = await loadServer(host.get, place);
-  if (load.kind === "offline") root.render(<Offline message={load.message} exit={exit} />);
+  if (load.kind === "offline") root.render(<Offline message={load.message} exit={EXIT} />);
   else {
     document.title = `${load.server.name} · Frag16`;
     const session = storage("sessionStorage");
@@ -72,7 +68,7 @@ else {
         contentBase={contentBase}
         logoSource={{ base: contentBase, get: host.get }}
         bridge={{ kind: "link", open: host.open }}
-        exit={{ ...exit, onEnded: (reason) => leaveNote(session, { server: load.server.name, reason }) }}
+        exit={{ ...EXIT, onEnded: (reason) => leaveNote(session, { server: load.server.name, reason }) }}
         countPlayers={(signal) => countPlayers(host.get, place, signal)}
         setup={{ book }}
         pictures="/maps"

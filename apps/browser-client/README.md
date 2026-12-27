@@ -5,6 +5,17 @@ Invite links carry only the game address. The page looks up the matching IPv4 ad
 `/api/servers` and reads the services port and SHA-256 certificate fingerprints there. It opens
 `https://<ipv4>:<servicePort>/servers/<gamePort>/play` with WebTransport. Only the site origin may open a session.
 
+## Two games, two pages
+
+`/play/` plays Counter-Strike 1.6 (`src/page`) and `/play/quake3/` Quake III Arena (`src/quake3`, the glass page Frag16
+Server has too). Each is a bundle of its own with nothing of the other game's. They share `src/place.ts`: finding an
+invite's server on the site's list.
+
+For Quake III Arena the site serves the page and ioquake3, with its licence and source address beside it. The host
+answers `server.json`, `files.json` (its packs) and `files/<pack>?v=<SHA-256>&at=<offset>`, in parts of 4 MB
+(`apps/server/src/games/quake3/site.ts`). A browser keeps one copy of a pack for every host that has it, and refuses one
+that doesn't match its SHA-256. The desktop app doesn't offer Quake III Arena to the site.
+
 ## Hosting and rollout
 
 1. Apply the registry's additive `0002_web_play.sql` migration before deploying the Worker and site. The normal
@@ -42,4 +53,5 @@ Hosts serve only the running game's content. The client checks file sizes and ha
 
 The host allows 320 simultaneous sessions, up to 40 for one game and 40 from one address. Game slots remain
 subject to the engine's settings. Eight transfers may read files at once across all games. These are limits,
-not measured player capacity. See the [local browser smoke test](../../tools/dev-bridge/webtransport/README.md).
+not measured player capacity. All downloads of a host together send at most 16 MB a second, so they don't hold up the
+games' packets. See the [local browser smoke test](../../tools/dev-bridge/webtransport/README.md).

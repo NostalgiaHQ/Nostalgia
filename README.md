@@ -43,6 +43,9 @@ nothing to install. Friends on your network can join from their browsers too. On
 server is listed on [frag16.com](https://frag16.com/servers/), where anyone can play it in the browser, in
 [Frag16's game client](docs/client-app.md) or in another Xash3D client.
 
+The Docker container also runs **Quake III Arena** servers beside the Counter-Strike ones, with the same page and the
+same browser play: on id Software's free demo, or on the full game if you own it.
+
 It's free, needs no account, and keeps working offline.
 
 ## Screenshots
@@ -113,6 +116,8 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 - **[One control page](docs/FEATURES.md#the-control-page)**: up to 8 servers, the map live, the console and the
   players, on a phone too
 - **[Game modes](docs/FEATURES.md#game-modes)**: Zombie Plague, Warcraft 3, CSDM and GunGame, one switch each
+- **[Quake III Arena](docs/FEATURES.md#quake-iii-arena)**, in Docker: Free for All, Team Deathmatch, Tournament and
+  Capture the Flag, in the browser
 - **[Plugins built in](docs/FEATURES.md#plugins)**: Ultimate Sounds, StatsX, vote kick, grenade drops and more
 - **[Bots that make room](docs/FEATURES.md#bots-and-game-rules)**: they fill the server and leave as people join
 - **[Admins without Steam](docs/FEATURES.md#admins-without-steam)**: invite codes, and a menu in the game
@@ -208,6 +213,13 @@ publish** gives the lines for every server you have, then `docker compose up -d`
 servers share the game data and the version check; each keeps its own settings, maps, plugins, admins and console,
 the first where it always was in the volume and the others under `/data/servers/<number>/`.
 
+#### Host Quake III Arena
+
+**Add a server** and pick a Quake III Arena mode, then **Download the demo**: id Software's free demo, 47 MB, with four
+maps. If you own the full game, **Game files** in the container's settings brings it from Steam, by scanning a QR code
+with the Steam app, or takes your own `pak0.pk3`. The [Quake III Arena guide](https://frag16.com/docs/quake3/) has the
+steps and what your players need.
+
 #### Make it public
 
 Forward **UDP 27015–27022** (or just the game ports in use) for native players. All games share **UDP 27023**
@@ -262,4 +274,4 @@ If Frag16 is useful to you, consider supporting its development:
 
 Proprietary: all rights reserved (see [LICENSE](LICENSE)). You may run the official Frag16 Self-hosted Server
 releases to host servers; you may not copy, change, reuse or redistribute the code. Counter-Strike and Half-Life
-are Valve's; Frag16 ships none of Valve's game files.
+are Valve's, and Quake III Arena is id Software's; Frag16 ships none of their game files.

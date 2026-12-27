@@ -4,7 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { supported, validateAmxx } from '../src/games/cs16/amxx.ts'
-import { defaults, validate } from '../src/main/config.ts'
+import { defaults } from '../src/main/config.ts'
+import { validate } from './cs16.ts'
 import { checkData, checkMaps } from '../src/games/cs16/launch.ts'
 import { clientPaths } from '../src/main/client-files.ts'
 import {
@@ -20,8 +21,8 @@ import {
 } from '../src/games/cs16/map-pack.ts'
 import { fitMaps, mapGroups, mapsFor, STOCK_MAPS, startingMaps } from '../src/games/cs16/maps.ts'
 import { withMode } from '../src/games/cs16/modes.ts'
-import { GAME_MODES } from '../src/shared/modes.ts'
-import type { Settings } from '../src/shared/types.ts'
+import { CS16_MODES as GAME_MODES } from '../src/shared/modes.ts'
+import type { Cs16Settings as Settings } from '../src/games/cs16/settings.ts'
 
 function temp(t: TestContext): string {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-maps-'))

@@ -8,6 +8,13 @@
 // (lib/game/fullscreen). The desktop app keeps its window full screen, so it shows none of this.
 import { useEffect, useSyncExternalStore } from "react";
 import { toggleFullscreen } from "../../lib/game/fullscreen";
+import {
+  fullscreenKeys,
+  isFullscreenShortcut,
+  onFullscreenChange,
+  useIsFullscreen,
+  useMouseTaken,
+} from "../../lib/game/fullscreenState";
 import { FullscreenIcon, MenuIcon } from "../Icons";
 import css from "./GameScreen.module.scss";
 
@@ -21,49 +28,6 @@ export const cornerChips = (at: { fullscreen: boolean; canFullscreen: boolean; m
   menu: !at.fullscreen && at.menu,
   fullscreen: !at.fullscreen && at.canFullscreen,
 });
-
-type Keys = Pick<KeyboardEvent, "code" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey">;
-
-/** Alt+Enter (Option+Return on a Mac), with no other modifier. */
-export const isFullscreenShortcut = (e: Keys): boolean =>
-  (e.code === "Enter" || e.code === "NumpadEnter") && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
-
-/** The shortcut as the keyboard labels it. */
-export const fullscreenShortcutLabel = (mac: boolean): string => (mac ? "⌥ Return" : "Alt+Enter");
-
-const isMac = () =>
-  /mac/i.test(
-    (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData?.platform ?? navigator.platform,
-  );
-
-/** The shortcut as this computer's keyboard labels it. */
-export const fullscreenKeys = (): string => fullscreenShortcutLabel(isMac());
-
-const onFullscreenChange = (changed: () => void) => {
-  document.addEventListener("fullscreenchange", changed);
-  return () => document.removeEventListener("fullscreenchange", changed);
-};
-
-const onPointerLockChange = (changed: () => void) => {
-  document.addEventListener("pointerlockchange", changed);
-  return () => document.removeEventListener("pointerlockchange", changed);
-};
-
-/** Whether the page is full screen now. */
-export const useIsFullscreen = (): boolean =>
-  useSyncExternalStore(
-    onFullscreenChange,
-    () => document.fullscreenElement !== null,
-    () => false,
-  );
-
-/** Whether the game has the mouse now. */
-const useMouseTaken = (): boolean =>
-  useSyncExternalStore(
-    onPointerLockChange,
-    () => document.pointerLockElement !== null,
-    () => false,
-  );
 
 type Props = {
   /** Full screen began from the chip or Alt+Enter. */
@@ -96,7 +60,7 @@ export function CornerButtons({ onEnter, onMenu, hidden = false }: Props) {
   }, [onEnter]);
   const chips = cornerChips({ fullscreen, canFullscreen, menu: onMenu !== undefined });
   if (hidden || (!chips.menu && !chips.fullscreen)) return null;
-  const shortcut = fullscreenShortcutLabel(isMac());
+  const shortcut = fullscreenKeys();
   const enter = () => void toggleFullscreen().then(() => document.fullscreenElement && onEnter?.());
   return (
     <div className={css.corner} data-taken={taken || undefined}>

@@ -4,7 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { defaults, validate } from '../src/main/config.ts'
+import { defaults } from '../src/main/config.ts'
+import { validate } from './cs16.ts'
 import { stdioLink } from '../src/main/console.ts'
 import { JOINS_PER_ADDRESS, writeConfig } from '../src/games/cs16/launch.ts'
 import { changes, ruleCvars, validateRules } from '../src/games/cs16/rules.ts'
@@ -19,7 +20,7 @@ import {
   step,
   steps
 } from '../src/games/cs16/options.ts'
-import type { Settings } from '../src/shared/types.ts'
+import type { Cs16Settings as Settings } from '../src/games/cs16/settings.ts'
 
 test('a profile saved before game rules existed gets the defaults, and one missing a newer rule gets its default', () => {
   const { rules, ...old } = defaults()

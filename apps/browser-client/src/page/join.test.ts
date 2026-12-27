@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 
-import { countPlayers, inviteLink, joinPlace, loadServer } from "./join";
+import { inviteLink } from "../place";
+import { countPlayers, joinPlace, loadServer } from "./join";
 
 const address = "85.12.34.56:27015";
 const pins = ["a".repeat(64), "b".repeat(64)];

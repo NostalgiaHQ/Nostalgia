@@ -7,9 +7,10 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { playOrigin } from '../main/local-play.ts'
-import { channels, fleetChannels } from '../shared/types.ts'
+import { channels, fleetChannels, secretChannels, type UploadPart } from '../shared/types.ts'
 import type { Channel } from '../main/controller.ts'
 import type { FleetChannel } from '../main/fleet.ts'
+import { UPLOAD_PART, UPLOAD_PATH } from '../shared/upload.ts'
 import { adminRequest } from '../shared/admin.ts'
 import { type AdminLock, SESSION_MS } from './admin-lock.ts'
 import type { PlayHost } from './play.ts'
@@ -24,6 +25,8 @@ export type FleetBackend = {
   events: EventEmitter
   /** A server's backend, or undefined when there's no server with that id. */
   server(id: number): ServerBackend | undefined
+  /** Takes a part of a game file a page uploads, and says how much of it is here. */
+  upload?(game: string, part: UploadPart): Promise<{ received: number }>
   /** The first server on the list: old links to /play/ open its play page. */
   first(): number | undefined
 }
@@ -73,6 +76,17 @@ export function sameOrigin(headers: Headers): boolean {
   }
 }
 
+/**
+ * Whether nobody on the way could read what a page sends: it came over HTTPS, if only as far as a reverse proxy, or
+ * from the machine itself. Browsers call the same pages secure contexts. The page's own address says which, as Docker
+ * hides the sender's.
+ */
+export function unseen({ origin }: Headers): boolean {
+  if (!origin || !URL.canParse(origin)) return false
+  const { protocol, hostname } = new URL(origin)
+  return protocol === 'https:' || /^(?:localhost|.+\.localhost|127(?:\.\d+){3}|\[::1\])$/.test(hostname)
+}
+
 /** The file under `ui` a request path names (`index` for the folder itself), or undefined for one outside it. */
 export function staticFile(ui: string, pathname: string, index = SERVER_PAGE): string | undefined {
   let name: string
@@ -110,7 +124,7 @@ function redirect(res: http.ServerResponse, location: string): void {
   res.end()
 }
 
-async function body(req: http.IncomingMessage, limit = LIMIT): Promise<string | undefined> {
+async function bytes(req: http.IncomingMessage, limit: number): Promise<Buffer | undefined> {
   const chunks: Buffer[] = []
   let size = 0
   for await (const chunk of req as AsyncIterable<Buffer>) {
@@ -118,8 +132,11 @@ async function body(req: http.IncomingMessage, limit = LIMIT): Promise<string | 
     if (size > limit) return undefined
     chunks.push(chunk)
   }
-  return Buffer.concat(chunks).toString('utf8')
+  return Buffer.concat(chunks)
 }
+
+const body = async (req: http.IncomingMessage, limit = LIMIT): Promise<string | undefined> =>
+  (await bytes(req, limit))?.toString('utf8')
 
 const COOKIE = 'frag16_admin'
 function session(req: http.IncomingMessage) {
@@ -172,6 +189,8 @@ async function call(
   if (!names.includes(name)) return json(res, 404, { error: 'No such call.' })
   if (!sameOrigin(req.headers)) return json(res, 403, { error: "Calls come from this server's own page." })
   if (!req.headers['content-type']?.startsWith('application/json')) return json(res, 415, { error: 'Send JSON.' })
+  if ((secretChannels as readonly string[]).includes(name) && !unseen(req.headers))
+    return json(res, 200, { error: 'Open this page over HTTPS, or on the machine itself, to send a password.' })
   const text = await body(req, LIMITS[name])
   if (text === undefined) return json(res, 413, { error: 'Too large.' })
   if (access?.aborted) return json(res, 401, { error: 'Sign in again.' })
@@ -184,6 +203,31 @@ async function call(
   try {
     // Like the desktop app's IPC: a refused call is a result with an error, which the page shows.
     json(res, 200, { result: (await handlers[name]!(arg)) ?? null })
+  } catch (error) {
+    json(res, 200, { error: error instanceof Error ? error.message : String(error) })
+  }
+}
+
+const whole = (text: string | null): number => (text && /^\d{1,12}$/.test(text) ? Number(text) : NaN)
+
+/** One part of a game file the container's page uploads: its bytes as the body, and where it belongs in the address. */
+async function uploadPart(
+  upload: NonNullable<FleetBackend['upload']>,
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  query: URLSearchParams,
+  access?: AbortSignal
+): Promise<void> {
+  if (!sameOrigin(req.headers)) return json(res, 403, { error: "Calls come from this server's own page." })
+  if (req.headers['content-type'] !== 'application/octet-stream') return json(res, 415, { error: 'Send the bytes.' })
+  const [id, at, size] = [query.get('id') ?? '', whole(query.get('at')), whole(query.get('size'))]
+  if (!/^[\w-]{8,64}$/.test(id) || Number.isNaN(at) || Number.isNaN(size))
+    return json(res, 400, { error: 'Say which part of which file this is.' })
+  const data = await bytes(req, UPLOAD_PART)
+  if (!data) return json(res, 413, { error: 'Too large.' })
+  if (access?.aborted) return json(res, 401, { error: 'Sign in again.' })
+  try {
+    json(res, 200, { result: await upload(query.get('game') ?? '', { id, at, size, data }) })
   } catch (error) {
     json(res, 200, { error: error instanceof Error ? error.message : String(error) })
   }
@@ -334,6 +378,12 @@ export function createWebServer(
     }
     if (pathname.startsWith('/api/')) {
       if (req.method !== 'POST') return json(res, 405, { error: 'Use POST.' })
+      if (scope === list && pathname === UPLOAD_PATH && fleet.upload) {
+        uploadPart(fleet.upload, req, res, query, access).catch(() => {
+          if (!res.headersSent) json(res, 500, { error: 'Failed.' })
+        })
+        return
+      }
       call(scope.handlers, scope.names, req, res, pathname.slice(5), access).catch(() => {
         if (!res.headersSent) json(res, 500, { error: 'Failed.' })
       })

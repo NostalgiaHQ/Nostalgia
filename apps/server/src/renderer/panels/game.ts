@@ -34,13 +34,13 @@ import {
   slotCells,
   whenLabel
 } from '../settings-view.ts'
-import type { AppData } from '../store.ts'
+import type { GameData } from '../store.ts'
 import { isActive } from '../view.ts'
 
 /** The settings being edited: saved values with the host's unsaved changes on top. */
 export type Draft = { rules: Rules; bots: Bots; slots: number }
 export type Change = { rules?: Partial<Rules>; bots?: Partial<Bots> }
-type View = { data: AppData; draft: Draft; running: boolean }
+type View = { data: GameData<'cs16'>; draft: Draft; running: boolean }
 
 const updates: ((view: View) => void)[] = []
 
@@ -203,7 +203,7 @@ export function init(change: (patch: Change) => void): void {
   botRows(change)
 }
 
-export function render(data: AppData, draft: Draft, downloading: boolean): void {
+export function render(data: GameData<'cs16'>, draft: Draft, downloading: boolean): void {
   const view: View = { data, draft, running: isActive(data.state.status) }
   for (const update of updates) update(view)
 

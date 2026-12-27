@@ -1,27 +1,33 @@
-// The servers page: loads the list, renders the rows the filters let through in the chosen order, keeps the mode and
-// the sort in the address, copies addresses, opens each server's Play menu, and refreshes while the page is visible.
+// The servers page: loads the list, renders each game's block with the rows the filters let through in the chosen order,
+// folds the blocks, keeps the mode and the sort in the address, copies addresses, opens each server's Play menu, and refreshes while the page is visible.
 // Every server field is host-supplied text, so rows are built with textContent only.
-import type { ListedServer, ServerList } from "@frag16/protocol";
+import type { GameServerList, ListedGame, ListedGameServer } from "@frag16/protocol";
 import { mapPicture } from "@frag16/protocol/maps";
 import { nameTile, PICTURES, THUMB } from "../lib/maps";
 import {
   ago,
+  type Block,
+  blocks,
   count,
   fill,
   type Filters,
+  GAME_ORDER,
+  GAMES,
+  gameOfMode,
   isFull,
   isModeFilter,
   isSortKey,
   type ModeFilter,
   modeChoices,
+  modeText,
   MODES,
   playersText,
   readView,
   SORTS,
   toggleSort,
+  totals,
   type View,
   viewQuery,
-  visible,
 } from "../lib/servers";
 import { CLIENT_DOWNLOADS, clientLink, webLink } from "../lib/site";
 import css from "../styles/servers.module.scss";
@@ -87,8 +93,18 @@ function moveFocus(menu: HTMLElement, event: KeyboardEvent): void {
  * The menu is a popover, so the table's scroller never clips it: it opens under the button, its right edge on the
  * button's, or above when there's no room below.
  */
-function playCell(server: ListedServer, onClosed: () => void): HTMLTableCellElement {
+function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCellElement {
   const cell = element("td", css.play);
+  // The game client plays Counter-Strike only, so another game has one way in, if any, and needs no menu.
+  if (server.game !== "cs16") {
+    if (!server.fingerprints?.length) return cell;
+    const play = element("a", `button primary small ${css.playButton}`);
+    play.href = webLink(server.address, server.game);
+    play.setAttribute("aria-label", `Play on ${server.name}`);
+    play.append(symbol("play-go"), "Play");
+    cell.append(play);
+    return cell;
+  }
   const menu = element("div", css.menu);
   menu.id = `play-menu-${++menus}`;
   menu.popover = "auto";
@@ -153,8 +169,9 @@ function closeMenus(): void {
 }
 
 /** The map's name on a tile coloured by its type, for a map without a picture or one that didn't load. */
-function nameTileOf(map: string): HTMLSpanElement {
-  const { kind, tag, name } = nameTile(map);
+function nameTileOf(map: string, game: ListedGame): HTMLSpanElement {
+  // Counter-Strike's prefixes say the map's type. Another game's names have none, and take the game's colour.
+  const { kind, tag, name } = game === "cs16" ? nameTile(map) : { kind: game, tag: "", name: map };
   const tile = element("span", `${css.thumb} ${css.tile}`);
   tile.dataset.kind = kind;
   tile.style.setProperty("--chars", String(name.length));
@@ -165,9 +182,9 @@ function nameTileOf(map: string): HTMLSpanElement {
 }
 
 /** The map's thumbnail: its picture, loaded when the row scrolls near, or its name tile. */
-function thumbnail(map: string): HTMLElement {
-  const picture = mapPicture(map, "thumb", PICTURES);
-  if (!picture) return nameTileOf(map);
+function thumbnail({ map, game }: ListedGameServer): HTMLElement {
+  const picture = game === "cs16" ? mapPicture(map, "thumb", PICTURES) : undefined;
+  if (!picture) return nameTileOf(map, game);
   const image = element("img", css.thumb);
   image.src = picture.src;
   image.alt = "";
@@ -175,12 +192,12 @@ function thumbnail(map: string): HTMLElement {
   image.height = THUMB.height;
   image.loading = "lazy";
   image.decoding = "async";
-  image.addEventListener("error", () => image.replaceWith(nameTileOf(map)), { once: true });
+  image.addEventListener("error", () => image.replaceWith(nameTileOf(map, game)), { once: true });
   return image;
 }
 
 function row(
-  server: ListedServer,
+  server: ListedGameServer,
   flags: ReturnType<typeof countryFlags>,
   onMenuClosed: () => void,
 ): HTMLTableRowElement {
@@ -189,7 +206,7 @@ function row(
   const name = element("td", css.name);
   const identity = element("span", css.identity);
   const mode = element("span", css.mode);
-  mode.append(symbol(`mode-${server.mode}`), MODES[server.mode]);
+  mode.append(symbol(`mode-${server.mode}`), modeText(server));
   identity.append(flags.button(server.country), element("strong", undefined, server.name), mode);
   name.append(identity);
 
@@ -205,7 +222,7 @@ function row(
 
   const map = element("td", css.map);
   const mapLine = element("span");
-  mapLine.append(thumbnail(server.map), element("span", undefined, server.map));
+  mapLine.append(thumbnail(server), element("span", undefined, server.map));
   map.append(mapLine);
 
   const address = element("td", css.address);
@@ -217,10 +234,46 @@ function row(
   return tr;
 }
 
+/** A game's block on the page: its count, its rows, the line in place of them, and its Fold button. */
+function blockView(game: ListedGame) {
+  const root = document.querySelector<HTMLElement>(`[data-block="${game}"]`);
+  const online = root?.querySelector<HTMLElement>("[data-online]");
+  const rows = root?.querySelector<HTMLTableSectionElement>("[data-rows]");
+  const table = rows?.closest("table");
+  const note = root?.querySelector<HTMLElement>("[data-note]");
+  const button = root?.querySelector<HTMLButtonElement>("[data-fold]");
+  const text = button?.querySelector<HTMLElement>("[data-fold-text]");
+  const body = button && document.getElementById(button.getAttribute("aria-controls") ?? "");
+  const link = document.querySelector<HTMLElement>(`[data-people="${game}"]`);
+  if (!root || !online || !rows || !table || !note || !button || !text || !body || !link) return undefined;
+
+  const fold = (folded: boolean) => {
+    body.hidden = folded;
+    button.setAttribute("aria-expanded", String(!folded));
+    text.textContent = folded ? "Show ▾" : "Fold ▴";
+  };
+  fold(false);
+  button.addEventListener("click", () => fold(!body.hidden));
+  return {
+    root,
+    rows,
+    /** The count beside the game's link at the top, which shows even while its block doesn't. */
+    link,
+    unfold: () => fold(false),
+    show(block: Block | undefined, rowOf: (server: ListedGameServer) => HTMLTableRowElement) {
+      root.hidden = !block;
+      if (!block) return rows.replaceChildren();
+      online.textContent = `${count(block.online.people, "player")} on ${count(block.online.servers, "server")}`;
+      rows.replaceChildren(...block.servers.map(rowOf));
+      table.hidden = block.servers.length === 0;
+      note.textContent = block.note;
+    },
+  };
+}
+
 const modeLabel = (mode: ModeFilter): string => (mode === "all" ? "All modes" : MODES[mode]);
 
 export function start(): void {
-  const rows = document.querySelector<HTMLTableSectionElement>("[data-rows]");
   const message = document.querySelector<HTMLElement>("[data-message]");
   const updated = document.querySelector<HTMLElement>("[data-updated]");
   const query = document.querySelector<HTMLInputElement>("[data-query]");
@@ -230,18 +283,32 @@ export function start(): void {
   const hideFull = document.querySelector<HTMLInputElement>("[data-hide-full]");
   const refresh = document.querySelector<HTMLButtonElement>("[data-refresh]");
   const sortButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-sort-by]")];
-  if (!rows || !message || !updated || !query || !modeSelect || !sortSelect || !hideEmpty || !hideFull || !refresh) {
+  const views = GAME_ORDER.flatMap((game) => {
+    const block = blockView(game);
+    return block ? [{ game, ...block }] : [];
+  });
+  if (
+    views.length !== GAME_ORDER.length ||
+    !message ||
+    !updated ||
+    !query ||
+    !modeSelect ||
+    !sortSelect ||
+    !hideEmpty ||
+    !hideFull ||
+    !refresh
+  ) {
     return;
   }
 
   const flags = countryFlags(() => symbol("country-unknown"));
-  let list: ServerList | undefined;
+  let list: GameServerList | undefined;
   let loading: AbortController | undefined;
   let view: View = readView(location.search);
   // A refresh that came while a Play menu was open, shown once it closes, so the menu isn't pulled from under the
   // player.
   let held = false;
-  const menuOpen = () => rows.querySelector(":popover-open") !== null;
+  const menuOpen = () => views.some(({ rows }) => rows.querySelector(":popover-open") !== null);
   const afterMenu = () => {
     if (!held) return;
     held = false;
@@ -262,7 +329,7 @@ export function start(): void {
 
   /** The headers' arrows and aria-sort, and the phone's drop-down, for the current sort. */
   const showSort = () => {
-    document.querySelector("th[aria-sort]")?.removeAttribute("aria-sort");
+    for (const th of document.querySelectorAll("th[aria-sort]")) th.removeAttribute("aria-sort");
     for (const button of sortButtons) {
       const on = button.dataset.sortBy === view.sort.key;
       if (on) button.closest("th")?.setAttribute("aria-sort", view.sort.dir === "asc" ? "ascending" : "descending");
@@ -274,15 +341,23 @@ export function start(): void {
   };
 
   const showModes = () => {
-    const choices = modeChoices(list?.servers ?? [], filters());
-    modeSelect.replaceChildren(
-      ...choices.map(({ mode, count: n }) => {
-        // Counts once the list is in; before that, just the names.
-        const option = element("option", undefined, list ? `${modeLabel(mode)} (${n})` : modeLabel(mode));
-        option.value = mode;
-        return option;
-      }),
-    );
+    // Each game's modes under its name. The choices come in the games' order, so a new name starts a new group.
+    const groups = new Map<ListedGame, HTMLOptGroupElement>();
+    modeSelect.replaceChildren();
+    for (const { mode, count: n } of modeChoices(list?.servers ?? [], filters())) {
+      // Counts once the list is in; before that, just the names.
+      const option = element("option", undefined, list ? `${modeLabel(mode)} (${n})` : modeLabel(mode));
+      option.value = mode;
+      const game = gameOfMode(mode);
+      let group = game && groups.get(game);
+      if (game && !group) {
+        group = element("optgroup");
+        group.label = GAMES[game].name;
+        groups.set(game, group);
+        modeSelect.append(group);
+      }
+      (group ?? modeSelect).append(option);
+    }
     modeSelect.value = view.mode;
   };
 
@@ -290,12 +365,18 @@ export function start(): void {
     showSort();
     showModes();
     if (!list) return;
-    const shown = visible(list.servers, filters(), view.sort);
+    const { servers } = list;
+    const shown = blocks(servers, filters(), view.sort);
     flags.hide();
-    rows.replaceChildren(...shown.map((server) => row(server, flags, afterMenu)));
-    if (list.servers.length === 0) say("No servers online right now. Host one, and it shows up here.");
-    else if (shown.length === 0) say(`None of the ${count(list.servers.length, "server")} match.`);
-    else say("");
+    for (const block of views) {
+      const online = totals(servers.filter((server) => server.game === block.game));
+      block.link.textContent = count(online.people, "player");
+      block.show(
+        shown.find(({ game }) => game === block.game),
+        (server) => row(server, flags, afterMenu),
+      );
+    }
+    say("");
   };
 
   /** A new mode or sort: shown at once, and kept in the address for links and the back button's page. */
@@ -315,10 +396,13 @@ export function start(): void {
     loading = controller;
     refresh.disabled = true;
     try {
+      const first = !list;
       list = await fetchServers(controller.signal);
       showLive(list);
       if (menuOpen()) held = true;
       else render();
+      // The blocks show with their servers, so an address that names one can only be followed now.
+      if (first) reveal(location.hash)?.scrollIntoView();
       tick();
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -345,6 +429,18 @@ export function start(): void {
       const key = button.dataset.sortBy;
       if (isSortKey(key)) change({ sort: toggleSort(view.sort, key) });
     });
+  }
+  // A link to a game shows its block, folded away or hidden by the other game's mode as it may be.
+  const reveal = (hash: string): HTMLElement | undefined => {
+    const block = views.find(({ root }) => `#${root.id}` === hash);
+    if (!block) return undefined;
+    if (block.root.hidden && list) change({ mode: "all" });
+    block.unfold();
+    return block.root;
+  };
+  for (const { root } of views) {
+    const link = document.querySelector<HTMLAnchorElement>(`a[href="#${root.id}"]`);
+    link?.addEventListener("click", () => reveal(`#${root.id}`));
   }
   refresh.addEventListener("click", () => void load());
   window.addEventListener("scroll", closeMenus, { capture: true, passive: true });

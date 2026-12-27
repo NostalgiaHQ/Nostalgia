@@ -12,7 +12,7 @@ import {
   statusResponse
 } from '../src/main/registry.ts'
 import { MODE_PLUGINS, modeOf } from '../src/games/cs16/modes.ts'
-import { GAME_MODES } from '../src/shared/modes.ts'
+import { CS16_MODES } from '../src/shared/modes.ts'
 import { catalog } from '../src/games/cs16/amxx.ts'
 import { defaults } from '../src/main/config.ts'
 import type { LogLevel } from '../src/shared/types.ts'
@@ -23,6 +23,7 @@ const status: Status = {
   players: 10,
   bots: 8,
   slots: 16,
+  game: 'cs16',
   mode: 'classic',
   version: '0.1.0'
 }
@@ -101,7 +102,16 @@ test('the status names the game mode from the plugins, and only exists while the
   assert.equal(statusOf({ status: 'Starting' }, settings, '0.1.0'), undefined)
   assert.deepEqual(
     statusOf({ status: 'Online', name: 'Mine', map: 'de_nuke', players: 3, bots: 1, slots: 12 }, settings, '0.1.0'),
-    { name: 'Mine', map: 'de_nuke', players: 3, bots: 1, slots: 12, mode: modeOf(settings), version: '0.1.0' }
+    {
+      name: 'Mine',
+      map: 'de_nuke',
+      players: 3,
+      bots: 1,
+      slots: 12,
+      game: 'cs16',
+      mode: modeOf(settings),
+      version: '0.1.0'
+    }
   )
 })
 
@@ -111,11 +121,11 @@ test('every game mode plugin names the mode it reports, by an id frag16.com know
   for (const id of modePlugins) {
     const mode = modeOf({ amxx: { enabled: true, plugins: ['statsx', id], options: {} } })
     assert.notEqual(mode, 'classic')
-    assert.ok(GAME_MODES.includes(mode), `${id} reports ${mode}`)
+    assert.ok(CS16_MODES.includes(mode), `${id} reports ${mode}`)
   }
   assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'welcome'], options: {} } }), 'classic')
   // Released servers send these ids: they never change, and new modes only add to them.
-  assert.deepEqual(GAME_MODES, ['classic', 'zombie', 'war3', 'csdm', 'gungame'])
+  assert.deepEqual(CS16_MODES, ['classic', 'zombie', 'war3', 'csdm', 'gungame'])
 })
 
 test('the status reply answers only its own path, with the nonce it was sent', () => {

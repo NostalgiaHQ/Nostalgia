@@ -11,7 +11,7 @@ import {
   type Settings,
   type Snapshot
 } from '../shared/types.ts'
-import { type GameId, GAMES } from '../shared/games.ts'
+import { type GameId, GAMES, requireLicence } from '../shared/games.ts'
 import type { AdvertStore } from './advert-store.ts'
 import type { Channel, GameControl, Log } from '../games/driver.ts'
 import { defaults, lanAddress, saveAndRefresh, saveSettings, validate } from './config.ts'
@@ -150,7 +150,7 @@ export function createController(host: Host) {
   const shared = host.services
   const registration = () => shared?.registration(running().port) ?? {}
   const status = () => {
-    const value = statusOf(server.state, running(), host.version ?? 'dev')
+    const value = statusOf(server.state, running(), host.version ?? 'dev', control.status?.())
     return value && { ...value, ...registration() }
   }
   const served = (folder = pack()) => control.served(folder)
@@ -180,19 +180,22 @@ export function createController(host: Host) {
   async function serve({ port, lan, listed }: Settings): Promise<void> {
     serving = port
     const { own, packFiles } = served()
-    const context =
-      host.directDir && listed && host.registry
-        ? {
-            dir: host.directDir,
+    // Only a listed server has anything for frag16.com's play page.
+    const dir = listed && host.registry ? host.directDir : undefined
+    const site = !dir
+      ? undefined
+      : control.site
+        ? control.site()
+        : {
+            dir,
             game: running().folder,
             server: own,
             pack: packFiles,
             running: () => playServer({ state: server.state, settings: running() })
           }
-        : undefined
     const bind = lan ? '0.0.0.0' : '127.0.0.1'
     const open = shared
-      ? await shared.attach(port, bind, routes, context, registry.refresh, host.install === 'docker').then(
+      ? await shared.attach(port, bind, routes, site, registry.refresh, host.install === 'docker').then(
           () => true,
           () => false
         )
@@ -204,7 +207,7 @@ export function createController(host: Host) {
       if (listed) await registry.blocked(tcp)
       return
     }
-    if ((context || host.install === 'docker') && shared && !shared.available(port))
+    if ((site || host.install === 'docker') && shared && !shared.available(port))
       server.log(`Web play is unavailable. Check UDP port ${shared.port} and the server installation.`, 'error')
     updateDownloads()
     if (listed) await registry.online(port, registration)
@@ -250,6 +253,7 @@ export function createController(host: Host) {
   const snapshot = (): Snapshot =>
     ({
       servicePort: shared?.port,
+      game: settings.game,
       settings,
       maps: control.maps(settings),
       mapPack: packs.view(pack()),
@@ -374,7 +378,8 @@ export function createController(host: Host) {
       await packs.refresh()
       return snapshot()
     },
-    downloadGame: async () => {
+    downloadGame: async licence => {
+      requireLicence(settings.game, licence)
       const shared = sharedData
       if (shared) {
         if (driver.hasData(settings.folder)) return snapshot()
@@ -444,6 +449,8 @@ export function createController(host: Host) {
     settings: () => settings,
     /** Its place on frag16.com's list while it's online and listed. */
     listing: () => registry.listing(),
+    /** It runs on older game files than its folder has now. */
+    stale: () => control.stale?.() ?? false,
     installed: () => driver.runtime.installed(root),
     installing: () => !!installation,
     /** A download or the game server is running. */

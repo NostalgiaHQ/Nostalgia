@@ -50,7 +50,9 @@ import {
   toggle,
   uptime
 } from '../src/renderer/view.ts'
+import { playPages } from '../src/renderer/play-pages.ts'
 import { setupView, showSetup } from '../src/renderer/setup-view.ts'
+import { GAMES } from '../src/shared/games.ts'
 import { needsSetup } from '../src/renderer/store.ts'
 import type { Bots } from '../src/games/cs16/settings.ts'
 import type { ServerState } from '../src/shared/types.ts'
@@ -639,7 +641,7 @@ test('the first-run window shows until the engine and the game data are here, an
   assert.equal(showSetup({ installed: false, gameData: found }), true)
   assert.equal(showSetup({ installed: true, gameData: found }), false)
 
-  const data = { installed: true, gameData: missing, folder: '/data/game' }
+  const data = { installed: true, gameData: missing, folder: '/data/game', files: GAMES.cs16.files }
   const web = { web: true, progress: null }
   const idle = setupView(data, web)
   assert.deepEqual([idle.download, idle.browse, idle.canOpen, idle.engineDone], [true, false, false, true])
@@ -656,8 +658,34 @@ test('the first-run window shows until the engine and the game data are here, an
   assert.match(noSteam.note, /^This image can't download it: mount/)
 })
 
+test("the first-run window uses the words of the server's game", () => {
+  const data = {
+    installed: true,
+    gameData: { found: false, steam: false, downloading: false },
+    folder: '/data/quake3',
+    files: GAMES.quake3.files
+  }
+  const web = setupView(data, { web: true, progress: null })
+  assert.equal(web.engineNote, "ioquake3's server and its game code.")
+  assert.equal(
+    web.note,
+    "This image can't download it: mount a folder that holds baseq3 (the full game) or demoq3 (the demo) at " +
+      '/data/quake3 and reload.'
+  )
+  assert.equal(web.download, false)
+  assert.equal(
+    setupView(data, { web: false, progress: null }).note,
+    'Choose a folder that holds baseq3 (the full game) or demoq3 (the demo).'
+  )
+})
+
 test('the desktop app installs the engine itself and lets the host browse for the game', () => {
-  const data = { installed: false, gameData: { found: false, steam: false, downloading: false }, folder: '' }
+  const data = {
+    installed: false,
+    gameData: { found: false, steam: false, downloading: false },
+    folder: '',
+    files: GAMES.cs16.files
+  }
   const view = setupView(data, { web: false, progress: null })
   assert.deepEqual([view.install, view.browse, view.download, view.canOpen], [true, true, false, false])
   assert.match(setupView(data, { web: false, progress: null, busy: 'engine' }).engineNote, /^Downloading/)
@@ -712,11 +740,16 @@ test('the Network choice turns into the LAN and listing settings and back, with 
   for (const access of ['local', 'lan', 'internet'] as const) assert.equal(accessOf(networkOf(access)), access)
   assert.deepEqual(networkOf('internet'), { lan: true, listed: true })
   assert.deepEqual(networkOf('local'), { lan: false, listed: false })
-  assert.equal(accessNote('local', 27015), undefined)
-  assert.match(accessNote('lan', 27015) ?? '', /all IPv4 interfaces/)
+  assert.equal(accessNote('local', 27015, GAMES.cs16), undefined)
+  assert.match(accessNote('lan', 27015, GAMES.cs16) ?? '', /all IPv4 interfaces/)
   assert.match(
-    accessNote('internet', 27016) ?? '',
+    accessNote('internet', 27016, GAMES.cs16) ?? '',
     /frag16\.com and Xash3D's master servers.*UDP port 27016.*27023 on TCP and UDP/
+  )
+  assert.match(
+    accessNote('internet', 27960, GAMES.quake3) ?? '',
+    /^Lists the server on frag16\.com, and lets anyone join\..*UDP port 27960/,
+    'a Quake III Arena server is on no other list'
   )
 })
 
@@ -797,4 +830,23 @@ test('the engine row installs, updates when the build is outdated, and waits for
   assert.equal(engineView(old, { ...idle, other: true }).button?.disabled, true)
   assert.deepEqual(engineView(old, { ...idle, downloading: true }).button, { label: 'Updating…', disabled: true })
   assert.deepEqual(engineView(none, { ...idle, downloading: true }).button, { label: 'Installing…', disabled: true })
+})
+
+test('each server is asked whether it has a play page, once: one game has it and another has none', async () => {
+  const asked: string[] = []
+  let offline = true
+  const has = playPages(async url => {
+    asked.push(url)
+    if (url.includes('/servers/3/') && offline) throw Error('offline')
+    return url.includes('/servers/1/')
+  })
+  assert.equal(await has('/servers/1/'), true)
+  assert.equal(await has('/servers/2/'), false, "a server without one doesn't borrow the first server's answer")
+  assert.deepEqual(await Promise.all([has('/servers/1/'), has('/servers/2/')]), [true, false])
+  assert.deepEqual(asked, ['/servers/1/play/', '/servers/2/play/'])
+  // A request that failed says nothing about the server, so it is made again.
+  assert.equal(await has('/servers/3/'), false)
+  offline = false
+  assert.equal(await has('/servers/3/'), false)
+  assert.equal(asked.filter(url => url === '/servers/3/play/').length, 2)
 })

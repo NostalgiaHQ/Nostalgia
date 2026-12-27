@@ -1,0 +1,93 @@
+import { describe, expect, it, vi } from "vitest";
+import { commandQueue, type EngineFiles, type EngineOptions, packetQueue, startEngine } from "./engine";
+
+const packet = (...bytes: number[]) => Uint8Array.from(bytes).buffer;
+
+describe("packets for the engine", () => {
+  it("are taken in order, into the engine's memory, until none waits", () => {
+    const queue = packetQueue();
+    queue.push(packet(1, 2));
+    queue.push(packet(3));
+    const heap = new Uint8Array(8);
+    expect(queue.take(heap, 4, 4)).toBe(2);
+    expect([...heap]).toEqual([0, 0, 0, 0, 1, 2, 0, 0]);
+    expect(queue.take(heap, 0, 4)).toBe(1);
+    expect(queue.take(heap, 0, 4)).toBe(0);
+  });
+
+  it("pass over one the engine has no room for, instead of stopping at it", () => {
+    const queue = packetQueue();
+    queue.push(packet(1, 2, 3));
+    queue.push(packet());
+    queue.push(packet(9));
+    const heap = new Uint8Array(4);
+    expect(queue.take(heap, 0, 2)).toBe(1);
+    expect(heap[0]).toBe(9);
+  });
+
+  it("lose the oldest while a hidden tab takes none", () => {
+    const queue = packetQueue(3);
+    for (let i = 1; i <= 50; i++) queue.push(packet(i));
+    const heap = new Uint8Array(1);
+    const taken: number[] = [];
+    while (queue.take(heap, 0, 1)) taken.push(heap[0]!);
+    expect(taken).toEqual([48, 49, 50]);
+  });
+});
+
+describe("commands for the engine", () => {
+  it("go one at a time, and an empty answer ends a frame", () => {
+    const frame = vi.fn();
+    const queue = commandQueue(frame);
+    queue.run("set a 1", "vid_restart");
+    expect([queue.next(), queue.next()]).toEqual(["set a 1", "vid_restart"]);
+    expect(frame).not.toHaveBeenCalled();
+    expect(queue.next()).toBeUndefined();
+    expect(frame).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("starting the engine", () => {
+  it("hands each pack over without a copy, in the folder the server reads", async () => {
+    const files = new Map([["pak0.pk3", new Uint8Array([1])]]);
+    const pack = files.get("pak0.pk3");
+    const made: unknown[][] = [];
+    const FS: EngineFiles = {
+      mkdirTree: (path) => void made.push([path]),
+      writeFile: (path, data, options) => void made.push([path, data, options]),
+    };
+    let options: EngineOptions | undefined;
+    const line = vi.fn();
+    const canvas = new EventTarget();
+    const onGraphicsLost = vi.fn();
+    await startEngine(
+      {
+        start: async (given) => {
+          options = given;
+          for (const run of given.preRun) run({ FS });
+        },
+        code: {} as WebAssembly.Module,
+      },
+      canvas as unknown as HTMLCanvasElement,
+      { width: 1728, height: 1080 },
+      { base: "demoq3", files },
+      {
+        line,
+        onGraphicsLost,
+        netSend: () => {},
+        netRecv: () => 0,
+        nextCommand: () => undefined,
+        onState: () => {},
+        onAbort: () => {},
+        onExit: () => {},
+      },
+    );
+    expect(made).toEqual([["/demoq3"], ["/demoq3/pak0.pk3", pack, { canOwn: true }]]);
+    expect(files.size).toBe(0);
+    expect(options?.arguments).toContain("demoq3");
+    options?.printErr("said");
+    expect(line).toHaveBeenCalledWith("said");
+    canvas.dispatchEvent(new Event("webglcontextlost"));
+    expect(onGraphicsLost).toHaveBeenCalledTimes(1);
+  });
+});

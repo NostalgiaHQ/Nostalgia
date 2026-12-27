@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quake 3 play page · Frag16 design options</title>
+<!-- Three options for the page around the Quake 3 canvas: before you play, loading, in game and the Esc menu, each at
+     desktop and phone size. The script at the end draws every mockup twice from one template (desktop and phone).
+     The grey block stands for the game's canvas; no game artwork is used. Rows have ids (a-before, b-loading ...). -->
+<style>
+/* ---------- The page ---------- */
+:root{color-scheme:light dark;--pg:light-dark(#f3f3f0,#0c0d10);--ink:light-dark(#17181a,#fafafa);--soft:light-dark(#44474c,#c9c9d1);
+  --rule:light-dark(rgb(0 0 0 / 14%),rgb(255 255 255 / 14%));--tint:light-dark(rgb(0 0 0 / 5%),rgb(255 255 255 / 8%));
+  --paper:light-dark(#fff,#15161a);--gold:light-dark(#6c5d00,#d2c35c);--pick:light-dark(#17181a,#fafafa);--on-pick:light-dark(#fff,#141416)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--pg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+.w{max-width:1480px;margin:0 auto;padding-inline:max(3vw,16px)}
+header{padding-block:clamp(28px,4vw,56px) 8px}
+h1{font-size:clamp(30px,4.2vw,50px);line-height:1.05;letter-spacing:-.025em;font-weight:600}
+h2{font-size:clamp(24px,2.8vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h3{font-size:18px;font-weight:600}
+p{color:var(--soft);max-width:76ch}
+h1+p{margin-top:14px;font-size:17px}
+.tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:0;padding:3px 10px;border-radius:99px;background:var(--pick);color:var(--on-pick);vertical-align:middle;margin-left:8px}
+.sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.sum{display:grid;align-content:start;gap:8px;padding:20px 22px;border:1px solid var(--rule);border-radius:18px;background:var(--paper);color:inherit;text-decoration:none}
+.sum:hover{border-color:var(--ink)}
+.sum.best{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.sum h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sum h3 i,.opt h2 i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--gold);color:var(--pg);font:700 16px/1 system-ui,sans-serif;font-style:normal;flex:none}
+.sum p{font-size:15px}
+.sum p b{color:var(--ink);font-weight:600}
+.rec{margin-top:16px;padding:20px 22px;border-radius:18px;background:var(--tint);border:1px solid var(--rule)}
+.rec h3{margin-bottom:6px}
+.rec p{max-width:110ch}
+.rec p+p{margin-top:8px}
+.same{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;padding:4px 2px 0}
+.same li{list-style:none;font-size:14.5px;color:var(--soft);padding-top:12px;border-top:1px solid var(--rule)}
+.same b{display:block;color:var(--ink);font-weight:600}
+.tools{position:sticky;top:0;z-index:9;margin-top:28px;background:color-mix(in srgb,var(--pg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-block:1px solid var(--rule)}
+.tools .w{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:10px}
+.pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pills span{font-size:14px;color:var(--soft);margin-right:4px}
+.pills button{font:500 14px/1 system-ui,sans-serif;color:var(--ink);background:var(--tint);border:1px solid var(--rule);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+.pills button:hover{border-color:var(--ink)}
+.pills button[aria-pressed=true]{background:var(--pick);color:var(--on-pick);border-color:var(--pick)}
+.pills button:focus-visible,.sum:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.pills.end{margin-left:auto}
+.opt{padding-block:clamp(28px,3.6vw,52px) 8px}
+.opt+.opt{border-top:1px solid var(--rule)}
+.opt h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.opt h2 i{width:38px;height:38px;font-size:20px;border-radius:10px}
+.opt h2+p{margin-top:10px}
+.row{margin-top:34px;scroll-margin-top:76px}
+.row h3{margin-bottom:12px}
+.row h3 span{display:inline-block;min-width:1.5em;color:var(--gold);font-variant-numeric:tabular-nums}
+.frames>div>p{margin-top:12px;font-size:15px}
+.frames{display:grid;grid-template-columns:minmax(0,1120fr) minmax(0,360fr);gap:24px;align-items:start}
+.screen{position:relative;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--rule),0 30px 70px -34px rgb(0 0 0 / 60%)}
+.screen.desk{aspect-ratio:1120/630;border-radius:clamp(8px,1vw,14px)}
+.screen.phone{aspect-ratio:360/720;border-radius:clamp(18px,2.4vw,30px)}
+.small{font-size:14px;padding-block:28px 56px;max-width:110ch}
+@media (max-width:1000px){.sums{grid-template-columns:minmax(0,1fr)}.same{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .frames{grid-template-columns:minmax(0,1fr)}
+  .screen.phone{width:min(360px,100%);margin-inline:auto;order:-1}
+  .pills.end{margin-left:0}.same{grid-template-columns:minmax(0,1fr)}
+  .tools{position:static}html{scroll-padding-top:12px}.row{scroll-margin-top:12px}
+}
+body[data-show=a] .opt:not(#a),body[data-show=b] .opt:not(#b),body[data-show=c] .opt:not(#c){display:none}
+
+/* ---------- Every mockup ---------- */
+.view{position:absolute;left:0;top:0;width:1120px;height:630px;overflow:hidden;isolation:isolate;zoom:var(--z,1);text-align:left}
+.view.ph{width:360px;height:720px}
+.view *{margin:0}
+.view p{color:inherit;max-width:none}
+:where(.view) :where(button,input){font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0}
+:where(.view) :where(button,input[type=range]){cursor:pointer}
+.view svg{flex:none;display:block}
+.view .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.view .mark{width:22px;height:22px}
+.view .sl{display:inline-flex;align-items:center;gap:8px}
+.view .sl output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.view input[type=range]{-webkit-appearance:none;appearance:none;width:var(--sl-w,140px);height:24px}
+.view input[type=range]::-webkit-slider-runnable-track{height:var(--tr-h);border-radius:var(--tr-r);background:linear-gradient(90deg,var(--tr-on) var(--p),var(--tr-off) var(--p));box-shadow:var(--tr-s,none)}
+.view input[type=range]::-moz-range-track{height:var(--tr-h);border-radius:var(--tr-r);background:linear-gradient(90deg,var(--tr-on) var(--p),var(--tr-off) var(--p));box-shadow:var(--tr-s,none)}
+.view input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--th-w);height:var(--th-h);margin-top:calc((var(--tr-h) - var(--th-h)) / 2);border-radius:var(--th-r);background:var(--th-bg);border:var(--th-b,0);box-shadow:var(--th-s,none)}
+.view input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--th-w);height:var(--th-h);border-radius:var(--th-r);background:var(--th-bg);border:var(--th-b,0);box-shadow:var(--th-s,none)}
+/* The game's canvas: a plain block. The game draws everything inside it. */
+.cv{position:absolute;inset:0;display:grid;place-items:center;padding:24px;color-scheme:dark;
+  background:repeating-linear-gradient(135deg,rgb(255 255 255 / 3%) 0 2px,transparent 2px 14px),
+    linear-gradient(90deg,transparent 12%,#3a4048 12% 27%,transparent 27% 66%,#30353c 66% 90%,transparent 90%) 0 22%/100% 30% no-repeat,
+    linear-gradient(#4b525b,#2c3138 52%,#15171a 52%,#22262b);
+  color:#c3c8ce;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.cv p{max-width:300px;padding:14px 20px;border:1px dashed rgb(255 255 255 / 34%);border-radius:8px;background:rgb(13 14 16 / 78%)}
+.cv b{display:block;color:#e6e8ea;font-weight:600;font-size:14px}
+.cv.left{padding-right:396px}.ph .cv.left{padding:24px 24px 500px}
+
+/* ---------- A: Retro Panel, the Counter-Strike play page's shell ---------- */
+.A{--bg:#3e4637;--panel:#4c5844;--panel-2:#56624e;--rowc:#46503f;--hi:#8c9a80;--lo:#292e24;--inner:#6b7a60;--text:#e2e8db;--bright:#fff;
+  --text-2:#cbd3c1;--accent:#c4b550;--accent-text:#d2c35c;--on-accent:#1e2119;--sel:#65663b;--good:#a9c76c;--bad:#d4623f;
+  --ui:Tahoma,Verdana,"DejaVu Sans","Segoe UI",sans-serif;--title:Verdana,Tahoma,sans-serif;--mono:"Courier New",Courier,monospace;
+  --tr-h:8px;--tr-r:0;--tr-on:var(--accent);--tr-off:var(--bg);--tr-s:inset 1px 1px var(--lo),inset -1px -1px var(--hi);
+  --th-w:12px;--th-h:20px;--th-r:0;--th-bg:var(--panel-2);--th-b:1px solid;--th-s:inset 1px 1px var(--hi),inset -1px -1px var(--lo);
+  color-scheme:dark;background:#000;color:var(--text);font:13px/1.35 var(--ui)}
+.A :focus-visible{outline:2px solid var(--accent-text);outline-offset:2px}
+.A kbd{font:11px var(--ui);padding:1px 4px;border:1px solid currentColor;opacity:.78}
+.A .survey{position:absolute;inset:0;background:repeating-linear-gradient(rgb(0 0 0 / 14%) 0 1px,transparent 1px 3px),radial-gradient(ellipse,rgb(21 27 16 / 25%),rgb(11 15 9 / 82%)),
+  linear-gradient(rgb(255 255 255 / 6%) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgb(255 255 255 / 6%) 1px,transparent 1px) 0 0/44px 44px,#2f372a}
+.A .win{position:absolute;left:50%;top:50%;translate:-50% -50%;width:650px;display:flex;flex-direction:column;background:var(--panel);border:1px solid;
+  border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:4px 4px rgb(9 14 8 / 30%),0 24px 70px rgb(8 12 6 / 33%)}
+.A .bar{display:flex;align-items:center;gap:9px;height:34px;flex:none;padding:0 6px 0 10px;background:var(--accent);color:var(--on-accent)}
+.A .bar strong{white-space:nowrap}
+.A .bar small{font-size:12px;opacity:.85;margin-left:4px}
+.A .close{margin-left:auto;display:grid;place-items:center;width:23px;height:22px;background:rgb(255 255 255 / 26%);border:1px solid;border-color:rgb(255 255 255 / 53%) rgb(0 0 0 / 40%) rgb(0 0 0 / 40%) rgb(255 255 255 / 53%)}
+.A .close .i{width:15px;height:15px}
+.A .close:focus-visible,.A .primary:focus-visible,.A .resume:focus-visible{outline-color:var(--on-accent);outline-offset:-4px}
+.A .pane{flex:1;padding:16px 22px 18px;overflow:auto}
+.A .label{display:block;margin-bottom:6px;color:var(--bright);font-weight:bold}
+.A .namebox{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;background:var(--bg);border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);color:var(--bright)}
+.A .namebox input{flex:1;height:100%;font-size:14px;font-weight:bold;outline:0}
+.A .namebox small{color:var(--text-2);font-size:11.5px}
+.A .namebox:focus-within{outline:2px solid var(--accent-text);outline-offset:1px}
+.A .group{display:flex;align-items:center;gap:10px;margin:15px 0 7px;color:var(--accent-text);font:bold 11px var(--ui);letter-spacing:.12em;text-transform:uppercase}
+.A .group::after{content:"";flex:1;height:1px;background:var(--inner)}
+.A .set{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;min-height:42px;padding:6px 10px;background:var(--rowc);border-top:1px solid var(--bg)}
+.A .set:first-child{border-top:0}
+.A .lab b{color:var(--bright)}
+.A .lab small{display:block;margin-top:1px;color:var(--text-2);font-size:11.5px}
+.A .cost{display:inline-block;margin-left:5px;padding:0 3px;border:1px solid var(--lo);font-size:9px;line-height:12px;letter-spacing:.04em;color:var(--text-2);vertical-align:1px}
+.A .tiles{display:grid;grid-template-columns:repeat(3,100px);gap:3px}
+.A .tiles button{display:grid;gap:1px;padding:5px 9px 6px;text-align:left;background:var(--panel-2);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);color:var(--text-2)}
+.A .tiles button:hover{background:color-mix(in srgb,var(--panel-2),#fff 9%)}
+.A .tiles b{color:var(--bright);font-size:12.5px}
+.A .tiles small{font-size:11px}
+.A .tiles [aria-checked=true]{background:var(--sel);border-color:var(--lo) var(--hi) var(--hi) var(--lo);color:var(--bright);box-shadow:inset 0 -3px var(--accent)}
+.A .say{grid-column:1/-1;font-size:11.5px;color:var(--text-2)}
+.A .say b{color:var(--bright)}
+.A .sw{position:relative;flex:none;width:40px;height:20px;background:var(--bg);border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.A .sw i{position:absolute;top:1px;left:1px;width:16px;height:16px;background:var(--panel-2);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi)}
+.A .sw[aria-checked=true]{background:var(--sel)}
+.A .sw[aria-checked=true] i{left:21px;background:var(--accent)}
+.A .sl output{color:var(--bright)}
+.A .bottom{display:flex;align-items:center;gap:10px;flex:none;min-height:62px;padding:10px 16px;background:var(--panel-2);border-top:1px solid var(--lo);box-shadow:inset 0 1px var(--inner)}
+.A .join{display:flex;align-items:center;gap:10px;color:var(--text-2);font-size:12px}
+.A .join i{width:60px;height:38px;flex:none;border:1px solid var(--lo);background:linear-gradient(rgb(255 255 255 / 9%) 1px,transparent 1px) 0 0/9px 9px,linear-gradient(90deg,rgb(255 255 255 / 9%) 1px,transparent 1px) 0 0/9px 9px,#2f372a}
+.A .join b{display:block;font:bold 14px var(--mono);color:var(--bright)}
+.A .spacer{flex:1}
+.A .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:37px;min-width:74px;padding:0 12px;white-space:nowrap;background:var(--panel-2);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);color:var(--bright)}
+.A .btn:hover{background:color-mix(in srgb,var(--panel-2),#fff 9%)}
+.A .btn .i{width:15px;height:15px}
+.A .btn.primary{min-width:132px;background:var(--accent);border-color:#f7ecac #70642b #70642b #f7ecac;color:var(--on-accent);font:bold 15px var(--title)}
+.A .btn.primary:hover{background:#dac95b}
+.A .bigmap{position:absolute;inset-inline:16px;top:30%;display:grid;justify-items:center;gap:9px;text-align:center}
+.A .bigmap b{font:bold 58px/1.1 var(--mono);letter-spacing:.04em;color:#fff;text-shadow:3px 3px 0 rgb(0 0 0 / 30%)}
+.A .bigmap small{color:var(--accent-text);font:bold 11px var(--ui);letter-spacing:.14em;text-transform:uppercase}
+.A .bigmap span{max-width:56ch;color:var(--text-2)}
+.A .strip{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:22px;min-height:86px;padding:10px 20px;background:rgb(62 70 55 / 95%);border-top:1px solid var(--hi)}
+.A .srv b{display:block;color:#fff}
+.A .srv small{color:var(--text-2);font-size:11.5px}
+.A .segs,.A .seglab{display:grid;grid-template-columns:1fr 4fr 1.6fr 1fr;gap:3px}
+.A .segs span{height:10px;background:var(--bg);border:1px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.A .segs i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 8px)}
+.A .segs .done i{background:var(--good)}
+.A .seglab{margin-top:4px;font-size:11px;color:var(--text-2);white-space:nowrap}
+.A .seglab .on{color:var(--accent-text);font-weight:bold}
+.A .detail{margin-top:5px;font-size:12.5px;color:var(--bright);font-variant-numeric:tabular-nums}
+.A .who{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+.A .who small{color:var(--text-2);font-size:11.5px}
+.A .who b{color:#fff}
+.A .who .btn{height:26px;min-width:0;margin-left:6px}
+.A .fps{position:absolute;top:12px;left:12px;padding:5px 9px;border-radius:4px;background:rgb(14 16 12 / 74%);color:#dcefb4;font:bold 12.5px var(--mono)}
+.A .corner{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.A .chip{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border-radius:6px;background:rgb(14 16 12 / 74%);box-shadow:0 6px 18px rgb(0 0 0 / 35%);color:#f2f4ee;font:bold 12px var(--ui)}
+.A .chip:hover{background:rgb(14 16 12 / 90%)}
+.A .chip kbd,.A .menu kbd{padding:1px 6px;border:0;border-radius:4px;background:rgb(255 255 255 / 13%);color:var(--text-2);font:bold 10.5px var(--mono);opacity:1;white-space:nowrap}
+.A .cover{position:absolute;inset:0;display:flex;padding:16px;overflow:auto;background:repeating-linear-gradient(0deg,rgb(0 0 0 / 16%) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 46%,rgb(24 28 19 / 38%),rgb(8 10 6 / 72%));
+  -webkit-backdrop-filter:blur(14px) saturate(.7);backdrop-filter:blur(14px) saturate(.7)}
+.A .menu{display:grid;justify-items:center;gap:14px;width:min(540px,100%);margin:auto;font-size:12px;text-align:center}
+.A .menu :focus-visible{outline-color:#fff}
+.A .live{display:inline-flex;align-items:center;gap:12px;padding:5px 14px;border-radius:14px;background:rgb(0 0 0 / 42%);color:var(--text-2);font:12px var(--mono);white-space:nowrap}
+.A .live b{color:#fff}
+.A .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgb(212 98 63 / 25%)}
+.A .whoo b{color:#fff;font:bold 22px var(--title);text-shadow:3px 3px 0 rgb(0 0 0 / 30%)}
+.A .whoo span{margin-left:8px;color:var(--text-2);font:14px var(--mono)}
+.A .resume{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 14px;width:min(440px,100%);padding:14px 22px;border:2px solid;border-color:#efe39a #6e6630 #6e6630 #efe39a;background:var(--accent);box-shadow:3px 3px 0 rgb(0 0 0 / 30%);color:var(--on-accent);text-align:left}
+.A .resume:hover{background:#d0c160}
+.A .resume svg{grid-row:span 2;width:30px;height:30px}
+.A .resume b{font:bold 26px/1.1 var(--title)}
+.A .resume small{grid-column:2;font-size:12px;opacity:.85}
+.A .resume kbd{grid-row:1/span 2;grid-column:3;background:rgb(0 0 0 / 14%);color:var(--on-accent)}
+.A .mtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.A .tile{display:grid;justify-items:center;align-content:start;gap:6px;min-height:86px;padding:16px 6px 10px;background:rgb(86 98 78 / 90%);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);color:#fff;font:12px/1.2 var(--ui)}
+.A .tile:hover{background:#52604a}
+.A .tile svg{width:22px;height:22px;color:var(--accent-text)}
+.A .panel{width:100%;text-align:left;font-size:13px;background:var(--panel);border:1px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:3px 3px 0 rgb(0 0 0 / 30%)}
+.A .ptitle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--lo);color:#fff;font:bold 14px var(--title)}
+.A .now{color:#dcefb4;font:bold 12.5px var(--mono)}
+.A .pfoot{display:flex;justify-content:flex-end;padding:9px 12px;background:var(--panel-2);border-top:1px solid var(--lo)}
+.A .pfoot .btn{height:30px}
+.ph.A .win{inset:0;translate:none;width:auto}
+.ph.A .pane{padding:14px 14px 16px}
+.ph.A .tiles{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ph.A .set{--sl-w:112px}
+.ph.A .bottom{flex-wrap:wrap;padding:10px 14px}
+.ph.A .join{flex:1 1 100%}
+.ph.A .bottom .btn{flex:1}
+.ph.A .bottom .btn.primary{flex:2}
+.ph.A .spacer,.ph.A kbd{display:none}
+.ph.A .bigmap{top:24%}
+.ph.A .bigmap b{font-size:40px}
+.ph.A .strip{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px 16px}
+.ph.A .who{justify-content:flex-start}
+.ph.A .who .btn{margin-left:auto}
+.ph.A .seglab{font-size:10px}
+.ph.A .mtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ph.A .tile{align-content:center;min-height:74px;padding:10px 6px}
+.ph.A .live{gap:8px;padding-inline:10px}
+.ph.A .whoo span{display:block;margin:2px 0 0}
+
+/* ---------- B: the glass of Frag16 Server ---------- */
+.B{--text:light-dark(#18181b,#fafafa);--text-2:light-dark(#3f3f46,#e4e4e7);--muted:light-dark(#52525b,#c2c2ca);
+  --glass:light-dark(rgb(255 255 255 / 88%),rgb(20 20 24 / 52%));--window:light-dark(rgb(255 255 255 / 94%),rgb(26 26 30 / 72%));
+  --line:light-dark(rgb(0 0 0 / 12%),rgb(255 255 255 / 14%));--rowc:light-dark(rgb(0 0 0 / 3%),rgb(255 255 255 / 6%));
+  --hover:light-dark(rgb(0 0 0 / 6%),rgb(255 255 255 / 10%));--on:light-dark(rgb(0 0 0 / 10%),rgb(255 255 255 / 17%));
+  --off:light-dark(rgb(0 0 0 / 24%),rgb(255 255 255 / 20%));--field:light-dark(#fff,rgb(255 255 255 / 7%));
+  --fill:light-dark(#18181b,#fafafa);--on-fill:light-dark(#fff,#141416);--accent:light-dark(#b3411a,#ff9166);
+  --good:light-dark(#0f7a4c,#4ade9b);--bad:light-dark(#b3261e,#ff9d8f);--brand:light-dark(#7c6a00,#d2c35c);
+  --lift:0 2px 4px -2px rgb(0 0 0 / 25%),0 12px 32px -10px light-dark(rgb(0 0 0 / 22%),rgb(0 0 0 / 40%)),inset 0 1px 0 rgb(255 255 255 / 6%);
+  --deep:0 32px 80px -16px rgb(0 0 0 / 65%),inset 0 1px 0 rgb(255 255 255 / 8%);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --tr-h:4px;--tr-r:99px;--tr-on:var(--text);--tr-off:var(--off);--th-w:18px;--th-h:18px;--th-r:50%;--th-bg:#fff;
+  --th-b:1px solid light-dark(rgb(0 0 0 / 30%),transparent);--th-s:0 1px 3px rgb(0 0 0 / 40%);
+  background:light-dark(#ececef,#09090b);color:var(--text);font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.B :focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.B .num{font-variant-numeric:tabular-nums}
+.B kbd{font:500 11px/1 system-ui,sans-serif;padding:3px 6px;border-radius:5px;background:color-mix(in srgb,currentColor 15%,transparent);white-space:nowrap}
+/* The scene: colours only, where the mode's picture will go. In the light theme the server shows no picture. */
+.B .wall{position:absolute;inset:0;background:
+  radial-gradient(60% 80% at 82% 12%,light-dark(transparent,rgb(255 132 72 / 62%)),transparent 62%),
+  radial-gradient(55% 70% at 8% 96%,light-dark(transparent,rgb(150 36 24 / 60%)),transparent 66%),
+  radial-gradient(40% 50% at 48% 58%,light-dark(transparent,rgb(96 60 150 / 30%)),transparent 70%),
+  linear-gradient(160deg,light-dark(#ececef,#33161a),light-dark(#ececef,#110d15) 58%,light-dark(#ececef,#060608))}
+.B .shade{position:absolute;inset:0;background:linear-gradient(90deg,light-dark(transparent,rgb(0 0 0 / 62%)),light-dark(transparent,rgb(0 0 0 / 30%)) 42%,light-dark(transparent,rgb(0 0 0 / 10%)) 72%),
+  linear-gradient(light-dark(transparent,rgb(0 0 0 / 40%)),transparent 22%,transparent 58%,light-dark(transparent,rgb(0 0 0 / 60%)))}
+.B .top{position:absolute;inset:18px 22px auto 26px;display:flex;align-items:center;justify-content:space-between}
+.B .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.B .brand .mark{width:28px;height:28px;color:var(--brand)}
+.B .round{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.B .round:hover{background:var(--on)}
+.B .hero{position:absolute;left:40px;bottom:46px;max-width:540px}
+.B .status{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:15px}
+.B .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--good)}
+.B .name{margin:8px 0 20px;font-size:62px;line-height:1.04;letter-spacing:-.028em;font-weight:600}
+.B .facts{display:flex;gap:38px}
+.B .facts dt{font-size:12.5px;color:var(--muted)}
+.B .facts dd{font-size:19px;font-weight:500;color:var(--text-2)}
+.B .glass{background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6);border:1px solid var(--line);box-shadow:var(--lift)}
+.B .card{position:absolute;right:32px;top:50%;translate:0 -50%;width:408px;display:grid;gap:15px;padding:22px;border-radius:22px}
+.B .h{font-size:17px;font-weight:600}
+.B .f>span{display:block;margin-bottom:5px;font-size:12.5px;color:var(--muted)}
+.B .field{display:block;width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-weight:500}
+.B .res{display:grid;gap:9px}
+.B .r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
+.B .r>b{font-weight:500}
+.B .r small{display:block;font-size:12.5px;color:var(--muted)}
+.B .seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--field);border:1px solid var(--line)}
+.B .seg button{padding:5px 12px;border-radius:7px;color:var(--muted);font-weight:500;white-space:nowrap}
+.B .seg button:hover{color:var(--text)}
+.B .seg [aria-checked=true]{background:var(--on);color:var(--text);box-shadow:inset 0 1px 0 rgb(255 255 255 / 8%),0 1px 3px rgb(0 0 0 / 20%)}
+.B .meter{height:6px;border-radius:99px;background:var(--off);overflow:hidden}
+.B .meter i{display:block;width:var(--m,36%);height:100%;border-radius:inherit;background:var(--accent);transition:width .25s}
+.B .say{font-size:12.5px;line-height:1.4;color:var(--muted)}
+.B .say b{color:var(--text);font-weight:600}
+.B .sw{position:relative;flex:none;width:44px;height:26px;border-radius:99px;background:var(--off);transition:background .2s}
+.B .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / 35%);transition:translate .2s}
+.B .sw[aria-checked=true]{background:var(--accent)}
+.B .sw[aria-checked=true] i{translate:18px}
+.B .sl output{font-weight:500}
+.B .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-weight:500;white-space:nowrap}
+.B .btn:hover{background:var(--on)}
+.B .btn.main{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+.B .btn.main:hover{opacity:.9}
+.B .btn.main:focus-visible{outline-offset:3px}
+.B .btn.big{width:100%;min-height:50px;border-radius:13px;font-size:16px;font-weight:600}
+.B .btn .i{width:16px;height:16px}
+.B .count{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.B .count b{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.B .count b span{font-size:17px;font-weight:500;letter-spacing:0;color:var(--text-2)}
+.B .count em{font-style:normal;font-size:17px;font-weight:500;color:var(--text-2)}
+.B .track{height:8px;border-radius:99px;background:var(--off);overflow:hidden}
+.B .track i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.B .sub{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.B .steps{display:grid;gap:2px;list-style:none;padding:6px;border-radius:14px;background:var(--rowc);border:1px solid var(--line)}
+.B .steps li{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 8px;color:var(--muted)}
+.B .steps li i{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--off)}
+.B .steps li span{margin-left:auto;font-size:13px}
+.B .steps .done{color:var(--text-2)}
+.B .steps .done i{border-color:var(--good);background:var(--good);color:light-dark(#fff,#0b1f16)}
+.B .steps .done .i{width:12px;height:12px;stroke-width:3}
+.B .steps .cur{color:var(--text);font-weight:600;background:var(--on);border-radius:9px}
+.B .steps .cur i{border-color:var(--accent);border-top-color:transparent}
+.B .steps .cur span{font-weight:500}
+.B .keep{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.B .keep.ok{color:var(--text-2)}
+.B .keep.ok .i{color:var(--good);margin-top:1px}
+.B .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.B .hud{color-scheme:dark}
+.B .pill{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:9px;height:32px;padding:0 13px;border-radius:99px;background:rgb(14 14 17 / 80%);border:1px solid rgb(255 255 255 / 14%);color:#fafafa;font:500 12.5px var(--mono)}
+.B .pill i{width:1px;height:12px;background:rgb(255 255 255 / 25%)}
+.B .rounds{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.B .rounds button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgb(14 14 17 / 80%);border:1px solid rgb(255 255 255 / 14%);color:#fafafa}
+.B .rounds button:hover{background:rgb(40 40 46 / 90%)}
+.B .rounds button:focus-visible{outline-color:#fff}
+.B .hint{position:absolute;left:50%;bottom:22px;translate:-50%;display:flex;align-items:center;gap:9px;height:34px;padding:0 14px 0 9px;border-radius:99px;background:rgb(14 14 17 / 80%);border:1px solid rgb(255 255 255 / 14%);color:#fafafa;font-size:13px;white-space:nowrap}
+.B .veil{position:absolute;inset:0;background:rgb(0 0 0 / 38%);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+.B .sheet{position:absolute;left:50%;top:50%;translate:-50% -50%;width:408px;display:grid;gap:15px;padding:22px;border-radius:24px;background:var(--window);border:1px solid var(--line);box-shadow:var(--deep);
+  -webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6)}
+.B .sheet .status{font-size:13.5px}
+.B .sheet .status .dot{background:var(--bad)}
+.B .sheet .t{font-size:28px;line-height:1.1;letter-spacing:-.02em;font-weight:600;margin-top:4px}
+.B .sheet .s{color:var(--muted);font-family:var(--mono);font-size:13px;margin-top:3px}
+.B .list{display:grid;border-radius:14px;border:1px solid var(--line);background:var(--rowc);overflow:hidden}
+.B .list button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;font-weight:500;text-align:left}
+.B .list button+button{border-top:1px solid var(--line)}
+.B .list button:hover{background:var(--hover)}
+.B .list button:focus-visible{outline-offset:-3px;border-radius:13px}
+.B .list small{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+.B .list kbd{margin-left:auto}
+.B .list small+.i{color:var(--muted);width:16px;height:16px}
+.B .list .bad{color:var(--bad)}
+.B .shead{display:flex;align-items:center;gap:8px}
+.B .shead .round{width:36px;height:36px;margin-left:-8px}
+.B .now{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:99px;background:var(--rowc);border:1px solid var(--line);font:500 12.5px var(--mono)}
+.B .now::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good)}
+.ph.B .top{inset:14px 12px auto 16px}
+.ph.B .hero{left:18px;right:18px;top:66px;bottom:auto}
+.ph.B .status{font-size:13.5px}
+.ph.B .name{margin:3px 0 9px;font-size:33px}
+.ph.B .facts{gap:24px}
+.ph.B .facts dd{font-size:15.5px}
+.ph.B .card{left:10px;right:10px;top:auto;bottom:10px;translate:none;width:auto;gap:11px;padding:16px;border-radius:20px}
+.ph.B .card{--sl-w:122px}
+.ph.B .sheet{width:auto;left:10px;right:10px;translate:0 -50%;padding:18px;gap:13px}
+.ph.B .sheet{--sl-w:122px}
+.ph.B kbd{display:none}
+.ph.B .hint{padding-left:14px}
+
+/* ---------- C: straight in ---------- */
+.C{--bgc:light-dark(#f6f6f3,#08090a);--text:light-dark(#17181a,#efefec);--muted:light-dark(#51555a,#a9adb2);--line:light-dark(rgb(0 0 0 / 18%),rgb(255 255 255 / 17%));
+  --field:light-dark(#fff,#141618);--accent:light-dark(#6c5d00,#d2c35c);--fill:light-dark(#17181a,#efefec);--on-fill:light-dark(#fff,#0c0d0e);
+  --rowc:light-dark(rgb(0 0 0 / 5%),rgb(255 255 255 / 7%));--on:light-dark(rgb(0 0 0 / 12%),rgb(255 255 255 / 18%));
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --tr-h:2px;--tr-r:0;--tr-on:var(--accent);--tr-off:var(--line);--th-w:14px;--th-h:14px;--th-r:50%;--th-bg:var(--text);
+  background:var(--bgc);color:var(--text);font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.C :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.C kbd{font:500 11.5px/1 var(--mono);padding:2px 5px;border:1px solid var(--line);border-radius:4px}
+.C .first{position:absolute;left:50%;top:50%;translate:-50% -56%;width:480px;display:grid;gap:12px}
+.C .where{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--muted);font:13px var(--mono)}
+.C .where .mark{width:22px;height:22px;color:var(--accent)}
+.C .big{font-size:38px;line-height:1.08;letter-spacing:-.025em;font-weight:600}
+.C .lbl{margin-top:10px;font-size:13px;color:var(--muted)}
+.C .go{display:flex;gap:8px}
+.C .nm{flex:1;height:54px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--field);font-size:18px;font-weight:500}
+.C .play{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 24px;border-radius:6px;background:var(--fill);color:var(--on-fill);font-size:17px;font-weight:600}
+.C .play:hover{opacity:.9}
+.C .play:focus-visible{outline-offset:3px}
+.C .defaults{font-size:13.5px;color:var(--muted)}
+.C .lnk{color:var(--text);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.C .once{margin-top:12px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.C .edge{position:absolute;inset:0 0 auto;height:3px;background:var(--line)}
+.C .edge i{display:block;height:100%;background:var(--accent)}
+.C .mid{position:absolute;left:24px;right:24px;top:50%;translate:0 -58%;display:grid;justify-items:center;gap:6px;text-align:center}
+.C .mid .mark{width:30px;height:30px;margin-bottom:10px;color:var(--accent)}
+.C .mid span{color:var(--muted);font-size:14px}
+.C .mid b{font:600 36px/1.1 var(--mono);letter-spacing:.01em}
+.C .state{position:absolute;inset:auto 24px 20px;display:flex;align-items:baseline;gap:8px 18px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.C .state b{font-weight:600}
+.C .state span{color:var(--muted)}
+.C .state .lnk{margin-left:auto}
+.C .dark{color-scheme:dark}
+.C .read{position:absolute;top:10px;right:14px;color:#ececea;font:500 12.5px var(--mono);text-shadow:0 1px 2px #000,0 0 6px rgb(0 0 0 / 70%)}
+.C .toast{position:absolute;left:50%;bottom:24px;translate:-50%;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;background:rgb(0 0 0 / 66%);color:#ececea;font-size:13px;white-space:nowrap}
+.C .drawer{position:absolute;inset:0 0 0 auto;width:372px;display:grid;align-content:start;gap:13px;padding:20px;background:#0d0e10;border-left:1px solid var(--line);color:var(--text)}
+.C .dh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.C .dh b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.C .dh span{color:var(--muted);font:12.5px var(--mono)}
+.C .dh em{font:500 12.5px var(--mono);font-style:normal;color:#cfe8a4;white-space:nowrap}
+.C .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.C .acts button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:6px;border:1px solid var(--line);font-weight:500}
+.C .acts button:hover{background:var(--rowc)}
+.C .acts .go1{grid-column:1/-1;height:46px;background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-size:15.5px;font-weight:600}
+.C .acts .go1:hover{background:var(--fill);opacity:.9}
+.C .acts .go1 kbd{border-color:rgb(0 0 0 / 30%)}
+.C .acts .i{width:16px;height:16px}
+.C .dl{margin-top:4px;padding-top:13px;border-top:1px solid var(--line);font:600 11.5px system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.C .r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
+.C .r>b{font-weight:500}
+.C .r input[type=text]{width:190px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+.C .res{display:grid;gap:6px}
+.C .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.C .seg button{padding:5px 11px;color:var(--muted);font-weight:500}
+.C .seg button+button{border-left:1px solid var(--line)}
+.C .seg [aria-checked=true]{background:var(--on);color:var(--text)}
+.C .seg button:focus-visible{outline-offset:-2px}
+.C .say{font-size:12.5px;color:var(--muted)}
+.C .say b{color:var(--text);font-weight:500}
+.C .sw{position:relative;flex:none;width:40px;height:22px;border-radius:99px;border:1px solid var(--line);background:none}
+.C .sw i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:translate .2s}
+.C .sw[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
+.C .sw[aria-checked=true] i{translate:18px;background:#0c0d0e}
+.C .note{font-size:12.5px;color:var(--muted)}
+.ph.C .first{left:20px;right:20px;width:auto;translate:0 -56%}
+.ph.C .big{font-size:30px}
+.ph.C .go{flex-direction:column}
+.ph.C .nm{flex:none}
+.ph.C .play{justify-content:center}
+.ph.C .where{align-items:flex-start;line-height:1.5}
+.ph.C .mid b{font-size:30px}
+.ph.C .state{flex-wrap:wrap;inset:auto 18px 18px}
+.ph.C .drawer{inset:auto 0 0;width:auto;gap:11px;padding:16px 16px 18px;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+.ph.C .drawer{--sl-w:122px}
+.ph.C .r input[type=text]{width:170px}
+.ph.C kbd{display:none}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Quake 3 play page</h1>
+<p>Quake 3 draws its own HUD, scoreboard, weapon bar and console inside the canvas, so the page around it is thin: a short setup, a loading screen, a small readout in the corner and the Esc menu. This page is for choosing how those four moments look and flow. Each option holds the same controls, including the two that answer what went wrong in the spike: a picture size with its cost shown, and a Show my weapon switch with the field of view.</p>
+<div class="sums">
+<a class="sum" href="#a"><h3><i>A</i>One shell</h3><p>Counter-Strike's own window, loading strip and Esc menu in Retro Panel, with Quake 3's shorter list of settings.</p><p><b>Trade-off:</b> both games feel like one product today and the most code is shared, but this is the look the play screens are due to leave, so it would be restyled later.</p></a>
+<a class="sum best" href="#b"><h3><i>B</i>Glass <span class="tag">Suggested</span></h3><p>The frosted glass of Frag16 Server carried into the play page: the server's name over its picture, and one glass card for setup, loading and the Esc menu.</p><p><b>Trade-off:</b> it is where the play screens are heading, so nothing is redone later, but the glass controls are new to the play page and Counter-Strike keeps Retro Panel until it follows.</p></a>
+<a class="sum" href="#c"><h3><i>C</i>Straight in</h3><p>Returning players skip setup: Play goes to a slim loading bar and into the game. Every setting lives in a side panel on Esc, beside the game and without blur.</p><p><b>Trade-off:</b> the quickest way in and the least page over the canvas, but the picture controls stay out of sight until Esc, the defaults must suit everyone, and it is a third look.</p></a>
+</div>
+<div class="rec"><h3>I would pick B</h3>
+<p>During play the three cost the same: each puts only a small solid readout over the canvas, with no blur while the game draws. So the choice is about the screens around the game, and glass is the direction already chosen for them. Quake 3's page is thin, which makes it the cheapest place to build the glass play controls that Counter-Strike's screens can take over later. A would be built and then restyled. C is the fastest in, but it hides the picture size control that fixes what looked wrong in the spike, and it adds a look that belongs to neither the site nor the server.</p>
+<p>One part of C is worth keeping in mind for B: its Esc panel sits beside the game with no blur, so you watch the weapon and the field of view change as you set them. If blur behind the Esc menu proves costly on slower machines, B's Settings can open that way.</p></div>
+<ul class="same">
+<li><b>Picture size</b>720p, 1080p or Native. The game draws at that size and the page stretches it to the window. The control says how many pixels each choice draws, since fewer pixels mean more frames.</li>
+<li><b>Weapon and field of view</b>Show my weapon is a switch, on from the start. Field of view runs from 80 to 120, and starts at the game's own 90.</li>
+<li><b>Game files</b>About 47 MB for the demo, fetched from the game host with megabytes counted as they arrive, then kept on the device. Later joins skip the download.</li>
+<li><b>Over the canvas</b>A frame rate and ping readout and the way to the menu, on solid backgrounds. Blur is used only before the game starts and, in A and B, while the Esc menu is open.</li>
+</ul>
+</div></header>
+<div class="tools"><div class="w">
+<div class="pills" id="show"><span>Show</span><button data-v="all" aria-pressed="true">All</button><button data-v="a" aria-pressed="false">A One shell</button><button data-v="b" aria-pressed="false">B Glass</button><button data-v="c" aria-pressed="false">C Straight in</button></div>
+<div class="pills end" id="scheme"><span>Colours</span><button data-v="" aria-pressed="true">Auto</button><button data-v="light" aria-pressed="false">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div>
+</div></div>
+<main id="options"><noscript><p class="w small">The mockups on this page are drawn by its script.</p></noscript></main>
+<footer><p class="w small">The server, the player and every figure are samples: the frame rates and the ping are examples, not measurements. The grey block stands for the game's canvas, and no game artwork is used. In B the coloured background stands where the Quake 3 picture will go. Phone frames show the page's layout; touch controls for playing on a phone are a separate decision. A is dark only, as Retro Panel is. B and C follow your colour scheme before the game starts, and the game itself is always dark. Switches, sliders and picture sizes in the mockups work; the buttons go nowhere.</p></footer>
+<script>
+{
+const P={play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',
+  leave:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',next:'<path d="M9 6l6 6-6 6"/>',
+  back:'<path d="M15 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',disk:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const mark='<svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8"><circle cx="64" cy="64" r="46"/><path d="M64 4v24M64 100v24M4 64h24M100 64h24"/></g><path fill="currentColor" d="M46 42H57V86H46V54H39V49Z"/><path fill="currentColor" fill-rule="evenodd" d="M90 42H70L64 48V80L70 86H84L90 80V64L84 58H73V51H90ZM73 67H81V77H73Z"/></svg>';
+
+// Sample facts, the same in every option.
+const SRV='Friday Arena',MAP='q3dm17',ME='BunnyHop',FULLKEY='Alt+Enter';
+// Picture sizes: what each draws (a 1440 by 900 window on a screen with twice the pixels; a phone gets the ratio only).
+const SIZES=[['720p','Fastest','<b>1152 × 720</b>, stretched to the window. 6.3× fewer pixels than Native: the most frames.','10× fewer pixels than Native: the most frames.',16],
+  ['1080p','Balanced','<b>1728 × 1080</b>, stretched to the window. 2.8× fewer pixels than Native.','4.7× fewer pixels than Native: sharp, and far lighter to draw.',36],
+  ['Native','Sharpest','<b>2880 × 1800</b>, every pixel this screen has: the sharpest and the slowest.','Every pixel this screen has: the sharpest and the slowest.',100]];
+const sizeSay=(i,ph)=>ph?SIZES[i][3]:'Draws '+SIZES[i][2];
+const sizes=(ph,tiles)=>`<div class="${tiles?'tiles':'seg'}" role="radiogroup" aria-label="Picture size">${SIZES.map(([n,t,,,m],i)=>
+  `<button type="button" role="radio" aria-checked="${i===1}" tabindex="${i===1?0:-1}" data-i="${i}" data-m="${m}">${tiles?`<b>${n}</b><small>${t}</small>`:n}</button>`).join('')}</div>`;
+const sw=(label,on=true)=>`<button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${label}"><i></i></button>`;
+const sl=(label,min,max,step,v,unit)=>`<span class="sl"><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}" data-u="${unit}" style="--p:${(v-min)/(max-min)*100}%"><output>${unit==='deg'?v+'°':v.toFixed(1)}</output></span>`;
+const fov=()=>sl('Field of view',80,120,5,90,'deg'),sens=()=>sl('Mouse sensitivity',1,15,.5,5,'dec');
+const cv=(c='')=>`<div class="cv ${c}"><p><b>Game canvas</b>Quake 3 draws its own HUD, scoreboard and console here</p></div>`;
+
+/* ---- A ---- */
+const aRows=ph=>`<div class="set res"><div class="lab"><b>Resolution<span class="cost" title="Costs the graphics card">GPU</span></b><small>Fewer pixels, more frames</small></div>${sizes(ph,true)}<div class="say">${sizeSay(1,ph)}</div></div>
+<div class="set"><div class="lab"><b>Show my weapon</b><small>The gun in your hands</small></div>${sw('Show my weapon')}</div>
+<div class="set"><div class="lab"><b>Field of view</b><small>Wider shows more at the sides</small></div>${fov()}</div>`;
+const aSens=()=>`<div class="set"><div class="lab"><b>Mouse sensitivity</b><small>How far the view turns for a move of the mouse</small></div>${sens()}</div>`;
+const aStrip=(cached)=>`<div class="strip"><div class="srv"><b>${SRV}</b><small>Quake 3 Arena · 6/12 players</small></div>
+<div><div class="segs"><span class="done"><i style="width:100%"></i></span><span class="${cached?'done':''}"><i style="width:${cached?100:46}%"></i></span><span><i style="width:${cached?55:0}%"></i></span><span><i style="width:0"></i></span></div>
+<div class="seglab"><span>Engine</span><span class="${cached?'':'on'}">Game files${cached?': on this device':' 46%'}</span><span class="${cached?'on':''}">Map${cached?' 55%':''}</span><span>Connect</span></div>
+<div class="detail">${cached?`Joining ${SRV}, map ${MAP}`:'Downloading pak0.pk3: 21.4 of 46.9 MB'}</div></div>
+<div class="who"><small>You join as</small><b>${ME}</b><button type="button" class="btn">Cancel</button></div></div>`;
+const aLive=`<p class="live"><i class="dot"></i><span>The match goes on</span><b>${MAP}</b><b>24 ms</b></p>`;
+const A={
+before:ph=>`<div class="survey"></div><div class="win"><div class="bar">${mark}<strong>Before you play</strong><small>Quake 3 Arena</small><button type="button" class="close" aria-label="Back to servers">${ic('x')}</button></div>
+<div class="pane"><span class="label">Name in game</span><div class="namebox"><input type="text" value="${ME}" maxlength="24" aria-label="Name in game"><small>8/24</small></div>
+<div class="group">Picture</div><div>${aRows(ph)}</div><div class="group">Controls</div><div>${aSens()}</div></div>
+<div class="bottom"><div class="join"><i></i><div><b>${MAP}</b>${SRV} · Free for all</div></div><span class="spacer"></span><button type="button" class="btn">Back</button><button type="button" class="btn primary">${ic('play')}Play <kbd>Enter</kbd></button></div></div>`,
+load:()=>`<div class="survey"></div><div class="bigmap"><b>${MAP}</b><small>Free for all</small><span>Game files stay on this device, so the next join starts in seconds.</span></div>${aStrip(false)}`,
+cached:()=>`<div class="survey"></div><div class="bigmap"><b>${MAP}</b><small>Free for all</small><span>The game files are already on this device: nothing to download.</span></div>${aStrip(true)}`,
+game:()=>`${cv()}<div class="fps">144 fps · 24 ms</div><div class="corner"><button type="button" class="chip">${ic('menu')}Menu <kbd>Esc</kbd></button><button type="button" class="chip">${ic('full')}Full screen <kbd>${FULLKEY}</kbd></button></div>`,
+pause:()=>`${cv()}<div class="cover"><div class="menu">${aLive}<p class="whoo"><b>${SRV}</b><span>${MAP}</span></p>
+<button type="button" class="resume">${ic('play')}<b>Resume</b><small>Back to the match</small><kbd>Esc</kbd></button>
+<div class="mtiles"><button type="button" class="tile">${ic('full')}Full screen<kbd>${FULLKEY}</kbd></button><button type="button" class="tile">${ic('set')}Settings</button><button type="button" class="tile">${ic('link')}Copy invite link</button><button type="button" class="tile">${ic('leave')}Leave server</button></div></div></div>`,
+settings:ph=>`${cv()}<div class="cover"><div class="menu">${aLive}<div class="panel"><div class="ptitle">Settings<span class="now">142 fps now</span></div><div>${aRows(ph)}${aSens()}</div>
+<div class="pfoot"><button type="button" class="btn">${ic('back')}Back <kbd>Esc</kbd></button></div></div></div></div>`};
+
+/* ---- B ---- */
+const bRows=ph=>`<div class="res"><div class="r"><b>Picture size</b>${sizes(ph)}</div><div class="meter" title="Pixels drawn each frame, against Native"><i></i></div><p class="say">${sizeSay(1,ph)}</p></div>
+<div class="r"><b>Show my weapon</b>${sw('Show my weapon')}</div><div class="r"><b>Field of view</b>${fov()}</div><div class="r"><b>Mouse sensitivity</b>${sens()}</div>`;
+const bScene=(status)=>`<div class="wall"></div><div class="shade"></div><div class="top"><span class="brand">${mark}Frag16</span><button type="button" class="round" aria-label="Back to servers">${ic('x')}</button></div>
+<div class="hero"><p class="status"><i class="dot"></i>${status}</p><p class="name">${SRV}</p><dl class="facts"><div><dt>Map</dt><dd>${MAP}</dd></div><div><dt>Players</dt><dd>6 of 12</dd></div><div><dt>Ping</dt><dd>24 ms</dd></div></dl></div>`;
+const bStep=(state,name,right='')=>`<li class="${state}"><i>${state==='done'?ic('check'):''}</i>${name}${right&&`<span class="num">${right}</span>`}</li>`;
+const bHead=`<div><p class="status"><i class="dot"></i>The match goes on</p><p class="t">${SRV}</p><p class="s">${MAP} · 24 ms</p></div>`;
+const B={
+before:ph=>`${bScene('Online · Quake 3 Arena, Free for all')}<div class="card glass"><p class="h">Before you play</p>
+<label class="f"><span>Name</span><input type="text" class="field" value="${ME}" maxlength="24"></label>${bRows(ph)}
+<button type="button" class="btn main big">${ic('play')}Play <kbd>Enter</kbd></button></div>`,
+load:()=>`${bScene('Joining as '+ME)}<div class="card glass"><p class="h">Downloading game files</p>
+<div><div class="count"><b class="num">21.4 <span>of 46.9 MB</span></b><em class="num">46%</em></div></div><div class="track"><i style="width:46%"></i></div>
+<div class="sub num"><span>pak0.pk3 · 5.8 MB a second</span><span>about 4 s left</span></div>
+<ol class="steps">${bStep('done','Engine','2.3 MB')}${bStep('cur','Game files','21.4 of 46.9 MB')}${bStep('','Map '+MAP)}${bStep('','Join '+SRV)}</ol>
+<div class="foot"><p class="keep">${ic('disk')}Kept on this device, so next time starts in seconds.</p><button type="button" class="btn">Cancel</button></div></div>`,
+cached:()=>`${bScene('Joining as '+ME)}<div class="card glass"><p class="h">Joining ${SRV}, map ${MAP}</p>
+<div class="track"><i style="width:78%"></i></div>
+<ol class="steps">${bStep('done','Engine','on this device')}${bStep('done','Game files','on this device')}${bStep('cur','Map '+MAP,'loading')}${bStep('','Join '+SRV)}</ol>
+<div class="foot"><p class="keep ok">${ic('check')}46.9 MB already here: nothing to download.</p><button type="button" class="btn">Cancel</button></div></div>`,
+game:ph=>`${cv()}<div class="hud"><div class="pill">144 fps<i></i>24 ms</div><div class="rounds"><button type="button" aria-label="Menu">${ic('menu')}</button><button type="button" aria-label="Full screen">${ic('full')}</button></div>
+<div class="hint">${ph?'':'<kbd>Esc</kbd>'}Menu and settings</div></div>`,
+pause:()=>`${cv()}<div class="veil"></div><div class="sheet">${bHead}<button type="button" class="btn main big">${ic('play')}Resume <kbd>Esc</kbd></button>
+<div class="list"><button type="button">${ic('set')}Settings<small>Picture, weapon, mouse</small>${ic('next')}</button><button type="button">${ic('full')}Full screen<kbd>${FULLKEY}</kbd></button><button type="button">${ic('link')}Copy invite link</button><button type="button" class="bad">${ic('leave')}Leave server</button></div></div>`,
+settings:ph=>`${cv()}<div class="veil"></div><div class="sheet"><div class="shead"><button type="button" class="round" aria-label="Back to the menu">${ic('back')}</button><p class="h">Settings</p><span class="now">142 fps now</span></div>${bRows(ph)}
+<button type="button" class="btn big">Done</button></div>`};
+
+/* ---- C ---- */
+const cLoad=(cached)=>`<div class="edge"><i style="width:${cached?78:46}%"></i></div><div class="mid">${mark}<span>Joining ${SRV}</span><b>${MAP}</b></div>
+<p class="state">${cached?`<b>Game files on this device</b><span>Joining ${SRV}, map ${MAP}</span>`:'<b>Downloading game files</b><span>21.4 of 46.9 MB · 46%</span>'}<button type="button" class="lnk">Cancel</button></p>`;
+const C={
+before:()=>`<div class="first"><p class="where">${mark}${MAP} · Free for all · 6 of 12 playing</p><p class="big">${SRV}</p>
+<p class="lbl">Your name</p><div class="go"><input type="text" class="nm" value="${ME}" maxlength="24" aria-label="Your name"><button type="button" class="play">Play ${ic('play')}</button></div>
+<p class="defaults">1080p · weapon shown · field of view 90 · sensitivity 5.0 <button type="button" class="lnk">Change</button></p>
+<p class="once">Asked once. After that, Play goes straight in, and <kbd>Esc</kbd> in the game changes any of it.</p></div>`,
+load:()=>cLoad(false),cached:()=>cLoad(true),
+game:ph=>`${cv()}<div class="dark"><div class="read">144 fps  24 ms</div><div class="toast">${ph?'Tap the corner for the menu':'<kbd>Esc</kbd> menu and settings'}</div></div>`,
+pause:ph=>`${cv('left')}<div class="dark"><div class="read" style="right:${ph?14:386}px">142 fps  24 ms</div><div class="drawer"><div class="dh"><div><b>${SRV}</b><span>${MAP} · the match goes on</span></div></div>
+<div class="acts"><button type="button" class="go1">${ic('play')}Resume <kbd>Esc</kbd></button><button type="button">${ic('full')}Full screen</button><button type="button">${ic('leave')}Leave</button></div>
+<p class="dl">Settings</p><div class="r"><b>Name</b><input type="text" value="${ME}" maxlength="24" aria-label="Name"></div>
+<div class="res"><div class="r"><b>Picture size</b>${sizes(ph)}</div><p class="say">${sizeSay(1,ph)}</p></div>
+<div class="r"><b>Show my weapon</b>${sw('Show my weapon')}</div><div class="r"><b>Field of view</b>${fov()}</div><div class="r"><b>Mouse sensitivity</b>${sens()}</div>
+<p class="note">The game stays in view while you change things.</p></div></div>`};
+
+const options=[
+{id:'a',cls:'A',name:'One shell',tag:'',say:'The Counter-Strike play page with Quake 3 inside it. Its window, loading strip, corner chips and Esc menu are reused as they are, in Retro Panel, so the two games read as one product. Retro Panel has no light theme, so this option is dark in both colour schemes.',
+ rows:[['before','Before you play','Counter-Strike’s window with one short page in place of its six sections.',A.before],
+  ['loading','Loading, first visit','The same strip and stages. Megabytes count up as the game files arrive.',A.load],
+  ['cached','Loading, files on the device','The files stage is full from the start, so the bar moves on to the map. A first visit reaches this point once its download ends.',A.cached],
+  ['game','In game','Counter-Strike’s corner chips and its frame rate counter, with ping added.',A.game],
+  ['esc','Esc menu','The Esc menu as it is today, with Settings where Picture was.',A.pause],
+  ['settings','Esc menu, Settings','The same rows as before you play, and the frame rate as it is now.',A.settings]]},
+{id:'b',cls:'B',name:'Glass',tag:'Suggested',say:'The look of Frag16 Server. The server’s name stands over its picture, as on the Docker page, and one glass card on the right changes from setup to progress. The Esc menu is the same card over the game. It follows the colour scheme the way Frag16 Server does: glass over the picture in dark, plain cards in light.',
+ rows:[['before','Before you play','One card. Picture size has a bar for the pixels drawn each frame.',B.before],
+  ['loading','Loading, first visit','The card turns into progress: megabytes, speed, time left and the steps to come.',B.load],
+  ['cached','Loading, files on the device','Nothing to download, and the card says so. A first visit reaches this point once its download ends.',B.cached],
+  ['game','In game','Solid pills, no blur. The hint fades a few seconds after joining.',B.game],
+  ['esc','Esc menu','A glass sheet over the blurred game. Blur costs frames only while it is open.',B.pause],
+  ['settings','Esc menu, Settings','The same controls as the setup card, with the frame rate as it is now.',B.settings]]},
+{id:'c',cls:'C',name:'Straight in',tag:'',say:'As little page as possible. A first visit asks only for a name, later visits ask for nothing, and loading is a bar along the top edge. Everything else lives in one panel on Esc that sits beside the game, with no blur at any point.',
+ rows:[['before','Before you play','First visit only. Returning players never see this screen.',C.before],
+  ['loading','Loading, first visit','A three pixel bar along the top and one line of text.',C.load],
+  ['cached','Loading, files on the device','The same line says the files are here and what it is joining. A first visit reaches this point once its download ends.',C.cached],
+  ['game','In game','Plain text in the corner. The hint shows for a few seconds after joining.',C.game],
+  ['esc','Esc panel','Resume, full screen, leave and every setting in one panel. The game stays sharp beside it.',C.pause]]}];
+
+const frame=(o,draw,ph)=>`<div class="screen ${ph?'phone':'desk'}"><div class="view ${o.cls}${ph?' ph':''}">${draw(ph)}</div></div>`;
+document.getElementById('options').innerHTML=options.map(o=>`<section class="opt" id="${o.id}"><div class="w"><h2><i>${o.cls}</i>${o.name}${o.tag&&` <span class="tag">${o.tag}</span>`}</h2><p>${o.say}</p>
+${o.rows.map(([id,title,note,draw],n)=>`<div class="row" id="${o.id}-${id}"><h3><span>${n+1}</span>${title}</h3><div class="frames"><div>${frame(o,draw,false)}<p>${note}</p></div>${frame(o,draw,true)}</div></div>`).join('')}</div></section>`).join('');
+
+// Each mockup is drawn at one size and scaled to its frame.
+const fit=new ResizeObserver(es=>{for(const e of es){const v=e.target.firstElementChild;v.style.setProperty('--z',e.contentRect.width/(v.classList.contains('ph')?360:1120))}});
+for(const s of document.querySelectorAll('.screen'))fit.observe(s);
+
+// The mockups' controls: switches, picture sizes (a radio group, arrow keys move the choice) and sliders.
+const choose=r=>{for(const x of r.parentElement.children){x.ariaChecked=String(x===r);x.tabIndex=x===r?0:-1}
+  const box=r.closest('.res'),ph=!!r.closest('.ph');box.querySelector('.say').innerHTML=sizeSay(+r.dataset.i,ph);box.querySelector('.meter i')?.style.setProperty('--m',r.dataset.m+'%')};
+const main=document.getElementById('options');
+main.addEventListener('click',e=>{const s=e.target.closest('[role=switch]'),r=e.target.closest('[role=radio]');if(s)s.ariaChecked=String(s.ariaChecked!=='true');if(r)choose(r)});
+main.addEventListener('keydown',e=>{const r=e.target.closest('[role=radio]');if(!r)return;const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;
+  e.preventDefault();const all=[...r.parentElement.children],to=all[(all.indexOf(r)+d+all.length)%all.length];choose(to);to.focus()});
+main.addEventListener('input',e=>{const i=e.target;if(i.type!=='range')return;i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%');
+  i.nextElementSibling.textContent=i.dataset.u==='deg'?i.value+'°':(+i.value).toFixed(1)});
+
+// Show one option or all. Switching between single options keeps your place, so the same moment stays under your eyes.
+const pills=(id,pick)=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of b.parentElement.querySelectorAll('button'))x.ariaPressed=String(x===b);pick(b.dataset.v)});
+pills('show',v=>{const was=[...document.querySelectorAll('.opt')].find(s=>{const r=s.getBoundingClientRect();return s.offsetParent&&r.top<=120&&r.bottom>120});
+  const at=was?was.getBoundingClientRect().top:null;document.body.dataset.show=v;const to=document.getElementById(v)||(was&&was.offsetParent?was:null);
+  if(to)scrollTo({top:scrollY+to.getBoundingClientRect().top-(at!==null&&v!=='all'?at:76),behavior:'instant'})});
+pills('scheme',v=>{document.documentElement.style.colorScheme=v});
+for(const a of document.querySelectorAll('.sum'))a.addEventListener('click',()=>{if(document.body.dataset.show&&document.body.dataset.show!=='all')document.querySelector('#show [data-v=all]').click()});
+}
+</script>
+</body>
+</html>

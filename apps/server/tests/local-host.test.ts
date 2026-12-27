@@ -7,9 +7,10 @@ import path from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { writeAmxxConfig } from '../src/games/cs16/amxx.ts'
 import { notes } from '../src/games/cs16/run.ts'
-import { defaults, validate } from '../src/main/config.ts'
+import { defaults } from '../src/main/config.ts'
+import { cs16, validate } from './cs16.ts'
 import { createController, type Host } from '../src/main/controller.ts'
-import { play, transferQueue, type Game } from '../src/main/direct.ts'
+import { pacer, play, transferQueue, type Game } from '../src/main/direct.ts'
 import {
   addressOf,
   BRIDGE_FILE,
@@ -167,9 +168,9 @@ async function answering() {
 test('the local admin switch is saved while stopped, and sent to the plugin as oa_local while it runs', async () => {
   const { root, host } = engine()
   const controller = createController(host)
-  assert.equal(controller.settings().localAdmin, true)
+  assert.equal(cs16(controller.settings()).localAdmin, true)
   controller.handlers.localAdmin(false)
-  assert.equal(controller.settings().localAdmin, false)
+  assert.equal(cs16(controller.settings()).localAdmin, false)
   assert.equal(JSON.parse(fs.readFileSync(host.file, 'utf8')).localAdmin, false)
   assert.equal(fs.existsSync(path.join(root, 'cstrike/addons')), false)
   assert.throws(() => controller.handlers.localAdmin('on'), /Expected on or off/)
@@ -217,9 +218,9 @@ test('the local admin switch is saved while stopped, and sent to the plugin as o
 test("a Docker host can't turn local admin on, however it is asked", () => {
   const { host } = engine({ fixed: { localAdmin: false }, install: 'docker' })
   const controller = createController(host)
-  assert.equal(controller.settings().localAdmin, false)
+  assert.equal(cs16(controller.settings()).localAdmin, false)
   assert.throws(() => controller.handlers.localAdmin(true), /can't tell which players/)
-  assert.equal(controller.settings().localAdmin, false)
+  assert.equal(cs16(controller.settings()).localAdmin, false)
 })
 
 // A web player's WebTransport session, with the datagrams the bridge reads from the browser.
@@ -257,7 +258,14 @@ async function bridged(t: TestContext, peer: string | undefined, game: Partial<G
   server.on('message', (_, remote) => seen.push({ port: remote.port }))
   const session = fakeSession(peer, [packet])
   const whole = { sessions: new Set(), ...game } as Game
-  const done = play(session as never, (server.address() as { port: number }).port, undefined, transferQueue(1), whole)
+  const done = play(
+    session as never,
+    (server.address() as { port: number }).port,
+    undefined,
+    transferQueue(1),
+    pacer(1e6),
+    whole
+  )
   return { done, seen, server }
 }
 

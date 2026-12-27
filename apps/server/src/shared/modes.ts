@@ -3,10 +3,14 @@
 // (games/<id>/modes.ts); shared/games.ts asks the game for a server's mode (modeOf).
 
 /**
- * The game modes this server reports, by the ids frag16.com knows them by (`GAME_MODES` in packages/protocol). Released
- * servers send them, so an id is never renamed; a new mode goes at the end, there first.
+ * Each game's modes, by the ids frag16.com's list knows them by (`GAME_MODES` and `QUAKE3_MODES` in packages/protocol).
+ * Released servers send them, so an id is never renamed; a new mode goes at the end of its game's, there first.
  */
-export const GAME_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame'] as const
+export const CS16_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame'] as const
+export const QUAKE3_MODES = ['q3ffa', 'q3tdm', 'q3duel', 'q3ctf'] as const
+
+/** Every mode a server can run. */
+export const GAME_MODES = [...CS16_MODES, ...QUAKE3_MODES] as const
 export type GameMode = (typeof GAME_MODES)[number]
 /** Each mode's name, as the page shows it. */
 export const MODE_NAMES: Readonly<Record<GameMode, string>> = {
@@ -14,7 +18,11 @@ export const MODE_NAMES: Readonly<Record<GameMode, string>> = {
   zombie: 'Zombie Plague',
   war3: 'War3FT',
   csdm: 'CSDM',
-  gungame: 'GunGame'
+  gungame: 'GunGame',
+  q3ffa: 'Free for All',
+  q3tdm: 'Team Deathmatch',
+  q3duel: 'Tournament',
+  q3ctf: 'Capture the Flag'
 }
 
 export const isGameMode = (value: unknown): value is GameMode => GAME_MODES.includes(value as GameMode)

@@ -11,6 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { backupUrl, packFolder } from '../src/main/backup.ts'
+import { QUAKE3_ENGINE_PIN, QUAKE3_ENGINE_REPOSITORY, quake3BackupFolder } from '../src/games/quake3/engine-pin.ts'
 import { ENGINE_PIN, type PinnedFile } from '../src/main/engine-pin.ts'
 import { MAP_PACK } from '../src/main/pack-archive.ts'
 import { isEntry } from './entry.ts'
@@ -35,6 +36,13 @@ export interface Asset extends PinnedFile {
 }
 
 export const engineRelease = (tag: string): Release => ({ repository: 'TautvydasDerzinskas/Frag16', tag, folder: tag })
+
+/** A release of our fork of ioquake3, whose tags are named as the Xash3D releases are: it has a folder of its own. */
+export const quake3EngineRelease = (tag: string): Release => ({
+  repository: QUAKE3_ENGINE_REPOSITORY,
+  tag,
+  folder: quake3BackupFolder(tag)
+})
 
 export const sourcesRelease = (tag: string): Release => ({
   repository: 'TautvydasDerzinskas/frag16-other-assets',
@@ -140,6 +148,7 @@ export function pinnedReleases(): Release[] {
   }
   return [
     engineRelease(ENGINE_PIN.release),
+    quake3EngineRelease(QUAKE3_ENGINE_PIN.release),
     packRelease(MAP_PACK.version),
     sourcesRelease(pins.release),
     sourcesRelease(ZOMBIE_PLAGUE)

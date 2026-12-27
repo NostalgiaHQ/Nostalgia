@@ -1,10 +1,12 @@
 // The registry's HTTP API, as a function of the request and what it needs, so tests run it without a Worker:
-//   GET    /api/servers       the public list
+//   GET    /api/servers       Counter-Strike's servers; ?games=all for every game's
 //   POST   /api/servers       a server registers ({ port }); it is checked at the address the request came from
 //   DELETE /api/servers/{id}  a server unregisters, with the token it got (Authorization: Bearer …)
 import {
+  ALL_GAMES_QUERY,
   COUNTRY_PATH,
   type CountryReply,
+  type GameServerList,
   REGISTRY_PATH,
   REREGISTER_INTERVAL,
   RegisterRequest,
@@ -125,14 +127,23 @@ async function unregister(request: Request, id: string, deps: Deps): Promise<Res
   return json(404, { error: "Not found." });
 }
 
-async function list(deps: Deps): Promise<Response> {
+const wantsAll = (url: URL): boolean => url.search === ALL_GAMES_QUERY;
+
+/** The address Cloudflare's cache keeps a list under: one for each list, whatever else a request adds. */
+export const listAddress = (url: URL): string => url.origin + REGISTRY_PATH + (wantsAll(url) ? ALL_GAMES_QUERY : "");
+
+async function list(url: URL, deps: Deps): Promise<Response> {
   const now = deps.now();
-  const body: ServerList = { servers: await listVisible(deps.db, now), generatedAt: now };
+  const servers = await listVisible(deps.db, now);
+  const body = wantsAll(url)
+    ? ({ servers, generatedAt: now } satisfies GameServerList)
+    : ({ servers: servers.filter((server) => server.game === "cs16"), generatedAt: now } satisfies ServerList);
   return json(200, body, { "cache-control": `public, max-age=${LIST_MAX_AGE}` });
 }
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
-  const { pathname } = new URL(request.url);
+  const url = new URL(request.url);
+  const { pathname } = url;
   if (pathname === COUNTRY_PATH) {
     if (request.method !== "GET") return json(405, { error: "Use GET." }, { allow: "GET" });
     // A self-hosted play page can request this too. Never share a cached visitor's country.
@@ -142,7 +153,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     });
   }
   if (pathname === REGISTRY_PATH) {
-    if (request.method === "GET") return list(deps);
+    if (request.method === "GET") return list(url, deps);
     if (request.method === "POST") return register(request, deps);
     return json(405, { error: "Use GET or POST." }, { allow: "GET, POST" });
   }

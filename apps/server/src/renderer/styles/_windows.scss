@@ -213,6 +213,12 @@
 }
 
 // The modes, as their pictures.
+// One group of tiles for each game, under its name.
+.modes {
+  display: grid;
+  gap: 16px;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
@@ -401,6 +407,34 @@ legend {
 
   .actions {
     margin-block-start: 6px;
+  }
+}
+
+// A licence, in its owner's words, in a box that scrolls.
+.licence {
+  max-height: min(46vh, 420px);
+  padding: 14px 16px;
+  overflow: auto;
+  background: var(--row);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+
+  @include phone {
+    max-height: 60vh;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  > * + * {
+    margin-block-start: 10px;
   }
 }
 

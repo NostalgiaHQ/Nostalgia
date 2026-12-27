@@ -1,6 +1,15 @@
 // The servers table in D1. Only the part of D1's API used here is typed (`Db`), so tests run the same SQL on
 // node:sqlite.
-import { CHECK_INTERVAL, type ListedServer, ReportedMode, type StatusReply } from "@frag16/protocol";
+import {
+  CHECK_INTERVAL,
+  Edition,
+  ListedGame,
+  type ListedGameServer,
+  ListedMode,
+  ListedQuake3Mode,
+  type StatusReply,
+  UNKNOWN_MODE,
+} from "@frag16/protocol";
 
 export interface Statement {
   bind(...values: unknown[]): Statement;
@@ -27,8 +36,11 @@ export type Row = {
   players: number;
   bots: number;
   slots: number;
-  /** A ListedMode, read back through ReportedMode: after a rollback the table can hold one this code doesn't know. */
+  /** A ListedGame. */
+  game: string;
+  /** One of its game's modes. After a rollback the table can hold one this code doesn't know. */
   mode: string;
+  edition: string | null;
   version: string;
   registered_at: number;
   ok_at: number;
@@ -69,12 +81,13 @@ export async function upsert(db: Db, r: Registration): Promise<string> {
   const row = await db
     .prepare(
       `INSERT INTO servers (id, ip, port, token_hash, country, name, map, players, bots, slots, mode, version,
-         registered_at, ok_at, checked_at, service_port, fingerprints, failures)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+         registered_at, ok_at, checked_at, service_port, fingerprints, game, edition, failures)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
        ON CONFLICT (ip, port) DO UPDATE SET token_hash = excluded.token_hash, country = excluded.country,
          name = excluded.name, map = excluded.map, players = excluded.players, bots = excluded.bots,
          slots = excluded.slots, mode = excluded.mode, version = excluded.version, ok_at = excluded.ok_at,
-         checked_at = excluded.checked_at, service_port=excluded.service_port, fingerprints=excluded.fingerprints, failures = 0
+         checked_at = excluded.checked_at, service_port=excluded.service_port, fingerprints=excluded.fingerprints,
+         game = excluded.game, edition = excluded.edition, failures = 0
        RETURNING id`,
     )
     .bind(
@@ -95,6 +108,8 @@ export async function upsert(db: Db, r: Registration): Promise<string> {
       r.now,
       s.servicePort ?? null,
       s.fingerprints ? JSON.stringify(s.fingerprints) : null,
+      s.game,
+      s.edition ?? null,
     )
     .first<{ id: string }>();
   if (!row) throw Error("The server was not saved.");
@@ -110,8 +125,23 @@ export async function remove(db: Db, id: string, tokenHash: string): Promise<boo
   return !!row;
 }
 
-/** The public list: servers whose last checks passed, busiest first. */
-export async function listVisible(db: Db, now: number): Promise<ListedServer[]> {
+/**
+ * A server's game, with a mode of that game: one it doesn't have reads as unknown, so what a server says of itself can't
+ * put another game's mode in a game's list. A game this code doesn't know (after a rollback) has no place on the list.
+ */
+function gameOf({ game: id, mode, edition }: Row) {
+  const game = ListedGame.safeParse(id).data;
+  if (game === "cs16") return { game, mode: ListedMode.catch(UNKNOWN_MODE).parse(mode) } as const;
+  if (game === "quake3") {
+    const files = Edition.safeParse(edition).data;
+    const known = { game, mode: ListedQuake3Mode.catch(UNKNOWN_MODE).parse(mode) } as const;
+    return files ? { ...known, edition: files } : known;
+  }
+  return undefined;
+}
+
+/** Every game's servers whose last checks passed, busiest first. */
+export async function listVisible(db: Db, now: number): Promise<ListedGameServer[]> {
   const { results } = await db
     .prepare(
       `SELECT * FROM servers WHERE failures < ? AND checked_at > ?
@@ -119,22 +149,26 @@ export async function listVisible(db: Db, now: number): Promise<ListedServer[]> 
     )
     .bind(HIDE_AFTER_FAILURES, now - STALE_AFTER)
     .all<Row>();
-  return results.map((row) => ({
-    id: row.id,
-    address: `${row.ip}:${row.port}`,
-    country: row.country,
-    ...(row.service_port ? { servicePort: row.service_port } : {}),
-    ...(row.fingerprints ? { fingerprints: JSON.parse(row.fingerprints) as string[] } : {}),
-    name: row.name,
-    map: row.map,
-    players: row.players,
-    bots: row.bots,
-    slots: row.slots,
-    mode: ReportedMode.parse(row.mode),
-    version: row.version,
-    since: row.registered_at,
-    checkedAt: row.ok_at,
-  }));
+  return results.flatMap((row) => {
+    const game = gameOf(row);
+    if (!game) return [];
+    return {
+      id: row.id,
+      address: `${row.ip}:${row.port}`,
+      country: row.country,
+      ...(row.service_port ? { servicePort: row.service_port } : {}),
+      ...(row.fingerprints ? { fingerprints: JSON.parse(row.fingerprints) as string[] } : {}),
+      name: row.name,
+      map: row.map,
+      players: row.players,
+      bots: row.bots,
+      slots: row.slots,
+      ...game,
+      version: row.version,
+      since: row.registered_at,
+      checkedAt: row.ok_at,
+    };
+  });
 }
 
 /** The servers whose check is due, the longest-waiting first. */
@@ -149,10 +183,10 @@ export async function due(db: Db, now: number, limit: number): Promise<Row[]> {
 export const recordOk = (db: Db, id: string, s: StatusReply, now: number): Statement =>
   db
     .prepare(
-      `UPDATE servers SET name = ?, map = ?, players = ?, bots = ?, slots = ?, mode = ?, version = ?, ok_at = ?,
-         checked_at = ?, failures = 0 WHERE id = ?`,
+      `UPDATE servers SET name = ?, map = ?, players = ?, bots = ?, slots = ?, game = ?, mode = ?, edition = ?,
+         version = ?, ok_at = ?, checked_at = ?, failures = 0 WHERE id = ?`,
     )
-    .bind(s.name, s.map, s.players, s.bots, s.slots, s.mode, s.version, now, now, id);
+    .bind(s.name, s.map, s.players, s.bots, s.slots, s.game, s.mode, s.edition ?? null, s.version, now, now, id);
 
 export const recordFailure = (db: Db, id: string, now: number): Statement =>
   db.prepare("UPDATE servers SET checked_at = ?, failures = failures + 1 WHERE id = ?").bind(now, id);

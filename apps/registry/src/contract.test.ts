@@ -3,10 +3,10 @@ import http from "node:http";
 import net, { type AddressInfo } from "node:net";
 import { Duplex } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { GAME_MODES, ServerList } from "@frag16/protocol";
+import { GAME_MODES, GameServerList, QUAKE3_MODES, ServerList } from "@frag16/protocol";
 import { listenOnGamePort } from "../../server/src/main/game-port";
 import { createRegistry, type Status } from "../../server/src/main/registry";
-import { GAME_MODES as SERVER_MODES } from "../../server/src/shared/modes";
+import { CS16_MODES, GAME_MODES as SERVER_MODES, QUAKE3_MODES as ARENA_MODES } from "../../server/src/shared/modes";
 import { type Deps, handle } from "./api";
 import type { Dial } from "./probe";
 import { probe } from "./probe";
@@ -18,6 +18,7 @@ const status: Status = {
   players: 10,
   bots: 8,
   slots: 16,
+  game: "cs16",
   mode: "war3",
   version: "0.1.0",
 };
@@ -79,7 +80,8 @@ describe("server app and registry", () => {
   });
 
   it("knows every mode the app reports, by the same ids", async () => {
-    expect(SERVER_MODES).toEqual(GAME_MODES);
+    expect(CS16_MODES).toEqual(GAME_MODES);
+    expect(ARENA_MODES).toEqual(QUAKE3_MODES);
     const port = await freePort();
     let mode: Status["mode"] = "classic";
     const listener = await listenForStatus(port, () => ({ ...status, mode }));
@@ -119,6 +121,34 @@ describe("server app and registry", () => {
     const after = ServerList.parse(await (await fetch(`${worker.base}/api/servers`)).json());
     expect(after.servers).toEqual([]);
   });
+});
+
+it("lists a Quake III Arena server beside Counter-Strike's, apart from the list released clients read", async () => {
+  const deps: Deps = {
+    db: memoryDb(),
+    dial: nodeDial,
+    random: (size) => crypto.getRandomValues(new Uint8Array(size)),
+    now: Date.now,
+    allowPrivate: true,
+  };
+  const worker = await serveWorker(deps);
+  cleanups.push(worker.close);
+  const url = `${worker.base}/api/servers`;
+  const duel = { name: "Duels", map: "q3tourney2", game: "quake3", mode: "q3duel", edition: "demo" } as const;
+  for (const reply of [status, { ...status, ...duel }]) {
+    const port = await freePort();
+    const listener = await listenForStatus(port, () => reply);
+    cleanups.push(() => listener.close());
+    const app = createRegistry({ url, log: () => {} });
+    cleanups.push(app.offline);
+    await app.online(port);
+    expect(app.listing()?.status).toBe("listed");
+  }
+  const all = GameServerList.parse(await (await fetch(`${url}?games=all`)).json());
+  expect(all.servers.map((server) => server.name).toSorted()).toEqual(["Duels", "Frag16 Classic"]);
+  expect(all.servers.find((server) => server.game === "quake3")).toMatchObject(duel);
+  const first = ServerList.parse(await (await fetch(url)).json());
+  expect(first.servers.map((server) => server.name)).toEqual(["Frag16 Classic"]);
 });
 
 it("routes two games on one host, keeping pins from registration through a heartbeat", async () => {

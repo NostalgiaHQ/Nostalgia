@@ -1,8 +1,10 @@
 // The first run (design/server-glass.html, First start): a window that brings in the engine and the game's files, then
 // opens the page. The desktop app installs the engine and asks for the folder; the Docker image brings its engine, and
 // downloads the files with SteamCMD where it can.
+import { GAMES, type Section } from '../../shared/games.ts'
 import { $, on } from '../dom.ts'
 import { chooseFolder, installEngine } from '../downloads.ts'
+import { askLicence } from '../licence.ts'
 import { notify } from '../notify.ts'
 import { setupView, showSetup } from '../setup-view.ts'
 import { type AppData, apply, current, currentProgress } from '../store.ts'
@@ -40,7 +42,10 @@ export function init(data: AppData): void {
   on(
     '#setupDownload',
     'click',
-    step('game', async () => apply(await api().downloadGame())),
+    async () => {
+      const accepted = await askLicence(GAMES[current().game].files.download)
+      if (accepted) await step('game', async () => apply(await api().downloadGame(accepted.licence)))()
+    },
     notify
   )
   for (const id of ['#setupOpen', '#setupSkip']) $(id).addEventListener('click', () => dialog().close())
@@ -62,7 +67,16 @@ function focus(): void {
 export function render(data: AppData): void {
   if (!dialog().open) return
   const progress = currentProgress()
-  const view = setupView({ ...data, folder: data.settings.folder }, { web: api().web, progress, busy })
+  const game = GAMES[data.game]
+  const view = setupView(
+    { ...data, folder: data.settings.folder, files: game.files },
+    { web: api().web, progress, busy }
+  )
+  $('#setupEngineName').textContent = (game.sections as readonly Section[]).includes('plugins')
+    ? 'Engine and plugins'
+    : 'Engine'
+  $('#setupGameName').textContent = `${game.name} files`
+  $('#setupDownload').textContent = game.files.download.label
   $('#setupEngine').classList.toggle('ready', view.engineDone)
   $('#setupEngineNote').textContent = view.engineNote
   const install = $<HTMLButtonElement>('#setupInstall')

@@ -1,10 +1,11 @@
 ---
-// The internet servers that frag16.com checks, like the game's own server browser. The page is static; its script
-// fills the table from /api/servers and keeps it fresh. Each row ends with Play (design/site-play-downloads.html, 1A).
+// The internet servers that frag16.com checks, like the game's own server browser, in a block for each game
+// (design/site-games.html, C). The page is static; its script fills the tables from /api/servers and keeps them fresh.
+// Each row ends with Play (design/site-play-downloads.html, 1A).
 import ModeIcons from "../components/ModeIcons.astro";
 import PlayIcons from "../components/PlayIcons.astro";
 import Site from "../layouts/Site.astro";
-import { SORTS, type SortKey } from "../lib/servers";
+import { GAME_ORDER, GAMES, SORTS, type SortKey } from "../lib/servers";
 import { CLIENT_APPS, XASH_CLIENT } from "../lib/site";
 import css from "../styles/servers.module.scss";
 
@@ -14,15 +15,26 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
 ---
 
 <Site
-  title="Counter-Strike 1.6 servers to play online"
+  title="Counter-Strike 1.6 and Quake III Arena servers to play online"
   section="servers"
-  description="Find a Counter-Strike 1.6 server by map, game mode or player count. Join from your browser or the Frag16 game client."
+  description="Find a Counter-Strike 1.6 or Quake III Arena server by map, game mode or player count, and join from your browser."
 >
   <section class="panel" aria-labelledby="servers-title">
     <div class="panel-head">
       <h1 id="servers-title">Internet servers</h1>
       <small data-updated>Checked every 3 minutes</small>
     </div>
+    <nav class={css.jump} aria-label="Games">
+      {
+        GAME_ORDER.map((game) => (
+          <span data-game={game}>
+            <span class={css.mark} aria-hidden="true">{GAMES[game].mark}</span>
+            <a href={`#${GAMES[game].anchor}`}>{GAMES[game].name}</a>
+            <span data-people={game} />
+          </span>
+        ))
+      }
+    </nav>
     <div class={css.filters} role="search">
       <label class={css.search}>
         <span class="sr-only">Search servers, maps or modes</span>
@@ -42,42 +54,60 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
       <label class={css.check}><input type="checkbox" data-hide-full /> Hide full</label>
       <button type="button" class="button small" data-refresh>Refresh</button>
     </div>
-    <div class={css.scroller}>
-      <table class={css.table}>
-        <caption class="sr-only">Servers</caption>
-        <thead>
-          <tr>
-            {
-              columns.map((keys) => (
-                <th scope="col">
-                  {typeof keys === "string" ? keys : keys.map((key, index) => (
-                    <>
-                      {index > 0 && <span class={css.separator} aria-hidden="true">/</span>}
-                      <button type="button" class={css.sort} data-sort-by={key}>
-                        {headings[key]}
-                        <span class={css.arrow} aria-hidden="true" />
-                      </button>
-                    </>
-                  ))}
-                </th>
-              ))
-            }
-            <th scope="col" class={css.play}><span class="sr-only">Play</span></th>
-          </tr>
-        </thead>
-        <tbody data-rows></tbody>
-      </table>
-    </div>
     <p class={css.message} data-message role="status">
       <noscript>The server list needs JavaScript.</noscript>
       <span data-loading>Loading servers…</span>
     </p>
   </section>
 
+  {
+    GAME_ORDER.map((game) => (
+      <section class={`panel ${css.block}`} id={GAMES[game].anchor} data-block={game} data-game={game} aria-labelledby={`${game}-title`} hidden>
+        <div class={`panel-head ${css.blockHead}`}>
+          <span class={css.mark} aria-hidden="true">{GAMES[game].mark}</span>
+          <h2 id={`${game}-title`}>{GAMES[game].name}</h2>
+          <small data-online />
+          <button type="button" class="button small" data-fold aria-expanded="true" aria-controls={`${game}-servers`}>
+            <span data-fold-text>Fold</span>
+            <span class="sr-only">{GAMES[game].name}</span>
+          </button>
+        </div>
+        <div id={`${game}-servers`}>
+          <div class={css.scroller}>
+            <table class={css.table}>
+              <caption class="sr-only">{GAMES[game].name} servers</caption>
+              <thead>
+                <tr>
+                  {columns.map((keys) => (
+                    <th scope="col">
+                      {typeof keys === "string" ? keys : keys.map((key, index) => (
+                        <>
+                          {index > 0 && <span class={css.separator} aria-hidden="true">/</span>}
+                          <button type="button" class={css.sort} data-sort-by={key}>
+                            {headings[key]}
+                            <span class={css.arrow} aria-hidden="true" />
+                          </button>
+                        </>
+                      ))}
+                    </th>
+                  ))}
+                  <th scope="col" class={css.play}><span class="sr-only">Play</span></th>
+                </tr>
+              </thead>
+              <tbody data-rows />
+            </table>
+          </div>
+          <p class={css.message} data-note />
+        </div>
+      </section>
+    ))
+  }
+
   <section class={css.join}>
     <div class="panel">
       <div class="panel-head"><h2>Join a server</h2></div>
       <div class="panel-body prose">
+        <h3>Counter-Strike 1.6</h3>
         <p>
           Press <b>Play</b> on a server, then <b>Play on web</b> to play it in this tab, with nothing to install. Or
           choose <b>Play on downloaded client</b>: Frag16's game client opens and joins it, and gets the game files from
@@ -96,6 +126,8 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
           Any <a href={XASH_CLIENT}>Xash3D FWGS client with CS16Client</a> joins too: <b>Copy</b> the address and type <code>connect</code> and the address in its console.
           Steam's Counter-Strike 1.6 can't join Xash3D servers. <a href="/docs/client/">More about the client</a>.
         </p>
+        <h3>Quake III Arena</h3>
+        <p>Press <b>Play</b> on a server to play it in this tab, with nothing to install.</p>
       </div>
     </div>
     <div class="panel">

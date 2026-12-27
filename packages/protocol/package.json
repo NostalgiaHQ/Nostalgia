@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./maps": "./src/maps.ts",
     "./mapKind": "./src/mapKind.ts",
+    "./quake3Files": "./src/quake3Files.ts",
     "./radar": "./src/radar.ts",
     "./releases": "./src/releases.ts",
     "./githubReleases": "./src/githubReleases.ts"

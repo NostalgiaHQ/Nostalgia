@@ -1,13 +1,14 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import type { Settings } from '../shared/types.ts'
-import { gameOfMode, GAMES, isGameId } from '../shared/games.ts'
+import { type GameId, gameOfMode, GAMES, isGameId, type SettingsIn } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
 import { driverOf } from './games.ts'
 
 /** A new server's settings, running `mode` on the first of the maps it offers. Its game is the mode's. */
-export function defaults(mode: GameMode = 'classic'): Settings {
-  return driverOf(gameOfMode(mode).id).defaults(mode)
+export function defaults<Mode extends GameMode = 'classic'>(mode?: Mode): SettingsIn<Mode> {
+  const chosen: GameMode = mode ?? 'classic'
+  return driverOf(gameOfMode(chosen).id).defaults(chosen) as SettingsIn<Mode>
 }
 
 /**
@@ -21,6 +22,16 @@ export function validate(input: unknown, pack: string | null = null): Settings {
   const game = data.game ?? GAMES.cs16.id
   if (!isGameId(game)) throw Error('Choose a game this version of Frag16 Server runs.')
   return driverOf(game).validate(data, pack)
+}
+
+/** The game of the server whose settings `file` holds: Counter-Strike's where it holds none, or names no game. */
+export function savedGame(file: string): GameId {
+  try {
+    const game = (JSON.parse(fs.readFileSync(file, 'utf8')) as { game?: unknown } | null)?.game
+    return isGameId(game) ? game : GAMES.cs16.id
+  } catch {
+    return GAMES.cs16.id
+  }
 }
 
 export function saveSettings(file: string, data: unknown, pack: string | null = null): Settings {

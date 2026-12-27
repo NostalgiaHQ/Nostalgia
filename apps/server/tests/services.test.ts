@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { certificates, rotationDue } from '../src/main/certificate.ts'
 import { createServices, servicesPort } from '../src/main/services.ts'
 import { localAccess } from '../src/main/local-play.ts'
-import { type Game, playRoute, sendFile, transferQueue } from '../src/main/direct.ts'
+import { type Game, pacer, playRoute, sendFile, transferQueue } from '../src/main/direct.ts'
 import { downloadUrl } from '../src/main/downloads.ts'
 test('a pinned certificate can rotate repeatedly, with an overlap for the server list', async () => {
   const day = 86400000
@@ -143,6 +143,31 @@ test('an unlisted Docker game can use WebTransport without advertising public we
   assert.equal(host.localPlay(27015, origin), undefined)
 })
 
+test("a game with answers of its own gives them to the site's page, but not through the desktop app's listener", async t => {
+  const port = async () => {
+    const temp = net.createServer()
+    await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))
+    const free = (temp.address() as AddressInfo).port
+    await new Promise(resolve => temp.close(resolve))
+    return free
+  }
+  const handlers = { file: () => undefined, status: () => undefined }
+  const close = t.mock.fn(async () => {})
+  const content = Object.assign(async () => ({ kind: 'missing' as const }), { close })
+  const docker = createServices(await port(), undefined, false)
+  t.after(() => docker.detach(27960))
+  await docker.attach(27960, '127.0.0.1', handlers, content, () => {})
+  assert.equal(docker.registration(27960).fingerprints?.length, 2)
+  await docker.detach(27960)
+  assert.equal(close.mock.callCount(), 1)
+
+  const desktop = createServices(await port(), undefined, true)
+  t.after(() => desktop.detach(27960))
+  await desktop.attach(27960, '127.0.0.1', handlers, content, () => {})
+  assert.equal(desktop.registration(27960).fingerprints, undefined)
+  assert.equal(desktop.available(27960), false)
+})
+
 test('two game routes share a live QUIC listener, rotate together and detach independently', async t => {
   const temp = net.createServer()
   await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))
@@ -161,7 +186,14 @@ test('two game routes share a live QUIC listener, rotate together and detach ind
       '127.0.0.1',
       {
         file: () => undefined,
-        status: () => ({ ...state, version: 'dev', bots: 0, mode: 'classic', ...host.registration(gamePort) })
+        status: () => ({
+          ...state,
+          version: 'dev',
+          bots: 0,
+          game: 'cs16',
+          mode: 'classic',
+          ...host.registration(gamePort)
+        })
       },
       { dir: import.meta.dirname, game: '', server: '', running: () => ({ ...state, mode: 'classic' }) },
       changed,
@@ -204,6 +236,55 @@ test('two game routes share a live QUIC listener, rotate together and detach ind
     await host.detach(27017)
   }
   await assert.rejects(get('/servers/27016'))
+})
+
+test('downloads share one speed, and what was not used is not saved up', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let now = 0
+  const pace = pacer(1000, () => now)
+  const sent: string[] = []
+  const send = (name: string, bytes: number) => pace(bytes).then(() => sent.push(name))
+  const pass = async (ms: number) => {
+    now += ms
+    t.mock.timers.tick(ms)
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  void send('one', 100)
+  void send('two', 100)
+  void send('three', 100)
+  await pass(0)
+  assert.deepEqual(sent, ['one'])
+  await pass(99)
+  assert.deepEqual(sent, ['one'])
+  await pass(1)
+  assert.deepEqual(sent, ['one', 'two'])
+  await pass(100)
+  assert.deepEqual(sent, ['one', 'two', 'three'])
+  // After a quiet minute the next two still go one after the other.
+  await pass(60_000)
+  void send('four', 100)
+  void send('five', 100)
+  await pass(0)
+  assert.deepEqual(sent.slice(3), ['four'])
+  await pass(100)
+  assert.deepEqual(sent.slice(3), ['four', 'five'])
+})
+
+test('a part of a file is framed as a file of its own, and never reaches past the end', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'frag16-part-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const file = join(dir, 'pak0.pk3')
+  await writeFile(file, '0123456789')
+  async function part(start: number, end: number) {
+    const parts: Buffer[] = []
+    const writer = { write: async (data?: Uint8Array) => void parts.push(Buffer.from(data!)) }
+    await sendFile(file, writer, () => {}, { start, end })
+    return [parts[0]?.readUInt32BE(), Buffer.concat(parts.slice(1)).toString()]
+  }
+  assert.deepEqual(await part(0, 4), [4, '0123'])
+  assert.deepEqual(await part(4, 8), [4, '4567'])
+  assert.deepEqual(await part(8, 12), [2, '89'])
+  assert.deepEqual(await part(12, 16), [0, ''])
 })
 
 test('web file replies stay framed across replacement, growth, truncation and empty files', async t => {

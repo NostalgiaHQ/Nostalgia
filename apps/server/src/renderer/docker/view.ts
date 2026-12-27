@@ -1,10 +1,10 @@
 // The Docker page's servers and what they share: what each part says and allows. Kept free of
 // the DOM so the rules are unit tested (tests/list-view.test.ts).
-import { type Game, gameOfMode } from '../../shared/games.ts'
+import { gameOfMode } from '../../shared/games.ts'
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import { FIRST_PORT, nextPort, portProblem, type PortUser, PUBLISHED_PORTS, publishLines } from '../../shared/ports.ts'
-import type { Fleet, FleetServer, Progress, ServerDraft, SharedFiles } from '../../shared/types.ts'
-import { downloadLabel, downloadShare, isActive } from '../view.ts'
+import type { Fleet, FleetServer, ServerDraft } from '../../shared/types.ts'
+import { isActive } from '../view.ts'
 
 export const isOnline = (server: Pick<FleetServer, 'status'>): boolean => server.status === 'Online'
 
@@ -81,6 +81,9 @@ export function freeName(name: string, servers: readonly Pick<FleetServer, 'name
 export const modeName = (mode: GameMode, servers: readonly Pick<FleetServer, 'name'>[]): string =>
   freeName(`Frag16 ${MODE_NAMES[mode]}`, servers)
 
+/** The players a new server of `mode` gets unless the host chooses: its game's usual number. */
+export const modeSlots = (mode: GameMode): number => gameOfMode(mode).slots
+
 /** The add window's first choices: a Classic server, or a copy of `from`, on the next free port. */
 export function newDraft(fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort'>, from?: FleetServer): ServerDraft {
   const mode = from?.mode ?? 'classic'
@@ -88,17 +91,24 @@ export function newDraft(fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort
     name: from ? freeName(from.name, fleet.servers) : modeName(mode, fleet.servers),
     mode,
     port: freePort(fleet) ?? FIRST_PORT,
-    slots: from?.slots ?? gameOfMode(mode).slots
+    slots: from?.slots ?? modeSlots(mode)
   }
 }
 
 export type Source = { value: string; label: string }
 
-/** Where a new server's rules, bots and maps come from: the defaults, or a server already here. */
-export const sources = (mode: GameMode, servers: readonly FleetServer[]): Source[] => [
-  { value: '', label: `${MODE_NAMES[mode]}'s defaults` },
-  ...servers.map(server => ({ value: String(server.id), label: `${server.name}'s rules, bots and maps` }))
-]
+/** Where a new server's rules, bots and maps come from: the defaults, or a server of the same game already here. */
+export function sources(mode: GameMode, servers: readonly FleetServer[]): Source[] {
+  const game = gameOfMode(mode)
+  const copied = game.sections.includes('bots') ? 'rules, bots and maps' : 'rules and maps'
+  return [
+    { value: '', label: `${MODE_NAMES[mode]}'s defaults` },
+    // A server keeps its game, so only servers of the mode's game can be copied.
+    ...servers
+      .filter(server => server.game === game.id)
+      .map(server => ({ value: String(server.id), label: `${server.name}'s ${copied}` }))
+  ]
+}
 
 /** Why the add window can't add another server, or undefined when it can. */
 export const addBlock = ({ servers, max, nextPort }: Pick<Fleet, 'servers' | 'max' | 'nextPort'>): string | undefined =>
@@ -136,35 +146,4 @@ export function publishNote({ servers, max }: Pick<Fleet, 'servers' | 'max'>): {
     tone: 'warn',
     text: `${ports} ${outside.length === 1 ? 'is' : 'are'} outside the examples' ${first}–${last}: publish ${outside.length === 1 ? 'it' : 'them'} as above, then recreate the container.`
   }
-}
-
-export type GameDataView = {
-  tone: 'ok' | 'busy' | 'missing'
-  text: string
-  /** The button that downloads them. */
-  download: boolean
-  /** The download's share done, 0 to 100, while one runs. */
-  share?: number
-}
-
-/**
- * The row of a game's own files: here for every server of the game, downloading, or missing. `progress` is the
- * container's one download, which is this game's while its files are downloading.
- */
-export function gameDataView(
-  { name, files }: Pick<Game, 'name' | 'files'>,
-  { found, steam, downloading, folder }: SharedFiles,
-  progress: Progress | null
-): GameDataView {
-  if (found) return { tone: 'ok', text: `Installed. Every ${name} server uses them.`, download: false }
-  if (downloading)
-    return {
-      tone: 'busy',
-      text: progress ? downloadLabel(progress) : files.download.starting,
-      download: false,
-      share: progress ? downloadShare(progress) : 0
-    }
-  return steam
-    ? { tone: 'missing', text: files.download.text, download: true }
-    : { tone: 'missing', text: `Mount ${files.own} at ${folder}, then reload.`, download: false }
 }

@@ -3,7 +3,7 @@
 // game-port.ts answers while the server runs. packages/protocol/src/registry.ts defines the public contract.
 import http from 'node:http'
 import https from 'node:https'
-import { modeOf } from '../shared/games.ts'
+import { type GameId, modeOf } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type { Listing, LogLevel, ServerState, Settings } from '../shared/types.ts'
 
@@ -17,6 +17,7 @@ export const UNREACHABLE_RETRY_MINUTES = 10
 /** What the status reply says, all of it public. */
 export type Services = { servicePort?: number; fingerprints?: string[] }
 export type Status = Services & {
+  game: GameId
   name: string
   map: string
   players: number
@@ -24,7 +25,10 @@ export type Status = Services & {
   slots: number
   mode: GameMode
   version: string
-}
+} & GameStatus
+
+/** What a game adds to the status: Quake III Arena, whose files the server runs on. */
+export type GameStatus = { edition?: 'demo' | 'full' }
 
 /** The registry's address from FRAG16_REGISTRY: unset is frag16.com's, `0` or empty turns listing there off. */
 export function registryUrl(value: string | undefined): string | undefined {
@@ -32,8 +36,13 @@ export function registryUrl(value: string | undefined): string | undefined {
   return value === '' || value === '0' ? undefined : value
 }
 
-/** The server's public status while it's online. */
-export function statusOf(state: ServerState, settings: Settings, version: string): Status | undefined {
+/** The server's public status while it's online, with what its game adds. */
+export function statusOf(
+  state: ServerState,
+  settings: Settings,
+  version: string,
+  game: GameStatus = {}
+): Status | undefined {
   if (state.status !== 'Online' || !state.map) return undefined
   return {
     name: (state.name || settings.name).slice(0, 64),
@@ -41,7 +50,9 @@ export function statusOf(state: ServerState, settings: Settings, version: string
     players: state.players ?? 0,
     bots: state.bots ?? 0,
     slots: state.slots || settings.slots,
+    game: settings.game,
     mode: modeOf(settings),
+    ...game,
     version: version.slice(0, 32)
   }
 }

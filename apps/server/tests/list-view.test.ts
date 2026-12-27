@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { GAMES } from '../src/shared/games.ts'
 import {
   addBlock,
   chosen,
@@ -8,8 +7,8 @@ import {
   deleteBlock,
   dockLabel,
   freeName,
-  gameDataView,
   modeName,
+  modeSlots,
   neighbour,
   newDraft,
   portCheck,
@@ -41,7 +40,10 @@ const fleet = (servers: FleetServer[], extra: Partial<Fleet> = {}): Fleet => ({
   max: 8,
   webPort: 8080,
   nextPort: 27015 + servers.length,
-  gameData: { cs16: { found: true, steam: true, downloading: false, folder: '/data/game' } },
+  gameData: {
+    cs16: { found: true, steam: true, downloading: false, folder: '/data/game' },
+    quake3: { found: false, steam: true, downloading: false, folder: '/data/quake3' }
+  },
   mapPack: { version: null, available: null, pending: false, downloading: false },
   updates: {} as Fleet['updates'],
   ...extra
@@ -98,6 +100,7 @@ test('a new server gets a name of its own, the next free port and the default pl
   assert.equal(freeName('Frag16 Classic', list.servers), 'Frag16 Classic 3')
   assert.equal(modeName('war3', list.servers), 'Frag16 War3FT')
   assert.equal(modeName('gungame', list.servers), 'Frag16 GunGame')
+  assert.deepEqual([modeSlots('gungame'), modeSlots('q3duel')], [22, 8], "each game's usual number of players")
   assert.deepEqual(newDraft(list), { name: 'Frag16 Classic 3', mode: 'classic', port: 27017, slots: 22 })
   const zombie = server(3, { name: 'Zombies', mode: 'zombie', slots: 32 })
   assert.deepEqual(newDraft(fleet([...list.servers, zombie]), zombie), {
@@ -108,10 +111,15 @@ test('a new server gets a name of its own, the next free port and the default pl
   })
 })
 
-test('a new server starts from its mode’s defaults or from any server here', () => {
-  assert.deepEqual(sources('zombie', [server(1, { name: 'Classic' })]), [
+test('a new server starts from its mode’s defaults or from a server of its game here', () => {
+  const servers = [server(1, { name: 'Classic' }), server(2, { name: 'Arena', game: 'quake3', mode: 'q3ffa' })]
+  assert.deepEqual(sources('zombie', servers), [
     { value: '', label: "Zombie Plague's defaults" },
     { value: '1', label: "Classic's rules, bots and maps" }
+  ])
+  assert.deepEqual(sources('q3duel', servers), [
+    { value: '', label: "Tournament's defaults" },
+    { value: '2', label: "Arena's rules and maps" }
   ])
 })
 
@@ -138,39 +146,4 @@ test('the ports to publish are a compose file’s lines, in runs, on UDP and TCP
   assert.equal(publishNote(list).tone, 'warn')
   assert.match(publishNote(list).text, /^27030 is outside the examples' 27015–27022: publish it/)
   assert.equal(publishNote(fleet([server(1), server(8)])).tone, 'ok')
-})
-
-test("a game's files are here, downloading, or how to get them, in the game's own words", () => {
-  const { cs16 } = GAMES
-  const found = { found: true, steam: true, downloading: false, folder: '/data/game' }
-  assert.deepEqual(gameDataView(cs16, found, null), {
-    tone: 'ok',
-    text: 'Installed. Every Counter-Strike 1.6 server uses them.',
-    download: false
-  })
-  const missing = { ...found, found: false }
-  assert.deepEqual(gameDataView(cs16, missing, null), {
-    tone: 'missing',
-    text: 'About 600 MB from Valve, downloaded once for every server.',
-    download: true
-  })
-  const progress = { stage: 'downloading', done: 300 * 1024 * 1024, total: 600 * 1024 * 1024 }
-  const busy = gameDataView(cs16, { ...missing, downloading: true }, progress)
-  assert.equal(busy.tone, 'busy')
-  assert.equal(busy.download, false)
-  assert.equal(busy.share, 50)
-  assert.equal(gameDataView(cs16, { ...missing, downloading: true }, null).text, 'Starting Steam…')
-  // The container has one download at a time: its progress is another game's while this one's files don't download.
-  assert.equal(gameDataView(cs16, missing, progress).tone, 'missing')
-  const noSteam = gameDataView(cs16, { ...missing, steam: false }, null)
-  assert.equal(noSteam.download, false)
-  assert.equal(noSteam.text, 'Mount a folder that holds valve and cstrike at /data/game, then reload.')
-  // Another game says its own.
-  const other = {
-    name: 'Another Game',
-    files: { own: 'its pak files', download: { label: 'Download', text: 'A free download.', starting: 'Starting…' } }
-  }
-  assert.equal(gameDataView(other, missing, null).text, 'A free download.')
-  assert.equal(gameDataView(other, { ...missing, downloading: true }, null).text, 'Starting…')
-  assert.match(gameDataView(other, found, null).text, /Every Another Game server/)
 })

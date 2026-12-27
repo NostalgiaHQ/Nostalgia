@@ -166,6 +166,8 @@ export type CommonSnapshot = {
 }
 
 export type Snapshot = CommonSnapshot & GameSnapshot
+/** The snapshot of a server of one game. */
+export type SnapshotOf<Id extends GameId> = Extract<Snapshot, { game: Id }>
 
 /** How this Frag16 Server was installed, which decides how it updates. */
 export type Install = 'desktop' | 'docker'
@@ -199,15 +201,52 @@ export type Updates = {
 /** Where a listed server stands with frag16.com: being checked, on the list, or kept off it and why. */
 export type Listing = { status: 'checking' | 'listed' | 'problem'; text: string }
 
-/** Valve's game data: whether the game folder holds it, whether this host can download it from Steam, and whether
- * it is downloading now. */
+/** A game's own files: whether the game folder holds them, whether this host can download them (Counter-Strike's from
+ * Steam), and whether they are downloading now. */
 export type GameData = { found: boolean; steam: boolean; downloading: boolean }
 
+/**
+ * How far a container is with the full version of a game whose free files it can download: none of it, its main file
+ * with the free patch still to come (`busy` while that downloads), or all of it. The host brings the main file.
+ */
+export type FullGame = {
+  step: 'none' | 'patch' | 'done'
+  busy: boolean
+  /** The host's own copy on its way from Steam, in a container that can fetch it. */
+  steam?: SteamState
+}
+
+/**
+ * A sign-in to Steam and the download after it. `qr` has the rows of the code to scan (`1` for a dark square), `code`
+ * waits for a Steam Guard code, and `confirm` for the host's yes in the Steam app. `idle` says why the last one failed.
+ */
+export type SteamState =
+  | { step: 'idle'; problem?: string }
+  | { step: 'starting' | 'confirm' | 'downloading' | 'checking' }
+  | { step: 'qr'; rows: string[] }
+  | { step: 'code'; from: 'app' | 'email'; wrong: boolean }
+
+/** A sign-in with a Steam account, for a game's full version. */
+export type SteamPassword = { game: GameId; name: string; password: string; code?: string }
+
+/** A part of the main file a page uploads, from byte `at` of `size`. `id` tells one upload from another. */
+export type UploadPart = { id: string; at: number; size: number; data: Uint8Array }
+
 /** A game's own files in a container: their state, and the folder every server of the game reads them from. */
-export type SharedFiles = GameData & { folder: string }
+export type SharedFiles = GameData & {
+  folder: string
+  /** Only for a game with a full version that the host brings. */
+  fullGame?: FullGame
+}
+
+/** The files of a game to download into a container, and the id of the licence its host accepted for them, if any. */
+export type GameDownload = { game: GameId; licence?: string }
 
 /** A download's progress: its stage (downloading, verifying…) and bytes. */
 export type Progress = { stage: string; done: number; total: number }
+
+/** News of the download of a game's files in a container: how far it is, or null as it ends. */
+export type GameProgress = { game: GameId; progress: Progress | null }
 
 /** What the preload script exposes to the renderer as `window.frag16`. */
 export type Frag16Api = {
@@ -221,7 +260,8 @@ export type Frag16Api = {
   /** Replaces the engine with the build this version was tested with. The server must be stopped. */
   updateEngine(): Promise<Snapshot>
   installBots(): Promise<Snapshot>
-  downloadGame(): Promise<Snapshot>
+  /** Downloads the game's own files. `licence` is the id of the one the host accepted for them, if they have one. */
+  downloadGame(licence?: string): Promise<Snapshot>
   refreshMaps(): Promise<Snapshot>
   start(): Promise<void>
   stop(): Promise<void>
@@ -312,6 +352,8 @@ export type FleetServer = {
   listed: boolean
   /** Its engine and the game data are in place, so it can start. */
   ready: boolean
+  /** It runs on older game files than the container has now, and takes those when it restarts. */
+  stale?: true
 }
 
 /** The Docker page's list: every server the container runs, and what they share. */
@@ -346,7 +388,17 @@ export const fleetChannels = [
   'startServer',
   'stopServer',
   'downloadGame',
+  'patchGame',
+  'cancelUpload',
+  'steamQr',
+  'steamPassword',
+  'steamCode',
+  'steamStop',
+  'restartStale',
   'refreshMaps',
   'checkUpdates',
   'seenUpdates'
 ] as const
+
+/** The calls that carry a secret: only over HTTPS, or from the machine the container runs on. */
+export const secretChannels: readonly (typeof fleetChannels)[number][] = ['steamPassword', 'steamCode']

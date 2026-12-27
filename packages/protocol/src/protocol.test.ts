@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALL_GAMES_QUERY,
   checkPlayerName,
   ContentManifest,
   contentUrl,
   engineModules,
   GAME_MODES,
   GamePath,
+  GameServerList,
   guestNick,
   ListedServer,
+  QUAKE3_MODES,
+  ServerList,
   StatusReply,
 } from "./index";
 
@@ -103,5 +107,36 @@ describe("game modes", () => {
     };
     expect(ListedServer.parse({ ...listed, mode: "unknown" }).mode).toBe("unknown");
     expect(ListedServer.safeParse({ ...listed, mode: "surf" }).success).toBe(false);
+  });
+
+  it("takes a status with no game as Counter-Strike's, and refuses a game it can't list", () => {
+    expect(StatusReply.parse(reply("zombie")).game).toBe("cs16");
+    expect(StatusReply.parse({ ...reply("q3duel"), game: "quake3", edition: "demo" })).toMatchObject({
+      game: "quake3",
+      mode: "q3duel",
+      edition: "demo",
+    });
+    expect(StatusReply.parse({ ...reply("q3duel"), game: "quake3", edition: "gold" }).edition).toBeUndefined();
+    expect(StatusReply.safeParse({ ...reply(), game: "doom" }).success).toBe(false);
+  });
+
+  it("keeps Quake III Arena's modes off the list released clients check", () => {
+    const listed = {
+      ...reply(),
+      id: "abcdefghjk",
+      address: "203.0.113.7:27960",
+      country: null,
+      since: 0,
+      checkedAt: 0,
+    };
+    expect(QUAKE3_MODES).toEqual(["q3ffa", "q3tdm", "q3duel", "q3ctf"]);
+    for (const mode of QUAKE3_MODES) {
+      const servers = [{ ...listed, game: "quake3", mode }];
+      expect(ServerList.safeParse({ servers, generatedAt: 0 }).success).toBe(false);
+      expect(GameServerList.parse({ servers, generatedAt: 0 }).servers[0]?.mode).toBe(mode);
+    }
+    const mixed = { servers: [{ ...listed, game: "cs16", mode: "q3ffa" }], generatedAt: 0 };
+    expect(GameServerList.safeParse(mixed).success).toBe(false);
+    expect(ALL_GAMES_QUERY).toBe("?games=all");
   });
 });

@@ -14,6 +14,7 @@ const status: Status = {
   players: 10,
   bots: 8,
   slots: 16,
+  game: 'cs16',
   mode: 'classic',
   version: '0.1.0'
 }

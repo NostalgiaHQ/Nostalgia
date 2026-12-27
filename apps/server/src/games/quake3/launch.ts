@@ -1,0 +1,90 @@
+// How a Quake III Arena server starts: the check of its files, and ioquake3's command line.
+import path from 'node:path'
+import type { Launch } from '../driver.ts'
+import { validate } from './config.ts'
+import { installed, packCode, serverFile } from './engine.ts'
+import { BASE_GAME, editionIn, missingPacks, PACK } from './game-folder.ts'
+import { DEMO_MAPS } from './maps.ts'
+import { GAME_TYPES } from './modes.ts'
+import type { Edition, Quake3Settings } from './settings.ts'
+
+/** The folder in the engine folder that the server writes to, and reads its game code from. */
+export const HOME = 'home'
+
+/**
+ * Checks the game's files are in `folder`, and that they have `map`. `edition` is the one a running server plays, which
+ * the folder may have outgrown.
+ */
+export function checkData(folder: string, map: string, edition: Edition | null = editionIn(folder)): void {
+  if (!folder) throw Error('Choose the folder with the game files first, under Game files.')
+  if (!edition) {
+    const missing = missingPacks(folder)
+    // The main pack is there, as from a CD, without the patch.
+    if (!missing.includes(PACK)) {
+      throw Error(
+        `${BASE_GAME.full} lacks ${missing.join(', ')}. The full game needs id Software's free 1.32 patch, which has them.`
+      )
+    }
+    throw Error(
+      `Missing ${BASE_GAME.full}/${PACK} (the full game) or ${BASE_GAME.demo}/${PACK} (the demo). ` +
+        'Choose the folder that holds baseq3 or demoq3.'
+    )
+  }
+  if (edition === 'demo' && !DEMO_MAPS.includes(map)) throw Error(`${map} is not in the demo. It needs the full game.`)
+}
+
+/** Why a server can't run its mode with the files in its folder: the demo has no Capture the Flag map. */
+export function modeProblem({ mode, folder }: Pick<Quake3Settings, 'mode' | 'folder'>): string | undefined {
+  return mode === 'q3ctf' && editionIn(folder) === 'demo'
+    ? 'Capture the Flag needs the full game: the demo has no map for it.'
+    : undefined
+}
+
+export function checkMaps({ folder, map, rotate, pool }: Quake3Settings): void {
+  checkData(folder, map)
+  if (rotate) for (const entry of pool) checkData(folder, entry.map)
+}
+
+/** The settings the server starts with, as the names and values of its console variables. */
+export function startVariables(settings: Quake3Settings, root: string, base: string): [string, string][] {
+  const { name, port, slots, lan, folder, mode, limits } = settings
+  return [
+    // The game's files are read where the host keeps them; everything the server writes goes to its engine folder.
+    ['fs_basepath', folder],
+    ['fs_homepath', path.join(root, HOME)],
+    ['com_basegame', base],
+    // Never 2, which announces it on ioquake3's public list, also for a listed server: that is for frag16.com only.
+    ['dedicated', '1'],
+    ['net_ip', lan ? '0.0.0.0' : '127.0.0.1'],
+    ['net_port', String(port)],
+    ['sv_hostname', name],
+    ['sv_maxclients', String(slots)],
+    ['g_gametype', String(GAME_TYPES[mode])],
+    ['fraglimit', String(limits.frags)],
+    ['timelimit', String(limits.minutes)],
+    ['capturelimit', String(limits.captures)],
+    // Players' games read only the packs the server has: the game's own and the engine's game code (packCode).
+    ['sv_pure', '1'],
+    // Colours as terminal codes, which Frag16 Server takes out of each line, not as the game's own carets.
+    ['com_ansiColor', '1']
+  ]
+}
+
+/** Checks the settings, packs the game code where the server reads it and returns the command that starts it. */
+export function plan(data: unknown, root: string): Launch {
+  const settings = validate((data ?? {}) as Record<string, unknown>)
+  checkMaps(settings)
+  const problem = modeProblem(settings)
+  if (problem) throw Error(problem)
+  if (!installed(root)) throw Error('Install the engine first, under Game files.')
+  // checkMaps found one of them.
+  const base = BASE_GAME[editionIn(settings.folder) ?? 'full']
+  // The demo's own game code doesn't fit ioquake3, and the full game's is older: the engine's goes first.
+  packCode(root, path.join(root, HOME, base))
+  const args = [
+    ...startVariables(settings, root, base).flatMap(([name, value]) => ['+set', name, value]),
+    '+map',
+    settings.map
+  ]
+  return { file: serverFile(root), args, options: { cwd: root, env: { ...process.env } } }
+}

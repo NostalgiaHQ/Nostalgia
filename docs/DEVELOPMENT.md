@@ -13,7 +13,7 @@ to do to fit in is tracked in `index-todo.html`. Rules for changing the code are
 | `apps/client` | Frag16's game client: an Electron app that plays on frag16.com's servers with the web client's game screen, over UDP from its main process, and opens `frag16://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
-| `apps/browser-client` | The site’s `/play/` page and engine build. The browser connects directly to the selected game host. |
+| `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
 | `apps/registry` | frag16.com's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too. |
 | `apps/site` | frag16.com's pages: an Astro site built to static files (Home, Servers, Host a server, Docs). |
 | `packages/protocol` | Zod schemas and constants shared by everything: the registry's routes and payloads, the content manifest, player names. |
@@ -288,6 +288,24 @@ Keep the older `engine-` releases: versions of Frag16 Server already installed d
 new installs, Docker servers when their image is updated, and desktop servers when their host updates the app and then
 presses **Update engine** in Settings. The engine folder's `.frag16-engine-release` says which release it came from.
 
+## Updating the ioquake3 engine
+
+Quake III Arena's servers run ioquake3, built from [our fork of it](https://github.com/NostalgiaHQ/Nostalgia-ioquake3):
+upstream plus a few changes for the browser client, listed in the fork's `NOSTALGIA.md`. The fork's CI builds the server
+for each system and the browser client, and a tag there that starts with `engine-` publishes them as a release.
+`apps/server/src/games/quake3/engine-pin.ts` names that release and each file's size and SHA-256. To move to newer code:
+
+1. In the fork, merge `ioquake/ioq3`'s `main` into `feat/nostalgia` and wait for its **Engine** workflow to pass.
+2. Tag that commit `engine-<yyyy-mm-dd>` (`engine-<yyyy-mm-dd>.2` for a second release that day) and push the tag. The
+   workflow publishes the release.
+3. Here, on a new branch, run `npm run pin:quake3-engine --prefix apps/server -- engine-<yyyy-mm-dd>`. It needs `gh`
+   signed in, and Wrangler for [the backup](#the-backup-of-our-downloads); `--no-backup` writes the pin alone.
+4. Run a Quake III Arena server on the new build, and open a pull request with the pin.
+
+Never change or delete a release a version of Frag16 Server names. The Docker image carries the pinned build and copies
+it into each Quake III Arena server's engine folder; the desktop app downloads it. `FRAG16_QUAKE3_ENGINE` names a build
+folder on this computer (`ioq3ded` and `baseq3/vm/*.qvm`) to install from instead, for work on the engine itself.
+
 ## Updating the plugins' source code
 
 `apps/server/native/build.py` builds AMX Mod X, Metamod-P and War3FT from our own copies of their source code, so nothing
@@ -313,7 +331,7 @@ reached or has another file than the pinned one, the app's engine install and up
 uses GitHub only, since only GitHub says which map pack is the latest.
 
 Files are at `<folder>/<file>`: the folder is the release's tag (`engine-<date>`, `plugin-sources-<date>`,
-`zombie-plague-<version>`), or `map-pack-<version>`. The bucket is locked with no end date, so files can't be changed or
+`zombie-plague-<version>`), or `map-pack-<version>`, or `ioquake3-engine-<date>` for a release of the ioquake3 fork. The bucket is locked with no end date, so files can't be changed or
 deleted, and released versions can count on them.
 
 `npm run backup --prefix apps/server` copies what the current pins need and the bucket lacks, and `-- --dry-run` only

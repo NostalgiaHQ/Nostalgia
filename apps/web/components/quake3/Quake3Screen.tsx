@@ -1,0 +1,304 @@
+"use client";
+
+// The page that plays Quake III Arena (design/quake3-play.html, option B): the server over its mode's picture with one
+// glass card, which turns from the setup into the wait; then the game, with only two small solid pills over it, and the
+// Esc menu. The canvas is there from the start and never hidden, only covered: a hidden one costs Chrome's graphics
+// process gigabytes.
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { catchPointerLockRefusals, freeMouse } from "@/lib/game/engine/pointerLock";
+import { pageFullscreen, toggleFullscreen } from "@/lib/game/fullscreen";
+import { isFullscreenShortcut, useIsFullscreen, useMouseTaken } from "@/lib/game/fullscreenState";
+import type { Box } from "@/lib/quake3/commands";
+import { guardKeys, watchMouse } from "@/lib/quake3/input";
+import type { OwnFile } from "@/lib/quake3/ownFile";
+import type { Session, SessionView } from "@/lib/quake3/session";
+import type { Quake3Setup } from "@/lib/quake3/setup";
+import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
+import { GameMenu } from "./GameMenu";
+import { JoinCard } from "./JoinCard";
+import { type Licence, LicenceWindow } from "./LicenceWindow";
+import { OwnFileCard } from "./OwnFileCard";
+import css from "./Quake3.module.scss";
+import { OwnFileRow, SetupCard } from "./SetupCard";
+
+export type Quake3Server = {
+  name: string;
+  map: string;
+  players: number;
+  slots: number;
+  /** Its mode, in words. The page's root has it as `data-mode`, for the colours. */
+  modeName: string;
+};
+
+export type Quake3ScreenProps = {
+  server: Quake3Server;
+  /** The mode's picture, or null for one that isn't painted: the scene then has the mode's colours. */
+  picture: string | null;
+  setup: Quake3Setup;
+  /** The file this server's players bring themselves, or null when it sends every file. */
+  own: OwnFile | null;
+  /** The licence that has to come with the files the server sends. */
+  licence: Licence;
+  /** Keeps the setup for the next game. */
+  keep: (setup: Quake3Setup) => void;
+  /** Starts the game on `canvas`. Called once. */
+  open: (setup: Quake3Setup, box: Box, canvas: HTMLCanvasElement) => Session;
+  /** The server's map and players now, or null when it can't say. */
+  look: () => Promise<{ map: string; players: number } | null>;
+  invite: string;
+  exit: { href: string; label: string };
+};
+
+const NOT_STARTED: SessionView = { step: "engine", files: null, played: false, fps: 0, ping: 0, reason: null };
+const nothing = () => () => {};
+/** Esc may both free the mouse and reach the page. The two together are one press. */
+const ONE_PRESS_MS = 200;
+/** The server's page asks the game server for its state every 2 s. */
+const LOOK_AFTER_MS = 3000;
+/** How long the hint about Esc stays over the game. */
+const HINT_MS = 6000;
+
+const boxOf = (canvas: HTMLCanvasElement | null): Box => ({
+  width: canvas?.clientWidth || window.innerWidth,
+  height: canvas?.clientHeight || window.innerHeight,
+  ratio: window.devicePixelRatio,
+});
+
+export function Quake3Screen(props: Quake3ScreenProps) {
+  const { server, picture, own, licence, keep, open, look, invite, exit } = props;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [setup, setSetup] = useState(props.setup);
+  /** Where the player's own file is: in this browser, in the page while it is open, or not here yet. */
+  const [ownAt, setOwnAt] = useState<"browser" | "page" | null>(own?.here ? "browser" : null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [box, setBox] = useState<Box>(() => boxOf(null));
+  const [menu, setMenu] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [hint, setHint] = useState(true);
+  const [now, setNow] = useState({ map: server.map, players: server.players });
+  const view = useSyncExternalStore(session?.subscribe ?? nothing, session?.snapshot ?? (() => NOT_STARTED));
+  const taken = useMouseTaken();
+  const fullscreen = useIsFullscreen();
+  const playing = session !== null && view.step === "playing";
+  const inGame = playing && !menu;
+  const gameHasKeys = useRef(false);
+  gameHasKeys.current = inGame;
+  const menuSince = useRef(0);
+
+  const openMenu = useCallback(() => {
+    menuSince.current = performance.now();
+    setMenu(true);
+  }, []);
+
+  const resume = useCallback(() => {
+    setMenu(false);
+    // Right after Esc the browser may refuse; a click on the game asks again.
+    void canvas.current?.requestPointerLock?.();
+  }, []);
+
+  // Before the engine starts, so that its own listeners come after these.
+  useEffect(() => {
+    if (canvas.current) catchPointerLockRefusals(canvas.current);
+    return guardKeys(window, () => !gameHasKeys.current);
+  }, []);
+
+  useEffect(() => {
+    const measure = () => {
+      const next = boxOf(canvas.current);
+      setBox(next);
+      session?.resize(next);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [session]);
+
+  // Esc opens and closes the menu, and the engine, which has a menu of its own, never sees it.
+  useEffect(() => {
+    if (!session) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (isFullscreenShortcut(e)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) void toggleFullscreen();
+        return;
+      }
+      // The licence window closes itself on Esc, and the guard above keeps the key from the engine.
+      if (e.code !== "Escape" || reading) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.repeat || !playing || performance.now() - menuSince.current < ONE_PRESS_MS) return;
+      if (menu) resume();
+      else openMenu();
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [session, playing, menu, reading, openMenu, resume]);
+
+  // The player took the mouse back, or left full screen by themselves: they are after a menu.
+  useEffect(() => {
+    if (!inGame) return;
+    const stopMouse = watchMouse(document, openMenu);
+    const stopFullscreen = pageFullscreen().onLeave((ours) => {
+      if (!ours) openMenu();
+    });
+    return () => {
+      stopMouse();
+      stopFullscreen();
+    };
+  }, [inGame, openMenu]);
+
+  // Everything but the game is clicked.
+  useEffect(() => {
+    if (session && !inGame) freeMouse(document);
+  }, [session, inGame]);
+  // A new map takes the menu away: it is about the match that ended. The game takes the licence window away.
+  useEffect(() => {
+    if (playing) setReading(false);
+    else setMenu(false);
+  }, [playing]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const seen = setTimeout(() => setHint(false), HINT_MS);
+    const asked = setTimeout(() => void look().then((said) => said && setNow(said)), LOOK_AFTER_MS);
+    return () => {
+      clearTimeout(seen);
+      clearTimeout(asked);
+    };
+  }, [playing, look]);
+
+  const change = (next: Quake3Setup) => {
+    setSetup(next);
+    keep(next);
+    session?.change(next);
+  };
+  const play = (chosen: Quake3Setup) => {
+    if (session || !canvas.current) return;
+    setSetup(chosen);
+    keep(chosen);
+    setSession(open(chosen, boxOf(canvas.current), canvas.current));
+  };
+  const leave = () => {
+    void (session?.leave() ?? Promise.resolve()).then(() => window.location.assign(exit.href));
+  };
+
+  return (
+    <main className={css.screen}>
+      {/* SDL finds the canvas by this id. */}
+      <canvas ref={canvas} id="canvas" className={css.canvas} aria-label="Quake III Arena" />
+      {!playing && (
+        <div className={css.scene}>
+          <div className={css.wall}>{picture && <img src={picture} alt="" />}</div>
+          <header className={css.top}>
+            <span className={css.brand}>
+              <LogoIcon />
+              Frag16
+            </span>
+            <nav className={css.links}>
+              <button type="button" className={css.link} onClick={() => setReading(true)}>
+                Licence
+              </button>
+              {!session && (
+                <a className={css.link} href={exit.href}>
+                  {exit.label}
+                </a>
+              )}
+            </nav>
+          </header>
+          {reading && <LicenceWindow licence={licence} onClose={() => setReading(false)} />}
+          <div className={css.hero}>
+            <p className={css.status} data-live={view.step !== "ended" || undefined}>
+              {session && view.step !== "ended" ? `Joining as ${setup.name}` : `Quake III Arena, ${server.modeName}`}
+            </p>
+            <h1>{server.name}</h1>
+            <dl>
+              <div>
+                <dt>Map</dt>
+                <dd>{now.map}</dd>
+              </div>
+              <div>
+                <dt>Players</dt>
+                <dd>
+                  {now.players} of {server.slots}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          {!session && own && !ownAt ? (
+            <OwnFileCard file={own} onAdded={(kept) => setOwnAt(kept ? "browser" : "page")} exit={exit} />
+          ) : !session ? (
+            <SetupCard setup={setup} box={box} onChange={change} onPlay={play}>
+              {own && (
+                <OwnFileRow
+                  name={own.name}
+                  kept={ownAt === "browser"}
+                  onRemove={() => void own.remove().then(() => setOwnAt(null))}
+                />
+              )}
+            </SetupCard>
+          ) : view.step === "ended" ? (
+            <section className={css.card} role="alert">
+              <h2>The game has ended</h2>
+              <p className={css.reason}>{view.reason}</p>
+              {/* The engine starts once in a page's life. */}
+              <button type="button" className={css.main} onClick={() => window.location.reload()}>
+                Play again
+              </button>
+              <a className={css.button} href={exit.href}>
+                {exit.label}
+              </a>
+            </section>
+          ) : (
+            <JoinCard view={view} server={server.name} map={now.map} onCancel={leave} />
+          )}
+        </div>
+      )}
+      {playing && (
+        <div className={css.hud} hidden={menu}>
+          <p className={css.pill}>
+            {view.fps} fps
+            <i />
+            {view.ping} ms
+          </p>
+          {!fullscreen && (
+            <div className={css.rounds}>
+              <button type="button" aria-label="Menu" title="Menu (Esc)" onClick={openMenu}>
+                <MenuIcon />
+              </button>
+              {document.fullscreenEnabled && (
+                <button type="button" aria-label="Full screen" onClick={() => void toggleFullscreen()}>
+                  <FullscreenIcon />
+                </button>
+              )}
+            </div>
+          )}
+          {!taken ? (
+            <p className={css.hint}>Click the game to take the mouse</p>
+          ) : (
+            hint && (
+              <p className={css.hint}>
+                <kbd>Esc</kbd>Menu and settings
+              </p>
+            )
+          )}
+        </div>
+      )}
+      {playing && menu && (
+        <GameMenu
+          server={server.name}
+          map={now.map}
+          fps={view.fps}
+          ping={view.ping}
+          setup={setup}
+          box={box}
+          invite={invite}
+          onChange={change}
+          onFullscreen={() => void toggleFullscreen().then(resume)}
+          onResume={resume}
+          onLeave={leave}
+        />
+      )}
+    </main>
+  );
+}

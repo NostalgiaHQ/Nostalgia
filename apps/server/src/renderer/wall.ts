@@ -1,5 +1,5 @@
 // The picture behind the page: the game mode's own, faded into the next as it changes. Its colours follow it
-// (styles/_tokens.scss). A mode whose picture isn't painted yet shows its colours alone.
+// (packages/theme/scss/glass/_tokens.scss). A mode whose picture isn't painted yet shows its colours alone.
 import type { GameMode } from '../shared/modes.ts'
 import { modeInfo } from '../shared/games.ts'
 import { $, $$ } from './dom.ts'

@@ -3,11 +3,21 @@
 // changes.
 import fs from 'node:fs'
 import path from 'node:path'
+import type { GameId } from '../shared/games.ts'
 
 /** A file the image build writes beside its engine, naming what it installed. */
 export const STAMP = '.frag16-engine'
 /** The stamp's name before Frag16 Server was renamed from Outpost. */
 export const LEGACY_STAMP = '.outpost-engine'
+
+/**
+ * The image's engine for a server of `game`, from the folder the image keeps each game's in. Counter-Strike's is always
+ * there. Another game's may be missing from a build run outside the image, which then installs one itself.
+ */
+export function imageEngine(game: GameId, seeds: Readonly<Record<GameId, string>>): string | null {
+  const seed = seeds[game]
+  return game === 'cs16' || fs.existsSync(path.join(seed, STAMP)) ? seed : null
+}
 
 const read = (file: string) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined)
 

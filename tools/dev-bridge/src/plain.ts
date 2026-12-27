@@ -2,7 +2,7 @@
 // configures it, so settings such as the server name still apply.
 import type { Launch } from "../../../apps/server/src/games/driver.ts";
 import { engineProcess } from "../../../apps/server/src/games/cs16/launch.ts";
-import type { Settings } from "../../../apps/server/src/shared/types.ts";
+import type { Cs16Settings as Settings } from "../../../apps/server/src/games/cs16/settings.ts";
 
 export type PlainServer = { engine: string; gameDir: string; port: number; map: string } & Pick<
   Settings,

@@ -1,6 +1,6 @@
 ---
-// The game modes' icons (design/server-list-modes.html), as symbols the server list uses by id: `#mode-classic`,
-// `#mode-zombie`, `#mode-war3`, `#mode-csdm`, `#mode-gungame` and `#mode-unknown`. Drawn on a 16-pixel grid in the
+// The game modes' icons (design/server-list-modes.html, and design/site-games.html for Quake III Arena's), as symbols the
+// server list uses by id: `#mode-` and the mode's id, `#mode-unknown` for one it doesn't know. Drawn on a 16-pixel grid in the
 // theme's colours.
 ---
 
@@ -36,6 +36,31 @@
     <path fill="var(--on-accent)" opacity=".3" d="M1 14h11v1H1z"></path>
     <path fill="var(--accent-text)" d="M12 3h3v12h-3z"></path>
     <path fill="var(--bright)" opacity=".6" d="M12 3h3v1h-3z"></path>
+  </symbol>
+  <!-- Free for All: shots in every direction from the middle. -->
+  <symbol id="mode-q3ffa" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <path
+      fill="var(--quake)"
+      d="M7 1h2v4H7zM7 11h2v4H7zM1 7h4v2H1zM11 7h4v2h-4zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2z"
+    ></path>
+    <path fill="var(--bright)" d="M7 7h2v2H7z"></path>
+  </symbol>
+  <!-- Team Deathmatch: two players of two colours. -->
+  <symbol id="mode-q3tdm" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <path fill="var(--quake-team)" d="M2 3h3v3H2zM1 7h5v6H1z"></path>
+    <path fill="var(--warn)" d="M11 3h3v3h-3zM10 7h5v6h-5z"></path>
+  </symbol>
+  <!-- Tournament: two crossed lines of fire. -->
+  <symbol id="mode-q3duel" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <path
+      fill="var(--quake-duel)"
+      d="M2 2h2v2H2zM4 4h2v2H4zM6 6h4v4H6zM10 10h2v2h-2zM12 12h2v2h-2zM12 2h2v2h-2zM10 4h2v2h-2zM4 10h2v2H4zM2 12h2v2H2z"
+    ></path>
+  </symbol>
+  <!-- Capture the Flag. -->
+  <symbol id="mode-q3ctf" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <path fill="var(--text-2)" d="M3 1h2v14H3z"></path>
+    <path fill="var(--quake-flag)" d="M5 2h8v2h-1v2h1v2H5z"></path>
   </symbol>
   <symbol id="mode-unknown" viewBox="0 0 16 16" shape-rendering="crispEdges">
     <path fill="none" stroke="var(--dim)" stroke-dasharray="2 2" d="M1.5 1.5h13v13h-13z"></path>

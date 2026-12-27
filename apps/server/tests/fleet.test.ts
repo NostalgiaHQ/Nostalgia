@@ -5,6 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { supported } from '../src/games/cs16/amxx.ts'
 import { defaults } from '../src/main/config.ts'
+import { cs16 } from './cs16.ts'
 import {
   createFleet,
   editedSettings,
@@ -21,7 +22,7 @@ import {
 import { createGameData } from '../src/main/game-data.ts'
 import { driverOf } from '../src/main/games.ts'
 import type { downloadGame } from '../src/games/cs16/steam.ts'
-import type { Fleet, FleetServer, Progress, ServerStatus } from '../src/shared/types.ts'
+import type { Fleet, FleetServer, GameProgress, Progress, ServerStatus } from '../src/shared/types.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-${name}-`))
 
@@ -95,7 +96,7 @@ test("a new server starts from the defaults or another's rules, bots and maps, w
     ],
     amxx: { enabled: true, plugins: ['ultimate_sounds', 'war3ft'], options: {} }
   }
-  const settings = newSettings(base, { name: 'Copy', mode: 'zombie', port: 27017, slots: 10 })
+  const settings = cs16(newSettings(base, { name: 'Copy', mode: 'zombie', port: 27017, slots: 10 }))
   assert.equal(settings.name, 'Copy')
   assert.equal(settings.port, 27017)
   assert.equal(settings.rules.friendlyFire, true)
@@ -106,7 +107,7 @@ test("a new server starts from the defaults or another's rules, bots and maps, w
   const zombie = newSettings(defaults('zombie'), { name: 'Zombies', mode: 'zombie', port: 27017, slots: 10 })
   if (supported) assert.equal(zombie.map, 'zm_dust2')
   assert.throws(() => newSettings(defaults(), { name: '-bad', mode: 'classic', port: 27017, slots: 10 }), /name/)
-  const edited = editedSettings(base, { name: 'Renamed', mode: 'classic', port: 27020, slots: 12 })
+  const edited = cs16(editedSettings(base, { name: 'Renamed', mode: 'classic', port: 27020, slots: 12 }))
   assert.deepEqual({ ...edited, name: base.name, port: base.port, slots: base.slots, amxx: base.amxx }, base)
   assert.deepEqual(edited.amxx.plugins, ['ultimate_sounds'])
 })
@@ -256,7 +257,7 @@ test("a new server can start from another server's rules, bots and maps", async 
   })
   try {
     await add(instance, { ...draft, from: 1 })
-    const copy = instance.get(2)!.settings()
+    const copy = cs16(instance.get(2)!.settings())
     assert.equal(copy.rules.friendlyFire, true)
     assert.equal(copy.rules.startMoney, 4000)
     await assert.rejects(add(instance, { ...draft, port: 27017, from: 7 }), /gone/)
@@ -353,8 +354,10 @@ test('the game data downloads once for every server, and no server starts while 
   try {
     await add(instance, draft)
     const seen: (Progress | null)[] = []
+    const news: GameProgress[] = []
+    instance.events.on('progress', (value: GameProgress) => news.push(value))
     instance.get(2)!.server.on('progress', (value: Progress | null) => seen.push(value))
-    const fromList = Promise.resolve(instance.handlers.downloadGame('cs16'))
+    const fromList = Promise.resolve(instance.handlers.downloadGame({ game: 'cs16' }))
     const fromServer = Promise.resolve(instance.get(2)!.handlers.downloadGame(undefined))
     assert.equal(instance.view().gameData.cs16.downloading, true)
     assert.equal(instance.get(2)!.snapshot().gameData.downloading, true)
@@ -366,6 +369,11 @@ test('the game data downloads once for every server, and no server starts while 
     await Promise.all([fromList, fromServer])
     assert.equal(runs, 1)
     assert.deepEqual(seen, [{ stage: 'downloading', done: 1, total: 2 }, null])
+    assert.deepEqual(
+      news,
+      seen.map(progress => ({ game: 'cs16', progress })),
+      'the container page hears which game it is'
+    )
     assert.equal(instance.view().gameData.cs16.found, true)
     assert.equal(instance.get(2)!.snapshot().gameData.found, true)
     assert.match(
@@ -392,7 +400,14 @@ test("each game's files have their folder in the container, which a server's set
     assert.equal(instance.get(2)!.settings().folder, folder('cs16'))
     assert.equal(JSON.parse(fs.readFileSync(path.join(data, 'servers/2/server.json'), 'utf8')).folder, folder('cs16'))
     assert.deepEqual(instance.view().gameData, {
-      cs16: { found: false, steam: false, downloading: false, folder: folder('cs16') }
+      cs16: { found: false, steam: false, downloading: false, folder: folder('cs16') },
+      quake3: {
+        found: false,
+        steam: true,
+        downloading: false,
+        folder: folder('quake3'),
+        fullGame: { step: 'none', busy: false }
+      }
     })
     gameFiles(folder('cs16'))
     assert.equal(instance.view().gameData.cs16.found, true)
@@ -405,12 +420,54 @@ test("each game's files have their folder in the container, which a server's set
 test('a download of game files names its game', async () => {
   const { fleet: instance } = fleet({ steam: ['steamcmd'], download: async () => {} })
   try {
-    for (const game of [undefined, 'quake', 1]) {
+    for (const game of [undefined, 'cs16', { game: 'quake' }, { game: 1 }]) {
       await assert.rejects(
         Promise.resolve().then(() => instance.handlers.downloadGame(game)),
         /Choose a game/
       )
     }
+  } finally {
+    await instance.close()
+  }
+})
+
+test('only the servers of a game that run on its older files are restarted', async () => {
+  const { fleet: instance } = fleet()
+  const calls: string[] = []
+  try {
+    for (const port of [27960, 27961]) await add(instance, { ...draft, name: `Arena ${port}`, mode: 'q3ffa', port })
+    for (const id of [1, 2, 3]) {
+      const controller = instance.get(id)!
+      Object.assign(controller, { stale: () => id !== 3 })
+      controller.handlers.stop = async () => void calls.push(`stop ${id}`)
+      controller.handlers.start = async () => void calls.push(`start ${id}`)
+    }
+    assert.deepEqual(
+      instance.view().servers.map(server => server.stale),
+      [true, true, undefined]
+    )
+    await instance.handlers.restartStale('quake3')
+    assert.deepEqual(calls, ['stop 2', 'start 2'])
+    await assert.rejects(async () => instance.handlers.restartStale('chess'), /Choose a game/)
+  } finally {
+    await instance.close()
+  }
+})
+
+test('the full version of a game comes in from the host, for a game that has one', async () => {
+  const { fleet: instance } = fleet()
+  const part = { id: 'page-one', at: 0, size: 5, data: Buffer.from('wrong') }
+  try {
+    await assert.rejects(instance.upload('cs16', part), /Choose a game whose full version/)
+    await assert.rejects(instance.upload('toString', part), /Choose a game whose full version/)
+    await assert.rejects(instance.upload('quake3', part), /That isn’t the full game’s pak0\.pk3/)
+    const patch = async (input: unknown) => instance.handlers.patchGame(input)
+    await assert.rejects(patch({ game: 'cs16' }), /Choose a game whose full version/)
+    await assert.rejects(patch({ game: 'quake3' }), /Accept the licence/)
+    await assert.rejects(patch({ game: 'quake3', licence: 'id-limited-use' }), /Add pak0\.pk3 first/)
+    const after = (await instance.handlers.cancelUpload({ game: 'quake3', id: 'page-one' })) as Fleet
+    assert.deepEqual(after.gameData.quake3.fullGame, { step: 'none', busy: false })
+    assert.equal(after.gameData.cs16.fullGame, undefined)
   } finally {
     await instance.close()
   }
@@ -473,4 +530,98 @@ test("the shared game data asks its game's driver whether the files are there an
     withSteam.download(() => {}),
     /without Steam only/
   )
+})
+
+test('a container runs servers of two games, each on its own files and its own engine', async () => {
+  const data = temp('volume')
+  const folder = (game: string) => path.join(data, 'files', game)
+  const seeded: string[] = []
+  const options: FleetOptions = {
+    data,
+    folder,
+    webPort: 8080,
+    host: { bundle: null, hasTray: false, fixed: { lan: true, listed: false }, install: 'docker' },
+    seed: (root, game) => seeded.push(`${path.relative(data, root)} ${game}`)
+  }
+  const instance = createFleet(options)
+  try {
+    const arena = { name: 'Frag16 Arena', mode: 'q3ffa', port: 27960, slots: 8, from: null }
+    const list = await add(instance, arena)
+    assert.deepEqual(
+      list.servers.map(server => [server.id, server.game, server.mode, server.map]),
+      [
+        [1, 'cs16', 'classic', 'de_dust2'],
+        [2, 'quake3', 'q3ffa', 'q3dm17']
+      ]
+    )
+    const settings = instance.get(2)!.settings()
+    assert.equal(settings.folder, folder('quake3'))
+    assert.equal(instance.get(1)!.settings().folder, folder('cs16'))
+    assert.deepEqual(seeded, ['engine-v1 cs16', path.join('servers', '2', 'engine-v1') + ' quake3'])
+
+    // A server keeps its game: it is neither copied into another game's server nor moved to one.
+    await assert.rejects(add(instance, { ...arena, name: 'Copy', port: 27961, from: 1 }), /Counter-Strike 1\.6's modes/)
+    await assert.rejects(
+      Promise.resolve(instance.handlers.editServer({ ...arena, id: 2, mode: 'zombie' })),
+      /Quake III Arena's modes/
+    )
+    const copy = await add(instance, { ...arena, name: 'Duel', mode: 'q3duel', port: 27961, from: 2 })
+    assert.deepEqual(
+      copy.servers.map(server => server.mode),
+      ['classic', 'q3ffa', 'q3duel']
+    )
+
+    // The demo's files have no Capture the Flag map, so a server of it is not made on them.
+    fs.mkdirSync(path.join(folder('quake3'), 'demoq3'), { recursive: true })
+    fs.writeFileSync(path.join(folder('quake3'), 'demoq3', 'pak0.pk3'), '')
+    assert.equal(instance.view().gameData.quake3.found, true)
+    assert.equal(instance.view().gameData.cs16.found, false, "another game's files are not this one's")
+    await assert.rejects(
+      add(instance, { ...arena, name: 'Flags', mode: 'q3ctf', port: 27962 }),
+      /Capture the Flag needs the full game/
+    )
+    await assert.rejects(
+      Promise.resolve(instance.handlers.downloadGame({ game: 'quake3' })),
+      /Accept the licence of the files first/
+    )
+  } finally {
+    await instance.close()
+  }
+
+  // The container starts again: each server's engine folder is seeded for the game its settings name.
+  seeded.length = 0
+  const again = createFleet(options)
+  try {
+    assert.deepEqual(seeded, [
+      'engine-v1 cs16',
+      path.join('servers', '2', 'engine-v1') + ' quake3',
+      path.join('servers', '3', 'engine-v1') + ' quake3'
+    ])
+  } finally {
+    await again.close()
+  }
+})
+
+test('a page can sign in to Steam only where the container has the tool, and for a game with a full version', async () => {
+  const without = fleet()
+  const tool = fleet({ steamTool: [process.execPath, '-e', 'setInterval(() => {}, 1000)'] })
+  const start = async (instance: typeof tool.fleet, game: unknown) => instance.handlers.steamQr(game) as Promise<Fleet>
+  const steamOf = (view: Fleet) => view.gameData.quake3.fullGame?.steam
+  try {
+    assert.equal(steamOf(without.fleet.view()), undefined)
+    await assert.rejects(start(without.fleet, 'quake3'), /can’t download from Steam/)
+    assert.deepEqual(steamOf(tool.fleet.view()), { step: 'idle' })
+    for (const game of ['cs16', 'another', undefined]) await assert.rejects(start(tool.fleet, game), /full version/)
+    // Answered at once, with the sign-in going on.
+    assert.deepEqual(steamOf(await start(tool.fleet, 'quake3')), { step: 'starting' })
+    await assert.rejects(async () => tool.fleet.handlers.steamCode({ game: 'quake3', code: 'AB12C' }), /isn’t asking/)
+    const stopped = (await tool.fleet.handlers.steamStop('quake3')) as Fleet
+    assert.deepEqual(steamOf(stopped), { step: 'idle' })
+    await assert.rejects(
+      async () => tool.fleet.handlers.steamPassword({ game: 'quake3', name: 'me', password: '' }),
+      /^Error: Enter your Steam password\.$/
+    )
+  } finally {
+    await Promise.all([without.fleet.close(), tool.fleet.close()])
+  }
 })

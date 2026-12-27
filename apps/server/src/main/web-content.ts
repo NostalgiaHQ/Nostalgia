@@ -3,13 +3,18 @@ import { Worker } from 'node:worker_threads'
 import { join } from 'node:path'
 import type { PlayContext } from '../web/play.ts'
 
-type Reply =
-  | { kind: 'file'; file: string }
+export type Reply =
+  /** A whole file, or its bytes from `start` up to `end`. */
+  | { kind: 'file'; file: string; part?: { start: number; end: number } }
   | { kind: 'json'; body: unknown }
   | { kind: 'bytes'; data: Uint8Array }
   | { kind: 'missing' }
 
-export function directContent({ running, ...folders }: PlayContext) {
+/** What frag16.com's play page gets from one server: the answer to a path (still URL-encoded) and its query. */
+export type Content = ((path: string, search: string) => Promise<Reply>) & { close(): Promise<void> }
+
+/** Counter-Strike's answers. */
+export function directContent({ running, ...folders }: PlayContext): Content {
   const pending = new Map<number, (value: Reply) => void>()
   let next = 0
   let worker: Worker | undefined
@@ -45,4 +50,3 @@ export function directContent({ running, ...folders }: PlayContext) {
     }
   })
 }
-export type Content = ReturnType<typeof directContent>

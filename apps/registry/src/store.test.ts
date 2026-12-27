@@ -22,6 +22,7 @@ const status: StatusReply = {
   players: 10,
   bots: 8,
   slots: 16,
+  game: "cs16",
   mode: "classic",
   version: "0.1.0",
 };
@@ -84,6 +85,40 @@ describe("servers table", () => {
     // A newer release stored a mode, and was rolled back.
     await db.prepare("UPDATE servers SET mode = 'surf'").run();
     expect((await listVisible(db, T + 1))[0]?.mode).toBe("unknown");
+  });
+
+  it("lists each server's game with that game's modes and edition only", async () => {
+    const db = memoryDb();
+    const arena = { ...status, game: "quake3", mode: "q3ffa", edition: "demo", map: "q3dm17" } as const;
+    await upsert(db, { ...registration, status: arena });
+    const only = async () => (await listVisible(db, T + 1))[0];
+    expect(await only()).toMatchObject({ game: "quake3", mode: "q3ffa", edition: "demo", map: "q3dm17" });
+    await db.batch([recordOk(db, "aaaaaaaaaa", { ...arena, mode: "q3ctf", edition: "full" }, T + 1)]);
+    expect(await only()).toMatchObject({ mode: "q3ctf", edition: "full" });
+    // The other game's mode, as a server may claim.
+    await db.batch([recordOk(db, "aaaaaaaaaa", { ...arena, mode: "zombie", edition: undefined }, T + 1)]);
+    expect(await only()).toMatchObject({ game: "quake3", mode: "unknown" });
+    expect(await only()).not.toHaveProperty("edition");
+    // The address runs Counter-Strike from now on.
+    await upsert(db, { ...registration, status: { ...status, mode: "q3ffa" } });
+    expect(await only()).toMatchObject({ game: "cs16", mode: "unknown" });
+    // A newer release stored a game, and was rolled back.
+    await db.prepare("UPDATE servers SET game = 'doom'").run();
+    expect(await only()).toBeUndefined();
+  });
+
+  it("takes servers listed before there was a second game as Counter-Strike's", async () => {
+    const db = memoryDb();
+    await upsert(db, registration);
+    // As the code before the migration writes them: it names no game.
+    db.sqlite.exec(
+      `INSERT INTO servers (id, ip, port, token_hash, name, map, players, bots, slots, mode, version, registered_at, ok_at, checked_at)
+       VALUES ('bbbbbbbbbb', '203.0.113.8', 27015, 'h', 'Old', 'de_nuke', 1, 0, 16, 'war3', '1.0.0', ${T}, ${T}, ${T})`,
+    );
+    expect((await listVisible(db, T + 1)).map((s) => [s.name, s.game, s.mode])).toEqual([
+      ["Frag16 Classic", "cs16", "classic"],
+      ["Old", "cs16", "war3"],
+    ]);
   });
 
   it("picks due checks oldest first and forgets servers silent for an hour", async () => {

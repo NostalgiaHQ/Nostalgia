@@ -11,6 +11,10 @@ import { identity } from '../src/main/certificate.ts'
 import { desktopPlay } from '../src/main/desktop-play.ts'
 import { query } from '../src/games/cs16/query.ts'
 import type * as Tray from '../src/main/tray.ts'
+import type { SnapshotOf } from '../src/shared/types.ts'
+
+/** The desktop app's server runs Counter-Strike. */
+type Cs16Snapshot = SnapshotOf<'cs16'>
 
 const mac = process.platform === 'darwin'
 const electron = createRequire(import.meta.url)('electron') as string
@@ -178,7 +182,7 @@ async function test(): Promise<void> {
     await page.click('#save')
     let rules = { friendlyFire: false, roundTime: 0, freezeTime: 6 }
     for (let attempt = 0; attempt < 50 && !rules.friendlyFire; attempt++) {
-      rules = await page.evaluate(async () => (await window.frag16.snapshot()).settings.rules)
+      rules = await page.evaluate(async () => ((await window.frag16.snapshot()) as Cs16Snapshot).settings.rules)
       await delay(100)
     }
     assert.deepEqual([rules.friendlyFire, rules.roundTime, rules.freezeTime], [true, 2.75, 1])
@@ -256,7 +260,7 @@ async function test(): Promise<void> {
     await page.waitForSelector('#admins:not([hidden])')
     assert.equal(await page.isHidden('#settings > .actions'), true)
     assert.match(await page.innerText('#adminList'), /No admins/)
-    if (!(await page.evaluate(() => window.frag16.snapshot())).amxxAvailable) {
+    if (!(await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)).amxxAvailable) {
       assert.equal(await page.isDisabled('#invite'), true)
       assert.equal(await page.isVisible('#adminsBlocked'), true)
       assert.equal(await page.isDisabled('#localAdminSwitch button'), true)
@@ -267,7 +271,7 @@ async function test(): Promise<void> {
         await page.locator('#localAdminSwitch button').press('Space')
         await page.waitForSelector(`#localAdminSwitch button[aria-checked="${on}"]:enabled`, { timeout: 5000 })
         assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('role')), 'switch')
-        const { settings } = await page.evaluate(() => window.frag16.snapshot())
+        const { settings } = await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)
         assert.equal(String(settings.localAdmin), on)
       }
       await page.click('#invite')
@@ -296,7 +300,7 @@ async function test(): Promise<void> {
       assert.equal(await page.locator('input[value="serverinfo"]').count(), 0)
       assert.equal(
         await page.evaluate(async () => {
-          const { settings } = await window.frag16.snapshot()
+          const { settings } = (await window.frag16.snapshot()) as Cs16Snapshot
           settings.amxx.plugins = ['ultimate_sounds']
           return window.frag16.save(settings).then(
             () => false,
@@ -317,7 +321,7 @@ async function test(): Promise<void> {
         await page.check('input[value="' + on + '"]')
         await page.waitForSelector('input[value="welcome"]:enabled')
         assert.equal(await page.isChecked('input[value="' + off + '"]'), false)
-        const { settings } = await page.evaluate(() => window.frag16.snapshot())
+        const { settings } = await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)
         assert.ok(settings.amxx.plugins.includes(on) && !settings.amxx.plugins.includes(off))
       }
       // War3FT's cog opens its settings in the list's place: a card for each XP choice, each drawing both climbs. A
@@ -345,20 +349,26 @@ async function test(): Promise<void> {
       ])
       await page.click(card('saved'))
       await page.waitForFunction(() =>
-        window.frag16.snapshot().then(({ settings }) => settings.amxx.options.war3ft?.xp === 'saved')
+        (window.frag16.snapshot() as Promise<Cs16Snapshot>).then(
+          ({ settings }) => settings.amxx.options.war3ft?.xp === 'saved'
+        )
       )
       await page.waitForSelector(card('saved') + '[aria-checked="true"]:enabled')
       await page.keyboard.press('ArrowLeft')
       await page.waitForFunction(() =>
-        window.frag16.snapshot().then(({ settings }) => settings.amxx.options.war3ft?.xp === 'quick')
+        (window.frag16.snapshot() as Promise<Cs16Snapshot>).then(
+          ({ settings }) => settings.amxx.options.war3ft?.xp === 'quick'
+        )
       )
       assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-value')), 'quick')
       await page.waitForSelector(card('quick') + '[aria-checked="true"]:enabled')
       await page.keyboard.press('ArrowRight')
       await page.waitForFunction(() =>
-        window.frag16.snapshot().then(({ settings }) => settings.amxx.options.war3ft?.xp === 'saved')
+        (window.frag16.snapshot() as Promise<Cs16Snapshot>).then(
+          ({ settings }) => settings.amxx.options.war3ft?.xp === 'saved'
+        )
       )
-      const { settings } = await page.evaluate(() => window.frag16.snapshot())
+      const { settings } = await page.evaluate(() => window.frag16.snapshot() as Promise<Cs16Snapshot>)
       assert.deepEqual(settings.amxx.options.war3ft, { xp: 'saved', rate: 'normal', start: '0' })
       await page.waitForSelector(card('saved') + '[aria-checked="true"]:enabled')
       // The XP rate's cards have no chart. Double XP redraws the XP cards' climbs, and so does going back.
@@ -411,7 +421,7 @@ async function test(): Promise<void> {
         const fits = await page.locator('.plugin-list').evaluate(list => list.scrollHeight <= list.clientHeight)
         assert.ok(fits, 'All plugin rows should fit the default desktop window')
         const rejected = await page.evaluate(async () => {
-          const { settings } = await window.frag16.snapshot()
+          const { settings } = (await window.frag16.snapshot()) as Cs16Snapshot
           settings.amxx.plugins = ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'frag16_admin']
           return window.frag16.save(settings).then(
             () => false,

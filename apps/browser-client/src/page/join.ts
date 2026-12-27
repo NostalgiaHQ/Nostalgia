@@ -1,8 +1,9 @@
-// Invite links name a game address only. The site's own registry supplies the connection destination.
-import { type ListedMode, servicePath, REGISTRY_PATH, ServerList } from "@frag16/protocol";
+// Counter-Strike's server for the site's page: from the site's list, then as its host says it is now.
+import { type ListedMode, REGISTRY_PATH, ServerList } from "@frag16/protocol";
 import type { GameServerInfo } from "@/components/game/GameScreen";
 import type { SlotCount } from "../../../web/lib/game/slotWait";
-import { formatServerAddress, parseServerAddress, PlayServer } from "../contract";
+import { PlayServer } from "../contract";
+import { findPlace, type Get } from "../place";
 
 export type JoinPlace = {
   address: string;
@@ -14,29 +15,17 @@ export type JoinPlace = {
 };
 
 export async function joinPlace(search: string, get: Get, local = false): Promise<JoinPlace | undefined> {
-  const target = parseServerAddress(new URLSearchParams(search).get("server") ?? "");
-  if (!target) return undefined;
-  const address = formatServerAddress(target);
-  const response = await get(REGISTRY_PATH, { cache: "no-store", redirect: "error" });
-  if (!response.ok) return undefined;
-  const list = ServerList.parse(await response.json());
-  const entry = list.servers.find((s) => s.address === address);
-  if (!entry?.servicePort || !entry.fingerprints?.length || target.port === entry.servicePort) return undefined;
-  if (target.host.startsWith("127.") && !(local && target.host === "127.0.0.1")) return undefined;
-  const base = `https://${target.host}:${entry.servicePort}${servicePath(target.port)}`;
-  return {
-    address,
-    port: target.port,
-    country: entry.country,
-    mode: entry.mode,
-    base,
-    fingerprints: entry.fingerprints,
+  const list = async () => {
+    const response = await get(REGISTRY_PATH, { cache: "no-store", redirect: "error" });
+    return response.ok ? ServerList.parse(await response.json()).servers : [];
   };
+  const place = await findPlace(search, list, local);
+  if (!place) return undefined;
+  const { entry, ...rest } = place;
+  return { ...rest, country: entry.country, mode: entry.mode };
 }
 
 export type ServerLoad = { kind: "ready"; server: GameServerInfo } | { kind: "offline"; message: string };
-
-type Get = (url: string, init: RequestInit) => Promise<Response>;
 
 const UNREACHABLE = "The game server didn't answer. Try again in a minute.";
 
@@ -75,9 +64,3 @@ export async function countPlayers(get: Get, place: JoinPlace, signal: AbortSign
 
 /** Where the site's Downloads page is, for the Esc menu's word about the desktop app. */
 export const DOWNLOADS = "/downloads/";
-
-/**
- * The link the Esc menu's Copy invite link copies: this page, at `page` (its address without query or hash), for the
- * server at `address`. Anyone opening it joins the same server.
- */
-export const inviteLink = (page: string, address: string): string => `${page}?server=${address}`;

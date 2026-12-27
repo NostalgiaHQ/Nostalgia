@@ -151,7 +151,7 @@
 
             <form class="panel" id="settings" hidden>
               <div class="game-page" id="general" role="tabpanel" aria-label="General">
-                <p class="note" id="live" hidden>The server is running. You can rename it now. Stop it to change the rest.</p>
+                <p class="note" id="live" hidden>The server is running. You can rename it now. Stop it to change its map, players, network or port.</p>
                 <div class="group rows">
                   <label class="setting"><span class="name">Name</span><input class="field" id="serverName" required maxlength="48" autocomplete="off" spellcheck="false"></label>
                   <div class="setting"><span class="name" id="generalMode">Mode</span><button class="btn" id="changeMode" type="button" aria-haspopup="dialog">Change</button></div>
@@ -160,6 +160,13 @@
                   <label class="setting" id="accessRow"><span class="name">Who can join<small id="warning" hidden></small></span><select class="field" id="access"><option value="local">This computer only</option><option value="lan">Local network (LAN)</option><option value="internet">Internet, listed publicly</option></select></label>
                   <label class="setting"><span class="name">UDP port</span><input class="field short" id="port" type="number" min="1024" max="65535" required></label>
                 </div>
+                <div data-game="quake3" hidden>
+                  <section class="group" id="playerFiles" aria-labelledby="playerFilesTitle" hidden>
+                    <div class="hdr"><span id="playerFilesTitle">Players’ game files</span><span class="when" id="playerFilesWhen"></span></div>
+                    <div class="group-body" id="playerFilesChoice"></div>
+                    <p class="group-note" id="playerFilesNote" role="status"></p>
+                  </section>
+                </div>
                 <div class="group rows" id="serverActions" hidden>
                   <div class="setting"><span class="name">Duplicate<small>A new server with these settings, on the next free port.</small></span><button class="btn" id="duplicate" type="button">Duplicate</button></div>
                   <div class="setting"><span class="name">Delete<small id="deleteNote">Its settings, maps and admins go with it.</small></span><button class="btn danger" id="deleteServer" type="button">Delete</button></div>
@@ -167,13 +174,17 @@
               </div>
 
               <div class="game-page" id="rules" role="tabpanel" aria-label="Rules" hidden>
-                <section class="group" aria-labelledby="rules-title">
+                <section class="group" data-game="cs16" aria-labelledby="rules-title">
                   <div class="hdr"><span id="rules-title">Rules</span></div>
                   <div class="rows" id="ruleRows"></div>
                 </section>
-                <section class="group" aria-labelledby="rounds-title">
+                <section class="group" data-game="cs16" aria-labelledby="rounds-title">
                   <div class="hdr"><span id="rounds-title">Rounds</span></div>
                   <div class="rows" id="roundRows"></div>
+                </section>
+                <section class="group" data-game="quake3" aria-labelledby="limits-title" hidden>
+                  <div class="hdr"><span id="limits-title">A match ends at</span></div>
+                  <div class="rows" id="limitRows"></div>
                 </section>
               </div>
 
@@ -304,10 +315,22 @@
     <h2 id="setupTitle">Before the first start</h2>
     <p class="muted">Two things to set up, once.</p>
     <ol class="group rows">
-      <li class="setting" id="setupEngine"><span class="name">Engine and plugins<small id="setupEngineNote"></small></span><span class="pill done"><svg><use href="#i-check"/></svg>Ready</span><button class="btn primary" id="setupInstall" type="button">Install</button></li>
-      <li class="setting" id="setupGame"><span class="name">Counter-Strike 1.6 files<small id="setupNote" role="status"></small><span class="bar" id="setupBar" hidden><i></i></span></span><span class="pill done"><svg><use href="#i-check"/></svg>Ready</span><span class="pair"><button class="btn primary" id="setupDownload" type="button">Download from Steam</button><button class="btn" id="setupBrowse" type="button">Browse</button></span></li>
+      <li class="setting" id="setupEngine"><span class="name"><span id="setupEngineName">Engine and plugins</span><small id="setupEngineNote"></small></span><span class="pill done"><svg><use href="#i-check"/></svg>Ready</span><button class="btn primary" id="setupInstall" type="button">Install</button></li>
+      <li class="setting" id="setupGame"><span class="name"><span id="setupGameName">Counter-Strike 1.6 files</span><small id="setupNote" role="status"></small><span class="bar" id="setupBar" hidden><i></i></span></span><span class="pill done"><svg><use href="#i-check"/></svg>Ready</span><span class="pair"><button class="btn primary" id="setupDownload" type="button">Download from Steam</button><button class="btn" id="setupBrowse" type="button">Browse</button></span></li>
     </ol>
     <div class="actions"><button class="btn" id="setupSkip" type="button">Skip for now</button><span class="sp"></span><button class="btn primary" id="setupOpen" type="button" disabled>Open Frag16 Server</button></div>
+  </dialog>
+
+  <!-- A licence the host accepts before a download (licence.ts). -->
+  <dialog class="win form-window" id="licenceDialog" aria-labelledby="licenceTitle">
+    <form method="dialog">
+      <header class="head"><h2 id="licenceTitle"></h2><button class="round" type="button" data-close aria-label="Close" title="Close"><svg><use href="#i-x"/></svg></button></header>
+      <div class="scroll">
+        <p class="muted" id="licenceSource"></p>
+        <div class="licence" id="licenceText" tabindex="0" role="region" aria-label="Licence" autofocus></div>
+      </div>
+      <footer class="foot"><span></span><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" id="licenceAccept" type="button">Accept and download</button></footer>
+    </form>
   </dialog>
 
   <div class="toast" id="toast" popover="manual" role="status"></div>

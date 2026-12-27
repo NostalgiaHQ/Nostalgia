@@ -32,6 +32,8 @@ describe("Frag16 Server's releases", () => {
     expect(ships(files.server!)).toBe(true);
     expect(ships(files.client!)).toBe(true);
     expect(ships(files.play!)).toBe(true);
+    expect(ships(["apps/web/lib/quake3/session.ts"])).toBe(true);
+    expect(ships(["apps/web/components/quake3/Quake3Screen.tsx"])).toBe(true);
     expect(ships(files.icons!)).toBe(true);
     expect(ships(files.theme!)).toBe(true);
     expect(ships(files.licence!)).toBe(true);

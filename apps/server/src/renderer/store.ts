@@ -1,7 +1,12 @@
 // The renderer's copy of the main process's state, with change notifications.
+import type { GameId } from '../shared/games.ts'
 import type { Progress, ServerState, Snapshot, Updates } from '../shared/types.ts'
 
-export type AppData = Omit<Snapshot, 'logs'>
+/** A snapshot without its log, which the console keeps: each game's own, so `game` still tells them apart. */
+type Shown<S> = S extends unknown ? Omit<S, 'logs'> : never
+export type AppData = Shown<Snapshot>
+/** The page's data while it shows a server of one game. */
+export type GameData<Id extends GameId> = Extract<AppData, { game: Id }>
 type Listener = (data: AppData) => void
 
 let data: AppData | undefined
@@ -18,41 +23,17 @@ function emit(): void {
 }
 
 /** Takes a full snapshot from the main process (start-up, saves, installs, refreshes). */
-export function apply({
-  settings,
-  maps,
-  catalog,
-  amxxAvailable,
-  gamedataMismatch,
-  installed,
-  engineOutdated,
-  botsInstalled,
-  address,
-  state,
-  hasTray,
-  gameData,
-  mapPack,
-  listing,
-  updates
-}: Snapshot): void {
-  data = {
-    settings,
-    maps,
-    catalog,
-    amxxAvailable,
-    gamedataMismatch,
-    installed,
-    engineOutdated,
-    botsInstalled,
-    address,
-    state,
-    hasTray,
-    gameData,
-    mapPack,
-    listing,
-    updates
-  }
+export function apply(snapshot: Snapshot): void {
+  const { logs: _logs, ...rest } = snapshot
+  data = rest as AppData
   emit()
+}
+
+/** The page's data, which must be of a server of `game`: for the parts only that game's servers have. */
+export function currentOf<Id extends GameId>(game: Id): GameData<Id> {
+  const value = current()
+  if (value.game !== game) throw Error('The page shows a server of another game now.')
+  return value as GameData<Id>
 }
 
 /** Takes a server state update. */

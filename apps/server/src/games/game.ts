@@ -8,7 +8,7 @@ import type { CommonSettings } from '../shared/types.ts'
 export type Section = 'terminal' | 'roster' | 'rotation' | 'rules' | 'bots' | 'plugins' | 'admins' | 'general'
 
 /** Full-screen pictures, by file name in src/assets/art. */
-export type Picture = 'war3' | 'zombie' | 'csdm' | 'gungame'
+export type Picture = 'classic' | 'war3' | 'zombie' | 'csdm' | 'gungame' | 'q3ffa' | 'q3tdm' | 'q3duel'
 
 export type ModeInfo = {
   id: GameMode
@@ -19,13 +19,48 @@ export type ModeInfo = {
   picture: Picture | null
 }
 
+/** A licence the host accepts before a download starts. The page sends its `id` back with the call. */
+export type Licence = { id: string; title: string; text: string }
+
+/** A download as the pages offer it: its button, what it fetches, the line while it starts, and its source. */
+export type GameDownloadInfo = { label: string; text: string; starting: string; source?: string; licence?: Licence }
+
+/** The full version of a game, in the words its container page uses for it. */
+export type FullGameInfo = {
+  /** What servers have without it, and with all of it. */
+  without: string
+  complete: string
+  /** What servers that started before it arrived still run, and what they switch to. */
+  before: string
+  after: string
+  /** The button that starts it, also the title of what it opens, and what the host needs for it. */
+  label: string
+  needs: string
+  /** The main file the host uploads: its name, and where to find it. */
+  file: { name: string; where: string }
+  /** What it takes to bring it from Steam, for a container that can: how to sign in, and how much comes. */
+  steam: string
+  /** The free patch the game needs beside that file. */
+  patch: GameDownloadInfo
+}
+
 /** A game's own files, in the words its pages use for them. */
 export type GameFiles = {
   /** What a host who brings its own copy puts in the game folder: "a folder that holds valve and cstrike". */
   own: string
-  /** The download a host that can fetch them is offered: its button, what it fetches, and the line while it starts. */
-  download: { label: string; text: string; starting: string }
+  /** What its engine's download brings, as the first-run window says it. */
+  engine: string
+  /**
+   * The download a host that can fetch them is offered. `licence` is the one the host has to accept first, where there
+   * is one, and `source` says where the files come from.
+   */
+  download: GameDownloadInfo
+  /** The full version, for a game whose `download` is a free part of it: the host brings its main file. */
+  full?: FullGameInfo
 }
+
+/** A labelled part of a map list. */
+export type MapGroup = { label: string; maps: string[] }
 
 export type Game<Id extends string = string, S extends CommonSettings = CommonSettings> = {
   /** Saved with each server, so an id is never renamed. */
@@ -36,8 +71,12 @@ export type Game<Id extends string = string, S extends CommonSettings = CommonSe
   /** A new server's players unless the host chooses. */
   slots: number
   sections: readonly Section[]
+  /** The public list a listed server's engine puts it on beside frag16.com, as the pages name it, or null for none. */
+  publicList: string | null
   files: GameFiles
   modes: readonly ModeInfo[]
+  /** `maps` (those a server running `mode` offers) in the groups the map selectors show, each map in one. */
+  mapGroups(maps: readonly string[], mode: GameMode): MapGroup[]
   /** The mode a server with these settings runs: one of `modes`. */
   modeOf(settings: S): GameMode
   /** The settings running `mode`, one of `modes`. The main process fits their maps to it as it checks them. */

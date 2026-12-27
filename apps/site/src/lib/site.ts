@@ -1,5 +1,7 @@
 // Where the site's links go: the repository, its releases and the sponsor pages, and the site's own sections.
 
+import type { ListedGame } from "@frag16/protocol";
+
 export const REPO = "https://github.com/TautvydasDerzinskas/Frag16";
 export const RELEASES = `${REPO}/releases`;
 export const SPONSOR = "https://github.com/sponsors/TautvydasDerzinskas";
@@ -8,8 +10,11 @@ export const IMAGE = "ghcr.io/tautvydasderzinskas/frag16-server";
 /** Another way to join: a Xash3D FWGS client with CS16Client, and the player's own game files. */
 export const XASH_CLIENT = "https://github.com/FWGS/cs16-client#installation";
 
-/** The registry's list (`REGISTRY_PATH` in @frag16/protocol), written out so the pages don't bundle Zod. */
-export const LIST_PATH = "/api/servers";
+/**
+ * The registry's list of every game's servers (`REGISTRY_PATH` and `ALL_GAMES_QUERY` in @frag16/protocol), written out so
+ * the pages don't bundle Zod.
+ */
+export const LIST_PATH = "/api/servers?games=all";
 
 /** The installers keep their file names on every release, so `latest/download/` always fetches the newest. */
 const latest = (file: string) => `${RELEASES}/latest/download/${file}`;
@@ -48,9 +53,9 @@ export const CLIENT_DOWNLOADS = "/downloads/";
  */
 export const clientLink = (address: string): string => `frag16://${address}`;
 
-/** The page that plays a server in this browser tab, directly on its host (apps/browser-client). */
-export const webLink = (address: string): string =>
-  `/play/?server=${encodeURIComponent(address).replace(/%3A/gi, ":")}`;
+/** The page that plays a server of `game` in this browser tab, directly on its host (apps/browser-client). */
+export const webLink = (address: string, game: ListedGame = "cs16"): string =>
+  `/play/${game === "cs16" ? "" : `${game}/`}?server=${encodeURIComponent(address).replace(/%3A/gi, ":")}`;
 
 export type Section = "home" | "servers" | "host" | "downloads" | "docs";
 

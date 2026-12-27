@@ -31,7 +31,8 @@ import {
   war3Config
 } from '../src/games/cs16/amxx.ts'
 import { advertConfig, advertSpots, advertSprite, spriteName } from '../src/main/advert.ts'
-import { defaults, saveAndRefresh, saveSettings, validate } from '../src/main/config.ts'
+import { defaults, saveAndRefresh, saveSettings } from '../src/main/config.ts'
+import { validate } from './cs16.ts'
 import { stdioLink } from '../src/main/console.ts'
 import { library, metamodPlatform, moduleFile } from '../src/games/cs16/libraries.ts'
 import { plan, refreshConfig } from '../src/games/cs16/launch.ts'

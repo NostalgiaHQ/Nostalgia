@@ -7,6 +7,7 @@ Everything Frag16 does, in more detail. The [README](../README.md#features) pick
 - [The control page](#the-control-page)
 - [Several servers in one container](#several-servers-in-one-container)
 - [Game modes](#game-modes)
+- [Quake III Arena](#quake-iii-arena)
 - [Plugins](#plugins)
 - [Bots and game rules](#bots-and-game-rules)
 - [Maps](#maps)
@@ -76,6 +77,21 @@ One switch each, and one at a time: turning one on turns the others off. A liste
 
 Zombie Plague's `zm_` maps and GunGame's `gg_` maps show only on a server running that mode, and a new server of the
 mode starts on them.
+
+## Quake III Arena
+
+In Docker, a container runs Quake III Arena servers beside its Counter-Strike ones, on
+[ioquake3](https://github.com/ioquake/ioq3).
+
+- **Free for All**, **Team Deathmatch**, **Tournament** (one on one, the winner stays) and **Capture the Flag**, with
+  the map rotation and the frag, time and capture limits on the control page.
+- **The free demo** with one button: 47 MB from a public copy of id Software's server, with four maps.
+- **The full game**, if you own it: from Steam, signed in with a QR code or a name and password that are never saved, or
+  your own `pak0.pk3`. Each file is checked against the one id released, and id's free patch is added when it is missing.
+- **In the browser**, with nothing to install. With the full game you choose whether the server sends players its files or
+  they bring their own copy.
+
+[How to host it](https://frag16.com/docs/quake3/), step by step.
 
 ## Plugins
 

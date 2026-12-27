@@ -4,18 +4,23 @@
 import type { SpawnOptions } from 'node:child_process'
 import type { AdvertStore } from '../main/advert-store.ts'
 import type { ConsoleKind } from '../main/console.ts'
+import type { GameStatus } from '../main/registry.ts'
 import type { Server } from '../main/server.ts'
+import type { SteamDownload } from '../main/steam-download.ts'
+import type { Content } from '../main/web-content.ts'
 import type { GameView } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type {
   channels,
   CommonSettings,
+  FullGame,
   LogLevel,
   Player,
   Progress,
   ServerInfo,
   ServerState,
-  Snapshot
+  Snapshot,
+  UploadPart
 } from '../shared/types.ts'
 
 /**
@@ -107,6 +112,15 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   served(pack: string | null): { own: string; pack: string | null; packFiles?: string }
   /** What the game's pages get beyond the common snapshot. */
   view(): GameView
+  /** The server runs on older game files than its folder has now, and takes those at its next start. */
+  stale?(): boolean
+  /** What the game adds to the status frag16.com's list shows. */
+  status?(): GameStatus
+  /**
+   * What frag16.com's play page gets from this server while it is listed. Without it the page gets Counter-Strike's
+   * answers (main/web-content.ts).
+   */
+  site?(): Content
   /** Settings were read from disk and checked; true writes the checked ones back, as after an upgrade of their form. */
   loaded?(previous: Record<string, unknown>, settings: S): boolean
   /** A page's save, checked as settings: the ones to save, or an error for what the page may not change. */
@@ -123,14 +137,41 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   handlers: Partial<Record<Channel, (arg: unknown) => unknown>>
 }
 
+/** What the full version of a game gets from the container that takes it in. */
+export type FullGameHost = {
+  /** The game's folder. */
+  folder: string
+  /** What the container has of it changed. */
+  changed: () => void
+  /** The progress of a download, then null when it ends. */
+  progress: (value: Progress | null) => void
+  /** The tool that downloads a host's own games from Steam (main/depot-tool.ts), where this host has it. */
+  steamTool?: readonly string[]
+}
+
+/** The full version of a game on its way into its folder, from the host. */
+export type FullGameIntake = {
+  view(): FullGame
+  /** Takes one part of the main file a page uploads, and says how much of it is here. The next part starts there. */
+  part(part: UploadPart): Promise<{ received: number }>
+  /** Drops the upload with this id, if it is still coming in. */
+  cancel(id: string): Promise<void>
+  /** Downloads the free patch the main file needs, whose licence the host has accepted. */
+  finish(log: Log): Promise<void>
+  /** Brings the host's own copy from Steam, where the container can. */
+  steam?: SteamDownload
+  /** Drops what is still coming in, and resolves once it has ended. */
+  close(): Promise<void>
+}
+
 export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> = {
   /** The engine's name, as the log says it. */
   engine: string
   runtime: GameEngine
   /** This host can download the game's own files: `steam` is SteamCMD, where it has it. */
   canDownload(steam?: readonly string[]): boolean
-  /** What a host that can't download them is told. */
-  noDownload: string
+  /** What a host that can't download them is told. A game any host can download has none. */
+  noDownload?: string
   /** Downloads the game's own files into `folder`. */
   download(
     steam: readonly string[] | undefined,
@@ -139,6 +180,8 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
     signal: AbortSignal,
     progress: (value: Progress | null) => void
   ): Promise<void>
+  /** Takes in the full version, for a game whose free files are what `download` brings. */
+  fullGame?(host: FullGameHost): FullGameIntake
   /** Its part of a server's controller. */
   control(host: ControlHost<S>): GameControl<S>
   /** Why a new server with these settings can't run in this build (`bundle`: what it ships beside the engine). */
