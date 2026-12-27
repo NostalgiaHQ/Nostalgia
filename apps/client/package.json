@@ -5,7 +5,7 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "description": "Nostalgia's game client: Counter-Strike 1.6 servers from frag16.com's list, played in Nostalgia's WebAssembly engine",
+  "description": "Nostalgia's game client: Counter-Strike 1.6 and Quake III Arena servers from frag16.com's list, played in Nostalgia's WebAssembly engines",
   "author": "Nostalgia",
   "main": "dist/main.mjs",
   "scripts": {

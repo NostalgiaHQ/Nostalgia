@@ -133,7 +133,8 @@ in the player profile, read back with Zod part by part.
 ## Nostalgia's game client (`apps/client`)
 
 A desktop app for playing on frag16.com's servers, decided on 2026-12-14: **Electron with our WebAssembly engine**, not
-native Xash3D, so every Nostalgia overlay (HUD, scoreboard, menus, radar) comes along unchanged. `apps/client/README.md`
+native Xash3D, so every Nostalgia overlay (HUD, scoreboard, menus, radar) comes along unchanged. What follows is
+Counter-Strike's part unless it says otherwise. `apps/client/README.md`
 has how it's built and run.
 
 - **Page:** the web app's game screen, bundled as the play page's is, on a page of its own per join (`game.html`): the
@@ -162,20 +163,25 @@ has how it's built and run.
   `apps/server/src/main/client-files.ts`); the client fetches what changed before each join, checked by size and
   SHA-256, and drops what the server no longer has. A server without the list leaves the engine's own downloads to
   fill the gaps.
-- **Server list:** frag16.com's `GET /api/servers`, at most every 30 seconds (Cloudflare counts each fetch against the
+- **Server list:** frag16.com's `GET /api/servers?games=all`, at most every 30 seconds (Cloudflare counts each fetch against the
   Worker's daily requests), with Refresh no sooner than 10 seconds after the last fetch. Ping and players come from
-  the servers themselves over UDP (A2S_INFO, A2S_PLAYER), which a browser can't send.
+  the servers themselves over UDP (A2S_INFO and A2S_PLAYER, or Quake III Arena's getstatus), which a browser can't send.
 - **Links:** `nostalgia://<address>:<port>` opens the client on that server, which joins only when the player presses
   Join. The link is read strictly (an IPv4 address or a host name, and a port) and never reaches the engine as text.
 - **Game files:** Steam's Half-Life where it's installed, read only, or SteamCMD's app 90 downloaded into the app's
   folder, then the map pack Nostalgia Server pins (`src/main/game-files.ts`).
-- **Launcher** (`design/game-client.html`, option B, with pinned servers): glass panels over a map's picture. The first
-  run shows **Game files** until the game and the map pack are here; then **Who's playing?**, the profiles as tiles:
-  pick one and press Next (or Enter). The pencil opens the play page's setup window for that profile's settings
-  outside a join. **Servers** lists frag16.com's servers on the left, pinned ones first (kept in `localStorage`,
-  `nostalgia.client.pinned`, at most 50, and still asked for their ping when the list no longer has them), then by ping;
-  the picked server's map fills the window behind, with **Join**. A nostalgia:// link opened mid-match asks before it
-  leaves the match (`src/renderer/launcher`).
+- **Quake III Arena** has its own page (`quake3.html`, `src/renderer/quake3`): the browser's screen for the game
+  (`apps/web/components/quake3`), joining over WebTransport from the page to the server's host, which also sends the
+  game's packs. Electron's Cache Storage takes no `app://` addresses, so the packs are kept under a made-up `https://`
+  one. The page's policy lets it reach only the hosts a join got ready (`src/main/scheme.ts`).
+- **Launcher** (`design/desktop-games.html`, Stage; `src/renderer/launcher`), in the glass look the server's page and the
+  site have. **Who's playing?** shows the profiles as tiles: pick one and press Next (or Enter). The pencil opens the play
+  page's setup window for that profile's settings outside a join, with a part for Quake III Arena. **Servers** fills the
+  window with the picked server's map, or its mode's picture, with **Join**. One list has both games' servers, pinned
+  ones first (kept in `localStorage`, `nostalgia.client.pinned`, at most 50, and still asked for their ping when the list
+  no longer has them), then by ping, and the dock has every mode. **Game files** opens at the first join that needs
+  Counter-Strike's, and goes on with the join once the game and the map pack are here. A nostalgia:// link opened
+  mid-match asks before it leaves the match.
 - **Updates** (`design/client-updates.html`, option A): the version in the launcher's top right turns amber when a
   newer version is out and opens an Updates drawer: the installer for this computer, how to install it over this one,
   and What's new. The main process asks GitHub's releases when it starts and every 6 hours, never during a match's

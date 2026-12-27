@@ -43,8 +43,8 @@ nothing to install. Friends on your network can join from their browsers too. On
 server is listed on [frag16.com](https://frag16.com/servers/), where anyone can play it in the browser, in
 [Nostalgia's game client](docs/client-app.md) or in another Xash3D client.
 
-The Docker container also runs **Quake III Arena** servers beside the Counter-Strike ones, with the same page and the
-same browser play: on id Software's free demo, or on the full game if you own it.
+It also runs **Quake III Arena** servers beside the Counter-Strike ones, in Docker and in the desktop app, with the same
+page and the same ways to play: on id Software's free demo, or on the full game if you own it.
 
 It's free, needs no account, and keeps working offline.
 

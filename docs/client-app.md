@@ -1,8 +1,8 @@
 # Nostalgia game client
 
-Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/), with Nostalgia's own HUD,
-scoreboard, menus and radar. It's a desktop app for Windows, macOS and Linux: free, with no account, and it reaches
-each server directly.
+Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/): Counter-Strike 1.6, with
+Nostalgia's own HUD, scoreboard, menus and radar, and Quake III Arena. It's a desktop app for Windows, macOS and Linux:
+free, with no account, and it reaches each server directly.
 
 <p align="center">
   <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-windows-x64.exe"><img src="assets/readme/download-client-windows.png" width="196" alt="Download Nostalgia's game client for Windows (x64 installer)"></a>
@@ -16,8 +16,8 @@ in the browser.
 <table>
   <tr>
     <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-macos.webp"><img src="../apps/site/src/assets/shots/apps/client-macos.webp" width="100%" alt="Who's playing? on macOS: the profiles Ace, Kestrel and Viper, and Add profile"></a><br><sub><b>Who's playing?</b> · macOS</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: the name, flag, spray and crosshair, with controls and graphics a click away"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-windows.webp"><img src="../apps/site/src/assets/shots/apps/client-windows.webp" width="100%" alt="The servers on frag16.com on Windows, by game mode, with their ping"></a><br><sub><b>Servers</b> · Windows</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: the name, flag, spray and crosshair, with both games' controls and graphics a click away"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-windows.webp"><img src="../apps/site/src/assets/shots/apps/client-windows.webp" width="100%" alt="One list of Counter-Strike and Quake III Arena servers on Windows, with their ping, the picked server's picture behind it"></a><br><sub><b>Servers</b> · Windows</sub></td>
   </tr>
 </table>
 
@@ -32,9 +32,13 @@ Nostalgia Server. The installers aren't signed, so the first time:
   **System Settings › Privacy & Security**.
 - **Linux** (x64): make the AppImage executable (`chmod +x nostalgia-client-linux-x64.AppImage`) and run it.
 
-## The first run: game files
+## Game files
 
-Counter-Strike 1.6 plays with Valve's own files, fetched once for every server.
+**Quake III Arena** has nothing to install. The first time you join a server it sends the files its maps need, and the
+client keeps them for next time. For maps of the full game, a server may ask for your own copy's `pak0.pk3`.
+
+**Counter-Strike 1.6** plays with Valve's own files, fetched once for every server. The client asks for them when you
+first join one of its servers, or from **Game files**, the folder in the top bar, before that.
 
 - **Half-Life in your Steam library?** The client uses it where it is.
 - **Otherwise, Download** gets the files from Steam with SteamCMD, signed in anonymously (no Steam account needed),
@@ -43,21 +47,22 @@ Counter-Strike 1.6 plays with Valve's own files, fetched once for every server.
   Debian and Ubuntu).
 - **Or Choose folder…** to use a Half-Life folder you already have: the one holding `valve/` and `cstrike/`.
 
-Then it fetches Nostalgia's map pack, about 106 MB. You need about 1.5 GB free in all.
+Then it fetches Nostalgia's map pack, about 106 MB, and joins the server you picked. You need about 1.5 GB free in all.
 
 ## Who's playing?
 
-Each player on the computer has a profile: a name, an avatar, a spray, a crosshair, mouse and graphics settings, and
-an admin password for servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
+Each player on the computer has a profile for both games: a name, an avatar, a spray, a crosshair, mouse and graphics
+settings for each game, and an admin password for Counter-Strike servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
 pencil edits a profile, and **Add profile** makes another.
 
 ## Servers
 
-The list is frag16.com's, with each server's ping and players asked from the server itself. Search by name, map or
-mode, or pick a mode. The pin keeps a server at the top, even when frag16.com no longer lists it. Pick a server and
-press **Join**, or <kbd>Enter</kbd>. Before each join the client fetches the server's own files (its sounds, models
-and maps), so the game loads everything from your computer. The game opens in full screen, and **Leave server** in
-its Esc menu brings the list back.
+The list is frag16.com's, with both games in it and each server's ping and players asked from the server itself. The
+server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
+the dock below. **Pin** keeps a server at the top, even when frag16.com no longer lists it. Press **Join**, or
+<kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and
+maps), so the game loads everything from your computer. The game opens in full screen, and **Leave server** in its Esc
+menu brings the list back.
 
 ## Open a server from frag16.com
 
@@ -79,7 +84,7 @@ files stay when you install the new one.
 
 ## Where it keeps its files
 
-The game files, the map pack and each server's own files are in the client's folder: `~/Library/Application
+Both games' files, the map pack and each server's own files are in the client's folder: `~/Library/Application
 Support/Nostalgia` on macOS, `%APPDATA%\Nostalgia` on Windows and `~/.config/Nostalgia` on Linux. Deleting the folder removes
 them, and your profiles with them.
 
