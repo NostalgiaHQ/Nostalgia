@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { prepare, required } from '../src/games/hldm/amxx.ts'
 import { defaults, validate } from '../src/games/hldm/config.ts'
 import { hasGameData, mapsIn } from '../src/games/hldm/game-folder.ts'
 import { hldm } from '../src/games/hldm/game.ts'
@@ -13,6 +14,7 @@ import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
 import { formatLimit, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
 import { begin, changeMap, configure, type HldmRun, online, rotate } from '../src/games/hldm/run.ts'
 import type { HldmSettings } from '../src/games/hldm/settings.ts'
+import { supported } from '../src/games/goldsrc/amxx.ts'
 import { parseInfo } from '../src/games/goldsrc/query.ts'
 import { WARNING } from '../src/games/rotation.ts'
 import { consoleKind } from '../src/main/console.ts'
@@ -139,6 +141,43 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
     assert.ok(config.includes(expected), expected)
   for (const map of ALL_MAPS)
     assert.equal(fs.readFileSync(path.join(root, 'valve', cycleFile(map)), 'utf8').trim(), map)
+})
+
+/** An engine folder and a bundle with everything a server needs, AMX Mod X too. */
+function withAmxx(): { root: string; bundle: string } {
+  const root = temp('root')
+  const bundle = temp('bundle')
+  write(path.join(root, build?.[2] ?? ''))
+  write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
+  for (const file of required()) write(path.join(bundle, file), file)
+  return { root, bundle }
+}
+
+test('a server loads AMX Mod X with gamedata for its own library', { skip: !build || !supported }, () => {
+  const { root, bundle } = withAmxx()
+  const { args } = plan(settings({ folder: gameFolder() }), root, bundle)
+  assert.equal(args[0], '-dll')
+  assert.match(args[1] ?? '', /^addons\/metamod\/dlls\/metamod\./)
+  const addons = path.join(root, 'valve', 'addons')
+  const read = (file: string) => fs.readFileSync(path.join(addons, file), 'utf8').trim()
+  assert.equal(read('metamod/config.ini'), `gamedll dlls/${library}`)
+  const modules = read('amxmodx/configs/modules.ini').split('\n')
+  assert.deepEqual(modules, ['engine', 'fakemeta', 'fun', 'hamsandwich'], "none of Counter-Strike's")
+  const gamedata = 'common.games/virtual.games/valve/offsets-common.txt'
+  assert.equal(read(`amxmodx/data/gamedata/${gamedata}`), `halflife/gamedata/${gamedata}`)
+  assert.ok(!fs.existsSync(path.join(root, 'cstrike', 'addons')), "Counter-Strike's folder is left alone")
+})
+
+test('a server whose bundle lacks AMX Mod X runs the game alone', { skip: !build || !supported }, () => {
+  const { root, bundle } = withAmxx()
+  fs.rmSync(path.join(bundle, 'halflife/gamedata'), { recursive: true })
+  assert.ok(!plan(settings({ folder: gameFolder() }), root, bundle).args.includes('-dll'))
+})
+
+test("an addons folder Nostalgia Server didn't make is left alone", { skip: !supported }, () => {
+  const { root, bundle } = withAmxx()
+  write(path.join(root, 'valve/addons/mine.txt'))
+  assert.throws(() => prepare(root, bundle), /unmanaged addons folder/)
 })
 
 test('a save reaches a running server through its console: only what changed', () => {

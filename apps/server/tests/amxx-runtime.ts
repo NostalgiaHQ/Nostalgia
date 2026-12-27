@@ -19,6 +19,10 @@ import { bundleName } from '../src/games/goldsrc/amxx.ts'
 import { defaults } from '../src/main/config.ts'
 import { type ConsoleKind, consoleKind, logFile, tailLines } from '../src/main/console.ts'
 import { plan } from '../src/games/cs16/launch.ts'
+import type { Launch } from '../src/games/driver.ts'
+import type { Mod } from '../src/games/goldsrc/query.ts'
+import { defaults as hldmDefaults } from '../src/games/hldm/config.ts'
+import { plan as planHldm } from '../src/games/hldm/launch.ts'
 import { libraryNames } from '../src/games/goldsrc/libraries.ts'
 import { quickXp, savedXp } from '../src/games/cs16/war3.ts'
 import type { PluginOptions } from '../src/games/cs16/settings.ts'
@@ -78,11 +82,43 @@ type Run = { log: string; checks: string[]; exit?: string }
  * Starts a headless server with these plugins, set as `options` says, and the check plugins in a folder of the bundle,
  * and returns its log once every check has reported, the server has exited or the time is up.
  */
-async function runChecks(
+const runChecks = (
   plugins: string[],
   folder: string,
   setup: (addons: string) => void = () => {},
   options: PluginOptions = {},
+  only?: string
+): Promise<Run> =>
+  runGame(
+    'cstrike',
+    root =>
+      plan(
+        {
+          ...defaults(),
+          name: 'Nostalgia Server checks',
+          map: 'de_dust2',
+          // A slot for every fake client the checks add at once, with room to spare: CStrike's, CSX's two, the menus',
+          // the shield's, War3FT's, the idle admin and player, the three namesakes (check_player_names) and the
+          // admin whose HUD is reset (check_admin_role_sent).
+          slots: 14,
+          port: PORT,
+          folder: GAME,
+          amxx: { enabled: true, plugins, options }
+        },
+        root,
+        BUNDLE
+      ),
+    folder,
+    setup,
+    only
+  )
+
+/** The same for a server of the game in the folder `mod`, which `planIn` plans in an engine folder. */
+async function runGame(
+  mod: Mod,
+  planIn: (root: string) => Launch,
+  folder: string,
+  setup: (addons: string) => void = () => {},
   only?: string
 ): Promise<Run> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-checks-'))
@@ -90,26 +126,11 @@ async function runChecks(
     fs.cpSync(ENGINE, root, {
       recursive: true,
       verbatimSymlinks: true,
-      filter: source => path.relative(ENGINE, source) !== path.join('cstrike', 'addons')
+      filter: source => path.relative(ENGINE, source) !== path.join(mod, 'addons')
     })
-    const launch = plan(
-      {
-        ...defaults(),
-        name: 'Nostalgia Server checks',
-        map: 'de_dust2',
-        // A slot for every fake client the checks add at once, with room to spare: CStrike's, CSX's two, the menus',
-        // the shield's, War3FT's, the idle admin and player, the three namesakes (check_player_names) and the
-        // admin whose HUD is reset (check_admin_role_sent).
-        slots: 14,
-        port: PORT,
-        folder: GAME,
-        amxx: { enabled: true, plugins, options }
-      },
-      root,
-      BUNDLE
-    )
+    const launch = planIn(root)
 
-    const addons = path.join(root, 'cstrike', 'addons', 'amxmodx')
+    const addons = path.join(root, mod, 'addons', 'amxmodx')
     const checks = fs
       .readdirSync(folder)
       // Some checks need a server of their own.
@@ -374,6 +395,20 @@ for (const [name, plugins, folder, setup] of [
     }
   )
 }
+
+test(
+  "AMX Mod X's hooks and natives reach Half-Life's own library in a headless server",
+  { skip, timeout: TIMEOUT + 15_000 },
+  async () => {
+    const run = await runGame(
+      'valve',
+      root => planHldm({ ...hldmDefaults(), map: 'crossfire', slots: 4, port: PORT, folder: GAME }, root, BUNDLE),
+      path.join(CHECKS, 'halflife')
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.halflife`, run.log)
+    assertChecks(run)
+  }
+)
 
 /** One of a Pawn source's number arrays, `new name[11] = {0,150,…}`, as numbers. */
 export function pawnArray(source: string, name: string): number[] {

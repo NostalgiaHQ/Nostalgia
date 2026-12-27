@@ -4,6 +4,7 @@ import path from 'node:path'
 import { installed } from '../../main/runtime.ts'
 import type { Launch } from '../driver.ts'
 import { commonConfig, engineProcess, serverArgs } from '../goldsrc/launch.ts'
+import { available, prepare } from './amxx.ts'
 import { validate } from './config.ts'
 import { hasMap, missingFile } from './game-folder.ts'
 import { installLibrary } from './library.ts'
@@ -62,6 +63,8 @@ export function plan(data: unknown, root: string, bundle: string | null = null):
   for (const map of ALL_MAPS) fs.writeFileSync(path.join(root, 'valve', cycleFile(map)), map + '\n')
   // The game picks its rules, with teams or without, before the first map's server.cfg is read.
   const args = ['+mp_teamplay', String(TEAMPLAY[settings.mode])]
+  // A system AMX Mod X isn't built for has no bundle: its servers run the game alone.
+  const metamod = available(bundle) ? prepare(root, bundle) : []
   const { file, env, console } = engineProcess(root)
-  return { file, args: [...args, ...serverArgs(settings, 'valve')], options: { cwd: root, env }, console }
+  return { file, args: [...metamod, ...args, ...serverArgs(settings, 'valve')], options: { cwd: root, env }, console }
 }

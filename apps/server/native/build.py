@@ -17,6 +17,7 @@ import zlib
 import downloads
 import gamedata
 import halflife
+import halflife_gamedata
 import zombie
 
 
@@ -169,17 +170,18 @@ def compile_native():
 
 
 def compile_halflife():
-    """Half-Life Deathmatch's game library, at its place in the engine folder."""
+    """Half-Life Deathmatch's game library, and the gamedata AMX Mod X reads beside it."""
     # Only macOS has strlcpy in every version of its C library.
     copies = platform.system() != 'Darwin'
     name = halflife.library_name(TARGET.name, TARGET.library)
-    build(name, halflife.sources(copies), TARGET.flags + halflife.flags(
-        TARGET.posix, copies, SOURCES['hlsdk-portable']['revision']), TARGET.shared)
+    flags = TARGET.flags + halflife.flags(TARGET.posix, copies, SOURCES['hlsdk-portable']['revision'])
+    build(name, halflife.sources(copies), flags, TARGET.shared)
     # Apart from the libraries AMX Mod X loads, which are copied by their extension.
     folder = OUTPUT / 'halflife'
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     shutil.move(name, folder / name)
+    halflife_gamedata.write('amxx/gamedata/common.games', folder / 'gamedata', TARGET.platform, flags)
 
 
 def compile_plugin(source, includes=()):
@@ -272,6 +274,8 @@ def main():
             'warmup_stop': [],
             'warmup_off': [],
             'war3ft_warmup': [],
+            # A Half-Life Deathmatch server, which has its own game library and gamedata.
+            'halflife': [],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],

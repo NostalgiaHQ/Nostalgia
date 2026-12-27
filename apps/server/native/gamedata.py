@@ -63,10 +63,12 @@ STANDARD = ['algorithm', 'cstddef', 'cstdio', 'deque', 'fstream', 'functional', 
             'string', 'type_traits', 'vector']
 
 
-def program(pairs):
-    """A program that prints the offset and size of each (class, member), and the line of the first member."""
+def program(pairs, headers=('precompiled.h',)):
+    """A program that prints the offset and size of each (class, member) of the game's headers, and the line of the
+    first member."""
     lines = [f'#include <{header}>' for header in STANDARD]
-    lines += ['#define private public', '#define protected public', '#include "precompiled.h"', 'int main() {']
+    lines += ['#define private public', '#define protected public', *(f'#include "{h}"' for h in headers),
+              'int main() {']
     first = len(lines) + 1
     lines += [f'\tprintf("%zu %zu\\n", offsetof({c}, {m}), sizeof((({c} *)0)->{m}));' for c, m in pairs]
     lines.append('\treturn 0;\n}')
@@ -83,23 +85,37 @@ def compiler_flags(regamedll, work):
 
 
 def measure(pairs, regamedll, flags=()):
-    """Compiles a program that prints each member's offset and size, with the build's compiler flags for this system.
-    Returns {(class, member): (offset, size)}."""
+    """Measures ReGameDLL's members, with the build's compiler flags for this system. Returns
+    {(class, member): (offset, size)}."""
+    with tempfile.TemporaryDirectory() as work:
+        return measure_members(pairs, [*flags, *compiler_flags(regamedll, work)])
+
+
+def clang(flags):
+    """The clang++ command that compiles a measuring program for this system."""
     # On macOS the C++ headers are in the SDK. Elsewhere clang++ finds its own.
+    system = []
     if platform.system() == 'Darwin':
         sdk = subprocess.check_output(['xcrun', '--show-sdk-path'], text=True).strip()
         system = ['-isystem', sdk + '/usr/include/c++/v1']
-    else:
-        system = []
+    return ['clang++', '-std=c++14', *system, '-w', '-Wno-invalid-offsetof', '-ferror-limit=0', *flags]
+
+
+# clang targets the MSVC ABI on Windows, as the game library was built with, and Windows runs only .exe files.
+def program_name(name):
+    return name + ('.exe' if platform.system() == 'Windows' else '')
+
+
+def measure_members(pairs, flags, headers=('precompiled.h',)):
+    """Compiles a program that prints each member's offset and size, from the game's headers with these compiler flags.
+    Returns {(class, member): (offset, size)}."""
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
-        compiler = ['clang++', '-std=c++14', *system, '-w', '-Wno-invalid-offsetof', '-ferror-limit=0', *flags,
-                    *compiler_flags(regamedll, work)]
-        # clang targets the MSVC ABI on Windows, as the game library was built with, and Windows runs only .exe files.
-        program_file = 'offsets.exe' if platform.system() == 'Windows' else 'offsets'
+        compiler = clang(flags)
+        program_file = program_name('offsets')
         wanted = list(pairs)
         while True:
-            text, first = program(wanted)
+            text, first = program(wanted, headers)
             (work / 'offsets.cpp').write_text(text)
             result = subprocess.run([*compiler, 'offsets.cpp', '-o', program_file], cwd=work, capture_output=True,
                                     text=True)
@@ -140,9 +156,9 @@ def relative(path, root):
     return path.relative_to(root).as_posix()
 
 
-def master(folder, files):
-    entries = ''.join(f'\t"{file}"\n\t{{\n\t\t"game"  "cstrike"\n\t}}\n\n' for file in files)
-    (folder / 'master.games.txt').write_text(MASTER_HEADER + entries.rstrip('\n') + '\n}\n')
+def master(folder, files, game='cstrike', header=MASTER_HEADER):
+    entries = ''.join(f'\t"{file}"\n\t{{\n\t\t"game"  "{game}"\n\t}}\n\n' for file in files)
+    (folder / 'master.games.txt').write_text(header + entries.rstrip('\n') + '\n}\n')
 
 
 def items_only(text):

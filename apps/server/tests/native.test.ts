@@ -194,6 +194,64 @@ test('gamedata master files list paths with forward slashes on every system', ()
   assert.equal(listed, 'gamerules.games/cstrike/offsets-chalflifemultiplay.txt')
 })
 
+// Upstream's Half-Life file, with a section for each build of the game and a signature, whose keys are the same words.
+const VIRTUAL_GAMEDATA = `"Games"
+{
+	"#default" // Build 10210
+	{
+		"Offsets"
+		{
+			"pev" { "windows" "4" "linux" "4" }
+			"base" { "windows" "0x0" "linux" "0x0" }
+			"respawn" { "windows" "48" "linux" "48" }
+			"item_itemslot" { "windows" "76" "linux" "76" }
+		}
+		"Signatures"
+		{
+			"server" { "windows" "\\x55\\x8B" "linux" "@server" }
+		}
+	}
+	"#default"
+	{
+		"Offsets"
+		{
+			"respawn" { "windows" "47" "linux" "47" }
+			"fvisible" { "windows" "56" "linux" "55" }
+		}
+	}
+}
+`
+
+// Upstream has Respawn at 48, and our library at 49: every hook from there on would have reached another function.
+test("Half-Life's virtual gamedata takes upstream's names and none of its places", () => {
+  const half = (expression: string, input = VIRTUAL_GAMEDATA): string =>
+    python(`import halflife_gamedata as h; text = sys.stdin.read(); print(${expression}, end="")`, [], input)
+  assert.equal(half('" ".join(h.hooks(text))'), 'respawn item_itemslot fvisible', 'each function once, and no others')
+  const file = half('h.virtual_file({"pev": 8, "respawn": 49}, "linux")')
+  const values = [...file.matchAll(/"(\w+)"\s*\{\s*"(\w+)"\s+"(\w+)"/g)].map(([, ...entry]) => entry)
+  assert.deepEqual(values, [
+    ['pev', 'linux', '8'],
+    ['base', 'linux', '0x0'],
+    ['respawn', 'linux', '49']
+  ])
+})
+
+test("Half-Life's hooks name the library's own functions", () => {
+  const header =
+    'class A {\n\tvirtual void Respawn( void );\n\tvirtual int iItemSlot( void );\n\tint Plain( void );\n};\n'
+  const named = (hook: string): string =>
+    python(
+      'import halflife_gamedata as h; text = sys.stdin.read(); ' +
+        'print(h.expression(sys.argv[2], h.spellings([text])), end="")',
+      [hook],
+      header
+    )
+  assert.equal(named('respawn'), '&CBasePlayer::Respawn')
+  assert.equal(named('item_itemslot'), '&CBasePlayerWeapon::iItemSlot')
+  assert.match(named('fvecvisible'), /const Vector &.*FVisible/, 'the form that takes a place, not an entity')
+  assert.equal(named('plain'), 'None', 'not virtual')
+})
+
 // The program that measures offsets was compiled without the build's flags for the system, so on Windows it lacked
 // the switch for Visual Studio's C++ library, which then refused the runner's clang.
 test('gamedata compiles its measuring program with the flags the build passes', () => {

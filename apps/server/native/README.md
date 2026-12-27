@@ -16,6 +16,14 @@ Windows is LLP64: a `long` is 4 bytes there, where Linux and macOS have 8. Two p
 
 Two 32-bit habits read 4 GB past their target in a 64-bit build. Apple Silicon happens to have memory mapped there, so they showed only on Linux, where the server crashed. The gamedata parser read the byte before a quote at an unsigned `i - 1`; the patch reads it through a pointer. The SDK added a string offset to `pStringBase` as an `unsigned int`, though the 64-bit engine and ReGameDLL keep it in a signed one; `hlsdk.patch` reads it as an `int`, as ReGameDLL does.
 
+## Half-Life Deathmatch
+
+AMX Mod X also runs on our Half-Life library (`halflife.py`), with the engine, fakemeta, fun and Ham Sandwich modules and none of Counter-Strike's. `halflife_gamedata.py` writes its gamedata into `halflife/gamedata` in the bundle, beside the library it fits.
+
+Upstream's Half-Life gamedata gives only the names. hlsdk-portable has a virtual function more than Valve's library (`UpdateOnRemove`), so from `Respawn` on every function is a place later than upstream says, whatever `SPEAKABLE_TARGETS` is. Each place is measured: a program calls every function on an object whose virtual table holds functions that note their own place, so overloads come out right under the Microsoft ABI too, which orders them differently. Members are measured as Counter-Strike's are. Classes that only a `.cpp` file has, most monsters among them, can't be, and are left out. fakemeta's `get/set_gamerules_*` natives are off: they need the address of `g_pGameRules`, which upstream finds by an x86 signature or an exported symbol, and the server's log says so at start.
+
+`checks/halflife` runs in a Half-Life server of its own on crossfire. A fake client spawns, thinks, gets a weapon, draws and fires it, is hurt, dies and comes back, each seen by a hook from another part of the virtual table, up to its last function, and members the game wrote are read back.
+
 ## AMX Mod X core
 
 The core loads the common gamedata at start-up, as upstream does. The patch drops only the x86 `SV_DropClient` detour upstream sets up beside it. On a CS server, `menu_display` reads the player's joining state and open menu through that gamedata; `check_menus` shows a new-style menu to a fake client.
