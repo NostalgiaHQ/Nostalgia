@@ -1,4 +1,4 @@
-// The games' pages: one for each of Counter-Strike's modes and one for Quake III Arena (their text is in content/games),
+// The games' pages: one for each of Counter-Strike's modes, one for Quake III Arena and one for Half-Life (their text is in content/games),
 // the tiles that lead to them, and the picture each mode shows.
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 import type { ModeFilter } from "./servers";
@@ -12,8 +12,12 @@ export type ModeTile = { mode: Mode; game: ListedGame; name: string; text: strin
 
 const page = (slug: string): string => `/games/${slug}/`;
 export const QUAKE3_PAGE = page("quake-3");
+export const HALFLIFE_PAGE = page("half-life");
 
-/** Every mode with a picture, in the list's order. Quake III Arena's share a page, each at its own heading. */
+/**
+ * Every mode with a picture, in the list's order. Quake III Arena's share a page, each at its own heading. Half-Life's
+ * two have no pictures of their own, so one tile stands for both, with the picture for no one mode.
+ */
 export const MODE_TILES: readonly ModeTile[] = [
   {
     mode: "classic",
@@ -78,6 +82,14 @@ export const MODE_TILES: readonly ModeTile[] = [
     text: "Quake III Arena, one against one. The winner stays on.",
     href: `${QUAKE3_PAGE}#tournament`,
     art: "q3duel",
+  },
+  {
+    mode: "hlffa",
+    game: "hldm",
+    name: "Half-Life",
+    text: "Deathmatch on Crossfire and the rest, everyone for themselves or in teams.",
+    href: HALFLIFE_PAGE,
+    art: "home",
   },
 ];
 

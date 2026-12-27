@@ -5,6 +5,7 @@ import {
   Edition,
   ListedGame,
   type ListedGameServer,
+  ListedHldmMode,
   ListedMode,
   ListedQuake3Mode,
   type StatusReply,
@@ -132,6 +133,7 @@ export async function remove(db: Db, id: string, tokenHash: string): Promise<boo
 function gameOf({ game: id, mode, edition }: Row) {
   const game = ListedGame.safeParse(id).data;
   if (game === "cs16") return { game, mode: ListedMode.catch(UNKNOWN_MODE).parse(mode) } as const;
+  if (game === "hldm") return { game, mode: ListedHldmMode.catch(UNKNOWN_MODE).parse(mode) } as const;
   if (game === "quake3") {
     const files = Edition.safeParse(edition).data;
     const known = { game, mode: ListedQuake3Mode.catch(UNKNOWN_MODE).parse(mode) } as const;

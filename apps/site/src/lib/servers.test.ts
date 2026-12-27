@@ -1,4 +1,11 @@
-import { ALL_GAMES_QUERY, type ListedGameServer, LISTED_GAMES, QUAKE3_MODES, REGISTRY_PATH } from "@nostalgia/protocol";
+import {
+  ALL_GAMES_QUERY,
+  HLDM_MODES,
+  type ListedGameServer,
+  LISTED_GAMES,
+  QUAKE3_MODES,
+  REGISTRY_PATH,
+} from "@nostalgia/protocol";
 import { describe, expect, it } from "vitest";
 import {
   ago,
@@ -116,8 +123,12 @@ describe("the server list", () => {
       { mode: "q3tdm", count: 0 },
       { mode: "q3duel", count: 0 },
       { mode: "q3ctf", count: 0 },
+      { mode: "hlffa", count: 0 },
+      { mode: "hltdm", count: 0 },
     ]);
-    expect(modeChoices(all, { ...none, query: "night" }).map((c) => c.count)).toEqual([1, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
+    expect(modeChoices(all, { ...none, query: "night" }).map((c) => c.count)).toEqual([
+      1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ]);
   });
 
   it("offers Other mode only while a server has one, or it's chosen", () => {
@@ -189,20 +200,18 @@ describe("a block for each game", () => {
     blocks(all, { ...none, ...filters }).map((block) => [block.game, ...block.servers.map((s) => s.name)]);
 
   it("keeps each game's servers together, with everyone online counted whatever the filters hide", () => {
-    expect(names({})).toEqual([
-      ["cs16", "Dust", "Night"],
-      ["quake3", "Duels", "The Yard"],
-    ]);
+    expect(names({})).toEqual([["cs16", "Dust", "Night"], ["quake3", "Duels", "The Yard"], ["hldm"]]);
     expect(blocks(all, { ...none, query: "yard" }).map((block) => block.online)).toEqual([
       { servers: 2, people: 12 },
       { servers: 2, people: 10 },
+      { servers: 0, people: 0 },
     ]);
   });
 
   it("shows one game's block alone once one of its modes is chosen", () => {
     expect(names({ mode: "q3duel" })).toEqual([["quake3", "Duels"]]);
     expect(names({ mode: "zombie" })).toEqual([["cs16", "Night"]]);
-    expect(names({ mode: "unknown" })).toEqual([["cs16"], ["quake3"]]);
+    expect(names({ mode: "unknown" })).toEqual([["cs16"], ["quake3"], ["hldm"]]);
   });
 
   it("says which files a Quake III Arena server runs on, and finds servers by it", () => {
@@ -223,6 +232,7 @@ describe("a block for each game", () => {
     expect(blocks(all, { ...none, query: "tourney" }).map((block) => block.note)).toEqual([
       "None of the 2 servers match.",
       "",
+      "No Half-Life Deathmatch servers online right now. Host one, and it shows up here.",
     ]);
     expect(blocks([dust], { ...none, query: "nuke" })[0]?.note).toBe("The one server online doesn't match.");
   });
@@ -230,6 +240,7 @@ describe("a block for each game", () => {
   it("knows each mode's game, and every game and mode the registry lists", () => {
     expect(GAME_ORDER).toEqual([...LISTED_GAMES]);
     for (const mode of QUAKE3_MODES) expect(gameOfMode(mode)).toBe("quake3");
+    for (const mode of HLDM_MODES) expect(gameOfMode(mode)).toBe("hldm");
     expect([gameOfMode("gungame"), gameOfMode("all"), gameOfMode("unknown")]).toEqual(["cs16", undefined, undefined]);
     expect(readView("?mode=q3ctf").mode).toBe("q3ctf");
   });

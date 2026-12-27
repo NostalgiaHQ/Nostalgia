@@ -69,9 +69,12 @@ export type Playing = "all" | keyof typeof GAMES | ModeFilter;
 export const isPlaying = (value: string | null): value is Playing =>
   value !== null && (value === "all" || Object.hasOwn(GAMES, value) || Object.hasOwn(MODES, value));
 
+/** A whole game's servers, whatever their modes. */
+export const isGame = (playing: Playing): playing is keyof typeof GAMES => Object.hasOwn(GAMES, playing);
+
 function chosen(servers: readonly Server[], playing: Playing): { list: Server[]; name: string; more: string } {
   if (playing === "all") return { list: inOrder(servers), name: "", more: "/servers/" };
-  if (playing === "cs16" || playing === "quake3") {
+  if (isGame(playing)) {
     const { name, anchor } = GAMES[playing];
     return { list: inOrder(servers.filter(({ game }) => game === playing)), name, more: `/servers/#${anchor}` };
   }
@@ -100,7 +103,7 @@ export function playingRows(servers: readonly Server[], playing: Playing): Html 
     const none = `No ${name && `${name} `}servers online right now.`;
     return markup`<li class="now-none">${none} <a href="/host/">Host one</a>, and it shows up here.</li>`;
   }
-  const mixed = playing === "all" || playing === "quake3";
+  const mixed = playing === "all" || isGame(playing);
   const rows = list
     .slice(0, PANEL_ROWS)
     .map((server) => playingRow(server, mixed ? `${MODES[server.mode]} · ${server.map}` : server.map, more));

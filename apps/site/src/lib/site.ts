@@ -53,9 +53,12 @@ export const CLIENT_DOWNLOADS = "/downloads/";
  */
 export const clientLink = (address: string): string => `nostalgia://${address}`;
 
-/** The page that plays a server of `game` in this browser tab, directly on its host (apps/browser-client). */
+/**
+ * The page that plays a server of `game` in this browser tab, directly on its host (apps/browser-client). Half-Life runs
+ * on Counter-Strike's engine, so one page plays both.
+ */
 export const webLink = (address: string, game: ListedGame = "cs16"): string =>
-  `/play/${game === "cs16" ? "" : `${game}/`}?server=${encodeURIComponent(address).replace(/%3A/gi, ":")}`;
+  `/play/${game === "quake3" ? `${game}/` : ""}?server=${encodeURIComponent(address).replace(/%3A/gi, ":")}`;
 
 export type Section = "home" | "servers" | "host" | "games" | "downloads" | "docs";
 
@@ -71,9 +74,9 @@ export const TABS: readonly { id: Section; label: string; href: string }[] = [
 
 /**
  * How a listed server can be joined from here. The browser needs the server's certificate fingerprints; so does the game
- * client for Quake III Arena, which it joins as the browser does. Counter-Strike's it reaches over UDP, always.
+ * client for Quake III Arena, which it joins as the browser does. The others' it reaches over UDP, always.
  */
 export function waysIn({ game, fingerprints }: Pick<ListedGameServer, "game" | "fingerprints">) {
   const web = Boolean(fingerprints?.length);
-  return { web, client: web || game === "cs16" };
+  return { web, client: web || game !== "quake3" };
 }

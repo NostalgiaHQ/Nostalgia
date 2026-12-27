@@ -1,0 +1,43 @@
+---
+name: Half-Life Deathmatch
+heading: Half-Life deathmatch in your browser
+title: Half-Life Deathmatch servers to play in a browser or host
+description: Play Half-Life Deathmatch in your browser with nothing to install, or host your own HLDM server for free with Docker or a desktop app.
+lead: Crossfire, Stalkyard and the rest, in a browser tab, on servers people run themselves.
+playing: hldm
+art: home
+shots: []
+order: 7
+---
+
+## Play Half-Life in a browser
+
+Press **Play** on a server and the match opens in this tab. There is nothing to install: about 50 MB of game files come
+from the server the first time and stay in your browser, for every map it plays.
+
+The game is Half-Life's own, with its HUD, its weapons and its scoreboard on <kbd>Tab</kbd>. <kbd>Y</kbd> talks to
+everyone and <kbd>U</kbd> to your team.
+
+## The modes
+
+### Deathmatch
+
+Everyone against everyone. Weapons and armour lie around the map and come back after a while, so knowing where they are
+is half the fight. The map changes at the frag limit or when the time is up.
+
+### Team Deathmatch
+
+The same fight in two teams, soldiers against scientists, and the team's frags count together. Your player model says
+which side you are on.
+
+## Host a Half-Life Deathmatch server
+
+1. Start Nostalgia Game Server [with Docker](/host/#docker) or [as a desktop app](/downloads/).
+2. Choose **Add a server** and a Half-Life mode.
+3. Press **Start**, then **Play**, or find the server on [the server list](/servers/) once it is listed.
+
+It runs on the game files Counter-Strike's servers use, so with one of those installed there is nothing more to
+download. Nineteen maps come with it: the twelve from the original game and seven from its 25th anniversary update.
+
+Under **Manage › Rules** are the frag and time limits, friendly fire, fall damage, whether weapons stay when someone
+takes them, and forced respawns.

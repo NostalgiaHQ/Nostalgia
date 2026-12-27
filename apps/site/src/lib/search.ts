@@ -15,14 +15,16 @@ const apps = (home: string) =>
   [
     {
       name: "Nostalgia Game Server",
-      description: "Hosts Counter-Strike 1.6 and Quake III Arena servers, with a control page to run them.",
+      description:
+        "Hosts Counter-Strike 1.6, Quake III Arena and Half-Life Deathmatch servers, with a control page to run them.",
       operatingSystem: "Linux, Windows, macOS, Docker",
       url: new URL(DOCKER, home).href,
       installUrl: `https://${IMAGE}`,
     },
     {
       name: "Nostalgia game client",
-      description: "Plays Counter-Strike 1.6 and Quake III Arena on the servers people host with Nostalgia.",
+      description:
+        "Plays Counter-Strike 1.6, Quake III Arena and Half-Life Deathmatch on the servers people host with Nostalgia.",
       operatingSystem: "Windows, macOS, Linux",
       url: new URL(CLIENT_DOWNLOADS, home).href,
     },

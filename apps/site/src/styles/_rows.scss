@@ -143,6 +143,10 @@ button.srv-country {
     --grid: rgb(255 138 102 / 30%);
   }
 
+  &[data-kind="hldm"] {
+    --grid: rgb(255 176 58 / 30%);
+  }
+
   // Long names get smaller type, from the name's length (`--chars`), down to a size that still reads.
   b {
     max-width: 100%;

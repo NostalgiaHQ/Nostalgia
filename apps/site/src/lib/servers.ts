@@ -1,16 +1,23 @@
 // The server list's logic, kept apart from the page: which servers show, in what order, the text each row carries,
 // and the view the page's address keeps. The page renders what these return (design/server-list-modes.html, A), in a
 // block for each game (design/site-games.html, C).
-import type { ListedGame, ListedGameServer, ListedMode as Cs16Mode, ListedQuake3Mode } from "@nostalgia/protocol";
+import type {
+  ListedGame,
+  ListedGameServer,
+  ListedHldmMode,
+  ListedMode as Cs16Mode,
+  ListedQuake3Mode,
+} from "@nostalgia/protocol";
 
 type Server = ListedGameServer;
 /** A mode of any game on the list. */
-type ListedMode = Cs16Mode | ListedQuake3Mode;
+type ListedMode = Cs16Mode | ListedQuake3Mode | ListedHldmMode;
 
 /** The games in the page's order. `mark` is the tag beside a game's name, and `anchor` where its block is on the page. */
 export const GAMES: Record<ListedGame, { name: string; mark: string; anchor: string }> = {
   cs16: { name: "Counter-Strike 1.6", mark: "CS", anchor: "counter-strike" },
   quake3: { name: "Quake III Arena", mark: "Q3", anchor: "quake3" },
+  hldm: { name: "Half-Life Deathmatch", mark: "HL", anchor: "half-life" },
 };
 export const GAME_ORDER = Object.keys(GAMES) as ListedGame[];
 
@@ -25,11 +32,14 @@ export const MODES: Record<ListedMode, string> = {
   q3tdm: "Team Deathmatch",
   q3duel: "Tournament",
   q3ctf: "Capture the Flag",
+  hlffa: "Deathmatch",
+  hltdm: "Team Deathmatch",
   unknown: "Other mode",
 };
 const MODE_ORDER = Object.keys(MODES) as ListedMode[];
 
 const QUAKE3: readonly ListedMode[] = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] satisfies ListedQuake3Mode[];
+const HLDM: readonly ListedMode[] = ["hlffa", "hltdm"] satisfies ListedHldmMode[];
 
 /** A row's mode: its name, and for Quake III Arena which of the game's files a player needs. */
 export function modeText(server: Server): string {
@@ -42,7 +52,8 @@ export type ModeFilter = ListedMode | "all";
 /** The game a mode belongs to; undefined for "all" and "unknown", which every game has. */
 export function gameOfMode(mode: ModeFilter): ListedGame | undefined {
   if (mode === "all" || mode === "unknown") return undefined;
-  return QUAKE3.includes(mode) ? "quake3" : "cs16";
+  if (QUAKE3.includes(mode)) return "quake3";
+  return HLDM.includes(mode) ? "hldm" : "cs16";
 }
 export type Filters = { query: string; hideEmpty: boolean; hideFull: boolean; mode: ModeFilter };
 
