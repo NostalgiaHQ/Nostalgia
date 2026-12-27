@@ -30,7 +30,7 @@ async function download(game: GameId): Promise<void> {
   if (!accepted) return
   setFiles(game, { asked: true })
   try {
-    setFleet(await fleetApi.downloadGame({ game, ...accepted }))
+    setFleet(await fleetApi().downloadGame({ game, ...accepted }))
     setFiles(game, {})
   } catch (error) {
     setFiles(game, {})
@@ -44,7 +44,7 @@ async function patch(game: GameId): Promise<void> {
   if (!accepted) return
   setFiles(game, {})
   try {
-    setFleet(await fleetApi.patchGame({ game, ...accepted }))
+    setFleet(await fleetApi().patchGame({ game, ...accepted }))
   } catch (error) {
     setFiles(game, { problem: errorMessage(error) })
   }
@@ -59,16 +59,16 @@ async function send(game: GameId, file: File): Promise<void> {
   told(0)
   try {
     await sendFile(id, file, {
-      send: part => fleetApi.upload(game, part, abort.signal),
+      send: part => fleetApi().upload(game, part, abort.signal),
       progress: told,
       signal: abort.signal
     })
-    setFleet(await fleetApi.servers())
+    setFleet(await fleetApi().servers())
     setFiles(game, {})
   } catch (error) {
     if (abort.signal.aborted) {
       setFiles(game, {})
-      setFleet(await fleetApi.cancelUpload(game, id))
+      setFleet(await fleetApi().cancelUpload(game, id))
       return
     }
     setFiles(game, { problem: errorMessage(error) })
@@ -168,7 +168,7 @@ function restartRow(id: GameId): HTMLElement {
   button.addEventListener('click', async () => {
     button.disabled = true
     try {
-      setFleet(await fleetApi.restartStale(id))
+      setFleet(await fleetApi().restartStale(id))
     } catch (error) {
       notify(errorMessage(error))
     } finally {

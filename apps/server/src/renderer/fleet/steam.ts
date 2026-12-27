@@ -38,7 +38,7 @@ async function send(call: Promise<unknown>): Promise<void> {
 /** Asks for a QR code. */
 function ask(id: GameId): Promise<void> {
   asking = true
-  return send(fleetApi.steamQr(id))
+  return send(fleetApi().steamQr(id))
 }
 
 /** Opens the sign-in for a game, on the one that is going on or with a new QR code. */
@@ -60,7 +60,7 @@ export function shut(): void {
 }
 
 /** Ends the sign-in, as the host turns back from it. Nothing comes after this answer, so it counts. */
-export const stop = (id: GameId): Promise<void> => send(fleetApi.steamStop(id).then(setFleet))
+export const stop = (id: GameId): Promise<void> => send(fleetApi().steamStop(id).then(setFleet))
 
 async function choose(next: SteamWay): Promise<void> {
   if (!game) return
@@ -121,12 +121,12 @@ export function init(): void {
     // Once: neither stays on the page.
     $<HTMLInputElement>('#steamPassword').value = ''
     $<HTMLInputElement>('#steamFirstCode').value = ''
-    void send(fleetApi.steamPassword({ game, name, password, ...(code.trim() ? { code } : {}) }))
+    void send(fleetApi().steamPassword({ game, name, password, ...(code.trim() ? { code } : {}) }))
   })
   $('#steamGuard').addEventListener('submit', event => {
     event.preventDefault()
     const field = $<HTMLInputElement>('#steamGuardCode')
-    if (game) void send(fleetApi.steamCode(game, field.value))
+    if (game) void send(fleetApi().steamCode(game, field.value))
     field.value = ''
   })
 }

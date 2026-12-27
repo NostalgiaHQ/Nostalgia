@@ -1,7 +1,7 @@
-// The container's Game files page (src/renderer/docker/files-view.ts): what each game's row says and offers.
+// The container's Game files page (src/renderer/fleet/files-view.ts): what each game's row says and offers.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { type FilesAction, gameDataView, restartView } from '../src/renderer/docker/files-view.ts'
+import { type FilesAction, gameDataView, restartView } from '../src/renderer/fleet/files-view.ts'
 import { type Game, GAMES } from '../src/shared/games.ts'
 import type { FullGame, Progress, SharedFiles, SteamState } from '../src/shared/types.ts'
 

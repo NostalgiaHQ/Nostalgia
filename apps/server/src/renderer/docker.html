@@ -75,7 +75,7 @@
           <div class="setting"><span class="name">Nostalgia map pack<small id="mapPackState" role="status"></small></span><button class="btn" id="refreshMaps" type="button" aria-describedby="mapPackState" title="Download the full pack again for all servers. Running servers switch on restart.">Re-fetch maps</button></div>
         </div>
         </div>
-        <!-- How to bring a game's full version (docker/files.ts), in place of the rows. -->
+        <!-- How to bring a game's full version (fleet/files.ts), in place of the rows. -->
         <div class="stack" id="fullGame" role="group" aria-labelledby="fullGameTitle" hidden>
           <h3 id="fullGameTitle"></h3>
           <p class="muted" id="fullGameNeeds"></p>
@@ -85,7 +85,7 @@
           </div>
           <div class="actions"><span class="sp"></span><button class="btn" id="fullGameBack" type="button">Back</button></div>
         </div>
-        <!-- The sign-in to Steam (docker/steam.ts), in place of the two sources. -->
+        <!-- The sign-in to Steam (fleet/steam.ts), in place of the two sources. -->
         <div class="stack steam" id="steam" role="group" aria-labelledby="steamTitle" hidden>
           <h3 id="steamTitle">Sign in to Steam</h3>
           <div class="scan" id="steamQr">
@@ -127,7 +127,7 @@
     </div>
   </dialog>
 
-  <!-- A new server, or a copy of one (docker/add-server.ts). -->
+  <!-- A new server, or a copy of one (fleet/add-server.ts). -->
   <dialog class="win form-window" id="serverDialog" aria-labelledby="serverDialogTitle">
     <form method="dialog" id="serverForm">
       <header class="head"><h2 id="serverDialogTitle">Add a server</h2><button class="round" type="button" data-close aria-label="Close" title="Close"><svg><use href="#i-x"/></svg></button></header>

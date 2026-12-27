@@ -4,8 +4,8 @@ import { GAMES } from '../../shared/games.ts'
 import type { FleetServer } from '../../shared/types.ts'
 import { $, $$, element } from '../dom.ts'
 import { tile } from '../wall.ts'
-import type { ListData } from './store.ts'
-import { addBlock, dockLabel, neighbour } from './view.ts'
+import type { ListData } from '../fleet/store.ts'
+import { addBlock, dockLabel, neighbour } from '../fleet/view.ts'
 
 /** What the arrow keys already move in. */
 const OWN_ARROWS = 'input, select, textarea, [role="tablist"], [role="radiogroup"], [role="menu"], .log'

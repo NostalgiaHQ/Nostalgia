@@ -3,16 +3,16 @@
 import { $, copyText, on } from '../dom.ts'
 import { renderPack } from '../map-pack-view.ts'
 import { notify } from '../notify.ts'
-import { fleetApi } from './api.ts'
-import { type ListData, setFleet } from './store.ts'
-import { countLine, publishNote, publishText } from './view.ts'
+import { fleetApi } from '../fleet/api.ts'
+import { type ListData, setFleet } from '../fleet/store.ts'
+import { countLine, publishNote, publishText } from '../fleet/view.ts'
 
 export function init(): void {
   on(
     '#refreshMaps',
     'click',
     async () => {
-      setFleet(await fleetApi.refreshMaps())
+      setFleet(await fleetApi().refreshMaps())
       notify('Map pack refreshed for all servers.')
     },
     notify

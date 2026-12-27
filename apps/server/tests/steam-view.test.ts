@@ -1,7 +1,7 @@
-// The sign-in to Steam in the container's Game files page (src/renderer/docker/steam-view.ts).
+// The sign-in to Steam in the container's Game files page (src/renderer/fleet/steam-view.ts).
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { qrPath, steamView, wayOf } from '../src/renderer/docker/steam-view.ts'
+import { qrPath, steamView, wayOf } from '../src/renderer/fleet/steam-view.ts'
 
 test('the QR code comes first, follows Steam, and can be asked for again after a failure', () => {
   assert.deepEqual(steamView({ step: 'starting' }, 'qr')?.text, 'Asking Steam for a code…')

@@ -15,7 +15,7 @@ import {
   publishNote,
   publishText,
   sources
-} from '../src/renderer/docker/view.ts'
+} from '../src/renderer/fleet/view.ts'
 import type { Fleet, FleetServer } from '../src/shared/types.ts'
 
 // The Docker page's servers (src/renderer/docker/): what it says and allows, without a page.

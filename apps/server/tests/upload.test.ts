@@ -1,7 +1,7 @@
-// The page's side of uploading a game file (src/renderer/docker/upload.ts): parts in order, and what happens to lost ones.
+// The page's side of uploading a game file (src/renderer/fleet/upload.ts): parts in order, and what happens to lost ones.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { type Part, Refused, sendFile, uploadId } from '../src/renderer/docker/upload.ts'
+import { type Part, Refused, sendFile, uploadId } from '../src/renderer/fleet/upload.ts'
 
 const FILE = new Blob(['0123456789'])
 

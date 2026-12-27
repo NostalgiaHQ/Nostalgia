@@ -9,15 +9,16 @@ import { type AppData, current, subscribe } from '../store.ts'
 import { pageTitle } from '../view.ts'
 import { connect, serverPage } from '../web-api.ts'
 import { pagedWindow } from '../windows.ts'
-import * as add from './add-server.ts'
+import * as add from '../fleet/add-server.ts'
 import { initLock } from './admin.ts'
-import { fleetApi, listen } from './api.ts'
+import { fleetApi } from '../fleet/api.ts'
+import { listen, callContainer } from './api.ts'
 import * as container from './container.ts'
-import * as files from './files.ts'
+import * as files from '../fleet/files.ts'
 import * as dock from './fleet-dock.ts'
 import * as manage from './manage.ts'
-import * as store from './store.ts'
-import { chosen, deleteBlock } from './view.ts'
+import * as store from '../fleet/store.ts'
+import { chosen, deleteBlock } from '../fleet/view.ts'
 
 /** Shows a server's address in the browser's bar, so a reload or a bookmark opens the page on it. */
 const showAddress = (id: number) => history.replaceState(null, '', serverPage(id))
@@ -62,7 +63,8 @@ function renderActions({ fleet, selected }: store.ListData): void {
 }
 
 async function start(): Promise<void> {
-  const fleet = await fleetApi.servers()
+  callContainer()
+  const fleet = await fleetApi().servers()
   const id = chosen(fleet.servers, location.pathname)
   if (id === undefined) throw Error('This container has no servers. Restart it.')
   store.start(fleet, id)
@@ -86,8 +88,8 @@ async function start(): Promise<void> {
   updates.init(
     {
       updates: () => store.current().fleet.updates,
-      check: fleetApi.checkUpdates,
-      seen: fleetApi.seenUpdates,
+      check: () => fleetApi().checkUpdates(),
+      seen: () => fleetApi().seenUpdates(),
       set: store.setUpdates
     },
     settings

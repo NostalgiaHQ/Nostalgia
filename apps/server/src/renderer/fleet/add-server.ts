@@ -100,7 +100,7 @@ async function submit(): Promise<void> {
   check(current())
   try {
     const from = source().value
-    const fleet = await fleetApi.add({ ...values, from: from ? Number(from) : null })
+    const fleet = await fleetApi().add({ ...values, from: from ? Number(from) : null })
     setFleet(fleet)
     dialog().close()
     notify(`${values.name} added`)
@@ -128,7 +128,7 @@ export function confirmDelete(server: FleetServer): void {
 async function remove(id: number): Promise<void> {
   const name = serverNow(id)?.name ?? 'The server'
   try {
-    setFleet(await fleetApi.remove(id))
+    setFleet(await fleetApi().remove(id))
     notify(`${name} deleted`)
   } catch (error) {
     notify(errorMessage(error))
