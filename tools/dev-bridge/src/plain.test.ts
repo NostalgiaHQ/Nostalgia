@@ -11,8 +11,8 @@ let engine: string;
 afterEach(() => rmSync(engine, { recursive: true, force: true }));
 
 describe("plainLaunch", () => {
-  it("names the server and sets its rules as Frag16 Server's launch plan does", () => {
-    engine = mkdtempSync(join(tmpdir(), "frag16-plain-"));
+  it("names the server and sets its rules as Nostalgia Server's launch plan does", () => {
+    engine = mkdtempSync(join(tmpdir(), "nostalgia-plain-"));
     mkdirSync(join(engine, "cstrike"));
     const rules = { ...defaultRules(), friendlyFire: true };
     const bots = defaultBots();
@@ -39,7 +39,7 @@ describe("plainLaunch", () => {
 
   // BOTS=6 npm run dev:server without the AMX Mod X build installed YaPB, then started the server without it.
   it("loads YaPB without Metamod, with the bot settings asked for", () => {
-    engine = mkdtempSync(join(tmpdir(), "frag16-plain-"));
+    engine = mkdtempSync(join(tmpdir(), "nostalgia-plain-"));
     mkdirSync(join(engine, "cstrike"));
     const bots = { ...defaultBots(), enabled: true, fill: 6 };
     const calls: [string, unknown, boolean][] = [];

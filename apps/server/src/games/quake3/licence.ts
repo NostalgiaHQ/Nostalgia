@@ -1,4 +1,4 @@
-// id Software's licence for what it gives away of Quake III Arena, which the host accepts before Frag16 Server downloads
+// id Software's licence for what it gives away of Quake III Arena, which the host accepts before Nostalgia Server downloads
 // it. The free demo and the 1.32 patch come with the same agreement. The words are id's own, from their installers
 // (Q3A_EULA.txt); only its line breaks are left out. Pages show it, so this holds values only.
 import type { Licence } from '../game.ts'

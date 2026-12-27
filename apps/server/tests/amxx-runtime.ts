@@ -1,7 +1,7 @@
 // Runs the Pawn checks from native/checks in a headless dedicated server with the built AMX Mod X bundle, then fails
 // on any check that reports a failure or never reports. It needs three things this machine may not have:
 //   npm run build:amxx                  the bundle with its checks (Apple Silicon or Linux x64)
-//   FRAG16_ENGINE or .cache/dev-server/engine   an installed engine (npm run dev:server installs one)
+//   NOSTALGIA_ENGINE or .cache/dev-server/engine   an installed engine (npm run dev:server installs one)
 //   GAME_DATA_DIR or server-data        the folder holding valve/ and cstrike/
 // The engine is copied to a temporary folder, so a running dev server is not touched. Set CHECK_LOG to a file path
 // to keep the whole server log (each game mode's server goes to the same path with its own ending, such as
@@ -27,7 +27,7 @@ const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const BUNDLE = path.join(SERVER_APP, 'build', bundleName)
 const CHECKS = path.join(BUNDLE, 'checks')
 const ENGINE = path.resolve(
-  process.env.FRAG16_ENGINE ?? path.join(SERVER_APP, '..', '..', '.cache', 'dev-server', 'engine')
+  process.env.NOSTALGIA_ENGINE ?? path.join(SERVER_APP, '..', '..', '.cache', 'dev-server', 'engine')
 )
 const GAME = path.resolve(process.env.GAME_DATA_DIR ?? path.join(SERVER_APP, 'server-data'))
 const PORT = Number(process.env.CHECK_PORT ?? 27190)
@@ -85,7 +85,7 @@ async function runChecks(
   options: PluginOptions = {},
   only?: string
 ): Promise<Run> {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-checks-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-checks-'))
   try {
     fs.cpSync(ENGINE, root, {
       recursive: true,
@@ -95,7 +95,7 @@ async function runChecks(
     const launch = plan(
       {
         ...defaults(),
-        name: 'Frag16 Server checks',
+        name: 'Nostalgia Server checks',
         map: 'de_dust2',
         // A slot for every fake client the checks add at once, with room to spare: CStrike's, CSX's two, the menus',
         // the shield's, War3FT's, the idle admin and player, the three namesakes (check_player_names) and the
@@ -202,9 +202,9 @@ const skip = missing.length ? `needs ${missing.join(', ')}` : false
 test('AMX Mod X runtime checks pass in a headless server', { skip, timeout: TIMEOUT + 15_000 }, async () => {
   // Every module in the bundle is loaded, so checks can use them. The required plugins run, and the optional ones the
   // checks test.
-  const run = await runChecks(['ping_kicker', 'frag16_advert'], CHECKS, addons => {
+  const run = await runChecks(['ping_kicker', 'nostalgia_advert'], CHECKS, addons => {
     // The advertisement plugin hangs a picture at the spots under the map's name (checks/check_advert.sma tests both).
-    const config = path.join(addons, 'configs', 'frag16_advert.ini')
+    const config = path.join(addons, 'configs', 'nostalgia_advert.ini')
     const lines = fs.readFileSync(config, 'utf8').split('\n')
     const head = (
       lines.some(line => line.startsWith('['))
@@ -228,16 +228,16 @@ test('AMX Mod X runtime checks pass in a headless server', { skip, timeout: TIME
   })
   if (process.env.CHECK_LOG) fs.writeFileSync(process.env.CHECK_LOG, run.log)
   assertChecks(run)
-  assert.match(run.log, /\[Frag16\] Map change plugin ready/)
+  assert.match(run.log, /\[Nostalgia\] Map change plugin ready/)
 })
 
 test(
   'The advertisement editor places, moves, resizes, deletes and undoes spots in a headless server',
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
-    // The editor is a development plugin: Frag16 Server installs it only with this variable (src/main/advert.ts).
-    const before = process.env.FRAG16_ADVERT_EDITOR
-    process.env.FRAG16_ADVERT_EDITOR = '1'
+    // The editor is a development plugin: Nostalgia Server installs it only with this variable (src/main/advert.ts).
+    const before = process.env.NOSTALGIA_ADVERT_EDITOR
+    process.env.NOSTALGIA_ADVERT_EDITOR = '1'
     try {
       const run = await runChecks(
         [],
@@ -245,7 +245,7 @@ test(
         addons => {
           // Two spots saved under [de_dust2], the map the checks run on.
           fs.writeFileSync(
-            path.join(addons, 'data', 'frag16_advert_spots.ini'),
+            path.join(addons, 'data', 'nostalgia_advert_spots.ini'),
             '[de_dust2]\n100 200 300 0 90 0 256 128\n-50 20 64.5 0 180 0 128 128\n'
           )
           const suffix = libraryNames()?.moduleSuffix ?? '_amxx.dylib'
@@ -262,8 +262,8 @@ test(
       if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.advert-editor`, run.log)
       assertChecks(run)
     } finally {
-      if (before === undefined) delete process.env.FRAG16_ADVERT_EDITOR
-      else process.env.FRAG16_ADVERT_EDITOR = before
+      if (before === undefined) delete process.env.NOSTALGIA_ADVERT_EDITOR
+      else process.env.NOSTALGIA_ADVERT_EDITOR = before
     }
   }
 )
@@ -293,20 +293,20 @@ for (const modes of ['all', 'infection']) {
     `Zombie Plague runs and infects a player in a headless server, with ${modes} rounds`,
     { skip, timeout: TIMEOUT + 15_000 },
     async () => {
-      // Frag16 Server installs Zombie Plague with only the modules it needs.
+      // Nostalgia Server installs Zombie Plague with only the modules it needs.
       const run = await runChecks(['zombie_plague'], path.join(CHECKS, 'zombie_plague'), undefined, {
         zombie_plague: { modes }
       })
       if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.zombie-${modes}`, run.log)
-      assertChecks(run, modeProblems(run.log, 'Zombie Plague', '[Frag16] Zombie Plague 5.0.8 ready'))
+      assertChecks(run, modeProblems(run.log, 'Zombie Plague', '[Nostalgia] Zombie Plague 5.0.8 ready'))
     }
   )
 }
 
-// Frag16 Server's own game modes, each installed with only the modules it needs, against two fake clients.
+// Nostalgia Server's own game modes, each installed with only the modules it needs, against two fake clients.
 for (const [name, plugin, folder] of [
-  ['CSDM', 'frag16_csdm', 'csdm'],
-  ['GunGame', 'frag16_gungame', 'gungame']
+  ['CSDM', 'nostalgia_csdm', 'csdm'],
+  ['GunGame', 'nostalgia_gungame', 'gungame']
 ] as const) {
   test(
     `${name} arms players, counts kills and brings them back in a headless server`,
@@ -317,16 +317,16 @@ for (const [name, plugin, folder] of [
     async () => {
       const run = await runChecks([plugin], path.join(CHECKS, folder))
       if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.${folder}`, run.log)
-      assertChecks(run, modeProblems(run.log, name, `[Frag16] ${name} ready`))
+      assertChecks(run, modeProblems(run.log, name, `[Nostalgia] ${name} ready`))
     }
   )
 }
 
 test(
-  "War3FT keeps saved XP in SQLite under Frag16 Server's player keys in a headless server",
+  "War3FT keeps saved XP in SQLite under Nostalgia Server's player keys in a headless server",
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
-    // As Frag16 Server installs War3FT when its host chooses saved XP: with the SQLite module.
+    // As Nostalgia Server installs War3FT when its host chooses saved XP: with the SQLite module.
     const run = await runChecks(['war3ft'], path.join(CHECKS, 'war3ft'), undefined, { war3ft: { xp: 'saved' } })
     if (process.env.CHECK_LOG) fs.writeFileSync(process.env.CHECK_LOG + '.war3ft', run.log)
     assertChecks(run, modeProblems(run.log, 'War3FT', '[WAR3FT] SQLite database connection successful'))
@@ -342,7 +342,7 @@ for (const [name, plugins, folder, setup] of [
     'starts no warmup when it is switched off from the start',
     [],
     'warmup_off',
-    (addons: string) => fs.appendFileSync(path.join(addons, 'configs', 'amxx.cfg'), 'frag16_warmup 0\n')
+    (addons: string) => fs.appendFileSync(path.join(addons, 'configs', 'amxx.cfg'), 'nostalgia_warmup 0\n')
   ],
   ['runs a warmup beside War3FT and then restarts the round once', ['war3ft'], 'war3ft_warmup', undefined]
 ] as const) {
@@ -360,9 +360,9 @@ for (const [name, plugins, folder, setup] of [
     'the next round',
     [],
     'mapchange',
-    (addons: string) => fs.appendFileSync(path.join(addons, 'configs', 'amxx.cfg'), 'frag16_warmup 0\n')
+    (addons: string) => fs.appendFileSync(path.join(addons, 'configs', 'amxx.cfg'), 'nostalgia_warmup 0\n')
   ],
-  ['the last seconds of CSDM', ['frag16_csdm'], 'mapchange_csdm', undefined]
+  ['the last seconds of CSDM', ['nostalgia_csdm'], 'mapchange_csdm', undefined]
 ] as const) {
   test(
     `The map change plugin freezes ${name} and then changes the map in a headless server`,

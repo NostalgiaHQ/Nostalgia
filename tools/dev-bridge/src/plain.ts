@@ -1,4 +1,4 @@
-// The launch used where AMX Mod X isn't built: a plain dedicated server, configured as Frag16 Server's own plan
+// The launch used where AMX Mod X isn't built: a plain dedicated server, configured as Nostalgia Server's own plan
 // configures it, so settings such as the server name still apply.
 import type { Launch } from "../../../apps/server/src/games/driver.ts";
 import { engineProcess } from "../../../apps/server/src/games/cs16/launch.ts";
@@ -8,11 +8,11 @@ export type PlainServer = { engine: string; gameDir: string; port: number; map: 
   Settings,
   "name" | "rules" | "bots" | "slots"
 >;
-/** Frag16 Server's bots.prepareBots: sets YaPB up and returns the arguments that load it. */
+/** Nostalgia Server's bots.prepareBots: sets YaPB up and returns the arguments that load it. */
 type PrepareBots = (root: string, settings: Pick<Settings, "bots">, metamod: boolean) => string[];
 
 /**
- * `writeConfig` is Frag16 Server's own (launch.writeConfig): it writes server.cfg, which sets the hostname, the game rules
+ * `writeConfig` is Nostalgia Server's own (launch.writeConfig): it writes server.cfg, which sets the hostname, the game rules
  * and no limit on joins from one address, where the bridge's players all come from.
  * `prepareBots` is too; without Metamod, YaPB loads as the game library and loads the game.
  */

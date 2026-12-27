@@ -1,4 +1,4 @@
-import { guestNick, ReportedMode } from "@frag16/protocol";
+import { guestNick, ReportedMode } from "@nostalgia/protocol";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GameScreen } from "@/components/game/GameScreen";
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Play (dev server)", robots: { index:
 /**
  * Development only: the real game screen against the local dev game server (`npm run dev:server`), through
  * the dev bridge (`npm run dev:bridge`), with files from the dev content server (`npm run dev:content`).
- * Players get the same screen from Frag16 Server's play page (apps/play). Map pictures come from app/dev/maps.
+ * Players get the same screen from Nostalgia Server's play page (apps/play). Map pictures come from app/dev/maps.
  */
 export default async function DevPlayPage({
   searchParams,
@@ -24,7 +24,7 @@ export default async function DevPlayPage({
       server={{
         id: "dev",
         mode: ReportedMode.parse(mode),
-        name: "Frag16 Server dev server",
+        name: "Nostalgia Server dev server",
         map: map && /^[A-Za-z0-9_\-.]{1,32}$/.test(map) ? map : "de_dust2",
         players: 0,
         slots: 0,

@@ -6,10 +6,10 @@
 //   - a save changes only the parts it names, read afresh, so two tabs on the same profile lose as little as can be;
 //   - which profile a tab plays as is kept in that tab's sessionStorage, so choosing in one tab leaves the others be.
 //
-//   frag16.play.profile.<id>                   the profile: name, avatar, setup, password, when made and last played
-//   frag16.play.profile.<id>.spray             its own spray picture, a PNG data URL (too big for the record)
-//   frag16.play.profile.<id>.adminKey.<server> its secret for a server's admin plugin (lib/game/adminKey)
-//   frag16.play.tab.profile  (sessionStorage)  the profile this tab plays as
+//   nostalgia.play.profile.<id>                   the profile: name, avatar, setup, password, when made and last played
+//   nostalgia.play.profile.<id>.spray             its own spray picture, a PNG data URL (too big for the record)
+//   nostalgia.play.profile.<id>.adminKey.<server> its secret for a server's admin plugin (lib/game/adminKey)
+//   nostalgia.play.tab.profile  (sessionStorage)  the profile this tab plays as
 //
 // Every function takes the storage it works on, so it runs without a browser in tests. A refused or full storage
 // never throws: it only means less is kept.
@@ -20,12 +20,12 @@ export type ProfileStorage = Pick<Storage, "getItem" | "setItem" | "removeItem" 
 /** A tab's sessionStorage. */
 export type TabStorage = Pick<Storage, "getItem" | "setItem">;
 
-export const PROFILE_PREFIX = "frag16.play.profile.";
+export const PROFILE_PREFIX = "nostalgia.play.profile.";
 export const profileKey = (id: string): string => `${PROFILE_PREFIX}${id}`;
 export const pictureKey = (id: string): string => `${profileKey(id)}.spray`;
-export const TAB_KEY = "frag16.play.tab.profile";
+export const TAB_KEY = "nostalgia.play.tab.profile";
 
-const RECORD = /^frag16\.play\.profile\.([A-Za-z0-9_-]{1,32})$/;
+const RECORD = /^nostalgia\.play\.profile\.([A-Za-z0-9_-]{1,32})$/;
 
 /** A 128 by 128 PNG is a few dozen kilobytes; anything far bigger wasn't made by the page. */
 export const PICTURE_MAX = 400_000;

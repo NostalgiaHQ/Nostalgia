@@ -1,6 +1,6 @@
 // The Downloads page (design/site-slides-downloads.html, 3C): Docker's one-line install in a gold-edged card, then a
 // tab for each system with its server app and game client side by side, each in a window drawn like the system's.
-@use "@frag16/theme/scss" as *;
+@use "@nostalgia/theme/scss" as *;
 
 .intro,
 .apps {
@@ -357,7 +357,7 @@
   }
 }
 
-// macOS's lights over Frag16 Server's own top bar, where the app leaves room for them: 14 and 13 points in from the
+// macOS's lights over Nostalgia Server's own top bar, where the app leaves room for them: 14 and 13 points in from the
 // corner of a 1060-point window, 12 points each and 8 apart, scaled with the picture.
 .overlay {
   z-index: 1;

@@ -378,7 +378,7 @@ index bfdaca3..381ff58 100644
  	
  	// Execute config file (zombieplague.cfg)
  	server_cmd("exec %s/zombieplague.cfg", cfgdir)
-+	server_print("[Frag16] Zombie Plague 5.0.8 ready")
++	server_print("[Nostalgia] Zombie Plague 5.0.8 ready")
  }
  
  public plugin_natives()
@@ -390,7 +390,7 @@ index d58fee1..62078a9 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <hlsdk_const>
  #include <amx_settings_api>
  #include <zp50_core>
@@ -399,7 +399,7 @@ index d58fee1..62078a9 100644
  				get_user_name(id, victim_name, charsmax(victim_name))
  				set_hudmessage(HUD_INFECT_R, HUD_INFECT_G, HUD_INFECT_B, HUD_INFECT_X, HUD_INFECT_Y, 0, 0.0, 5.0, 1.0, 1.0, -1)
 -				ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_INFECT", victim_name)
-+				frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_INFECT", victim_name)
++				nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_INFECT", victim_name)
  			}
  		}
  		else
@@ -408,7 +408,7 @@ index d58fee1..62078a9 100644
  				get_user_name(id, victim_name, charsmax(victim_name))
  				set_hudmessage(HUD_INFECT_R, HUD_INFECT_G, HUD_INFECT_B, HUD_INFECT_X, HUD_INFECT_Y, 0, 0.0, 5.0, 1.0, 1.0, -1)
 -				ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_INFECT2", victim_name, attacker_name)
-+				frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_INFECT2", victim_name, attacker_name)
++				nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_INFECT2", victim_name, attacker_name)
  			}
  			
  			// Show infection death notice?
@@ -441,7 +441,7 @@ index ca5d583..bcfdb23 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <fun>
  #include <amx_settings_api>
  #include <cs_teams_api>
@@ -450,7 +450,7 @@ index ca5d583..bcfdb23 100644
  		// Show Armageddon HUD notice
  		set_hudmessage(HUD_EVENT_R, HUD_EVENT_G, HUD_EVENT_B, HUD_EVENT_X, HUD_EVENT_Y, 1, 0.0, 5.0, 1.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_ARMAGEDDON")
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_ARMAGEDDON")
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_ARMAGEDDON")
  	}
  }
  
@@ -462,7 +462,7 @@ index 1a190df..a5e51d0 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <fun>
  #include <fakemeta>
  #include <hamsandwich>
@@ -471,7 +471,7 @@ index 1a190df..a5e51d0 100644
  		get_user_name(g_TargetPlayer, name, charsmax(name))
  		set_hudmessage(HUD_EVENT_R, HUD_EVENT_G, HUD_EVENT_B, HUD_EVENT_X, HUD_EVENT_Y, 0, 0.0, 5.0, 1.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_FIRST", name)
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_FIRST", name)
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_FIRST", name)
  	}
  }
  
@@ -483,7 +483,7 @@ index 0281cbc..3d7bf3a 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <fakemeta>
  #include <hamsandwich>
  #include <amx_settings_api>
@@ -492,7 +492,7 @@ index 0281cbc..3d7bf3a 100644
  		// Show Multi Infection HUD notice
  		set_hudmessage(HUD_EVENT_R, HUD_EVENT_G, HUD_EVENT_B, HUD_EVENT_X, HUD_EVENT_Y, 1, 0.0, 5.0, 1.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_MULTI")
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_MULTI")
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_MULTI")
  	}
  }
  
@@ -504,7 +504,7 @@ index ee71b53..12be1d9 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <amx_settings_api>
  #include <cs_teams_api>
  #include <zp50_gamemodes>
@@ -513,7 +513,7 @@ index ee71b53..12be1d9 100644
  		get_user_name(g_TargetPlayer, name, charsmax(name))
  		set_hudmessage(HUD_EVENT_R, HUD_EVENT_G, HUD_EVENT_B, HUD_EVENT_X, HUD_EVENT_Y, 1, 0.0, 5.0, 1.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_NEMESIS", name)
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_NEMESIS", name)
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_NEMESIS", name)
  	}
  }
  
@@ -525,7 +525,7 @@ index fbfe4d5..8d2fe52 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <fun>
  #include <amx_settings_api>
  #include <cs_teams_api>
@@ -534,7 +534,7 @@ index fbfe4d5..8d2fe52 100644
  		// Show Plague HUD notice
  		set_hudmessage(HUD_EVENT_R, HUD_EVENT_G, HUD_EVENT_B, HUD_EVENT_X, HUD_EVENT_Y, 1, 0.0, 5.0, 1.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_PLAGUE")
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_PLAGUE")
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_PLAGUE")
  	}
  }
  
@@ -546,7 +546,7 @@ index 041d159..c1b8fd8 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <amx_settings_api>
  #include <zp50_gamemodes>
  #include <zp50_class_survivor>
@@ -555,7 +555,7 @@ index 041d159..c1b8fd8 100644
  		get_user_name(g_TargetPlayer, name, charsmax(name))
  		set_hudmessage(HUD_EVENT_R, HUD_EVENT_G, HUD_EVENT_B, HUD_EVENT_X, HUD_EVENT_Y, 1, 0.0, 5.0, 1.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_SURVIVOR", name)
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_SURVIVOR", name)
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_SURVIVOR", name)
  	}
  }
  
@@ -567,7 +567,7 @@ index 545186b..75b2c0a 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <cstrike>
  #include <amx_settings_api>
  #include <zp50_gamemodes>
@@ -576,7 +576,7 @@ index 545186b..75b2c0a 100644
  		// Show Swarm HUD notice
  		set_hudmessage(HUD_EVENT_R, HUD_EVENT_G, HUD_EVENT_B, HUD_EVENT_X, HUD_EVENT_Y, 1, 0.0, 5.0, 1.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_SWARM")
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_SWARM")
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_SWARM")
  	}
  }
  
@@ -588,7 +588,7 @@ index 77fca36..92fc3ff 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <cstrike>
  #include <fakemeta>
  #include <hamsandwich>
@@ -597,7 +597,7 @@ index 77fca36..92fc3ff 100644
  		// Show T-virus HUD notice
  		set_hudmessage(0, 125, 200, HUD_EVENT_X, HUD_EVENT_Y, 0, 0.0, 3.0, 2.0, 1.0, -1)
 -		ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "NOTICE_VIRUS_FREE")
-+		frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_VIRUS_FREE")
++		nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "NOTICE_VIRUS_FREE")
  	}
  }
  
@@ -676,7 +676,7 @@ index a247843..b09e58d 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <fun>
  #include <cstrike>
  #include <fakemeta>
@@ -685,7 +685,7 @@ index a247843..b09e58d 100644
  public ShowHUD(taskid)
  {
 +	// The web client draws the player's health and class, and those of the player they watch, itself.
-+	if (frag16_web_hud(ID_SHOWHUD))
++	if (nostalgia_web_hud(ID_SHOWHUD))
 +		return;
 +	
  	new player = ID_SHOWHUD
@@ -848,7 +848,7 @@ index 488c539..e41eeb9 100644
  ================================================================================*/
  
  #include <amxmodx>
-+#include <frag16_hud>
++#include <nostalgia_hud>
  #include <amx_settings_api>
  #include <zp50_gamemodes>
  
@@ -857,7 +857,7 @@ index 488c539..e41eeb9 100644
  		{
  			set_hudmessage(0, 0, 200, HUD_EVENT_X, HUD_EVENT_Y, 0, 0.0, 3.0, 2.0, 1.0, -1)
 -			ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "WIN_HUMAN")
-+			frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "WIN_HUMAN")
++			nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "WIN_HUMAN")
  		}
  		
  		if (get_pcvar_num(cvar_winner_sounds))
@@ -866,7 +866,7 @@ index 488c539..e41eeb9 100644
  		{
  			set_hudmessage(200, 0, 0, HUD_EVENT_X, HUD_EVENT_Y, 0, 0.0, 3.0, 2.0, 1.0, -1)
 -			ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "WIN_ZOMBIE")
-+			frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "WIN_ZOMBIE")
++			nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "WIN_ZOMBIE")
  		}
  		
  		if (get_pcvar_num(cvar_winner_sounds))
@@ -875,7 +875,7 @@ index 488c539..e41eeb9 100644
  		{
  			set_hudmessage(0, 200, 0, HUD_EVENT_X, HUD_EVENT_Y, 0, 0.0, 3.0, 2.0, 1.0, -1)
 -			ShowSyncHudMsg(0, g_HudSync, "%L", LANG_PLAYER, "WIN_NO_ONE")
-+			frag16_sync_hud(g_HudSync, "%L", LANG_PLAYER, "WIN_NO_ONE")
++			nostalgia_sync_hud(g_HudSync, "%L", LANG_PLAYER, "WIN_NO_ONE")
  		}
  		
  		if (get_pcvar_num(cvar_winner_sounds))

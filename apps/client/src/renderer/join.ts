@@ -2,13 +2,13 @@
 // server, where its content is, who's playing and what the list said about the server. The engine starts once a page,
 // so each join is a page of its own; a reload of that page joins again from the same ticket. A match that ends on its
 // own leaves why for the launcher, as the play page does for its list (apps/play back.ts).
-import { ListedMode } from "@frag16/protocol";
+import { ListedMode } from "@nostalgia/protocol";
 import { z } from "zod";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
 
-export const JOIN_KEY = "frag16.client.join";
-export const LEFT_KEY = "frag16.client.left";
-export const LINK_KEY = "frag16.client.link";
+export const JOIN_KEY = "nostalgia.client.join";
+export const LEFT_KEY = "nostalgia.client.left";
+export const LINK_KEY = "nostalgia.client.link";
 
 const Ticket = z.object({
   address: z.string().max(300),
@@ -72,7 +72,7 @@ export function takeNote(storage: Session | null): LeftNote | undefined {
 
 const ADDRESS = /^[a-z0-9.-]{1,253}:\d{1,5}$/i;
 
-/** A frag16:// link's server, which the game page took mid-match and hands back to the launcher to join. */
+/** A nostalgia:// link's server, which the game page took mid-match and hands back to the launcher to join. */
 export function passLink(storage: Session | null, address: string): void {
   try {
     storage?.setItem(LINK_KEY, address);
@@ -93,7 +93,7 @@ export function takePassedLink(storage: Session | null): string | undefined {
 }
 
 export type JoinRequest = {
-  /** The address as the list or a frag16:// link gave it. */
+  /** The address as the list or a nostalgia:// link gave it. */
   address: string;
   profile: string;
   password?: string;
@@ -141,8 +141,8 @@ export const WEB_PLAY = "https://frag16.com/play/";
 
 /**
  * The link the Esc menu's Copy invite link copies: frag16.com's web play for a server frag16.com lists, which anyone
- * can open in a browser; otherwise a frag16:// link, which opens the server in this app.
+ * can open in a browser; otherwise a nostalgia:// link, which opens the server in this app.
  */
 export function inviteLink(ticket: Pick<JoinTicket, "address" | "listed">): string {
-  return ticket.listed ? `${WEB_PLAY}?server=${ticket.address}` : `frag16://${ticket.address}`;
+  return ticket.listed ? `${WEB_PLAY}?server=${ticket.address}` : `nostalgia://${ticket.address}`;
 }

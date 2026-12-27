@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { checkEngine, ENGINE_FILES, licenceText, pinnedEngine } from "./quake3";
 
 const folder = (script: string, files: readonly string[] = ENGINE_FILES) => {
-  const at = mkdtempSync(join(tmpdir(), "frag16-quake3-engine-"));
+  const at = mkdtempSync(join(tmpdir(), "nostalgia-quake3-engine-"));
   for (const file of files) writeFileSync(join(at, file), file.endsWith(".js") ? script : "wasm");
   return at;
 };
@@ -25,7 +25,7 @@ describe("the browser engine the page is built with", () => {
   });
 
   it("is taken from the cache once it is there, by its release", async () => {
-    const cache = mkdtempSync(join(tmpdir(), "frag16-quake3-cache-"));
+    const cache = mkdtempSync(join(tmpdir(), "nostalgia-quake3-cache-"));
     await expect(pinnedEngine(cache, { release: "engine-x", commit: "", files: {} })).rejects.toThrow(/names no/);
     expect(readdirSync(cache)).toEqual([]);
   });

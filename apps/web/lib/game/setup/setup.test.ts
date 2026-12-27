@@ -26,7 +26,7 @@ function memory(): Storage {
   };
 }
 
-const KEY = "frag16.play.setup";
+const KEY = "nostalgia.play.setup";
 
 describe("the play setup", () => {
   it("starts on the Recommended profile with the defaults", () => {
@@ -104,7 +104,7 @@ describe("the play setup", () => {
     storage.setItem(
       KEY,
       JSON.stringify({
-        spray: { kind: "frag16", art: "gone" },
+        spray: { kind: "nostalgia", art: "gone" },
         crosshair: { colour: "green", size: "auto", translucent: true, dynamic: false },
         profile: "ultra",
         custom: { resolution: "4k" },

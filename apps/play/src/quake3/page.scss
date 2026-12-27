@@ -1,6 +1,6 @@
 // The Quake III Arena page's own stylesheet: the glass look's tokens, and what the page as a whole needs. Its parts are
 // styled in apps/web/components/quake3. The Retro Panel's globals stay out: the two looks name their tokens alike.
-@use "@frag16/theme/scss/glass/tokens";
+@use "@nostalgia/theme/scss/glass/tokens";
 
 *,
 *::before,

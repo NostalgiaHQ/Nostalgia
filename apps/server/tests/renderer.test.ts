@@ -754,8 +754,8 @@ test('the Network choice turns into the LAN and listing settings and back, with 
 })
 
 test("a server's page in a container is named after the server, so its tab stands out from the others", () => {
-  assert.equal(pageTitle('Frag16 Zombie '), 'Frag16 Zombie · Frag16 Server')
-  assert.equal(pageTitle('  '), 'Frag16 Server')
+  assert.equal(pageTitle('Nostalgia Zombie '), 'Nostalgia Zombie · Nostalgia Server')
+  assert.equal(pageTitle('  '), 'Nostalgia Server')
 })
 
 // The map selectors list the maps the server's game mode offers, so a mode change refills them.
@@ -801,7 +801,7 @@ test('a map selector refills when the maps on offer change, and keeps its choice
   assert.equal(fillMaps(choice, mapsFor('classic'), 'classic'), true)
   assert.deepEqual(listed(), [
     ['Counter-Strike 1.6', [...STOCK_MAPS]],
-    ['Frag16 map pack', mapsFor('classic').filter(map => !STOCK_MAPS.includes(map))]
+    ['Nostalgia map pack', mapsFor('classic').filter(map => !STOCK_MAPS.includes(map))]
   ])
   select.value = 'de_mirage'
   assert.equal(fillMaps(choice, mapsFor('classic'), 'classic'), false, 'the same maps: nothing to do')
@@ -815,7 +815,7 @@ test('a map selector refills when the maps on offer change, and keeps its choice
   const groupOf = (map: string) => listed().find(([, maps]) => maps?.includes(map))?.[0]
   assert.equal(groupOf('cs_deathmatch'), 'GunGame maps', 'a map that suits GunGame shows under it there')
   fillMaps(choice, mapsFor('classic'), 'classic')
-  assert.equal(groupOf('cs_deathmatch'), 'Frag16 map pack', 'and with the pack elsewhere')
+  assert.equal(groupOf('cs_deathmatch'), 'Nostalgia map pack', 'and with the pack elsewhere')
 })
 
 test('the engine row installs, updates when the build is outdated, and waits for the server to stop', () => {

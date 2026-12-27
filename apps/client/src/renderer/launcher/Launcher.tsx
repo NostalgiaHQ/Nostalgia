@@ -1,6 +1,6 @@
 // The launcher (index.html; design/game-client.html, option B): the game files on the first run, then Who's playing?
 // and Servers. A join gets its server ready and opens the game page (game.html), which comes back here on Servers
-// when the match ends, with why in a toast. A frag16:// link opens Who's playing? naming its server, and Next joins it.
+// when the match ends, with why in a toast. A nostalgia:// link opens Who's playing? naming its server, and Next joins it.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LogoIcon } from "@/components/Icons";
 import { openProfileBook } from "@/lib/game/setup/profileBook";
@@ -143,7 +143,7 @@ export function Launcher({ api, local, session }: Props) {
     <main className={css.launcher}>
       <header className={css.top}>
         <LogoIcon width={18} height={18} />
-        <span>FRAG16</span>
+        <span>NOSTALGIA</span>
         {updates ? (
           <VersionButton view={updates} onOpen={() => setShowUpdates(true)} />
         ) : (

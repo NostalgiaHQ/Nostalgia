@@ -8,7 +8,6 @@ import { channels } from '../shared/types.ts'
 import * as amxx from '../games/cs16/amxx.ts'
 import { type Controller, createController } from './controller.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'
-import { legacyUserData, moveLegacyUserData } from './legacy.ts'
 import { PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createServices, servicesPort } from './services.ts'
 import { registryUrl } from './registry.ts'
@@ -27,7 +26,7 @@ let dockRetry: NodeJS.Timeout | undefined
 let background = false
 const mac = process.platform === 'darwin'
 // On Linux the tray shows where the desktop hosts status icons (KDE, XFCE, Ubuntu's GNOME). Where none does, starting
-// Frag16 Server again brings the hidden window back (second-instance).
+// Nostalgia Server again brings the hidden window back (second-instance).
 const hasTray = ['darwin', 'win32', 'linux'].includes(process.platform)
 
 function hideWindow() {
@@ -90,9 +89,6 @@ function handle(channel: string, action: (arg: unknown) => unknown): void {
 }
 
 function configure() {
-  // An install from before the rename to Frag16 Server keeps its engine and settings.
-  const legacy = legacyUserData(app.getPath('appData'), app.getPath('userData'), app.getName())
-  if (legacy) moveLegacyUserData(legacy, app.getPath('userData'))
   controller = createController({
     root: path.join(app.getPath('userData'), 'engine-v1'),
     file: path.join(app.getPath('userData'), 'server.json'),
@@ -109,12 +105,12 @@ function configure() {
       return filePaths[0]
     },
     changed: refreshTray,
-    services: createServices(servicesPort(), registryUrl(process.env.FRAG16_REGISTRY)),
+    services: createServices(servicesPort(), registryUrl(process.env.NOSTALGIA_REGISTRY)),
     directDir: path.join(
       app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked', 'dist') : __dirname,
       'direct'
     ),
-    registry: registryUrl(process.env.FRAG16_REGISTRY),
+    registry: registryUrl(process.env.NOSTALGIA_REGISTRY),
     version: app.getVersion(),
     install: 'desktop',
     releases: GITHUB_RELEASES
@@ -129,7 +125,7 @@ function configure() {
 async function open() {
   configure()
   win = new BrowserWindow({
-    title: 'Frag16 Self-hosted Server',
+    title: 'Nostalgia Game Server',
     width: 1060,
     height: 800,
     minWidth: 760,
@@ -144,7 +140,7 @@ async function open() {
       nodeIntegration: false
     }
   })
-  // The window opens no windows of its own. What's new links to Frag16's releases, pull requests and installers on
+  // The window opens no windows of its own. What's new links to Nostalgia's releases, pull requests and installers on
   // GitHub: those, and nothing else, open in the browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
     const link = repositoryLink(url)
@@ -172,8 +168,8 @@ async function open() {
   await win.loadFile(page)
 }
 
-// The desktop test drives the tray menu; it sets FRAG16_TEST to reach it.
-if (process.env.FRAG16_TEST) Object.assign(globalThis, { frag16Tray: tray })
+// The desktop test drives the tray menu; it sets NOSTALGIA_TEST to reach it.
+if (process.env.NOSTALGIA_TEST) Object.assign(globalThis, { nostalgiaTray: tray })
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {

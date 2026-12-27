@@ -49,14 +49,14 @@ export type PackStore = {
   remove(base: string, pack: Pack): Promise<void>;
 };
 
-const CACHE = "frag16-quake3-v1";
-const FOLDER = "/__frag16-quake3/";
+const CACHE = "nostalgia-quake3-v1";
+const FOLDER = "/__nostalgia-quake3/";
 
 const packPath = (base: string, name: string) => `${FOLDER}${base}/${encodeURIComponent(name)}`;
 const packKey = (base: string, pack: Pack) => `${packPath(base, pack.name)}?${encodeURIComponent(pack.tag)}`;
 
 /** Marks the player's own copy among the kept packs. */
-const OWN = "x-frag16-own";
+const OWN = "x-nostalgia-own";
 const TYPE = { "Content-Type": "application/octet-stream" };
 
 /** `file`'s contents, telling `arrived` as they are read. */

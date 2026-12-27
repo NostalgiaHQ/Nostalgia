@@ -11,7 +11,7 @@ describe("FESTIVE_ABOUT", () => {
     }
   });
 
-  it("says when Frag16 was born", () => {
+  it("says when Nostalgia was born", () => {
     expect(FESTIVE_ABOUT.birthday.about).toContain("13 December 2026");
   });
 });
@@ -21,7 +21,7 @@ describe("festiveCard", () => {
 
   it("names the day, says what it is and when, and gives the mark its accessible name", () => {
     expect(festiveCard(christmas, "en-GB")).toEqual({
-      label: "Frag16, dressed up for Christmas",
+      label: "Nostalgia, dressed up for Christmas",
       name: "Christmas",
       about: "Merry Christmas and happy holidays!",
       when: expect.stringMatching(/^24\s?–\s?26 December$/),

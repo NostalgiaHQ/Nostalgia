@@ -1,4 +1,4 @@
-// The modes Frag16's servers run, of every game. Shared by the main process, which reports a server's mode to
+// The modes Nostalgia's servers run, of every game. Shared by the main process, which reports a server's mode to
 // frag16.com, and the pages, which show and set it. What a mode means to its game is in that game's folder
 // (games/<id>/modes.ts); shared/games.ts asks the game for a server's mode (modeOf).
 

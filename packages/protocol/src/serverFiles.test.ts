@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 function folder(files: string[]): string {
-  const root = mkdtempSync(join(tmpdir(), "frag16-server-files-"));
+  const root = mkdtempSync(join(tmpdir(), "nostalgia-game-server-files-"));
   roots.push(root);
   for (const name of files) {
     mkdirSync(dirname(join(root, name)), { recursive: true });

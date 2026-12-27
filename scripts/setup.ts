@@ -1,10 +1,10 @@
-// One-time setup for a fresh clone, safe to run again: installs dependencies for the web platform and Frag16 Server,
+// One-time setup for a fresh clone, safe to run again: installs dependencies for the web platform and Nostalgia Server,
 // creates .env, links the CS 1.6 game data and downloads the pinned web client build. Uses only Node's standard
 // library, so it runs before anything is installed.
 //
 //   npm run setup
 //   npm run setup -- --game-data "/path/to/Half-Life"   folder holding valve/ and cstrike/
-//   npm run setup -- --amxx                             also build AMX Mod X for Frag16 Server (Apple Silicon)
+//   npm run setup -- --amxx                             also build AMX Mod X for Nostalgia Server (Apple Silicon)
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -36,7 +36,7 @@ if (major < 24) {
   process.exit(1);
 }
 
-// 2. Dependencies. Frag16 Server keeps its own lockfile (Electron tooling), so it installs separately.
+// 2. Dependencies. Nostalgia Server keeps its own lockfile (Electron tooling), so it installs separately.
 step("Dependencies");
 for (const dir of [ROOT, SERVER_APP]) {
   const fresh = !existsSync(join(dir, "node_modules"));
@@ -82,10 +82,10 @@ else if (game.status === "linked" || game.status === "relinked") {
 
 // 5. Web client build: the pinned Counter-Strike client for the browser engine, checked by hash.
 step("Web client build");
-if (!run("npm", ["run", "vendor", "-w", "@frag16/dev-content"]))
-  notes.push("Downloading the web client build failed; run `npm run vendor -w @frag16/dev-content` again later.");
+if (!run("npm", ["run", "vendor", "-w", "@nostalgia/dev-content"]))
+  notes.push("Downloading the web client build failed; run `npm run vendor -w @nostalgia/dev-content` again later.");
 
-// 6. AMX Mod X for Frag16 Server (Apple Silicon only, needs Xcode command line tools, git and python3).
+// 6. AMX Mod X for Nostalgia Server (Apple Silicon only, needs Xcode command line tools, git and python3).
 if (args.includes("--amxx")) {
   step("AMX Mod X");
   if (!run("npm", ["run", "build:amxx"], SERVER_APP)) notes.push("The AMX Mod X build failed; see the output above.");
@@ -95,12 +95,12 @@ if (args.includes("--amxx")) {
   !existsSync(join(SERVER_APP, "build", "amxx-darwin-arm64", "amxmodx.dylib"))
 ) {
   notes.push(
-    "AMX Mod X isn't built yet. Frag16 Server and `npm run dev:server` need it for plugins: run `npm run setup -- --amxx` (a few minutes).",
+    "AMX Mod X isn't built yet. Nostalgia Server and `npm run dev:server` need it for plugins: run `npm run setup -- --amxx` (a few minutes).",
   );
 }
 
 console.log("\n== Done");
 for (const note of notes) console.log(`- ${note}`);
 console.log(`
-Frag16 Server app:   npm run server
+Nostalgia Server app:   npm run server
 Web client:    npm run dev:content, npm run dev:server, npm run dev:bridge and npm run dev:web, then http://localhost:3000/dev/play`);

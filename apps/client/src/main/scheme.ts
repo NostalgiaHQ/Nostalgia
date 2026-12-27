@@ -1,16 +1,16 @@
-// The window's own origin, app://frag16. It serves the pages (dist/ui: the launcher, the game page, their scripts,
+// The window's own origin, app://nostalgia. It serves the pages (dist/ui: the launcher, the game page, their scripts,
 // styles and map pictures) and, under content/<host>_<port>/, each server's content (content.ts). Having one origin
 // keeps the player profiles the pages keep in localStorage the same on both, and the game's fetches need no CORS.
 // Nothing here reads outside the ui folder and the folders a content host was given.
 import { createReadStream, promises as fs } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
-import type { ContentReply } from "@frag16/content/node";
-import { COUNTRY_PATH, CountryReply } from "@frag16/protocol";
+import type { ContentReply } from "@nostalgia/content/node";
+import { COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
 import type { ServerContent } from "./content";
 
 export const APP_SCHEME = "app";
-export const APP_HOST = "frag16";
+export const APP_HOST = "nostalgia";
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 /** The game page, which plays full screen; the launcher is index.html. */
 export const GAME_PAGE = `${APP_ORIGIN}/game.html`;
@@ -106,7 +106,7 @@ export type SchemeOptions = {
   content: (server: string) => ServerContent | undefined;
 };
 
-/** Answers the window's requests to app://frag16 (Electron's protocol.handle). */
+/** Answers the window's requests to app://nostalgia (Electron's protocol.handle). */
 export function createAppScheme({ ui, content, fetchCountry }: SchemeOptions): (request: Request) => Promise<Response> {
   return async (request) => {
     const url = new URL(request.url);

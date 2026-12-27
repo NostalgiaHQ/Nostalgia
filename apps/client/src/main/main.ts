@@ -1,6 +1,6 @@
-// Electron main process of Frag16's game client. Bundled as ES modules to dist/main.mjs, beside ui/, preload.cjs,
-// engine/, client/ and base-files.txt (scripts/build.ts). It gives the window app://frag16 (scheme.ts), answers what the
-// window asks (host.ts, game-files.ts) and carries the game's datagrams (links.ts). It opens frag16:// links.
+// Electron main process of Nostalgia's game client. Bundled as ES modules to dist/main.mjs, beside ui/, preload.cjs,
+// engine/, client/ and base-files.txt (scripts/build.ts). It gives the window app://nostalgia (scheme.ts), answers what the
+// window asks (host.ts, game-files.ts) and carries the game's datagrams (links.ts). It opens nostalgia:// links.
 import { homedir } from "node:os";
 import path from "node:path";
 import {
@@ -15,7 +15,7 @@ import {
   protocol,
   shell,
 } from "electron";
-import { GITHUB_RELEASES } from "@frag16/protocol/githubReleases";
+import { GITHUB_RELEASES } from "@nostalgia/protocol/githubReleases";
 import { hasGameData } from "../../../server/src/games/cs16/game-folder.ts";
 import { type Answer, EVENTS, INVOKE, SEND } from "../shared/api";
 import { screenAwake } from "./awake";
@@ -43,7 +43,7 @@ const dist = import.meta.dirname;
 const paths = clientPaths(app.getPath("userData"));
 let settings = loadSettings(paths.settings);
 let win: BrowserWindow | undefined;
-/** The address of the last frag16:// link opened, until the window takes it. */
+/** The address of the last nostalgia:// link opened, until the window takes it. */
 let pendingLink: string | null = linkFrom(process.argv);
 
 const fetchOut = (url: string, init: { signal: AbortSignal }) => net.fetch(url, init);
@@ -92,7 +92,7 @@ function linkFrom(argv: readonly string[]): string | null {
   return address ? formatAddress(address) : null;
 }
 
-/** A frag16:// link the system handed over: kept for the window, which is told and brought to the front. */
+/** A nostalgia:// link the system handed over: kept for the window, which is told and brought to the front. */
 function openLink(address: string | null): void {
   if (!address) return;
   pendingLink = address;
@@ -120,7 +120,7 @@ function fromWindow(event: IpcMainInvokeEvent | IpcMainEvent): boolean {
 
 function handle(channel: string, action: (...args: unknown[]) => unknown): void {
   ipcMain.handle(channel, async (event, ...args): Promise<Answer<unknown>> => {
-    if (!fromWindow(event)) return { error: "Not Frag16's window." };
+    if (!fromWindow(event)) return { error: "Not Nostalgia's window." };
     try {
       return { result: await action(...args) };
     } catch (error) {
@@ -188,7 +188,7 @@ const GAME_PERMISSIONS = new Set(["pointerLock", "clipboard-sanitized-write"]);
 
 async function openWindow(): Promise<void> {
   win = new BrowserWindow({
-    title: "Frag16",
+    title: "Nostalgia",
     width: 1180,
     height: 760,
     minWidth: 960,
@@ -203,7 +203,7 @@ async function openWindow(): Promise<void> {
       nodeIntegration: false,
       backgroundThrottling: false,
       spellcheck: false,
-      additionalArguments: [`--frag16-version=${app.getVersion()}`],
+      additionalArguments: [`--nostalgia-version=${app.getVersion()}`],
     },
   });
   const contents = win.webContents;
@@ -255,10 +255,10 @@ async function openWindow(): Promise<void> {
   await win.loadURL(`${APP_ORIGIN}/index.html`);
 }
 
-// frag16:// opens the client. In a checkout the link would open Electron itself, so only an installed client takes it,
-// unless FRAG16_LINKS asks for it while working on links.
+// nostalgia:// opens the client. In a checkout the link would open Electron itself, so only an installed client takes it,
+// unless NOSTALGIA_LINKS asks for it while working on links.
 if (app.isPackaged) app.setAsDefaultProtocolClient(SCHEME);
-else if (process.env.FRAG16_LINKS && process.argv[1])
+else if (process.env.NOSTALGIA_LINKS && process.argv[1])
   app.setAsDefaultProtocolClient(SCHEME, process.execPath, [path.resolve(process.argv[1])]);
 
 // macOS hands a link over in an event, which may come before the app is ready.

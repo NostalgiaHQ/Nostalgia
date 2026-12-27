@@ -1,8 +1,8 @@
-// Valve's game data and Frag16's map pack, which the game reads from this computer (content.ts). A folder the player
+// Valve's game data and Nostalgia's map pack, which the game reads from this computer (content.ts). A folder the player
 // chose comes first, then Half-Life from Steam: the client looks in Steam's own folders and in every library they list,
 // and reads the game where it is, never changing it. Without either, the first run downloads SteamCMD from Valve and,
 // with it, the Half-Life dedicated server (app 90 with Counter-Strike, signed in anonymously) into the client's own
-// folder: the files a Frag16 Server downloads, by the same code (apps/server games/cs16/steam.ts). A download stopped half way
+// folder: the files a Nostalgia Server downloads, by the same code (apps/server games/cs16/steam.ts). A download stopped half way
 // carries on next time, as SteamCMD checks what it has. Then the map pack, the release this build pins
 // (apps/server scripts/fetch-maps.ts).
 import { execFile as execFileCallback, spawnSync } from "node:child_process";
@@ -252,9 +252,9 @@ export function createGameFiles(options: GameFilesOptions) {
     }
     if (!packed) {
       step("maps");
-      log(`Downloading Frag16's map pack ${release.version}.`);
+      log(`Downloading Nostalgia's map pack ${release.version}.`);
       await fetchPack(paths.mapPack, release, await packArchive(signal), maps);
-      log(`Frag16's map pack ${release.version} is installed.`, "success");
+      log(`Nostalgia's map pack ${release.version} is installed.`, "success");
     }
   }
 

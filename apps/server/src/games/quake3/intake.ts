@@ -102,7 +102,7 @@ export function createIntake(host: FullGameHost, released: Released = RELEASED):
     if (!pack)
       throw Error(`Steam’s ${MAIN_PACK.name} isn’t the one id Software released. Upload your own copy instead.`)
     const packs = await Promise.all(patch.map(async known => [await right(known), inBase(known.name)] as const))
-    if (closed) throw Error('Frag16 Server is stopping.')
+    if (closed) throw Error('Nostalgia Server is stopping.')
     await drop()
     // All of them or none: the patch brings all eight.
     if (patchMissing() && packs.every(([file]) => file))
@@ -128,7 +128,7 @@ export function createIntake(host: FullGameHost, released: Released = RELEASED):
         files: packs.map(({ name, size }) => ({ name: inBase(name), size }))
       },
       ready() {
-        if (closed) throw Error('Frag16 Server is stopping.')
+        if (closed) throw Error('Nostalgia Server is stopping.')
         if (view().step !== 'none') throw Error(`${MAIN_PACK.name} is already here.`)
       },
       open() {
@@ -204,7 +204,7 @@ export function createIntake(host: FullGameHost, released: Released = RELEASED):
   }
 
   async function take({ id, at, size, data }: UploadPart): Promise<{ received: number }> {
-    if (closed) throw Error('Frag16 Server is stopping.')
+    if (closed) throw Error('Nostalgia Server is stopping.')
     if (id === finished) return { received: main.size }
     const current = at === 0 && upload?.id !== id ? await begin(id, size) : upload
     if (current?.id !== id) throw Error('This upload was stopped, or another page started one. Choose the file again.')
@@ -257,7 +257,7 @@ export function createIntake(host: FullGameHost, released: Released = RELEASED):
     },
     finish(log) {
       if (patching) return patching
-      if (closed) return Promise.reject(Error('Frag16 Server is stopping.'))
+      if (closed) return Promise.reject(Error('Nostalgia Server is stopping.'))
       if (view().step !== 'patch') return Promise.reject(Error(`Add ${MAIN_PACK.name} first.`))
       abort = new AbortController()
       patching = addPatch(log, abort.signal).finally(() => {

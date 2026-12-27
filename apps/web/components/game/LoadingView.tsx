@@ -2,7 +2,7 @@
 // with what kind of map it is (design/radar-extras.html, 1A), and a strip along the bottom with the server, a segmented
 // progress bar per stage, and who you join as. It shows for a map change mid-match too, over the engine's console, as
 // the next map loads (lib/game/mapChange).
-import { mapKindLabel } from "@frag16/protocol/mapKind";
+import { mapKindLabel } from "@nostalgia/protocol/mapKind";
 import Link from "next/link";
 import { type CSSProperties, useState } from "react";
 import { loadingArt } from "@/lib/game/loadingArt";
@@ -30,7 +30,7 @@ type Props = {
   map: string | null;
   /** Joining: Cancel goes back to `href`. A map change mid-match: Leave server, as in the Esc menu. */
   leave: { kind: "cancel"; href: string } | { kind: "leave"; onLeave: () => void };
-  /** Where the page serves map pictures from (@frag16/protocol/maps); without it, the plain field. */
+  /** Where the page serves map pictures from (@nostalgia/protocol/maps); without it, the plain field. */
   pictures?: string;
 };
 

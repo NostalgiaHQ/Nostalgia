@@ -1,6 +1,6 @@
 "use client";
 
-// Frag16 Server's own game modes in the HUD (design/hud-game-modes.html, option B for each). GunGame: a level card
+// Nostalgia Server's own game modes in the HUD (design/hud-game-modes.html, option B for each). GunGame: a level card
 // where the money was, the leader in the strip, and a level gained or lost, a player reaching the knife and the
 // winner under the clock. CSDM: the teams' kills in the strip, a "Protected" tag over health after a spawn, the wait
 // to come back in the spectator bar, and the quick bar with the guns at each spawn. Neither strip has the round clock:

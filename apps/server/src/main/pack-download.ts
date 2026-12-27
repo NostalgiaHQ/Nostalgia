@@ -36,7 +36,7 @@ export function packRelease(input: unknown): PackRelease {
 
 export async function latestPack(fetcher: typeof fetch, signal: AbortSignal): Promise<PackRelease> {
   const response = await fetcher(`https://api.github.com/repos/${REPO}/releases/latest`, {
-    headers: { 'User-Agent': 'Frag16-Server' },
+    headers: { 'User-Agent': 'Nostalgia-Server' },
     signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
   })
   if (!response.ok) throw Error(`Checking for map packs failed (HTTP ${response.status}).`)

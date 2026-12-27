@@ -4,8 +4,8 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@frag16/content/node";
-import type { ContentFile, EngineModule, EngineModuleName } from "@frag16/protocol";
+import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
+import type { ContentFile, EngineModule, EngineModuleName } from "@nostalgia/protocol";
 
 export const app = resolve(import.meta.dirname, "..");
 export const repo = resolve(app, "../..");

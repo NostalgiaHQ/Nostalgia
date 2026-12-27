@@ -46,7 +46,7 @@ else {
   const load = await loadServer(host.get, place);
   if (load.kind === "offline") root.render(<Offline message={load.message} exit={EXIT} />);
   else {
-    document.title = `${load.server.name} · Frag16`;
+    document.title = `${load.server.name} · Nostalgia`;
     const session = storage("sessionStorage");
     const book = openProfileBook({
       local: storage("localStorage") ?? memoryStorage(),
@@ -72,7 +72,7 @@ else {
         countPlayers={(signal) => countPlayers(host.get, place, signal)}
         setup={{ book }}
         pictures="/maps"
-        builds={{ base: new URL("build/", location.href).href, ...FRAG16_BUILDS }}
+        builds={{ base: new URL("build/", location.href).href, ...NOSTALGIA_BUILDS }}
         menu={{ invite: inviteLink(location.origin + location.pathname, place.address), appHref: DOWNLOADS }}
       />,
     );

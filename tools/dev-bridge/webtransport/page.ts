@@ -6,7 +6,7 @@ import { contentReader, installDownloads } from "../../../apps/web/lib/game/engi
 import { PlayServer } from "../../../apps/browser-client/src/contract";
 import { connect } from "../../../apps/web/lib/game/transport/webTransport";
 
-declare const FRAG16_BUILDS: Omit<Builds, "base">;
+declare const NOSTALGIA_BUILDS: Omit<Builds, "base">;
 const nativeFetch = window.fetch.bind(window);
 const params = new URLSearchParams(location.search);
 const port = params.has("docker") ? 27117 : 27116;
@@ -58,7 +58,7 @@ async function run() {
     map: server.map,
     setup: Promise.resolve({ name: "WT" + browser }),
     signal: abort.signal,
-    builds: { base: location.origin + "/build/", ...FRAG16_BUILDS },
+    builds: { base: location.origin + "/build/", ...NOSTALGIA_BUILDS },
     onStatus(status) {
       if (status.detail !== previous) {
         previous = status.detail;

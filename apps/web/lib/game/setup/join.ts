@@ -17,7 +17,7 @@ import {
   sprayRgb,
   tintLogo,
 } from "./spray";
-import { frag16Spray, paintSpray } from "./sprays";
+import { nostalgiaSpray, paintSpray } from "./sprays";
 
 export type JoinSetupDeps = {
   detectCountry?: () => Promise<string | null>;
@@ -95,15 +95,15 @@ export function dataUrlBytes(url: string): Uint8Array {
   return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 }
 
-/** Paints one of Frag16's sprays onto `canvas`, at the spray size. */
+/** Paints one of Nostalgia's sprays onto `canvas`, at the spray size. */
 export function drawArt(canvas: HTMLCanvasElement, id: string): void {
-  const art = frag16Spray(id);
+  const art = nostalgiaSpray(id);
   canvas.width = canvas.height = SPRAY_SIZE;
   const context = canvas.getContext("2d");
   if (art && context) paintSpray(context, art, SPRAY_SIZE);
 }
 
-/** The spray's PNG: one of Frag16's, the player's picture, or a stock logo in its colour. */
+/** The spray's PNG: one of Nostalgia's, the player's picture, or a stock logo in its colour. */
 export async function sprayPng(
   base: LogoSource,
   setup: PlaySetup,
@@ -112,7 +112,7 @@ export async function sprayPng(
   const spray = setup.spray;
   if (spray.kind === "picture") return picture ? dataUrlBytes(picture) : undefined;
   const canvas = document.createElement("canvas");
-  if (spray.kind === "frag16") drawArt(canvas, spray.art);
+  if (spray.kind === "nostalgia") drawArt(canvas, spray.art);
   else {
     const logo = await loadLogo(base, spray.logo);
     if (!logo) return undefined;

@@ -170,7 +170,7 @@ export function chromeSvg(width: number, height: number, scale: number, frame: F
   return svg(width, height, mac + shadow + border + barBody(frame, box.x, box.y, box.width, bar));
 }
 
-/** Over Frag16 Server's own top bar on macOS, which leaves room for them: the window's lights, scaled with it. */
+/** Over Nostalgia Server's own top bar on macOS, which leaves room for them: the window's lights, scaled with it. */
 export function insetLightsSvg(width: number, height: number, picture: Box): string {
   const unit = picture.width / 1060;
   return svg(width, height, lights(picture.x + 14 * unit, picture.y + 19 * unit, 6 * unit, 8 * unit));

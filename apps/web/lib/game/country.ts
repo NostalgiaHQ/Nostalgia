@@ -1,4 +1,4 @@
-import { COUNTRY_PATH, CountryReply } from "@frag16/protocol";
+import { COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
 import flags from "flag-icons/country.json";
 import { z } from "zod";
 

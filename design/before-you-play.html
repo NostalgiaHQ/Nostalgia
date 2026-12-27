@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Before you play · Frag16 design options</title>
+<title>Before you play · Nostalgia design options</title>
 <link rel="icon" href="../apps/site/public/favicon.svg">
 <style>
 /* Standalone design study. Retro Panel tokens and an optional daylight preview. */
@@ -299,7 +299,7 @@ output {width:48px;flex:none;font:bold 13px var(--mono);text-align:right;color:v
 </head>
 <body>
 <header class="toolbar">
-  <h1 class="brand"><img src="../apps/site/public/favicon.svg" alt=""><span><small>Frag16 · Design options</small>Before you play</span></h1>
+  <h1 class="brand"><img src="../apps/site/public/favicon.svg" alt=""><span><small>Nostalgia · Design options</small>Before you play</span></h1>
   <div class="choices" role="group" aria-label="Layout">
     <button data-layout="a"><i>A</i>Sidebar</button>
     <button data-layout="b"><i>B</i>Overview</button>
@@ -318,9 +318,9 @@ output {width:48px;flex:none;font:bold 13px var(--mono);text-align:right;color:v
   </div>
 </main>
 <footer class="caption"><b></b><span></span></footer>
-<!-- A sample of Frag16’s own artwork from apps/web/lib/game/setup/sprays.ts -->
+<!-- A sample of Nostalgia’s own artwork from apps/web/lib/game/setup/sprays.ts -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="frag16" data-name="Frag16" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
+<symbol id="nostalgia" data-name="Nostalgia" viewBox="0 0 128 128" stroke-linecap="round" stroke-linejoin="round">
 <path fill="none" stroke="#15130e" stroke-width="14" d="M18 64A46 46 0 1 0 110 64A46 46 0 1 0 18 64Z"/>
 <path fill="none" stroke="#15130e" stroke-width="14" d="M64 9L64 28M64 100L64 119M9 64L28 64M100 64L119 64"/>
 <path fill="none" stroke="#15130e" stroke-width="6" d="M46 42L57 42L57 86L46 86L46 54L39 54L39 49Z"/>
@@ -450,7 +450,7 @@ const player = (name,avatar,tile,spray,colour,preset) => ({
 const players = [
   player("BunnyHop","bhop","Sky","rush-b","Green","Recommended"),
   player("Ace","ace","Sand","1hp","Light blue","Performance"),
-  player("NightShift","1hp","Lilac","frag16","Yellow","Best graphics")
+  player("NightShift","1hp","Lilac","nostalgia","Yellow","Best graphics")
 ];
 let p = players[0];
 let layout = Object.hasOwn(layouts,location.hash.slice(1)) ? location.hash.slice(1) : "a";
@@ -514,7 +514,7 @@ const panels = {
     ${layout==="a"?adminField():""}
     <div class="group">In-game appearance</div>
     <div class="shortcuts">${shortcut("Spray",sprayPreview())}${shortcut("Crosshair",aimPreview())}</div>`,
-  Overview:()=>`<div class="banner"><small>Frag16 · Classic EU</small><b>de_dust2</b><span>Playing as <strong>${displayName(p)}</strong></span></div>
+  Overview:()=>`<div class="banner"><small>Nostalgia · Classic EU</small><b>de_dust2</b><span>Playing as <strong>${displayName(p)}</strong></span></div>
     <div class="group">Graphics preset</div>${presetPicker()}
     <div class="stack">${sensitivity()}${hud()}</div>`,
   Crosshair:()=>`${title("Crosshair",`<small>${summaries().Crosshair}</small>`)}${aimPreview()}
@@ -523,7 +523,7 @@ const panels = {
     ${toggle("translucent","See-through")}
     ${toggle("spread","Spread while moving","Hover over the preview to see the spread.")}</div>`,
   Spray:()=>`${title("Spray",`<small>${artNames[p.spray]}</small>`)}${sprayPreview()}
-    <div class="group">Frag16 sprays</div>${artwork("spray")}
+    <div class="group">Nostalgia sprays</div>${artwork("spray")}
     <p class="hint">Preview selection · The full picker also includes logos and picture uploads.</p>`,
   Controls:()=>`${title("Controls")}<div class="stack">${sensitivity()}</div>
     <div class="group">View</div><div class="stack">${toggle("hands","Show weapons in hands")}
@@ -591,7 +591,7 @@ function render(){
       </div>
     </div>
     <div class="bottom">
-      ${layout==="b"?person():layout==="a"?`<div class="join"><img src="../apps/site/public/maps/de_dust2.thumb.jpg" alt=""><span><b>de_dust2</b>Frag16 · Classic EU</span></div>`:""}
+      ${layout==="b"?person():layout==="a"?`<div class="join"><img src="../apps/site/public/maps/de_dust2.thumb.jpg" alt=""><span><b>de_dust2</b>Nostalgia · Classic EU</span></div>`:""}
       <button class="invalid" id="warning" data-action="name" hidden></button>
       <span class="spacer"></span><button class="btn" data-action="back">Back</button>
       <button class="btn primary" data-action="play">${icon("play")} Play <kbd>Enter</kbd></button>
@@ -634,7 +634,7 @@ const actions = {
   play:()=>{
     const usingPassword=layout==="a" && p.password!=="";
     if(!p.remember) p.password="";
-    showPopup("Play preview",`<p><b>${displayName(p)}</b> would join Frag16 · Classic EU on <b>de_dust2</b>.</p>
+    showPopup("Play preview",`<p><b>${displayName(p)}</b> would join Nostalgia · Classic EU on <b>de_dust2</b>.</p>
     ${usingPassword?'<p class="hint">The server would check your name and password for admin access.</p>':""}
     ${layout!=="a" && p===players[2]?'<label class="admin label">Admin password (optional)<input class="namebox" disabled placeholder="Preview only · Leave blank to play without admin"></label>':""}
     <p class="hint">This mockup does not connect to a server or save changes outside this page.</p>

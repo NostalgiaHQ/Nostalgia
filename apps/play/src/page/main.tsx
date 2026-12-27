@@ -1,4 +1,4 @@
-// Frag16 Server's play page: the web client's game screen (apps/web), joining the server the Docker image runs
+// Nostalgia Server's play page: the web client's game screen (apps/web), joining the server the Docker image runs
 // over WebTransport. scripts/build.ts bundles it, with next/link as a plain link (link.tsx).
 import { createRoot } from "react-dom/client";
 import "@/app/globals.scss";
@@ -9,7 +9,7 @@ import { backTo, inviteLink, leaveNote } from "./back";
 import { Offline } from "./Offline";
 import { PICTURES } from "./pictures";
 import { profileStorage } from "./profiles";
-import { countPlayers, loadServer, renameLegacyKeys, SERVER_ID } from "./server";
+import { countPlayers, loadServer, SERVER_ID } from "./server";
 import { playSupport } from "./support";
 
 /** The page's storage, or null where the browser refuses it (some private windows throw on access). */
@@ -39,14 +39,13 @@ function watchProfiles(onChange: () => void): () => void {
   return () => window.removeEventListener("storage", onStorage);
 }
 
-renameLegacyKeys(pageStorage());
 const exit: GameExit = backTo(location.search);
 const root = createRoot(document.getElementById("root")!);
 const unsupported = playSupport(window.isSecureContext, typeof WebTransport !== "undefined");
 const load = unsupported ?? (await loadServer((url) => fetch(url, { cache: "no-store" })));
 if (load.kind === "offline") root.render(<Offline message={load.message} exit={exit} />);
 else {
-  document.title = `${load.server.name} · Frag16 Server`;
+  document.title = `${load.server.name} · Nostalgia Server`;
   const book = openProfileBook({
     local: profileStorage(pageStorage()),
     session: tabStorage() ?? memoryStorage(),

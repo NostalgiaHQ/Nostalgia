@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 function folder(files: Record<string, string> = {}): string {
-  const root = mkdtempSync(join(tmpdir(), "frag16-client-server-"));
+  const root = mkdtempSync(join(tmpdir(), "nostalgia-client-server-"));
   roots.push(root);
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, name)), { recursive: true });
@@ -22,13 +22,13 @@ function folder(files: Record<string, string> = {}): string {
   return root;
 }
 
-/** A Frag16 Server's game port: the list and the files it serves, and what was asked of it. */
+/** A Nostalgia Server's game port: the list and the files it serves, and what was asked of it. */
 function server(files: Record<string, string>, opts: { list?: unknown; corrupt?: string } = {}) {
   const asked: string[] = [];
   const fetch = async (url: string) => {
     const { pathname } = new URL(url);
     asked.push(pathname);
-    if (pathname === "/frag16/files") {
+    if (pathname === "/nostalgia/files") {
       if (opts.list === null) return new Response("Not found", { status: 404 });
       const list = opts.list ?? {
         version: 1,
@@ -63,8 +63,8 @@ describe("a server's own files", () => {
     });
     expect(result.kind).toBe("synced");
     expect(seen).toEqual([
-      modern + "/frag16/files",
-      ...(shared ? [] : [legacy + "/frag16/files"]),
+      modern + "/nostalgia/files",
+      ...(shared ? [] : [legacy + "/nostalgia/files"]),
       (shared ? modern : legacy) + "/sound/hello.wav",
     ]);
   });
@@ -82,7 +82,7 @@ describe("a server's own files", () => {
         return fixture.fetch(url.replace(origin, "http://example.test"));
       },
     });
-    expect(seen).toEqual([origin + "/frag16/files", origin + "/sound/hello.wav"]);
+    expect(seen).toEqual([origin + "/nostalgia/files", origin + "/sound/hello.wav"]);
   });
   it("are fetched before a join, checked, and kept in the server's folder", async () => {
     const files = { "sound/misc/ultimate sound.wav": "headshot", "maps/zm_own.bsp": "a map", "zm_own.wad": "wad" };
@@ -99,7 +99,7 @@ describe("a server's own files", () => {
     const at = folder({ "sound/same.wav": "same", "sound/changed.wav": "old", "sound/gone.wav": "gone" });
     const { fetch, asked } = server({ "sound/same.wav": "same", "sound/changed.wav": "new one", "sound/new.wav": "n" });
     await syncServerFiles({ address, folder: at, fetch });
-    expect(asked.toSorted()).toEqual(["/frag16/files", "/sound/changed.wav", "/sound/new.wav"]);
+    expect(asked.toSorted()).toEqual(["/nostalgia/files", "/sound/changed.wav", "/sound/new.wav"]);
     expect(readFileSync(join(at, "sound/changed.wav"), "utf8")).toBe("new one");
     expect(existsSync(join(at, "sound/gone.wav"))).toBe(false);
   });

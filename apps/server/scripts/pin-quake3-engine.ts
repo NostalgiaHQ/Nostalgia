@@ -1,4 +1,4 @@
-// Moves Frag16 to another build of ioquake3, by hand. Our fork (github.com/NostalgiaHQ/Nostalgia-ioquake3) builds the
+// Moves Nostalgia to another build of ioquake3, by hand. Our fork (github.com/NostalgiaHQ/Nostalgia-ioquake3) builds the
 // server for each system and the browser client in its CI, and a tag there that starts with engine- publishes them as a
 // release. This reads that release, writes src/games/quake3/engine-pin.ts with each file's size and SHA-256, and copies
 // the release to the backup:

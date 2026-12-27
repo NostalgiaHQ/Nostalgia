@@ -1,7 +1,7 @@
 // The server list's logic, kept apart from the page: which servers show, in what order, the text each row carries,
 // and the view the page's address keeps. The page renders what these return (design/server-list-modes.html, A), in a
 // block for each game (design/site-games.html, C).
-import type { ListedGame, ListedGameServer, ListedMode as Cs16Mode, ListedQuake3Mode } from "@frag16/protocol";
+import type { ListedGame, ListedGameServer, ListedMode as Cs16Mode, ListedQuake3Mode } from "@nostalgia/protocol";
 
 type Server = ListedGameServer;
 /** A mode of any game on the list. */

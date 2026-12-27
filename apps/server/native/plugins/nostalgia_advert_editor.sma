@@ -1,20 +1,20 @@
-// The placement editor for the advertisement plugin, for development only: Frag16 Server installs it only when it starts
-// with FRAG16_ADVERT_EDITOR=1 (src/main/advert.ts), and it is never in the plugin catalog. An admin types /ad to open a
+// The placement editor for the advertisement plugin, for development only: Nostalgia Server installs it only when it starts
+// with NOSTALGIA_ADVERT_EDITOR=1 (src/main/advert.ts), and it is never in the plugin catalog. An admin types /ad to open a
 // menu that places, moves, resizes and deletes the pictures' spots on the map being played, and undoes the last change.
-// Every change is saved at once to data/frag16_advert_spots.ini, a section per map in the format of native/adverts/
-// spots.ini, which Frag16 Server fills from that file for maps it has no section for. scripts/advert-spots.ts merges the
+// Every change is saved at once to data/nostalgia_advert_spots.ini, a section per map in the format of native/adverts/
+// spots.ini, which Nostalgia Server fills from that file for maps it has no section for. scripts/advert-spots.ts merges the
 // saved spots into the repo's file.
 //
-// Each action is also a client command (frag16_ad_place, frag16_ad_pick, frag16_ad_move, frag16_ad_size,
-// frag16_ad_shape, frag16_ad_delete, frag16_ad_undo, frag16_ad_list), which the menu runs and the runtime check drives.
+// Each action is also a client command (nostalgia_ad_place, nostalgia_ad_pick, nostalgia_ad_move, nostalgia_ad_size,
+// nostalgia_ad_shape, nostalgia_ad_delete, nostalgia_ad_undo, nostalgia_ad_list), which the menu runs and the runtime check drives.
 #include <amxmodx>
 #include <amxmisc>
 #include <fakemeta>
-#include "frag16_advert.inc"
+#include "nostalgia_advert.inc"
 
-#define CLASS "frag16_advert"
-#define CONFIG "frag16_advert.ini"
-#define DATA "frag16_advert_spots.ini"
+#define CLASS "nostalgia_advert"
+#define CONFIG "nostalgia_advert.ini"
+#define DATA "nostalgia_advert_spots.ini"
 // The longest distance a spot can be placed from, and how many changes can be undone.
 #define REACH 1500.0
 #define UNDO_LEVELS 12
@@ -30,23 +30,23 @@ new g_UndoCount[UNDO_LEVELS], g_UndoDepth
 
 public plugin_init()
 {
-	register_plugin("Frag16 Server advertisement editor", "1.0", "Frag16 Server")
+	register_plugin("Nostalgia Server advertisement editor", "1.0", "Nostalgia Server")
 	// The runtime plugin leaves the pictures to this one when it finds this variable.
-	register_cvar("frag16_advert_editor", "1", FCVAR_SPONLY)
+	register_cvar("nostalgia_advert_editor", "1", FCVAR_SPONLY)
 	g_Target = engfunc(EngFunc_AllocString, "info_target")
 	get_mapname(g_Map, charsmax(g_Map))
 	strtolower(g_Map)
 	register_clcmd("say /ad", "cmd_menu")
 	register_clcmd("say_team /ad", "cmd_menu")
-	register_clcmd("frag16_ad", "cmd_menu")
-	register_clcmd("frag16_ad_place", "cmd_place")
-	register_clcmd("frag16_ad_pick", "cmd_pick")
-	register_clcmd("frag16_ad_move", "cmd_move")
-	register_clcmd("frag16_ad_size", "cmd_size")
-	register_clcmd("frag16_ad_shape", "cmd_shape")
-	register_clcmd("frag16_ad_delete", "cmd_delete")
-	register_clcmd("frag16_ad_undo", "cmd_undo")
-	register_clcmd("frag16_ad_list", "cmd_list")
+	register_clcmd("nostalgia_ad", "cmd_menu")
+	register_clcmd("nostalgia_ad_place", "cmd_place")
+	register_clcmd("nostalgia_ad_pick", "cmd_pick")
+	register_clcmd("nostalgia_ad_move", "cmd_move")
+	register_clcmd("nostalgia_ad_size", "cmd_size")
+	register_clcmd("nostalgia_ad_shape", "cmd_shape")
+	register_clcmd("nostalgia_ad_delete", "cmd_delete")
+	register_clcmd("nostalgia_ad_undo", "cmd_undo")
+	register_clcmd("nostalgia_ad_list", "cmd_list")
 	register_event("HLTV", "show_ads", "a", "1=0", "2=0")
 	load_sprite()
 	load_spots()
@@ -66,7 +66,7 @@ data_path(path[], len, const name[])
 	format(path, len, "%s/%s", path, name)
 }
 
-// The sprite and its size in the plugin's file, which Frag16 Server writes before the server starts.
+// The sprite and its size in the plugin's file, which Nostalgia Server writes before the server starts.
 load_sprite()
 {
 	new path[128], line[160]
@@ -186,7 +186,7 @@ change_begin()
 change_end(id)
 {
 	if (!save_spots())
-		client_print(id, print_chat, "[Frag16] Could not save the spots.")
+		client_print(id, print_chat, "[Nostalgia] Could not save the spots.")
 	show_ads()
 }
 
@@ -194,7 +194,7 @@ bool:allowed(id)
 {
 	if (ad_may_edit(get_user_flags(id)))
 		return true
-	client_print(id, print_chat, "[Frag16] Only admins can place pictures.")
+	client_print(id, print_chat, "[Nostalgia] Only admins can place pictures.")
 	return false
 }
 
@@ -215,7 +215,7 @@ bool:current_spot(id)
 {
 	if (g_Current >= 0 && g_Current < g_Count)
 		return true
-	client_print(id, print_chat, "[Frag16] Place or pick a spot first.")
+	client_print(id, print_chat, "[Nostalgia] Place or pick a spot first.")
 	return false
 }
 
@@ -226,7 +226,7 @@ public cmd_place(id)
 	if (!allowed(id))
 		return PLUGIN_HANDLED
 	if (g_Count >= AD_MAX_SPOTS) {
-		client_print(id, print_chat, "[Frag16] This map has the most spots (%d).", AD_MAX_SPOTS)
+		client_print(id, print_chat, "[Nostalgia] This map has the most spots (%d).", AD_MAX_SPOTS)
 		return PLUGIN_HANDLED
 	}
 	new Float:eye[3], Float:dir[3], Float:end[3], Float:normal[3], Float:fraction
@@ -236,7 +236,7 @@ public cmd_place(id)
 	engfunc(EngFunc_TraceLine, eye, end, IGNORE_MONSTERS, id, 0)
 	get_tr2(0, TR_flFraction, fraction)
 	if (fraction >= 1.0) {
-		client_print(id, print_chat, "[Frag16] No wall in reach. Look at one.")
+		client_print(id, print_chat, "[Nostalgia] No wall in reach. Look at one.")
 		return PLUGIN_HANDLED
 	}
 	get_tr2(0, TR_vecEndPos, end)
@@ -245,7 +245,7 @@ public cmd_place(id)
 	ad_new_spot(end, normal, g_Spots[g_Count])
 	g_Current = g_Count++
 	change_end(id)
-	client_print(id, print_chat, "[Frag16] Placed spot %d of %d.", g_Current + 1, g_Count)
+	client_print(id, print_chat, "[Nostalgia] Placed spot %d of %d.", g_Current + 1, g_Count)
 	return PLUGIN_HANDLED
 }
 
@@ -258,16 +258,16 @@ public cmd_pick(id)
 	eye_ray(id, eye, dir)
 	new found = ad_aimed(g_Spots, g_Count, eye, dir)
 	if (found < 0) {
-		client_print(id, print_chat, "[Frag16] No spot there. Look at a picture.")
+		client_print(id, print_chat, "[Nostalgia] No spot there. Look at a picture.")
 		return PLUGIN_HANDLED
 	}
 	g_Current = found
 	show_ads()
-	client_print(id, print_chat, "[Frag16] Picked spot %d of %d.", found + 1, g_Count)
+	client_print(id, print_chat, "[Nostalgia] Picked spot %d of %d.", found + 1, g_Count)
 	return PLUGIN_HANDLED
 }
 
-// frag16_ad_move <right> <up>: as a viewer in front of the picture sees them, in game units.
+// nostalgia_ad_move <right> <up>: as a viewer in front of the picture sees them, in game units.
 public cmd_move(id)
 {
 	if (!allowed(id) || !current_spot(id))
@@ -281,7 +281,7 @@ public cmd_move(id)
 	return PLUGIN_HANDLED
 }
 
-// frag16_ad_size <wider> <taller>: in game units, about the centre.
+// nostalgia_ad_size <wider> <taller>: in game units, about the centre.
 public cmd_size(id)
 {
 	if (!allowed(id) || !current_spot(id))
@@ -295,7 +295,7 @@ public cmd_size(id)
 	return PLUGIN_HANDLED
 }
 
-// frag16_ad_shape <across> <down>: 2 1, 4 3 or 1 1, at the picked spot's width.
+// nostalgia_ad_shape <across> <down>: 2 1, 4 3 or 1 1, at the picked spot's width.
 public cmd_shape(id)
 {
 	if (!allowed(id) || !current_spot(id))
@@ -318,7 +318,7 @@ public cmd_delete(id)
 	eye_ray(id, eye, dir)
 	new found = ad_aimed(g_Spots, g_Count, eye, dir)
 	if (found < 0) {
-		client_print(id, print_chat, "[Frag16] No spot there. Look at a picture.")
+		client_print(id, print_chat, "[Nostalgia] No spot there. Look at a picture.")
 		return PLUGIN_HANDLED
 	}
 	change_begin()
@@ -330,7 +330,7 @@ public cmd_delete(id)
 	else if (g_Current > found)
 		g_Current--
 	change_end(id)
-	client_print(id, print_chat, "[Frag16] Deleted a spot. %d left on this map.", g_Count)
+	client_print(id, print_chat, "[Nostalgia] Deleted a spot. %d left on this map.", g_Count)
 	return PLUGIN_HANDLED
 }
 
@@ -339,7 +339,7 @@ public cmd_undo(id)
 	if (!allowed(id))
 		return PLUGIN_HANDLED
 	if (!g_UndoDepth) {
-		client_print(id, print_chat, "[Frag16] Nothing to undo.")
+		client_print(id, print_chat, "[Nostalgia] Nothing to undo.")
 		return PLUGIN_HANDLED
 	}
 	g_UndoDepth--
@@ -348,7 +348,7 @@ public cmd_undo(id)
 		ad_copy(g_Undo[g_UndoDepth][i], g_Spots[i])
 	g_Current = -1
 	change_end(id)
-	client_print(id, print_chat, "[Frag16] Undone. %d spots on this map.", g_Count)
+	client_print(id, print_chat, "[Nostalgia] Undone. %d spots on this map.", g_Count)
 	return PLUGIN_HANDLED
 }
 
@@ -357,7 +357,7 @@ public cmd_list(id)
 	if (!allowed(id))
 		return PLUGIN_HANDLED
 	new line[128]
-	console_print(id, "[Frag16] %d spots on %s:", g_Count, g_Map)
+	console_print(id, "[Nostalgia] %d spots on %s:", g_Count, g_Map)
 	for (new i = 0; i < g_Count; i++) {
 		ad_spot_text(g_Spots[i], line, charsmax(line))
 		console_print(id, "%s%d: %s", i == g_Current ? "> " : "  ", i + 1, line)

@@ -31,7 +31,7 @@
 *********************************************************************************
 *
 *   AMXX Ultimate Sounds Vers. 1.7
-*   Frag16 Server port, December 2026. Based on the GPL 1.7 source mirrored at
+*   Nostalgia Server port, December 2026. Based on the GPL 1.7 source mirrored at
 *   https://amxx.pl/topic/80981-ultimate-sounds-b%C5%82%C4%85d/
 *   https://forums.alliedmods.net/showthread.php?t=66006
 *   Port changes: matching precache names, safe buffer lengths, player checks,
@@ -68,16 +68,16 @@ new levels[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
 
 new stksounds[10][] =
 {
-    "frag16/multikill9",
-    "frag16/megakill9",
-    "frag16/ultrakill9",
-    "frag16/monsterkill9",
-    "frag16/killingspree",
-    "frag16/wickedsick",
-    "frag16/rampage9",
-    "frag16/ludacrisskill",
-    "frag16/godlike9",
-    "frag16/holyshit"
+    "nostalgia/multikill9",
+    "nostalgia/megakill9",
+    "nostalgia/ultrakill9",
+    "nostalgia/monsterkill9",
+    "nostalgia/killingspree",
+    "nostalgia/wickedsick",
+    "nostalgia/rampage9",
+    "nostalgia/ludacrisskill",
+    "nostalgia/godlike9",
+    "nostalgia/holyshit"
 }
 
 new stkmessages[10][] =
@@ -126,7 +126,7 @@ public plugin_init()
     register_plugin(PLUGIN, VERSION, AUTHOR)
     register_cvar("ultimate_sounds",VERSION,FCVAR_SERVER|FCVAR_EXTDLL|FCVAR_UNLOGGED|FCVAR_SPONLY)
     register_dictionary("ultimate_sounds.txt")
-    server_print("[Frag16] Ultimate Sounds 1.7 ready")
+    server_print("[Nostalgia] Ultimate Sounds 1.7 ready")
     register_logevent("prepare", 2, "1=Round_Start")
     register_event("DeathMsg","hs","a","3=1")
     register_event("DeathMsg","knife_kill","a","4&kni")
@@ -238,7 +238,7 @@ public knife_kill()
     {
         for(new i=1;i<=get_maxplayers();i++)
         {
-            if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk frag16/humiliation")
+            if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk nostalgia/humiliation")
         }
     }
 }
@@ -277,7 +277,7 @@ public death_msg(id)
             {
                 for(new i=1;i<=get_maxplayers();i++)
                 {
-                    if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk frag16/maytheforce9")
+                    if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk nostalgia/maytheforce9")
                 }
             }
         }
@@ -287,12 +287,12 @@ public death_msg(id)
         if (ict==1&&ite>1&&alone_ann==0&&(lmmode_bit & 4))
         {
             last=players_ct[0]
-            if (!is_user_bot(last)) client_cmd(last,"spk frag16/oneandonly9")
+            if (!is_user_bot(last)) client_cmd(last,"spk nostalgia/oneandonly9")
         }
         else if (ite==1&&ict>1&&alone_ann==0&&(lmmode_bit & 4))
         {
             last=players_t[0]
-            if (!is_user_bot(last)) client_cmd(last,"spk frag16/oneandonly9")
+            if (!is_user_bot(last)) client_cmd(last,"spk nostalgia/oneandonly9")
         }
         else
         {
@@ -337,7 +337,7 @@ public hs()
     {
         for(new i=1;i<=get_maxplayers();i++)
         {
-            if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk frag16/headshot9")
+            if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk nostalgia/headshot9")
         }
     }
 }
@@ -345,26 +345,26 @@ public hs()
 public prepare()
 {
     for (new id = 1; id <= get_maxplayers(); id++)
-        if (is_user_connected(id) && !is_user_bot(id)) client_cmd(id, "spk frag16/prepare")
+        if (is_user_connected(id) && !is_user_bot(id)) client_cmd(id, "spk nostalgia/prepare")
 }
 
 public plugin_precache()
 {
-    precache_sound("frag16/prepare.wav")
-    precache_sound("frag16/monsterkill9.wav")
-    precache_sound("frag16/godlike9.wav")
-    precache_sound("frag16/headshot9.wav")
-    precache_sound("frag16/humiliation.wav")
-    precache_sound("frag16/killingspree.wav")
-    precache_sound("frag16/multikill9.wav")
-    precache_sound("frag16/ultrakill9.wav")
-    precache_sound("frag16/maytheforce9.wav")
-    precache_sound("frag16/oneandonly9.wav")
-    precache_sound("frag16/rampage9.wav")
-    precache_sound("frag16/holyshit.wav")
-    precache_sound("frag16/megakill9.wav")
-    precache_sound("frag16/wickedsick.wav")
-    precache_sound("frag16/ludacrisskill.wav")
+    precache_sound("nostalgia/prepare.wav")
+    precache_sound("nostalgia/monsterkill9.wav")
+    precache_sound("nostalgia/godlike9.wav")
+    precache_sound("nostalgia/headshot9.wav")
+    precache_sound("nostalgia/humiliation.wav")
+    precache_sound("nostalgia/killingspree.wav")
+    precache_sound("nostalgia/multikill9.wav")
+    precache_sound("nostalgia/ultrakill9.wav")
+    precache_sound("nostalgia/maytheforce9.wav")
+    precache_sound("nostalgia/oneandonly9.wav")
+    precache_sound("nostalgia/rampage9.wav")
+    precache_sound("nostalgia/holyshit.wav")
+    precache_sound("nostalgia/megakill9.wav")
+    precache_sound("nostalgia/wickedsick.wav")
+    precache_sound("nostalgia/ludacrisskill.wav")
     
     return PLUGIN_CONTINUE
 }

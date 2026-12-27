@@ -79,7 +79,7 @@ export function freeName(name: string, servers: readonly Pick<FleetServer, 'name
 
 /** The name a new server of `mode` gets unless the host types one. */
 export const modeName = (mode: GameMode, servers: readonly Pick<FleetServer, 'name'>[]): string =>
-  freeName(`Frag16 ${MODE_NAMES[mode]}`, servers)
+  freeName(`Nostalgia ${MODE_NAMES[mode]}`, servers)
 
 /** The players a new server of `mode` gets unless the host chooses: its game's usual number. */
 export const modeSlots = (mode: GameMode): number => gameOfMode(mode).slots

@@ -18,7 +18,7 @@ let data: ListData | undefined
 const listeners = new Set<Listener>()
 
 export function current(): ListData {
-  if (!data) throw Error('Frag16 Server has not loaded yet.')
+  if (!data) throw Error('Nostalgia Server has not loaded yet.')
   return data
 }
 

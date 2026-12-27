@@ -8,7 +8,7 @@ new g_ModelEntity, g_ModelSeen[64]
 
 public plugin_init()
 {
-	register_plugin("Check: fakemeta", "1.0", "Frag16 Server")
+	register_plugin("Check: fakemeta", "1.0", "Nostalgia Server")
 	check_expect("fakemeta float field")
 	check_expect("fakemeta float field read as an integer")
 	check_expect("fakemeta vector field")
@@ -43,10 +43,10 @@ public plugin_cfg()
 	set_pev(ent, pev_iuser1, -5)
 	check_int("fakemeta integer field", pev(ent, pev_iuser1), -5)
 
-	set_pev(ent, pev_classname, "frag16_check")
+	set_pev(ent, pev_classname, "nostalgia_check")
 	new classname[32]
 	pev(ent, pev_classname, classname, charsmax(classname))
-	check_string("fakemeta string field", classname, "frag16_check")
+	check_string("fakemeta string field", classname, "nostalgia_check")
 
 	engfunc(EngFunc_SetSize, ent, Float:{-16.0, -16.0, -36.0}, Float:{16.0, 16.0, 36.0})
 	new Float:size[3]

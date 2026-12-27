@@ -6,7 +6,7 @@ import { sleepFor, type SlotCount } from "./slotWait";
 /** How often the server's state is read while the next map isn't known. */
 export const LOOK_EVERY_MS = 1000;
 /**
- * How long after the engine reaches the next map's server the state can still name the map before: Frag16 Server
+ * How long after the engine reaches the next map's server the state can still name the map before: Nostalgia Server
  * reads the game server every 2 s. After that a read names the map now, even one the same as before (a restart).
  */
 export const STALE_MS = 2500;

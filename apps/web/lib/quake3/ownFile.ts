@@ -1,6 +1,6 @@
 // The player's own copy of the full game's main pack, for a server that doesn't send it: checked against the pack the
 // server lists, then kept in this browser for the next game. It is only read here and never sent anywhere.
-import { MAIN_PACK, MAIN_PACK_CHANGED, mainPackProblem } from "@frag16/protocol/quake3Files";
+import { MAIN_PACK, MAIN_PACK_CHANGED, mainPackProblem } from "@nostalgia/protocol/quake3Files";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { keepOnDevice } from "../game/content/store";

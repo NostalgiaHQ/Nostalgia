@@ -142,7 +142,7 @@ test('the placeholder lists Classic and every game mode of the catalogue', () =>
     ['classic', ...gameModes.map(plugin => plugin.id)]
   )
   assert.ok(
-    modes.every(mode => !mode.label.startsWith('FRAG16_')),
+    modes.every(mode => !mode.label.startsWith('NOSTALGIA_')),
     'known modes have short labels'
   )
 })

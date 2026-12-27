@@ -1,8 +1,8 @@
 // The vote kick's rules (votekick.sma), as pure functions its runtime check (checks/check_votekick.sma) tests too.
-#if defined _frag16_votekick_included
+#if defined _nostalgia_votekick_included
 	#endinput
 #endif
-#define _frag16_votekick_included
+#define _nostalgia_votekick_included
 
 #include "player_id.inc"
 
@@ -86,7 +86,7 @@ stock vk_key(const secret[], const authid[], const name[], key[], len)
 {
 	if (secret[0]) {
 		formatex(key, len, "key %s", secret)
-	} else if (frag16_specific_id(authid)) {
+	} else if (nostalgia_specific_id(authid)) {
 		formatex(key, len, "id %s", authid)
 	} else {
 		formatex(key, len, "name %s", name)

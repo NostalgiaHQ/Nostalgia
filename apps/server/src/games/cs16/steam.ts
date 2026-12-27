@@ -78,7 +78,7 @@ function run(
 }
 
 /** What a host without SteamCMD is told when asked to download the game data. */
-export const NO_STEAM = 'This Frag16 Server cannot download game data. Choose a folder that holds valve and cstrike.'
+export const NO_STEAM = 'This Nostalgia Server cannot download game data. Choose a folder that holds valve and cstrike.'
 
 /**
  * Downloads the game data into `folder` with SteamCMD (`command`: its path, after any interpreter). App 90 often stops

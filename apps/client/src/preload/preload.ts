@@ -1,4 +1,4 @@
-// Sandboxed preload: gives the window `window.frag16` (src/shared/api.ts), and nothing else of Electron or Node.
+// Sandboxed preload: gives the window `window.nostalgia` (src/shared/api.ts), and nothing else of Electron or Node.
 // Bundled to CommonJS, as sandboxed preloads require.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import { type Answer, type ClientApi, EVENTS, INVOKE, SEND } from "../shared/api";
@@ -17,7 +17,9 @@ function subscribe<T extends unknown[]>(channel: string) {
   };
 }
 
-const version = process.argv.find((arg) => arg.startsWith("--frag16-version="))?.slice("--frag16-version=".length);
+const version = process.argv
+  .find((arg) => arg.startsWith("--nostalgia-version="))
+  ?.slice("--nostalgia-version=".length);
 
 const api: ClientApi = {
   platform: process.platform,
@@ -57,4 +59,4 @@ const api: ClientApi = {
   },
 };
 
-contextBridge.exposeInMainWorld("frag16", api);
+contextBridge.exposeInMainWorld("nostalgia", api);

@@ -228,7 +228,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Mode icons: 16-unit pixel grid, flat fills, drawn for Frag16. -->
+  <!-- Mode icons: 16-unit pixel grid, flat fills, drawn for Nostalgia. -->
   <symbol id="i-classic" viewBox="0 0 16 16"><path fill="#e0a35f" d="M8 1.5H2.5v6.2c0 3.1 2.2 5.4 5.5 6.8z"/><path fill="#8fb6e0" d="M8 1.5h5.5v6.2c0 3.1-2.2 5.4-5.5 6.8z"/><path fill="#1e2119" opacity=".45" d="M7.6 1.5h.8v13h-.8z"/></symbol>
   <symbol id="i-zombie" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#8edb5a" d="M3 4h2v5H3zM6 2h2v7H6zM9 3h2v6H9zM12 6h2v2h-1v2h-1zM3 8h9v3H3zM5 11h6v2H5z"/><path fill="#5c8f37" d="M3 8h1v3H3zM6 8h1v1H6zM9 8h1v1H9z"/><path fill="#6b5a3c" d="M1 13h14v2H1z"/><path fill="#8b7650" d="M2 13h2v1H2zM11 13h3v1h-3z"/></symbol>
   <symbol id="i-war3" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#b79cf0" d="M7 1h2v1h1v8H6V2h1zM3 10h10v2H3zM7 12h2v2H7zM6 14h4v1H6z"/><path fill="#e7ddff" d="M8 2h1v8H8z"/><path fill="#7c62b8" d="M3 11h10v1H3z"/><path fill="#d2c35c" d="M13 1h1v1h-1zM12 2h3v1h-3zM13 3h1v1h-1z"/></symbol>
@@ -261,9 +261,9 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
     <h2 id="found-t">What's there today</h2>
     <div class="findings">
       <div class="find"><h3>Servers already send their mode</h3><p>Since 0.1.0 the status reply that frag16.com reads when a server registers, and every 3 minutes after, carries <code>mode</code>: <code>classic</code>, <code>zombie</code> or <code>war3</code>. The server works it out from its AMX Mod X plugins: Zombie Plague or War3FT, at most one, or classic. D1 has a <code>mode</code> column since <code>0001_servers.sql</code>. The page shows it only as a gold word after a non-classic server's name.</p></div>
-      <div class="find"><h3>A new mode would have been refused <span class="tag">fixed on this branch</span></h3><p>The registry took only those three ids, so a server from a later release with a fourth mode would have been refused as "not a Frag16 Server". Now a missing or unknown mode is listed as <b>Other</b> (id <code>unknown</code>) until frag16.com learns it, and the ids are append-only.</p></div>
+      <div class="find"><h3>A new mode would have been refused <span class="tag">fixed on this branch</span></h3><p>The registry took only those three ids, so a server from a later release with a fourth mode would have been refused as "not a Nostalgia Server". Now a missing or unknown mode is listed as <b>Other</b> (id <code>unknown</code>) until frag16.com learns it, and the ids are append-only.</p></div>
       <div class="find"><h3>Filter and sort in the page <span class="tag">built</span></h3><p>The list is one small JSON that Cloudflare caches for 30 s under one key (at most 8 servers per address). Filtering it in the page is instant, costs no D1 reads and keeps that single cache entry. The URL keeps the choice (<code>/servers/?mode=zombie&amp;sort=map</code>), so a filtered list can be shared. API-side filters and paging can come if the list reaches thousands.</p></div>
-      <div class="find"><h3>25 maps, all stock</h3><p>A Frag16 Server runs only the 25 stock maps (<code>apps/server/src/main/config.ts</code> refuses others), so per-map art has a short, known list today. Custom maps, if they come, would need a fallback, which every picture source has anyway.</p></div>
+      <div class="find"><h3>25 maps, all stock</h3><p>A Nostalgia Server runs only the 25 stock maps (<code>apps/server/src/main/config.ts</code> refuses others), so per-map art has a short, known list today. Custom maps, if they come, would need a fallback, which every picture source has anyway.</p></div>
     </div>
   </div>
 </section>
@@ -373,7 +373,7 @@ const MODES = {
 const ORDER = ["classic", "zombie", "war3", "unknown"];
 // Addresses are from the documentation ranges (RFC 5737).
 const SERVERS = [
-  { cc: "LT", name: "Frag16 Classic", mode: "classic", map: "de_dust2", players: 12, bots: 2, slots: 16, addr: "203.0.113.7:27015", v: "0.3.1" },
+  { cc: "LT", name: "Nostalgia Classic", mode: "classic", map: "de_dust2", players: 12, bots: 2, slots: 16, addr: "203.0.113.7:27015", v: "0.3.1" },
   { cc: "DE", name: "Zombie Night 24/7", mode: "zombie", map: "cs_assault", players: 19, bots: 0, slots: 22, addr: "198.51.100.24:27015", v: "0.3.1" },
   { cc: "PL", name: "Warcraft 3 Legends", mode: "war3", map: "de_inferno", players: 9, bots: 3, slots: 20, addr: "192.0.2.81:27016", v: "0.3.0" },
   { cc: "GB", name: "Friday LAN crew", mode: "classic", map: "cs_office", players: 4, bots: 0, slots: 16, addr: "203.0.113.42:27015", v: "0.3.1" },
@@ -501,10 +501,10 @@ const counts = (st) => {
 };
 const modesIn = () => ORDER.filter((m) => SERVERS.some((s) => s.mode === m));
 
-const top = () => `<div class="s-top"><div class="s-bar"><span class="s-brand">FRAG<em>16</em></span><nav class="s-tabs" aria-label="Sections"><span>Home</span><span class="on">Servers</span><span>Host a server</span><span>Docs</span></nav><span class="s-right"><span class="s-btn">★ GitHub</span><span class="s-btn">♥ Sponsor</span></span></div></div>`;
+const top = () => `<div class="s-top"><div class="s-bar"><span class="s-brand">NOSTALGIA</span><nav class="s-tabs" aria-label="Sections"><span>Home</span><span class="on">Servers</span><span>Host a server</span><span>Docs</span></nav><span class="s-right"><span class="s-btn">★ GitHub</span><span class="s-btn">♥ Sponsor</span></span></div></div>`;
 const status = () => {
   const total = SERVERS.reduce((n, s) => n + people(s), 0);
-  return `<div class="s-status"><span class="live">● ${plural(SERVERS.length, "server")} online · ${plural(total, "player")}</span><span>Free to host · no account</span><span>Latest release</span><span>© 2026 Frag16</span></div>`;
+  return `<div class="s-status"><span class="live">● ${plural(SERVERS.length, "server")} online · ${plural(total, "player")}</span><span>Free to host · no account</span><span>Latest release</span><span>© 2026 Nostalgia</span></div>`;
 };
 const search = () => `<label class="s-search"><span class="sr">Search servers, maps or modes</span><input class="s-field" type="search" placeholder="Search servers, maps or modes" autocomplete="off" data-k="q"></label>`;
 const hides = () => `<label class="s-check"><input type="checkbox" data-k="hideEmpty"> Hide empty</label><label class="s-check"><input type="checkbox" data-k="hideFull"> Hide full</label><button type="button" class="s-btn">Refresh</button>`;
@@ -654,7 +654,7 @@ const SOURCES = [
   {
     k: "P1", name: "Our own illustrations", make: (s) => art(s.map),
     what: "One original drawing per stock map in the theme's palette, shipped with the site (SVG, 2 to 4 KB each). Two depths: <b>mood art</b> of the setting (a desert town, an office in the snow), as in the mockups; or a <b>schematic</b> of the layout (routes, bomb sites), drawn from scratch.",
-    covers: "The 25 stock maps: every map a Frag16 Server runs today. Anything else gets the name tile.",
+    covers: "The 25 stock maps: every map a Nostalgia Server runs today. Anything else gets the name tile.",
     cost: "Art, not code: 25 drawings, by an illustrator or in a simple house style, a few hours each. The site needs a map-to-file table. No protocol, server or registry change.",
     legal: "The drawings are ours and copy no Valve file, but they depict Valve's maps, next to the maps' names. Is publishing our own depiction of a Valve map acceptable: mood art of its setting? A schematic of its layout?",
   },

@@ -1,10 +1,10 @@
-// Frag16 Server's admins (plugins/frag16_admin.sma): its rules (frag16_admin.inc), that it runs with its commands
-// listed for everyone, and that Frag16 Server's console commands write invite codes and password admins to its file,
-// hashed, and remove them again; and that its hashes are the ones Frag16 Server writes.
+// Nostalgia Server's admins (plugins/nostalgia_admin.sma): its rules (nostalgia_admin.inc), that it runs with its commands
+// listed for everyone, and that Nostalgia Server's console commands write invite codes and password admins to its file,
+// hashed, and remove them again; and that its hashes are the ones Nostalgia Server writes.
 #include <amxmodx>
 #include <amxmisc>
 #include "check.inc"
-#include "frag16_admin.inc"
+#include "nostalgia_admin.inc"
 
 new g_Code[65], g_Password[65], g_InviteId[16]
 
@@ -13,7 +13,7 @@ new const COMMANDS[][] = { "oa_list", "oa_kick", "oa_ban", "oa_slap", "oa_slay",
 
 public plugin_init()
 {
-	register_plugin("Check: Frag16 Server admin", "1.0", "Frag16 Server")
+	register_plugin("Check: Nostalgia Server admin", "1.0", "Nostalgia Server")
 	check_expect("admin plugin runs")
 	check_expect("admin commands are listed")
 	check_expect("each action needs its role")
@@ -27,9 +27,9 @@ public plugin_init()
 	check_expect("who is never kicked as idle")
 	check_expect("an invite code is saved hashed")
 	check_expect("a password admin is saved hashed")
-	check_expect("Frag16 Server removes an entry")
+	check_expect("Nostalgia Server removes an entry")
 	check_expect("the map now is marked as played")
-	check_expect("hashes read as Frag16 Server writes them")
+	check_expect("hashes read as Nostalgia Server writes them")
 	check_expect("list lines fit the console")
 	check_expect("who is on the server's own computer")
 	check_expect("an address is split from its port")
@@ -65,9 +65,9 @@ public plugin_cfg()
 		| oa_badge_bit(3, OA_MODERATOR) | oa_badge_bit(30, OA_NONE), 32769)
 	hash_string("7K2QX9", Hash_Sha256, g_Code, charsmax(g_Code))
 	hash_string("hunter2", Hash_Sha256, g_Password, charsmax(g_Password))
-	new plugin = is_plugin_loaded("frag16_admin.amxx", true), status[16], unused[2]
+	new plugin = is_plugin_loaded("nostalgia_admin.amxx", true), status[16], unused[2]
 	if (plugin < 0) {
-		check_fail("admin plugin runs", "frag16_admin.amxx isn't loaded")
+		check_fail("admin plugin runs", "nostalgia_admin.amxx isn't loaded")
 	} else {
 		get_plugin(plugin, unused, 0, unused, 0, unused, 0, unused, 0, status, charsmax(status))
 		check_string("admin plugin runs", status, "running")
@@ -157,12 +157,12 @@ public plugin_cfg()
 	else
 		check_fail("list lines fit the console", "the longest line is %d bytes, over %d lines", strlen("[oa] m") + longest, lines)
 
-	// Frag16 Server hashes invite codes and passwords with Node's SHA-256, as lower-case hex (tests/admins.test.ts).
+	// Nostalgia Server hashes invite codes and passwords with Node's SHA-256, as lower-case hex (tests/admins.test.ts).
 	new abc[65]
 	hash_string("abc", Hash_Sha256, abc, charsmax(abc))
-	check_string("hashes read as Frag16 Server writes them", abc, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+	check_string("hashes read as Nostalgia Server writes them", abc, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
 
-	// Frag16 Server's console commands, as Frag16 Server sends them. The engine runs them after this frame.
+	// Nostalgia Server's console commands, as Nostalgia Server sends them. The engine runs them after this frame.
 	server_cmd("oa_invite 7k2-qx9 admin 10")
 	server_cmd("oa_password Viper %s moderator", g_Password)
 	set_task(1.0, "check_saved")
@@ -170,7 +170,7 @@ public plugin_cfg()
 	new map[32], path[128], line[384], file
 	get_mapname(map, charsmax(map))
 	get_datadir(path, charsmax(path))
-	add(path, charsmax(path), "/frag16_maps.ini")
+	add(path, charsmax(path), "/nostalgia_maps.ini")
 	file = fopen(path, "rt")
 	new played[32], at[16], ago = -1
 	while (file && fgets(file, line, charsmax(line))) {
@@ -195,7 +195,7 @@ public check_saved()
 	parse(line, unused, 0, g_InviteId, charsmax(g_InviteId))
 
 	new expected[200]
-	formatex(expected, charsmax(expected), "^"moderator^" ^"password^" ^"viper^" ^"%s^" ^"0^" ^"Viper^" ^"Frag16 Server^"", g_Password)
+	formatex(expected, charsmax(expected), "^"moderator^" ^"password^" ^"viper^" ^"%s^" ^"0^" ^"Viper^" ^"Nostalgia Server^"", g_Password)
 	if (find_entry(g_Password, line, charsmax(line)) && contain(line, expected) > 0 && contain(line, "hunter2") < 0)
 		check_pass("a password admin is saved hashed")
 	else
@@ -209,9 +209,9 @@ public check_removed()
 {
 	new line[384]
 	if (g_InviteId[0] && !find_entry(g_Code, line, charsmax(line)) && find_entry(g_Password, line, charsmax(line)))
-		check_pass("Frag16 Server removes an entry")
+		check_pass("Nostalgia Server removes an entry")
 	else
-		check_fail("Frag16 Server removes an entry", "entry %s still there, or the other gone", g_InviteId)
+		check_fail("Nostalgia Server removes an entry", "entry %s still there, or the other gone", g_InviteId)
 }
 
 yes_no(text[], at, bool:value)
@@ -219,12 +219,12 @@ yes_no(text[], at, bool:value)
 	text[at] = value ? 'y' : 'N'
 }
 
-// The line of frag16_admins.ini holding `value`, if any.
+// The line of nostalgia_admins.ini holding `value`, if any.
 bool:find_entry(const value[], line[], len)
 {
 	new path[128]
 	get_datadir(path, charsmax(path))
-	add(path, charsmax(path), "/frag16_admins.ini")
+	add(path, charsmax(path), "/nostalgia_admins.ini")
 	new file = fopen(path, "rt")
 	line[0] = 0
 	if (!file)

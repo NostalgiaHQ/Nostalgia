@@ -169,7 +169,7 @@ export function baseListFromLog(opened: readonly string[]): string[] {
 }
 
 /**
- * Resolves files a server's plugins precache (game-relative, as in Frag16 Server's plugin catalog) in the game data:
+ * Resolves files a server's plugins precache (game-relative, as in Nostalgia Server's plugin catalog) in the game data:
  * cstrike/ first, then valve/. What isn't there is the server's own (returned in `missing`), and may not exist at all:
  * a model's texture file (modelTextureFile) is asked for with every model, as the engine asks for it, though most
  * models keep their textures inside.

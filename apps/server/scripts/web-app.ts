@@ -23,8 +23,8 @@ export function writeWebApp(folder: string): void {
   }
   // The default app ID is the resolved start URL, keeping separate proxy paths on one host distinct.
   const app = {
-    name: 'Frag16 Self-hosted Server',
-    short_name: 'Frag16 Server',
+    name: 'Nostalgia Game Server',
+    short_name: 'Nostalgia Server',
     description: 'Manage your self-hosted Counter-Strike 1.6 servers.',
     start_url: './',
     scope: './',

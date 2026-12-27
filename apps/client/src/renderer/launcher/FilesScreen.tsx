@@ -32,13 +32,13 @@ export function FilesScreen({ api, status, problem, onProblem }: Props) {
           <div className={`${css.glass} ${css.card}`}>
             {status.game ? (
               <p>
-                Half-Life is {status.game.from === "steam" ? "in your Steam library" : "here"}. Frag16&apos;s map pack
-                is still to come, about 106 MB.
+                Half-Life is {status.game.from === "steam" ? "in your Steam library" : "here"}. Nostalgia&apos;s map
+                pack is still to come, about 106 MB.
               </p>
             ) : (
               <>
                 <p>
-                  <b>Download from Steam.</b> About 600 MB, into Frag16&apos;s own folder. Signed in anonymously: no
+                  <b>Download from Steam.</b> About 600 MB, into Nostalgia&apos;s own folder. Signed in anonymously: no
                   Steam account needed. A download stopped half way carries on next time.
                 </p>
                 <p className={css.muted}>

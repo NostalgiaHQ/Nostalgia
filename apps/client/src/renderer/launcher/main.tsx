@@ -4,5 +4,5 @@ import "@/app/globals.scss";
 import { Launcher } from "./Launcher";
 
 createRoot(document.getElementById("root")!).render(
-  <Launcher api={window.frag16} local={window.localStorage} session={window.sessionStorage} />,
+  <Launcher api={window.nostalgia} local={window.localStorage} session={window.sessionStorage} />,
 );

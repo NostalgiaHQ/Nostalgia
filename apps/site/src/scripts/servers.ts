@@ -1,8 +1,8 @@
 // The servers page: loads the list, renders each game's block with the rows the filters let through in the chosen order,
 // folds the blocks, keeps the mode and the sort in the address, copies addresses, opens each server's Play menu, and refreshes while the page is visible.
 // Every server field is host-supplied text, so rows are built with textContent only.
-import type { GameServerList, ListedGame, ListedGameServer } from "@frag16/protocol";
-import { mapPicture } from "@frag16/protocol/maps";
+import type { GameServerList, ListedGame, ListedGameServer } from "@nostalgia/protocol";
+import { mapPicture } from "@nostalgia/protocol/maps";
 import { nameTile, PICTURES, THUMB } from "../lib/maps";
 import {
   ago,
@@ -89,7 +89,7 @@ function moveFocus(menu: HTMLElement, event: KeyboardEvent): void {
 }
 
 /**
- * Play ▾ and its menu (design/site-play-downloads.html, 1A): Play on web, the play page in this tab, and Play on downloaded client, the server's frag16:// link, which opens it in Frag16's game client.
+ * Play ▾ and its menu (design/site-play-downloads.html, 1A): Play on web, the play page in this tab, and Play on downloaded client, the server's nostalgia:// link, which opens it in Nostalgia's game client.
  * The menu is a popover, so the table's scroller never clips it: it opens under the button, its right edge on the
  * button's, or above when there's no room below.
  */
@@ -134,7 +134,7 @@ function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCell
   const rule = element("div", css.rule);
   rule.setAttribute("role", "separator");
   const foot = element("p", css.foot, "No client yet? ");
-  const get = element("a", undefined, "Download Frag16 ▸");
+  const get = element("a", undefined, "Download Nostalgia ▸");
   get.href = CLIENT_DOWNLOADS;
   foot.append(get);
   if (server.fingerprints?.length) menu.append(web);

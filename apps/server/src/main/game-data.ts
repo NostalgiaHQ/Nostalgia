@@ -46,7 +46,7 @@ export function createGameData({
     downloading: () => !!running,
     download(log) {
       if (running) return running
-      if (closed) return Promise.reject(Error('Frag16 Server is stopping.'))
+      if (closed) return Promise.reject(Error('Nostalgia Server is stopping.'))
       if (!driver.canDownload(steam)) return Promise.reject(Error(driver.noDownload))
       if (driver.hasData(folder)) return Promise.resolve()
       abort = new AbortController()

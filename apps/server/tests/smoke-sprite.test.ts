@@ -5,7 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createSmokeSprite } from '../native/build-smoke-sprite.ts'
 
-const SPRITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../native/sprites/frag16_smoke.spr')
+const SPRITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../native/sprites/nostalgia_smoke.spr')
 
 test('the bundled smoke sprite is reproducible and has an opaque centre with a soft edge', () => {
   const bytes = createSmokeSprite()

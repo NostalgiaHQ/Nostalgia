@@ -10,7 +10,7 @@ const NAME_CHARS = /^[A-Za-z0-9 _.\-[\]()!*|~^:=+]+$/;
 
 export type NameCheck = { ok: true; nick: string } | { ok: false; error: string };
 
-/** A name a player typed (Frag16 Server's play page), trimmed, or why it won't do. */
+/** A name a player typed (Nostalgia Server's play page), trimmed, or why it won't do. */
 export function checkPlayerName(input: string): NameCheck {
   const nick = input.trim();
   if (nick.length < NAME_MIN || nick.length > NAME_MAX)

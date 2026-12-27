@@ -2,7 +2,7 @@
 // server's ping and players, and a join made ready (the server's own files fetched, its content served to the game).
 // Electron stays out of it: main.ts gives it Electron's fetch and folders, and wires its answers to IPC.
 import { join } from "node:path";
-import { buildFiles } from "@frag16/content/node";
+import { buildFiles } from "@nostalgia/content/node";
 import { PACK_FILES } from "../../../server/src/games/cs16/map-pack.ts";
 import type { Prepared, ServerListView } from "../shared/api";
 import { type Probe, type ProbedPlayer, probe as probeServer, probePlayers } from "./a2s";
@@ -15,7 +15,7 @@ import type { ServerListSource } from "./servers";
 
 type Fetch = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
 
-/** The content without a server, under app://frag16/content/local/: the game data and the map pack, which the
+/** The content without a server, under app://nostalgia/content/local/: the game data and the map pack, which the
  * launcher's spray picker reads Half-Life's logos from. */
 export const LOCAL_CONTENT = "local";
 
@@ -82,7 +82,7 @@ export function createClientHost(options: ClientHostOptions) {
   }
 
   return {
-    /** The content of the prepared server whose folder is named `name`, for app://frag16/content/<name>/. */
+    /** The content of the prepared server whose folder is named `name`, for app://nostalgia/content/<name>/. */
     content(name: string): ServerContent | undefined {
       if (name !== LOCAL_CONTENT) return contents.get(name);
       const { game } = gameFiles.status();

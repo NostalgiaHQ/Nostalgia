@@ -1,12 +1,12 @@
-// The game client's version check, in the main process: it asks GitHub for Frag16's releases at start and every 6
+// The game client's version check, in the main process: it asks GitHub for Nostalgia's releases at start and every 6
 // hours, but never during a match (a check that comes due then waits for the launcher). It keeps the last answer in
 // updates.json beside the client's settings, and tells the launcher what it makes of them (shared/updates.ts).
 // Offline, the last answer still says what's new. A local build has no version to compare, so it never asks. The
 // window never reaches GitHub itself.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { askGitHub } from "@frag16/protocol/githubReleases";
-import { newestFirst, parseRelease, type Release, releaseVersion } from "@frag16/protocol/releases";
+import { askGitHub } from "@nostalgia/protocol/githubReleases";
+import { newestFirst, parseRelease, type Release, releaseVersion } from "@nostalgia/protocol/releases";
 import { type ClientUpdates, clientUpdates } from "../shared/updates";
 
 /** How often it asks: well under GitHub's 60 requests an hour for each address that doesn't sign in. */
@@ -63,7 +63,7 @@ export type UpdatesHost = {
   file: string;
   /** This app's version. */
   version: string;
-  /** GitHub's releases for Frag16; undefined asks nothing (the unit tests). */
+  /** GitHub's releases for Nostalgia; undefined asks nothing (the unit tests). */
   url?: string;
   platform: string;
   arch: string;
@@ -101,7 +101,7 @@ export function createUpdates(host: UpdatesHost) {
     asked = now();
     host.changed(view());
     const answer = await askGitHub(host.url, {
-      userAgent: `Frag16/${host.version.slice(0, 32)}`,
+      userAgent: `Nostalgia/${host.version.slice(0, 32)}`,
       etag: stored.releases.length ? stored.etag : null,
       fetcher: host.fetcher,
     });

@@ -39,7 +39,7 @@ test('the host can set a shared port and FastDL selects its own game', () => {
   )
 })
 test('a slow file holds its slot while writes keep completing past 90 seconds', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'frag16-slow-'))
+  const dir = await mkdtemp(join(tmpdir(), 'nostalgia-slow-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const file = join(dir, 'map.bsp')
   await writeFile(file, Buffer.alloc(192 * 1024))
@@ -175,7 +175,7 @@ test('two game routes share a live QUIC listener, rotate together and detach ind
   await new Promise(resolve => temp.close(resolve))
   const host = createServices(port)
   const base = `http://127.0.0.1:${port}`
-  const get = (prefix: string) => fetch(`${base}${prefix}/frag16/status?nonce=abcdefghijklmnop`)
+  const get = (prefix: string) => fetch(`${base}${prefix}/nostalgia/status?nonce=abcdefghijklmnop`)
   const changed = t.mock.fn()
   const start = Date.now()
   t.mock.timers.enable({ apis: ['setInterval'] })
@@ -271,7 +271,7 @@ test('downloads share one speed, and what was not used is not saved up', async t
 })
 
 test('a part of a file is framed as a file of its own, and never reaches past the end', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'frag16-part-'))
+  const dir = await mkdtemp(join(tmpdir(), 'nostalgia-part-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const file = join(dir, 'pak0.pk3')
   await writeFile(file, '0123456789')
@@ -288,7 +288,7 @@ test('a part of a file is framed as a file of its own, and never reaches past th
 })
 
 test('web file replies stay framed across replacement, growth, truncation and empty files', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'frag16-web-'))
+  const dir = await mkdtemp(join(tmpdir(), 'nostalgia-web-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const file = join(dir, 'map.bsp')
   async function reply(text: string, change: () => Promise<void>) {

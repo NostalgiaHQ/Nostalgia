@@ -1,6 +1,6 @@
-// Pages the window may open in the browser: frag16.com's own, and Frag16's repository on GitHub, where an update's
+// Pages the window may open in the browser: frag16.com's own, and Nostalgia's repository on GitHub, where an update's
 // installer and its release are (shared/updates.ts). Anything else opens nowhere.
-import { repositoryLink } from "@frag16/protocol/releases";
+import { repositoryLink } from "@nostalgia/protocol/releases";
 
 /** `url` when the browser may open it; undefined otherwise. */
 export function outsideLink(url: string): string | undefined {

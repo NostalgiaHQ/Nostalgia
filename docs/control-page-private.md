@@ -1,6 +1,6 @@
 # Keep the control page private
 
-For Frag16 Self-hosted Server in Docker ([Host with Docker](../README.md#host-with-docker)). The
+For Nostalgia Game Server in Docker ([Host with Docker](../README.md#host-with-docker)). The
 [server app](server-app.md) shows its controls only in its own window, so this is about the Docker image's control
 page on port 8080.
 
@@ -13,7 +13,7 @@ Only forward the game ports at your router, as [Make it public](../README.md#mak
 
 1. On the server list, find **Admin lock** under **This container**. On a phone, scroll past the servers.
    Choose **Set password**.
-2. On the Docker host, run `docker exec frag16-server cat /data/admin-setup-code`. Substitute your container
+2. On the Docker host, run `docker exec nostalgia-game-server cat /data/admin-setup-code`. Substitute your container
    name if you changed it. Paste the one-time code into the dialog. Restarting an unlocked container replaces it.
 3. Enter a unique password of 12 to 256 characters twice and choose **Enable lock**. You stay signed in on
    this browser. The lock covers the list, each server's controls, API calls and live events.

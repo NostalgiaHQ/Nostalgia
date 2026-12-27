@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/logo-dark.png">
-  <img src="docs/assets/readme/logo-light.png" alt="Frag16" width="360">
+  <img src="docs/assets/readme/logo-light.png" alt="Nostalgia" width="360">
 </picture>
 
 <h3>YOUR OWN CS 1.6 SERVER.</h3>
@@ -16,9 +16,9 @@
   <a href="https://frag16.com/docs/"><img src="https://img.shields.io/badge/Docs-4c5844" alt="Docs"></a>
   <a href="docs/FEATURES.md"><img src="https://img.shields.io/badge/Features-4c5844" alt="Features"></a>
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/chip-divider-dark.svg"><img src="docs/assets/readme/chip-divider-light.svg" width="13" height="20" alt=""></picture>
-  <a href="https://github.com/TautvydasDerzinskas/Frag16/releases/latest"><img src="https://img.shields.io/github/v/release/TautvydasDerzinskas/Frag16?label=Release&color=857818" alt="Latest release"></a>
-  <a href="https://github.com/TautvydasDerzinskas/Frag16/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/TautvydasDerzinskas/Frag16/ci.yml?branch=main&label=CI" alt="CI on main"></a>
-  <a href="https://github.com/TautvydasDerzinskas/Frag16/pkgs/container/frag16-server"><img src="https://img.shields.io/badge/Docker-frag16--server-4c5844?logo=docker&logoColor=white" alt="Docker image: frag16-server"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest"><img src="https://img.shields.io/github/v/release/NostalgiaHQ/Nostalgia?label=Release&color=857818" alt="Latest release"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/NostalgiaHQ/Nostalgia/ci.yml?branch=main&label=CI" alt="CI on main"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/pkgs/container/nostalgia-game-server"><img src="https://img.shields.io/badge/Docker-nostalgia--game--server-4c5844?logo=docker&logoColor=white" alt="Docker image: nostalgia-game-server"></a>
   <a href="https://frag16.com/downloads/"><img src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-4c5844" alt="Windows, macOS and Linux"></a>
   <a href="https://github.com/sponsors/TautvydasDerzinskas"><img src="https://img.shields.io/badge/Sponsor-c4b550?logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
 </p>
@@ -34,14 +34,14 @@
 ## About
 
 Counter-Strike 1.6 is still one of the best shooters ever made, but hosting it used to mean dedicated server
-tools, config files and a plugin manager. Frag16 does that part for you.
+tools, config files and a plugin manager. Nostalgia does that part for you.
 
-**Frag16 Self-hosted Server** runs a real Counter-Strike 1.6 server in one Docker container on a home server or a
+**Nostalgia Game Server** runs a real Counter-Strike 1.6 server in one Docker container on a home server or a
 small VPS, or as a desktop app on your own computer. You pick the map, the rules, the plugins and the bots on a clean
 control page, and press Start. Then press **Play**: the game opens in a browser tab and joins your server, with
 nothing to install. Friends on your network can join from their browsers too. Once you open the game port, your
 server is listed on [frag16.com](https://frag16.com/servers/), where anyone can play it in the browser, in
-[Frag16's game client](docs/client-app.md) or in another Xash3D client.
+[Nostalgia's game client](docs/client-app.md) or in another Xash3D client.
 
 The Docker container also runs **Quake III Arena** servers beside the Counter-Strike ones, with the same page and the
 same browser play: on id Software's free demo, or on the full game if you own it.
@@ -77,7 +77,7 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:server-app -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/server-app.webp" width="555" alt="Frag16 Server's desktop app on Windows, macOS and Linux: the Server tab, Plugins and Bots"></td>
+    <td><img src="docs/assets/readme/slides/server-app.webp" width="555" alt="Nostalgia Server's desktop app on Windows, macOS and Linux: the Server tab, Plugins and Bots"></td>
     <td align="center">
       <a href="apps/site/src/assets/shots/apps/server-windows.webp"><img src="docs/assets/readme/thumbs/server-app-server.webp" width="200" alt="Server (Windows): Online on de_dust2 with 12 bots: uptime, the next map and the console"></a><br>
       <a href="apps/site/src/assets/shots/apps/server-macos.webp"><img src="docs/assets/readme/thumbs/server-app-plugins.webp" width="200" alt="Plugins (macOS): Ultimate Sounds, StatsX, vote kick and the game modes, one switch each"></a><br>
@@ -92,7 +92,7 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:client -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/client.webp" width="527" alt="Frag16's game client: profiles, a profile's settings and frag16.com's servers, then Classic, Zombie Plague and Warcraft 3 in game"></td>
+    <td><img src="docs/assets/readme/slides/client.webp" width="527" alt="Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Classic, Zombie Plague and Warcraft 3 in game"></td>
     <td align="center">
       <a href="apps/site/src/assets/shots/apps/client-macos.webp"><img src="docs/assets/readme/thumbs/client-profiles.webp" width="112" alt="Who's playing? (macOS): Each player on the computer has a profile: pick yours, then Next"></a>
       <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="112" alt="Profile settings (Linux): A profile's spray, crosshair, controls and graphics"></a><br>
@@ -122,7 +122,7 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 - **[Bots that make room](docs/FEATURES.md#bots-and-game-rules)**: they fill the server and leave as people join
 - **[Admins without Steam](docs/FEATURES.md#admins-without-steam)**: invite codes, and a menu in the game
 - **[Play anywhere](docs/FEATURES.md#play-in-the-browser)**: in a browser tab, or in
-  [Frag16's game client](docs/FEATURES.md#frag16s-game-client)
+  [Nostalgia's game client](docs/FEATURES.md#nostalgias-game-client)
 - **[Private, local or listed](docs/FEATURES.md#private-local-or-listed)**: your computer, your network, or
   frag16.com's server list
 
@@ -133,15 +133,15 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:cards-install -->
 <p align="center">
   <a href="#host-with-docker"><img src="docs/assets/readme/cards/docker.webp" width="263" alt="Host with Docker: recommended. One container: up to 8 servers, the control page and browser play. The steps are below"></a>
-  <a href="docs/server-app.md"><img src="docs/assets/readme/cards/server-app.webp" width="263" alt="Frag16 Server app for Windows, macOS and Linux: host from your own computer. Downloads and guide"></a>
-  <a href="docs/client-app.md"><img src="docs/assets/readme/cards/client.webp" width="263" alt="Frag16's game client for Windows, macOS and Linux: play any server on frag16.com. Downloads and guide"></a>
+  <a href="docs/server-app.md"><img src="docs/assets/readme/cards/server-app.webp" width="263" alt="Nostalgia Server app for Windows, macOS and Linux: host from your own computer. Downloads and guide"></a>
+  <a href="docs/client-app.md"><img src="docs/assets/readme/cards/client.webp" width="263" alt="Nostalgia's game client for Windows, macOS and Linux: play any server on frag16.com. Downloads and guide"></a>
 </p>
 <!-- /readme-art:cards-install -->
 
 Docker is the way to host: one container runs up to 8 servers, the control page and browser play. The
 [server app](docs/server-app.md) hosts one server from your own computer, and the [game client](docs/client-app.md)
 plays any server frag16.com lists. Every download is also on [frag16.com](https://frag16.com/downloads/) and the
-[releases page](https://github.com/TautvydasDerzinskas/Frag16/releases).
+[releases page](https://github.com/NostalgiaHQ/Nostalgia/releases).
 
 ### Host with Docker
 
@@ -153,7 +153,7 @@ server or a small VPS is plenty. Docker Desktop on Windows and Intel Macs runs i
 emulate it, so use the [server app](docs/server-app.md) there.
 
 1. **Start it.** Run the install script on the machine: it checks for Docker and its Compose plugin, writes the
-   `compose.yaml` below into `./frag16` and starts it ([read it](apps/site/public/install.sh)).
+   `compose.yaml` below into `./nostalgia` and starts it ([read it](apps/site/public/install.sh)).
 
    ```sh
    curl -fsSL https://frag16.com/install.sh | sh
@@ -163,9 +163,9 @@ emulate it, so use the [server app](docs/server-app.md) there.
 
    ```yaml
    services:
-     frag16-server:
-       image: ghcr.io/tautvydasderzinskas/frag16-server:latest
-       container_name: frag16-server
+     nostalgia-game-server:
+       image: ghcr.io/nostalgiahq/nostalgia-game-server:latest
+       container_name: nostalgia-game-server
        restart: unless-stopped
        ports:
          - "8080:8080"                   # the control page: keep it private (see below)
@@ -173,18 +173,18 @@ emulate it, so use the [server app](docs/server-app.md) there.
          - "27023:27023/udp" # browser play
          - "27023:27023/tcp" # status and downloads
        volumes:
-         - frag16-server:/data
+         - nostalgia-game-server:/data
    volumes:
-     frag16-server:
+     nostalgia-game-server:
    ```
 
    <details>
    <summary>Or with <code>docker run</code></summary>
 
    ```sh
-   docker run -d --name frag16-server --restart unless-stopped \
-     -p 8080:8080 -p 27015-27022:27015-27022/udp -p 27023:27023/udp -p 27023:27023/tcp -v frag16-server:/data \
-     ghcr.io/tautvydasderzinskas/frag16-server:latest
+   docker run -d --name nostalgia-game-server --restart unless-stopped \
+     -p 8080:8080 -p 27015-27022:27015-27022/udp -p 27023:27023/udp -p 27023:27023/tcp -v nostalgia-game-server:/data \
+     ghcr.io/nostalgiahq/nostalgia-game-server:latest
    ```
 
    </details>
@@ -230,18 +230,18 @@ and reverse proxy can stay as they are.
 2. **Allow them through the firewall.** On Ubuntu, use `sudo ufw allow 27015:27023/udp` and `sudo ufw allow 27023/tcp`.
 3. **Forward those ports at your router** to the host's address on your network. On a VPS, check your provider's firewall.
 4. **Get listed.** Each server shows up on [frag16.com's server list](https://frag16.com/servers/) and in Xash3D's
-   internet server list (its master servers) unless you set `FRAG16_LISTED=0`. frag16.com lists one only once it
+   internet server list (its master servers) unless you set `NOSTALGIA_LISTED=0`. frag16.com lists one only once it
    answers from the internet, checks it again every few minutes, and drops it when it stops; the list and the
    server's page say whether it's listed, or why not. Unlisted, friends still join by address.
 5. **Join from anywhere**: **Play** on your server on frag16.com's list plays it in the browser or in
-   [Frag16's game client](docs/client-app.md). Or use a
+   [Nostalgia's game client](docs/client-app.md). Or use a
    [Xash3D FWGS client with CS16Client](https://github.com/FWGS/cs16-client#installation):
    `connect <your public IP>:27015` in its console, with the server's own port. Steam's Counter-Strike 1.6 can't
    join Xash3D servers.
 
 Never forward port 8080: that's the control page. If your router's WAN address differs from your public IP, your
 provider uses carrier-grade NAT and port forwarding can't reach you; a small VPS works instead. A server on a port
-outside 27015 to 27022 needs that port published, allowed and forwarded too, on UDP. Reserve 27023 for shared services or set `FRAG16_SERVICES_PORT` and publish its new number on TCP and UDP.
+outside 27015 to 27022 needs that port published, allowed and forwarded too, on UDP. Reserve 27023 for shared services or set `NOSTALGIA_SERVICES_PORT` and publish its new number on TCP and UDP.
 
 #### Security and updates
 
@@ -251,7 +251,7 @@ to protect all server controls. [Set up the lock and remote access](docs/control
 <!-- readme-art:cards-docker -->
 <p align="center">
   <a href="docs/control-page-private.md"><img src="docs/assets/readme/cards/private.webp" width="400" alt="Keep the control page private with the admin lock, an SSH tunnel or an HTTPS reverse proxy"></a>
-  <a href="docs/updating-and-settings.md"><img src="docs/assets/readme/cards/updates.webp" width="400" alt="Updating and settings: how Frag16 Server tells you about a new release, how to update, and the container's variables"></a>
+  <a href="docs/updating-and-settings.md"><img src="docs/assets/readme/cards/updates.webp" width="400" alt="Updating and settings: how Nostalgia Server tells you about a new release, how to update, and the container's variables"></a>
 </p>
 <!-- /readme-art:cards-docker -->
 
@@ -259,19 +259,19 @@ More detail is in [apps/server/README.md](apps/server/README.md#docker).
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/TautvydasDerzinskas/Frag16/issues). The code is
+Bug reports and ideas are welcome in [Issues](https://github.com/NostalgiaHQ/Nostalgia/issues). The code is
 proprietary, so code changes come from its owner and the people the owner invites. How the repository is laid out,
 run and released is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Support
 
-If Frag16 is useful to you, consider supporting its development:
+If Nostalgia is useful to you, consider supporting its development:
 
 - [GitHub Sponsors](https://github.com/sponsors/TautvydasDerzinskas)
 - [Buy Me a Coffee](https://buymeacoffee.com/TautvydasDerzinskas)
 
 ## Licence
 
-Proprietary: all rights reserved (see [LICENSE](LICENSE)). You may run the official Frag16 Self-hosted Server
+Proprietary: all rights reserved (see [LICENSE](LICENSE)). You may run the official Nostalgia Game Server
 releases to host servers; you may not copy, change, reuse or redistribute the code. Counter-Strike and Half-Life
-are Valve's, and Quake III Arena is id Software's; Frag16 ships none of their game files.
+are Valve's, and Quake III Arena is id Software's; Nostalgia ships none of their game files.

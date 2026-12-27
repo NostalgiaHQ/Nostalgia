@@ -1,6 +1,6 @@
 // Starts the WebAssembly engine from module bytes we already hold (cached or just downloaded), so the
 // engine never fetches anything itself.
-import type { EngineModuleName } from "@frag16/protocol";
+import type { EngineModuleName } from "@nostalgia/protocol";
 import type { Net, Xash3D } from "xash3d-fwgs";
 import { disableMicrophone } from "./audio";
 import { backgroundLoop } from "./background";

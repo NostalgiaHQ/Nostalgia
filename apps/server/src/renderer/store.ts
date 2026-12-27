@@ -13,7 +13,7 @@ let data: AppData | undefined
 const listeners = new Set<Listener>()
 
 export function current(): AppData {
-  if (!data) throw Error('Frag16 Server has not loaded yet.')
+  if (!data) throw Error('Nostalgia Server has not loaded yet.')
   return data
 }
 

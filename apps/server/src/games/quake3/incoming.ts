@@ -3,13 +3,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const INCOMING = '.frag16-incoming'
+export const INCOMING = '.nostalgia-incoming'
 
 /** What a host is told when the game folder can't be written to, as one mounted read only. Other errors are kept. */
 export function writeProblem(folder: string, error: unknown): Error {
   const code = (error as NodeJS.ErrnoException | null)?.code
   if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM')
-    return Error(`Frag16 Server can't write to ${folder}. Mount it so that it can, or put the files there yourself.`)
+    return Error(`Nostalgia Server can't write to ${folder}. Mount it so that it can, or put the files there yourself.`)
   if (code === 'ENOSPC') return Error(`The disk that holds ${folder} is full.`)
   return error instanceof Error ? error : Error(String(error))
 }

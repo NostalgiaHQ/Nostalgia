@@ -1,9 +1,9 @@
 // A map's radar picture: the map seen straight down with north up, which the HUD's radar moves and turns under the
-// players (apps/web overlay/Radar.tsx), and where it lies in the map (@frag16/protocol/radar). Drawn in tiles at twice
+// players (apps/web overlay/Radar.tsx), and where it lies in the map (@nostalgia/protocol/radar). Drawn in tiles at twice
 // the detail and averaged down, so textures don't sparkle and a big map's frame stays small; toned as
 // design/hud-radar-map.html chose (look B); see-through where there is no map. Stored as a JPEG for the colours and a
 // PNG for where the map is, which together are a tenth of a PNG with both.
-import type { RadarManifest, RadarPlacement } from "@frag16/protocol/radar";
+import type { RadarManifest, RadarPlacement } from "@nostalgia/protocol/radar";
 import { angledCamera } from "./camera";
 import { encodeJpeg } from "./jpeg";
 import type { Level } from "./level";

@@ -1,5 +1,5 @@
 // Copying text on a click: the Clipboard API where the page may use it (https, localhost, the desktop app), and the
-// older copy command where it may not. Frag16 Server's play page is often plain http on a LAN address, where browsers
+// older copy command where it may not. Nostalgia Server's play page is often plain http on a LAN address, where browsers
 // give no Clipboard API. The page passes its own document and clipboard, so this is unit tested.
 
 export type CopyHost = {

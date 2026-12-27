@@ -36,7 +36,7 @@ describe("admin key", () => {
     const storage = memory({ [adminKeyName("srv_1")]: "B".repeat(22) });
     const dad = adminKey(storage, "srv_1", { profile: "dad", bytes: bytes(0) });
     expect(dad).toBe("ABCDEFGHIJKLMNOPQRSTUV");
-    expect(storage.map.get("frag16.play.profile.dad.adminKey.srv_1")).toBe(dad);
+    expect(storage.map.get("nostalgia.play.profile.dad.adminKey.srv_1")).toBe(dad);
     expect(adminKey(storage, "srv_1", { profile: "kid", bytes: bytes(7) })).not.toBe(dad);
     // The browser's own secret, from before profiles, is neither of them.
     expect(adminKey(storage, "srv_1")).toBe("B".repeat(22));

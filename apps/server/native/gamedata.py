@@ -1,4 +1,4 @@
-"""Write the AMX Mod X gamedata Frag16 Server ships for this platform's 64-bit game library.
+"""Write the AMX Mod X gamedata Nostalgia Server ships for this platform's 64-bit game library.
 
 Upstream gamedata holds x86 offsets. This module keeps upstream's CS files and member names, but measures every
 member offset again by compiling ReGameDLL's own headers, at the revision the game library was built from, for this
@@ -35,7 +35,7 @@ SIZES = {'boolean': 1, 'character': 1, 'short': 2, 'integer': 4, 'float': 4, 'st
          'classptr': 8, 'pointer': 8, 'edict': 8, 'entvars': 8, 'stringptr': 8, 'ehandle': 16}
 INCLUDES = ['', 'engine', 'common', 'dlls', 'game_shared', 'pm_shared', 'regamedll', 'public', 'public/regamedll']
 MASTER_HEADER = '''/**
- * Frag16 Server: the gamedata this runtime ships, written by native/gamedata.py. Member offsets are measured from
+ * Nostalgia Server: the gamedata this runtime ships, written by native/gamedata.py. Member offsets are measured from
  * ReGameDLL's headers for this platform's 64-bit game library. Upstream's x86 signatures and engine offsets are
  * left out.
  */
@@ -78,7 +78,7 @@ def compiler_flags(regamedll, work):
     version header they include into work."""
     work = Path(work)
     (work / 'version').mkdir(parents=True, exist_ok=True)
-    (work / 'version/appversion.h').write_text('#pragma once\n#define APP_VERSION "frag16-gamedata"\n')
+    (work / 'version/appversion.h').write_text('#pragma once\n#define APP_VERSION "nostalgia-gamedata"\n')
     return ['-I' + str(work), *('-I' + str(Path(regamedll) / d) for d in INCLUDES), *('-D' + d for d in defines())]
 
 

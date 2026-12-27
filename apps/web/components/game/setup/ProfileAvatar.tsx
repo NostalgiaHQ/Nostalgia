@@ -1,4 +1,4 @@
-// A player profile's avatar (design/play-profiles.html): its initials, or one of Frag16's sprays, on its colour. Only
+// A player profile's avatar (design/play-profiles.html): its initials, or one of Nostalgia's sprays, on its colour. Only
 // this browser shows it.
 import { type CSSProperties, useEffect, useRef } from "react";
 import { drawArt } from "@/lib/game/setup/join";
@@ -6,7 +6,7 @@ import { type Avatar, AVATAR_COLOURS, initials } from "@/lib/game/setup/profiles
 import { SPRAY_SIZE } from "@/lib/game/setup/spray";
 import css from "./Profiles.module.scss";
 
-/** One of Frag16's sprays, painted as the game's are. */
+/** One of Nostalgia's sprays, painted as the game's are. */
 export function ArtCanvas({ art }: { art: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {

@@ -1,5 +1,5 @@
 // The status bar's live count: servers online and people playing, filled into `[data-live]` once the list loads.
-import type { GameServerList } from "@frag16/protocol";
+import type { GameServerList } from "@nostalgia/protocol";
 import { count, totals } from "../lib/servers";
 
 export function showLive(list: GameServerList): void {

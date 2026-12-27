@@ -46,7 +46,7 @@ const html = (page: Page) => pageHtml(readFileSync(join(app, "src", page, "index
 
 const builds = await publishBuildFiles(join(target, "build"));
 await Promise.all([
-  build(bundle("page", target, { FRAG16_BUILDS: JSON.stringify(builds) })),
+  build(bundle("page", target, { NOSTALGIA_BUILDS: JSON.stringify(builds) })),
   build(bundle("quake3", quake3)),
   copyQuake3Page(repo, quake3, html("quake3")),
 ]);

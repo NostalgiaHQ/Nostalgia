@@ -237,7 +237,7 @@ index 0f4ea38..3cfe0c4 100644
 -		   (cp = strstr(knownfn, "_i486.so")) ||
 -		   (cp = strstr(knownfn, "_i586.so")) ||
 -		   (cp = strstr(knownfn, "_i686.so"))) {
-+		// Frag16 Server: strstr on a const string gives a const pointer in C++.
++		// Nostalgia Server: strstr on a const string gives a const pointer in C++.
 +		const char *suffix;
 +		if((suffix = strstr(knownfn, "_i386.so")) ||
 +		   (suffix = strstr(knownfn, "_i486.so")) ||
@@ -261,7 +261,7 @@ index 0d0feb1..bebecfc 100644
  
  // Fixed MSVC compiling, by Nikolay "The Storm" Baklicharov.
 -#if defined(_WIN32) && !defined(__GNUC__) && defined (_MSC_VER)
-+// Frag16 Server: the decorated name is x86's. A 64-bit build exports the plain name, with dllexport.
++// Nostalgia Server: the decorated name is x86's. A 64-bit build exports the plain name, with dllexport.
 +#if defined(_WIN32) && !defined(_WIN64) && !defined(__GNUC__) && defined (_MSC_VER)
  	#pragma comment(linker, "/EXPORT:GiveFnptrsToDll=_GiveFnptrsToDll@8,@1")
  	#pragma comment(linker, "/SECTION:.data,RW")
@@ -586,7 +586,7 @@ index 3d96d3f..04efcc0 100644
  
 -static void * gamedll_module_handle = 0;
 -static void * metamod_module_handle = 0;
-+// Frag16 Server: looked up through DLSYM, which is dlsym or GetProcAddress.
++// Nostalgia Server: looked up through DLSYM, which is dlsym or GetProcAddress.
 +static DLHANDLE gamedll_module_handle = 0;
 +static DLHANDLE metamod_module_handle = 0;
  
@@ -606,7 +606,7 @@ index 3d96d3f..04efcc0 100644
  };
  
 -extern "C" int Server_GetPhysicsInterface( int iVersion, server_physics_api_t *pfuncsFromEngine, physics_interface_t *pFunctionTable )
-+// Frag16 Server: exported like the other entry points, so a build with hidden symbols still gives it to the engine.
++// Nostalgia Server: exported like the other entry points, so a build with hidden symbols still gives it to the engine.
 +C_DLLEXPORT int Server_GetPhysicsInterface( int iVersion, server_physics_api_t *pfuncsFromEngine, physics_interface_t *pFunctionTable )
  {
  	if( !pFunctionTable || !pfuncsFromEngine || iVersion != SV_PHYSICS_INTERFACE_VERSION )

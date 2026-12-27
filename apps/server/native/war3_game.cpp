@@ -1,4 +1,4 @@
-// Frag16 Server War3FT adapter, game side. GPL-3.0-or-later.
+// Nostalgia Server War3FT adapter, game side. GPL-3.0-or-later.
 // Compiled against ReGameDLL's headers at the revision the game library was built from, with that build's definitions
 // (native/build.py), so each call takes the game's own virtual table slots and member layout on every system. It
 // shares no header with AMX Mod X: war3.cpp reaches it only through these C functions.

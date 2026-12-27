@@ -31,7 +31,7 @@ describe("CSDM's kept guns", () => {
     const local = memory();
     keepGuns(local, { primary: "ak47", pistol: "deagle" });
     keepGuns(local, { primary: null, pistol: "usp" }, "kid");
-    expect(local.getItem("frag16.play.csdm")).toBe("ak47 deagle");
+    expect(local.getItem("nostalgia.play.csdm")).toBe("ak47 deagle");
     expect(gunsKeyName("kid")).toBe(`${profileKey("kid")}.csdm`);
     expect(readGuns(local)).toEqual({ primary: "ak47", pistol: "deagle" });
     expect(readGuns(local, "kid")).toEqual({ primary: null, pistol: "usp" });
@@ -47,7 +47,7 @@ describe("CSDM's kept guns", () => {
 
   it("read back nothing the plugin doesn't offer, and never throw", () => {
     const local = memory();
-    local.setItem("frag16.play.csdm", "rpg deagle");
+    local.setItem("nostalgia.play.csdm", "rpg deagle");
     expect(readGuns(local)).toBeNull();
     expect(readGuns(null)).toBeNull();
     expect(readGuns(refusing)).toBeNull();

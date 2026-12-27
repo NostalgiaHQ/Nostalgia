@@ -1,7 +1,7 @@
-// The glass look's colours, shadows and glass values, as custom properties on the root: Frag16 Server's pages and the
+// The glass look's colours, shadows and glass values, as custom properties on the root: Nostalgia Server's pages and the
 // play pages that follow them share these. `data-theme` and `data-glass` hold the choices of who looks at the page, and
 // `data-mode` the game mode on the page or on a tile, which brings its accent and, until its picture is painted, its
-// scene. Loading this file writes the properties: `@use '@frag16/theme/scss/glass/tokens';`
+// scene. Loading this file writes the properties: `@use '@nostalgia/theme/scss/glass/tokens';`
 :root {
   color-scheme: dark;
   --bg: #09090b;
@@ -56,7 +56,7 @@
   --mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  // What the shared festive card asks for (@frag16/theme/scss/festive).
+  // What the shared festive card asks for (@nostalgia/theme/scss/festive).
   --title: var(--ui);
   --panel: var(--solid);
   --hi: var(--line);

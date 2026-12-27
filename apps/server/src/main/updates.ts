@@ -1,4 +1,4 @@
-// Frag16 Server's version check: it asks GitHub for the newest releases at start and every 6 hours, keeps the last
+// Nostalgia Server's version check: it asks GitHub for the newest releases at start and every 6 hours, keeps the last
 // answer and the newest release its host has seen in updates.json beside the settings, and tells the window whether
 // an update is out and what's new. A server offline or on a LAN gets no answer, which is "couldn't check", and still
 // shows the notes it read before. The window never reaches GitHub itself.
@@ -23,11 +23,11 @@ export const CHECK_HOURS = 6
 /** A "Check now" asks GitHub at most this often, in milliseconds. */
 export const RECHECK = 60_000
 
-/** Frag16 Server's installers on every release (package.json's artifactName), by system. */
+/** Nostalgia Server's installers on every release (package.json's artifactName), by system. */
 const INSTALLERS: Installers = {
-  'darwin-arm64': { name: 'frag16-server-macos-arm64.dmg', system: 'macOS' },
-  'win32-x64': { name: 'frag16-server-windows-x64.exe', system: 'Windows' },
-  'linux-x64': { name: 'frag16-server-linux-x64.AppImage', system: 'Linux' }
+  'darwin-arm64': { name: 'nostalgia-game-server-macos-arm64.dmg', system: 'macOS' },
+  'win32-x64': { name: 'nostalgia-game-server-windows-x64.exe', system: 'Windows' },
+  'linux-x64': { name: 'nostalgia-game-server-linux-x64.AppImage', system: 'Linux' }
 }
 
 /** What updates.json keeps: the newest release seen, and GitHub's last answer. */
@@ -74,7 +74,7 @@ export type UpdatesHost = {
   /** This app's version. */
   version: string
   install: Install
-  /** GitHub's releases for Frag16 Server; undefined asks nothing (the unit tests). */
+  /** GitHub's releases for Nostalgia Server; undefined asks nothing (the unit tests). */
   url?: string
   platform?: string
   arch?: string
@@ -119,7 +119,7 @@ export function createUpdates(host: UpdatesHost) {
     host.changed()
     const answer = await askGitHub(host.url, {
       // GitHub turns away requests without one.
-      userAgent: `Frag16-Server/${host.version.slice(0, 32)}`,
+      userAgent: `Nostalgia-Server/${host.version.slice(0, 32)}`,
       etag: stored.releases.length ? stored.etag : null,
       fetcher: host.fetcher
     })

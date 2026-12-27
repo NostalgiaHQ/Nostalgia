@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { askGitHub, GITHUB_RELEASES as API, releasesFromGitHub } from "./githubReleases.ts";
 
-const REPO = "https://github.com/TautvydasDerzinskas/Frag16";
+const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
 
 /** A release as GitHub's API lists it, with the fields the apps read. */
 const fromGitHub = (tag: string, more: Record<string, unknown> = {}) => ({
@@ -15,8 +15,8 @@ const fromGitHub = (tag: string, more: Record<string, unknown> = {}) => ({
   body: `### Features\n\n* **server:** something new for ${tag}`,
   assets: [
     {
-      name: "frag16-server-macos-arm64.dmg",
-      browser_download_url: `${REPO}/releases/download/${tag}/frag16-server-macos-arm64.dmg`,
+      name: "nostalgia-game-server-macos-arm64.dmg",
+      browser_download_url: `${REPO}/releases/download/${tag}/nostalgia-game-server-macos-arm64.dmg`,
       uploader: { login: "github-actions[bot]" },
     },
   ],
@@ -24,7 +24,7 @@ const fromGitHub = (tag: string, more: Record<string, unknown> = {}) => ({
   ...more,
 });
 
-test("GitHub's releases become Frag16's, newest first", () => {
+test("GitHub's releases become Nostalgia's, newest first", () => {
   const releases = releasesFromGitHub([fromGitHub("v0.2.0"), fromGitHub("v0.3.0", { name: "Map votes" })]);
   assert.deepEqual(releases, [
     {
@@ -35,8 +35,8 @@ test("GitHub's releases become Frag16's, newest first", () => {
       notes: [{ kind: "feature", scope: "server", text: "something new for v0.3.0", url: null }],
       assets: [
         {
-          name: "frag16-server-macos-arm64.dmg",
-          url: `${REPO}/releases/download/v0.3.0/frag16-server-macos-arm64.dmg`,
+          name: "nostalgia-game-server-macos-arm64.dmg",
+          url: `${REPO}/releases/download/v0.3.0/nostalgia-game-server-macos-arm64.dmg`,
         },
       ],
     },
@@ -49,8 +49,8 @@ test("GitHub's releases become Frag16's, newest first", () => {
       notes: [{ kind: "feature", scope: "server", text: "something new for v0.2.0", url: null }],
       assets: [
         {
-          name: "frag16-server-macos-arm64.dmg",
-          url: `${REPO}/releases/download/v0.2.0/frag16-server-macos-arm64.dmg`,
+          name: "nostalgia-game-server-macos-arm64.dmg",
+          url: `${REPO}/releases/download/v0.2.0/nostalgia-game-server-macos-arm64.dmg`,
         },
       ],
     },
@@ -103,7 +103,7 @@ const offline = () => {
 
 test("GitHub is asked for the releases as its API asks, and its answer read", async () => {
   const { calls, fetcher } = fakeFetch(releases("0.3.0", "0.3.1"));
-  const answer = await askGitHub(API, { userAgent: "Frag16-Server/0.3.0", etag: null, fetcher });
+  const answer = await askGitHub(API, { userAgent: "Nostalgia-Server/0.3.0", etag: null, fetcher });
   assert.equal(answer.kind, "releases");
   assert.deepEqual(answer.kind === "releases" && answer.releases.map((release) => release.version), ["0.3.1", "0.3.0"]);
   assert.equal(answer.kind === "releases" && answer.etag, 'W/"0.3.0,0.3.1"');
@@ -111,13 +111,13 @@ test("GitHub is asked for the releases as its API asks, and its answer read", as
   assert.deepEqual(calls[0]?.headers, {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "Frag16-Server/0.3.0",
+    "User-Agent": "Nostalgia-Server/0.3.0",
   });
 });
 
 test("asking again with the last tag costs nothing when nothing changed", async () => {
   const { calls, fetcher } = fakeFetch(status(304));
-  assert.deepEqual(await askGitHub(API, { userAgent: "Frag16-Server/0.3.0", etag: 'W/"abc"', fetcher }), {
+  assert.deepEqual(await askGitHub(API, { userAgent: "Nostalgia-Server/0.3.0", etag: 'W/"abc"', fetcher }), {
     kind: "unchanged",
   });
   assert.equal(calls[0]?.headers["If-None-Match"], 'W/"abc"');
@@ -134,7 +134,7 @@ test("no network, an error, a limit reached or an answer that is not releases is
   ];
   for (const answer of answers) {
     const { fetcher } = fakeFetch(answer);
-    assert.deepEqual(await askGitHub(API, { userAgent: "Frag16-Server/0.3.0", etag: null, fetcher }), {
+    assert.deepEqual(await askGitHub(API, { userAgent: "Nostalgia-Server/0.3.0", etag: null, fetcher }), {
       kind: "failed",
     });
   }
@@ -144,7 +144,7 @@ test("no network, an error, a limit reached or an answer that is not releases is
       init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
     });
   assert.deepEqual(
-    await askGitHub(API, { userAgent: "Frag16-Server/0.3.0", etag: null, fetcher: silent, timeout: 10 }),
+    await askGitHub(API, { userAgent: "Nostalgia-Server/0.3.0", etag: null, fetcher: silent, timeout: 10 }),
     {
       kind: "failed",
     },

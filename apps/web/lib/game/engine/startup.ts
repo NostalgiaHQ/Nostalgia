@@ -125,14 +125,14 @@ export function joinCommands({
     // The game's own HUD at the size of ours (set every time: the engine saves it between visits).
     `hud_scale ${hudScale(pixelRatio, hudSize)}`,
     `name "${name}"`,
-    // Tells server plugins that our HUD draws their notices, so they can leave theirs out for us (Frag16 Server's
+    // Tells server plugins that our HUD draws their notices, so they can leave theirs out for us (Nostalgia Server's
     // Zombie Plague does). Keys starting with "_" stay on the server; other players never see them.
     "setinfo _hud web",
-    // How Frag16 Server's admin plugin knows us again (lib/game/adminKey): only its letters, so it can't end the
+    // How Nostalgia Server's admin plugin knows us again (lib/game/adminKey): only its letters, so it can't end the
     // command.
     ...(adminKey && /^[\w-]+$/.test(adminKey) ? [`setinfo _oa "${adminKey}"`] : []),
     // A name and password admin: the plugin checks the name above and this password's hash. Only a password a quoted
-    // console argument and the userinfo string can hold, as Frag16 Server's Settings › Admins takes them.
+    // console argument and the userinfo string can hold, as Nostalgia Server's Settings › Admins takes them.
     ...(adminPassword !== undefined && passwordProblem(adminPassword) === undefined
       ? [`setinfo _pw "${adminPassword}"`]
       : []),

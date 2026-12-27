@@ -1,7 +1,7 @@
 // The frag16.com Worker: the registry's API under /api/; Cloudflare serves the site's files (apps/site) for the rest.
 // Cron runs the heartbeat every minute.
 import { connect } from "cloudflare:sockets";
-import { REGISTRY_PATH } from "@frag16/protocol";
+import { REGISTRY_PATH } from "@nostalgia/protocol";
 import { type Deps, handle, listAddress } from "./api";
 import { sweep } from "./heartbeat";
 import { cryptoRandom } from "./ids";

@@ -1,4 +1,4 @@
-// Turning frag16_warmup off during warmup ends it at once, with the same restart as when the clock runs out.
+// Turning nostalgia_warmup off during warmup ends it at once, with the same restart as when the clock runs out.
 #include <amxmodx>
 #include "check_warmup.inc"
 
@@ -8,7 +8,7 @@ new Float:g_Deadline
 
 public plugin_init()
 {
-	register_plugin("Check: warmup stopped", "1.0", "Frag16 Server")
+	register_plugin("Check: warmup stopped", "1.0", "Nostalgia Server")
 	check_expect("warmup runs before it is stopped")
 	check_expect("warmup stops at once")
 	check_expect("warmup stopped restarts once")
@@ -26,8 +26,8 @@ public plugin_cfg()
 // Warmup starts on the warmup plugin's tick after 2s, so its quarter minute's clock would run out at about 18s.
 public stop()
 {
-	check_int("warmup runs before it is stopped", get_cvar_num("frag16_warming_up"), 1)
-	set_cvar_num("frag16_warmup", 0)
+	check_int("warmup runs before it is stopped", get_cvar_num("nostalgia_warming_up"), 1)
+	set_cvar_num("nostalgia_warmup", 0)
 	// The plugin sees the switch on its next tick and the game restarts a second later: on a slow server, later still.
 	// Wait for it, but give up well before the clock would have ended warmup anyway.
 	g_Deadline = get_gametime() + 7.0
@@ -36,9 +36,9 @@ public stop()
 
 public stopped()
 {
-	if (get_cvar_num("frag16_warming_up") && get_gametime() < g_Deadline) return
+	if (get_cvar_num("nostalgia_warming_up") && get_gametime() < g_Deadline) return
 	remove_task(TASK_WAIT)
-	check_int("warmup stops at once", get_cvar_num("frag16_warming_up"), 0)
+	check_int("warmup stops at once", get_cvar_num("nostalgia_warming_up"), 0)
 	set_task(3.0, "handed")
 }
 

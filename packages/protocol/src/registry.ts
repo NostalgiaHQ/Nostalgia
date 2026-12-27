@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// The server registry at frag16.com: a public Frag16 Server registers when it comes online and unregisters when it
+// The server registry at frag16.com: a public Nostalgia Server registers when it comes online and unregisters when it
 // stops. The registry checks that the server answers from the internet before it lists it, and checks again every
 // few minutes. Workers can't send UDP, so the check is an HTTP request to the server's status reply over TCP.
 
@@ -16,7 +16,7 @@ export const CountryReply = z.object({
 });
 export type CountryReply = z.infer<typeof CountryReply>;
 /** The server's status reply, on the TCP services port. */
-export const STATUS_PATH = "/frag16/status";
+export const STATUS_PATH = "/nostalgia/status";
 /** How often the registry checks each listed server, in seconds. */
 export const CHECK_INTERVAL = 180;
 /** How often a listed server registers again, in seconds, so it comes back after the registry dropped it. */

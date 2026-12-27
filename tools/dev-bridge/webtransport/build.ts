@@ -29,11 +29,11 @@ await build({
   platform: "browser",
   format: "esm",
   target: "es2022",
-  define: { FRAG16_BUILDS: JSON.stringify(builds) },
+  define: { NOSTALGIA_BUILDS: JSON.stringify(builds) },
 });
 writeFileSync(
   join(site, "index.html"),
   '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' +
     pagePolicy() +
-    '"><title>Frag16 WebTransport test</title><canvas width="960" height="540" tabindex="0"></canvas><pre></pre><script type="module" src="/page.js"></script>',
+    '"><title>Nostalgia WebTransport test</title><canvas width="960" height="540" tabindex="0"></canvas><pre></pre><script type="module" src="/page.js"></script>',
 );

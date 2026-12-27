@@ -144,10 +144,10 @@ describe("the Esc menu's invite link", () => {
     );
   });
 
-  it("is a frag16:// link this app opens for a server frag16.com doesn't list, or a ticket from before", () => {
+  it("is a nostalgia:// link this app opens for a server frag16.com doesn't list, or a ticket from before", () => {
     for (const listed of [false, undefined]) {
       const link = inviteLink({ address: "198.51.100.7:27016", listed });
-      expect(link).toBe("frag16://198.51.100.7:27016");
+      expect(link).toBe("nostalgia://198.51.100.7:27016");
       expect(parseLink(link)).toEqual({ host: "198.51.100.7", port: 27016 });
     }
   });

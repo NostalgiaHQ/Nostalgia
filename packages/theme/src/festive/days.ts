@@ -1,4 +1,4 @@
-// The festive days Frag16's logo dresses up for: the days of Thingport's seasonal logo, by the same rules. A date is
+// The festive days Nostalgia's logo dresses up for: the days of Thingport's seasonal logo, by the same rules. A date is
 // read on the reader's own calendar, in their own time zone, so frag16.com (static files) decides it in the browser,
 // at run time, and never at build time. Pure: no clock, no DOM; the caller passes the date.
 
@@ -34,7 +34,7 @@ export type FestiveDay = (typeof FESTIVE_DAYS)[number];
 /** A festive day and the days it's on, its first and its last, as midnights on the reader's own calendar. */
 export type FestiveSpan = { day: FestiveDay; first: Date; last: Date };
 
-/** Frag16's birthday: it got its name, its reticle and its first release (0.0.1) on 13 December 2026. */
+/** Nostalgia's birthday: it got its name, its reticle and its first release (0.0.1) on 13 December 2026. */
 export const BIRTHDAY = { year: 2026, month: 12, day: 13 } as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;

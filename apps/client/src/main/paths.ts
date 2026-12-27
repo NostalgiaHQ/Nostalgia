@@ -1,5 +1,5 @@
 // Where the client keeps its own files, all under Electron's userData folder: what it downloads (Valve's game data when
-// Steam has none, SteamCMD, Frag16's map pack), each server's own files, and its settings.
+// Steam has none, SteamCMD, Nostalgia's map pack), each server's own files, and its settings.
 import { join } from "node:path";
 import type { ServerAddress } from "./link";
 
@@ -8,7 +8,7 @@ export type ClientPaths = {
   /** Valve's game data as SteamCMD downloads it, valve/ and cstrike/, when Steam's Half-Life isn't used. */
   game: string;
   steamCmd: string;
-  /** Frag16's map pack: its cstrike/ folder, and the stamp of the release it came from. */
+  /** Nostalgia's map pack: its cstrike/ folder, and the stamp of the release it came from. */
   mapPack: string;
   /** Each server's own files, one folder per address (serverFolder), each laid out as cstrike/. */
   servers: string;

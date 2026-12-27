@@ -20,9 +20,9 @@ import {
 } from '../src/web/http.ts'
 import { UPLOAD_PART } from '../src/shared/upload.ts'
 import type { UploadPart } from '../src/shared/types.ts'
-import { LEGACY_STAMP, seedEngine, STAMP } from '../src/web/seed.ts'
+import { seedEngine, STAMP } from '../src/web/seed.ts'
 
-const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-${name}-`))
+const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-${name}-`))
 
 /**
  * A web server over a fake list of one server, server 1, with the given handlers for that server's calls and the
@@ -128,7 +128,7 @@ test('the Docker page installs the same control panel under the proxy path', asy
     name: string
     icons: { src: string; sizes: string; purpose: string }[]
   }
-  assert.equal(app.name, 'Frag16 Self-hosted Server')
+  assert.equal(app.name, 'Nostalgia Game Server')
   assert.equal(app.display, 'standalone')
   assert.equal(app.start_url, './')
   assert.equal(app.scope, './')
@@ -163,7 +163,7 @@ test("the list of servers is at /, and each server's own page under /servers/<id
 })
 
 test('the page files are only those in its own folder', () => {
-  const ui = '/opt/frag16-server/web'
+  const ui = '/opt/nostalgia-game-server/web'
   // Resolved as the platform resolves paths: on Windows the folder is on the current drive.
   assert.equal(staticFile(ui, '/'), path.resolve(ui, 'index.html'))
   assert.equal(staticFile(ui, '/app.css'), path.resolve(ui, 'app.css'))
@@ -413,23 +413,9 @@ test("the image's engine is copied into the volume once, and again when the imag
   assert.equal(
     fs.readFileSync(path.join(root, 'cstrike', 'server.cfg'), 'utf8'),
     'hostname mine',
-    "Frag16 Server's own files stay"
+    "Nostalgia Server's own files stay"
   )
   assert.equal(fs.readFileSync(path.join(root, STAMP), 'utf8'), 'build 2')
-})
-
-test('a volume from before the rename keeps its engine under the new stamp, without copying it again', () => {
-  const seed = temp('seed')
-  const root = path.join(temp('data'), 'engine-v1')
-  fs.mkdirSync(root, { recursive: true })
-  fs.writeFileSync(path.join(seed, 'xash'), 'engine 1')
-  fs.writeFileSync(path.join(seed, STAMP), 'build 1')
-  fs.writeFileSync(path.join(root, 'xash'), 'engine 1, as copied before')
-  fs.writeFileSync(path.join(root, LEGACY_STAMP), 'build 1')
-  assert.equal(seedEngine(seed, root), false)
-  assert.equal(fs.readFileSync(path.join(root, 'xash'), 'utf8'), 'engine 1, as copied before')
-  assert.equal(fs.readFileSync(path.join(root, STAMP), 'utf8'), 'build 1')
-  assert.equal(fs.existsSync(path.join(root, LEGACY_STAMP)), false)
 })
 
 test('the lock covers both pages, calls and live streams, including connections open during setup and logout', async t => {
@@ -476,7 +462,7 @@ test('the lock covers both pages, calls and live streams, including connections 
     assert.equal((await fetch(base + route + 'api/events')).status, 401)
     const api = base + route + 'api/' + name
     assert.equal((await post(api, undefined)).status, 401)
-    assert.equal((await post(api, undefined, { cookie: 'frag16_admin=bogus' })).status, 401)
+    assert.equal((await post(api, undefined, { cookie: 'nostalgia_admin=bogus' })).status, 401)
     assert.equal((await post(api, undefined, { ...headers, origin: 'https://other.example' })).status, 403)
     assert.equal((await post(api, undefined, headers)).status, 200)
     assert.doesNotMatch(await (await fetch(base + route, { headers })).text(), /Unlock admin/)

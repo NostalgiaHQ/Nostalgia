@@ -6,7 +6,7 @@ import { test, type TestContext } from 'node:test'
 import { gameFiles, hasGameData, isFile } from '../src/games/cs16/game-folder.ts'
 
 const tempFolder = (t: TestContext): string => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-game-folder-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-game-folder-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   return dir
 }

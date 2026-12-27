@@ -1,12 +1,12 @@
 {
-  "name": "frag16-client",
-  "productName": "Frag16",
+  "name": "nostalgia-client",
+  "productName": "Nostalgia",
   "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "description": "Frag16's game client: Counter-Strike 1.6 servers from frag16.com's list, played in Frag16's WebAssembly engine",
-  "author": "Frag16",
+  "description": "Nostalgia's game client: Counter-Strike 1.6 servers from frag16.com's list, played in Nostalgia's WebAssembly engine",
+  "author": "Nostalgia",
   "main": "dist/main.mjs",
   "scripts": {
     "build": "tsx scripts/build.ts",
@@ -24,8 +24,8 @@
     "typescript": "6.0.3"
   },
   "build": {
-    "appId": "app.frag16.client",
-    "productName": "Frag16",
+    "appId": "app.nostalgia.client",
+    "productName": "Nostalgia",
     "files": [
       "dist/**/*"
     ],
@@ -34,9 +34,9 @@
     },
     "protocols": [
       {
-        "name": "Frag16 server",
+        "name": "Nostalgia server",
         "schemes": [
-          "frag16"
+          "nostalgia"
         ]
       }
     ],
@@ -50,16 +50,16 @@
       "target": "dmg",
       "category": "public.app-category.action-games",
       "identity": "-",
-      "artifactName": "frag16-client-macos-arm64.${ext}"
+      "artifactName": "nostalgia-client-macos-arm64.${ext}"
     },
     "win": {
       "target": "nsis",
-      "artifactName": "frag16-client-windows-x64.${ext}"
+      "artifactName": "nostalgia-client-windows-x64.${ext}"
     },
     "linux": {
       "target": "AppImage",
       "category": "Game",
-      "artifactName": "frag16-client-linux-x64.${ext}"
+      "artifactName": "nostalgia-client-linux-x64.${ext}"
     }
   }
 }

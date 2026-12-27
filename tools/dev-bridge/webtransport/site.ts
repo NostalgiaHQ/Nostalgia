@@ -15,14 +15,14 @@ createServer((req, res) => {
   const path = new URL(req.url ?? "/", "http://local").pathname;
   if (path === "/local" || path === "/docker") {
     const port = path === "/docker" ? 27117 : 27116;
-    return void fetch(`http://127.0.0.1:${port}/servers/27115/frag16/status?nonce=abcdefghijklmnopqrstuvwxyz`)
+    return void fetch(`http://127.0.0.1:${port}/servers/27115/nostalgia/status?nonce=abcdefghijklmnopqrstuvwxyz`)
       .then((r) => r.text())
       .then(
         (text) => res.end(text),
         () => res.writeHead(502).end(),
       );
   }
-  if (path === "/done") return res.end("Frag16 WebTransport test finished. You can close this tab.");
+  if (path === "/done") return res.end("Nostalgia WebTransport test finished. You can close this tab.");
   if (path !== "/" && path !== "/page.js" && !/^\/build\/(?:engine|files)\/[a-zA-Z0-9_/-]+\.(?:wasm|pk3)$/.test(path))
     return res.writeHead(404).end();
   res.setHeader(

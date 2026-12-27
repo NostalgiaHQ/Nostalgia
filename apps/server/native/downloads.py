@@ -25,7 +25,7 @@ def fetch(cache, name, url, digest):
         return target
     failures = []
     for address in addresses(url):
-        request = urllib.request.Request(address, headers={'User-Agent': 'frag16-build'})
+        request = urllib.request.Request(address, headers={'User-Agent': 'nostalgia-build'})
         try:
             with urllib.request.urlopen(request, timeout=120) as response:
                 data = response.read()

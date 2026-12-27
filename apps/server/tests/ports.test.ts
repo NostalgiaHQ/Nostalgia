@@ -13,15 +13,15 @@ import {
 } from '../src/shared/ports.ts'
 
 const others = [
-  { name: 'Frag16 Classic', port: 27015 },
-  { name: 'Frag16 War3FT', port: 27016 }
+  { name: 'Nostalgia Classic', port: 27015 },
+  { name: 'Nostalgia War3FT', port: 27016 }
 ]
 
 test("a server's port is a whole number from 1024 to 65535, not the page's, and no other server's", () => {
   assert.match(portProblem(27023, others, 8080) ?? '', /reserved/)
   assert.equal(nextPort([], 8080, 27015, 27015), 27016)
   assert.equal(portProblem(27017, others, 8080), undefined)
-  assert.equal(portProblem(27016, others, 8080), 'Frag16 War3FT uses 27016.')
+  assert.equal(portProblem(27016, others, 8080), 'Nostalgia War3FT uses 27016.')
   assert.equal(portProblem(8080, others, 8080), "8080 is this page's own port.")
   for (const port of [80, 1023, 65536, 27015.5, Number.NaN])
     assert.equal(portProblem(port, others, 8080), 'Use a port from 1024 to 65535.')

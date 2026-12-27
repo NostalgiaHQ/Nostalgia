@@ -2,8 +2,8 @@
 
 public plugin_init()
 {
-	register_plugin("Frag16 Server bots", "1.0", "Frag16 Server")
-	server_print("[Frag16] Bot markers ready")
+	register_plugin("Nostalgia Server bots", "1.0", "Nostalgia Server")
+	server_print("[Nostalgia] Bot markers ready")
 }
 
 public client_putinserver(id)

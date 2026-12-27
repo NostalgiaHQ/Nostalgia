@@ -123,7 +123,7 @@ const STOPPING = 5000
 function privateFolder(): string {
   for (const base of ['/dev/shm', os.tmpdir()]) {
     try {
-      return fs.mkdtempSync(path.join(base, 'frag16-steam-'))
+      return fs.mkdtempSync(path.join(base, 'nostalgia-steam-'))
     } catch {
       // Not on this system, or not writable.
     }

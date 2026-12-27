@@ -3,7 +3,7 @@
 // it is tested without a server, timers or the engine.
 
 /**
- * One look at the server's player count, as the play page reads it from Frag16 Server's server.json. Bots count as
+ * One look at the server's player count, as the play page reads it from Nostalgia Server's server.json. Bots count as
  * players, but YaPB always keeps one slot free for a person (yb_autovacate), so a full count is full of people.
  */
 export type SlotCount = {
@@ -17,7 +17,7 @@ export type SlotCount = {
 export type TryResult = "joined" | "refused";
 
 export type WaitPolicy = {
-  /** Between looks at the player count. Frag16 Server refreshes it every 2 s, without asking the game server more. */
+  /** Between looks at the player count. Nostalgia Server refreshes it every 2 s, without asking the game server more. */
   lookMs: number;
   /** The pause after the first refused try; each refusal after it waits `factor` times longer, up to `maxMs`. */
   firstMs: number;

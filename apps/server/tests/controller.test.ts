@@ -15,7 +15,7 @@ import { createUpdates } from '../src/main/updates.ts'
 import { channels } from '../src/shared/types.ts'
 
 function host(extra: Partial<Host> = {}): Host {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-controller-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-controller-'))
   return {
     root: path.join(folder, 'engine'),
     file: path.join(folder, 'server.json'),
@@ -29,7 +29,7 @@ test('the controller hands the host the address and log lines as text to copy', 
   const controller = createController(host())
   assert.equal(controller.handlers.copy('address'), `127.0.0.1:${defaults().port}`)
   const text = String(controller.handlers.copy('logs'))
-  assert.match(text, /Frag16 Server initialized\./)
+  assert.match(text, /Nostalgia Server initialized\./)
   assert.equal(text.split('\n').length, controller.server.logs.length)
 })
 
@@ -53,7 +53,7 @@ test('a host with no folder picker keeps the game data it started with', async (
 })
 
 test('the game data found without asking is used only when nothing was saved', () => {
-  const found = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-game-'))
+  const found = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-game-'))
   assert.equal(createController(host({ defaultFolder: found })).settings().folder, found)
   const saved = host({ defaultFolder: found })
   fs.writeFileSync(saved.file, JSON.stringify({ ...defaults(), folder: '' }))
@@ -110,7 +110,7 @@ test("another server's port is asked about only when the port changes", () => {
 
 /** A stand-in for SteamCMD, run by Node: it reports progress, then writes the files that make a game folder. */
 function fakeSteam(): string[] {
-  const script = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-steamcmd-')), 'steamcmd.cjs')
+  const script = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-steamcmd-')), 'steamcmd.cjs')
   fs.writeFileSync(
     script,
     `
@@ -186,7 +186,7 @@ async function until(condition: () => boolean): Promise<void> {
   }
 }
 
-const online = { name: 'Frag16 Classic', map: 'de_dust2', players: 0, bots: 0, slots: 16 }
+const online = { name: 'Nostalgia Classic', map: 'de_dust2', players: 0, bots: 0, slots: 16 }
 
 test('only a server set to be listed goes on frag16.com, while it is online', async () => {
   const registry = await fakeRegistry()
@@ -239,7 +239,7 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
     finished: () => Promise.resolve()
   } as unknown as Parameters<typeof createController>[0]['services']
   const arena = host({ registry: registry.url, version: '0.1.0', services, directDir: os.tmpdir() })
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-quake3-'))
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-quake3-'))
   fs.mkdirSync(path.join(folder, 'demoq3'))
   fs.writeFileSync(path.join(folder, 'demoq3', 'pak0.pk3'), '')
   fs.writeFileSync(
@@ -299,7 +299,7 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
 async function listedServer() {
   const registry = await fakeRegistry()
   const setup = host({ registry: registry.url, version: '0.1.0' })
-  const pack = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-pack-'))
+  const pack = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-pack-'))
   fs.mkdirSync(path.join(pack, 'cstrike', 'maps'), { recursive: true })
   fs.writeFileSync(path.join(pack, 'cstrike', 'maps', 'csgo_mirage.bsp'), 'mirage')
   const port = await freePort()

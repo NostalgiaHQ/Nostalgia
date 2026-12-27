@@ -1,9 +1,9 @@
 // What the game mode checks (csdm/, gungame/) share: every plugin running, and fake clients that join a team, spawn,
 // die and come back. Each runs a frame of its own every server frame, as bot plugins' bots do.
-#if defined _frag16_check_game_included
+#if defined _nostalgia_check_game_included
 	#endinput
 #endif
-#define _frag16_check_game_included
+#define _nostalgia_check_game_included
 
 #include <amxmodx>
 #include <cstrike>

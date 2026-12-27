@@ -1,16 +1,16 @@
 // What the map change checks (mapchange/, mapchange_csdm/) share. Each changes to the map it runs on, the only one the
 // checks' game data has, so it marks the change and stays quiet on the map after it.
-#if defined _frag16_check_mapchange_included
+#if defined _nostalgia_check_mapchange_included
 	#endinput
 #endif
-#define _frag16_check_mapchange_included
+#define _nostalgia_check_mapchange_included
 
 #include <amxmodx>
 #include <fakemeta>
 #include "check.inc"
 #include "check_game.inc"
 
-#define CHANGED "frag16_map_changed"
+#define CHANGED "nostalgia_map_changed"
 
 new g_First, g_Second
 
@@ -30,8 +30,8 @@ stock mark_change()
 // One player a side, who count as real ones.
 stock add_players()
 {
-	g_First = check_add_bot("Frag16 Server T")
-	g_Second = check_add_bot("Frag16 Server CT")
+	g_First = check_add_bot("Nostalgia Server T")
+	g_Second = check_add_bot("Nostalgia Server CT")
 	set_task(0.5, "join_teams")
 }
 
@@ -39,16 +39,16 @@ public join_teams()
 {
 	if (g_First) check_join(g_First, "1")
 	if (g_Second) check_join(g_Second, "2")
-	callfunc_begin("frag16_mapchange_force", "frag16_mapchange.amxx")
+	callfunc_begin("nostalgia_mapchange_force", "nostalgia_mapchange.amxx")
 	callfunc_end()
 }
 
-// As Frag16 Server sends it, with the map's time up in `seconds`.
+// As Nostalgia Server sends it, with the map's time up in `seconds`.
 stock schedule_change(seconds, bool:continuous)
 {
 	new map[32]
 	get_mapname(map, charsmax(map))
-	server_cmd("frag16_rotation %s %d %d", map, get_systime() + seconds, continuous)
+	server_cmd("nostalgia_rotation %s %d %d", map, get_systime() + seconds, continuous)
 }
 
 stock Float:moved(id, const Float:from[3])

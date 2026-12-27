@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { engineModules } from "@frag16/protocol";
+import { engineModules } from "@nostalgia/protocol";
 import { isMapFile, missingFiles, overall, planJoin } from "./plan";
 
 const h = (c: string) => c.repeat(64);
@@ -14,7 +14,7 @@ const manifest = {
     { path: "valve/halflife.wad", size: 40, sha256: h("d") },
     { path: "cstrike/gfx/env/desup.tga", size: 30, sha256: h("e") },
   ],
-  custom: [{ path: "cstrike/sound/frag16/headshot9.wav", size: 70, sha256: h("f") }],
+  custom: [{ path: "cstrike/sound/nostalgia/headshot9.wav", size: 70, sha256: h("f") }],
 };
 
 describe("a new map for a running engine", () => {
@@ -27,7 +27,7 @@ describe("a new map for a running engine", () => {
     ]);
     expect(missingFiles(planJoin(manifest, new Set()).items, written).map((i) => i.target)).toEqual([
       { kind: "file", path: "cstrike/maps/de_dust2.bsp" },
-      { kind: "file", path: "cstrike/sound/frag16/headshot9.wav" },
+      { kind: "file", path: "cstrike/sound/nostalgia/headshot9.wav" },
       { kind: "file", path: "valve/halflife.wad" },
       { kind: "file", path: "cstrike/gfx/env/desup.tga" },
     ]);
@@ -48,12 +48,12 @@ describe("join plan", () => {
     ]);
     expect(plan.items.filter((i) => i.stage === "map").map((i) => i.target)).toEqual([
       { kind: "file", path: "cstrike/maps/de_dust2.bsp" },
-      { kind: "file", path: "cstrike/sound/frag16/headshot9.wav" },
+      { kind: "file", path: "cstrike/sound/nostalgia/headshot9.wav" },
       { kind: "file", path: "valve/halflife.wad" },
       { kind: "file", path: "cstrike/gfx/env/desup.tga" },
     ]);
     expect(plan.items.find((i) => i.sha256 === h("f"))?.url).toBe(
-      `custom/cstrike/sound/frag16/headshot9.wav?h=${h("f")}`,
+      `custom/cstrike/sound/nostalgia/headshot9.wav?h=${h("f")}`,
     );
   });
 

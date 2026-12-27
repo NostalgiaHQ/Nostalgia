@@ -1,7 +1,7 @@
-// CSDM (deathmatch), Frag16 Server's own. No rounds: players come back a second after they die, protected for two
+// CSDM (deathmatch), Nostalgia Server's own. No rounds: players come back a second after they die, protected for two
 // seconds, with free guns of their choice, full armour and grenades, as the game library's deathmatch settings below
-// and this plugin make it. No bomb, no buying. The host chooses whether everyone is an enemy (mp_freeforall), as Frag16
-// Server writes it to amxx.cfg; then players come back at spawns away from the others (frag16_spawns.inc).
+// and this plugin make it. No bomb, no buying. The host chooses whether everyone is an enemy (mp_freeforall), as Nostalgia
+// Server writes it to amxx.cfg; then players come back at spawns away from the others (nostalgia_spawns.inc).
 //
 // The web HUD (apps/web/lib/game/match/csdm.ts) picks the guns on its own screen and sends them with
 // "csdm_guns <primary> <pistol>" (csdm.inc's names, "-" for none); it gets each spawn, the protection and the wait to
@@ -13,8 +13,8 @@
 #include <fakemeta>
 #include <hamsandwich>
 #include "csdm.inc"
-#include "frag16_spawns.inc"
-#include "frag16_weapons.inc"
+#include "nostalgia_spawns.inc"
+#include "nostalgia_weapons.inc"
 
 #define MAXPLAYERS 32
 #define TASK_PROTECT 4200
@@ -47,7 +47,7 @@ new g_MsgStatusValue
 
 public plugin_init()
 {
-	register_plugin("CSDM", "1.0", "Frag16 Server")
+	register_plugin("CSDM", "1.0", "Nostalgia Server")
 	g_MsgStatusValue = get_user_msgid("StatusValue")
 	RegisterHam(Ham_Spawn, "player", "spawned", 1)
 	RegisterHam(Ham_Killed, "player", "killed", 1)
@@ -73,10 +73,10 @@ public plugin_cfg()
 	set_cvar_string("mp_item_staytime", "10")
 	set_cvar_string("mp_free_armor", "2")
 	set_cvar_string("mp_refill_bpammo_weapons", "3")
-	server_print("[Frag16] CSDM ready")
+	server_print("[Nostalgia] CSDM ready")
 }
 
-// The guns are free: nothing is for sale, whatever buy time Frag16 Server's Settings tab sends a running server.
+// The guns are free: nothing is for sale, whatever buy time Nostalgia Server's Settings tab sends a running server.
 public CS_OnBuyAttempt(id, item)
 {
 	return PLUGIN_HANDLED
@@ -97,7 +97,7 @@ public client_putinserver(id)
 public send_mode(task)
 {
 	new id = task - TASK_MODE
-	if (is_user_connected(id) && frag16_web_hud(id)) send(id, SLOT_FREE_FOR_ALL, get_cvar_num("mp_freeforall"))
+	if (is_user_connected(id) && nostalgia_web_hud(id)) send(id, SLOT_FREE_FOR_ALL, get_cvar_num("mp_freeforall"))
 }
 
 public client_disconnected(id)
@@ -121,7 +121,7 @@ public spawned(id)
 		g_Pistol[id] = random(sizeof(DM_PISTOL))
 	}
 	arm(id)
-	if (frag16_web_hud(id)) {
+	if (nostalgia_web_hud(id)) {
 		send(id, SLOT_FREE_FOR_ALL, get_cvar_num("mp_freeforall"))
 		send(id, SLOT_RESPAWN, 0)
 		send(id, SLOT_PROTECT, 1)
@@ -133,7 +133,7 @@ public spawned(id)
 
 public killed(id)
 {
-	if (frag16_web_hud(id)) send(id, SLOT_RESPAWN, RESPAWN_SECONDS)
+	if (nostalgia_web_hud(id)) send(id, SLOT_RESPAWN, RESPAWN_SECONDS)
 	unprotect(TASK_PROTECT + id)
 }
 
@@ -143,7 +143,7 @@ public unprotect(task)
 	remove_task(task)
 	if (!g_Protected[id]) return
 	g_Protected[id] = false
-	if (is_user_connected(id) && frag16_web_hud(id)) send(id, SLOT_PROTECT, 0)
+	if (is_user_connected(id) && nostalgia_web_hud(id)) send(id, SLOT_PROTECT, 0)
 }
 
 // Firing ends the protection, as mp_respawn_immunity_force_unset 2 does in the game.
@@ -160,13 +160,13 @@ arm(id)
 	new name[24]
 	if (g_Pistol[id] >= 0) formatex(name, charsmax(name), "weapon_%s", DM_PISTOL[g_Pistol[id]])
 	else copy(name, charsmax(name), cs_get_user_team(id) == CS_TEAM_T ? "weapon_glock18" : "weapon_usp")
-	frag16_give(id, name)
+	nostalgia_give(id, name)
 	give_item(id, "weapon_hegrenade")
 	give_item(id, "weapon_flashbang")
 	give_item(id, "weapon_flashbang")
 	if (g_Primary[id] >= 0) {
 		formatex(name, charsmax(name), "weapon_%s", DM_PRIMARY[g_Primary[id]])
-		frag16_give(id, name)
+		nostalgia_give(id, name)
 	}
 	engclient_cmd(id, name)
 }
@@ -196,7 +196,7 @@ choose(id, primary, pistol)
 
 send(id, slot, value)
 {
-	frag16_send_slot(id, g_MsgStatusValue, slot, value)
+	nostalgia_send_slot(id, g_MsgStatusValue, slot, value)
 }
 
 // ---- The regular game's menus ----

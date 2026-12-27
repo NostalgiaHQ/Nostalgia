@@ -1,10 +1,10 @@
 // Reporting for the runtime checks in this folder. tests/amxx-runtime.ts starts a headless server with these plugins
 // and reads the lines: every check announces itself with check_expect() in plugin_init, then reports once. The first
 // check_expect() also names the plugin file (see check_loaded), so a plugin that never loads fails the run.
-#if defined _frag16_check_included
+#if defined _nostalgia_check_included
 	#endinput
 #endif
-#define _frag16_check_included
+#define _nostalgia_check_included
 
 // Names this plugin's file once. A plugin with no checks of its own calls it from plugin_init.
 stock check_loaded()

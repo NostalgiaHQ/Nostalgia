@@ -22,7 +22,7 @@ import { pictureFileProblem, pictureMeta } from '../src/renderer/view.ts'
 import { writeSprite } from '../src/shared/sprite.ts'
 
 const temp = (t: test.TestContext) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-advert-picture-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-advert-picture-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   return dir
 }
@@ -132,7 +132,7 @@ test("a server installs the host's own sprite in place of the placeholder", t =>
   installAdvert(root, addons, bundle, true, [], false, own)
   const name = spriteName(own)
   assert.deepEqual(new Uint8Array(fs.readFileSync(path.join(root, 'cstrike/sprites', name))), own)
-  const config = fs.readFileSync(path.join(addons, 'amxmodx/configs/frag16_advert.ini'), 'utf8')
+  const config = fs.readFileSync(path.join(addons, 'amxmodx/configs/nostalgia_advert.ini'), 'utf8')
   assert.match(config, new RegExp(`sprite sprites/${name}`))
   assert.match(config, /size 16 8/)
   // Back to the placeholder: the host's sprite file is removed from the server.

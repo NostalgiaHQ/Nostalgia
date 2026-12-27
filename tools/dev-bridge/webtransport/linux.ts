@@ -11,7 +11,7 @@ const launch = plainLaunch(
     gameDir: "/game",
     port: 27115,
     map: "de_dust2",
-    name: "Frag16 WebTransport",
+    name: "Nostalgia WebTransport",
     slots: 12,
     rules: defaultRules(),
     bots: { ...defaultBots(), enabled: true, fill: 3 },

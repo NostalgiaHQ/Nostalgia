@@ -153,7 +153,7 @@ footer.w{padding-block:36px 60px}
   <div class="boxes two">
     <div class="box"><h3>What Play offers</h3>
       <div class="menus">
-        <div><p class="cap">Counter-Strike 1.6, as today</p><div class="menu"><span>Play on web</span><span>Play on downloaded client</span><small>No client yet? Download Frag16 ▸</small></div></div>
+        <div><p class="cap">Counter-Strike 1.6, as today</p><div class="menu"><span>Play on web</span><span>Play on downloaded client</span><small>No client yet? Download Nostalgia ▸</small></div></div>
         <div><p class="cap">Quake III Arena</p><div class="menu"><span>Play on web</span><span>Copy the address for ioquake3</span><small>Needs your own copy of the same game files.</small></div></div>
       </div>
       <p>Our desktop client plays Counter-Strike only, so a Quake server doesn't offer it.</p></div>
@@ -196,8 +196,8 @@ const row=(s,both)=>{const[g,name,mode,map,ad,n,bots,slots]=s;const at=n+bots;re
  <button class="b go" type="button">▶ Play ▾</button></div>`};
 const table=(g,both)=>`<div><div class="r h"><span>Server / Mode</span><span>Map</span><span>Address</span><span>Players ▼</span><span></span></div>${of(g).map(s=>row(s,both)).join('')}</div>`;
 const filters=g=>`<div class="filters"><input type="search" placeholder="Search servers, maps or modes" aria-label="Search (drawn only)"><label>Mode <select><option>All modes</option>${(g==='all'?[...GAME.cs.modes,...GAME.q3.modes]:GAME[g].modes).map(m=>`<option>${MODE[m]}</option>`).join('')}</select></label><label><input type="checkbox"> Hide empty</label><label><input type="checkbox"> Hide full</label></div>`;
-const siteBar=`<div class="top"><span class="brand">FRAG<em>16</em></span><div class="tabs"><span>Home</span><span class="on">Servers</span><span>Downloads</span><span>Docs</span></div></div>`;
-const JOIN={cs:"Press <b>Play</b> to play in this tab or open Frag16's game client. Any Xash3D client joins too: copy the address and type <code>connect</code> and the address in its console.",
+const siteBar=`<div class="top"><span class="brand">NOSTALGIA</span><div class="tabs"><span>Home</span><span class="on">Servers</span><span>Downloads</span><span>Docs</span></div></div>`;
+const JOIN={cs:"Press <b>Play</b> to play in this tab or open Nostalgia's game client. Any Xash3D client joins too: copy the address and type <code>connect</code> and the address in its console.",
  q3:'Press <b>Play</b> to play in this tab, with nothing to install. Or copy the address and type <code>connect</code> and the address in ioquake3.'};
 const HOST={cs:'Choose <b>Internet, listed publicly</b> and forward the game port. It shows up here once the site reaches it.',q3:'Add a Quake III Arena server in your container and list it publicly. It is announced here and on ioquake3’s own server list.'};
 const help=g=>`<div class="help"><div class="panel"><div class="ph-head"><b>Join a ${g==='q3'?'Quake III Arena':'Counter-Strike'} server</b></div><p>${JOIN[g]}</p></div><div class="panel"><div class="ph-head"><b>List your server</b></div><p>${HOST[g]}</p></div></div>`;

@@ -1,16 +1,16 @@
 {
-  "name": "@frag16/registry",
+  "name": "@nostalgia/registry",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run build -w @frag16/site && wrangler dev --test-scheduled",
-    "deploy": "npm run build -w @frag16/site && wrangler deploy",
+    "dev": "npm run build -w @nostalgia/site && wrangler dev --test-scheduled",
+    "deploy": "npm run build -w @nostalgia/site && wrangler deploy",
     "migrate": "wrangler d1 migrations apply frag16 --remote",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
-    "@frag16/protocol": "0.1.0",
+    "@nostalgia/protocol": "0.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

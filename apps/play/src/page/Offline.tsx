@@ -1,4 +1,4 @@
-// The play page when there is no game to join: the server is stopped, or Frag16 Server didn't answer. Looks like the
+// The play page when there is no game to join: the server is stopped, or Nostalgia Server didn't answer. Looks like the
 // game screen's end window.
 import { LogoIcon } from "@/components/Icons";
 import type { GameExit } from "@/components/game/GameScreen";

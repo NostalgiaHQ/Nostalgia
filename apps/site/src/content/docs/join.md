@@ -1,16 +1,16 @@
 ---
 title: Join a server
-description: Frag16's game client, another Xash3D client, or the browser, and how to connect to a server by its address.
+description: Nostalgia's game client, another Xash3D client, or the browser, and how to connect to a server by its address.
 order: 1
 ---
 
 On [Servers](/servers/), press **Play** on a server and pick how to play:
 
 - **Play on web**, when available, plays it in this browser tab, with nothing to install ([below](#in-the-browser)).
-- **Play on downloaded client** opens it in [Frag16's game client](/docs/client/), which reaches the server directly.
+- **Play on downloaded client** opens it in [Nostalgia's game client](/docs/client/), which reaches the server directly.
   The client gets the game files on its first run and joins the server, nothing else to set up.
 
-Frag16 servers run on [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), an open engine for Half-Life games, so any
+Nostalgia servers run on [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), an open engine for Half-Life games, so any
 Xash3D client joins them too. Steam's Counter-Strike 1.6 can't join Xash3D servers.
 
 ## With another Xash3D client

@@ -11,7 +11,7 @@ new bool:g_OverrideCenter, Float:g_CenterSeen[3], HamHook:g_CenterPost
 
 public plugin_init()
 {
-	register_plugin("Check: hamsandwich", "1.0", "Frag16 Server")
+	register_plugin("Check: hamsandwich", "1.0", "Nostalgia Server")
 	check_expect("hamsandwich entity argument")
 	check_expect("hamsandwich integer argument")
 	check_expect("hamsandwich float argument")

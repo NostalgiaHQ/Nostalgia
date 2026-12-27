@@ -1,4 +1,4 @@
-// What the README shows: its three screenshot sections (Docker's control page, Frag16 Server's desktop app and Frag16's
+// What the README shows: its three screenshot sections (Docker's control page, Nostalgia Server's desktop app and Nostalgia's
 // game client), each a slideshow with a thumbnail of every picture beside it, and the three cards under Installation.
 // The pictures are the site's own (apps/site/src/assets/shots), so the README and frag16.com show the same screens.
 
@@ -85,7 +85,7 @@ export const SECTIONS: Section[] = [
   {
     id: "server-app",
     heading: "Server app",
-    alt: "Frag16 Server's desktop app on Windows, macOS and Linux: the Server tab, Plugins and Bots",
+    alt: "Nostalgia Server's desktop app on Windows, macOS and Linux: the Server tab, Plugins and Bots",
     stage: 4 / 3,
     thumb: 4 / 3,
     columns: 1,
@@ -96,7 +96,7 @@ export const SECTIONS: Section[] = [
         label: "Server",
         tag: "Windows",
         text: "Online on de_dust2 with 12 bots: uptime, the next map and the console",
-        frame: { kind: "window", os: "Windows", title: "Frag16 Server" },
+        frame: { kind: "window", os: "Windows", title: "Nostalgia Server" },
       },
       {
         id: "plugins",
@@ -104,7 +104,7 @@ export const SECTIONS: Section[] = [
         label: "Plugins",
         tag: "macOS",
         text: "Ultimate Sounds, StatsX, vote kick and the game modes, one switch each",
-        frame: { kind: "window", os: "macOS", title: "Frag16 Server", inset: true },
+        frame: { kind: "window", os: "macOS", title: "Nostalgia Server", inset: true },
       },
       {
         id: "bots",
@@ -112,14 +112,14 @@ export const SECTIONS: Section[] = [
         label: "Bots",
         tag: "Linux",
         text: "Bots fill the server to 12 and leave as people join; their skill and team",
-        frame: { kind: "window", os: "Linux", title: "Frag16 Server" },
+        frame: { kind: "window", os: "Linux", title: "Nostalgia Server" },
       },
     ],
   },
   {
     id: "client",
     heading: "Game client",
-    alt: "Frag16's game client: profiles, a profile's settings and frag16.com's servers, then Classic, Zombie Plague and Warcraft 3 in game",
+    alt: "Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Classic, Zombie Plague and Warcraft 3 in game",
     stage: 16 / 10,
     thumb: 16 / 10,
     columns: 2,
@@ -130,7 +130,7 @@ export const SECTIONS: Section[] = [
         label: "Who's playing?",
         tag: "macOS",
         text: "Each player on the computer has a profile: pick yours, then Next",
-        frame: { kind: "window", os: "macOS", title: "Frag16" },
+        frame: { kind: "window", os: "macOS", title: "Nostalgia" },
       },
       {
         id: "profile-settings",
@@ -138,7 +138,7 @@ export const SECTIONS: Section[] = [
         label: "Profile settings",
         tag: "Linux",
         text: "A profile's spray, crosshair, controls and graphics",
-        frame: { kind: "window", os: "Linux", title: "Frag16" },
+        frame: { kind: "window", os: "Linux", title: "Nostalgia" },
       },
       {
         id: "servers",
@@ -146,7 +146,7 @@ export const SECTIONS: Section[] = [
         label: "Servers",
         tag: "Windows",
         text: "Every server on frag16.com, by game mode, with its ping",
-        frame: { kind: "window", os: "Windows", title: "Frag16" },
+        frame: { kind: "window", os: "Windows", title: "Nostalgia" },
       },
       {
         id: "classic-mega-kill",
@@ -263,8 +263,8 @@ export const CARDS: Card[] = [
     row: "install",
     href: "docs/server-app.md",
     kicker: "Windows · macOS · Linux",
-    title: "Frag16 Server app",
-    alt: "Frag16 Server app for Windows, macOS and Linux: host from your own computer. Downloads and guide",
+    title: "Nostalgia Server app",
+    alt: "Nostalgia Server app for Windows, macOS and Linux: host from your own computer. Downloads and guide",
     ...INSTALL,
     shot: "apps/server-macos.webp",
     focus: { x: 0, y: 0, width: 0.66 },
@@ -274,8 +274,8 @@ export const CARDS: Card[] = [
     row: "install",
     href: "docs/client-app.md",
     kicker: "Windows · macOS · Linux",
-    title: "Frag16 game client",
-    alt: "Frag16's game client for Windows, macOS and Linux: play any server on frag16.com. Downloads and guide",
+    title: "Nostalgia game client",
+    alt: "Nostalgia's game client for Windows, macOS and Linux: play any server on frag16.com. Downloads and guide",
     ...INSTALL,
     shot: "game/classic-mega-kill.webp",
     focus: { x: 0.05, y: 0, width: 0.9 },
@@ -298,7 +298,7 @@ export const CARDS: Card[] = [
     href: "docs/updating-and-settings.md",
     kicker: "New releases · Variables",
     title: "Updating and settings",
-    alt: "Updating and settings: how Frag16 Server tells you about a new release, how to update, and the container's variables",
+    alt: "Updating and settings: how Nostalgia Server tells you about a new release, how to update, and the container's variables",
     ...GUIDE,
     shot: "control/server.webp",
     focus: { x: 0.3, y: 0, width: 0.7 },

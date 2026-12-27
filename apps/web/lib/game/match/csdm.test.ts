@@ -32,7 +32,7 @@ import { MatchStore } from "./store";
 
 const plugins = join(import.meta.dirname, "../../../../server/native/plugins");
 const guns = readFileSync(join(plugins, "csdm.inc"), "utf8");
-const plugin = readFileSync(join(plugins, "frag16_csdm.sma"), "utf8");
+const plugin = readFileSync(join(plugins, "nostalgia_csdm.sma"), "utf8");
 
 /** A list of names in csdm.inc. */
 const list = (name: string) =>

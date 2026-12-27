@@ -1,4 +1,4 @@
-// Moves Frag16 to newer engine builds, by hand. FWGS keeps only its latest build, so Frag16 keeps the ones it was tested
+// Moves Nostalgia to newer engine builds, by hand. FWGS keeps only its latest build, so Nostalgia keeps the ones it was tested
 // with on a release of its own, and src/main/engine-pin.ts names their sizes and SHA-256. This gathers FWGS's current
 // builds and their source code (the GPL asks for both), puts them on a new pre-release, writes the pin
 // and copies the release to the backup:
@@ -20,7 +20,7 @@ import { isEntry } from './entry.ts'
 import { pinned } from './pinned.ts'
 
 const PIN_FILE = path.join(import.meta.dirname, '../src/main/engine-pin.ts')
-const REPOSITORY = 'TautvydasDerzinskas/Frag16'
+const REPOSITORY = 'NostalgiaHQ/Nostalgia'
 const ENGINE = 'FWGS/xash3d-fwgs'
 const CLIENT = 'FWGS/cs16-client'
 /** FWGS/cs16-client's names for its CI artifacts, which hold the files of its release. */
@@ -82,7 +82,7 @@ function source(repo: string, commit: string, folder: string, work: string, extr
 }
 
 const notes = (engine: string, client: string) =>
-  `The Xash3D engine and Counter-Strike server module Frag16 Server installs, built by FWGS and unchanged. This is not a version of Frag16: [get Frag16 here](https://github.com/${REPOSITORY}/releases/latest).
+  `The Xash3D engine and Counter-Strike server module Nostalgia Server installs, built by FWGS and unchanged. This is not a version of Nostalgia: [get Nostalgia here](https://github.com/${REPOSITORY}/releases/latest).
 
 - Engine: [${ENGINE}](https://github.com/${ENGINE}) at \`${engine}\`
 - CS server module and YaPB: [${CLIENT}](https://github.com/${CLIENT}) at \`${client}\`
@@ -98,7 +98,7 @@ async function main(): Promise<void> {
   const [date] = positionals
   if (!date || !/^\d{4}-\d\d-\d\d$/.test(date))
     throw Error('Usage: npm run pin:engine -- <yyyy-mm-dd> [--client-run <run id>] [--dry-run]')
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-pin-'))
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-pin-'))
   try {
     const folder = path.join(work, 'files')
     fs.mkdirSync(folder)

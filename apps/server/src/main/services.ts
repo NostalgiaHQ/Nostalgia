@@ -8,9 +8,9 @@ import { listenOnGamePort, type GamePortHandlers } from './game-port.ts'
 import type { PlayContext } from '../web/play.ts'
 import { DEFAULT_SERVICES_PORT, PORT_MAX, PORT_MIN } from '../shared/ports.ts'
 
-export function servicesPort(raw = process.env.FRAG16_SERVICES_PORT) {
+export function servicesPort(raw = process.env.NOSTALGIA_SERVICES_PORT) {
   const port = Number(raw ?? DEFAULT_SERVICES_PORT)
-  if (!Number.isInteger(port) || port < PORT_MIN || port > PORT_MAX) throw Error('Invalid FRAG16_SERVICES_PORT')
+  if (!Number.isInteger(port) || port < PORT_MIN || port > PORT_MAX) throw Error('Invalid NOSTALGIA_SERVICES_PORT')
   return port
 }
 

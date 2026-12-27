@@ -23,12 +23,12 @@ export async function download(kind: Download, task: () => Promise<Snapshot>): P
 
 /** Installs the engine, or updates the one that is there. */
 const engineTask = (): Promise<Snapshot> =>
-  current().installed ? window.frag16.updateEngine() : window.frag16.install()
+  current().installed ? window.nostalgia.updateEngine() : window.nostalgia.install()
 
 export const installEngine = (): Promise<void> => download('engine', engineTask)
 
 /** Asks for the folder with the game's files and saves it. Cancelling the choice changes nothing. */
 export async function chooseFolder(): Promise<void> {
-  const folder = await window.frag16.browse()
-  if (folder) apply(await window.frag16.save({ ...current().settings, folder }))
+  const folder = await window.nostalgia.browse()
+  if (folder) apply(await window.nostalgia.save({ ...current().settings, folder }))
 }

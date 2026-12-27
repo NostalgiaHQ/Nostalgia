@@ -1,9 +1,9 @@
 // The HUD's radar (design/hud-radar-map.html, B for size, look and marks): teammates from the server's Radar messages
-// and, for terrorists, the bomb, over a picture of the map (@frag16/protocol/radar), all turned and moved with the
+// and, for terrorists, the bomb, over a picture of the map (@nostalgia/protocol/radar), all turned and moved with the
 // camera (engine/view). A map without a picture gets a survey grid fixed to the map instead, and the bomb's end shows
 // where it was planted (design/radar-extras.html, 1A and 3C). On Zombie Plague it goes dark with the map, and green or
 // bloody for its zombies (design/radar-zombie.html, 1B and 2D). Pure, so it is unit tested.
-import { type RadarPlacement, radarPixel } from "@frag16/protocol/radar";
+import { type RadarPlacement, radarPixel } from "@nostalgia/protocol/radar";
 import type { View } from "../engine/view";
 import { isZombie, type Zombie } from "./zombie";
 

@@ -21,7 +21,7 @@ export const builds: Readonly<Record<string, Build>> = {
 export const build: Build | undefined = builds[process.platform + '-' + process.arch]
 
 /** The file in an engine folder that names the engine release it came from. */
-export const RELEASE_FILE = '.frag16-engine-release'
+export const RELEASE_FILE = '.nostalgia-engine-release'
 
 export function installed(root: string): boolean {
   return (
@@ -45,7 +45,7 @@ export function clientFiles(gameLibrary: string): string[] {
 }
 
 /**
- * Downloads a pinned file from Frag16's engine release, or else from its backup. A file other than the one pinned is
+ * Downloads a pinned file from Nostalgia's engine release, or else from its backup. A file other than the one pinned is
  * refused.
  */
 async function download(file: string, engine: EnginePin, signal?: AbortSignal): Promise<Buffer> {
@@ -138,7 +138,7 @@ export async function install(root: string, log: Log, signal?: AbortSignal, engi
 }
 
 /**
- * Whether the engine in `root` is another build than the pinned one. Engines installed before Frag16 Server pinned
+ * Whether the engine in `root` is another build than the pinned one. Engines installed before Nostalgia Server pinned
  * its builds don't say which they are, so they count as outdated.
  */
 export function outdated(root: string, engine = ENGINE_PIN): boolean {
@@ -152,7 +152,7 @@ export function outdated(root: string, engine = ENGINE_PIN): boolean {
 
 /**
  * Replaces the engine, CS server module and YaPB in `root` with the pinned builds, while no server runs from it. What
- * Frag16 Server and its plugins keep there (settings, admins, rankings) stays, and so does the old engine when the
+ * Nostalgia Server and its plugins keep there (settings, admins, rankings) stays, and so does the old engine when the
  * download or the swap fails.
  */
 export async function updateEngine(root: string, log: Log, signal?: AbortSignal, engine = ENGINE_PIN): Promise<void> {
@@ -171,7 +171,7 @@ export async function updateEngine(root: string, log: Log, signal?: AbortSignal,
   }
 }
 
-/** Adds YaPB to an engine installed before Frag16 Server shipped bots, from the same CS module download. */
+/** Adds YaPB to an engine installed before Nostalgia Server shipped bots, from the same CS module download. */
 export async function installBots(root: string, log: Log, signal?: AbortSignal, engine = ENGINE_PIN): Promise<void> {
   if (!build || !botPath) throw Error('This OS or CPU is not supported yet.')
   if (!installed(root)) throw Error('Install the engine first.')

@@ -1,13 +1,13 @@
-# Frag16 game client
+# Nostalgia game client
 
-Frag16's game client plays every server listed on [frag16.com](https://frag16.com/servers/), with Frag16's own HUD,
+Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/), with Nostalgia's own HUD,
 scoreboard, menus and radar. It's a desktop app for Windows, macOS and Linux: free, with no account, and it reaches
 each server directly.
 
 <p align="center">
-  <a href="https://github.com/TautvydasDerzinskas/Frag16/releases/latest/download/frag16-client-windows-x64.exe"><img src="assets/readme/download-client-windows.png" width="196" alt="Download Frag16's game client for Windows (x64 installer)"></a>
-  <a href="https://github.com/TautvydasDerzinskas/Frag16/releases/latest/download/frag16-client-macos-arm64.dmg"><img src="assets/readme/download-client-macos.png" width="196" alt="Download Frag16's game client for macOS (Apple Silicon)"></a>
-  <a href="https://github.com/TautvydasDerzinskas/Frag16/releases/latest/download/frag16-client-linux-x64.AppImage"><img src="assets/readme/download-client-linux.png" width="196" alt="Download Frag16's game client for Linux (x64 AppImage)"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-windows-x64.exe"><img src="assets/readme/download-client-windows.png" width="196" alt="Download Nostalgia's game client for Windows (x64 installer)"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-macos-arm64.dmg"><img src="assets/readme/download-client-macos.png" width="196" alt="Download Nostalgia's game client for macOS (Apple Silicon)"></a>
+  <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-linux-x64.AppImage"><img src="assets/readme/download-client-linux.png" width="196" alt="Download Nostalgia's game client for Linux (x64 AppImage)"></a>
 </p>
 
 Rather not install anything? On [frag16.com's list](https://frag16.com/servers/), **Play › Play on web** plays a server
@@ -24,13 +24,13 @@ in the browser.
 ## Install it
 
 Download it for your system above, from [frag16.com](https://frag16.com/downloads/), or from the
-[releases page](https://github.com/TautvydasDerzinskas/Frag16/releases/latest), where it comes with each release of
-Frag16 Server. The installers aren't signed, so the first time:
+[releases page](https://github.com/NostalgiaHQ/Nostalgia/releases/latest), where it comes with each release of
+Nostalgia Server. The installers aren't signed, so the first time:
 
 - **Windows** (x64): if SmartScreen stops the installer, choose **More info › Run anyway**.
 - **macOS** (Apple Silicon): the app isn't notarized, so right-click it and choose **Open**, or allow it under
   **System Settings › Privacy & Security**.
-- **Linux** (x64): make the AppImage executable (`chmod +x frag16-client-linux-x64.AppImage`) and run it.
+- **Linux** (x64): make the AppImage executable (`chmod +x nostalgia-client-linux-x64.AppImage`) and run it.
 
 ## The first run: game files
 
@@ -43,7 +43,7 @@ Counter-Strike 1.6 plays with Valve's own files, fetched once for every server.
   Debian and Ubuntu).
 - **Or Choose folder…** to use a Half-Life folder you already have: the one holding `valve/` and `cstrike/`.
 
-Then it fetches Frag16's map pack, about 106 MB. You need about 1.5 GB free in all.
+Then it fetches Nostalgia's map pack, about 106 MB. You need about 1.5 GB free in all.
 
 ## Who's playing?
 
@@ -61,12 +61,12 @@ its Esc menu brings the list back.
 
 ## Open a server from frag16.com
 
-On [frag16.com's list](https://frag16.com/servers/), **Play › Play on downloaded client** opens a `frag16://` link with
-the server's address and port, `frag16://203.0.113.7:27015` for example. Your browser may ask first whether to open
-Frag16. The client opens on **Who's playing?** with the server named, and **Next** joins it. A link that comes during a
+On [frag16.com's list](https://frag16.com/servers/), **Play › Play on downloaded client** opens a `nostalgia://` link with
+the server's address and port, `nostalgia://203.0.113.7:27015` for example. Your browser may ask first whether to open
+Nostalgia. The client opens on **Who's playing?** with the server named, and **Next** joins it. A link that comes during a
 match asks before it leaves the match.
 
-On Linux the system opens `frag16://` links with the client once the AppImage is part of your desktop's apps, for
+On Linux the system opens `nostalgia://` links with the client once the AppImage is part of your desktop's apps, for
 example through AppImageLauncher.
 
 ## Updates
@@ -80,11 +80,11 @@ files stay when you install the new one.
 ## Where it keeps its files
 
 The game files, the map pack and each server's own files are in the client's folder: `~/Library/Application
-Support/Frag16` on macOS, `%APPDATA%\Frag16` on Windows and `~/.config/Frag16` on Linux. Deleting the folder removes
+Support/Nostalgia` on macOS, `%APPDATA%\Nostalgia` on Windows and `~/.config/Nostalgia` on Linux. Deleting the folder removes
 them, and your profiles with them.
 
 ## More
 
-- [Features](FEATURES.md#frag16s-game-client): what the client and Frag16's HUD do.
+- [Features](FEATURES.md#nostalgias-game-client): what the client and Nostalgia's HUD do.
 - [frag16.com's docs](https://frag16.com/docs/client/): the same guide on the site, and how to join a server.
 - [apps/client/README.md](../apps/client/README.md): how it works, in detail.

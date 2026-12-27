@@ -1,4 +1,4 @@
-// Tells a page when the reader's day may have changed, so the logo can change its dress: Frag16 Server's window stays
+// Tells a page when the reader's day may have changed, so the logo can change its dress: Nostalgia Server's window stays
 // open for days, and a tab can be left open overnight.
 
 /** The part of `document` the watch uses. */

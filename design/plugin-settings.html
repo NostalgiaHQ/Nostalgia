@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frag16 Server: plugin settings, starting with War3FT's XP</title>
-<meta name="claude:search" content="Three options for settings on Frag16 Self-hosted Server's plugins, starting with War3FT's XP pace (Quick, kept for one map, or Saved, kept between visits): under the plugin's switch, a page per plugin, or chosen with the game mode on the Docker page's server window, as working mockups of the window and a phone in the Retro Panel theme, with a levels-by-kills chart.">
+<title>Nostalgia Server: plugin settings, starting with War3FT's XP</title>
+<meta name="claude:search" content="Three options for settings on Nostalgia Game Server's plugins, starting with War3FT's XP pace (Quick, kept for one map, or Saved, kept between visits): under the plugin's switch, a page per plugin, or chosen with the game mode on the Docker page's server window, as working mockups of the window and a phone in the Retro Panel theme, with a levels-by-kills chart.">
 <style>
-/* VOICE a product decision for the owner, shown as working Frag16 Server windows
+/* VOICE a product decision for the owner, shown as working Nostalgia Server windows
    IDEA a host picks how War3FT's XP works, quick or saved, where it makes sense; the same place holds any plugin's settings later
    PICTURE each option is the window at 960x600 or the Docker page on a 390x844 phone, scaled to fit; under it the control in each state at true size
    COLOUR Retro Panel tokens: olive ground #3e4637, panel #4c5844, accent #c4b550 for Quick, War3FT's violet #b79cf0 for Saved
@@ -69,7 +69,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 .gw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
 @media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
 
-/* ---------- The Frag16 Server window ---------- */
+/* ---------- The Nostalgia Server window ---------- */
 .screen{position:absolute;left:0;top:0;transform-origin:0 0;font:12px/1.35 var(--ui);color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .screen svg,.true svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .screen svg.mi,.true svg.mi{width:16px;height:16px;stroke:none}
@@ -265,7 +265,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 </svg>
 
 <section class="band"><div class="wrap">
-  <h1>Frag16 Server: plugin settings, starting with War3FT's XP</h1>
+  <h1>Nostalgia Server: plugin settings, starting with War3FT's XP</h1>
   <p class="lead">War3FT gets a choice of two paces. <b>Quick</b> is how it runs today: levels come within one map, and go when the map changes or the player leaves. <b>Saved</b> is a long climb, kept between visits. It's the first plugin with a setting of its own, so the way it's shown here is the way every plugin's settings will be shown later.</p>
   <p class="lead"><b>Chosen: none of A, B or C</b> (2026-12-14). The host's own idea was built instead: a plugin with settings gets a <b>cog</b> at the end of its row on the Plugins tab, and the row shows its settings in brief (<b>XP: Quick</b>). The cog opens the plugin's settings in the list's place, with a <b>‹ Plugins</b> button (or Esc) back to the list. Its settings were first rows as on the Game rules page; the host asked for B's and C's cards with the climb drawn, and a real cog, and picked both from <a href="plugin-settings-view.html">plugin-settings-view.html</a>: view 1, two cards with a climb in each, and the solid cog. A choice saves at once, and waits for the server to stop, as the switches do. The options below are kept for the record.</p>
   <p class="lead">Each option is the real window with the setting in place. Switch the controls to see the other pace, a running server (settings wait until it stops, as the plugin switches do), and the Docker page on a phone. The chart in B and C is drawn from War3FT's own tables.</p>
@@ -331,7 +331,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
   <h2>Where it's built, in <code style="font:inherit">apps/server</code></h2>
   <p class="lead" style="margin-top:8px">The same for every option; only the window's part differs. The first two are built and pass their tests; the window waits for your choice.</p>
   <div class="gw">
-    <div class="find"><h3><code>native/</code></h3><p><code>build.py</code> builds AMX Mod X's SQLite module beside the others. <code>war3ft.patch</code> brings War3FT's SQLite saving back and keys players with Frag16's own key, from <code>plugins/player_id.inc</code>. <code>checks/war3ft</code> starts War3FT with saved XP in a server of its own and reads its database back: its tables, a web player under their browser's key, another under their name.</p></div>
+    <div class="find"><h3><code>native/</code></h3><p><code>build.py</code> builds AMX Mod X's SQLite module beside the others. <code>war3ft.patch</code> brings War3FT's SQLite saving back and keys players with Nostalgia's own key, from <code>plugins/player_id.inc</code>. <code>checks/war3ft</code> starts War3FT with saved XP in a server of its own and reads its database back: its tables, a web player under their browser's key, another under their name.</p></div>
     <div class="find"><h3><code>src/shared/types.ts</code>, <code>src/games/cs16/amxx.ts</code></h3><p>A plugin's settings in the catalog, the choices in <code>amxx.options</code>, checked by <code>validateAmxx</code>. War3FT's config gets <code>wc3_save_xp</code> from the choice, and Saved loads the SQLite module.</p></div>
     <div class="find"><h3><code>src/renderer/</code></h3><p>The chosen option's view, kept pure and tested in <code>view.ts</code> as the rest are: which settings show, what the chosen pace means, and why a setting is locked.</p></div>
   </div>
@@ -378,11 +378,11 @@ const PLUGINS = [
   { id: "statsx", name: "StatsX", req: 1, d: "Round totals and team scores. Try /rank or /top15." },
   { id: "votekick", name: "Vote kick", req: 1, d: "A dead player with 5 kills can ask their team to vote a teammate off, once in 5 minutes." },
   { id: "nadedrop", name: "Grenade drops", req: 1, d: "Drop a grenade with G for someone else to pick up, one at a time." },
-  { id: "frag16_admin", name: "Admins", req: 1, d: "Admins and moderators you choose kick, ban, slap, change the map and add bots. Press F2 in game." },
+  { id: "nostalgia_admin", name: "Admins", req: 1, d: "Admins and moderators you choose kick, ban, slap, change the map and add bots. Press F2 in game." },
   { id: "zombie_plague", name: "Zombie Plague 5.0.8", mode: 1, d: "Zombies infect humans in seven game modes, with classes, ammo packs and extra items." },
   { id: "war3ft", name: "Warcraft 3 Frozen Throne", mode: 1, on: 1, settings: 1, d: "Choose a race, earn XP and unlock skills. Type /war3menu in chat." },
-  { id: "frag16_csdm", name: "CSDM", mode: 1, d: "Deathmatch: no rounds, back a second after dying with free guns of your choice." },
-  { id: "frag16_gungame", name: "GunGame", mode: 1, d: "Climb a ladder of 23 weapons, two kills each. A knife kill steals a level." },
+  { id: "nostalgia_csdm", name: "CSDM", mode: 1, d: "Deathmatch: no rounds, back a second after dying with free guns of your choice." },
+  { id: "nostalgia_gungame", name: "GunGame", mode: 1, d: "Climb a ladder of 23 weapons, two kills each. A knife kill steals a level." },
   { id: "welcome", name: "Welcome message", on: 1, d: "Greet players in chat when they join." },
   { id: "serverinfo", name: "Server info", d: "Show the map and player count with /server in chat." },
   { id: "ping_kicker", name: "High ping kicker", d: "Warn players in chat while their ping is above 200 ms, and kick them if it stays there for 30 seconds." },
@@ -392,15 +392,15 @@ const badges = (p, { settings = false } = {}) => `${p.mode ? `<span class="badge
 
 // ---------- The window ----------
 const TABS = [["server", "home", "Server"], ["console", "prompt", "Console"], ["players", "people", "Players"], ["maps", "map", "Maps"], ["plugins", "plug", "Plugins"], ["settings", "gear", "Settings"]];
-const titlebar = () => `<header class="tb"><span class="logo">${MARK}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted Server</small></span></span><span class="mut">Counter-Strike 1.6</span><span class="sp"></span><span class="acts"><span class="btn"><span class="mono">203.0.113.7:27016</span>${ic("copy")}</span><span class="btn">${ic("aim")}Play</span><span class="btn ic">${ic("bell")}</span></span></header>`;
+const titlebar = () => `<header class="tb"><span class="logo">${MARK}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted Server</small></span></span><span class="mut">Counter-Strike 1.6</span><span class="sp"></span><span class="acts"><span class="btn"><span class="mono">203.0.113.7:27016</span>${ic("copy")}</span><span class="btn">${ic("aim")}Play</span><span class="btn ic">${ic("bell")}</span></span></header>`;
 const tabs = (active) => `<nav class="tabs">${TABS.map(([id, icon, name]) => `<span class="tab" aria-current="${id === active}">${ic(icon)}${name}</span>`).join("")}</nav>`;
 function dock(s) {
   const on = s.run === "running";
-  return `<aside class="dock"><section class="card s"><span class="lamp${on ? "" : " off"}">${on ? "Online" : "Offline"}</span><h1>Frag16 War3</h1><span class="btn lg ${on ? "stop" : "go"}">${on ? "■ Stop server" : "▶ Start server"}</span></section><div class="hdr"><span>Players</span><span class="lbl">${on ? "5 + 3 bots / 20" : "0 / 20"}</span></div><div class="pad"><span class="bar s"><i style="width:${on ? 40 : 0}%"></i></span></div><div class="hdr"><span>Network</span></div><div class="pad net">${ic("net")}<span>Internet, listed publicly</span></div></aside>`;
+  return `<aside class="dock"><section class="card s"><span class="lamp${on ? "" : " off"}">${on ? "Online" : "Offline"}</span><h1>Nostalgia War3</h1><span class="btn lg ${on ? "stop" : "go"}">${on ? "■ Stop server" : "▶ Start server"}</span></section><div class="hdr"><span>Players</span><span class="lbl">${on ? "5 + 3 bots / 20" : "0 / 20"}</span></div><div class="pad"><span class="bar s"><i style="width:${on ? 40 : 0}%"></i></span></div><div class="hdr"><span>Network</span></div><div class="pad net">${ic("net")}<span>Internet, listed publicly</span></div></aside>`;
 }
 const statusbar = (s) => `<footer class="sb"><span class="s">UDP 27016 · Listed</span><span class="s">AMX Mod X · 7 plugins</span><span class="s">War3FT · ${PACES[s.pace].name} XP</span><span class="s grow">${s.run === "running" ? "Online on de_dust2" : "Stopped"}</span></footer>`;
 const desk = (s, main) => `<div class="screen">${titlebar()}${tabs("plugins")}<div class="frame"><main class="main">${main}</main>${dock(s)}</div>${statusbar(s)}</div>`;
-const phone = (s, body, overlay = "") => `<div class="screen ph"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted</small></span></span><span class="sp"></span><span class="acts"><span class="btn"><span class="mono">…:27016</span></span><span class="btn ic">${ic("aim")}</span><span class="btn ic">${ic("bell")}</span></span></header><div class="pbody">${body}</div><nav class="btabs">${TABS.map(([id, icon, name]) => `<span aria-current="${id === "plugins"}">${ic(icon)}${name}</span>`).join("")}</nav>${overlay}</div>`;
+const phone = (s, body, overlay = "") => `<div class="screen ph"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted</small></span></span><span class="sp"></span><span class="acts"><span class="btn"><span class="mono">…:27016</span></span><span class="btn ic">${ic("aim")}</span><span class="btn ic">${ic("bell")}</span></span></header><div class="pbody">${body}</div><nav class="btabs">${TABS.map(([id, icon, name]) => `<span aria-current="${id === "plugins"}">${ic(icon)}${name}</span>`).join("")}</nav>${overlay}</div>`;
 const listHead = (s) => `<div class="hdr"><span>AMX Mod X <small>${s.run === "running" ? "Loaded" : "Ready"}</small></span><span class="lbl">7 of 12 on</span></div>`;
 const actions = (s) => `<div class="actions"><span class="mut">${s.run === "running" ? "Stop the server to change plugins and their settings." : "Changes apply when the server starts."}</span><span class="sp"></span>${s.run === "running" ? `<span class="btn">${ic("prompt")}List in console</span>` : ""}</div>`;
 
@@ -452,22 +452,22 @@ function paceRowC(s, isPhone = false) {
 function dialogC(s, isPhone) {
   const locked = s.run === "running";
   const modes = `<div class="modes">${MODES.map(([id, name, d]) => `<div class="mtile${id === "war3" ? " on" : locked ? " dim" : ""}"><b>${mi(id)}${name}</b>${isPhone ? "" : `<small>${d}</small>`}</div>`).join("")}</div>`;
-  const fields = `<div class="fields"><span class="fl">Mode</span><div style="display:grid;gap:6px">${modes}${paceRowC(s, isPhone)}</div><span class="fl">Name</span><span class="field s">Frag16 War3</span><span class="fl">Port</span><span class="field s mono" style="width:96px;font-weight:bold">27016</span><span class="fl">Players</span><span class="field s mono" style="width:60px">20</span>${locked ? `<p class="lock" style="grid-column:1/-1;margin:0">${ic("lock")}Frag16 War3 is running: stop it to change its mode, XP, port or players.</p>` : ""}</div>`;
+  const fields = `<div class="fields"><span class="fl">Mode</span><div style="display:grid;gap:6px">${modes}${paceRowC(s, isPhone)}</div><span class="fl">Name</span><span class="field s">Nostalgia War3</span><span class="fl">Port</span><span class="field s mono" style="width:96px;font-weight:bold">27016</span><span class="fl">Players</span><span class="field s mono" style="width:60px">20</span>${locked ? `<p class="lock" style="grid-column:1/-1;margin:0">${ic("lock")}Nostalgia War3 is running: stop it to change its mode, XP, port or players.</p>` : ""}</div>`;
   const foot = `<div class="wfoot"><span class="small">${locked ? "" : "Plugins and other settings: open the server."}</span><span class="sp"></span><span class="btn">Cancel</span><span class="btn pri">Save</span></div>`;
   const style = isPhone ? "inset:0" : "left:200px;top:46px;width:560px;bottom:30px";
-  return `<div class="veil"></div><div class="win r" style="${style}"><div class="wt">${ic("pen")}Edit Frag16 War3<span class="x">${ic("x")}</span></div>${fields}${foot}</div>`;
+  return `<div class="veil"></div><div class="win r" style="${style}"><div class="wt">${ic("pen")}Edit Nostalgia War3<span class="x">${ic("x")}</span></div>${fields}${foot}</div>`;
 }
 function listC(s) {
   const on = s.run === "running";
   const rows = [
-    ["Frag16 Classic", "classic", "Classic", "", "de_dust2", "6 / 22", "27015", true],
-    ["Frag16 War3", "war3", "War3FT", `<span class="chip ${s.pace}">${PACES[s.pace].name} XP</span>`, "de_inferno", on ? "5 / 20" : "–", "27016", on],
-    ["Frag16 Zombies", "zombie", "Zombie Plague", "", "cs_italy", "–", "27017", false],
+    ["Nostalgia Classic", "classic", "Classic", "", "de_dust2", "6 / 22", "27015", true],
+    ["Nostalgia War3", "war3", "War3FT", `<span class="chip ${s.pace}">${PACES[s.pace].name} XP</span>`, "de_inferno", on ? "5 / 20" : "–", "27016", on],
+    ["Nostalgia Zombies", "zombie", "Zombie Plague", "", "cs_italy", "–", "27017", false],
   ];
   return `<section class="plist s" style="flex:none"><div class="hdr"><span>${ic("grid")}Servers</span><span class="lbl">3 of 8</span></div><table class="fleet"><thead><tr><th>Server</th><th>Map</th><th class="num" style="text-align:right">Players</th><th class="num" style="text-align:right">Port</th></tr></thead><tbody>${rows.map(([name, m, mode, chip, map, players, port, up]) => `<tr><td><span class="nm"><b><i class="dot${up ? "" : " off"}"></i>${name}</b><small>${mi(m)}${mode}${chip}</small></span></td><td class="mono">${map}</td><td class="num">${players}</td><td class="num">${port}</td></tr>`).join("")}</tbody></table></section>`;
 }
-const deskC = (s) => `<div class="screen"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted Server</small></span></span><span class="mut">Counter-Strike 1.6</span><span class="sp"></span><span class="acts"><span class="btn ic pri">${ic("plus")}</span><span class="btn ic">${ic("bell")}</span></span></header><nav class="tabs"><span class="tab" aria-current="true">${ic("grid")}Servers <span class="count">3</span></span></nav><div class="frame"><main class="main">${listC(s)}</main><aside class="dock"><section class="card s"><h1>This container</h1><span class="mut">3 servers, 1 online</span><span class="btn lg pri">${ic("plus")}Add a server</span></section></aside></div><footer class="sb"><span class="s">3 servers</span><span class="s grow">11 players</span></footer>${dialogC(s, false)}</div>`;
-const phoneC = (s) => `<div class="screen ph"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>FRAG<b>16</b></span><small>Self-hosted</small></span></span><span class="sp"></span></header><div class="pbody">${listC(s)}</div>${dialogC(s, true)}</div>`;
+const deskC = (s) => `<div class="screen"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted Server</small></span></span><span class="mut">Counter-Strike 1.6</span><span class="sp"></span><span class="acts"><span class="btn ic pri">${ic("plus")}</span><span class="btn ic">${ic("bell")}</span></span></header><nav class="tabs"><span class="tab" aria-current="true">${ic("grid")}Servers <span class="count">3</span></span></nav><div class="frame"><main class="main">${listC(s)}</main><aside class="dock"><section class="card s"><h1>This container</h1><span class="mut">3 servers, 1 online</span><span class="btn lg pri">${ic("plus")}Add a server</span></section></aside></div><footer class="sb"><span class="s">3 servers</span><span class="s grow">11 players</span></footer>${dialogC(s, false)}</div>`;
+const phoneC = (s) => `<div class="screen ph"><header class="tb"><span class="logo">${MARK}<span class="brand"><span>NOSTALGIA</span><small>Self-hosted</small></span></span><span class="sp"></span></header><div class="pbody">${listC(s)}</div>${dialogC(s, true)}</div>`;
 const C = {
   id: "C",
   name: "With the game mode",
@@ -478,7 +478,7 @@ const C = {
   desk: deskC,
   phone: phoneC,
   states: [["Quick", { pace: "quick", run: "stopped" }], ["Saved", { pace: "saved", run: "stopped" }], ["While it runs", { pace: "saved", run: "running" }]],
-  state: (s) => `<div style="display:grid;gap:8px;width:420px">${paceRowC(s)}<table class="fleet"><tbody><tr><td><span class="nm"><b><i class="dot${s.run === "running" ? "" : " off"}"></i>Frag16 War3</b><small>${mi("war3")}War3FT<span class="chip ${s.pace}">${PACES[s.pace].name} XP</span></small></span></td></tr></tbody></table></div>`,
+  state: (s) => `<div style="display:grid;gap:8px;width:420px">${paceRowC(s)}<table class="fleet"><tbody><tr><td><span class="nm"><b><i class="dot${s.run === "running" ? "" : " off"}"></i>Nostalgia War3</b><small>${mi("war3")}War3FT<span class="chip ${s.pace}">${PACES[s.pace].name} XP</span></small></span></td></tr></tbody></table></div>`,
   min: 440,
 };
 

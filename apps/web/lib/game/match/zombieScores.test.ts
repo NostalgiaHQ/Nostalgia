@@ -11,7 +11,7 @@ import { zombieBadge, zombieSummary } from "./zombieScores";
 const player = { index: 1, dead: false, me: false, team: "T" as const };
 it("reads all four badge shorts, including the sign bit and cleared slots", () => {
   const source = readFileSync(
-    join(import.meta.dirname, "../../../../server/native/zombie_plague/frag16_zp.sma"),
+    join(import.meta.dirname, "../../../../server/native/zombie_plague/nostalgia_zp.sma"),
     "utf8",
   );
   expect(source).toContain(`SLOT_SPECIAL = ${SLOTS.special}`);

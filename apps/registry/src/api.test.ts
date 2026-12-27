@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GameServerList, RegisterResponse, ServerList, type StatusReply } from "@frag16/protocol";
+import { GameServerList, RegisterResponse, ServerList, type StatusReply } from "@nostalgia/protocol";
 import { countryOf, type Deps, handle, isPrivate, listAddress } from "./api";
 import { findByAddress, MAX_PER_IP } from "./store";
 import { memoryDb } from "./testing/db";
@@ -8,7 +8,7 @@ import { type Answer, fakeDial, httpJson, nonceOf } from "./testing/socket";
 const T = 1_800_000_000_000;
 const status = (nonce: string): StatusReply => ({
   nonce,
-  name: "Frag16 Classic",
+  name: "Nostalgia Classic",
   map: "de_dust2",
   players: 3,
   bots: 2,
@@ -17,10 +17,10 @@ const status = (nonce: string): StatusReply => ({
   mode: "zombie",
   version: "0.1.0",
 });
-const frag16: Answer = (request) => httpJson(status(nonceOf(request)));
+const nostalgia: Answer = (request) => httpJson(status(nonceOf(request)));
 
 let counter = 0;
-function setup(answer: Answer | "refuse" | "hang" = frag16, extra: Partial<Deps> = {}) {
+function setup(answer: Answer | "refuse" | "hang" = nostalgia, extra: Partial<Deps> = {}) {
   const db = memoryDb();
   const dial = fakeDial(answer);
   const deps: Deps = {
@@ -92,7 +92,7 @@ describe("POST /api/servers", () => {
     expect(await findByAddress(db, "203.0.113.7", 27015)).toBeNull();
   });
 
-  it("refuses a port that answers but isn't a Frag16 Server", async () => {
+  it("refuses a port that answers but isn't a Nostalgia Server", async () => {
     const { deps } = setup(() => "HTTP/1.1 200 OK\r\n\r\n<html>router</html>");
     const response = await handle(post({ port: 27015 }), deps);
     expect(response.status).toBe(422);
@@ -109,7 +109,7 @@ describe("POST /api/servers", () => {
   });
 
   it("takes loopback registrations only in local development", async () => {
-    const { deps } = setup(frag16, { allowPrivate: true });
+    const { deps } = setup(nostalgia, { allowPrivate: true });
     expect((await handle(post({ port: 27015 }, "127.0.0.1"), deps)).status).toBe(201);
   });
 
@@ -151,7 +151,7 @@ describe("GET /api/servers", () => {
     const list = ServerList.parse(await response.json());
     expect(list.generatedAt).toBe(T);
     expect(list.servers).toEqual([
-      expect.objectContaining({ address: "203.0.113.7:27015", country: "DE", name: "Frag16 Classic", players: 3 }),
+      expect.objectContaining({ address: "203.0.113.7:27015", country: "DE", name: "Nostalgia Classic", players: 3 }),
     ]);
     // Nothing secret leaves the registry.
     expect(JSON.stringify(list)).not.toMatch(/token|hash/);
@@ -167,11 +167,11 @@ describe("GET /api/servers", () => {
     const get = async (query: string) =>
       (await handle(new Request(`https://frag16.com/api/servers${query}`), deps)).json();
     // What a released desktop client asks, and checks.
-    expect(ServerList.parse(await get("")).servers.map((server) => server.name)).toEqual(["Frag16 Classic"]);
+    expect(ServerList.parse(await get("")).servers.map((server) => server.name)).toEqual(["Nostalgia Classic"]);
     const all = GameServerList.parse(await get("?games=all")).servers;
     expect(all.map((server) => [server.name, server.game, server.mode])).toEqual([
       ["Duels", "quake3", "q3duel"],
-      ["Frag16 Classic", "cs16", "zombie"],
+      ["Nostalgia Classic", "cs16", "zombie"],
     ]);
   });
 
@@ -219,7 +219,7 @@ it("checks both pins on the host's shared port before publishing them", async ()
   const fingerprints = ["a".repeat(64), "b".repeat(64)];
   const body = { port: 27016, servicePort: 27023, fingerprints };
   const { deps, dial } = setup((request) => {
-    expect(request).toContain("GET /servers/27016/frag16/status?nonce=");
+    expect(request).toContain("GET /servers/27016/nostalgia/status?nonce=");
     return httpJson({ ...status(nonceOf(request)), servicePort: 27023, fingerprints });
   });
   expect((await handle(post({ ...body, servicePort: 27016 }), deps)).status).toBe(400);

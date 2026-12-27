@@ -24,8 +24,8 @@ const context = (...commits: Commit[]) => ({
   options: {},
 });
 
-describe("Frag16 Server's releases", () => {
-  it("counts commits to Frag16 Server, the play page it serves and what that builds from, its packages and the licence", () => {
+describe("Nostalgia Server's releases", () => {
+  it("counts commits to Nostalgia Server, the play page it serves and what that builds from, its packages and the licence", () => {
     // The play page's loading screen shows the stock maps' pictures, which the image copies from the site's folder.
     expect(ships(files.pictures!)).toBe(true);
     expect(ships(["apps/site/src/assets/shots/game/classic-bomb-planted.webp"])).toBe(true);
@@ -39,7 +39,7 @@ describe("Frag16 Server's releases", () => {
     expect(ships(files.licence!)).toBe(true);
   });
 
-  it("counts commits to Frag16's game client, released with it, and the list helpers it shares with the site", () => {
+  it("counts commits to Nostalgia's game client, released with it, and the list helpers it shares with the site", () => {
     expect(ships(files.gameClient!)).toBe(true);
     expect(ships(files.modeNames!)).toBe(true);
   });
@@ -52,7 +52,7 @@ describe("Frag16 Server's releases", () => {
     expect(ships(["apps/servers/x.ts", "LICENSE.md"])).toBe(false);
   });
 
-  it("keeps only the commits that change what Frag16 Server ships", () => {
+  it("keeps only the commits that change what Nostalgia Server ships", () => {
     const all = context(
       commit("server", "fix(server): x"),
       commit("site", "feat(web): y"),
@@ -63,7 +63,7 @@ describe("Frag16 Server's releases", () => {
     expect(kept.cwd).toBe(".");
   });
 
-  it("makes no release for a site-only feature, and a minor one when Frag16 Server gains one", async () => {
+  it("makes no release for a site-only feature, and a minor one when Nostalgia Server gains one", async () => {
     const { analyzeCommits } = serverPlugin((hash) => files[hash] ?? []);
     const config = { preset: "conventionalcommits" };
     expect(await analyzeCommits(config, context(commit("site", "feat(web): new page")))).toBeNull();
@@ -82,7 +82,7 @@ describe("Frag16 Server's releases", () => {
       ),
       lastRelease: { gitTag: "v0.5.0", version: "0.5.0" },
       nextRelease: { gitTag: "v0.6.0", version: "0.6.0" },
-      options: { repositoryUrl: "https://github.com/TautvydasDerzinskas/Frag16.git" },
+      options: { repositoryUrl: "https://github.com/NostalgiaHQ/Nostalgia.git" },
     };
     const notes = await generateNotes({ preset: "conventionalcommits" }, release);
     expect(notes).toContain("0.6.0");

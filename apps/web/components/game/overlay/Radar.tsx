@@ -2,7 +2,7 @@
 
 // The radar in the top left (design/hud-radar-map.html, B for size, look and marks), in place of the game's: a square
 // that turns with the camera, with what it faces up, over a picture of the map seen from above when the map has one
-// (@frag16/protocol/radar). Teammates are ringed dots in their team's colour, an arrow up or down for one on another
+// (@nostalgia/protocol/radar). Teammates are ringed dots in their team's colour, an arrow up or down for one on another
 // floor, gliding between the server's once-a-second positions (lib/game/match/radar). Terrorists also see the bomb,
 // dropped or planted. React draws which marks there are; a frame loop moves them and the picture by transform alone,
 // so nothing repaints per frame and the HUD itself doesn't redraw. On a small screen the radar is smaller (its
@@ -16,7 +16,7 @@
 // torch (1B); a zombie sees it through green night vision with glitter rising, and the nemesis in blood, splattered,
 // dripping and beating (2D). Their glitter and drips move by transform and opacity alone, and stand still without
 // motion.
-import type { RadarPicture } from "@frag16/protocol/radar";
+import type { RadarPicture } from "@nostalgia/protocol/radar";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { View, ViewSource } from "@/lib/game/engine/view";
 import type { Player } from "@/lib/game/match/state";

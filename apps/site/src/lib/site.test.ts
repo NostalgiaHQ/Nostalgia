@@ -41,7 +41,7 @@ describe("Play on web", () => {
 
 describe("Play on downloaded client", () => {
   it("opens the server's address and port in the client", () => {
-    expect(clientLink("203.0.113.7:27015")).toBe("frag16://203.0.113.7:27015");
-    expect(clientLink("play.example.com:27016")).toBe("frag16://play.example.com:27016");
+    expect(clientLink("203.0.113.7:27015")).toBe("nostalgia://203.0.113.7:27015");
+    expect(clientLink("play.example.com:27016")).toBe("nostalgia://play.example.com:27016");
   });
 });

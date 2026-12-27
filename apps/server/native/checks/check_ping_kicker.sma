@@ -1,4 +1,4 @@
-// Frag16 Server's high ping kicker (plugins/ping_kicker.sma): that it runs when chosen, with its settings at their
+// Nostalgia Server's high ping kicker (plugins/ping_kicker.sma): that it runs when chosen, with its settings at their
 // defaults, and its rules from ping_kicker.inc, which the plugin decides with.
 #include <amxmodx>
 #include "check.inc"
@@ -6,7 +6,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: high ping kicker", "1.0", "Frag16 Server")
+	register_plugin("Check: high ping kicker", "1.0", "Nostalgia Server")
 	check_expect("ping kicker plugin runs")
 	check_expect("ping kicker settings start at their defaults")
 	check_expect("ping kicker sets no packet loss limit by default")
@@ -27,8 +27,8 @@ public plugin_cfg()
 		check_string("ping kicker plugin runs", status, "running")
 	}
 	// 200 ms, 4 checks, 10 seconds apart.
-	check_int("ping kicker settings start at their defaults", get_cvar_num("frag16_maxping") * 10000 + get_cvar_num("frag16_ping_checks") * 100 + get_cvar_num("frag16_ping_interval"), 2000410)
-	check_int("ping kicker sets no packet loss limit by default", get_cvar_pointer("frag16_maxloss") ? get_cvar_num("frag16_maxloss") : -1, 0)
+	check_int("ping kicker settings start at their defaults", get_cvar_num("nostalgia_maxping") * 10000 + get_cvar_num("nostalgia_ping_checks") * 100 + get_cvar_num("nostalgia_ping_interval"), 2000410)
+	check_int("ping kicker sets no packet loss limit by default", get_cvar_pointer("nostalgia_maxloss") ? get_cvar_num("nostalgia_maxloss") : -1, 0)
 
 	// An admin is never checked; anyone else only once HP_GRACE seconds have passed.
 	check_int("ping kicker skips admins and the newly joined", _:hp_checked(true, 600) * 100 + _:hp_checked(false, HP_GRACE - 1) * 10 + _:hp_checked(false, HP_GRACE), 1)

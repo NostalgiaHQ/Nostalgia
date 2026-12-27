@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ART_SIZE, circle, FRAG16_SPRAYS, frag16Spray, paintSpray, type Painter, poly, shape } from "./sprays";
+import { ART_SIZE, circle, NOSTALGIA_SPRAYS, nostalgiaSpray, paintSpray, type Painter, poly, shape } from "./sprays";
 
 /** Every coordinate pair in a path, skipping the radii and flags of its arcs. */
 function points(d: string): [number, number][] {
@@ -18,19 +18,19 @@ function points(d: string): [number, number][] {
   return out;
 }
 
-describe("Frag16's sprays", () => {
+describe("Nostalgia's sprays", () => {
   it("each has its own id and a name", () => {
-    const ids = FRAG16_SPRAYS.map((s) => s.id);
+    const ids = NOSTALGIA_SPRAYS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const spray of FRAG16_SPRAYS) {
+    for (const spray of NOSTALGIA_SPRAYS) {
       expect(spray.name).not.toBe("");
-      expect(frag16Spray(spray.id)).toBe(spray);
+      expect(nostalgiaSpray(spray.id)).toBe(spray);
     }
-    expect(frag16Spray("lambda")).toBeUndefined();
+    expect(nostalgiaSpray("lambda")).toBeUndefined();
   });
 
   it("are well-formed paths that stay on the picture", () => {
-    for (const spray of FRAG16_SPRAYS)
+    for (const spray of NOSTALGIA_SPRAYS)
       for (const layer of spray.layers) {
         expect(layer.d, spray.id).toMatch(/^M[-\d. MLCQAZ]+$/);
         for (const [x, y] of points(layer.d)) {

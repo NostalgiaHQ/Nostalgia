@@ -1,12 +1,12 @@
-// Frag16 Server's advertisement placement editor (plugins/frag16_advert_editor.sma): the editor's rules in
-// frag16_advert.inc, and the editor itself with a fake client. tests/amxx-runtime.ts starts the server with the editor
+// Nostalgia Server's advertisement placement editor (plugins/nostalgia_advert_editor.sma): the editor's rules in
+// nostalgia_advert.inc, and the editor itself with a fake client. tests/amxx-runtime.ts starts the server with the editor
 // on and two spots saved under [de_dust2], the map the checks run on. The client stands where the Terrorists spawn,
 // looks at the first wall it finds, and runs the editor's commands.
 #include <amxmodx>
 #include <amxmisc>
 #include <fakemeta>
 #include "check.inc"
-#include "frag16_advert.inc"
+#include "nostalgia_advert.inc"
 
 #define SAVED 2
 
@@ -16,7 +16,7 @@ new g_Why[64]
 
 public plugin_init()
 {
-	register_plugin("Check: advertisement editor", "1.0", "Frag16 Server")
+	register_plugin("Check: advertisement editor", "1.0", "Nostalgia Server")
 	check_expect("advert editor rules turn a wall into a spot")
 	check_expect("advert editor rules move, resize and reshape a spot")
 	check_expect("advert editor rules find the spot a ray meets")
@@ -37,9 +37,9 @@ public plugin_init()
 public plugin_cfg()
 {
 	rules()
-	new plugin = is_plugin_loaded("frag16_advert_editor.amxx", true), status[16], unused[2]
+	new plugin = is_plugin_loaded("nostalgia_advert_editor.amxx", true), status[16], unused[2]
 	if (plugin < 0) {
-		check_fail("advert editor plugin runs", "frag16_advert_editor.amxx isn't loaded")
+		check_fail("advert editor plugin runs", "nostalgia_advert_editor.amxx isn't loaded")
 	} else {
 		get_plugin(plugin, unused, 0, unused, 0, unused, 0, unused, 0, status, charsmax(status))
 		check_string("advert editor plugin runs", status, "running")
@@ -134,13 +134,13 @@ rules()
 
 public join()
 {
-	g_Bot = engfunc(EngFunc_CreateFakeClient, "Frag16 Server editor")
+	g_Bot = engfunc(EngFunc_CreateFakeClient, "Nostalgia Server editor")
 	if (!g_Bot) {
 		fail_all("could not create a fake client")
 		return
 	}
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, g_Bot, "Frag16 Server editor", "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server editor", "127.0.0.1", reject)
 	dllfunc(DLLFunc_ClientPutInServer, g_Bot)
 	set_pev(g_Bot, pev_flags, pev(g_Bot, pev_flags) | FL_FAKECLIENT)
 	set_user_info(g_Bot, "model", "gign")
@@ -163,7 +163,7 @@ fail_all(const why[])
 count_ads()
 {
 	new ent, count
-	while ((ent = engfunc(EngFunc_FindEntityByString, ent, "classname", "frag16_advert")))
+	while ((ent = engfunc(EngFunc_FindEntityByString, ent, "classname", "nostalgia_advert")))
 		count++
 	return count
 }
@@ -173,7 +173,7 @@ read_spots(Float:spots[][AD_FIELDS], max)
 {
 	new path[128], line[160], name[64], map[64], bool:inside, count
 	get_datadir(path, charsmax(path))
-	format(path, charsmax(path), "%s/frag16_advert_spots.ini", path)
+	format(path, charsmax(path), "%s/nostalgia_advert_spots.ini", path)
 	get_mapname(map, charsmax(map))
 	new file = fopen(path, "rt")
 	if (!file)
@@ -246,12 +246,12 @@ public joined()
 
 	check_int("advert editor shows the saved spots", count_ads() == SAVED && read_spots(saved, AD_MAX_SPOTS) == SAVED, true)
 
-	amxclient_cmd(g_Bot, "frag16_ad_place")
+	amxclient_cmd(g_Bot, "nostalgia_ad_place")
 	check_int("advert editor refuses a player who is not an admin", count_ads() == SAVED && read_spots(saved, AD_MAX_SPOTS) == SAVED, true)
 
 	// An admin's place goes where the client's sights meet the wall, facing out along its normal.
 	set_user_flags(g_Bot, ADMIN_BAN)
-	amxclient_cmd(g_Bot, "frag16_ad_place")
+	amxclient_cmd(g_Bot, "nostalgia_ad_place")
 	new count = read_spots(saved, AD_MAX_SPOTS), Float:facing[3], placed = 0
 	if (count == SAVED + 1 && count_ads() == SAVED + 1) {
 		new Float:spot[AD_FIELDS]
@@ -269,26 +269,26 @@ public joined()
 	ad_copy(saved[SAVED], before)
 	ad_copy(before, expected)
 	ad_nudge(expected, 8.0, 4.0)
-	amxclient_cmd(g_Bot, "frag16_ad_move", "8", "4")
+	amxclient_cmd(g_Bot, "nostalgia_ad_move", "8", "4")
 	read_spots(saved, AD_MAX_SPOTS)
 	check_int("advert editor moves the picked spot", near(saved[SAVED][AD_X], expected[AD_X], 0.02) && near(saved[SAVED][AD_Y], expected[AD_Y], 0.02) && near(saved[SAVED][AD_Z], expected[AD_Z], 0.02), true)
 
-	amxclient_cmd(g_Bot, "frag16_ad_size", "16", "-16")
+	amxclient_cmd(g_Bot, "nostalgia_ad_size", "16", "-16")
 	read_spots(saved, AD_MAX_SPOTS)
 	check_int("advert editor resizes the picked spot", near(saved[SAVED][AD_WIDTH], AD_NEW_WIDTH + 16.0) && near(saved[SAVED][AD_HEIGHT], AD_NEW_HEIGHT - 16.0), true)
 
 	// The frame is still in the client's sights, so it is the one deleted.
-	amxclient_cmd(g_Bot, "frag16_ad_delete")
+	amxclient_cmd(g_Bot, "nostalgia_ad_delete")
 	count = read_spots(saved, AD_MAX_SPOTS)
 	check_int("advert editor deletes the spot in sight", count == SAVED && count_ads() == SAVED, true)
 
-	amxclient_cmd(g_Bot, "frag16_ad_undo")
+	amxclient_cmd(g_Bot, "nostalgia_ad_undo")
 	count = read_spots(saved, AD_MAX_SPOTS)
 	check_int("advert editor undoes a change", count == SAVED + 1 && count_ads() == SAVED + 1 && near(saved[SAVED][AD_WIDTH], AD_NEW_WIDTH + 16.0), true)
 
 	// An undo leaves no spot picked; the one in sight is picked and made square at its width.
-	amxclient_cmd(g_Bot, "frag16_ad_pick")
-	amxclient_cmd(g_Bot, "frag16_ad_shape", "1", "1")
+	amxclient_cmd(g_Bot, "nostalgia_ad_pick")
+	amxclient_cmd(g_Bot, "nostalgia_ad_shape", "1", "1")
 	read_spots(saved, AD_MAX_SPOTS)
 	check_int("advert editor picks the spot in sight and reshapes it", near(saved[SAVED][AD_HEIGHT], saved[SAVED][AD_WIDTH]), true)
 }

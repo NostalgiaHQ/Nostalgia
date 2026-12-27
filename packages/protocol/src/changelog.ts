@@ -59,7 +59,7 @@ function note(kind: NoteKind, item: string): ReleaseNote | null {
 /**
  * The notes in a release's Markdown, in the order written. An item's indented lines after its first belong to it
  * (a breaking change's longer note). Anything else, the release's own heading included, is skipped. A link that
- * doesn't lead into Frag16's repository is left out.
+ * doesn't lead into Nostalgia's repository is left out.
  */
 export function notesFromChangelog(markdown: string): ReleaseNote[] {
   const notes: ReleaseNote[] = [];

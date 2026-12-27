@@ -1,5 +1,5 @@
 // Quake III Arena's page beside Counter-Strike's in the play folder: its files, with the browser build of ioquake3 and
-// the pictures of its modes. Frag16 Server serves the folder at a Quake III Arena server's play/
+// the pictures of its modes. Nostalgia Server serves the folder at a Quake III Arena server's play/
 // (apps/server/src/games/quake3/play.ts).
 import { execFileSync } from "node:child_process";
 import {
@@ -30,7 +30,7 @@ export const QUAKE3_PAGE = "quake3";
 export const ENGINE_FILES = ["ioquake3.js", "ioquake3.wasm"] as const;
 const ARCHIVE = "ioquake3-web.tar.gz";
 /** A folder with a build of the browser engine to use instead of the pinned one, for development. */
-export const ENGINE_ENV = "FRAG16_QUAKE3_WEB_ENGINE";
+export const ENGINE_ENV = "NOSTALGIA_QUAKE3_WEB_ENGINE";
 
 /**
  * Checks that the engine in `folder` takes the page's commands and tells it how the connection goes. Without that the
@@ -89,7 +89,7 @@ Their source code: https://github.com/${QUAKE3_ENGINE_REPOSITORY}/tree/${release
 ${licence}`;
 
 /**
- * Copies what the page's bundle doesn't make into `out`: the page (`html`, or the one Frag16 Server serves), the engine
+ * Copies what the page's bundle doesn't make into `out`: the page (`html`, or the one Nostalgia Server serves), the engine
  * with its licence, and the modes' pictures.
  */
 export async function copyQuake3Page(

@@ -1,4 +1,4 @@
-@use "@frag16/theme/scss" as theme;
+@use "@nostalgia/theme/scss" as theme;
 
 .dialog[open] {
   width: min(804px, calc(100% - 16px));

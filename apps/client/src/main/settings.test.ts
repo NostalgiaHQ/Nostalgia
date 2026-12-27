@@ -9,7 +9,7 @@ afterEach(() => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
 });
 const file = () => {
-  const folder = mkdtempSync(join(tmpdir(), "frag16-settings-"));
+  const folder = mkdtempSync(join(tmpdir(), "nostalgia-settings-"));
   folders.push(folder);
   return join(folder, "nested", "client.json");
 };

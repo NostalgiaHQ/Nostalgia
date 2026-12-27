@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.scss";
 
 export const metadata: Metadata = {
-  title: { default: "Frag16 web client", template: "%s · Frag16" },
+  title: { default: "Nostalgia web client", template: "%s · Nostalgia" },
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +22,7 @@ const courierPrime = Courier_Prime({
   fallback: ["Courier", "monospace"],
 });
 
-/** The web client's development pages. Players get the game screen from Frag16 Server's play page (apps/play). */
+/** The web client's development pages. Players get the game screen from Nostalgia Server's play page (apps/play). */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={courierPrime.variable}>

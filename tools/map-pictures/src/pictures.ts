@@ -1,6 +1,6 @@
-// A map's pictures at each size the manifest names (@frag16/protocol/maps): the map seen from above at an angle,
+// A map's pictures at each size the manifest names (@nostalgia/protocol/maps): the map seen from above at an angle,
 // turned to fill a 16:10 frame, textured and lit, as JPEGs.
-import { MAP_PICTURE_SIZES, type MapPictureSize } from "@frag16/protocol/maps";
+import { MAP_PICTURE_SIZES, type MapPictureSize } from "@nostalgia/protocol/maps";
 import { angledCamera, bestYaw } from "./camera";
 import { encodeJpeg } from "./jpeg";
 import { type Face, readLevel, unlit } from "./level";

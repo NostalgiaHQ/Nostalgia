@@ -180,7 +180,7 @@ export function createPackStore(
       timer.unref()
     },
     refresh() {
-      if (abort.signal.aborted) return Promise.reject(Error('Frag16 Server is stopping.'))
+      if (abort.signal.aborted) return Promise.reject(Error('Nostalgia Server is stopping.'))
       if (!running) {
         running = install().finally(() => {
           running = undefined

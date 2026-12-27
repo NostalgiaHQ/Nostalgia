@@ -62,10 +62,10 @@ export type RunTools = {
 export type Log = (message: string, level?: LogLevel) => void
 export type Channel = (typeof channels)[number]
 
-/** A game's engine in a server's engine folder: there, the build Frag16 Server was tested with, and their downloads. */
+/** A game's engine in a server's engine folder: there, the build Nostalgia Server was tested with, and their downloads. */
 export type GameEngine = {
   installed(root: string): boolean
-  /** The installed engine is another build than the one this version of Frag16 Server was tested with. */
+  /** The installed engine is another build than the one this version of Nostalgia Server was tested with. */
   outdated(root: string): boolean
   install(root: string, log: Log, signal?: AbortSignal): Promise<void>
   update(root: string, log: Log, signal?: AbortSignal): Promise<void>
@@ -73,11 +73,11 @@ export type GameEngine = {
 
 /** What a server's controller (main/controller.ts) gives its game's part of it. */
 export type ControlHost<S extends CommonSettings = CommonSettings> = {
-  /** The engine folder, which Frag16 Server writes. */
+  /** The engine folder, which Nostalgia Server writes. */
   root: string
   /** What this build ships beside the engine, where this system has it. */
   bundle: string | null
-  /** Frag16's map pack as the server uses it now, where this build has it. */
+  /** Nostalgia's map pack as the server uses it now, where this build has it. */
   pack(): string | null
   /** The folder that holds the settings file, where a game may keep files of its own. */
   dir: string
@@ -192,14 +192,14 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
   defaults(mode: GameMode): S
   /**
    * Checks settings from disk or a page (untrusted) and returns a clean copy, on maps their mode offers. `pack` is
-   * Frag16's map pack, where this build has it.
+   * Nostalgia's map pack, where this build has it.
    */
   validate(data: Record<string, unknown>, pack?: string | null): S
   /** Rewrites the files a server running from `root` reads again on each new map, after its settings were saved. */
   refresh(root: string, settings: S): void
   /**
    * Checks the settings, prepares the engine folder `root` and returns the command that starts the server. `bundle`
-   * holds what this build ships beside the engine, `pack` Frag16's map pack and `pictures` the host's own, where the
+   * holds what this build ships beside the engine, `pack` Nostalgia's map pack and `pictures` the host's own, where the
    * build has them.
    */
   plan(data: unknown, root: string, bundle?: string | null, pack?: string | null, pictures?: AdvertStore | null): Launch

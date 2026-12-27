@@ -1,4 +1,4 @@
-// GunGame's rules (plugins/gungame.inc), as frag16_gungame.sma applies them: the kills a level needs, what a kill
+// GunGame's rules (plugins/gungame.inc), as nostalgia_gungame.sma applies them: the kills a level needs, what a kill
 // with the level's weapon, another weapon or the knife does, the win, and who leads.
 #include <amxmodx>
 #include "gungame.inc"
@@ -6,7 +6,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: GunGame", "1.0", "Frag16 Server")
+	register_plugin("Check: GunGame", "1.0", "Nostalgia Server")
 	check_expect("gungame ladder ends with the grenade and the knife")
 	check_expect("gungame a gun level needs two kills")
 	check_expect("gungame a gun level needs the host's kills")

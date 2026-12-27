@@ -61,8 +61,8 @@ async function directHost(out: string) {
     entryPoints: [from('../play/src/server/directWorker.ts')],
     outfile: path.join(dir, 'host.cjs'),
     alias: {
-      '@frag16/content/node': from('../../packages/content/src/node.ts'),
-      '@frag16/protocol': from('../../packages/protocol/src/index.ts'),
+      '@nostalgia/content/node': from('../../packages/content/src/node.ts'),
+      '@nostalgia/protocol': from('../../packages/protocol/src/index.ts'),
       zod: from('node_modules/zod')
     },
     legalComments: 'linked'

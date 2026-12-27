@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { notesFromChangelog } from "./changelog.ts";
 
-const REPO = "https://github.com/TautvydasDerzinskas/Frag16";
+const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
 
 test("a release's notes as GitHub has them", () => {
   // v0.3.1's notes, as semantic-release wrote them.
@@ -31,7 +31,7 @@ test("each section, with or without a scope or a pull request", () => {
     "### ⚠ BREAKING CHANGES",
     "",
     "* **server:** settings move to the data folder's",
-    "  frag16 directory; move them before updating",
+    "  nostalgia directory; move them before updating",
     "",
     "### Features",
     "",
@@ -55,7 +55,7 @@ test("each section, with or without a scope or a pull request", () => {
     {
       kind: "breaking",
       scope: "server",
-      text: "settings move to the data folder's frag16 directory; move them before updating",
+      text: "settings move to the data folder's nostalgia directory; move them before updating",
       url: null,
     },
     { kind: "feature", scope: null, text: "list self-hosted servers on frag16.com", url: `${REPO}/issues/16` },

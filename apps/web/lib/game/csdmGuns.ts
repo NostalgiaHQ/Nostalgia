@@ -8,7 +8,7 @@ type Store = Pick<Storage, "getItem" | "setItem">;
 
 /** Where the guns are kept: the browser's, or a player profile's. */
 export const gunsKeyName = (profile?: string): string =>
-  profile === undefined ? "frag16.play.csdm" : `${profileKey(profile)}.csdm`;
+  profile === undefined ? "nostalgia.play.csdm" : `${profileKey(profile)}.csdm`;
 
 /** The guns kept; null when none are, or what's kept isn't guns the plugin offers. */
 export function readGuns(storage: Store | null, profile?: string): Loadout | null {

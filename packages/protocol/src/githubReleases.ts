@@ -1,11 +1,11 @@
-// Frag16's releases from GitHub's API: GET /repos/{owner}/{repo}/releases answers anyone, without signing in, with the
+// Nostalgia's releases from GitHub's API: GET /repos/{owner}/{repo}/releases answers anyone, without signing in, with the
 // published releases (drafts stay hidden), newest first. Each one's notes are the Markdown semantic-release wrote
 // (changelog.ts). Both desktop apps ask from their main process; their windows never reach GitHub.
 import { notesFromChangelog } from "./changelog.ts";
 import { newestFirst, parseRelease, type Release, releaseVersion } from "./releases.ts";
 
 /** The ten newest releases are plenty: What's new shows five as new at most. */
-export const GITHUB_RELEASES = "https://api.github.com/repos/TautvydasDerzinskas/Frag16/releases?per_page=10";
+export const GITHUB_RELEASES = "https://api.github.com/repos/NostalgiaHQ/Nostalgia/releases?per_page=10";
 /** How long it waits for GitHub before it calls the check failed, in milliseconds. */
 export const TIMEOUT = 10_000;
 /** Bigger than any answer for ten releases. */

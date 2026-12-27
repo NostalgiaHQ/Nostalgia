@@ -15,7 +15,7 @@ export type Tone = 'good' | 'warn' | 'busy' | 'dim'
 
 /** How a Docker host updates: the new image, then the container started again from it. */
 export const DOCKER_UPDATE = 'docker compose pull && docker compose up -d'
-export const DOCKER_IMAGE = 'ghcr.io/tautvydasderzinskas/frag16-server'
+export const DOCKER_IMAGE = 'ghcr.io/nostalgiahq/nostalgia-game-server'
 
 const WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine']
 
@@ -36,7 +36,7 @@ export const dateLabel = (ms: number): string =>
 
 /** The version line in the app's or container's settings window. */
 export function cellView({ status, running, latest }: Updates): { text: string; tone: Tone } {
-  const own = `Frag16 ${releaseVersion(running) ?? running}`
+  const own = `Nostalgia ${releaseVersion(running) ?? running}`
   switch (status) {
     case 'checking':
       return { text: 'Checking for updates…', tone: 'busy' }
@@ -106,9 +106,9 @@ const KEPT = "The server's settings, engine and admins stay."
 
 /** The steps after the download, for each system the desktop app comes for. */
 const STEPS: Readonly<Record<string, string>> = {
-  macOS: `Quit Frag16 Server, which stops the server, then open the download and drag the app into Applications to replace this one. It isn't notarized, so the first time, right-click it and choose Open. ${KEPT}`,
-  Windows: `Quit Frag16 Server, which stops the server, then run the installer: it replaces this version. ${KEPT}`,
-  Linux: `Quit Frag16 Server, which stops the server, then put the new AppImage in place of this one and make it executable (chmod +x). ${KEPT}`
+  macOS: `Quit Nostalgia Server, which stops the server, then open the download and drag the app into Applications to replace this one. It isn't notarized, so the first time, right-click it and choose Open. ${KEPT}`,
+  Windows: `Quit Nostalgia Server, which stops the server, then run the installer: it replaces this version. ${KEPT}`,
+  Linux: `Quit Nostalgia Server, which stops the server, then put the new AppImage in place of this one and make it executable (chmod +x). ${KEPT}`
 }
 
 /** How to update this install, while an update is out. */
@@ -129,7 +129,7 @@ export function howTo({ status, install, latest, download }: Updates): HowTo | n
         install,
         label: `Get ${latest} on GitHub`,
         url: download.url,
-        steps: `Download this system's installer from the release's page, quit Frag16 Server and install it over this one. ${KEPT}`
+        steps: `Download this system's installer from the release's page, quit Nostalgia Server and install it over this one. ${KEPT}`
       }
 }
 

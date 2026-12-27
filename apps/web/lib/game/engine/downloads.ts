@@ -1,7 +1,7 @@
 // Emscripten's SOCKFS tries to use the browser's WebSocket constructor for the engine's TCP
 // downloads. Intercept those calls in memory and answer them from the game's content reader.
 // No network socket opens here. The page chooses HTTP, WebTransport streams or local files.
-import { GamePath } from "@frag16/protocol";
+import { GamePath } from "@nostalgia/protocol";
 
 /** Reads a file of the game's content by its game path (cstrike/… or valve/…): its bytes, or undefined without it. */
 export type ReadGameFile = (path: string) => Promise<Uint8Array | undefined>;

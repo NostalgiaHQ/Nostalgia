@@ -1,7 +1,7 @@
 // Who's playing? (design/game-client.html, option B): the profiles as glass tiles over a dimmed map. Pick yourself and
 // press Next; the pencil opens the profile's settings (the play page's setup window, with Done), and its avatar there
 // the profile editor. A new profile opens in its settings as soon as it's made (profileSettings.ts). Opened from a
-// frag16:// link, it names that server and Next is Join.
+// nostalgia:// link, it names that server and Next is Join.
 import { useEffect, useState } from "react";
 import { ProfileAvatar } from "@/components/game/setup/ProfileAvatar";
 import { PlaySetupWindow } from "@/components/game/setup/PlaySetupWindow";
@@ -18,7 +18,7 @@ import { makeProfile, openSettings, type Settings } from "./profileSettings";
 const LOCAL_CONTENT = "content/local/";
 const STORAGE_FULL = "Couldn't keep it: the storage is full.";
 
-/** A server a frag16:// link opened, and what it said about itself. */
+/** A server a nostalgia:// link opened, and what it said about itself. */
 export type LinkTarget = { address: string; name?: string; map?: string };
 
 type Props = {

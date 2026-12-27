@@ -7,7 +7,7 @@ import { replaceFiles } from '../src/main/replace-files.ts'
 
 /** Three folders: new files, the folder they go to, and room for the backup. */
 function folders(t: TestContext, from: Record<string, string>, to: Record<string, string>) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-replace-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-replace-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   for (const [name, files] of Object.entries({ from, to }))
     for (const [file, text] of Object.entries(files)) {

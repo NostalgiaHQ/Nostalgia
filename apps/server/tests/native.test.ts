@@ -38,13 +38,13 @@ const NOTICES: Record<string, string[]> = {
 test("Zombie Plague's notices skip players whose HUD the web client draws", () => {
   for (const [file, keys] of Object.entries(NOTICES)) {
     const lines = added(file)
-    assert.ok(lines.includes('#include <frag16_hud>'), `${file} includes frag16_hud`)
+    assert.ok(lines.includes('#include <nostalgia_hud>'), `${file} includes nostalgia_hud`)
     for (const key of keys) {
       const sends = lines.filter(line => line.includes(`"${key}"`))
       assert.equal(sends.length, 1, `${file} sends ${key} once`)
       assert.match(
         sends[0] ?? '',
-        /^\s*frag16_sync_hud\(g_HudSync, "%L", LANG_PLAYER, /,
+        /^\s*nostalgia_sync_hud\(g_HudSync, "%L", LANG_PLAYER, /,
         `${file} sends ${key} past web players`
       )
     }
@@ -52,8 +52,8 @@ test("Zombie Plague's notices skip players whose HUD the web client draws", () =
   // The player's own health, class and ammo packs, drawn at the bottom left where the web HUD has its own, and while
   // dead those of the player watched, which the web HUD draws in the same place.
   const info = added('zp50_hud_info.sma')
-  assert.ok(info.includes('#include <frag16_hud>'))
-  const skip = info.indexOf('\tif (frag16_web_hud(ID_SHOWHUD))')
+  assert.ok(info.includes('#include <nostalgia_hud>'))
+  const skip = info.indexOf('\tif (nostalgia_web_hud(ID_SHOWHUD))')
   assert.notEqual(skip, -1, 'zp50_hud_info skips web players')
   assert.equal(info[skip + 1], '\t\treturn;', 'zp50_hud_info shows web players nothing, watching or not')
 })
@@ -108,7 +108,7 @@ const CSTRIKE_GAMEDATA = `"Games"
 `
 
 // Without the buy aliases the cstrike module can't tell what a typed buy command buys, so CS_OnBuyAttempt and
-// CS_OnBuy never fire for one, and Frag16 Server's shield rule could not block it.
+// CS_OnBuy never fire for one, and Nostalgia Server's shield rule could not block it.
 /** Runs a Python script with native/ on its import path. Its arguments start at sys.argv[2]. */
 function python(script: string, args: string[] = [], input = ''): string {
   const native = fileURLToPath(new URL('../native', import.meta.url))
@@ -204,11 +204,11 @@ test('gamedata compiles its measuring program with the flags the build passes', 
       '    return types.SimpleNamespace(returncode=0, stderr="")\n' +
       'gamedata.subprocess.run = run\n' +
       'gamedata.subprocess.check_output = lambda args, **options: "/sdk" if args[0] == "xcrun" else ""\n' +
-      'gamedata.measure([], "regamedll", ["-DFRAG16_BUILD_FLAG"])\n' +
+      'gamedata.measure([], "regamedll", ["-DNOSTALGIA_BUILD_FLAG"])\n' +
       'print(json.dumps(calls), end="")'
   )
   const [compile] = JSON.parse(calls) as string[][]
-  assert.ok(compile?.includes('-DFRAG16_BUILD_FLAG'))
+  assert.ok(compile?.includes('-DNOSTALGIA_BUILD_FLAG'))
 })
 
 // The Windows game library is built with MSVC, which ReGameDLL's build gives its own definitions in place of the POSIX

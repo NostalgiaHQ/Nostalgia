@@ -1,6 +1,6 @@
 // A game server's content for the browser client (packages/protocol ContentManifest): the files each map needs, from
 // Valve's game data, the engine and client builds, and the server's own files. tools/dev-content serves it in
-// development and Frag16 Server's play page (apps/play) in its Docker image. Node only.
+// development and Nostalgia Server's play page (apps/play) in its Docker image. Node only.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -11,7 +11,7 @@ import {
   type EngineModuleName,
   GamePath,
   screenImages,
-} from "@frag16/protocol";
+} from "@nostalgia/protocol";
 import { entityResources, externalTextures, readEntities, readMapInfo } from "./bsp";
 import { indexFiles, resolve as resolveFile, resolvePrecache, selectMapFiles, type FileIndex } from "./select";
 import { trimWad } from "./wad";
@@ -21,7 +21,7 @@ export type ContentSources = {
   game: string;
   /**
    * Trusted folders laid out as cstrike/ that the game server reads above Valve's game data, each above the ones after
-   * it: Frag16's map pack (maps and their files), and for Frag16's game client a server's own files above that. Their
+   * it: Nostalgia's map pack (maps and their files), and for Nostalgia's game client a server's own files above that. Their
    * files are game files to clients, sent with the maps that need them. Read only.
    */
   pack?: string | readonly string[];

@@ -2,7 +2,7 @@
 // port (game-port.ts), which the server names as its sv_downloadurl. The engine's own download runs at about 35 KB/s
 // and holds up the server on a large file; over HTTP a map's files take seconds. A client that can't reach the address
 // downloads from the server as before. Only files a game client loads are sent, from the server's own game folder or
-// Frag16's map pack, the way the engine finds them: never Valve's game data, the server's settings or plugin code.
+// Nostalgia's map pack, the way the engine finds them: never Valve's game data, the server's settings or plugin code.
 import { servicePath } from '../../../../packages/protocol/src/webPlay.ts'
 import fs from 'node:fs'
 import path from 'node:path'

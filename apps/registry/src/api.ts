@@ -13,7 +13,7 @@ import {
   type RegisterError,
   type RegisterResponse,
   type ServerList,
-} from "@frag16/protocol";
+} from "@nostalgia/protocol";
 import { hashToken, newId, newNonce, newToken, type Random } from "./ids";
 import { type Dial, probe } from "./probe";
 import { countByIp, type Db, findByAddress, listVisible, MAX_PER_IP, remove, upsert } from "./store";
@@ -101,7 +101,7 @@ async function register(request: Request, deps: Deps): Promise<Response> {
           "unreachable",
           `Not reachable from the internet at ${ip}:${checkPort}. Forward port ${checkPort}, TCP and UDP, to this server.`,
         )
-      : refuse(422, "reply", `Port ${checkPort} at ${ip} answered, but not as a Frag16 Server.`);
+      : refuse(422, "reply", `Port ${checkPort} at ${ip} answered, but not as a Nostalgia Server.`);
   }
   if (
     result.status.servicePort !== servicePort ||

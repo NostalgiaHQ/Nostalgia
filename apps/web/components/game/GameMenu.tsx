@@ -126,7 +126,7 @@ function Note({ note, appHref }: { note: MenuNote; appHref?: string }) {
           <>
             Chrome, Edge and the{" "}
             <a href={appHref} target="_blank" rel="noopener">
-              Frag16 app
+              Nostalgia app
             </a>{" "}
             keep the game in.
           </>
@@ -256,7 +256,7 @@ export function GameMenu({
         title: extras.invite ?? "",
       },
       leave: { icon: <LeaveIcon />, label: "Leave server", title: leaveTo },
-      quit: { icon: <PowerIcon />, label: "Quit Frag16", title: "Close Frag16", keys: extras.quit?.keys },
+      quit: { icon: <PowerIcon />, label: "Quit Nostalgia", title: "Close Nostalgia", keys: extras.quit?.keys },
     };
     const { icon, label, title, keys } = tiles[item];
     const press =

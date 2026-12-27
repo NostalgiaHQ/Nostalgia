@@ -1,6 +1,6 @@
 // Quake III Arena's engine in a server's engine folder: ioquake3's dedicated server and the game code it runs (QVM
 // files). It installs the build engine-pin.ts pins, from a release of our fork of ioquake3. For development,
-// FRAG16_QUAKE3_ENGINE names a folder on this computer to install a build from instead.
+// NOSTALGIA_QUAKE3_ENGINE names a folder on this computer to install a build from instead.
 import { execFile as execFileCallback } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -25,10 +25,10 @@ export const builds: Readonly<Record<string, string>> = {
 export const build: string | undefined = builds[process.platform + '-' + process.arch]
 
 /** The file in an engine folder that names the release its engine came from. */
-export const RELEASE_FILE = '.frag16-engine-release'
+export const RELEASE_FILE = '.nostalgia-engine-release'
 
 /** A folder that holds a build of ioquake3: `ioq3ded` and `baseq3/vm/*.qvm`. */
-export const ENGINE_ENV = 'FRAG16_QUAKE3_ENGINE'
+export const ENGINE_ENV = 'NOSTALGIA_QUAKE3_ENGINE'
 
 /** The server's program, in the engine folder. */
 export const SERVER = process.platform === 'win32' ? 'ioq3ded.exe' : 'ioq3ded'
@@ -44,7 +44,7 @@ export const serverFile = (root: string): string => path.join(root, SERVER)
 export const installed = (root: string): boolean =>
   isFile(serverFile(root)) && isFile(path.join(root, CODE, SERVER_CODE))
 
-const NO_BUILD = 'Frag16 Server has no Quake III Arena engine for this system.'
+const NO_BUILD = 'Nostalgia Server has no Quake III Arena engine for this system.'
 
 /** The game code files in `folder`. */
 const codeFiles = (folder: string): string[] =>
@@ -54,7 +54,7 @@ const codeFiles = (folder: string): string[] =>
  * The pack of the engine's game code in a game's own folder. Its name comes after the game's own packs (pak0.pk3 and
  * on), so its code is read before theirs wherever the packs share a folder, as in a player's browser.
  */
-export const CODE_PACK = 'zz-frag16.pk3'
+export const CODE_PACK = 'zz-nostalgia.pk3'
 
 /**
  * Packs the engine's game code into `folder`, a game's own folder that the server reads, and returns the pack. A
@@ -103,7 +103,7 @@ async function fetchBuild(temp: string, pin: Quake3EnginePin, log: Log, signal?:
 }
 
 /**
- * Puts the pinned build into `root`, or the one FRAG16_QUAKE3_ENGINE names. What a server keeps in its engine folder
+ * Puts the pinned build into `root`, or the one NOSTALGIA_QUAKE3_ENGINE names. What a server keeps in its engine folder
  * stays. The release's name is written last, so an install cut short is offered again.
  */
 export async function install(root: string, log: Log, signal?: AbortSignal, pin = QUAKE3_ENGINE_PIN): Promise<void> {
@@ -128,7 +128,7 @@ export async function install(root: string, log: Log, signal?: AbortSignal, pin 
 }
 
 /**
- * Whether the engine in `root` is another build than the pinned one. One installed from FRAG16_QUAKE3_ENGINE is the
+ * Whether the engine in `root` is another build than the pinned one. One installed from NOSTALGIA_QUAKE3_ENGINE is the
  * developer's own choice, and never outdated.
  */
 export function outdated(root: string, pin = QUAKE3_ENGINE_PIN): boolean {

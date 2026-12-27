@@ -1,6 +1,6 @@
 ---
-// The ways to get Frag16 (design/site-play-downloads.html, 2B): Docker first and highlighted, the way to host, then
-// the server as a desktop app, then Frag16's game client, each from the latest release. The Host page leaves the
+// The ways to get Nostalgia (design/site-play-downloads.html, 2B): Docker first and highlighted, the way to host, then
+// the server as a desktop app, then Nostalgia's game client, each from the latest release. The Host page leaves the
 // client out.
 import { SYSTEM_ICONS } from "../lib/icons";
 import { CLIENT_APPS, DOCKER, RELEASES, SERVER_APPS } from "../lib/site";
@@ -14,8 +14,8 @@ interface Props {
 const { client = true } = Astro.props;
 
 const groups = [
-  { id: "server", title: "The server, as a desktop app", what: "Frag16 Server", apps: SERVER_APPS },
-  ...(client ? [{ id: "client", title: "Play: Frag16's game client", what: "Frag16's game client", apps: CLIENT_APPS }] : []),
+  { id: "server", title: "The server, as a desktop app", what: "Nostalgia Server", apps: SERVER_APPS },
+  ...(client ? [{ id: "client", title: "Play: Nostalgia's game client", what: "Nostalgia's game client", apps: CLIENT_APPS }] : []),
 ];
 ---
 

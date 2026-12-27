@@ -1,7 +1,7 @@
 # Game client: loading and caching
 
 How the browser client gets the engine and game files onto a player's device, and keeps them
-there. Decided on 2026-12-12: **Frag16 Server hosts serve the game files; the web serves only our own
+there. Decided on 2026-12-12: **Nostalgia Server hosts serve the game files; the web serves only our own
 engine build and a list of file fingerprints.** The game screen is option C (full screen with a
 side panel) from `design/game-screen.html`.
 
@@ -11,22 +11,22 @@ side panel) from `design/game-screen.html`.
 | --- | --- | --- |
 | Site pages, engine and client WebAssembly (about 2 MB compressed) | Web, behind a CDN | Our own GPL build; needed before any server is chosen |
 | Fingerprint list for the standard game files | Web | Lets the browser check what a host sends |
-| Standard game files (core packs, map packs) | The Frag16 Server host you join, over WebTransport streams | Every host already has them; the web stores no Valve content |
+| Standard game files (core packs, map packs) | The Nostalgia Server host you join, over WebTransport streams | Every host already has them; the web stores no Valve content |
 | Server custom content (AMXX models, sounds, custom maps) | The same host, same channel | Only that server has them |
 | Shop items (skins) | Web | Our own files |
 
 The loader asks for a file by fingerprint and tries, in order: the device cache, the host being
 joined, and an optional central mirror (off unless we turn it on).
 
-## Frag16 Server's play page (`apps/play`)
+## Nostalgia Server's play page (`apps/play`)
 
-Frag16 Server's Docker image also serves the game itself at `/play/`, so whoever runs it can play on their own server from
+Nostalgia Server's Docker image also serves the game itself at `/play/`, so whoever runs it can play on their own server from
 a browser, without the site. **Play** in the image's page header opens it while the server is online.
 
 - **Page:** the web app's game screen (`components/game`, `lib/game`) bundled with esbuild, with `next/link` as a
-  plain link. It reads the server's name and map from `/play/server.json` and leaves to Frag16 Server's page.
+  plain link. It reads the server's name and map from `/play/server.json` and leaves to Nostalgia Server's page.
 - **Content:** the same protocol as the dev content server (`manifest.json`, `engine/`, `files/`, `custom/`), from
-  `@frag16/content/node`'s content host, which `tools/dev-content` uses too: game files from the image's game data,
+  `@nostalgia/content/node`'s content host, which `tools/dev-content` uses too: game files from the image's game data,
   custom files from the server's own `cstrike` folder, and the engine and client builds that ship in the image.
 - **Gameplay** uses WebTransport datagrams on the shared services port (UDP 27023 by default). After the files load,
   the browser posts to `/servers/<number>/play/connect` for certificate pins and a 60-second ticket bound to its
@@ -41,13 +41,13 @@ a browser, without the site. **Play** in the image's page header opens it while 
 ### The map's picture (`components/game/LoadingView.tsx`, `mapArt.ts`)
 
 Behind the setup window and the loading screen is the map's full-screen picture, the `backdrop` (1280 × 800) the
-manifest in `@frag16/protocol/maps` lists for it: our own renders of the 25 stock maps (`tools/map-pictures`, see
+manifest in `@nostalgia/protocol/maps` lists for it: our own renders of the 25 stock maps (`tools/map-pictures`, see
 docs/DEVELOPMENT.md), the same files as frag16.com's server list. It's cropped to fill the window (`object-fit:
 cover`) and fades in over 0.4 s once it has loaded, only where `prefers-reduced-motion` allows it; otherwise it
 appears at once. A scrim (scanlines, a dark ellipse behind the name and a gradient that deepens at the bottom) keeps
 the map's name and the progress strip readable on any picture. A map without a picture, or a picture that fails to
 load, gets a survey grid instead (`design/radar-extras.html`, 1A), as the radar shows such a map: the name in outline
-and, under it, what kind of map its prefix says it is (`@frag16/protocol/mapKind`: "Bomb defusal" for `de_`); the
+and, under it, what kind of map its prefix says it is (`@nostalgia/protocol/mapKind`: "Bomb defusal" for `de_`); the
 site's server list draws such a map's thumbnail as a small grid in its kind's colour. The web app's dev pages serve the
 same files from `apps/site/public/maps` (`app/dev/maps`, `lib/game/devMaps.ts`).
 The setup window's backdrop and the loading screen are separate views; the second shows a picture the first already
@@ -68,20 +68,20 @@ Nothing downloads or connects until **Play**, which starts the join with what wa
 in the player profile, read back with Zod part by part.
 
 - **Player profiles** (design/play-profiles.html, option B with password P2): several people on one browser, each
-  with a nickname, an avatar (a Frag16 spray or their initials on a colour, shown in this browser only), their own
+  with a nickname, an avatar (a Nostalgia spray or their initials on a colour, shown in this browser only), their own
   setup and an optional admin password (`setup/profiles.ts`). With two or more profiles, a tab that hasn't chosen
   yet opens on **Who's playing?** (`ProfilePicker.tsx`). **Switch profile** goes back to it. **Edit avatar** only
   changes the avatar. The pencil in the picker opens the full editor (`ProfileEditor.tsx`). `PlayStart.tsx` runs the flow over `setup/profileBook.ts`.
-- **Keeping them:** each profile has its own keys (`frag16.play.profile.<id>`, with its picture spray and admin
-  secrets under `frag16.play.profile.<id>.`), and a save changes only the parts it names, read afresh, so tabs
+- **Keeping them:** each profile has its own keys (`nostalgia.play.profile.<id>`, with its picture spray and admin
+  secrets under `nostalgia.play.profile.<id>.`), and a save changes only the parts it names, read afresh, so tabs
   playing as different profiles never overwrite each other; a tab hears another's changes through `storage` events.
   The profile a tab plays as is kept in its `sessionStorage` (`setup/profileStore.ts`), so a reload keeps it and
   other tabs don't change. The play page's first visit since profiles turns the single kept setup
-  (`frag16.play.setup`, `frag16.play.name`, `frag16.play.spray`) into the first profile
+  (`nostalgia.play.setup`, `nostalgia.play.name`, `nostalgia.play.spray`) into the first profile
   (`apps/play/src/page/profiles.ts`); where the browser keeps nothing, the profile lives in memory for that visit.
 - **Admin:** each profile has its own `_oa` secret (`adminKey.ts`), and the first profile takes over the browser's,
   so the owner stays the server's admin. A profile's password goes with its name as `setinfo _pw`, for the admin
-  plugin's name and password admins (Frag16 Server › Settings › Admins). The join field defaults to one use.
+  plugin's name and password admins (Nostalgia Server › Settings › Admins). The join field defaults to one use.
   **Remember on this device** saves the password in plain text for every server joined with this profile.
   Clearing the field or unchecking the box removes the saved password on Play or Switch profile.
   Anyone using this browser can play as any profile.
@@ -104,12 +104,12 @@ in the player profile, read back with Zod part by part.
   maps with, and both Zombie Plague and War3FT turn off `cl_minmodels`: it would draw zombies as plain terrorists,
   and show through War3FT's Chameleon and Mole, which dress a player as the enemy.
 - **Blood:** the server's choice, On or Off, sent as the userinfo `_blood` (`setinfo _blood 0`, `1`, or `""` for the
-  server's). Frag16 Server's blood plugin (`apps/server/native/README.md`, Blood) sends blood only to the players who
+  server's). Nostalgia Server's blood plugin (`apps/server/native/README.md`, Blood) sends blood only to the players who
   want it, so with Off the engine gets none to draw. Setting `violence_hblood` on the client would do nothing: the game
   reads it on the server.
 - **Network:** every join sets `rate 100000`; the default 25000 chokes in a crowded fight, which looks like stutter.
 - **Spray:** the page writes a PNG to `cstrike/logos/remapped.png` and sets `cl_logoext png`; the engine sends it to
-  the server as the player's decal and keeps its detail up to `cl_logomaxdim` (96 units across). Frag16's own sprays
+  the server as the player's decal and keeps its detail up to `cl_logomaxdim` (96 units across). Nostalgia's own sprays
   (`setup/sprays.ts`) are flat-colour paths with a dark outline, painted with `Path2D` at 128 by 128. The Half-Life
   logos come from the content host (`files/valve/logos/*.bmp`): their palette greys are how much of the colour shows.
   A picture of the player's own is drawn whole into the same 128 by 128 square. The engine sends only sprays of
@@ -130,10 +130,10 @@ in the player profile, read back with Zod part by part.
   which the engine drew, which its WebGL context's `clear` tells (`engine/display.ts`, `engine/frames.ts`): with an
   unlimited frame rate (`gl_vsync 0`), a tick that comes sooner than `fps_max` allows draws nothing (see Frame rate).
 
-## Frag16's game client (`apps/client`)
+## Nostalgia's game client (`apps/client`)
 
 A desktop app for playing on frag16.com's servers, decided on 2026-12-14: **Electron with our WebAssembly engine**, not
-native Xash3D, so every Frag16 overlay (HUD, scoreboard, menus, radar) comes along unchanged. `apps/client/README.md`
+native Xash3D, so every Nostalgia overlay (HUD, scoreboard, menus, radar) comes along unchanged. `apps/client/README.md`
 has how it's built and run.
 
 - **Page:** the web app's game screen, bundled as the play page's is, on a page of its own per join (`game.html`): the
@@ -144,7 +144,7 @@ has how it's built and run.
 - **Full screen:** the window, not the page, goes full screen as the game page opens and back as the launcher returns
   (`did-navigate` in `src/main/main.ts`, `isGamePage` in `src/main/scheme.ts`), and goes straight back if anything ends
   it during a game. The page never asks for full screen, so Esc always reaches the game and holding it does nothing.
-  The Esc menu there has no full screen item and no corner buttons, and adds Quit Frag16 (`app:quit`).
+  The Esc menu there has no full screen item and no corner buttons, and adds Quit Nostalgia (`app:quit`).
 - **Network:** the game screen's transport (`BridgeTarget` `link`) hands each datagram to the main process, which sends
   it over a UDP socket connected to the server (`src/main/udp.ts`, `links.ts`): a native client's path, with no
   WebSocket and no bridge. A link may open only to a server the player got ready to join. A datagram crosses to the
@@ -154,35 +154,35 @@ has how it's built and run.
 - **GPU and screen.** The desktop client asks Chromium to prefer the faster GPU on machines with two
   (`force_high_performance_gpu`, `src/main/chromium.ts`). Electron's `powerSaveBlocker` keeps the display awake
   while the game page is open (`src/main/awake.ts`), including when the player is watching a round.
-- **Content:** the same protocol as the play page, answered by the main process under `app://frag16/content/<server>/`
-  from this computer: Valve's game data, then Frag16's map pack, then the server's own files above both, as that
+- **Content:** the same protocol as the play page, answered by the main process under `app://nostalgia/content/<server>/`
+  from this computer: Valve's game data, then Nostalgia's map pack, then the server's own files above both, as that
   server's engine reads them (`src/main/content.ts`). Two more paths make it the join's store: `hashes.json` and
   `by-hash/<sha256>`, so the loading screen loads everything from this device.
-- **Server files:** a Frag16 Server lists its own client files on its game port (`GET /frag16/files`,
+- **Server files:** a Nostalgia Server lists its own client files on its game port (`GET /nostalgia/files`,
   `apps/server/src/main/client-files.ts`); the client fetches what changed before each join, checked by size and
   SHA-256, and drops what the server no longer has. A server without the list leaves the engine's own downloads to
   fill the gaps.
 - **Server list:** frag16.com's `GET /api/servers`, at most every 30 seconds (Cloudflare counts each fetch against the
   Worker's daily requests), with Refresh no sooner than 10 seconds after the last fetch. Ping and players come from
   the servers themselves over UDP (A2S_INFO, A2S_PLAYER), which a browser can't send.
-- **Links:** `frag16://<address>:<port>` opens the client on that server, which joins only when the player presses
+- **Links:** `nostalgia://<address>:<port>` opens the client on that server, which joins only when the player presses
   Join. The link is read strictly (an IPv4 address or a host name, and a port) and never reaches the engine as text.
 - **Game files:** Steam's Half-Life where it's installed, read only, or SteamCMD's app 90 downloaded into the app's
-  folder, then the map pack Frag16 Server pins (`src/main/game-files.ts`).
+  folder, then the map pack Nostalgia Server pins (`src/main/game-files.ts`).
 - **Launcher** (`design/game-client.html`, option B, with pinned servers): glass panels over a map's picture. The first
   run shows **Game files** until the game and the map pack are here; then **Who's playing?**, the profiles as tiles:
   pick one and press Next (or Enter). The pencil opens the play page's setup window for that profile's settings
   outside a join. **Servers** lists frag16.com's servers on the left, pinned ones first (kept in `localStorage`,
-  `frag16.client.pinned`, at most 50, and still asked for their ping when the list no longer has them), then by ping;
-  the picked server's map fills the window behind, with **Join**. A frag16:// link opened mid-match asks before it
+  `nostalgia.client.pinned`, at most 50, and still asked for their ping when the list no longer has them), then by ping;
+  the picked server's map fills the window behind, with **Join**. A nostalgia:// link opened mid-match asks before it
   leaves the match (`src/renderer/launcher`).
 - **Updates** (`design/client-updates.html`, option A): the version in the launcher's top right turns amber when a
   newer version is out and opens an Updates drawer: the installer for this computer, how to install it over this one,
   and What's new. The main process asks GitHub's releases when it starts and every 6 hours, never during a match's
   page, and keeps the answer in `updates.json` (`src/main/updates.ts`). Only releases that change the game count: a
-  release whose notes are all Frag16 Server's or the site's builds a new client too, but isn't shown
+  release whose notes are all Nostalgia Server's or the site's builds a new client too, but isn't shown
   (`src/shared/updates.ts`, `GAME_SCOPES`). Download opens the installer in the browser; updating in place would need
-  a Developer ID signature on macOS. The release code (versions, GitHub's answer, what was seen) is Frag16 Server's,
+  a Developer ID signature on macOS. The release code (versions, GitHub's answer, what was seen) is Nostalgia Server's,
   shared in `packages/protocol` (`releases.ts`, `githubReleases.ts`, `changelog.ts`).
 
 ## Web play on frag16.com (`apps/browser-client`)
@@ -228,7 +228,7 @@ Built so far: the per-file manifest with SHA-256 per file, and texture WADs trim
 (`wad.ts`, `bsp.ts`, `select.ts`). The packs below are still the plan for the core files. A shared package,
 run in two places:
 
-- **Frag16 Server** runs it on the host's own game folder, once per change of that folder, and keeps
+- **Nostalgia Server** runs it on the host's own game folder, once per change of that folder, and keeps
   the packs in user data. The bridge serves them.
 - **Our CI** runs it on a reference install to produce the fingerprint list. CI publishes the list
   only, never the files.
@@ -260,12 +260,12 @@ for datagrams alone. The engine's emulated HTTP downloader reads from the same c
 
 The content protocol is `ContentManifest` in `packages/protocol` (`content.ts`): per-file SHA-256 rather than
 packs, so a file shared by many maps and servers is stored once. `tools/dev-content` serves it for the dev
-server. Frag16 Server serves the same manifest for both browser clients.
+server. Nostalgia Server serves the same manifest for both browser clients.
 
 1. `session.ts` fetches `manifest.json?map=…`: engine modules, the map's game files (texture WADs trimmed to
-   what the map uses, by `@frag16/content`) and the server's own files (`custom`).
+   what the map uses, by `@nostalgia/content`) and the server's own files (`custom`).
 2. `content/plan.ts` orders the work: engine modules first, then shared files, then the map and custom files,
-   biggest first, skipping hashes already in Cache Storage (`content/store.ts`, `frag16-content-v1`).
+   biggest first, skipping hashes already in Cache Storage (`content/store.ts`, `nostalgia-content-v1`).
 3. `content/download.ts` streams each file and checks size and SHA-256 before storing and using it.
 4. The engine boots from the module bytes once they are in and the join's `setup` promise has resolved
    (`engine/boot.ts`), while game files keep downloading; each file is written into the engine's file system as it
@@ -277,7 +277,7 @@ server. Frag16 Server serves the same manifest for both browser clients.
    `engine/console.ts` reads the engine's log for the loading screen: `BUILD … SERVER` (connected),
    `Setting up renderer` (map loading), `client connected at` (in the match), and files it fetched itself. It also
    reads a server turning the join down (`Server was reject the connection: …`, Xash3D FWGS's wording) as `full`,
-   `busy` (too many joins still loading from one address: `sv_connect_max_per_ip`, which Frag16 Server turns off, as
+   `busy` (too many joins still loading from one address: `sv_connect_max_per_ip`, which Nostalgia Server turns off, as
    every web player comes from one address) or `other`. A full or busy server leaves the engine up (below); any other refusal ends the join at
    once with what the server said.
 6. The join gives up after 30 s without progress, not after a fixed time, so a slow but moving join finishes.
@@ -298,12 +298,12 @@ not connected, and every later try is another `connect` in it (`ServerFull.keepT
 trying turns the window into the wait: the slots as a row of cells, the time waited, the tries, and Stop waiting (Esc),
 which brings the window back with the engine still up.
 
-- **When to try** (`lib/game/slotWait.ts`): the play page reads `server.json` every 4 s (Frag16 Server refreshes it
+- **When to try** (`lib/game/slotWait.ts`): the play page reads `server.json` every 4 s (Nostalgia Server refreshes it
   from its own A2S query every 2 s, so this asks the game server nothing) and tries only once a slot shows free. A
   try the server turns down again holds the next one back 5 s, then 7.5 s, 11 s and so on up to 30 s, each moved by up
   to 20% so players waiting together don't all try at once. Without a count to read (the dev page), the backoff alone
   decides. It never gives up on its own.
-- **Bots** never fill a server against people: Frag16 Server leaves YaPB's `yb_autovacate` on, so bots keep one slot
+- **Bots** never fill a server against people: Nostalgia Server leaves YaPB's `yb_autovacate` on, so bots keep one slot
   free for a person, and one leaves as soon as a person connects. Full means full of people.
 - **A new map:** if the server changed map during the wait, the try first puts in the new map's files the engine
   doesn't hold yet (`missingFiles` in `content/plan.ts`, by path and SHA-256, since a map's trimmed WADs keep their
@@ -313,7 +313,7 @@ which brings the window back with the engine still up.
   (`lib/game/chime.ts`, `lib/game/waitView.ts`). A background tab's timers run slower, so a hidden tab may look less
   often than every 4 s.
 - **Busy:** Xash3D FWGS turns away a join from an address that already has `sv_connect_max_per_ip` joins loading (3 by
-  default). Every browser player comes through the host's bridge from 127.0.0.1, so Frag16 Server turns the limit off (`JOINS_PER_ADDRESS` in `apps/server/src/games/cs16/launch.ts`).
+  default). Every browser player comes through the host's bridge from 127.0.0.1, so Nostalgia Server turns the limit off (`JOINS_PER_ADDRESS` in `apps/server/src/games/cs16/launch.ts`).
   Other Xash3D servers may still be busy.
 
 ### When a match ends
@@ -330,22 +330,22 @@ opening its console over the game. The player sees ours instead, and goes back t
   it calls the match over. The first reason heard is the one reported, once.
 - **Going back** (`components/game/GameScreen.tsx`): the Left window covers the game at once, over the map's picture
   rather than a shade, so the engine's last picture never shows, and the page goes to the exit's address. Leave
-  server in the Esc menu goes there too. Frag16 Server's list of servers opens the play page with `?from=list`, and
+  server in the Esc menu goes there too. Nostalgia Server's list of servers opens the play page with `?from=list`, and
   it goes back to the list; from a server's own page, back to that page (`apps/play/src/page/back.ts`). It leaves why
-  in the tab's session storage (`frag16.play.left`), and the page there shows it in its toast for 9 s
+  in the tab's session storage (`nostalgia.play.left`), and the page there shows it in its toast for 9 s
   (`apps/server/src/renderer/left-note.ts`).
 - **Admins** are never kicked for idling: the game's idle kick (`mp_autokick`, the same switch as kicking team
-  killers) passes over anyone with a role, as Frag16 Server's admin plugin keeps their last movement current.
+  killers) passes over anyone with a role, as Nostalgia Server's admin plugin keeps their last movement current.
 
 ### Classic warmup
 
-On Classic servers with AMX Mod X, `frag16_warmup` sends the remaining seconds in `StatusValue` slot 138.
+On Classic servers with AMX Mod X, `nostalgia_warmup` sends the remaining seconds in `StatusValue` slot 138.
 The HUD and Esc menu use that countdown even if the game sends a different round time at respawn. A value of
 -1 restores the regular clock at the first live freeze time. A map deadline during warmup waits for that round.
 
 ### When the server changes map
 
-On automatic rotation, the server's `frag16_mapchange` plugin sends console `TextMsg` notices to every client,
+On automatic rotation, the server's `nostalgia_mapchange` plugin sends console `TextMsg` notices to every client,
 including late arrivals. The HUD shows the next map under the clock for five seconds, then keeps a single line.
 A round that could reach the time limit gets a preview at freeze time. Only the round still running at the deadline
 gets the last-round announcement. CSDM and GunGame get a timed warning because their rounds never end.
@@ -372,7 +372,7 @@ For a manual change or an older server the engine handles the reconnect. Both pa
   engine, where Esc would open its own menu and ~ its console, nor us; key ups still reach the engine, so a key held
   as the map changed is let go (`lib/game/mapChange.ts`, `holdKey`).
 - **The next map's name and picture** on a manual change come from the server. The engine never prints the map's name, so the page reads it from the
-  server's state every second, as for a full server's wait (the play page's `server.json`, which Frag16 Server
+  server's state every second, as for a full server's wait (the play page's `server.json`, which Nostalgia Server
   refreshes every 2 s). It takes a map other than the last at once, and the same map (a restart) from 2.5 s after the
   engine reached the server, when the state can no longer be the old one (`nextMap`). Until then the view shows
   "Changing map" without a name. Pages without the state show none.
@@ -399,7 +399,7 @@ any server, because they read what the server already sends every client:
   shields for admins and owners as two 16-bit masks in StatusValue slots 62 and 63. Slot 44 remains the local role.
 - **War3FT scoreboard** (Frozen Keep in `design/war3-scoreboard.html`, preview at
   `/dev/hud?moment=war3Scoreboard`). TAB adds each player's portrait, race and level to the team tables.
-  Frag16 Server sends only the public race and level in StatusValue slots 65–96, indexed by player number.
+  Nostalgia Server sends only the public race and level in StatusValue slots 65–96, indexed by player number.
   Older servers supply the local player's status line. Other rows show a dash because a spectator note may
   describe a previous occupant of the slot.
 - **The game's HUD steps aside**: the parts ours replaces (health, armour, the clock, money and the scenario icon
@@ -422,7 +422,7 @@ any server, because they read what the server already sends every client:
 - **Radar** (`match/radar.ts`, `overlay/Radar.tsx`; `design/hud-radar-map.html`, B for size, look and marks): ours in
   place of the game's, whose Draw is switched off. A square in the top left, 140 HUD pixels (never more than 30% of the
   picture's height, for phones), turns with the camera, which it reads each frame from the client's exported `v_origin`
-  and `v_angles` (`engine/view.ts`). Under its marks lies the map seen from above (`@frag16/protocol/radar`): our own
+  and `v_angles` (`engine/view.ts`). Under its marks lies the map seen from above (`@nostalgia/protocol/radar`): our own
   render, toned down so the marks lead, with its mask letting the radar's dark glass show where there's no map; the game
   screen passes it from its `pictures` folder (`mapArt.ts`). A map without one gets a survey grid fixed to the map,
   lines every 256 units and brighter every 1,024, with north marked on the rim and the map's name at the foot
@@ -489,9 +489,9 @@ any server, because they read what the server already sends every client:
 - **Esc menu** (`components/game/GameMenu.tsx`, `lib/game/gameMenu.ts`; `design/pause-menu.html`, option C): the whole
   game, HUD included, goes under darkened, blurred glass, with a live line (the round's clock, the score, your health:
   the match goes on), the server and map, a big Resume, and the rest as tiles: Full screen (Exit full screen while in
-  it), Admin menu for admins, Copy invite link, Leave server, and Quit Frag16 in the desktop app. Each client passes
+  it), Admin menu for admins, Copy invite link, Leave server, and Quit Nostalgia in the desktop app. Each client passes
   its own extras through `GameScreen`'s `menu` prop: the invite link (frag16.com's `/play/?server=…` from web play and
-  the app, the play page's own address from Frag16 Server) and, in the app, Quit. Focus starts on Resume and stays
+  the app, the play page's own address from Nostalgia Server) and, in the app, Quit. Focus starts on Resume and stays
   in the menu, arrows and Tab move it, and keys other than Esc and F2 don't reach the game while it's open. Full
   screen puts the game back in full screen and takes the mouse in one click, as browsers won't enter full screen on
   an Esc press. Players who ask for less transparency get the glass without blur, and nothing moves for reduced
@@ -507,12 +507,12 @@ any server, because they read what the server already sends every client:
   The announcements draw at twice the HUD's size while the widest of them (a 1 vs 1 between two cut names) clears the
   kill feed's widest row on either side; a narrower picture draws them smaller, down to the HUD's own size, and a long
   line wraps. Names in the feed and the 1 vs 1 are cut at 110 of the HUD's pixels.
-- **Vote kick** (`match/voteKick.ts`): Frag16 Server's plugin sends each player whether they may start one as StatusValue
+- **Vote kick** (`match/voteKick.ts`): Nostalgia Server's plugin sends each player whether they may start one as StatusValue
   slots 42 and 43. While dead, a button above the spectator bar runs `votekick` (or K) once the server says it's
   ready, and otherwise says why not: kills still needed, a wait counting down, a vote already on, a team too small.
   The vote itself is the plugin's menu, 1 yes or 2 no.
 - **Admin command bar** (`match/admin.ts`, `match/adminBar.ts`, `overlay/AdminBar.tsx`; `design/admin-menu.html`,
-  option C): on servers with Frag16 Server's admin plugin, F2 opens one search box at the top of the screen, and so does the
+  option C): on servers with Nostalgia Server's admin plugin, F2 opens one search box at the top of the screen, and so does the
   console key (`, ~) for admins (for anyone else it does nothing); the Esc menu's
   Admin menu tile opens it too. While a moderator, admin or owner is dead or spectating, a card bottom right names
   both keys (`match/adminHint.ts`, `overlay/AdminHint.tsx`; `design/admin-hint.html`, option C); it stays until they
@@ -525,7 +525,7 @@ any server, because they read what the server already sends every client:
   reach the game, so a key held as it opened is let go. The plugin sends each player's role as StatusValue slot 44,
   and the bar asks for its lists with `oa_list`, whose answer comes back as console lines starting `[oa] ` (each
   under AMX Mod X's 125-byte console limit) that never reach the console. The bar offers only what the role allows,
-  by the rules in `frag16_admin.inc`, and the plugin still decides. A player without a role gets a box for an
+  by the rules in `nostalgia_admin.inc`, and the plugin still decides. A player without a role gets a box for an
   invite code instead (`admin CODE`). The server knows an admin again by a secret this browser keeps per server
   (`lib/game/adminKey.ts`) and sends as userinfo `_oa` when joining; the plugin keeps only its hash.
 - **War3FT's XP** (`match/war3.ts` parseWar3Award, xpScenes; `overlay/War3Hud.tsx` XpCut; `design/hud-feed-notices.html`,
@@ -533,7 +533,7 @@ any server, because they read what the server already sends every client:
   gained a Level" show in the War3FT panel for 3.2 seconds, parts that come within 1.5 seconds added up: the ring
   glows, the XP count runs up with it, and the face cuts to a small TV like the radar's: static, "+35 XP", static,
   "Kill / Headshot", static, and the face again (red for XP lost; gold, with the level badge popping, for a level).
-  Nothing beside the ring moves; a screen reader hears "+35 XP, Kill, Headshot". Frag16 Server turns on War3FT's kill XP lines (`wc3_show_kill_obj`). While dead the panel shows the
+  Nothing beside the ring moves; a screen reader hears "+35 XP, Kill, Headshot". Nostalgia Server turns on War3FT's kill XP lines (`wc3_show_kill_obj`). While dead the panel shows the
   player watched, so the lines stay in the chat then.
 - **War3FT's race info** (`match/war3.ts` isWar3RaceInfo): the race, "Level 0" and a line per skill, which War3FT
   shows in the middle of the screen for 8 seconds at every spawn and for `/level`, never reaches the game's HUD. The
@@ -704,7 +704,7 @@ What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl
   `navigator.connection.saveData` is on or the connection is 2G.
 - **Play pressed:** downloads start at once. The guest notice and Log in sit on the loading strip,
   so logging in costs no waiting.
-- **In game:** Frag16 Server adds `nextMap` to its `state` message (index-todo C6). The client fetches
+- **In game:** Nostalgia Server adds `nextMap` to its `state` message (index-todo C6). The client fetches
   that map pack over the open connection before the change.
 - Game files are not prefetched while browsing the list: that would mean connecting to hosts the
   player may never join.

@@ -75,7 +75,7 @@ describe("keeping profiles", () => {
     const { local, dad, kid } = household();
     local.setItem(profileKey("broken"), "{not json");
     local.setItem(profileKey("old"), JSON.stringify({ v: 0 }));
-    local.setItem("frag16.play.setup", "{}");
+    local.setItem("nostalgia.play.setup", "{}");
     expect(listProfiles(local)).toEqual([dad, kid]);
     expect(listProfiles(null)).toEqual([]);
   });
@@ -117,15 +117,15 @@ describe("keeping profiles", () => {
   it("deletes a profile with everything kept for it, and nothing of anyone else's", () => {
     const { local } = household();
     for (const id of ["kid", "dad"]) local.setItem(`${profileKey(id)}.adminKey.server`, "secret");
-    local.setItem("frag16.adminKey.server", "the browser's");
-    local.setItem("frag16.play.profile.kiddo", local.getItem(profileKey("kid"))!);
+    local.setItem("nostalgia.adminKey.server", "the browser's");
+    local.setItem("nostalgia.play.profile.kiddo", local.getItem(profileKey("kid"))!);
     deleteProfile(local, "kid");
     expect(readProfile(local, "kid")).toBeUndefined();
     expect(local.getItem(pictureKey("kid"))).toBeNull();
     expect(local.getItem(`${profileKey("kid")}.adminKey.server`)).toBeNull();
     expect(listProfiles(local).map((p) => p.id)).toEqual(["dad", "kiddo"]);
     expect(local.getItem(`${profileKey("dad")}.adminKey.server`)).toBe("secret");
-    expect(local.getItem("frag16.adminKey.server")).toBe("the browser's");
+    expect(local.getItem("nostalgia.adminKey.server")).toBe("the browser's");
     expect(() => deleteProfile(null, "dad")).not.toThrow();
   });
 
@@ -165,7 +165,7 @@ describe("keeping profiles", () => {
     expect(touchesProfiles(profileKey("dad"))).toBe(true);
     expect(touchesProfiles(pictureKey("dad"))).toBe(true);
     expect(touchesProfiles(null)).toBe(true);
-    expect(touchesProfiles("frag16.play.setup")).toBe(false);
+    expect(touchesProfiles("nostalgia.play.setup")).toBe(false);
   });
 });
 

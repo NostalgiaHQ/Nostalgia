@@ -1,5 +1,5 @@
 // The host owns the pool and its clock. This plugin sees the exact round boundaries and sends
-// reliable TextMsg lines to Frag16 clients, including those playing over plain UDP.
+// reliable TextMsg lines to Nostalgia clients, including those playing over plain UDP.
 //
 // Everyone is frozen for the last seconds before the change. With rounds, that is the next round's own freeze time,
 // held long enough. CSDM and GunGame have no new round, so the plugin freezes the players itself.
@@ -20,15 +20,15 @@ new g_FreezeHook, bool:g_Frozen[MAX_PLAYERS + 1]
 
 public plugin_init()
 {
-	register_plugin("Frag16 Map Change", "1.0", "Frag16 Server")
-	register_srvcmd("frag16_rotation", "configure")
+	register_plugin("Nostalgia Map Change", "1.0", "Nostalgia Server")
+	register_srvcmd("nostalgia_rotation", "configure")
 	register_event("HLTV", "new_round", "a", "1=0", "2=0")
 	register_logevent("round_start", 2, "1=Round_Start")
 	register_logevent("round_end", 2, "1=Round_End")
 	register_logevent("bomb_planted", 3, "2=Planted_The_Bomb")
 	register_event("SendAudio", "round_result", "a", "2=%!MRAD_terwin", "2=%!MRAD_ctwin", "2=%!MRAD_rounddraw")
 	set_task(1.0, "tick", 0, _, _, "b")
-	server_print("[Frag16] Map change plugin ready")
+	server_print("[Nostalgia] Map change plugin ready")
 }
 
 // Cvars survive changelevel.
@@ -38,7 +38,7 @@ public plugin_end()
 }
 
 // Entry point for the runtime checks, which have only bots: they count as players.
-public frag16_mapchange_force()
+public nostalgia_mapchange_force()
 {
 	g_Forced = true
 }
@@ -49,7 +49,7 @@ bool:cancel_change()
 	if (g_Notice == ROT_CHANGE)
 		return false
 	if (g_Notice != ROT_WAIT)
-		client_print(0, print_console, "[frag16-map] clear")
+		client_print(0, print_console, "[nostalgia-map] clear")
 	remove_task(TASK_LEAVE)
 	unfreeze_players()
 	g_Notice = ROT_WAIT
@@ -69,7 +69,7 @@ public configure()
 	read_argv(2, deadline, charsmax(deadline))
 	read_argv(3, continuous, charsmax(continuous))
 	if (!is_map_valid(map)) {
-		server_print("[Frag16] Invalid rotation map %s", map)
+		server_print("[Nostalgia] Invalid rotation map %s", map)
 		return
 	}
 	copy(g_Next, charsmax(g_Next), map)
@@ -78,8 +78,8 @@ public configure()
 }
 
 // The admin's "restart the map": the map clock starts over, so the notice and the pending change go until the host sends
-// the new deadline (frag16_admin.sma tells it with "[Frag16] New game").
-public frag16_new_game()
+// the new deadline (nostalgia_admin.sma tells it with "[Nostalgia] New game").
+public nostalgia_new_game()
 {
 	if (!cancel_change())
 		return
@@ -92,7 +92,7 @@ public new_round()
 {
 	// The last round never got a result message: it is over anyway, so do not hold the map.
 	if (g_Notice == ROT_LAST && !g_Decided)
-		server_print("[Frag16] New round without a result")
+		server_print("[Nostalgia] New round without a result")
 	g_Decided = false
 	g_Bomb = false
 	g_Round = true
@@ -118,7 +118,7 @@ public bomb_planted()
 {
 	g_Bomb = true
 	if (g_Notice == ROT_LAST)
-		server_print("[Frag16] Bomb planted in the last round")
+		server_print("[Nostalgia] Bomb planted in the last round")
 }
 
 // A team won (bomb exploded or defused included) or the round was drawn.
@@ -128,7 +128,7 @@ public round_result()
 	g_Bomb = false
 	g_RoundOverAt = get_systime()
 	if (g_Notice == ROT_LAST)
-		server_print("[Frag16] Round decided; changing to %s as the next one starts", g_Next)
+		server_print("[Nostalgia] Round decided; changing to %s as the next one starts", g_Next)
 	evaluate_rotation()
 }
 
@@ -154,7 +154,7 @@ evaluate_rotation(roundLength = 0, bool:newRound = false)
 		return
 	// A deadline during practice belongs to the first live round. Empty servers still rotate.
 	new bool:occupied = has_players()
-	if (occupied && get_cvar_num("frag16_warming_up"))
+	if (occupied && get_cvar_num("nostalgia_warming_up"))
 		return
 	new now = get_systime()
 	new bool:stalled = rotation_stalled(now - max(g_RoundOverAt, g_Deadline), get_cvar_float("mp_round_restart_delay"))
@@ -168,7 +168,7 @@ evaluate_rotation(roundLength = 0, bool:newRound = false)
 	g_Notice = action
 	g_WarnedAt = now
 	if (action == ROT_LAST)
-		server_print("[Frag16] Last round: waiting for a result")
+		server_print("[Nostalgia] Last round: waiting for a result")
 	else if (action == ROT_FREEZE)
 		start_freeze()
 	notice(0)
@@ -176,7 +176,7 @@ evaluate_rotation(roundLength = 0, bool:newRound = false)
 
 start_freeze()
 {
-	server_print("[Frag16] Players frozen; changing to %s in %d seconds", g_Next, FREEZE_SECONDS)
+	server_print("[Nostalgia] Players frozen; changing to %s in %d seconds", g_Next, FREEZE_SECONDS)
 	g_ChangeAt = get_gametime() + float(FREEZE_SECONDS)
 	set_task(float(FREEZE_SECONDS - LEAVE_SECONDS), "leave_map", TASK_LEAVE)
 	if (!g_Continuous)
@@ -242,17 +242,17 @@ public client_disconnected(id)
 notice(id)
 {
 	if (g_Notice == ROT_CHANGE) {
-		client_print(id, print_console, "[frag16-map] change %s", g_Next)
+		client_print(id, print_console, "[nostalgia-map] change %s", g_Next)
 		return
 	}
 	if (g_Notice == ROT_FREEZE) {
 		new left = max(1, floatround(g_ChangeAt - get_gametime(), floatround_ceil))
-		client_print(id, print_chat, "[Frag16] Changing map to %s in %d second%s.", g_Next, left, left == 1 ? "" : "s")
+		client_print(id, print_chat, "[Nostalgia] Changing map to %s in %d second%s.", g_Next, left, left == 1 ? "" : "s")
 	} else if (g_Notice == ROT_LAST)
-		client_print(id, print_chat, "[Frag16] Last round. Next map: %s.", g_Next)
+		client_print(id, print_chat, "[Nostalgia] Last round. Next map: %s.", g_Next)
 	else
-		client_print(id, print_chat, "[Frag16] Map changing soon. Next map: %s.", g_Next)
-	client_print(id, print_console, "[frag16-map] %s %s", g_Notice == ROT_LAST ? "last" : "soon", g_Next)
+		client_print(id, print_chat, "[Nostalgia] Map changing soon. Next map: %s.", g_Next)
+	client_print(id, print_console, "[nostalgia-map] %s %s", g_Notice == ROT_LAST ? "last" : "soon", g_Next)
 }
 
 public client_putinserver(id)

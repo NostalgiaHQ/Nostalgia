@@ -24,7 +24,7 @@ import { tar } from '../src/main/runtime.ts'
 import { STAMP } from '../src/web/seed.ts'
 
 test('build scripts know when Node started them, on every Node 24', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-entry-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-entry-'))
   try {
     const script = path.join(dir, 'build.ts')
     const other = path.join(dir, 'icons.ts')
@@ -84,7 +84,7 @@ test('the game data CI caches holds what a server reads, and no sounds, textures
   ])
     assert.equal(keep(file, maps), false, file)
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-trim-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-trim-'))
   try {
     for (const file of ['valve/gfx.wad', 'valve/halflife.wad', 'cstrike/maps/de_dust2.bsp', 'cstrike/sound/a.wav']) {
       fs.mkdirSync(path.join(dir, 'from', path.dirname(file)), { recursive: true })
@@ -102,7 +102,7 @@ test('the game data CI caches holds what a server reads, and no sounds, textures
 })
 
 test("the image's engine stamp changes with any engine file, and not with the stamp itself", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-digest-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-digest-'))
   try {
     fs.mkdirSync(path.join(root, 'cstrike', 'dlls'), { recursive: true })
     fs.writeFileSync(path.join(root, 'xash'), 'engine')
@@ -122,7 +122,7 @@ test("the image's engine stamp changes with any engine file, and not with the st
 })
 
 test('a build fetches the map pack it pins, whole and checked, and only once', async t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-pack-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-pack-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   // A release with two maps, packed as the pack's workflow packs it.
   const source = path.join(dir, 'source')

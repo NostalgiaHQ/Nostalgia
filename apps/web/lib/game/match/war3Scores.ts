@@ -1,4 +1,4 @@
-// Frag16 Server's frag16_war3_scores.inc sends the public part of War3FT's status for each player.
+// Nostalgia Server's nostalgia_war3_scores.inc sends the public part of War3FT's status for each player.
 // The player's own status line and the spectator's notes also have private XP and items. Keep those separate.
 import { MAX_PLAYERS } from "../engine/players";
 import { RACES, type War3Status } from "./war3";

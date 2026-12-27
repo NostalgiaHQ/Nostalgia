@@ -84,7 +84,7 @@ function VersionCard({ view, onCheck, now }: { view: ClientUpdates; onCheck: () 
       <section className={css.card}>
         <p className={`${css.title} ${css.out}`}>
           <i className={css.lamp} aria-hidden="true" />
-          Frag16 <span className={css.mono}>{view.latest}</span> is out
+          Nostalgia <span className={css.mono}>{view.latest}</span> is out
         </p>
         <p className={css.sub}>{youHave(view)}</p>
         <p className={css.get}>
@@ -112,7 +112,7 @@ function VersionCard({ view, onCheck, now }: { view: ClientUpdates; onCheck: () 
   return (
     <section className={css.card}>
       <p className={css.title}>
-        Frag16 <span className={css.mono}>{view.running}</span>
+        Nostalgia <span className={css.mono}>{view.running}</span>
         {view.status === "current" && " · Up to date"}
       </p>
       <p className={css.sub} role="status">

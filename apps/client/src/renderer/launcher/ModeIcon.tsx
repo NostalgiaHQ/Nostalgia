@@ -1,6 +1,6 @@
 // The game modes' icons, as frag16.com's server list draws them (apps/site ModeIcons.astro): on a 16-pixel grid in
 // the theme's colours.
-import type { ListedMode } from "@frag16/protocol";
+import type { ListedMode } from "@nostalgia/protocol";
 import type { ReactNode } from "react";
 
 const crisp = { shapeRendering: "crispEdges" } as const;

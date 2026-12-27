@@ -1,4 +1,4 @@
-// Frag16 Server's grenade drops (plugins/nadedrop.sma): that it runs, that the game now lets grenades drop (but not
+// Nostalgia Server's grenade drops (plugins/nadedrop.sma): that it runs, that the game now lets grenades drop (but not
 // with the pin pulled, and not the knife), and that the dead drop all their grenades.
 #include <amxmodx>
 #include <fakemeta>
@@ -7,7 +7,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: grenade drops", "1.0", "Frag16 Server")
+	register_plugin("Check: grenade drops", "1.0", "Nostalgia Server")
 	check_expect("grenade drops plugin runs")
 	check_expect("grenades may drop, the knife may not")
 	check_expect("no drop with the pin pulled")

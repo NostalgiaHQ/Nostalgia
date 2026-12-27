@@ -1,4 +1,4 @@
-// Dresses Frag16's mark for the reader's festive day, in Frag16 Server's title bar and frag16.com's header: the day's
+// Dresses Nostalgia's mark for the reader's festive day, in Nostalgia Server's title bar and frag16.com's header: the day's
 // mark (marks.ts) in place of the plain one, at the same size so nothing moves; the card that names the day
 // (about.ts), opened by pointing at the mark, by keyboard focus, or by pressing and holding it on a touch screen; and
 // the tab icon. It looks again after each local midnight and when the page is shown again (watch.ts). The card's look
@@ -36,7 +36,7 @@ export const sameSpan = (a: FestiveSpan | null, b: FestiveSpan | null): boolean 
 
 let cards = 0;
 
-/** Sizes an inline mark from script, which outranks any stylesheet (Frag16 Server's shell sizes logo icons to 20 px)
+/** Sizes an inline mark from script, which outranks any stylesheet (Nostalgia Server's shell sizes logo icons to 20 px)
  * and, unlike a style attribute, passes a strict content policy. */
 function sizeMark(svg: Element | null, size: number): void {
   if (!(svg instanceof SVGSVGElement)) return;

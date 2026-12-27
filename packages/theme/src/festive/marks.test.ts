@@ -23,8 +23,9 @@ describe("markBody", () => {
     expect(markBody("aprilFools")).toBe(markBody(null));
   });
 
-  it("keeps the 16 in every mark", () => {
-    for (const day of [...FESTIVE_DAYS, null]) expect(markBody(day)).toContain('d="M46 42H57V86H46V54H39V49Z"');
+  it("keeps the arch in every mark", () => {
+    const outer = "A51 51 0 0";
+    for (const day of [...FESTIVE_DAYS, null]) expect(markBody(day), String(day)).toContain(outer);
   });
 
   it("nests its tags properly", () => {

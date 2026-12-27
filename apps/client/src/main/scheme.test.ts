@@ -5,10 +5,10 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { ServerContent } from "./content";
 import { APP_ORIGIN, createAppScheme, isGamePage, PAGE_POLICY, pageFile } from "./scheme";
 
-const root = mkdtempSync(join(tmpdir(), "frag16-scheme-"));
+const root = mkdtempSync(join(tmpdir(), "nostalgia-scheme-"));
 const ui = join(root, "ui");
 mkdirSync(join(ui, "maps"), { recursive: true });
-writeFileSync(join(ui, "index.html"), "<!doctype html><title>Frag16</title>");
+writeFileSync(join(ui, "index.html"), "<!doctype html><title>Nostalgia</title>");
 writeFileSync(join(ui, "maps", "de_dust2.jpg"), "jpeg");
 writeFileSync(join(ui, "maps", "war3-race.orc.webp"), "webp");
 writeFileSync(join(root, "secret.txt"), "not for the page");
@@ -29,8 +29,8 @@ const server: ServerContent = {
 const handle = createAppScheme({ ui, content: (name) => (name === "203.0.113.5_27015" ? server : undefined) });
 const get = (path: string, init?: RequestInit) => handle(new Request(APP_ORIGIN + path, init));
 
-describe("app://frag16", () => {
-  it("limits the country request to Frag16 and returns only the country", async () => {
+describe("app://nostalgia", () => {
+  it("limits the country request to Nostalgia and returns only the country", async () => {
     const handler = createAppScheme({
       ui,
       content: () => undefined,
@@ -50,7 +50,7 @@ describe("app://frag16", () => {
     expect(page.status).toBe(200);
     expect(page.headers.get("content-type")).toBe("text/html; charset=utf-8");
     expect(page.headers.get("content-security-policy")).toBe(PAGE_POLICY);
-    expect(await page.text()).toContain("<title>Frag16</title>");
+    expect(await page.text()).toContain("<title>Nostalgia</title>");
 
     const picture = await get("/maps/de_dust2.jpg");
     expect(picture.headers.get("content-type")).toBe("image/jpeg");
@@ -87,10 +87,10 @@ describe("app://frag16", () => {
 
 describe("the game page", () => {
   it("is game.html of the app's own origin, whatever its query or hash", () => {
-    expect(isGamePage("app://frag16/game.html")).toBe(true);
-    expect(isGamePage("app://frag16/game.html?x=1#y")).toBe(true);
+    expect(isGamePage("app://nostalgia/game.html")).toBe(true);
+    expect(isGamePage("app://nostalgia/game.html?x=1#y")).toBe(true);
     expect(isGamePage(`${APP_ORIGIN}/index.html`)).toBe(false);
-    expect(isGamePage("app://frag16/game.html.evil")).toBe(false);
+    expect(isGamePage("app://nostalgia/game.html.evil")).toBe(false);
     expect(isGamePage("https://frag16.com/game.html")).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
-// War3FT with saved XP (wc3_save_xp 1) in a server of its own, installed as Frag16 Server installs it when a host
+// War3FT with saved XP (wc3_save_xp 1) in a server of its own, installed as Nostalgia Server installs it when a host
 // chooses saved XP: with AMX Mod X's SQLite module. War3FT opens its database a second after the map starts. Then two
 // fake clients join, the first with a web client's browser secret, and War3FT must keep a row for each in its database
-// under Frag16 Server's key for them (plugins/player_id.inc): the secret's SHA-256 for the web player, the name for the
+// under Nostalgia Server's key for them (plugins/player_id.inc): the secret's SHA-256 for the web player, the name for the
 // other. The checks read War3FT's database through the SQLite module as War3FT does, and run a threaded query, as
 // War3FT does when a player leaves.
 #include <amxmodx>
@@ -10,16 +10,16 @@
 #include "check.inc"
 #include "check_game.inc"
 
-#define SECRET "frag16 check secret"
+#define SECRET "nostalgia check secret"
 // SHA-256 of SECRET, as the admin plugin and the vote kick know the web player too.
-#define SECRET_KEY "3cf2c3a15b544093c73a6bdef7281b74af721328d3d0c9476c766e0be35ae16e"
+#define SECRET_KEY "4ba832b57ad7ffc1f2af318252d7bfc3404edf1748cfc7b9eeb3cd6ac9366472"
 
 new Handle:g_Tuple
 new g_Web, g_Other, g_Updates[33]
 
 public plugin_init()
 {
-	register_plugin("Check: War3FT saved XP", "1.0", "Frag16 Server")
+	register_plugin("Check: War3FT saved XP", "1.0", "Nostalgia Server")
 	check_expect("war3ft plugins run")
 	check_expect("war3ft keeps its tables in sqlite")
 	check_expect("war3ft knows a web player by their browser")
@@ -41,13 +41,13 @@ public plugin_cfg()
 
 public join()
 {
-	g_Web = check_add_bot("Frag16 Server web")
+	g_Web = check_add_bot("Nostalgia Server web")
 	// In the same frame, so the userinfo change that makes AMX Mod X count the client carries it.
 	if (g_Web) {
 		set_user_info(g_Web, "_oa", SECRET)
 		set_user_info(g_Web, "_hud", "web")
 	}
-	g_Other = check_add_bot("Frag16 Server Other")
+	g_Other = check_add_bot("Nostalgia Server Other")
 	set_task(2.0, "read")
 	SQL_ThreadQuery(g_Tuple, "threaded", "SELECT 6 * 7")
 }
@@ -82,7 +82,7 @@ public read()
 	new query[192]
 	formatex(query, charsmax(query), "SELECT COUNT(*) FROM wc3_player WHERE player_steamid = '%s'", SECRET_KEY)
 	check_int("war3ft knows a web player by their browser", count(db, query), 1)
-	formatex(query, charsmax(query), "SELECT COUNT(*) FROM wc3_player WHERE player_steamid = '%s'", "name:frag16 server other")
+	formatex(query, charsmax(query), "SELECT COUNT(*) FROM wc3_player WHERE player_steamid = '%s'", "name:nostalgia server other")
 	check_int("war3ft knows another player by name", count(db, query), 1)
 	SQL_FreeHandle(db)
 }

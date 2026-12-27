@@ -1,10 +1,10 @@
-Frag16 Licence
+Nostalgia Licence
 
 Copyright (c) 2026 Tautvydas Derzinskas. All rights reserved.
 
 This licence covers everything in this repository that is not a third-party component (see "Third-party
 components" below): the source code, the build and release scripts, the designs, the documentation, and the
-programs built from them, including the Frag16 Self-hosted Server desktop app, the Frag16 Self-hosted Server
+programs built from them, including the Nostalgia Game Server desktop app, the Nostalgia Game Server
 Docker image and the browser game client ("the Software").
 
 1. No rights except those below
@@ -24,7 +24,7 @@ Docker image and the browser game client ("the Software").
 
 2. What you may do
 
-   a. Download the official, unmodified releases of Frag16 Self-hosted Server published by the copyright holder
+   a. Download the official, unmodified releases of Nostalgia Game Server published by the copyright holder
       (the desktop app on the project's releases page and the Docker image in its container registry) and run them
       to host game servers, for yourself or for anyone who plays on them, free of charge or not.
    b. Configure those releases through the settings, files and plugins they offer for that purpose.

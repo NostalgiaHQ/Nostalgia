@@ -34,7 +34,7 @@ export async function bundleInline(entry: string): Promise<{ code: string; input
 /** Serves `virtual:inline-script/<name>` for each named entry, as its bundled code. */
 export function inlineScripts(entries: Readonly<Record<string, string>>): Plugin {
   return {
-    name: "frag16:inline-scripts",
+    name: "nostalgia:inline-scripts",
     resolveId(id) {
       return id.startsWith(PREFIX) && Object.hasOwn(entries, id.slice(PREFIX.length)) ? `\0${id}` : undefined;
     },

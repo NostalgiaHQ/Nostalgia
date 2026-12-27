@@ -1,12 +1,12 @@
-// Free for all's spawns, shared by frag16_csdm.sma, frag16_gungame.sma and the runtime check of the choice
+// Free for all's spawns, shared by nostalgia_csdm.sma, nostalgia_gungame.sma and the runtime check of the choice
 // (checks/check_csdm.sma). The game library's free for all (mp_freeforall) makes everyone an enemy, but still brings each
 // player back at their own team's spawns, beside the enemies who came back there too. Its random spawns
 // (mp_randomspawn) need navigation files the maps don't have. So while free for all is on, a player who spawns is moved
 // to a spawn of either team, away from everyone else.
-#if defined _frag16_spawns_included
+#if defined _nostalgia_spawns_included
 	#endinput
 #endif
-#define _frag16_spawns_included
+#define _nostalgia_spawns_included
 
 #include <amxmodx>
 #include <fakemeta>

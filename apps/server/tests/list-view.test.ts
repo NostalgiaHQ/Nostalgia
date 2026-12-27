@@ -96,12 +96,12 @@ test('the port check names the server in the way and offers a free port', () => 
 })
 
 test('a new server gets a name of its own, the next free port and the default players', () => {
-  const list = fleet([server(1, { name: 'Frag16 Classic' }), server(2, { name: 'Frag16 Classic 2' })])
-  assert.equal(freeName('Frag16 Classic', list.servers), 'Frag16 Classic 3')
-  assert.equal(modeName('war3', list.servers), 'Frag16 War3FT')
-  assert.equal(modeName('gungame', list.servers), 'Frag16 GunGame')
+  const list = fleet([server(1, { name: 'Nostalgia Classic' }), server(2, { name: 'Nostalgia Classic 2' })])
+  assert.equal(freeName('Nostalgia Classic', list.servers), 'Nostalgia Classic 3')
+  assert.equal(modeName('war3', list.servers), 'Nostalgia War3FT')
+  assert.equal(modeName('gungame', list.servers), 'Nostalgia GunGame')
   assert.deepEqual([modeSlots('gungame'), modeSlots('q3duel')], [22, 8], "each game's usual number of players")
-  assert.deepEqual(newDraft(list), { name: 'Frag16 Classic 3', mode: 'classic', port: 27017, slots: 22 })
+  assert.deepEqual(newDraft(list), { name: 'Nostalgia Classic 3', mode: 'classic', port: 27017, slots: 22 })
   const zombie = server(3, { name: 'Zombies', mode: 'zombie', slots: 32 })
   assert.deepEqual(newDraft(fleet([...list.servers, zombie]), zombie), {
     name: 'Zombies 2',

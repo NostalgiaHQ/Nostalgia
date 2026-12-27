@@ -1,6 +1,6 @@
 # Features
 
-Everything Frag16 does, in more detail. The [README](../README.md#features) picks out the highlights; frag16.com's
+Everything Nostalgia does, in more detail. The [README](../README.md#features) picks out the highlights; frag16.com's
 [docs](https://frag16.com/docs/) cover hosting and playing step by step.
 
 - [A real Counter-Strike 1.6 server](#a-real-counter-strike-16-server)
@@ -13,8 +13,8 @@ Everything Frag16 does, in more detail. The [README](../README.md#features) pick
 - [Maps](#maps)
 - [Admins without Steam](#admins-without-steam)
 - [Play in the browser](#play-in-the-browser)
-- [Frag16's game client](#frag16s-game-client)
-- [Frag16's HUD](#frag16s-hud)
+- [Nostalgia's game client](#nostalgias-game-client)
+- [Nostalgia's HUD](#nostalgias-hud)
 - [Private, local or listed](#private-local-or-listed)
 - [Updates](#updates)
 - [Free, no account, and offline](#free-no-account-and-offline)
@@ -24,9 +24,9 @@ Everything Frag16 does, in more detail. The [README](../README.md#features) pick
 - [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), an open engine for Half-Life games, with ReGameDLL, Metamod-P
   and AMX Mod X 1.10, built for Linux x64, Windows x64 and Apple Silicon.
 - **In Docker** on a home server or a small VPS ([Host with Docker](../README.md#host-with-docker)), or as a
-  **desktop app** on Windows, macOS and Linux ([Frag16 Server app](server-app.md)).
+  **desktop app** on Windows, macOS and Linux ([Nostalgia Server app](server-app.md)).
 - **Game data from Steam without an account**: the Docker image downloads Valve's files anonymously (about 800 MB),
-  or uses a Half-Life folder you already have. Frag16 ships none of Valve's files.
+  or uses a Half-Life folder you already have. Nostalgia ships none of Valve's files.
 - Tested in CI on Linux and Windows with a real server, bots and AMX Mod X's in-server checks.
 
 ## The control page
@@ -71,7 +71,7 @@ One switch each, and one at a time: turning one on turns the others off. A liste
   screen (B, then 9 or 0) or on `-` and `=`, and a race picker of portraits. **Quick** XP (level 10 in about 120 kills, kept until you leave) or **Saved** XP (kept between maps
   and visits for 31 days), a **Double** XP rate, and a start level of 0, 3 or 5.
 - **CSDM**: deathmatch with no rounds and no bomb; back a second after dying, briefly protected, with the guns you
-  chose. Press **B** in Frag16 or use `/guns` in the regular game to change weapons. Free for all or teams.
+  chose. Press **B** in Nostalgia or use `/guns` in the regular game to change weapons. Free for all or teams.
 - **GunGame**: climb a ladder of 23 weapons, 1, 2 or 3 kills a gun; a knife kill steals a level, and one on the last
   level wins. Free for all or teams.
 
@@ -116,7 +116,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
   server** is on.
 - **Skill** from Newbie to Godlike, and the **team** bots join. The control page counts people and bots apart
   (`3 + 3 bots / 22`).
-- Frag16's map pack brings a navigation graph for most of its maps; YaPB downloads one for others.
+- Nostalgia's map pack brings a navigation graph for most of its maps; YaPB downloads one for others.
 - **Game rules without config files**: friendly fire, the tactical shield, the bomb countdown, team balance, all talk,
   flashlight, footsteps, kicking team killers and idle players, and what dead players may watch; round time (1–9
   minutes), freeze time (0–15 seconds), buy time (15 seconds to 5 minutes) and start money ($800–$16,000).
@@ -125,7 +125,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
 
 ## Maps
 
-- The 25 stock maps, plus **Frag16's map pack**
+- The 25 stock maps, plus **Nostalgia's map pack**
   ([frag16-maps](https://github.com/TautvydasDerzinskas/frag16-maps)): community maps such as `de_mirage`, `de_alps`
   and `cs_rio`, and the game modes' own.
 - **Map rotation**: add, remove and reorder maps, with 1 to 180 minutes each.
@@ -155,23 +155,23 @@ Each switch saves at once and applies at the next start. The plugin list is in
   (Recommended, Performance, Best graphics or your own).
 - On frag16.com, the Esc menu's **Copy invite link** gives a link that joins the same server.
 
-## Frag16's game client
+## Nostalgia's game client
 
 A desktop app for Windows, macOS and Linux that plays every server on frag16.com ([guide](client-app.md)):
 
 - **Game files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about 600 MB), then
-  Frag16's map pack.
+  Nostalgia's map pack.
 - **Who's playing?**: a profile for each player on the computer, with their name, avatar, spray, crosshair, controls,
   graphics and admin password.
 - **Servers**: frag16.com's list with each server's ping and players, a search, a filter by game mode, and pins that
   keep a server at the top.
-- **frag16:// links**: **Play › Play on downloaded client** on frag16.com opens the server in the client.
+- **nostalgia:// links**: **Play › Play on downloaded client** on frag16.com opens the server in the client.
 - Each server's own sounds, models and maps are fetched before the join, so the game loads everything from your
   computer.
 
-## Frag16's HUD
+## Nostalgia's HUD
 
-Every way of playing (the browser, the control page's Play and the game client) shows Frag16's own screens over the
+Every way of playing (the browser, the control page's Play and the game client) shows Nostalgia's own screens over the
 game, on any server:
 
 - A broadcast-style HUD: health, armour, money, the round clock and the score.
@@ -193,12 +193,12 @@ game, on any server:
   Xash3D's own internet server list. frag16.com checks it over TCP before listing it, again every 3 minutes, and drops
   it when it stops.
 - The control page says whether it's listed, or what to fix (the port to forward, another program on it).
-- `FRAG16_LISTED=0` keeps a Docker server off both lists, and `FRAG16_REGISTRY=0` off frag16.com's only.
+- `NOSTALGIA_LISTED=0` keeps a Docker server off both lists, and `NOSTALGIA_REGISTRY=0` off frag16.com's only.
 - No limits by address: browser players share the host’s local bridge, so many can play from one address.
 
 ## Updates
 
-- Frag16 Server and Frag16's game client check GitHub for a new release at start and every 6 hours.
+- Nostalgia Server and Nostalgia's game client check GitHub for a new release at start and every 6 hours.
 - The bell (in the server) or the version (in the client) opens **Updates**: whether a newer release is out, how to
   install it, and what each release brought.
 - Nothing updates itself. Docker updates with `docker compose pull && docker compose up -d`; the desktop apps offer

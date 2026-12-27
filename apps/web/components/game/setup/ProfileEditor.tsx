@@ -6,7 +6,7 @@
 import { type CSSProperties, useId, useRef, useState } from "react";
 import { checkDraft, type ProfileDraft } from "@/lib/game/setup/profileDraft";
 import { AVATAR_COLOURS, initials, type PlayerProfile } from "@/lib/game/setup/profiles";
-import { FRAG16_SPRAYS } from "@/lib/game/setup/sprays";
+import { NOSTALGIA_SPRAYS } from "@/lib/game/setup/sprays";
 import { LogoIcon } from "../../Icons";
 import { radioKeys } from "./controls";
 import { useModal } from "./modal";
@@ -30,7 +30,7 @@ type Props = {
   onDelete: () => void;
 };
 
-const AVATAR_KEYS = ["initials", ...FRAG16_SPRAYS.map((a) => a.id)];
+const AVATAR_KEYS = ["initials", ...NOSTALGIA_SPRAYS.map((a) => a.id)];
 
 export function ProfileEditor({
   editing,
@@ -115,7 +115,7 @@ export function ProfileEditor({
                   onKeyDown={radioKeys(AVATAR_KEYS, avatarKey, chooseAvatar)}
                 >
                   {AVATAR_KEYS.map((key) => {
-                    const art = FRAG16_SPRAYS.find((a) => a.id === key);
+                    const art = NOSTALGIA_SPRAYS.find((a) => a.id === key);
                     return (
                       <button
                         key={key}
@@ -254,7 +254,7 @@ export function ProfileEditor({
                   Ask each time I play instead of keeping it
                 </label>
                 <p className={css.hint}>
-                  Only for servers where the host added <b>{shownName}</b> as an admin by name and password (Frag16
+                  Only for servers where the host added <b>{shownName}</b> as an admin by name and password (Nostalgia
                   Server › Settings › Admins). Sent when you join; other players never see it.
                   {!draft.ask && " Kept in this browser: anyone using it could read it."}
                 </p>

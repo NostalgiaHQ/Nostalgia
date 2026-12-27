@@ -87,7 +87,7 @@ describe("player profiles", () => {
     expect(nameTaken([dad], "Kiddo")).toBe(false);
   });
 
-  it("takes passwords as Frag16 Server's admin settings do", () => {
+  it("takes passwords as Nostalgia Server's admin settings do", () => {
     expect(passwordProblem("hunter2")).toBeUndefined();
     expect(passwordProblem("abc")).toBeDefined();
     expect(passwordProblem("x".repeat(33))).toBeDefined();

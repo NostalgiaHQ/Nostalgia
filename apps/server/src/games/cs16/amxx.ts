@@ -66,7 +66,7 @@ export const catalog: Plugin[] = [
     description: 'Drop a grenade with G for someone else to pick up, one at a time. The dead drop all of theirs.'
   },
   {
-    id: 'frag16_admin',
+    id: 'nostalgia_admin',
     name: 'Admins',
     required: true,
     description:
@@ -259,7 +259,7 @@ export const catalog: Plugin[] = [
     ]
   },
   {
-    id: 'frag16_csdm',
+    id: 'nostalgia_csdm',
     name: 'CSDM',
     tier: 1,
     modules: ['fun', 'fakemeta', 'hamsandwich'],
@@ -267,7 +267,7 @@ export const catalog: Plugin[] = [
     options: [freeForAll]
   },
   {
-    id: 'frag16_gungame',
+    id: 'nostalgia_gungame',
     name: 'GunGame',
     tier: 1,
     modules: ['fun', 'fakemeta', 'hamsandwich'],
@@ -284,7 +284,7 @@ export const catalog: Plugin[] = [
           name: String(kills),
           description: ['A quick race.', 'The usual race.', 'A long race.'][kills - 1] ?? '',
           tag: `${gunLevels * kills + 2} kills to win`,
-          cvars: { frag16_gg_kills: String(kills) }
+          cvars: { nostalgia_gg_kills: String(kills) }
         }))
       }
     ]
@@ -309,7 +309,7 @@ export const catalog: Plugin[] = [
           id: String(ping),
           name: `${ping} ms`,
           description,
-          cvars: { frag16_maxping: String(ping) }
+          cvars: { nostalgia_maxping: String(ping) }
         }))
       }
     ]
@@ -339,7 +339,7 @@ const packs = new Set(['zombie_plague'])
 const war3Configs = ['war3FT.cfg', 'disable/item_gloves.cfg', 'disable/skill_orc_nade.cfg']
 // Settings War3FT's config sets but this revision never registers: the server warned about each at every start.
 const war3Unknown = new Set(['wc3_xp_weap_multiplier', 'wc3_xp_radius'])
-// Settings Frag16 Server always gives War3FT, whatever its config ships.
+// Settings Nostalgia Server always gives War3FT, whatever its config ships.
 const war3Fixed: Readonly<Record<string, string>> = {
   // Tell players the XP each kill, headshot and assist earns: the web client shows it as its XP pop-up.
   wc3_show_kill_obj: '1',
@@ -348,7 +348,7 @@ const war3Fixed: Readonly<Record<string, string>> = {
 }
 
 /**
- * War3FT's config as Frag16 Server installs it: with the settings in `war3Fixed`, and without the settings War3FT
+ * War3FT's config as Nostalgia Server installs it: with the settings in `war3Fixed`, and without the settings War3FT
  * doesn't have. `choices`, the host's settings, replace the values of the lines that set them: War3FT runs its config
  * itself, after amxx.cfg, so the choices have to be in it.
  */
@@ -410,26 +410,26 @@ function pluginModules(plugin: Plugin): string[] {
 }
 
 export const required = catalog.filter(plugin => plugin.required).map(plugin => plugin.id)
-// Frag16 Server's own plugin for the rules the game has no setting for (native/plugins/frag16_rules.sma). Every AMX Mod
+// Nostalgia Server's own plugin for the rules the game has no setting for (native/plugins/nostalgia_rules.sma). Every AMX Mod
 // X server runs it, outside the catalog, with the CStrike module whose buy forward it uses.
-export const rulesPlugin = 'frag16_rules.amxx'
-/** Frag16 Server's plugin that warns about the final round and waits for it to end before the map changes. */
-export const mapChangePlugin = 'frag16_mapchange.amxx'
+export const rulesPlugin = 'nostalgia_rules.amxx'
+/** Nostalgia Server's plugin that warns about the final round and waits for it to end before the map changes. */
+export const mapChangePlugin = 'nostalgia_mapchange.amxx'
 // The first round on a map, for Classic and War3FT. Other modes own their round rules, respawns or progression.
-export const warmupPlugin = 'frag16_warmup.amxx'
+export const warmupPlugin = 'nostalgia_warmup.amxx'
 const classic = (plugins: readonly string[]) => !plugins.some(id => modes.includes(id))
 const warmup = (plugins: readonly string[]) => classic(plugins) || plugins.includes('war3ft')
-// Frag16 Server's own plugin that sends blood only to the players who want it (native/plugins/frag16_blood.sma), so a
+// Nostalgia Server's own plugin that sends blood only to the players who want it (native/plugins/nostalgia_blood.sma), so a
 // player who turns blood off draws none. Every AMX Mod X server runs it too, outside the catalog, with Fakemeta.
-export const bloodPlugin = 'frag16_blood.amxx'
+export const bloodPlugin = 'nostalgia_blood.amxx'
 // Xash and ReGameDLL know which clients are bots, but don't publish that in userinfo for the web scoreboard.
-export const botsPlugin = 'frag16_bots.amxx'
+export const botsPlugin = 'nostalgia_bots.amxx'
 // Reinforce smoke grenades without replacing the client event.
-export const smokePlugin = 'frag16_smoke.amxx'
-export const smokeSprite = 'sprites/frag16_smoke.spr'
+export const smokePlugin = 'nostalgia_smoke.amxx'
+export const smokeSprite = 'sprites/nostalgia_smoke.spr'
 const coreModules = ['csx', 'cstrike', 'fakemeta']
 /** The admin plugin's list of the server's maps, under amxmodx/data. */
-export const mapList = 'frag16_maplist.ini'
+export const mapList = 'nostalgia_maplist.ini'
 // Gamedata the core and its modules read, under amxmodx/data in both the bundle and the server. The whole folder is
 // installed. These files must be in it. Its offsets fit one ReGameDLL revision, which regamedll.txt names.
 export const gamedata = [
@@ -481,7 +481,7 @@ export function validateAmxx(input: unknown = { enabled: false, plugins: [] }): 
   // Normalize old profiles, IPC submissions and launch plans identically.
   // Required entries cannot be removed by editing the JSON or disabling the core.
   const enabled = supported || value.enabled
-  const deathmatch = chosen.includes('frag16_csdm')
+  const deathmatch = chosen.includes('nostalgia_csdm')
   const plugins = catalog
     .filter(p => !(deathmatch && p.id === 'nadedrop') && ((enabled && p.required) || chosen.includes(p.id)))
     .map(p => p.id)
@@ -555,12 +555,12 @@ export function gamedataMismatch(root: string, bundle: string | null): boolean {
   return !gamedataFits(root, bundle)
 }
 
-/** The variables Frag16 Server's rules plugin reads, one "name value" line each, for amxx.cfg or the live console. */
+/** The variables Nostalgia Server's rules plugin reads, one "name value" line each, for amxx.cfg or the live console. */
 export function pluginCvars(rules: Pick<Rules, 'shield' | 'bombTimer' | 'warmup'>): string[] {
   return [
-    'frag16_shield ' + (rules.shield ? '1' : '0'),
-    'frag16_bombtimer ' + (rules.bombTimer ? '1' : '0'),
-    'frag16_warmup ' + (rules.warmup ? '1' : '0')
+    'nostalgia_shield ' + (rules.shield ? '1' : '0'),
+    'nostalgia_bombtimer ' + (rules.bombTimer ? '1' : '0'),
+    'nostalgia_warmup ' + (rules.warmup ? '1' : '0')
   ]
 }
 
@@ -577,7 +577,7 @@ export function writeAmxxConfig(
     [
       'csstats_rank 0',
       ...pluginCvars(rules),
-      'frag16_local_admin ' + (localAdmin ? '1' : '0'),
+      'nostalgia_local_admin ' + (localAdmin ? '1' : '0'),
       ...optionCvars(amxx),
       ''
     ].join('\n')
@@ -602,7 +602,7 @@ export function prepare(
   const { enabled, plugins, options } = amxx
   if (!enabled) return []
   if (!bundle || !available(bundle, [], editor))
-    throw Error('Required AMX Mod X files are missing. Reinstall Frag16 Server or run npm run build:amxx.')
+    throw Error('Required AMX Mod X files are missing. Reinstall Nostalgia Server or run npm run build:amxx.')
   const missing = unavailable(bundle, plugins)
   if (missing) throw Error(`${missing.name} is not in this build yet. Turn it off, or run npm run build:amxx.`)
 
@@ -702,14 +702,14 @@ export function prepare(
   write('amxmodx/configs/plugins.ini', [...core, mapChangePlugin, smokePlugin, ...files].join('\n'))
   write(
     'amxmodx/data/' + mapList,
-    ['; Written by Frag16 Server: the maps admins can change to and vote on.', ...maps].join('\n')
+    ['; Written by Nostalgia Server: the maps admins can change to and vote on.', ...maps].join('\n')
   )
   return ['-dll', 'addons/metamod/dlls/' + library('metamod')]
 }
 
 function copyLanguageAndSounds(root: string, bundle: string): void {
   const game = path.join(root, 'cstrike')
-  const target = path.join(game, 'sound/frag16')
+  const target = path.join(game, 'sound/nostalgia')
   fs.mkdirSync(target, { recursive: true })
   for (const file of sounds) {
     fs.copyFileSync(path.join(bundle, 'source/sounds', file), path.join(target, file))

@@ -9,8 +9,8 @@
 // centre notices, beside what each is about (Notices), and the game's planting and defusing bar, as the bomb's keypad
 // under the crosshair (Keypad). On Zombie Plague servers the strip, health and money give way to ZombieHud's parts; on
 // GunGame and CSDM servers the strip and money to ModeHud's.
-import { mapPicture } from "@frag16/protocol/maps";
-import type { RadarPicture } from "@frag16/protocol/radar";
+import { mapPicture } from "@nostalgia/protocol/maps";
+import type { RadarPicture } from "@nostalgia/protocol/radar";
 import { Fragment, useEffect, useState } from "react";
 import type { FrameCounter } from "@/lib/game/engine/frames";
 import type { PlayerSource } from "@/lib/game/engine/players";
@@ -292,7 +292,7 @@ function WatchedWar3({ store, portraits }: { store: MatchStore; portraits: strin
 }
 
 /**
- * Frag16 Server's vote kick, just above the spectator bar (lib/game/match/voteKick.ts): pressed, or K, while the server
+ * Nostalgia Server's vote kick, just above the spectator bar (lib/game/match/voteKick.ts): pressed, or K, while the server
  * allows it; otherwise it says why not, with a wait counting down.
  */
 function VoteKick({ store, command }: { store: MatchStore; command: (text: string) => void }) {

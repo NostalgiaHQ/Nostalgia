@@ -98,7 +98,7 @@ export function createSmokeSprite(): Uint8Array {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const output = path.join(ROOT, 'sprites', 'frag16_smoke.spr')
+  const output = path.join(ROOT, 'sprites', 'nostalgia_smoke.spr')
   fs.mkdirSync(path.dirname(output), { recursive: true })
   fs.writeFileSync(output, createSmokeSprite())
   console.log(`Wrote ${output}`)

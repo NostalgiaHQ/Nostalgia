@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game client: update notice</title>
-<meta name="claude:search" content="Four options for telling players in Frag16's desktop game client that a new version is out: a lit version and an Updates drawer, a line in the top bar, a window at start, or a card in the server list. Working mockups over the launcher's real screens, in the Retro Panel theme, with switches for the update state, the player's system and which releases count.">
+<meta name="claude:search" content="Four options for telling players in Nostalgia's desktop game client that a new version is out: a lit version and an Updates drawer, a line in the top bar, a window at start, or a card in the server list. Working mockups over the launcher's real screens, in the Retro Panel theme, with switches for the update state, the player's system and which releases count.">
 <style>
 /* VOICE a product decision: how the game client's launcher says a new version is out, as four working launchers
-   IDEA Frag16 Server already tells its host; the game client ships on the same release and tells nobody
+   IDEA Nostalgia Server already tells its host; the game client ships on the same release and tells nobody
    PICTURE each option is the launcher's real screen (the site's screenshots, 1280x921) with the notice drawn over it
    COLOUR Retro Panel tokens: olive panel #4c5844, accent #c4b550, amber #dca44c for "an update is out"
    TYPE Verdana bold titles, Tahoma UI, Courier New for versions and files
@@ -161,14 +161,14 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 
 <section class="band"><div class="wrap">
   <h1>The game client's update notice</h1>
-  <p class="lead">Frag16 Server tells its host when a new version is out. <b>Frag16's game client tells nobody</b>: it ships on the same GitHub release, with the same version, and only prints its own version in the launcher's top right corner. Players keep an old client until they happen to visit the Downloads page.</p>
+  <p class="lead">Nostalgia Server tells its host when a new version is out. <b>Nostalgia's game client tells nobody</b>: it ships on the same GitHub release, with the same version, and only prints its own version in the launcher's top right corner. Players keep an old client until they happen to visit the Downloads page.</p>
   <p class="lead">Each option below is the launcher's real screen, from the site's screenshots, with the notice drawn over it. They all work: click the notice, Download, What's new, Later. The switches show every state, each player's system, and which releases count as an update for the game.</p>
   <p class="lead" style="margin-top:8px;font-size:13px;color:var(--muted)">The releases and their notes in the mockups are samples, in the form semantic-release writes them.</p>
 </div></section>
 
 <div class="dock"><div class="controls" id="controls">
   <div class="ctl"><span>Screen</span><div class="seg" role="group" aria-label="Launcher screen" data-ctl="screen"><button type="button" data-v="servers">Servers</button><button type="button" data-v="who">Who's playing?</button></div></div>
-  <div class="ctl"><span>State</span><div class="seg" role="group" aria-label="Update state" data-ctl="state"><button type="button" data-v="out">An update is out</button><button type="button" data-v="behind">Four releases behind</button><button type="button" data-v="server">Only Frag16 Server changed</button><button type="button" data-v="current">Up to date</button><button type="button" data-v="offline">Couldn't check</button></div></div>
+  <div class="ctl"><span>State</span><div class="seg" role="group" aria-label="Update state" data-ctl="state"><button type="button" data-v="out">An update is out</button><button type="button" data-v="behind">Four releases behind</button><button type="button" data-v="server">Only Nostalgia Server changed</button><button type="button" data-v="current">Up to date</button><button type="button" data-v="offline">Couldn't check</button></div></div>
   <div class="ctl"><span>System</span><div class="seg" role="group" aria-label="Player's system" data-ctl="system"><button type="button" data-v="mac">macOS</button><button type="button" data-v="win">Windows</button><button type="button" data-v="linux">Linux</button></div></div>
   <div class="ctl"><span>Releases and notes</span><div class="seg" role="group" aria-label="Which releases count" data-ctl="count"><button type="button" data-v="game">Only the game's</button><button type="button" data-v="every">Every release</button></div></div>
 </div></div>
@@ -178,9 +178,9 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 <section class="band opt"><div class="wrap">
   <h2>How it works, in every option</h2>
   <ol class="how">
-    <li><b>The main process asks GitHub</b> for Frag16's releases when the app starts and every 6 hours, as Frag16 Server does, and keeps the last answer and the newest release the player has seen beside the client's settings. The launcher only shows the answer. GitHub lists only published releases, so a draft is never offered.</li>
+    <li><b>The main process asks GitHub</b> for Nostalgia's releases when the app starts and every 6 hours, as Nostalgia Server does, and keeps the last answer and the newest release the player has seen beside the client's settings. The launcher only shows the answer. GitHub lists only published releases, so a draft is never offered.</li>
     <li><b>Only in the launcher.</b> Nothing appears during a match. The game page never checks, and an update found mid-match waits for the launcher.</li>
-    <li><b>Download opens the installer for this system in the browser</b>: <code>frag16-client-macos-arm64.dmg</code>, <code>frag16-client-windows-x64.exe</code> or <code>frag16-client-linux-x64.AppImage</code>, from that release. Under it, one line says how to install it. An Intel Mac, which has no installer, gets the release's page.</li>
+    <li><b>Download opens the installer for this system in the browser</b>: <code>nostalgia-client-macos-arm64.dmg</code>, <code>nostalgia-client-windows-x64.exe</code> or <code>nostalgia-client-linux-x64.AppImage</code>, from that release. Under it, one line says how to install it. An Intel Mac, which has no installer, gets the release's page.</li>
     <li><b>Nothing is lost.</b> Profiles, settings, the game files and each server's files live in the app's data folder, not in the app, so a new version picks them up as they are. The notice says so, because "will I have to download the game again?" is the first question.</li>
     <li><b>Offline it says so.</b> "Couldn't check" is never "up to date", and What's new still shows the notes it read before. A local build checks nothing.</li>
   </ol>
@@ -189,20 +189,20 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--pa
 <section class="band opt"><div class="wrap">
   <h2>Decided</h2>
   <ol class="how">
-    <li><b>Option A,</b> the version, lit, and an Updates drawer: the same way to learn of a new version as Frag16 Server.</li>
-    <li><b>Only the game's releases count.</b> A release counts when its notes have a game-client scope (<code>client</code>, <code>game</code>, <code>web</code>, <code>content</code>, <code>protocol</code>, <code>theme</code>, <code>maps</code>) or none, and What's new shows just those notes. "Only Frag16 Server changed" in the switches shows the difference.</li>
+    <li><b>Option A,</b> the version, lit, and an Updates drawer: the same way to learn of a new version as Nostalgia Server.</li>
+    <li><b>Only the game's releases count.</b> A release counts when its notes have a game-client scope (<code>client</code>, <code>game</code>, <code>web</code>, <code>content</code>, <code>protocol</code>, <code>theme</code>, <code>maps</code>) or none, and What's new shows just those notes. "Only Nostalgia Server changed" in the switches shows the difference.</li>
     <li><b>Download opens in the browser:</b> the installer for this computer, or the release's page when it has none. Updating in place would need a Developer ID signature on macOS; today the app is signed ad hoc.</li>
-    <li><b>One copy of the logic.</b> Frag16 Server's release code (versions, GitHub's answer, what was seen, the installer) moved to <code>packages/protocol</code>, and both apps use it, each with its own installer names.</li>
+    <li><b>One copy of the logic.</b> Nostalgia Server's release code (versions, GitHub's answer, what was seen, the installer) moved to <code>packages/protocol</code>, and both apps use it, each with its own installer names.</li>
   </ol>
 </div></section>
 
 <section class="band opt"><div class="wrap">
   <h2>What I found</h2>
   <div class="findings">
-    <div class="find"><h3>Frag16 Server has it already</h3><p><code>apps/server/src/main/updates.ts</code> asks GitHub at start and every 6 hours, with a "Check now", and <code>shared/releases.ts</code> holds the pure logic, tested. Its window shows the version in the status bar and an Updates drawer (<code>design/server-updates.html</code>, option C). Option A here is that design, moved to the launcher.</p></div>
-    <div class="find"><h3>The client rides on the same release</h3><p>CI builds the client from the release's tag with its version and uploads <code>frag16-client-*</code> to the same GitHub release as the server apps. A change under <code>apps/client/</code>, the game screen or the content packages makes a release. So the newest client is always on the latest release; the launcher just never looks.</p></div>
+    <div class="find"><h3>Nostalgia Server has it already</h3><p><code>apps/server/src/main/updates.ts</code> asks GitHub at start and every 6 hours, with a "Check now", and <code>shared/releases.ts</code> holds the pure logic, tested. Its window shows the version in the status bar and an Updates drawer (<code>design/server-updates.html</code>, option C). Option A here is that design, moved to the launcher.</p></div>
+    <div class="find"><h3>The client rides on the same release</h3><p>CI builds the client from the release's tag with its version and uploads <code>nostalgia-client-*</code> to the same GitHub release as the server apps. A change under <code>apps/client/</code>, the game screen or the content packages makes a release. So the newest client is always on the latest release; the launcher just never looks.</p></div>
     <div class="find"><h3>Not every release is for players</h3><p>Of the last eight published releases, two changed nothing in the game client: 0.22.2 (web play's caching, <code>browser-client</code>) and 0.19.2 (<code>server</code>). Telling players to update for those teaches them to ignore the notice. Each note's scope says which part it changed.</p></div>
-    <div class="find"><h3>No updating in place on macOS</h3><p>Electron's built-in updater needs a Developer ID signature on macOS, and the client is signed ad hoc (<code>identity: "-"</code>). So, like Frag16 Server, it tells you and links the installer. Windows (NSIS) and Linux (AppImage) could update in place later without it.</p></div>
+    <div class="find"><h3>No updating in place on macOS</h3><p>Electron's built-in updater needs a Developer ID signature on macOS, and the client is signed ad hoc (<code>identity: "-"</code>). So, like Nostalgia Server, it tells you and links the installer. Windows (NSIS) and Linux (AppImage) could update in place later without it.</p></div>
   </div>
 </div></section>
 
@@ -233,7 +233,7 @@ const RELEASES = [
   { v: "0.24.0", when: "15 Dec 2026", notes: [{ k: "feature", s: "game", t: "An Esc menu under glass, with Menu and Full screen in the corner" }, { k: "feature", s: "client", t: "The game's window stays full screen, and Quit is in the Esc menu" }] },
   { v: "0.23.0", when: "14 Dec 2026", notes: [{ k: "feature", s: "server", t: "Docker hosts see the image's update steps" }] },
   { v: "0.22.2", when: "14 Dec 2026", notes: [{ k: "performance", s: "browser-client", t: "Let Cloudflare keep the game's files" }] },
-  { v: "0.22.0", when: "13 Dec 2026", notes: [{ k: "feature", s: "client", t: "Frag16's game client, and a Play menu on frag16.com's servers" }] },
+  { v: "0.22.0", when: "13 Dec 2026", notes: [{ k: "feature", s: "client", t: "Nostalgia's game client, and a Play menu on frag16.com's servers" }] },
 ];
 const GAME = ["client", "game", "web", "content", "protocol", "maps"];
 const KIND = { feature: "New", fix: "Fixed", performance: "Faster" };
@@ -245,9 +245,9 @@ const STATES = {
   offline: { running: "0.24.0", newest: "0.24.0", offline: true },
 };
 const SYSTEMS = {
-  mac: { name: "macOS", file: "frag16-client-macos-arm64.dmg", step: "Open it, then drag Frag16 to Applications, over this one." },
-  win: { name: "Windows", file: "frag16-client-windows-x64.exe", step: "Run it: it installs over this one." },
-  linux: { name: "Linux", file: "frag16-client-linux-x64.AppImage", step: "Put it in place of this AppImage, and make it executable." },
+  mac: { name: "macOS", file: "nostalgia-client-macos-arm64.dmg", step: "Open it, then drag Nostalgia to Applications, over this one." },
+  win: { name: "Windows", file: "nostalgia-client-windows-x64.exe", step: "Run it: it installs over this one." },
+  linux: { name: "Linux", file: "nostalgia-client-linux-x64.AppImage", step: "Put it in place of this AppImage, and make it executable." },
 };
 const ctl = { screen: "servers", state: "out", system: "mac", count: "game" };
 
@@ -287,13 +287,13 @@ const releasesBlock = (c, limit = 99) =>
   `<div class="rels">${c.shown.slice(0, limit).map((r) => `<div class="rel${r.have && r.v !== c.running ? " old" : ""}"><h4><span class="mono">${r.v}</span><span class="when">${r.when}</span>${r.have ? (r.v === c.running ? '<span class="tag have">You have this</span>' : "") : '<span class="tag">New</span>'}</h4><ul>${r.notes.map((n) => `<li><span class="kind ${n.k}">${KIND[n.k]}</span>${ctl.count === "every" ? `<span class="scope">${n.s}</span>` : ""}<span>${n.t}</span></li>`).join("")}</ul></div>`).join("") || '<p style="color:var(--muted)">No notes yet.</p>'}</div>`;
 const card = (c) => {
   if (c.status === "out")
-    return `<div class="card"><div class="st out"><i class="lamp"></i>Frag16 <span class="mono">${c.latest.v}</span> is out</div><div class="sub">You have <span class="mono">${c.running}</span>${c.behind > 1 ? `, ${c.behind} releases behind` : ""}.</div>${c.gameless ? '<div class="warnline">Nothing in it changes the game: only Frag16 Server changed.</div>' : ""}<div class="get">${download()}<span class="file">${sys().file}</span></div><div class="step">${sys().step} Your profiles, settings and game files stay.</div></div>`;
+    return `<div class="card"><div class="st out"><i class="lamp"></i>Nostalgia <span class="mono">${c.latest.v}</span> is out</div><div class="sub">You have <span class="mono">${c.running}</span>${c.behind > 1 ? `, ${c.behind} releases behind` : ""}.</div>${c.gameless ? '<div class="warnline">Nothing in it changes the game: only Nostalgia Server changed.</div>' : ""}<div class="get">${download()}<span class="file">${sys().file}</span></div><div class="step">${sys().step} Your profiles, settings and game files stay.</div></div>`;
   if (c.status === "offline")
-    return `<div class="card"><div class="st">Frag16 <span class="mono">${c.running}</span></div><div class="sub">Couldn't check for a new version: no answer from GitHub. It tries again in 6 hours.</div></div>`;
-  return `<div class="card"><div class="st">Frag16 <span class="mono">${c.running}</span> · Up to date</div><div class="sub">Checked just now.</div></div>`;
+    return `<div class="card"><div class="st">Nostalgia <span class="mono">${c.running}</span></div><div class="sub">Couldn't check for a new version: no answer from GitHub. It tries again in 6 hours.</div></div>`;
+  return `<div class="card"><div class="st">Nostalgia <span class="mono">${c.running}</span> · Up to date</div><div class="sub">Checked just now.</div></div>`;
 };
 const plainVersion = (c) => `<div class="ver"><span title="${c.status === "offline" ? "Couldn't check for a new version" : "Up to date"}">${c.running}</span></div>`;
-const whatsNew = (c, title = "What's new in Frag16") =>
+const whatsNew = (c, title = "What's new in Nostalgia") =>
   `<div class="dim" data-do="close"></div><section class="win" role="dialog" aria-label="${title}" style="left:${(W - 600) / 2}px;top:90px;width:600px;max-height:740px"><div class="wt">${ICON.logo}${title}<button type="button" class="x" data-do="close" aria-label="Close">×</button></div><div class="wb">${card(c)}<p class="h3">WHAT'S NEW</p>${releasesBlock(c)}</div><div class="wf"><span class="sp"></span><button type="button" class="btn" data-do="close">Close</button></div></section>`;
 
 const OPTIONS = [
@@ -301,8 +301,8 @@ const OPTIONS = [
     id: "A",
     name: "The version, lit, and an Updates drawer",
     chosen: true,
-    pitch: "Frag16 Server's choice, in the launcher. The version in the top right turns into an amber <b>“0.24.0 is out · Update”</b>, and opens a drawer on the right: this version, the download for your system and how to install it, then What's new, newest first. Up to date, it reads <b>“0.24.0 · Up to date”</b> and opens the same drawer.",
-    good: ["The same as Frag16 Server: one way to learn for both apps", "Never in the way", "Notes, download and steps in one place"],
+    pitch: "Nostalgia Server's choice, in the launcher. The version in the top right turns into an amber <b>“0.24.0 is out · Update”</b>, and opens a drawer on the right: this version, the download for your system and how to install it, then What's new, newest first. Up to date, it reads <b>“0.24.0 · Up to date”</b> and opens the same drawer.",
+    good: ["The same as Nostalgia Server: one way to learn for both apps", "Never in the way", "Notes, download and steps in one place"],
     bad: ["Easy to miss: players rarely look at that corner", "Says nothing about what's in it until opened"],
     render(c, sim) {
       const v = c.status === "out"
@@ -319,7 +319,7 @@ const OPTIONS = [
     bad: ["One line cuts a long change short", "Some players will just leave it up"],
     render(c, sim) {
       const strip = c.status === "out" && !sim.dismissed
-        ? `<div class="strip" role="status"><i class="lamp"></i><b>Frag16 <span class="mono">${c.latest.v}</span> is out</b><span class="hl">${c.gameless ? "Only Frag16 Server changed" : c.headline}</span><button type="button" class="btn" data-do="open">What's new</button>${download("btn pri")}<button type="button" class="x" data-do="dismiss" aria-label="Hide until the next version" title="Hide until the next version">×</button></div>`
+        ? `<div class="strip" role="status"><i class="lamp"></i><b>Nostalgia <span class="mono">${c.latest.v}</span> is out</b><span class="hl">${c.gameless ? "Only Nostalgia Server changed" : c.headline}</span><button type="button" class="btn" data-do="open">What's new</button>${download("btn pri")}<button type="button" class="x" data-do="dismiss" aria-label="Hide until the next version" title="Hide until the next version">×</button></div>`
         : "";
       const v = c.status === "out" && sim.dismissed
         ? `<div class="ver"><button type="button" class="amber" data-do="open"><i class="lamp"></i>Update to <span class="mono">${c.latest.v}</span></button></div>`
@@ -329,7 +329,7 @@ const OPTIONS = [
   },
   {
     id: "C",
-    name: "A window when Frag16 starts",
+    name: "A window when Nostalgia starts",
     pitch: "Once for each new version, the launcher opens with a window over it: the version, what's new for players, the download and its steps. <b>Later</b> keeps an amber <b>Update to 0.24.0</b> in the top right, and the window comes back at the next start. <b>Skip this version</b> stays quiet until the next one.",
     good: ["Nobody misses it", "Room for the notes and the steps", "Familiar from other games' launchers"],
     bad: ["Stands between the player and the game", "Back at every start until Skip"],
@@ -339,7 +339,7 @@ const OPTIONS = [
         ? `<div class="ver"><button type="button" class="amber" data-do="open"><i class="lamp"></i>Update to <span class="mono">${c.latest.v}</span></button></div>`
         : plainVersion(c);
       const win = sim.open
-        ? `<div class="dim"></div><section class="win" role="dialog" aria-label="Update available" style="left:${(W - 620) / 2}px;top:110px;width:620px;max-height:700px"><div class="wt">${ICON.logo}Update available<button type="button" class="x" data-do="later" aria-label="Later">×</button></div><div class="wb"><div class="big"><i class="lamp"></i>Frag16 <span class="mono">${c.latest.v}</span> is out</div><div class="you">You have <span class="mono">${c.running}</span>${c.behind > 1 ? `, ${c.behind} releases behind` : ""}. ${sys().step} Your profiles, settings and game files stay.</div>${c.gameless ? '<div class="card" style="margin-top:10px"><div class="warnline" style="margin:0">Nothing in it changes the game: only Frag16 Server changed.</div></div>' : ""}<p class="h3">WHAT'S NEW</p>${releasesBlock(c, 3)}</div><div class="wf">${download()}<span class="sp"></span><button type="button" class="btn quiet" data-do="skip">Skip this version</button><button type="button" class="btn" data-do="later">Later</button></div></section>`
+        ? `<div class="dim"></div><section class="win" role="dialog" aria-label="Update available" style="left:${(W - 620) / 2}px;top:110px;width:620px;max-height:700px"><div class="wt">${ICON.logo}Update available<button type="button" class="x" data-do="later" aria-label="Later">×</button></div><div class="wb"><div class="big"><i class="lamp"></i>Nostalgia <span class="mono">${c.latest.v}</span> is out</div><div class="you">You have <span class="mono">${c.running}</span>${c.behind > 1 ? `, ${c.behind} releases behind` : ""}. ${sys().step} Your profiles, settings and game files stay.</div>${c.gameless ? '<div class="card" style="margin-top:10px"><div class="warnline" style="margin:0">Nothing in it changes the game: only Nostalgia Server changed.</div></div>' : ""}<p class="h3">WHAT'S NEW</p>${releasesBlock(c, 3)}</div><div class="wf">${download()}<span class="sp"></span><button type="button" class="btn quiet" data-do="skip">Skip this version</button><button type="button" class="btn" data-do="later">Later</button></div></section>`
         : "";
       return `${v}${win}`;
     },
@@ -353,7 +353,7 @@ const OPTIONS = [
     render(c, sim) {
       const at = ctl.screen === "servers" ? "left:26px;width:484px;top:720px" : "left:360px;width:560px;top:650px";
       const d = c.status === "out" && !sim.dismissed
-        ? `<div class="dcard" role="status" style="${at}"><button type="button" class="x" data-do="dismiss" aria-label="Hide until the next version">×</button><div class="t"><i class="lamp"></i>Frag16 <span class="mono">${c.latest.v}</span> is out</div><div class="hl">${c.gameless ? "Only Frag16 Server changed." : c.headline + (c.behind > 1 ? `, and ${c.behind - 1} more release${c.behind > 2 ? "s" : ""}.` : ".")}</div><div class="row">${download()}<button type="button" class="btn" data-do="open">What's new</button></div></div>`
+        ? `<div class="dcard" role="status" style="${at}"><button type="button" class="x" data-do="dismiss" aria-label="Hide until the next version">×</button><div class="t"><i class="lamp"></i>Nostalgia <span class="mono">${c.latest.v}</span> is out</div><div class="hl">${c.gameless ? "Only Nostalgia Server changed." : c.headline + (c.behind > 1 ? `, and ${c.behind - 1} more release${c.behind > 2 ? "s" : ""}.` : ".")}</div><div class="row">${download()}<button type="button" class="btn" data-do="open">What's new</button></div></div>`
         : "";
       const v = c.status === "out" && sim.dismissed
         ? `<div class="ver"><button type="button" class="amber" data-do="open"><i class="lamp"></i>Update to <span class="mono">${c.latest.v}</span></button></div>`

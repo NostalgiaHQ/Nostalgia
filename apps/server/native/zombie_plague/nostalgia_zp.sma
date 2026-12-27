@@ -1,4 +1,4 @@
-// Frag16 Server's Zombie Plague bridge, GPL-3.0-or-later. ZP shows a player's class, health, the round's countdown and
+// Nostalgia Server's Zombie Plague bridge, GPL-3.0-or-later. ZP shows a player's class, health, the round's countdown and
 // who a mode picked as HUD text, which the web client can't read, and the game's health message stops at 255. This
 // plugin sends those numbers to each player as StatusValue slots from 32 up, and to a dead player or a spectator the
 // role, health and armour of the player they watch. CS clients keep only slots below 8 and ignore the rest, so players
@@ -63,7 +63,7 @@ new cvar_delay
 
 public plugin_init()
 {
-	register_plugin("[ZP] Frag16 Server bridge", "1.0", "Frag16 Server")
+	register_plugin("[ZP] Nostalgia Server bridge", "1.0", "Nostalgia Server")
 	g_MsgStatusValue = get_user_msgid("StatusValue")
 	cvar_delay = get_cvar_pointer("zp_gamemode_delay")
 	register_event("HLTV", "round_start", "a", "1=0", "2=0")

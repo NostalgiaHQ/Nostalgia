@@ -18,7 +18,7 @@ import { MatchStore } from "./store";
 
 const plugins = join(import.meta.dirname, "../../../../server/native/plugins");
 const rules = readFileSync(join(plugins, "gungame.inc"), "utf8");
-const plugin = readFileSync(join(plugins, "frag16_gungame.sma"), "utf8");
+const plugin = readFileSync(join(plugins, "nostalgia_gungame.sma"), "utf8");
 
 /** The ladder's classnames, as gungame.inc lists them. */
 const ladder = [...(/GG_LADDER\[\]\[\] = \{([^}]*)\}/.exec(rules)?.[1] ?? "").matchAll(/"(weapon_\w+)"/g)].map(

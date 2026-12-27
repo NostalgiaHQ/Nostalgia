@@ -10,7 +10,7 @@ Nothing to sign up for.
 ## How it works
 
 1. **Turn on listing.** In the desktop app choose **General › Who can join › Internet, listed publicly**. The Docker image
-   lists by default; `FRAG16_LISTED=0` turns it off.
+   lists by default; `NOSTALGIA_LISTED=0` turns it off.
 2. **The server registers when it comes online.** It sends the game port, shared services port and browser
    certificate fingerprints. The registry takes the host's IPv4 address from the connection.
 3. **frag16.com checks it.** It asks for the game's status on TCP 27023 by default. Allow UDP on the same
@@ -25,8 +25,8 @@ The control page shows how it went under the server's address: **Listed on frag1
 | Message | What to do |
 | --- | --- |
 | Not reachable from the internet at … | Forward TCP and UDP 27023 at the router and allow both through the firewall. Publish both in Docker. |
-| Port … answered, but not as a Frag16 Server. | Another program is on that TCP port, or the router forwards it to another computer. |
-| TCP port … is in use, so frag16.com can't check this server. | Another program on this computer uses the TCP port. Close it, or change `FRAG16_SERVICES_PORT` and forward the new port. Until then, players' games download a map's files from the server slowly. |
+| Port … answered, but not as a Nostalgia Server. | Another program is on that TCP port, or the router forwards it to another computer. |
+| TCP port … is in use, so frag16.com can't check this server. | Another program on this computer uses the TCP port. Close it, or change `NOSTALGIA_SERVICES_PORT` and forward the new port. Until then, players' games download a map's files from the server slowly. |
 | Can't reach frag16.com right now | This computer couldn't reach frag16.com. The server tries again by itself. |
 | One address can list 8 servers. | Stop listing one of the others first. |
 
@@ -43,11 +43,11 @@ The badge under the server name shows the [game mode](/docs/plugins/). Use the *
 Zombie Plague, Warcraft 3, CSDM or GunGame. A server from a newer release than
 the site shows as **Other mode** until the site knows its mode. The page's address keeps the mode and the sort, so you
 can share the list as you see it. Each server shows a small picture of its map: our own renders of the 25 stock maps
-and Frag16's map pack, or the map's name for any other. The same picture fills the play page's loading screen.
+and Nostalgia's map pack, or the map's name for any other. The same picture fills the play page's loading screen.
 
 ## What's public
 
-The list shows each server's name, map, player and bot counts, slots, game mode, address, country and Frag16 version.
+The list shows each server's name, map, player and bot counts, slots, game mode, address, country and Nostalgia version.
 Nothing about the players on it.
 
-To stay off frag16.com but keep Xash3D's own server list, set `FRAG16_REGISTRY=0`.
+To stay off frag16.com but keep Xash3D's own server list, set `NOSTALGIA_REGISTRY=0`.

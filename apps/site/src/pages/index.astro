@@ -1,5 +1,5 @@
 ---
-// The product page: what Frag16 is, self-hosted Counter-Strike 1.6 first (design/site-play-downloads.html, 3B), beside
+// The product page: what Nostalgia is, self-hosted Counter-Strike 1.6 first (design/site-play-downloads.html, 3B), beside
 // pictures from each game mode; how hosting works, what's in the server, a tour of the control page
 // (design/site-slides-downloads.html, 1A and 2C), and the downloads, Docker first.
 import ControlTour from "../components/ControlTour.astro";
@@ -18,21 +18,21 @@ const features = [
   ["Bots that make room", "YaPB bots fill the server to the number you choose and leave as people join"],
   ["Rules without config files", "Friendly fire, round, freeze and buy time, start money, all talk and more"],
   ["Admins without Steam", "Owners, admins and moderators by invite code, with an in-game menu to kick, ban and vote"],
-  ["Play anywhere", "Any server on the list plays in a browser tab or in Frag16's game client"],
+  ["Play anywhere", "Any server on the list plays in a browser tab or in Nostalgia's game client"],
 ] as const;
 
 const facts = ["Up to 8 servers", "AMX Mod X plugins", "Bots", "Listed on frag16.com"];
 ---
 
 <Site
-  description="Host a free Counter-Strike 1.6 server with Docker or the Frag16 desktop app. Choose maps, bots and plugins, then invite friends to play in their browser."
+  description="Host a free Counter-Strike 1.6 server with Docker or the Nostalgia desktop app. Choose maps, bots and plugins, then invite friends to play in their browser."
 >
   <section class:list={["panel", css.hero]} aria-labelledby="title">
     <div class={css.pitch}>
       <h1 id="title">YOUR OWN<br />CS 1.6 <em>SERVER.</em></h1>
       <p class={css.slogan}>Self-hosted. Free. No account.</p>
       <p class={css.about}>
-        Frag16 runs a real Counter-Strike 1.6 server in one Docker container on a home server or a small VPS, or as a
+        Nostalgia runs a real Counter-Strike 1.6 server in one Docker container on a home server or a small VPS, or as a
         desktop app on Windows, macOS and Linux. Pick the map, the rules, the plugins and the bots, and press Start.
       </p>
       <ul class={css.facts}>{facts.map((fact) => <li>{fact}</li>)}</ul>
@@ -41,7 +41,7 @@ const facts = ["Up to 8 servers", "AMX Mod X plugins", "Bots", "Listed on frag16
         <a class="button" href="/downloads/">⤓ Downloads</a>
         <a class="button" href="/servers/">☰ Browse servers</a>
       </div>
-      <p class={css.playing}>Just playing? <a href={CLIENT_DOWNLOADS}>Get Frag16's game client ▸</a></p>
+      <p class={css.playing}>Just playing? <a href={CLIENT_DOWNLOADS}>Get Nostalgia's game client ▸</a></p>
     </div>
     <GameShots />
   </section>
@@ -57,7 +57,7 @@ const facts = ["Up to 8 servers", "AMX Mod X plugins", "Bots", "Listed on frag16
     </li>
     <li class="panel">
       <b><span class={css.n}>3</span>Play</b>
-      <span>Press <b>Play</b> on a server in <a href="/servers/">Servers</a> to play it in your browser, or open it in Frag16's game client.</span>
+      <span>Press <b>Play</b> on a server in <a href="/servers/">Servers</a> to play it in your browser, or open it in Nostalgia's game client.</span>
     </li>
   </ol>
 

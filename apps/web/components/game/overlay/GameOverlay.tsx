@@ -7,7 +7,7 @@
 // screen in place of the buy screen, and each spawn shows the quick bar with the guns (lib/game/match/csdm). On War3FT
 // servers its race menu is a film strip of portraits (RacePicker), its shops are the buy screen's categories 9 and 0
 // (War3Shop), and middle click is the ultimate (design/war3-shop-races.html).
-import type { RadarPicture } from "@frag16/protocol/radar";
+import type { RadarPicture } from "@nostalgia/protocol/radar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LIST_COMMAND } from "@/lib/game/match/admin";
 import { type Bar, barKey, type BarStep, barView, CLOSED_BAR, openBar } from "@/lib/game/match/adminBar";
@@ -152,7 +152,7 @@ export function GameOverlay({
   const [raceFocus, setRaceFocus] = useState(0);
   const raceRef = useRef(raceMenu);
   raceRef.current = raceMenu;
-  // Frag16 Server's admins: F2 opens the command bar on servers that run them, and ~ does for admins (adminBar.ts).
+  // Nostalgia Server's admins: F2 opens the command bar on servers that run them, and ~ does for admins (adminBar.ts).
   const hasAdmins = useMatch(store, (s) => s.admin !== null);
   const role = useMatch(store, (s) => s.admin?.role ?? "none");
   const [bar, setBar] = useState<Bar>(CLOSED_BAR);

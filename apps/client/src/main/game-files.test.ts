@@ -17,7 +17,7 @@ import { clientPaths } from "./paths";
 
 const folders: string[] = [];
 const scratch = () => {
-  const folder = mkdtempSync(join(tmpdir(), "frag16-game-files-"));
+  const folder = mkdtempSync(join(tmpdir(), "nostalgia-game-files-"));
   folders.push(folder);
   return folder;
 };

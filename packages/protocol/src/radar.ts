@@ -1,7 +1,7 @@
 // Radar pictures: each map seen straight down with north up, which the game's radar (apps/web overlay/Radar.tsx) moves
 // and turns under its marks, and where each lies in its map. They are our own renders (tools/map-pictures, npm run
 // map-radar), kept beside the map pictures in apps/site/public/maps; the play page copies them into its own folder.
-// Imported as `@frag16/protocol/radar`, apart from the package's index, so pages can use it without bundling Zod.
+// Imported as `@nostalgia/protocol/radar`, apart from the package's index, so pages can use it without bundling Zod.
 import { RADAR_PLACEMENTS } from "./radarPlacements";
 
 export { RADAR_PLACEMENTS };

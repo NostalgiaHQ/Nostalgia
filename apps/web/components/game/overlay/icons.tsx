@@ -74,7 +74,7 @@ export const KickIcon = () => (
   </svg>
 );
 
-/** Frag16 Server's admins: the command bar and the way into it. */
+/** Nostalgia Server's admins: the command bar and the way into it. */
 export const ShieldIcon = () => (
   <svg {...svg}>
     <path d="M12 2.5 20 5.6v6c0 4.9-3.4 8.9-8 9.9-4.6-1-8-5-8-9.9v-6z" fill="currentColor" />

@@ -151,7 +151,7 @@ describe("Zombie Plague banner", () => {
       zombieBanner(zombie({ mode: "nemesis", modeAt: 0, picked: ME, maxHealth: 12000 }), [], ME, nameOf, 0)?.title,
     ).toBe("YOU'RE THE NEMESIS");
     expect(zombieBanner(zombie({ mode: "plague", modeAt: 0 }), [], ME, nameOf, 0)?.title).toBe("PLAGUE");
-    // A mode Frag16 Server doesn't know gets no banner, and every banner goes after its time.
+    // A mode Nostalgia Server doesn't know gets no banner, and every banner goes after its time.
     expect(zombieBanner(zombie({ mode: "other", modeAt: 0 }), [], ME, nameOf, 0)).toBeNull();
     expect(zombieBanner(zombie({ ...start, picked: ME }), [], ME, nameOf, 1000 + BANNER_MS)).toBeNull();
   });

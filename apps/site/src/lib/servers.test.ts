@@ -1,4 +1,4 @@
-import { ALL_GAMES_QUERY, type ListedGameServer, LISTED_GAMES, QUAKE3_MODES, REGISTRY_PATH } from "@frag16/protocol";
+import { ALL_GAMES_QUERY, type ListedGameServer, LISTED_GAMES, QUAKE3_MODES, REGISTRY_PATH } from "@nostalgia/protocol";
 import { describe, expect, it } from "vitest";
 import {
   ago,
@@ -28,7 +28,7 @@ function server(fields: Partial<Cs16Server>): Cs16Server {
     id: "abcdefghjk",
     address: "203.0.113.7:27015",
     country: "LT",
-    name: "Frag16 Classic",
+    name: "Nostalgia Classic",
     map: "de_dust2",
     players: 0,
     bots: 0,

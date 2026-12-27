@@ -141,7 +141,7 @@ test('Zombie Plague is named as the setter of the rules it forces', () => {
 })
 
 test('server.cfg holds the rules, so each new map keeps them', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-rules-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-rules-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'cstrike'))
   writeConfig(root, {
@@ -158,7 +158,7 @@ test('server.cfg holds the rules, so each new map keeps them', t => {
 test('players from one address all join, however many load at once', t => {
   // Web players all come from one address (the play page's bridge or frag16.com's relay), as a school's do.
   assert.equal(JOINS_PER_ADDRESS, 0, "Xash3D FWGS's sv_connect_max_per_ip: 0 for no limit")
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-joins-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-joins-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'cstrike'))
   writeConfig(root, { name: 'Joins', listed: true, rules: defaultRules() })
@@ -193,7 +193,7 @@ test('the shield rule reaches a running server only through AMX Mod X', () => {
     server.run = { settings, notes: notes(), child, link: stdioLink(child) }
     sent.length = 0
     server.configure(shield(settings))
-    assert.deepEqual(sent, enabled ? ['frag16_shield 1\n'] : [])
+    assert.deepEqual(sent, enabled ? ['nostalgia_shield 1\n'] : [])
   }
   assert.equal(validateRules({ shield: true }).shield, true)
   assert.throws(() => validateRules({ shield: 'yes' }), /rules/)
@@ -217,7 +217,7 @@ test('warmup is on by default and its switch reaches a running server only throu
     server.run = { settings, notes: notes(), child, link: stdioLink(child) }
     sent.length = 0
     server.configure({ ...settings, rules: { ...settings.rules, warmup: false } })
-    assert.deepEqual(sent, enabled ? ['frag16_warmup 0\n'] : [])
+    assert.deepEqual(sent, enabled ? ['nostalgia_warmup 0\n'] : [])
   }
 })
 
@@ -237,6 +237,6 @@ test('the bomb countdown is on by default and reaches a running server only thro
     server.run = { settings, notes: notes(), child, link: stdioLink(child) }
     sent.length = 0
     server.configure({ ...settings, rules: { ...settings.rules, bombTimer: false } })
-    assert.deepEqual(sent, enabled ? ['frag16_bombtimer 0\n'] : [])
+    assert.deepEqual(sent, enabled ? ['nostalgia_bombtimer 0\n'] : [])
   }
 })

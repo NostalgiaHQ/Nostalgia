@@ -16,7 +16,7 @@ export type MenuContext = {
   fullscreen: boolean | null;
   /** The game is running, so brightness and gamma can change under the menu (the Picture panel). */
   picture: boolean;
-  /** The player is an admin on a server with Frag16 Server's admins: the admin command bar is theirs. */
+  /** The player is an admin on a server with Nostalgia Server's admins: the admin command bar is theirs. */
   admin: boolean;
   /** The client has a link to the server to copy. */
   invite: boolean;

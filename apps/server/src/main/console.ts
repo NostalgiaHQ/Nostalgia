@@ -1,6 +1,6 @@
-// How Frag16 Server talks to a running server's console. On macOS and Linux the engine reads commands from its standard
+// How Nostalgia Server talks to a running server's console. On macOS and Linux the engine reads commands from its standard
 // input and prints to its standard output. On Windows it does neither: its dedicated console reads only keyboard
-// events from a console window of its own (engine/platform/win32/con_win.c). There Frag16 Server reads the engine's log
+// events from a console window of its own (engine/platform/win32/con_win.c). There Nostalgia Server reads the engine's log
 // file, which gets every console line, and sends commands over XRCON, the engine's TCP console, on loopback.
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import dgram from 'node:dgram'

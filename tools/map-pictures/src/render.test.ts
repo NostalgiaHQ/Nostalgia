@@ -1,4 +1,4 @@
-import { MAP_PICTURE_SIZES } from "@frag16/protocol/maps";
+import { MAP_PICTURE_SIZES } from "@nostalgia/protocol/maps";
 import { describe, expect, it } from "vitest";
 import { angledCamera, bestYaw, fill } from "./camera";
 import { fixtureBsp, floor } from "./fixture";

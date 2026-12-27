@@ -1,4 +1,4 @@
-// The maps a Counter-Strike 1.6 server offers in each game mode: the stock maps and Frag16's map pack, where Zombie Plague's zm_ maps and
+// The maps a Counter-Strike 1.6 server offers in each game mode: the stock maps and Nostalgia's map pack, where Zombie Plague's zm_ maps and
 // GunGame's gg_ maps show only on servers running that mode, and first there. The lists are frag16.com's
 // (packages/protocol/src/maps.ts), which also has each map's picture. Shared by the main process, which checks
 // settings and launches the server, and the renderer, which lists the maps.
@@ -71,7 +71,7 @@ export function mapGroups(maps: readonly string[], mode: GameMode): MapGroup[] {
   return [
     { label: `${MODE_NAMES[mode]} maps`, maps: maps.filter(own) },
     { label: 'Counter-Strike 1.6', maps: maps.filter(map => STOCK_MAPS.includes(map)) },
-    { label: 'Frag16 map pack', maps: maps.filter(map => inPack(map) && !own(map)) }
+    { label: 'Nostalgia map pack', maps: maps.filter(map => inPack(map) && !own(map)) }
   ].filter(group => group.maps.length > 0)
 }
 

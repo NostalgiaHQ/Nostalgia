@@ -57,7 +57,7 @@ const ownOnly = (files: PlayerFiles, edition: Edition): boolean => files === 'ow
 const isMainPack = (name: string, tag: string): boolean =>
   name.toLowerCase() === MAIN_PACK.name || tag === MAIN_PACK.sha256
 
-/** The server the play page may join, from Frag16 Server's snapshot: only while it is online. */
+/** The server the play page may join, from Nostalgia Server's snapshot: only while it is online. */
 export function playServer({
   state,
   settings,
@@ -151,7 +151,7 @@ export async function packFile(where: PackSource, name: string): Promise<SentFil
   return found.ownOnly && isMainPack(name, tag) ? undefined : { file: pack.file, size: pack.stat.size, tag }
 }
 
-// As Frag16 Server's own pages: not framed by other sites, and responses are what they say they are.
+// As Nostalgia Server's own pages: not framed by other sites, and responses are what they say they are.
 const HEADERS: http.OutgoingHttpHeaders = {
   'Content-Security-Policy': "frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',

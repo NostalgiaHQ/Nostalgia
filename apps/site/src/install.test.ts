@@ -24,7 +24,7 @@ let bin: string;
 let log: string;
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "frag16-install-"));
+  root = mkdtempSync(join(tmpdir(), "nostalgia-install-"));
   bin = join(root, "bin");
   log = join(root, "docker.log");
   mkdirSync(bin);
@@ -48,70 +48,70 @@ function install(args: string[] = [], env: Record<string, string> = {}, docker =
 }
 
 describe.skipIf(process.platform === "win32")("install.sh", () => {
-  it("writes the Host page's compose.yaml into ./frag16 and starts it", () => {
+  it("writes the Host page's compose.yaml into ./nostalgia and starts it", () => {
     const { status, stdout, calls } = install();
     expect(status).toBe(0);
-    const compose = readFileSync(join(root, "frag16", "compose.yaml"), "utf8");
-    expect(compose).toContain("image: ghcr.io/tautvydasderzinskas/frag16-server:latest");
+    const compose = readFileSync(join(root, "nostalgia", "compose.yaml"), "utf8");
+    expect(compose).toContain("image: ghcr.io/nostalgiahq/nostalgia-game-server:latest");
     expect(compose).toContain('- "8080:8080"');
     expect(compose).toContain('- "27015-27022:27015-27022/udp"');
     expect(compose).toContain('- "27023:27023/udp"');
     expect(compose).toContain('- "27023:27023/tcp"');
     expect(compose).not.toContain("27015-27022/tcp");
-    expect(compose).toContain("- frag16-server:/data");
+    expect(compose).toContain("- nostalgia-game-server:/data");
     expect(calls.slice(-2)).toEqual(["compose pull", "compose up -d"]);
-    expect(calls.some((call) => /^compose -f \.\/frag16-compose\.\w+ config --quiet$/.test(call))).toBe(true);
+    expect(calls.some((call) => /^compose -f \.\/nostalgia-compose\.\w+ config --quiet$/.test(call))).toBe(true);
     expect(stdout).toContain("http://localhost:8080/");
   });
 
-  it("installs into the directory it's given, the control page on FRAG16_PORT", () => {
-    const { status, stdout } = install(["servers"], { FRAG16_PORT: "8081" });
+  it("installs into the directory it's given, the control page on NOSTALGIA_PORT", () => {
+    const { status, stdout } = install(["servers"], { NOSTALGIA_PORT: "8081" });
     expect(status).toBe(0);
     expect(readFileSync(join(root, "servers", "compose.yaml"), "utf8")).toContain('- "8081:8080"');
     expect(stdout).toContain("http://localhost:8081/");
   });
 
   it("leaves an existing compose file alone", () => {
-    mkdirSync(join(root, "frag16"));
-    writeFileSync(join(root, "frag16", "docker-compose.yml"), "mine\n");
+    mkdirSync(join(root, "nostalgia"));
+    writeFileSync(join(root, "nostalgia", "docker-compose.yml"), "mine\n");
     const { status, stderr, calls } = install();
     expect(status).toBe(1);
     expect(stderr).toContain("Found docker-compose.yml");
-    expect(existsSync(join(root, "frag16", "compose.yaml"))).toBe(false);
+    expect(existsSync(join(root, "nostalgia", "compose.yaml"))).toBe(false);
     expect(calls).not.toContain("compose up -d");
   });
 
-  it("stops when a frag16-server container is already there", () => {
+  it("stops when a nostalgia-game-server container is already there", () => {
     const { status, stderr } = install([], { EXISTING: "1" });
     expect(status).toBe(1);
-    expect(stderr).toContain("frag16-server is already here");
-    expect(existsSync(join(root, "frag16"))).toBe(false);
+    expect(stderr).toContain("nostalgia-game-server is already here");
+    expect(existsSync(join(root, "nostalgia"))).toBe(false);
   });
 
-  it.each(["abc", "0", "080", "65536", "80 80"])("refuses FRAG16_PORT=%j", (port) => {
-    const { status, stderr } = install([], { FRAG16_PORT: port });
+  it.each(["abc", "0", "080", "65536", "80 80"])("refuses NOSTALGIA_PORT=%j", (port) => {
+    const { status, stderr } = install([], { NOSTALGIA_PORT: port });
     expect(status).toBe(1);
-    expect(stderr).toContain("FRAG16_PORT has to be a port number");
+    expect(stderr).toContain("NOSTALGIA_PORT has to be a port number");
   });
 
   it("rejects the shared services port before writing Compose", () => {
-    const { status, stderr } = install([], { FRAG16_PORT: "27023" });
+    const { status, stderr } = install([], { NOSTALGIA_PORT: "27023" });
     expect(status).toBe(1);
     expect(stderr).toContain("TCP 27023 is reserved");
-    expect(existsSync(join(root, "frag16"))).toBe(false);
+    expect(existsSync(join(root, "nostalgia"))).toBe(false);
   });
 
-  it("takes an empty FRAG16_PORT as unset: 8080", () => {
-    const { status } = install([], { FRAG16_PORT: "" });
+  it("takes an empty NOSTALGIA_PORT as unset: 8080", () => {
+    const { status } = install([], { NOSTALGIA_PORT: "" });
     expect(status).toBe(0);
-    expect(readFileSync(join(root, "frag16", "compose.yaml"), "utf8")).toContain('- "8080:8080"');
+    expect(readFileSync(join(root, "nostalgia", "compose.yaml"), "utf8")).toContain('- "8080:8080"');
   });
 
   it("says what's missing: Docker, its Compose plugin, or a running Docker", () => {
     const none = install([], {}, false);
     expect(none.stderr).toContain("Install Docker first");
     expect(none.calls).toEqual([]);
-    expect(existsSync(join(root, "frag16"))).toBe(false);
+    expect(existsSync(join(root, "nostalgia"))).toBe(false);
     expect(install([], { FAIL_ON: "compose version" }).stderr).toContain("Install Docker's Compose plugin first");
     expect(install([], { FAIL_ON: "info" }).stderr).toContain("Docker isn't reachable");
   });
@@ -120,7 +120,7 @@ describe.skipIf(process.platform === "win32")("install.sh", () => {
     const { status } = install([], { FAIL_ON: "config --quiet" });
     expect(status).not.toBe(0);
     expect(readFileSync(log, "utf8")).not.toContain("compose up -d");
-    const left = spawnSync("ls", ["-A", join(root, "frag16")], { encoding: "utf8" }).stdout.trim();
+    const left = spawnSync("ls", ["-A", join(root, "nostalgia")], { encoding: "utf8" }).stdout.trim();
     expect(left).toBe("");
   });
 

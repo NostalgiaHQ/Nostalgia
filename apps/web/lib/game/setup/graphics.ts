@@ -10,7 +10,7 @@ export const DECALS = [0, 50, 300, 4096] as const;
 /** How many seconds a body stays (cl_corpsestay); 600 outlasts any round. */
 export const BODIES = [10, 60, 600] as const;
 /**
- * Blood: as the server has it, or the player's own On or Off. Frag16 Server's blood plugin reads the choice from the
+ * Blood: as the server has it, or the player's own On or Off. Nostalgia Server's blood plugin reads the choice from the
  * userinfo key _blood and sends blood only to the players who want it, so with Off the engine gets none to draw. The
  * engine's own violence_hblood is the server's alone: set on a client it does nothing.
  */
@@ -42,7 +42,7 @@ export type Resolution = Graphics["resolution"];
 export const PROFILES = {
   /**
    * What a new profile starts on: Performance's effects off, for smooth crowded fights, at 1080p with multisampled
-   * anti-aliasing, the sharpest texture filtering, and every player in their own model. Picked by Frag16's owner from play on the official servers.
+   * anti-aliasing, the sharpest texture filtering, and every player in their own model. Picked by Nostalgia's owner from play on the official servers.
    */
   recommended: {
     resolution: "1080",

@@ -54,7 +54,7 @@ async function queryThroughWebTransport(play: string) {
   const { outputFiles } = await build({
     absWorkingDir: path.resolve(import.meta.dirname, '..'),
     entryPoints: ['../web/lib/game/transport/open.ts'],
-    alias: { '@frag16/protocol': '../../packages/protocol/src/webPlay.ts' },
+    alias: { '@nostalgia/protocol': '../../packages/protocol/src/webPlay.ts' },
     nodePaths: [path.resolve(import.meta.dirname, '../node_modules')],
     bundle: true,
     write: false,
@@ -121,7 +121,7 @@ async function checkPlay(map: string): Promise<void> {
     manifest.files.some(file => file.path === `cstrike/maps/${map}.bsp`),
     'the manifest lists the map'
   )
-  const direct = await fetch(`http://127.0.0.1:27023/servers/${PORT}/frag16/status?nonce=abcdefghijklmnop`)
+  const direct = await fetch(`http://127.0.0.1:27023/servers/${PORT}/nostalgia/status?nonce=abcdefghijklmnop`)
   assert.equal(((await direct.json()) as { map: string }).map, map)
   const picture = await fetch(play + 'maps/de_dust2.backdrop.jpg')
   assert.equal(picture.headers.get('content-type'), 'image/jpeg', 'the map pictures are in the image')
@@ -136,7 +136,7 @@ async function checkPlay(map: string): Promise<void> {
 
 /** A data volume the container's user (uid 1000) can write, with the game data in it or not. */
 function volume(withGame: boolean): string {
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-docker-'))
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-docker-'))
   if (withGame) fs.cpSync(game!, path.join(data, 'game'), { recursive: true })
   fs.chmodSync(data, 0o777)
   return data
@@ -161,7 +161,7 @@ async function container(name: string, data: string, env: string[], checks: () =
     '-v',
     `${data}:/data`,
     // A test container never goes on frag16.com's list.
-    ...['FRAG16_REGISTRY=0', ...env].flatMap(value => ['-e', value]),
+    ...['NOSTALGIA_REGISTRY=0', ...env].flatMap(value => ['-e', value]),
     image!
   )
   try {
@@ -187,7 +187,7 @@ async function main(): Promise<void> {
     '--entrypoint',
     'node',
     '-w',
-    '/opt/frag16-server',
+    '/opt/nostalgia-game-server',
     image!,
     '-e',
     `import('@fails-components/webtransport-transport-http3-quiche')`
@@ -208,7 +208,7 @@ async function main(): Promise<void> {
   }
   console.log('SteamCMD runs.')
 
-  await container('frag16-server-smoke-empty', volume(false), [], async () => {
+  await container('nostalgia-game-server-smoke-empty', volume(false), [], async () => {
     assert.match(
       await (await fetch(`http://127.0.0.1:${WEB}/`)).text(),
       /docker\.js/,
@@ -237,7 +237,7 @@ async function main(): Promise<void> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       })
-    const code = await docker('exec', 'frag16-server-smoke-empty', 'cat', '/data/admin-setup-code')
+    const code = await docker('exec', 'nostalgia-game-server-smoke-empty', 'cat', '/data/admin-setup-code')
     const enabled = await auth({ action: 'setup', code, next: 'container test password' })
     assert.equal(enabled.status, 200)
     assert.match(await (await fetch(`http://127.0.0.1:${WEB}/`)).text(), /login\.js/)
@@ -250,7 +250,7 @@ async function main(): Promise<void> {
 
   // A check run has no place on the public server lists.
   const data = volume(true)
-  await container('frag16-server-smoke', data, ['FRAG16_LISTED=0'], async () => {
+  await container('nostalgia-game-server-smoke', data, ['NOSTALGIA_LISTED=0'], async () => {
     const snapshot = await call<SnapshotOf<'cs16'>>('snapshot')
     assert.equal(snapshot.settings.listed, false)
     assert.equal(snapshot.gameData.found, true)
@@ -276,7 +276,7 @@ async function main(): Promise<void> {
     assert.equal(zombies.settings.name, 'Zombies')
     // The image's map pack: a new Zombie server starts on Zombie Plague's maps, which only a Zombie server offers.
     assert.equal(zombies.settings.map, 'zm_dust2')
-    assert.ok(zombies.maps.includes('de_mirage'), "the image has Frag16's map pack")
+    assert.ok(zombies.maps.includes('de_mirage'), "the image has Nostalgia's map pack")
     assert.ok(!snapshot.maps.some(map => map.startsWith('zm_')), 'a Classic server offers no Zombie Plague maps')
     await call('removeServer', 2, '/')
     console.log('A second server is added on a port of its own, and deleted.')
@@ -307,16 +307,16 @@ async function main(): Promise<void> {
       90,
       async () => (await call<Snapshot>('snapshot')).state.status === 'Online'
     )
-    // Docker's stop sends SIGTERM: Frag16 Server stops the server and exits well inside the 10 seconds before SIGKILL.
+    // Docker's stop sends SIGTERM: Nostalgia Server stops the server and exits well inside the 10 seconds before SIGKILL.
     const started = Date.now()
-    await docker('stop', 'frag16-server-smoke')
-    assert.equal(await docker('inspect', '-f', '{{.State.ExitCode}}', 'frag16-server-smoke'), '0')
+    await docker('stop', 'nostalgia-game-server-smoke')
+    assert.equal(await docker('inspect', '-f', '{{.State.ExitCode}}', 'nostalgia-game-server-smoke'), '0')
     assert.ok(Date.now() - started < 9000, 'the container stopped before Docker had to kill it')
     console.log('The container stops cleanly on SIGTERM.')
   })
   // As after docker compose down and up: a new container on the same volume starts the server that was running.
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(data, 'servers.json'), 'utf8')).running, [1])
-  await container('frag16-server-smoke-again', data, ['FRAG16_LISTED=0'], async () => {
+  await container('nostalgia-game-server-smoke-again', data, ['NOSTALGIA_LISTED=0'], async () => {
     await until(
       'the server to come online with the new container',
       90,

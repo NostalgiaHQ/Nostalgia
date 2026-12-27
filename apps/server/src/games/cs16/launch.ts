@@ -15,7 +15,7 @@ import { build, botsInstalled, installed } from '../../main/runtime.ts'
 import { inPack, mapsFor } from './maps.ts'
 import { modeOf } from './modes.ts'
 
-/** Checks the game data is in `folder`, and `map` there or, for a map of Frag16's map pack, in `pack`. */
+/** Checks the game data is in `folder`, and `map` there or, for a map of Nostalgia's map pack, in `pack`. */
 export function checkData(folder: string, map: string, pack: string | null = null): void {
   if (!folder) throw Error('Choose the folder with the game files first, under Game files.')
   const own = inPack(map) ? [] : ['cstrike/maps/' + map + '.bsp']
@@ -24,7 +24,7 @@ export function checkData(folder: string, map: string, pack: string | null = nul
       throw Error(`Missing ${required}. Choose the parent folder of valve and cstrike.`)
     }
   }
-  if (inPack(map) && !packMap(pack, map)) throw Error(`${map} is in Frag16's map pack, which this build lacks.`)
+  if (inPack(map) && !packMap(pack, map)) throw Error(`${map} is in Nostalgia's map pack, which this build lacks.`)
 }
 
 /**
@@ -79,7 +79,7 @@ export function checkMaps({ folder, map, rotate, pool }: Settings, pack: string 
 
 /** The engine's program in an engine folder, and the environment it needs to find its libraries on this OS. */
 export function engineProcess(root: string): { file: string; env: NodeJS.ProcessEnv } {
-  if (!build) throw Error('Frag16 Server has no engine build for this system.')
+  if (!build) throw Error('Nostalgia Server has no engine build for this system.')
   const env = { ...process.env }
   if (process.platform === 'darwin') {
     env.DYLD_LIBRARY_PATH = root
@@ -91,7 +91,7 @@ export function engineProcess(root: string): { file: string; env: NodeJS.Process
 }
 
 /**
- * Validates settings, prepares the engine folder and returns the command that starts the server. `pack` is Frag16's
+ * Validates settings, prepares the engine folder and returns the command that starts the server. `pack` is Nostalgia's
  * map pack, where this build has it.
  */
 export function plan(

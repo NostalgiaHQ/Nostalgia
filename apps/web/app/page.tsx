@@ -32,7 +32,7 @@ export default function DevIndexPage() {
       <section className={`win raised ${css.window}`} aria-labelledby="dev-pages">
         <h1 className="win-title" id="dev-pages">
           <LogoIcon />
-          Frag16 web client
+          Nostalgia web client
         </h1>
         <div className="win-body">
           <ul className={css.pages}>

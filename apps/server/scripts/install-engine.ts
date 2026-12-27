@@ -1,7 +1,7 @@
 // Installs the engine, CS server module and YaPB into a folder and stamps it, for the Docker image. At start the image
 // copies the engine into its data volume when the stamp there differs (src/web/seed.ts). With --check it
 // only checks an engine CI restored from its cache against that stamp.
-//   node scripts/install-engine.ts [--check] /opt/frag16-server/engine-v1
+//   node scripts/install-engine.ts [--check] /opt/nostalgia-game-server/engine-v1
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'

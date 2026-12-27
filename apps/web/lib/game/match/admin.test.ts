@@ -26,8 +26,8 @@ import { apply, initialState } from "./state";
 import { MatchStore } from "./store";
 
 const plugins = join(import.meta.dirname, "../../../../server/native/plugins");
-const rules = readFileSync(join(plugins, "frag16_admin.inc"), "utf8");
-const plugin = readFileSync(join(plugins, "frag16_admin.sma"), "utf8");
+const rules = readFileSync(join(plugins, "nostalgia_admin.inc"), "utf8");
+const plugin = readFileSync(join(plugins, "nostalgia_admin.sma"), "utf8");
 const define = (name: string) => Number(new RegExp(`^#define ${name}\\s+(\\d+)`, "m").exec(rules)?.[1]);
 
 /** A line as AMX Mod X prints it to a player's console in CS: the argument of "%s", with two line ends. */
@@ -47,7 +47,7 @@ function readAll(lines: readonly string[]): ListDraft | null {
 }
 
 describe("admins: the plugin's numbers and commands", () => {
-  it("reads the slot, the roles and the limits as frag16_admin.inc has them", () => {
+  it("reads the slot, the roles and the limits as nostalgia_admin.inc has them", () => {
     expect(define("OA_SLOT")).toBe(ADMIN_SLOT);
     expect(define("OA_BADGES")).toBe(BADGE_SLOT);
     expect(define("OA_VOTE_MAPS")).toBe(VOTE_MAPS);
@@ -81,7 +81,7 @@ describe("admins: the plugin's numbers and commands", () => {
     expect(plugin).toContain('"[oa] begin %d %d %s"');
   });
 
-  it("needs the role frag16_admin.inc needs for each action", () => {
+  it("needs the role nostalgia_admin.inc needs for each action", () => {
     // `case OA_SLAP, OA_SLAY: return OA_MODERATOR` in oa_needs.
     const needs = new Map<AdminAction, Role>();
     for (const [, cases, role] of rules.matchAll(/case ([A-Z_, ]+): return OA_(\w+)/g)) {

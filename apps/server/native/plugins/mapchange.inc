@@ -5,7 +5,7 @@
 // for, and deathmatch has none at all: it freezes for the last seconds on the clock.
 enum { ROT_WAIT, ROT_SOON, ROT_LAST, ROT_FREEZE, ROT_CHANGE }
 
-// How long everyone is frozen before the map changes, how long before that Frag16 clients are told to
+// How long everyone is frozen before the map changes, how long before that Nostalgia clients are told to
 // disconnect, and how long the "soon" notice is up before anything happens.
 #define FREEZE_SECONDS 5
 #define LEAVE_SECONDS 1

@@ -82,15 +82,15 @@ test('the map selectors group a mode’s maps, the stock maps and the pack’s',
   const groups = mapGroups(mapsFor('zombie'), 'zombie')
   assert.deepEqual(
     groups.map(group => group.label),
-    ['Zombie Plague maps', 'Counter-Strike 1.6', 'Frag16 map pack']
+    ['Zombie Plague maps', 'Counter-Strike 1.6', 'Nostalgia map pack']
   )
   assert.deepEqual(groups[0]?.maps, ['zm_dust2', 'zm_gorod_new', 'zm_kievpass', 'de_pripyat'])
   assert.deepEqual(
     mapGroups(mapsFor('classic'), 'classic').map(group => group.label),
-    ['Counter-Strike 1.6', 'Frag16 map pack']
+    ['Counter-Strike 1.6', 'Nostalgia map pack']
   )
   const pack = (mode: (typeof GAME_MODES)[number]) =>
-    mapGroups(mapsFor(mode), mode).find(group => group.label === 'Frag16 map pack')?.maps ?? []
+    mapGroups(mapsFor(mode), mode).find(group => group.label === 'Nostalgia map pack')?.maps ?? []
   assert.ok(pack('classic').includes('cs_deathmatch'), 'a map that suits GunGame is the pack’s elsewhere')
   assert.ok(!pack('gungame').includes('cs_deathmatch'), 'and under GunGame’s name there')
   assert.deepEqual(mapGroups(STOCK_MAPS, 'classic'), [{ label: 'Counter-Strike 1.6', maps: [...STOCK_MAPS] }])
@@ -173,8 +173,11 @@ test('a pack map needs the pack, not a copy in the game folder', t => {
     write(path.join(folder, file))
   const pack = fakePack(t, ['de_mirage'])
   checkData(folder, 'de_mirage', pack)
-  assert.throws(() => checkData(folder, 'de_mirage', null), /de_mirage is in Frag16's map pack, which this build lacks/)
-  assert.throws(() => checkData(folder, 'de_alps', pack), /de_alps is in Frag16's map pack/)
+  assert.throws(
+    () => checkData(folder, 'de_mirage', null),
+    /de_mirage is in Nostalgia's map pack, which this build lacks/
+  )
+  assert.throws(() => checkData(folder, 'de_alps', pack), /de_alps is in Nostalgia's map pack/)
   assert.throws(() => checkData(folder, 'de_inferno', pack), /Missing cstrike\/maps\/de_inferno\.bsp/)
   const settings: Settings = {
     ...defaults(),

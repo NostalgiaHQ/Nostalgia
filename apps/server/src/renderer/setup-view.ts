@@ -35,7 +35,7 @@ export function setupView(
     engineNote: installed
       ? files.engine
       : web
-        ? 'Missing from this image. Use an official Frag16 Server image.'
+        ? 'Missing from this image. Use an official Nostalgia Server image.'
         : busy === 'engine'
           ? 'Downloading and verifying files…'
           : 'Downloaded from GitHub and checked for you.',

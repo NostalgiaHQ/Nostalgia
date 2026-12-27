@@ -4,7 +4,7 @@
 // unit tested.
 import { z } from "zod";
 import { defaultSetup, parseSetup, type PlaySetup, storedSetup } from "./setup";
-import { frag16Spray } from "./sprays";
+import { nostalgiaSpray } from "./sprays";
 
 /** As many as the picker shows without scrolling, and well inside the browser's storage with a picture spray each. */
 export const MAX_PROFILES = 8;
@@ -24,21 +24,21 @@ export type AvatarColour = (typeof AVATAR_COLOURS)[number]["id"];
 const COLOUR_IDS = AVATAR_COLOURS.map((c) => c.id) as [AvatarColour, ...AvatarColour[]];
 
 /**
- * What a profile looks like in the picker and the window: its initials, or one of Frag16's sprays (sprays.ts), on a
+ * What a profile looks like in the picker and the window: its initials, or one of Nostalgia's sprays (sprays.ts), on a
  * coloured tile. Only this browser shows it; the server and the other players see the name and the spray.
  */
 export const Avatar = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("initials"), colour: z.enum(COLOUR_IDS) }),
   z.object({
     kind: z.literal("art"),
-    art: z.string().refine((id) => frag16Spray(id) !== undefined),
+    art: z.string().refine((id) => nostalgiaSpray(id) !== undefined),
     colour: z.enum(COLOUR_IDS),
   }),
 ]);
 export type Avatar = z.infer<typeof Avatar>;
 
 /**
- * A password the game sends as `setinfo _pw "..."`, as Frag16 Server's Settings › Admins takes them
+ * A password the game sends as `setinfo _pw "..."`, as Nostalgia Server's Settings › Admins takes them
  * (apps/server/src/games/cs16/admins.ts checkPassword): 4 to 32 characters, none of them a quote, a backslash or a control
  * character, which a console command or the userinfo string can't hold.
  */
@@ -49,7 +49,7 @@ export function passwordProblem(password: string): string | undefined {
 }
 
 /**
- * The profile's admin password, for servers whose host added the profile's name as an admin with it (frag16_admin's
+ * The profile's admin password, for servers whose host added the profile's name as an admin with it (nostalgia_admin's
  * "Name and password" admins): none; kept in this browser and sent at every join; or asked for at each Play and never
  * kept, for a shared computer.
  */

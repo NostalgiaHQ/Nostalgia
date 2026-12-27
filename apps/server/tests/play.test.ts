@@ -26,8 +26,8 @@ function fakeHost() {
 }
 
 async function serve(play?: PlayHost, admin?: AdminLock) {
-  const ui = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-play-ui-'))
-  fs.writeFileSync(path.join(ui, 'index.html'), '<!doctype html><title>Frag16 Server</title>')
+  const ui = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-play-ui-'))
+  fs.writeFileSync(path.join(ui, 'index.html'), '<!doctype html><title>Nostalgia Server</title>')
   const backend: ServerBackend = { handlers: {} as ServerBackend['handlers'], server: new EventEmitter() }
   const fleet: FleetBackend = {
     handlers: {} as FleetBackend['handlers'],
@@ -111,7 +111,7 @@ test('only a same-origin play page can request a ticket, including through an HT
 })
 
 test("the play page is loaded from the image's play folder, when it has one", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-play-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-play-'))
   const context: PlayContext = { dir, game: '/data/game', server: '/data/engine-v1/cstrike', running: () => null }
   assert.equal(loadPlay(context), undefined)
   fs.writeFileSync(path.join(dir, 'host.cjs'), 'exports.createPlayHost = context => ({ context, request() {} })')
@@ -143,7 +143,7 @@ test('the play page joins the server only while it is online, by what the server
 })
 
 test('locking admin keeps direct and legacy play links and play tickets public', async t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-play-lock-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-play-lock-'))
   const admin = createAdminLock(dir)
   const code = fs.readFileSync(path.join(dir, 'admin-setup-code'), 'utf8').trim()
   await admin.handle({ action: 'setup', code, next: 'container password' }, '', 'host')

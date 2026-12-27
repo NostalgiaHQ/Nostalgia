@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MapName, ReportedMode } from "@frag16/protocol";
+import { MapName, ReportedMode } from "@nostalgia/protocol";
 
 /** A server's address as the list gives it: an IPv4 address and its game port. */
 const ADDRESS = /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d):(\d{1,5})$/;

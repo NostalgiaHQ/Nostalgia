@@ -1,9 +1,9 @@
-// CSDM's guns, shared by frag16_csdm.sma and its runtime check (checks/check_csdm.sma): the primary weapons and the
+// CSDM's guns, shared by nostalgia_csdm.sma and its runtime check (checks/check_csdm.sma): the primary weapons and the
 // pistols a player may take, by the names "csdm_guns" takes (a classname without "weapon_").
-#if defined _frag16_csdm_included
+#if defined _nostalgia_csdm_included
 	#endinput
 #endif
-#define _frag16_csdm_included
+#define _nostalgia_csdm_included
 
 #include <amxmodx>
 

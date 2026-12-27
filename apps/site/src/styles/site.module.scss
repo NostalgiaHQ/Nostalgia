@@ -1,5 +1,5 @@
 // The frame around every page: the top bar with the wordmark, tabs and links, the body, and the status bar.
-@use "@frag16/theme/scss" as *;
+@use "@nostalgia/theme/scss" as *;
 
 $width: 1200px;
 
@@ -53,9 +53,10 @@ $width: 1200px;
   color: var(--bright);
   text-decoration: none;
 
-  em {
-    font-style: normal;
-    color: var(--accent-text);
+  // Larger than the 1em the theme gives icons: the arch's stripes need the room.
+  svg {
+    width: 28px;
+    height: 28px;
   }
 }
 

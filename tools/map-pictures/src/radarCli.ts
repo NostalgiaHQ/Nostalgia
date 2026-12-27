@@ -1,16 +1,16 @@
-// Renders the radar pictures of the stock maps and Frag16's map pack (or only the maps named) from local game folders,
+// Renders the radar pictures of the stock maps and Nostalgia's map pack (or only the maps named) from local game folders,
 // into the folder frag16.com serves the map pictures from (the play page's build copies them from there too), and
-// writes where each lies into @frag16/protocol/radar's manifest, keeping the maps it didn't render. It only reads the
+// writes where each lies into @nostalgia/protocol/radar's manifest, keeping the maps it didn't render. It only reads the
 // game folders: no game file is copied anywhere.
 //   npm run map-radar -- <game folder> [--pack <folder>]... [--out <folder>] [--map <name>]...
-// The game folder is the one with cstrike/ and valve/ in it, from a licensed copy of the game. --pack is Frag16's map
-// pack (github.com/TautvydasDerzinskas/frag16-maps, or the build/map-pack folder Frag16 Server fetches it into): the
+// The game folder is the one with cstrike/ and valve/ in it, from a licensed copy of the game. --pack is Nostalgia's map
+// pack (github.com/TautvydasDerzinskas/frag16-maps, or the build/map-pack folder Nostalgia Server fetches it into): the
 // folder with cstrike/ in it.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { readMapInfo } from "@frag16/content";
-import { STOCK_MAPS } from "@frag16/protocol/maps";
-import { RADAR_PLACEMENTS, radarFiles } from "@frag16/protocol/radar";
+import { readMapInfo } from "@nostalgia/content";
+import { STOCK_MAPS } from "@nostalgia/protocol/maps";
+import { RADAR_PLACEMENTS, radarFiles } from "@nostalgia/protocol/radar";
 import { readLevel } from "./level";
 import { drawRadar, encodeRadar, RADAR_TWEAKS, radarManifestSource, tweakedLevel } from "./radar";
 import { loadTextures } from "./textures";

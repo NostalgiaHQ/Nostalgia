@@ -7,8 +7,8 @@ import { createController } from '../src/main/controller.ts'
 import { createUpdates, parseStored, RECHECK, type UpdatesHost } from '../src/main/updates.ts'
 import type { Updates } from '../src/shared/types.ts'
 
-const REPO = 'https://github.com/TautvydasDerzinskas/Frag16'
-const API = 'https://api.github.com/repos/TautvydasDerzinskas/Frag16/releases?per_page=10'
+const REPO = 'https://github.com/NostalgiaHQ/Nostalgia'
+const API = 'https://api.github.com/repos/NostalgiaHQ/Nostalgia/releases?per_page=10'
 
 /** A release as GitHub's API lists it. */
 const fromGitHub = (version: string) => ({
@@ -21,8 +21,8 @@ const fromGitHub = (version: string) => ({
   body: `### Bug Fixes\n\n* **play:** a fix in ${version}`,
   assets: [
     {
-      name: 'frag16-server-macos-arm64.dmg',
-      browser_download_url: `${REPO}/releases/download/v${version}/frag16-server-macos-arm64.dmg`
+      name: 'nostalgia-game-server-macos-arm64.dmg',
+      browser_download_url: `${REPO}/releases/download/v${version}/nostalgia-game-server-macos-arm64.dmg`
     }
   ]
 })
@@ -52,7 +52,7 @@ const offline = () => {
 
 const folders: string[] = []
 const folder = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frag16-updates-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-updates-'))
   folders.push(dir)
   return dir
 }
@@ -116,7 +116,7 @@ test('a new install remembers its own version, so only the releases after it are
   assert.equal(view.behind, 2)
   assert.equal(view.checkedAt, Date.UTC(2026, 11, 13, 12))
   assert.deepEqual(view.download, {
-    url: `${REPO}/releases/download/v0.4.0/frag16-server-macos-arm64.dmg`,
+    url: `${REPO}/releases/download/v0.4.0/nostalgia-game-server-macos-arm64.dmg`,
     system: 'macOS'
   })
   assert.deepEqual(

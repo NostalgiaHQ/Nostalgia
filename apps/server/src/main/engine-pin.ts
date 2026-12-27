@@ -1,12 +1,12 @@
-// The engine builds this version of Frag16 Server installs. FWGS publishes a new build with every change, and only the
-// latest, so an upstream change could break every new install overnight. Frag16 keeps the builds it was tested with on
+// The engine builds this version of Nostalgia Server installs. FWGS publishes a new build with every change, and only the
+// latest, so an upstream change could break every new install overnight. Nostalgia keeps the builds it was tested with on
 // a release of its own, checked by the sizes and SHA-256 here. scripts/pin-engine.ts writes this file: update it by hand
 // from time to time, for upstream's security fixes, and let CI test the new builds before they ship.
 
 export type PinnedFile = { size: number; sha256: string }
 
 export type EnginePin = {
-  /** The release's tag on github.com/TautvydasDerzinskas/Frag16. */
+  /** The release's tag on github.com/NostalgiaHQ/Nostalgia. */
   release: string
   /** The commits FWGS built the engine and the CS server module (with YaPB) from. */
   engine: string
@@ -14,7 +14,7 @@ export type EnginePin = {
   files: Readonly<Record<string, PinnedFile>>
 }
 
-export const ENGINE_RELEASES = 'https://github.com/TautvydasDerzinskas/Frag16/releases/download'
+export const ENGINE_RELEASES = 'https://github.com/NostalgiaHQ/Nostalgia/releases/download'
 
 export const ENGINE_PIN: EnginePin = {
   release: 'engine-2026-12-22',

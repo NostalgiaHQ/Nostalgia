@@ -60,10 +60,10 @@ describe("the player's spray", () => {
     expect(fitSquare(1, 1)).toEqual({ x: 0, y: 0, w: 128, h: 128 });
   });
 
-  it("is one of Frag16's sprays, a logo in a colour, or the player's picture", () => {
-    expect(Spray.parse(DEFAULT_SPRAY)).toEqual({ kind: "frag16", art: "winged-ak" });
-    expect(Spray.safeParse({ kind: "frag16", art: "headshot" }).success).toBe(true);
-    expect(Spray.safeParse({ kind: "frag16", art: "no-such-spray" }).success).toBe(false);
+  it("is one of Nostalgia's sprays, a logo in a colour, or the player's picture", () => {
+    expect(Spray.parse(DEFAULT_SPRAY)).toEqual({ kind: "nostalgia", art: "winged-ak" });
+    expect(Spray.safeParse({ kind: "nostalgia", art: "headshot" }).success).toBe(true);
+    expect(Spray.safeParse({ kind: "nostalgia", art: "no-such-spray" }).success).toBe(false);
     expect(Spray.safeParse({ kind: "logo", logo: "lambda", colour: "orange" }).success).toBe(true);
     expect(Spray.safeParse({ kind: "logo", logo: "lambda", colour: "pink" }).success).toBe(false);
     expect(Spray.safeParse({ kind: "picture" }).success).toBe(true);

@@ -22,7 +22,7 @@ test('says why the last match ended, once', () => {
 })
 
 test('reads the key the play page writes', () => {
-  assert.equal(LEFT_KEY, 'frag16.play.left')
+  assert.equal(LEFT_KEY, 'nostalgia.play.left')
 })
 
 test('says nothing for no note, a broken one, or no storage', () => {

@@ -11,7 +11,7 @@ import { MatchStore } from "./store";
 describe("GunGame Grid", () => {
   it("takes exactly the plugin's 32 public slots, including indices above 127", () => {
     const source = readFileSync(
-      join(import.meta.dirname, "../../../../server/native/plugins/frag16_gungame.sma"),
+      join(import.meta.dirname, "../../../../server/native/plugins/nostalgia_gungame.sma"),
       "utf8",
     );
     expect(source).toContain(`#define GG_SCORE_BASE ${GG_SCORE_BASE}`);

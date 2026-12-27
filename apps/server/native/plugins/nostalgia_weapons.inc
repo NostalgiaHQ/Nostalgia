@@ -1,13 +1,13 @@
 // Giving a weapon with a full backpack in CSDM and GunGame.
-#if defined _frag16_weapons_included
+#if defined _nostalgia_weapons_included
 	#endinput
 #endif
-#define _frag16_weapons_included
+#define _nostalgia_weapons_included
 
 #include <amxmodx>
 #include <cstrike>
 #include <fun>
-#include "frag16_hud.inc"
+#include "nostalgia_hud.inc"
 
 // The most backpack ammo each weapon takes, by CSW_ index.
 stock const MAX_BPAMMO[] = {
@@ -16,7 +16,7 @@ stock const MAX_BPAMMO[] = {
 }
 
 // Gives the weapon by classname with a full backpack, and returns its CSW_ index (0 for an unknown name).
-stock frag16_give(id, const classname[])
+stock nostalgia_give(id, const classname[])
 {
 	new weapon = get_weaponid(classname)
 	if (!weapon) return 0

@@ -24,7 +24,7 @@ import { driverOf } from '../src/main/games.ts'
 import type { downloadGame } from '../src/games/cs16/steam.ts'
 import type { Fleet, FleetServer, GameProgress, Progress, ServerStatus } from '../src/shared/types.ts'
 
-const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `frag16-${name}-`))
+const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-${name}-`))
 
 /** Puts Valve's files where the servers look for them, as a finished download would. */
 function gameFiles(folder: string): void {
@@ -48,7 +48,7 @@ function fleet(extra: Partial<FleetOptions> = {}) {
   return { data, game, fleet: instance }
 }
 
-const draft = { name: 'Frag16 Zombie', mode: 'classic', port: 27016, slots: 24, from: null } as const
+const draft = { name: 'Nostalgia Zombie', mode: 'classic', port: 27016, slots: 24, from: null } as const
 const add = (instance: ReturnType<typeof createFleet>, input: object) =>
   instance.handlers.addServer(input) as Promise<Fleet>
 
@@ -75,7 +75,7 @@ test('the list of servers keeps whole ids from 1 to 8, each once, and falls back
 
 test('a draft from the page needs a name, a mode, a port and players; the settings check the rest', () => {
   assert.deepEqual(parseDraft({ ...draft, extra: true }), {
-    name: 'Frag16 Zombie',
+    name: 'Nostalgia Zombie',
     mode: 'classic',
     port: 27016,
     slots: 24
@@ -146,13 +146,13 @@ test('an added server gets its own folder and settings, and is on the list after
       view.servers.map(({ id, name, port, slots }) => ({ id, name, port, slots })),
       [
         { id: 1, name: defaults().name, port: 27015, slots: 22 },
-        { id: 2, name: 'Frag16 Zombie', port: 27016, slots: 24 }
+        { id: 2, name: 'Nostalgia Zombie', port: 27016, slots: 24 }
       ]
     )
     assert.equal(view.nextPort, 27017)
     assert.deepEqual(seeded, [path.join(data, 'engine-v1'), path.join(data, 'servers/2/engine-v1')])
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(data, LIST_FILE), 'utf8')), { servers: [1, 2], running: [] })
-    assert.equal(JSON.parse(fs.readFileSync(path.join(data, 'servers/2/server.json'), 'utf8')).name, 'Frag16 Zombie')
+    assert.equal(JSON.parse(fs.readFileSync(path.join(data, 'servers/2/server.json'), 'utf8')).name, 'Nostalgia Zombie')
   } finally {
     await reopened.close()
   }
@@ -165,7 +165,7 @@ test('an added server gets its own folder and settings, and is on the list after
   try {
     assert.deepEqual(
       again.view().servers.map(server => server.name),
-      [defaults().name, 'Frag16 Zombie']
+      [defaults().name, 'Nostalgia Zombie']
     )
   } finally {
     await again.close()
@@ -212,7 +212,7 @@ test('the servers running when the container stops start again with it, and only
         .get(1)!
         .server.logs.map(entry => entry.message)
         .join('\n'),
-      /Starting again: it was running when Frag16 Server stopped\.\n[^]*Missing valve\/gfx\.wad/
+      /Starting again: it was running when Nostalgia Server stopped\.\n[^]*Missing valve\/gfx\.wad/
     )
     assert.equal(reopened.get(2)!.server.state.status, 'Offline')
     assert.equal(reopened.get(3)!.server.state.status, 'Offline')
@@ -545,7 +545,7 @@ test('a container runs servers of two games, each on its own files and its own e
   }
   const instance = createFleet(options)
   try {
-    const arena = { name: 'Frag16 Arena', mode: 'q3ffa', port: 27960, slots: 8, from: null }
+    const arena = { name: 'Nostalgia Arena', mode: 'q3ffa', port: 27960, slots: 8, from: null }
     const list = await add(instance, arena)
     assert.deepEqual(
       list.servers.map(server => [server.id, server.game, server.mode, server.map]),

@@ -11,7 +11,7 @@ export class IntegrityError extends Error {
 }
 
 /**
- * A file's SHA-256 in hex. Browsers give Web Crypto only to secure pages (HTTPS or localhost); Frag16 Server's Docker
+ * A file's SHA-256 in hex. Browsers give Web Crypto only to secure pages (HTTPS or localhost); Nostalgia Server's Docker
  * image serves its play page over plain HTTP, so on another address the hash is worked out in JavaScript instead.
  */
 export async function sha256Hex(data: Uint8Array, subtle = globalThis.crypto?.subtle): Promise<string> {

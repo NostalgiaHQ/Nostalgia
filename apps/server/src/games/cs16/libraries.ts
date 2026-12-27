@@ -1,4 +1,4 @@
-// How the native libraries in Frag16 Server's AMX Mod X bundle are named on each OS, as the code that loads them looks
+// How the native libraries in Nostalgia Server's AMX Mod X bundle are named on each OS, as the code that loads them looks
 // them up (native/build.py names them the same way).
 
 export interface LibraryNames {
@@ -16,7 +16,7 @@ const byPlatform: Record<string, LibraryNames> = {
   win32: { extension: '.dll', moduleSuffix: '_amxx.dll', metamod: 'win32' }
 }
 
-/** The names for an OS, or undefined for one Frag16 Server has no build for. */
+/** The names for an OS, or undefined for one Nostalgia Server has no build for. */
 export function libraryNames(platform: string = process.platform): LibraryNames | undefined {
   return byPlatform[platform]
 }

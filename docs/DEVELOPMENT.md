@@ -1,23 +1,23 @@
-# Developing Frag16
+# Developing Nostalgia
 
-One repository for Frag16 Self-hosted Server (`apps/server`: the desktop app and the Docker image that host
-Counter-Strike 1.6 servers) and the Frag16 website, which lists those servers and lets people join them from the
-browser. Theme: Retro Panel; Frag16 Server has its own glass look (`design/server-glass.html`). The work the server app has
+One repository for Nostalgia Game Server (`apps/server`: the desktop app and the Docker image that host
+Counter-Strike 1.6 servers) and the Nostalgia website, which lists those servers and lets people join them from the
+browser. Theme: Retro Panel; Nostalgia Server has its own glass look (`design/server-glass.html`). The work the server app has
 to do to fit in is tracked in `index-todo.html`. Rules for changing the code are in [AGENTS.md](../AGENTS.md).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `apps/server` | Frag16 Self-hosted Server: the Electron desktop app that runs CS 1.6 dedicated servers with AMX Mod X, and the Docker image with its web page. Own `package.json` and lockfile; not an npm workspace yet. See [apps/server/README.md](../apps/server/README.md). |
-| `apps/client` | Frag16's game client: an Electron app that plays on frag16.com's servers with the web client's game screen, over UDP from its main process, and opens `frag16://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
+| `apps/server` | Nostalgia Game Server: the Electron desktop app that runs CS 1.6 dedicated servers with AMX Mod X, and the Docker image with its web page. Own `package.json` and lockfile; not an npm workspace yet. See [apps/server/README.md](../apps/server/README.md). |
+| `apps/client` | Nostalgia's game client: an Electron app that plays on frag16.com's servers with the web client's game screen, over UDP from its main process, and opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
 | `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
 | `apps/registry` | frag16.com's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too. |
 | `apps/site` | frag16.com's pages: an Astro site built to static files (Home, Servers, Host a server, Docs). |
 | `packages/protocol` | Zod schemas and constants shared by everything: the registry's routes and payloads, the content manifest, player names. |
-| `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Frag16 Server and the site. |
+| `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Nostalgia Server and the site. |
 | `tools/dev-content`, `tools/dev-bridge` | Development-only file server, game server launcher and WebTransport-to-UDP bridge for the web client. |
 | `tools/map-pictures` | Renders the maps' pictures for the server list, the loading screen and the radar from a game folder (below). |
 | `tools/readme-art` | Makes the README's slideshows, thumbnails and cards from the site's screenshots (below). |
@@ -32,8 +32,8 @@ finds, or from a folder you name. Building AMX Mod X for the server app needs an
 command line tools and python3.
 
 ```sh
-git clone https://github.com/TautvydasDerzinskas/Frag16.git
-cd Frag16
+git clone https://github.com/NostalgiaHQ/Nostalgia.git
+cd Nostalgia
 npm run setup                 # dependencies, .env, game data link, web client build
 npm run setup -- --amxx       # Apple Silicon: also build AMX Mod X for the server app (a few minutes)
 ```
@@ -41,7 +41,7 @@ npm run setup -- --amxx       # Apple Silicon: also build AMX Mod X for the serv
 `npm run setup -- --game-data "/path/to/Half-Life"` points it at game files outside Steam (the folder holding `valve/` and `cstrike/`). Setup is safe to run again
 after pulling changes.
 
-### Frag16 Self-hosted Server
+### Nostalgia Game Server
 
 ```sh
 npm run server               # builds and opens the app; first run: Install, then Browse to apps/server/server-data
@@ -55,20 +55,20 @@ image (the same server with a web page, published to GHCR by CI).
 #### Placing advertisements
 
 The advertisement plugin hangs its picture at the spots in `apps/server/native/adverts/spots.ini`. You place them in the
-game with a development-only editor (`frag16_advert_editor.sma`), which is never in the plugin catalog: it loads only
-when the server starts with `FRAG16_ADVERT_EDITOR=1`, and then it also turns the advertisement plugin on.
+game with a development-only editor (`nostalgia_advert_editor.sma`), which is never in the plugin catalog: it loads only
+when the server starts with `NOSTALGIA_ADVERT_EDITOR=1`, and then it also turns the advertisement plugin on.
 
 1. Build AMX Mod X (`npm run build:amxx --prefix apps/server`) and start the dev server with the flag:
-   `FRAG16_ADVERT_EDITOR=1 npm run dev:server` (pick the map with `MAP=de_dust2`).
+   `NOSTALGIA_ADVERT_EDITOR=1 npm run dev:server` (pick the map with `MAP=de_dust2`).
 2. Join it from the web client (http://localhost:3000/dev/play) as an admin. Give yourself the admin role from the
    server console (`oa_grant`, or an invite code); moderators can't use the editor.
-3. Say `/ad` (or type `frag16_ad` in the console) to open the menu:
+3. Say `/ad` (or type `nostalgia_ad` in the console) to open the menu:
    - **Place on the wall I look at** puts a 2:1 frame (256 x 128 units) on the wall in your sights, facing out of it.
    - **Pick the spot I look at** chooses the frame to edit; the new one is picked at once, and pulses.
    - **Move the picked spot** nudges it 8 units left, right, up or down, as you see it from the front.
    - **Resize the picked spot** changes it 16 units at a time, or shapes it 2:1, 4:3 or 1:1 at its width.
    - **Delete the spot I look at**, **Undo** (the last 12 changes) and **List the spots** (in the console).
-4. Every change is saved at once to `<engine folder>/cstrike/addons/amxmodx/data/frag16_advert_spots.ini`, a section per
+4. Every change is saved at once to `<engine folder>/cstrike/addons/amxmodx/data/nostalgia_advert_spots.ini`, a section per
    map, so spots survive map changes and restarts. A map that has no section there is filled in from `spots.ini` when the
    server starts; a map whose spots you all deleted stays empty.
 5. Merge the saved spots into the repo and commit `spots.ini`:
@@ -111,15 +111,15 @@ The server app's version comes from the commits on `main` (semantic-release, `.r
 that change what it ships: `apps/server`, the play page (`apps/play`) and the browser client it builds from
 (`apps/web/lib/game`, `apps/web/components/game`, the web app's icons and global styles, and the stock maps'
 pictures in `apps/site/public/maps`), `packages/content`,
-`packages/protocol`, `packages/theme`, the engine action and the licence, and Frag16's game client (`apps/client`,
+`packages/protocol`, `packages/theme`, the engine action and the licence, and Nostalgia's game client (`apps/client`,
 with the site's list helpers it shares, `apps/site/src/lib/servers.ts`) (`SHIPPED` in `scripts/server-release.ts`). A `feat` makes a minor release, a `fix` or `perf` a patch, a breaking change
 (`feat!:` or `BREAKING CHANGE:`) a major one. After every check on main passes, CI tags the version, builds the
 desktop apps for macOS (Apple Silicon), Windows and Linux on a draft GitHub release, adds the game client's
-installers for the same three systems (`frag16-client-windows-x64.exe`, `frag16-client-macos-arm64.dmg`,
-`frag16-client-linux-x64.AppImage`), publishes the Docker image under the same version and as `latest`, then
+installers for the same three systems (`nostalgia-client-windows-x64.exe`, `nostalgia-client-macos-arm64.dmg`,
+`nostalgia-client-linux-x64.AppImage`), publishes the Docker image under the same version and as `latest`, then
 publishes the release. Commits that make no release publish no image,
 so `latest` stays on the newest release. The installers keep the same file names on every release
-(`frag16-server-windows-x64.exe` and so on), so the README's `releases/latest/download/` links always fetch the
+(`nostalgia-game-server-windows-x64.exe` and so on), so the README's `releases/latest/download/` links always fetch the
 newest. Both desktop apps' version checks read the published releases from GitHub's API and show their notes in an
 Updates drawer (`apps/server/src/main/updates.ts`, `apps/client/src/main/updates.ts`, both on
 `packages/protocol/src/githubReleases.ts`), so a release's notes are what hosts and players read there: the subjects of
@@ -134,8 +134,8 @@ frag16.com's server list is a Cloudflare Worker (`apps/registry`) with a D1 data
 `packages/protocol/src/registry.ts`.
 
 1. A listed server (General > Who can join > **Internet, listed publicly**, or the Docker image unless
-   `FRAG16_LISTED=0`) shares a TCP listener on port 27023 that answers
-   `GET /servers/<gamePort>/frag16/status?nonce=…` with its name, map, players, game mode and the nonce. Then it sends
+   `NOSTALGIA_LISTED=0`) shares a TCP listener on port 27023 that answers
+   `GET /servers/<gamePort>/nostalgia/status?nonce=…` with its name, map, players, game mode and the nonce. Then it sends
    `POST /api/servers` with its game and services ports and WebTransport fingerprints. Workers can't send UDP, so this TCP reply stands in for the game's own query.
    The mode ids (`GAME_MODES`: `classic`, `zombie`, `war3`, `csdm`, `gungame`) are what released servers send, so
    they're never renamed and a new one is appended; a missing or unknown mode is listed as `unknown` rather than
@@ -147,7 +147,7 @@ frag16.com's server list is a Cloudflare Worker (`apps/registry`) with a D1 data
    server drops off `GET /api/servers` (cached for 30 seconds); after an hour without an answer it's forgotten.
 4. When the server stops, the app sends `DELETE /api/servers/{id}` with its token.
 
-`FRAG16_REGISTRY` points the app at another list (`0` turns it off); tests always set it to `0`. To try it locally,
+`NOSTALGIA_REGISTRY` points the app at another list (`0` turns it off); tests always set it to `0`. To try it locally,
 run the Worker in workerd and let it check private addresses:
 
 ```sh
@@ -157,7 +157,7 @@ npm run dev -- --var ALLOW_PRIVATE:1                     # builds the site, then
 curl "http://127.0.0.1:8787/__scheduled?cron=*+*+*+*+*"   # runs the checks once
 ```
 
-Then start the server app with `FRAG16_REGISTRY=http://127.0.0.1:8787/api/servers`.
+Then start the server app with `NOSTALGIA_REGISTRY=http://127.0.0.1:8787/api/servers`.
 
 CI deploys it: each run on main, once the checks pass, applies new migrations to the D1 database, then builds the
 site and deploys it with the Worker (the `site` job in `.github/workflows/ci.yml`). The old Worker serves until the
@@ -168,8 +168,8 @@ deploy, so a migration may only add tables and columns. The job needs two reposi
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds frag16.com; its database id
-and route are in `apps/registry/wrangler.jsonc`. Run `npm run migrate -w @frag16/registry` when there's a new
-migration, then `npm run deploy -w @frag16/registry`, which builds the site first. It all fits Cloudflare's free plan, up to
+and route are in `apps/registry/wrangler.jsonc`. Run `npm run migrate -w @nostalgia/registry` when there's a new
+migration, then `npm run deploy -w @nostalgia/registry`, which builds the site first. It all fits Cloudflare's free plan, up to
 about 100 listed servers: each check writes two rows (the row and its index) against D1's 100,000 a day, and a run
 checks 40 servers a minute.
 
@@ -187,7 +187,7 @@ loading screen reads the same manifest for its full-bleed picture, so each map's
 `thumb` (96 × 60) and `backdrop` (1280 × 800), and each app passes the folder it serves them from: the site its
 `public/maps/`, the play page the `maps/` folder its build copies them into.
 
-`npm run dev -w @frag16/site` serves it at http://localhost:4321 with live reload, and passes `/api` to the Worker on
+`npm run dev -w @nostalgia/site` serves it at http://localhost:4321 with live reload, and passes `/api` to the Worker on
 port 8787 when that runs (above). The list's logic is in `src/lib/servers.ts`, tested with the rest. The type check
 covers the site's TypeScript but not its `.astro` files (`astro check` can't load its compiler in this workspace), so
 CI builds the site too. The build puts the web play page in `dist/play` as well (`apps/browser-client`). See the
@@ -214,12 +214,12 @@ The maps it draws are `STOCK_MAPS` in `packages/protocol/src/maps.ts`; the look 
 `LOOK` in `tools/map-pictures/src/pictures.ts`. All 25 take about a minute and come to about 2.5 MB. Commit the
 pictures it writes on their own, apart from code. Browsers keep the files, so pictures that change need new file names
 in the manifest. The play page's build copies the same files into its `maps/`
-folder, so Frag16 Server's Docker image serves them too.
+folder, so Nostalgia Server's Docker image serves them too.
 
 ### Radar pictures
 
 The HUD's radar shows each map seen straight down with north up (`design/hud-radar-map.html`), from the same tool:
-the stock maps and Frag16's map pack, at 3 map units a pixel, drawn at twice that detail and averaged down, toned
+the stock maps and Nostalgia's map pack, at 3 map units a pixel, drawn at twice that detail and averaged down, toned
 down so the radar's marks lead. Each map gets a JPEG of its colours (`<map>.radar.jpg`) and a PNG of where the map is
 (`<map>.radar-mask.png`), beside the other pictures, and its place in the map goes into
 `packages/protocol/src/radarPlacements.ts`, which the tool writes (keeping the maps it didn't draw).
@@ -252,10 +252,17 @@ What each section shows and says is `SECTIONS` in `tools/readme-art/src/sections
 After the site's screenshots change, run it and commit the images with `README.md`. Its tests check that every link
 and picture in the README and `docs/` is there, sections included.
 
+## The logo
+
+The mark is option J of `design/nostalgia-logo.html`: a rainbow arch that is also a lowercase n, with a joystick in it.
+Its shapes and colours are in `packages/theme/src/mark.ts`, which the site's header and the game's windows draw from.
+The tab icons and both app icons are SVG files, and `mark.test.ts` fails when one differs. After changing one, run
+`npm run icons --prefix apps/server`, which renders every PNG made from them. The name beside the mark is plain bold text.
+
 ## The festive logo
 
-On festive days the mark in Frag16 Server's title bar and frag16.com's header dresses up for the day, and so do the
-tab icons (`design/festive-logo.html`, option B: the ring takes the day's colours and shape, and the 16 stays). The 23
+On festive days the mark in Nostalgia Server's title bar and frag16.com's header dresses up for the day, and so do the
+tab icons (the arch takes the day's colours, and the joystick in it becomes the day's own thing). The 23
 days and their rules are in `packages/theme/src/festive/days.ts`: a holiday beats a minor day, then the shorter span
 wins, and Easter, the equinoxes and solstices are worked out while the lunar days come from tables that run to 2030
 at least. Each day's name and words are in `about.ts`, its drawing in `marks.ts`, and `dress.ts` swaps the drawing in at
@@ -264,13 +271,13 @@ tab icon and checks again after midnight. The card's look, April Fools' turn and
 `packages/theme/scss/_festive.scss`; motion stops under reduced motion.
 
 The day is the reader's own, so it is worked out in the browser. To dress the mark before the first paint, both run a
-small classic script right after it: Frag16 Server's `src/renderer/festive.ts` is built to `festive.js`, and the
+small classic script right after it: Nostalgia Server's `src/renderer/festive.ts` is built to `festive.js`, and the
 site's `src/scripts/festive.ts` is bundled into an inline script when it builds (`src/build/inline-scripts.ts`).
 Before a lunar table runs out, add the next years from the same sources.
 
 ## Updating the Xash3D engine
 
-Frag16 Server installs the engine and Counter-Strike server module it was tested with, never whatever FWGS published last.
+Nostalgia Server installs the engine and Counter-Strike server module it was tested with, never whatever FWGS published last.
 FWGS keeps only its latest build, so ours are on an `engine-<date>` pre-release of this repository, with their source
 code, and `apps/server/src/main/engine-pin.ts` names their sizes and SHA-256. Nothing changes until someone moves the pin.
 Do that from time to time, about once a month, as upstream fixes security problems too:
@@ -284,9 +291,9 @@ Do that from time to time, about once a month, as upstream fixes security proble
 4. Open a pull request with the new pin. CI runs real servers with the new builds on Linux and Windows; try macOS
    yourself. If anything breaks, fix it there or drop the branch: installs stay on the old pin.
 
-Keep the older `engine-` releases: versions of Frag16 Server already installed download from them. A new pin reaches
+Keep the older `engine-` releases: versions of Nostalgia Server already installed download from them. A new pin reaches
 new installs, Docker servers when their image is updated, and desktop servers when their host updates the app and then
-presses **Update engine** in Settings. The engine folder's `.frag16-engine-release` says which release it came from.
+presses **Update engine** in Settings. The engine folder's `.nostalgia-engine-release` says which release it came from.
 
 ## Updating the ioquake3 engine
 
@@ -302,8 +309,8 @@ for each system and the browser client, and a tag there that starts with `engine
    signed in, and Wrangler for [the backup](#the-backup-of-our-downloads); `--no-backup` writes the pin alone.
 4. Run a Quake III Arena server on the new build, and open a pull request with the pin.
 
-Never change or delete a release a version of Frag16 Server names. The Docker image carries the pinned build and copies
-it into each Quake III Arena server's engine folder; the desktop app downloads it. `FRAG16_QUAKE3_ENGINE` names a build
+Never change or delete a release a version of Nostalgia Server names. The Docker image carries the pinned build and copies
+it into each Quake III Arena server's engine folder; the desktop app downloads it. `NOSTALGIA_QUAKE3_ENGINE` names a build
 folder on this computer (`ioq3ded` and `baseq3/vm/*.qvm`) to install from instead, for work on the engine itself.
 
 ## Updating the plugins' source code

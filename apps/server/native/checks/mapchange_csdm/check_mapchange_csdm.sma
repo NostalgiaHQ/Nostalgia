@@ -9,7 +9,7 @@ new Float:g_FrozenAt, Float:g_At[2][3]
 
 public plugin_init()
 {
-	register_plugin("Check: map change in CSDM", "1.0", "Frag16 Server")
+	register_plugin("Check: map change in CSDM", "1.0", "Nostalgia Server")
 	if (map_changed()) return
 	check_expect("csdm players move and shoot before the freeze")
 	check_expect("csdm freeze starts 5 seconds before the change")
@@ -111,7 +111,7 @@ public back()
 {
 	if (is_frozen(g_First)) check_pass("csdm freeze catches a respawn")
 	else check_fail("csdm freeze catches a respawn", "alive %d, flags %d", is_user_alive(g_First), pev(g_First, pev_flags))
-	server_cmd("frag16_rotation")
+	server_cmd("nostalgia_rotation")
 	set_task(0.3, "freed")
 }
 

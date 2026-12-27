@@ -17,7 +17,7 @@ import * as limitRows from './limits.ts'
 import * as playerFilesChoice from './player-files.ts'
 import { fillMaps } from '../map-select.ts'
 
-const api = () => window.frag16
+const api = () => window.nostalgia
 const input = (id: string) => $<HTMLInputElement>('#' + id)
 const choice = (id: string) => $<HTMLSelectElement>('#' + id)
 const startup = ['mapChoice', 'maxPlayers', 'port', 'access'] as const

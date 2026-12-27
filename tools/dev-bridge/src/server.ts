@@ -1,6 +1,6 @@
-// A headless Frag16 Server for local web-client testing. It uses Frag16 Server's own engine installer, settings
+// A headless Nostalgia Server for local web-client testing. It uses Nostalgia Server's own engine installer, settings
 // validation and launch plan (apps/server/src/main), so it runs the same server the desktop app runs, AMX Mod X plugins
-// included (where Frag16 Server builds it: Apple Silicon and Linux x64; elsewhere it starts without plugins). The
+// included (where Nostalgia Server builds it: Apple Silicon and Linux x64; elsewhere it starts without plugins). The
 // engine lives in .cache/dev-server (writable); game data is read through -rodir and never written.
 //
 //   npm run dev:server                          de_dust2 on 127.0.0.1:27115 with the required plugins
@@ -38,16 +38,16 @@ const PLUGINS = (process.env.AMXX_PLUGINS ?? "")
   .filter(Boolean);
 const BOTS = Number(process.env.BOTS ?? 0);
 
-/** Where the desktop app keeps its engine, so a machine that already ran Frag16 Server needn't download it again. */
+/** Where the desktop app keeps its engine, so a machine that already ran Nostalgia Server needn't download it again. */
 function desktopEngine(): string {
-  if (process.env.FRAG16_ENGINE) return resolve(process.env.FRAG16_ENGINE);
+  if (process.env.NOSTALGIA_ENGINE) return resolve(process.env.NOSTALGIA_ENGINE);
   const data =
     process.platform === "darwin"
       ? join(homedir(), "Library", "Application Support")
       : process.platform === "win32"
         ? (process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"))
         : (process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"));
-  return join(data, "Frag16 Self-hosted Server", "engine-v1");
+  return join(data, "Nostalgia Game Server", "engine-v1");
 }
 
 if (!existsSync(join(GAME_DIR, "cstrike", "liblist.gam"))) {
@@ -60,17 +60,17 @@ if (!runtime.installed(ENGINE)) {
   const local = desktopEngine();
   if (runtime.installed(local)) {
     cpSync(local, ENGINE, { recursive: true, verbatimSymlinks: true });
-    console.log(`Copied Frag16 Server's engine from ${local}`);
+    console.log(`Copied Nostalgia Server's engine from ${local}`);
   } else {
     await runtime.install(ENGINE, (line) => console.log(line));
   }
 }
-// An engine installed before Frag16 Server shipped bots lacks YaPB.
+// An engine installed before Nostalgia Server shipped bots lacks YaPB.
 if (BOTS > 0 && !runtime.botsInstalled(ENGINE)) await runtime.installBots(ENGINE, (line) => console.log(line));
 
 const data = {
   ...config.defaults(),
-  name: process.env.SERVER_NAME ?? "Frag16 Server dev server",
+  name: process.env.SERVER_NAME ?? "Nostalgia Server dev server",
   map: MAP,
   slots: 12,
   port: PORT,
@@ -81,13 +81,13 @@ const data = {
   bots: { ...defaultBots(), enabled: BOTS > 0, fill: BOTS > 0 ? BOTS : defaultBots().fill },
 };
 if (!BUNDLE && PLUGINS.length)
-  console.warn(`Frag16 Server has no AMX Mod X build for this system. Starting without ${PLUGINS.join(", ")}.`);
+  console.warn(`Nostalgia Server has no AMX Mod X build for this system. Starting without ${PLUGINS.join(", ")}.`);
 
 let launch: Launch;
 if (!BUNDLE || amxx.available(BUNDLE, PLUGINS)) {
   launch = launcher.plan(data, ENGINE, BUNDLE);
 } else {
-  // Where it is built for, Frag16 Server always runs AMX Mod X, from `npm run build:amxx`. Without that build, start a
+  // Where it is built for, Nostalgia Server always runs AMX Mod X, from `npm run build:amxx`. Without that build, start a
   // plain server so the web client can still be tested.
   console.warn(
     `AMX Mod X isn't built${PLUGINS.length ? ` with ${PLUGINS.join(", ")}` : ""}: run \`npm run build:amxx --prefix apps/server\`. Starting without plugins.`,

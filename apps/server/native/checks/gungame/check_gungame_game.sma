@@ -1,7 +1,7 @@
-// GunGame (plugins/frag16_gungame.sma) in a server of its own, installed as Frag16 Server installs it. Two fake clients
+// GunGame (plugins/nostalgia_gungame.sma) in a server of its own, installed as Nostalgia Server installs it. Two fake clients
 // join opposite teams, the first with the web HUD. The game's deathmatch settings must win over server.cfg's rules.
 // Everyone starts on the first level's weapon; two kills with it move the killer up a level, and a knife kill steals
-// one. The web HUD hears its player's level and the leader. Nothing can be bought, even with a buy time set, as Frag16
+// one. The web HUD hears its player's level and the leader. Nothing can be bought, even with a buy time set, as Nostalgia
 // Server's Settings tab may send one.
 #include <amxmodx>
 #include <cstrike>
@@ -10,7 +10,7 @@
 #include "check.inc"
 #include "check_game.inc"
 
-// frag16_gungame.sma's StatusValue slots.
+// nostalgia_gungame.sma's StatusValue slots.
 enum
 {
 	SLOT_LEVEL = 45,
@@ -33,7 +33,7 @@ new g_Slots[SLOT_END - SLOT_LEVEL]
 
 public plugin_init()
 {
-	register_plugin("Check: GunGame game", "1.0", "Frag16 Server")
+	register_plugin("Check: GunGame game", "1.0", "Nostalgia Server")
 	check_expect("gungame plugins run")
 	check_expect("gungame turns on the game's deathmatch")
 	check_expect("gungame starts on the first level")
@@ -58,8 +58,8 @@ public plugin_cfg()
 
 public join()
 {
-	g_Web = check_add_bot("Frag16 Server web")
-	g_Killer = check_add_bot("Frag16 Server killer")
+	g_Web = check_add_bot("Nostalgia Server web")
+	g_Killer = check_add_bot("Nostalgia Server killer")
 	if (!g_Web || !g_Killer) {
 		check_fail("gungame starts on the first level", "could not create the fake clients")
 		return

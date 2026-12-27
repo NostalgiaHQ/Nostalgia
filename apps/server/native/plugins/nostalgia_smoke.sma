@@ -2,8 +2,8 @@
 #include <amxmodx>
 #include <fakemeta>
 
-#define PUFF "frag16_smoke"
-#define SPRITE "sprites/frag16_smoke.spr"
+#define PUFF "nostalgia_smoke"
+#define SPRITE "sprites/nostalgia_smoke.spr"
 #define UPDATE 71
 #define PUFFS 13
 #define FRAMES 4
@@ -22,7 +22,7 @@ public plugin_precache()
 
 public plugin_init()
 {
-	register_plugin("Frag16 Server smoke", "1.0", "Frag16 Server")
+	register_plugin("Nostalgia Server smoke", "1.0", "Nostalgia Server")
 	g_Target = engfunc(EngFunc_AllocString, "info_target")
 	register_forward(FM_PlaybackEvent, "playback")
 	register_event("HLTV", "clear_clouds", "a", "1=0", "2=0")

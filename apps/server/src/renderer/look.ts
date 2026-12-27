@@ -6,7 +6,7 @@ export const GLASS = ['clear', 'frosted', 'solid'] as const
 export type Glass = (typeof GLASS)[number]
 export type Look = { theme: Theme; glass: Glass }
 
-export const LOOK_KEY = 'frag16.look'
+export const LOOK_KEY = 'nostalgia.look'
 export const DEFAULT_LOOK: Look = { theme: 'dynamic', glass: 'frosted' }
 
 /** The stored choice, with the default for anything missing or unknown. */

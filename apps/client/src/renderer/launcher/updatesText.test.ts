@@ -34,7 +34,7 @@ describe("the launcher's version check, in words", () => {
   });
 
   it("tells each system how to install the download", () => {
-    expect(installStep("macOS")).toMatch(/drag Frag16 to Applications/);
+    expect(installStep("macOS")).toMatch(/drag Nostalgia to Applications/);
     expect(installStep("Windows")).toMatch(/installs over this one/);
     expect(installStep("Linux")).toMatch(/AppImage/);
     expect(installStep(null)).toMatch(/Its page has the installers/);

@@ -4,7 +4,7 @@
 
 public plugin_init()
 {
-	register_plugin("Check: map rotation", "1.0", "Frag16 Server")
+	register_plugin("Check: map rotation", "1.0", "Nostalgia Server")
 	check_expect("rotation previews at freeze time")
 	check_expect("rotation keeps a short round from ending the map early")
 	check_expect("rotation marks the live round at the deadline")

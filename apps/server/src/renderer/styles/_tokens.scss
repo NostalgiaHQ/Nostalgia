@@ -1,7 +1,7 @@
-// Frag16 Server's own colours, on top of the glass look's tokens it shares with the play pages
+// Nostalgia Server's own colours, on top of the glass look's tokens it shares with the play pages
 // (packages/theme/scss/glass/_tokens.scss): the roles of the people who manage a server, a chart's second line, and a
 // code for phones to scan.
-@use '@frag16/theme/scss/glass/tokens';
+@use '@nostalgia/theme/scss/glass/tokens';
 
 :root {
   --owner: #fbbf24;
