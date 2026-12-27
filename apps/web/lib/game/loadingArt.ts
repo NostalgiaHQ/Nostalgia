@@ -3,8 +3,8 @@ import { WAR3_FRAME } from "./match/war3Art";
 
 type Scene = {
   name: string;
-  /** The wallpaper; without one, the mode's colour. */
-  image: string | null;
+  /** The wallpaper. */
+  image: string;
   /** The mode's drawn crest, if it has one; the others have their name in lettering, its second part in the accent. */
   frame: string | null;
   lettering: readonly [string, string?];
@@ -45,14 +45,14 @@ const scenes = {
   },
   hlffa: {
     name: "Deathmatch",
-    image: null,
+    image: "canyon-base.webp",
     frame: null,
     lettering: ["Death", "match"],
     tagline: "Half-Life",
   },
   hltdm: {
     name: "Team Deathmatch",
-    image: null,
+    image: "reactor.webp",
     frame: null,
     lettering: ["Team ", "Deathmatch"],
     tagline: "Half-Life",

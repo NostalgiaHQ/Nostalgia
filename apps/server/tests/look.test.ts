@@ -48,12 +48,8 @@ test("a mode's picture ships with the page, and a mode without one has a scene o
   }
 })
 
-test('only Capture the Flag and Half-Life still wait for their pictures, and no two modes share one', () => {
-  const pictures = GAME_MODES.map(mode => [mode, modeInfo(mode).picture] as const)
-  assert.deepEqual(
-    pictures.filter(([, picture]) => !picture).map(([mode]) => mode),
-    ['q3ctf', 'hlffa', 'hltdm']
-  )
-  const painted = pictures.flatMap(([, picture]) => picture ?? [])
-  assert.equal(new Set(painted).size, painted.length)
+test('every mode has a picture of its own', () => {
+  const pictures = GAME_MODES.map(mode => modeInfo(mode).picture)
+  assert.ok(!pictures.includes(null))
+  assert.equal(new Set(pictures).size, GAME_MODES.length)
 })

@@ -5,7 +5,7 @@ import { mapGroups } from './maps.ts'
 import { type HldmMode, hldmMode } from './modes.ts'
 import type { HldmSettings } from './settings.ts'
 
-const mode = (id: HldmMode, text: string): ModeInfo => ({ id, name: MODE_NAMES[id], text, picture: null })
+const mode = (id: HldmMode, text: string): ModeInfo => ({ id, name: MODE_NAMES[id], text, picture: id })
 
 export const hldm = {
   id: 'hldm',

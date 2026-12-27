@@ -43,24 +43,6 @@
   }
 }
 
-[data-mode="q3ctf"] {
-  --scene:
-    radial-gradient(90% 80% at 72% 28%, rgb(170 130 255 / 65%), transparent 60%),
-    linear-gradient(#1a0f3a, #3a2470 52%, #0a0616);
-}
-
-[data-mode="hlffa"] {
-  --scene:
-    radial-gradient(90% 80% at 72% 28%, rgb(255 160 40 / 60%), transparent 60%),
-    linear-gradient(#2a1605, #6b3a0c 52%, #0d0703);
-}
-
-[data-mode="hltdm"] {
-  --scene:
-    radial-gradient(90% 80% at 72% 28%, rgb(110 220 130 / 55%), transparent 60%),
-    linear-gradient(#06210f, #14522a 52%, #030d07);
-}
-
 // On white, an accent has to be dark enough to see.
 [data-theme="light"] {
   @each $mode, $colors in palette.$accents {
