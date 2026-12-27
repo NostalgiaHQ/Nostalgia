@@ -211,7 +211,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
   // Only a scheduled rotation deliberately disconnects. Its preparation ends on Leave or a failed session.
   let preparing: AbortController | undefined;
   let changeWatch: ReturnType<typeof setInterval> | undefined;
-  /** Takes a map change the server didn't announce into our own hands, where the game needs it (Half-Life). */
+  /** Takes a map change no plugin announced into our own hands, once the engine runs and the server's state is readable. */
   let follow: (() => void) | undefined;
   // A match ends once, for the first reason heard: a kick's line comes before the engine sends its disconnect.
   let ended = false;
@@ -474,10 +474,12 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
       return map;
     });
 
-  // No plugin tells the page of a Half-Life server's change ahead. The engine would fetch a map it lacks from the
-  // server, a packet at a time, and stall there: we fetch it, as for a rotation, once the server says which it is.
+  // Only Counter-Strike's rotation plugin tells the page of a change ahead: not a host's change by hand, nor any
+  // change of a Half-Life server. Left to itself, the engine fetches the files it lacks from sv_downloadurl, and
+  // without one from the server, a packet at a time, and stalls there. So we fetch them, as for a rotation, once the
+  // server says which map it runs.
   const { look } = opts;
-  if (mod === "valve" && look)
+  if (look)
     follow = () =>
       changeMap(undefined, async (abort) => {
         const map = await mapNow(look, loadedMap, abort);

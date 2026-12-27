@@ -563,7 +563,7 @@ describe("a match ending", () => {
     });
   });
 
-  describe("a Half-Life server's map change, which no plugin announces", () => {
+  describe.each(["cstrike", "valve"] as const)("a %s server's map change, which no plugin announced", (mod) => {
     beforeEach(() => {
       vi.useFakeTimers();
       fake.answers = () => IN;
@@ -575,7 +575,7 @@ describe("a match ending", () => {
     async function told(look: JoinOptions["look"]) {
       const onEnd = vi.fn();
       const onMapChange = vi.fn();
-      await joinServer({ ...options(), mod: "valve", look, onEnd, onMapChange });
+      await joinServer({ ...options(), mod, look, onEnd, onMapChange });
       fake.downloaded.length = 0;
       leave();
       fake.onLine("reconnecting...");
@@ -605,7 +605,7 @@ describe("a match ending", () => {
     });
   });
 
-  describe("a map change", () => {
+  describe("a map change, where the server's state can't be read", () => {
     /** In the match, then the map changes. `first` runs just before, as the clocks a test fakes must. */
     async function changing(first = () => {}) {
       fake.answers = () => IN;
