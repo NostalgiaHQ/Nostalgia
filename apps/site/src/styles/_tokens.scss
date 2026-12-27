@@ -1,0 +1,50 @@
+// The site's own tokens, and which palette applies: the visitor's light or dark setting on the page, always light words
+// over a picture (`.on-art`).
+@use "@nostalgia/theme/scss/glass/palette";
+
+:root {
+  --solid: #131316;
+  --gutter: max(20px, 4vw, env(safe-area-inset-left));
+  --side: var(--accent);
+
+  // The modes' icons and the maps' name tiles (components/ModeIcons.astro, _rows.scss).
+  --team-t: #e0a35f;
+  --team-ct: #8fb6e0;
+  --zombie: #8edb5a;
+  --war3: #b79cf0;
+  --quake: #ff8a66;
+  --quake-team: #3fd0c0;
+  --quake-duel: #e6c14a;
+  --quake-flag: #b48cff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    @include palette.light;
+    --accent: #{palette.accent("classic", light)};
+    --on-accent: #fff;
+    --team-t: #a8660c;
+    --team-ct: #2f6ca8;
+    --zombie: #3f7d1a;
+    --war3: #6b4bc0;
+    --quake: #b8321a;
+    --quake-team: #0f7a70;
+    --quake-duel: #8a6a00;
+    --quake-flag: #6a3fc4;
+  }
+}
+
+.on-art {
+  color-scheme: dark;
+  @include palette.dark;
+  --accent: #{palette.accent("classic", dark)};
+  --on-accent: #141210;
+  color: var(--text);
+
+  @each $mode, $colors in palette.$accents {
+    &[data-mode="#{$mode}"] {
+      --accent: #{palette.accent($mode, dark)};
+    }
+  }
+}

@@ -14,8 +14,8 @@ to do to fit in is tracked in `index-todo.html`. Rules for changing the code are
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
 | `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
-| `apps/registry` | frag16.com's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too. |
-| `apps/site` | frag16.com's pages: an Astro site built to static files (Home, Servers, Host a server, Docs). |
+| `apps/registry` | frag16.com's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too, with the servers written into its pages. |
+| `apps/site` | frag16.com's pages: an Astro site built to static files (home, servers, host guide, game modes, downloads, docs). |
 | `packages/protocol` | Zod schemas and constants shared by everything: the registry's routes and payloads, the content manifest, player names. |
 | `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Nostalgia Server and the site. |
 | `tools/dev-content`, `tools/dev-bridge` | Development-only file server, game server launcher and WebTransport-to-UDP bridge for the web client. |
@@ -175,13 +175,20 @@ checks 40 servers a minute.
 
 ## The site
 
-frag16.com's pages are an Astro site (`apps/site`) in the Retro Panel theme (`design/frag16-site.html`, option A):
-Home, Servers, Host a server, and Docs, whose pages are Markdown files in `apps/site/src/content/docs`. It builds to
-static files that the registry Worker serves as assets, so only `/api/*` runs the Worker and the pages cost nothing.
-The servers page loads `/api/servers` in the browser and builds its rows with `textContent`, since every field comes
-from a host. It filters by mode and sorts in the page (`design/server-list-modes.html`, option A), from the one cached
+frag16.com's pages are an Astro site (`apps/site`) in Nostalgia Server's glass look (`design/site-glass.html`, option A):
+Home, Servers, Host a server, Games, Downloads and Docs. The guides are Markdown files in `apps/site/src/content/docs`,
+and the page of each game mode one in `apps/site/src/content/games`; `src/lib/games.ts` lists the tiles that lead to them.
+The pictures are the server app's own (`apps/server/src/assets/art`), and the build makes their smaller sizes.
+
+It builds to static files that the registry Worker serves as assets. Most cost nothing. The Worker runs for `/api/*`, and
+for the pages that show servers (`/`, `/servers/` and `/games/*/`), which it writes the servers into, so that visitors and
+search engines get them with the page (`apps/registry/src/pages.ts`). It keeps each filled page for 30 seconds. Those
+visits count towards the free plan's 100,000 Worker requests a day. The rows are written by `src/lib/rows.ts` for the
+Worker and the browser alike, through a template that escapes every field, since each comes from a host.
+
+The servers page then loads `/api/servers` in the browser. It filters by mode and sorts in the page (`design/server-list-modes.html`, option A), from the one cached
 list, and keeps the mode and the sort in its address (`?mode=zombie&sort=map&dir=desc`, defaults left out). Each row
-has a 48 × 30 map thumbnail: a picture listed in the manifest in `packages/protocol/src/maps.ts` (served from
+has a 76 × 46 map thumbnail: a picture listed in the manifest in `packages/protocol/src/maps.ts` (served from
 `public/maps/`, loaded lazily), or the map's name tile for any other map, or when a picture fails to load. The game's
 loading screen reads the same manifest for its full-bleed picture, so each map's entry names a file at both sizes,
 `thumb` (96 × 60) and `backdrop` (1280 × 800), and each app passes the folder it serves them from: the site its

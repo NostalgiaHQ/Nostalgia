@@ -22,8 +22,8 @@ test('styles take every colour from the theme tokens', () => {
   const literals: string[] = []
   for (const folder of FOLDERS) {
     for (const file of fs.readdirSync(path.join(ROOT, folder)).filter(name => name.endsWith('.scss'))) {
-      // The token layer is where colours are defined.
-      if (file === '_tokens.scss') continue
+      // The token layer, and the glass look's palettes it puts on the page, are where colours are defined.
+      if (file === '_tokens.scss' || (folder === GLASS && file === '_palette.scss')) continue
       const lines = fs.readFileSync(path.join(ROOT, folder, file), 'utf8').split('\n')
       lines.forEach((line, index) => {
         // A // comment, not the // of a URL.
@@ -64,9 +64,17 @@ test('the shared glass tokens stand alone', async () => {
   for (const own of ['--owner', '--admin', '--moderator']) assert.ok(!defined.has(own), own)
 })
 
-test('every game mode has its accent in both themes', () => {
-  const tokens = fs.readFileSync(path.join(ROOT, GLASS, '_tokens.scss'), 'utf8')
-  for (const mode of GAME_MODES) assert.equal(tokens.split(`[data-mode="${mode}"]`).length - 1, 2, mode)
+test('every game mode has its accent in both themes', async () => {
+  const sass = await import('sass')
+  const { css } = sass.compile(path.join(ROOT, GLASS, '_tokens.scss'))
+  for (const mode of GAME_MODES) {
+    const accent = (theme: string) =>
+      new RegExp(`(?:^|\\n)${theme}\\[data-mode="?${mode}"?\\] \\{\\s*--accent: (#\\w+);`).exec(css)?.[1]
+    const [dark, light] = [accent(''), accent('\\[data-theme="?light"?\\]')]
+    assert.ok(dark, mode)
+    assert.ok(light, mode)
+    assert.notEqual(dark, light, mode)
+  }
 })
 
 test('a disabled primary button looks disabled, as every other button does', async () => {

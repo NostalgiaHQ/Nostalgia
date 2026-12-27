@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@nostalgia/protocol": "0.1.0",
+    "@nostalgia/site": "0.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -1,180 +1,109 @@
-// The frame around every page: the top bar with the wordmark, tabs and links, the body, and the status bar.
-@use "@nostalgia/theme/scss" as *;
+// The header, over the page's picture: the logo, and the sections in a bar of glass. On phones the bar is a menu.
+@use "look" as *;
 
-$width: 1200px;
-
-:global(body) {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
+$menu: 820px;
 
 .skip {
   position: absolute;
-  left: 8px;
-  top: -40px;
-  z-index: 1;
-  padding: 6px 12px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: bold;
+  top: -60px;
+  left: 12px;
+  z-index: 9;
+  padding: 10px 16px;
+  background: var(--fill);
+  border-radius: 10px;
+  color: var(--on-fill);
+  font-weight: 600;
 
   &:focus {
-    top: 8px;
+    top: 12px;
   }
 }
 
 .top {
-  background: var(--bg);
-  padding-inline: max(16px, env(safe-area-inset-left));
-}
-
-.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
   display: flex;
   align-items: center;
-  gap: 0 18px;
-  max-width: $width;
-  margin-inline: auto;
-  padding-top: 10px;
-
-  @include narrow {
-    flex-wrap: wrap;
-    gap: 6px 12px;
-  }
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px var(--gutter);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding-bottom: 8px;
-  font: bold 19px/1 var(--title);
-  letter-spacing: 0.02em;
+  gap: 11px;
   color: var(--bright);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   text-decoration: none;
 
-  // Larger than the 1em the theme gives icons: the arch's stripes need the room.
+  // Larger than the 1em other icons get: the arch's stripes need the room.
   svg {
     width: 28px;
     height: 28px;
   }
 }
 
-// Tabs like the game's options dialog: the current one is lighter and joins the body below.
-.tabs {
+// One list of links: a bar where there's room, and a popover under its button on phones.
+.menu {
+  position: static;
   display: flex;
-  gap: 2px;
-  align-self: flex-end;
-  margin-left: 8px;
-
-  @include narrow {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-    overflow-x: auto;
-    @include no-scrollbar;
-  }
-}
-
-.tab {
-  padding: 7px 14px;
-  background: var(--panel);
-  border: 1px solid;
-  border-color: var(--hi) var(--lo) transparent var(--hi);
+  width: auto;
+  margin: 0;
+  padding: 4px;
+  border-radius: 14px;
   color: var(--text-2);
-  font-size: 13px;
-  white-space: nowrap;
-  text-decoration: none;
-
-  &:hover {
-    color: var(--bright);
-  }
-
-  &[aria-current="page"] {
-    position: relative;
-    top: 1px;
-    margin-top: -2px;
-    padding-top: 9px;
-    background: var(--panel-2);
-    color: var(--accent-text);
-    font-weight: bold;
-  }
-
-  @include narrow {
-    padding: 9px 11px;
-  }
-}
-
-// The rest of a tab's label, left off on phones so every tab fits across.
-.more {
-  @include narrow {
-    display: none;
-  }
-}
-
-.right {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-  padding-bottom: 8px;
-}
-
-.body {
-  flex: 1;
-  background: var(--panel-2);
-  border-top: 1px solid var(--hi);
-  padding: 18px max(16px, env(safe-area-inset-left)) 28px;
-
-  @include narrow {
-    padding-inline: 10px;
-  }
-}
-
-.wrap {
-  display: grid;
-  // minmax(0, …): a wide table or code block scrolls inside its panel instead of widening the page.
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  max-width: $width;
-  margin-inline: auto;
-}
-
-.status {
-  background: var(--bg);
-  border-top: 1px solid var(--hi);
-  padding-inline: max(16px, env(safe-area-inset-left));
-}
-
-.statusBar {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: $width;
-  margin-inline: auto;
-  font-size: 12.5px;
-  color: var(--text-2);
-
-  > :global(*) {
-    padding: 5px 12px;
-    border-right: 1px solid var(--lo);
-    box-shadow: 1px 0 0 var(--inner-hi);
-  }
-
-  > :global(*:first-child) {
-    padding-left: 0;
-  }
-
-  > :global(*:last-child) {
-    margin-left: auto;
-    border-right: 0;
-    box-shadow: none;
-  }
+  @include glass;
 
   a {
+    padding: 8px 15px;
+    border-radius: 10px;
     color: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current="page"] {
+      background: var(--on);
+      color: var(--bright);
+    }
   }
 
-  // The live count: green while servers are online.
-  [data-live="on"] {
-    color: var(--good);
+  @media (max-width: $menu) {
+    position: absolute;
+    inset: 70px var(--gutter) auto auto;
+    display: none;
+    min-width: 220px;
+    padding: 8px;
+    background: rgb(26 26 30 / 94%);
+
+    &:popover-open {
+      display: grid;
+    }
+
+    a {
+      padding: 12px 14px;
+      font-size: 16px;
+    }
+  }
+}
+
+.open {
+  display: none;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  color: var(--bright);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  @include glass;
+
+  @media (max-width: $menu) {
+    display: block;
   }
 }

@@ -2,6 +2,7 @@
 title: Play with Nostalgia's client
 description: "Nostalgia's game client for Windows, macOS and Linux: installing it, its first run, profiles, the server list and nostalgia:// links."
 order: 2
+search: CS 1.6 game client for Windows, macOS and Linux
 ---
 
 Nostalgia's game client plays on every server listed on frag16.com, with Nostalgia's own HUD, scoreboard, menus and radar.

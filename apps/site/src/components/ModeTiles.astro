@@ -1,0 +1,42 @@
+---
+// The modes as pictures, each linked to its page.
+import { Image } from "astro:assets";
+import { ART } from "../art";
+import { MODE_TILES, type ModeTile } from "../lib/games";
+import css from "../styles/tiles.module.scss";
+
+interface Props {
+  tiles?: readonly ModeTile[];
+  /** What follows each name: "servers" on the Servers page. */
+  suffix?: string;
+}
+const { tiles = MODE_TILES, suffix } = Astro.props;
+---
+
+<ul class={css.tiles}>
+  {
+    tiles.map((tile) => (
+      <li class={css.tile} data-mode={tile.mode}>
+        <Image
+          src={ART[tile.art].src}
+          alt=""
+          widths={[400, 720]}
+          sizes="(max-width: 640px) 50vw, 320px"
+          width={720}
+          height={900}
+          fit="cover"
+          position="attention"
+          quality={62}
+          loading="lazy"
+        />
+        <a href={tile.href}>
+          <b>
+            {tile.name}
+            {suffix && ` ${suffix}`}
+          </b>
+          <span>{tile.text}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

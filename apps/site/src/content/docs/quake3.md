@@ -2,6 +2,7 @@
 title: Host Quake III Arena
 description: Add a Quake III Arena server to your container, start on the free demo, and bring the full game from Steam or your own copy.
 order: 7
+search: How to host a Quake III Arena server
 ---
 
 The Docker image runs Quake III Arena beside Counter-Strike 1.6, on the same page and with the same

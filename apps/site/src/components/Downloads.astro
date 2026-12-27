@@ -10,8 +10,10 @@ import css from "../styles/downloads.module.scss";
 interface Props {
   /** Whether to list the game client's downloads too. */
   client?: boolean;
+  /** The lists' headings: one below the heading they sit under. */
+  heading?: "h2" | "h3";
 }
-const { client = true } = Astro.props;
+const { client = true, heading: Heading = "h3" } = Astro.props;
 
 const groups = [
   { id: "server", title: "The server, as a desktop app", what: "Nostalgia Server", apps: SERVER_APPS },
@@ -27,15 +29,14 @@ const groups = [
     <span>One container: up to 8 servers, the control page and the browser play page, on a home server or a small VPS.</span>
     <span class={css.go}>Set it up ▸</span>
   </a>
-  <div class={css.rule} aria-hidden="true"></div>
   <div class={css.lists}>
     {
       groups.map((group) => (
         <section aria-labelledby={`downloads-${group.id}`}>
-          <h3 id={`downloads-${group.id}`}>
-            {group.id === "client" && <span id="client" class={css.anchor} />}
+          <Heading id={`downloads-${group.id}`}>
+            {group.id === "client" && <span id="client" />}
             {group.title}
-          </h3>
+          </Heading>
           <ul>
             {group.apps.map((download) => (
               <li>

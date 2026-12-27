@@ -15,12 +15,13 @@
       "migrations_dir": "migrations",
     },
   ],
-  // The site, built to static files. Only /api/ runs the Worker: every other path is a file, served without counting
-  // as a Worker request, and a path with no file gets the site's 404 page.
+  // The site, built to static files. The Worker runs for the API and for the pages that show servers, which it writes
+  // into them (src/pages.ts): those count as Worker requests, 100,000 a day on the free plan. Every other path is a
+  // file, served without counting, and a path with no file gets the site's 404 page.
   "assets": {
     "directory": "../site/dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/api/*", "/", "/servers/", "/games/*/"],
     "not_found_handling": "404-page",
   },
   // The heartbeat: every minute it checks the servers whose last check is three minutes old.

@@ -1,26 +1,34 @@
 ---
-// Every page's frame, drawn like the game's menus: the wordmark and tabs across the top, the page in a raised
-// body, and a status bar along the bottom. A page fills the status bar's live slot when it has live numbers.
+// Every page's frame, in Nostalgia Server's glass look (design/site-glass.html, A): the logo and the sections over the
+// page's picture, which the page brings in the `hero` slot (components/Band.astro or its own), the page, and the footer.
 import "../styles/global.scss";
+import { getImage } from "astro:assets";
+import { ART } from "../art";
 import Logo from "../components/Logo.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import festiveScript from "virtual:inline-script/festive";
-import share from "../../../../docs/assets/readme/play.jpg";
+import type { ArtName } from "../lib/games";
 import { jsonLd, searchData } from "../lib/search";
-import { REPO, SPONSOR, TABS, type Section } from "../lib/site";
+import { REPO, TABS, type Section } from "../lib/site";
 import css from "../styles/site.module.scss";
 
 interface Props {
-  title?: string;
+  title: string;
   description: string;
+  /** What the page is called in the trail of pages above it; its title without one. */
+  crumb?: string;
   section?: Section;
+  /** The picture that links to the page show, on Discord or in a forum. */
+  art?: ArtName;
   noindex?: boolean;
 }
 
-const { title, description, section, noindex } = Astro.props;
-const fullTitle = title ? `${title} · Nostalgia` : "Nostalgia · Self-hosted Counter-Strike 1.6 servers";
+const { title, description, crumb = title, section, art = "classic", noindex } = Astro.props;
+const fullTitle = `${title} · Nostalgia`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// 1200 by 630, and JPEG: what every site that previews links can show.
+const share = await getImage({ src: ART[art].src, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 80 });
 const shareUrl = new URL(share.src, Astro.site);
-const shareAlt = "Playing Counter-Strike 1.6 on de_dust2 in Nostalgia";
 ---
 
 <!doctype html>
@@ -36,64 +44,45 @@ const shareAlt = "Playing Counter-Strike 1.6 on de_dust2 in Nostalgia";
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#3e4637" />
+    <meta name="theme-color" content="#09090b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nostalgia" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={shareUrl} />
-    <meta property="og:image:width" content={String(share.width)} />
-    <meta property="og:image:height" content={String(share.height)} />
-    <meta property="og:image:alt" content={shareAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ART[art].alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={shareUrl} />
-    <meta name="twitter:image:alt" content={shareAlt} />
-    {!noindex && <script type="application/ld+json" is:inline set:html={jsonLd(searchData(canonical, title ?? fullTitle))}></script>}
+    <meta name="twitter:image:alt" content={ART[art].alt} />
+    {!noindex && <script type="application/ld+json" is:inline set:html={jsonLd(searchData(canonical, crumb))}></script>}
   </head>
   <body>
     <a class={css.skip} href="#main">Skip to the page</a>
-    <header class={css.top}>
-      <div class={css.bar}>
-        <a class={css.brand} href="/" aria-label="Nostalgia home">
-          <span class="festive-host" id="brand-mark"><Logo size={28} /></span>
-          <span>NOSTALGIA</span>
-        </a>
-        <script is:inline set:html={festiveScript}></script>
-        <nav class={css.tabs} aria-label="Sections">
-          {
-            TABS.map((tab) => (
-              <a href={tab.href} class={css.tab} aria-current={tab.id === section ? "page" : undefined}>
-                {tab.label}
-                {tab.more && <span class={css.more}>{tab.more}</span>}
-              </a>
-            ))
-          }
-        </nav>
-        <div class={css.right}>
-          <a class="button small" href={REPO}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"></path></svg>
-            GitHub
-          </a>
-          <a class="button small" href={SPONSOR}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C1 8.7 2.9 5 6.5 5c2.1 0 3.6 1.1 5.5 3.2C13.9 6.1 15.4 5 17.5 5 21.1 5 23 8.7 21.6 11.8 19.5 16.4 12 21 12 21z"></path></svg>
-            Sponsor
-          </a>
-        </div>
-      </div>
+    <header class:list={["on-art", css.top]}>
+      <a class={css.brand} href="/" aria-label="Nostalgia home">
+        <span class="festive-host" id="brand-mark"><Logo size={28} /></span>
+        <span>Nostalgia</span>
+      </a>
+      <script is:inline set:html={festiveScript}></script>
+      <button class={css.open} type="button" popovertarget="menu">Menu</button>
+      <nav class={css.menu} id="menu" popover aria-label="Sections">
+        {
+          TABS.filter(({ id }) => id !== "home").map((tab) => (
+            <a href={tab.href} aria-current={tab.id === section ? "page" : undefined}>
+              {tab.label}
+            </a>
+          ))
+        }
+        <a class={css.github} href={REPO}>GitHub</a>
+      </nav>
     </header>
-    <main id="main" class={css.body}>
-      <div class={css.wrap}>
-        <slot />
-      </div>
+    <main id="main">
+      <slot name="hero" />
+      <slot />
     </main>
-    <footer class={css.status}>
-      <div class={css.statusBar}>
-        <slot name="status" />
-        <span>Free to host · no account</span>
-        <span><a href={`${REPO}/releases/latest`}>Latest release</a></span>
-        <span>© {new Date().getFullYear()} Nostalgia</span>
-      </div>
-    </footer>
+    <SiteFooter />
   </body>
 </html>

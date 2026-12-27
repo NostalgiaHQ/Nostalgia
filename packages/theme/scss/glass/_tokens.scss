@@ -2,42 +2,11 @@
 // play pages that follow them share these. `data-theme` and `data-glass` hold the choices of who looks at the page, and
 // `data-mode` the game mode on the page or on a tile, which brings its accent and, until its picture is painted, its
 // scene. Loading this file writes the properties: `@use '@nostalgia/theme/scss/glass/tokens';`
+@use "palette";
+
 :root {
   color-scheme: dark;
-  --bg: #09090b;
-  --text: #fafafa;
-  --bright: #fafafa;
-  --text-2: #e4e4e7;
-  --muted: #bcbcc4;
-  --dim: #8f8f99;
-
-  --good: #4ade9b;
-  --warn: #fbbf24;
-  --bad: #ff8a7a;
-  --bad-text: #ff9d8f;
-  --good-text: #c7f7de;
-  --good-bg: rgb(74 222 155 / 16%);
-  --bad-bg: rgb(255 107 90 / 16%);
-
-  // Glass: cards and the dock over the picture, windows over the page.
-  --glass: rgb(20 20 24 / 52%);
-  --window: rgb(26 26 30 / 72%);
-  --blur: blur(40px) saturate(1.6);
-  --line: rgb(255 255 255 / 14%);
-  --row: rgb(255 255 255 / 6%);
-  --row-hover: rgb(255 255 255 / 9%);
-  --on: rgb(255 255 255 / 16%);
-  --off: rgb(255 255 255 / 18%);
-  --thumb: #fff;
-  --field: rgb(255 255 255 / 7%);
-  --solid: #1c1c20;
-  --fill: #fafafa;
-  --on-fill: #141416;
-  --veil: rgb(0 0 0 / 38%);
-  --rest: 0 1px 3px rgb(0 0 0 / 30%);
-  --lift: 0 2px 4px -2px rgb(0 0 0 / 25%), 0 12px 32px -10px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 6%);
-  --deep: 0 32px 80px -16px rgb(0 0 0 / 65%), inset 0 1px 0 rgb(255 255 255 / 8%);
-  --words: 0 1px 2px rgb(0 0 0 / 40%);
+  @include palette.dark;
 
   // The shade that keeps white words readable on any picture.
   --shade:
@@ -85,34 +54,7 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #ececef;
-  --text: #18181b;
-  --bright: #18181b;
-  --text-2: #3f3f46;
-  --muted: #52525b;
-  --dim: #6b6b75;
-  --good: #0f7a4c;
-  --warn: #8a5200;
-  --bad: #b3261e;
-  --bad-text: #a3201a;
-  --good-text: #0b5a38;
-  --good-bg: rgb(15 122 76 / 12%);
-  --bad-bg: rgb(179 38 30 / 10%);
-  --glass: rgb(255 255 255 / 88%);
-  --window: rgb(255 255 255 / 94%);
-  --line: rgb(0 0 0 / 12%);
-  --row: rgb(0 0 0 / 3%);
-  --row-hover: rgb(0 0 0 / 6%);
-  --on: rgb(0 0 0 / 9%);
-  --off: rgb(0 0 0 / 24%);
-  --field: #fff;
-  --solid: #fff;
-  --fill: #18181b;
-  --on-fill: #fff;
-  --veil: rgb(0 0 0 / 24%);
-  --lift: 0 1px 2px rgb(0 0 0 / 6%), 0 10px 28px -12px rgb(0 0 0 / 22%);
-  --deep: 0 30px 70px -20px rgb(0 0 0 / 38%);
-  --words: none;
+  @include palette.light;
 }
 
 [data-theme="light"][data-glass="solid"] {
@@ -121,49 +63,14 @@
 }
 
 // The modes' accents, and the scene for one without a picture.
-[data-mode="classic"] {
-  --accent: #f0b35a;
-  --scene: none;
-}
-
-[data-mode="war3"] {
-  --accent: #7cc4ff;
-  --scene: none;
-}
-
-[data-mode="zombie"] {
-  --accent: #a5d93f;
-  --scene: none;
-}
-
-[data-mode="csdm"] {
-  --accent: #ff7a66;
-  --scene: none;
-}
-
-[data-mode="gungame"] {
-  --accent: #ff9d45;
-  --scene: none;
-}
-
-// Quake III Arena's modes. One without a picture has a scene in its own colour.
-[data-mode="q3ffa"] {
-  --accent: #ff6b4a;
-  --scene: none;
-}
-
-[data-mode="q3tdm"] {
-  --accent: #3fd0c0;
-  --scene: none;
-}
-
-[data-mode="q3duel"] {
-  --accent: #e6c14a;
-  --scene: none;
+@each $mode, $colors in palette.$accents {
+  [data-mode="#{$mode}"] {
+    --accent: #{palette.accent($mode, dark)};
+    --scene: none;
+  }
 }
 
 [data-mode="q3ctf"] {
-  --accent: #b48cff;
   --scene:
     radial-gradient(90% 80% at 72% 28%, rgb(170 130 255 / 65%), transparent 60%),
     linear-gradient(#1a0f3a, #3a2470 52%, #0a0616);
@@ -171,40 +78,10 @@
 
 // On white, an accent has to be dark enough to see.
 [data-theme="light"] {
-  &[data-mode="classic"] {
-    --accent: #a8660c;
-  }
-
-  &[data-mode="war3"] {
-    --accent: #1f6fb5;
-  }
-
-  &[data-mode="zombie"] {
-    --accent: #4d7a00;
-  }
-
-  &[data-mode="csdm"] {
-    --accent: #c23c28;
-  }
-
-  &[data-mode="gungame"] {
-    --accent: #b85c00;
-  }
-
-  &[data-mode="q3ffa"] {
-    --accent: #b8321a;
-  }
-
-  &[data-mode="q3tdm"] {
-    --accent: #0f7a70;
-  }
-
-  &[data-mode="q3duel"] {
-    --accent: #8a6a00;
-  }
-
-  &[data-mode="q3ctf"] {
-    --accent: #6a3fc4;
+  @each $mode, $colors in palette.$accents {
+    &[data-mode="#{$mode}"] {
+      --accent: #{palette.accent($mode, light)};
+    }
   }
 
   --on-accent: #fff;

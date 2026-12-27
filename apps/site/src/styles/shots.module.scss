@@ -1,18 +1,9 @@
 // The site's slideshows (design/site-slides-downloads.html): the home page's game pictures (1A) and the control page
 // tour (2C). scripts/slides.ts moves them; without it the first picture shows and the rest stay hidden.
-@use "@nostalgia/theme/scss" as *;
+@use "look" as *;
 
-// Each game mode in its own colour, as the server list shows it.
 [data-mode] {
   --mode: var(--accent);
-}
-
-[data-mode="zombie"] {
-  --mode: var(--zombie);
-}
-
-[data-mode="war3"] {
-  --mode: var(--war3);
 }
 
 .game {
@@ -26,170 +17,155 @@
 }
 
 .slide {
-  margin: 0;
+  position: relative;
 
   img {
-    display: block;
     width: 100%;
-    height: auto;
   }
 }
 
 .arrow {
   position: absolute;
   top: 50%;
-  translate: 0 -50%;
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  background: rgb(30 33 25 / 72%);
-  color: var(--bright);
-  font: bold 16px var(--ui);
+  translate: 0 -50%;
+  background: rgb(20 20 24 / 62%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
   cursor: pointer;
-  @include raised;
+  backdrop-filter: blur(12px);
 
   &:hover {
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 1px;
+    background: #fff;
+    color: #141416;
   }
 }
 
 .prev {
-  inset-inline-start: 6px;
+  inset-inline-start: 12px;
 }
 
 .next {
-  inset-inline-end: 6px;
+  inset-inline-end: 12px;
 }
 
-// The tour's arrows sit lower, over the picture and clear of its caption.
+// The tour's arrows sit over the picture, clear of its caption.
 .tour .arrow {
-  top: calc(50% - 16px);
+  top: calc(50% - 18px);
 }
 
 // The game mode, in the picture's corner.
 .chip {
   position: absolute;
-  inset-block-start: 8px;
-  inset-inline-start: 8px;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
   z-index: 1;
-  padding: 2px 8px;
-  background: var(--mode);
-  color: var(--on-accent);
-  font: bold 11px/16px var(--title);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 5px 12px;
+  background: rgb(20 20 24 / 68%);
+  border-radius: 99px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
   pointer-events: none;
 }
 
-.game .slide {
-  position: relative;
-}
-
-// One dot a picture, a gap where the game mode changes, the shown one in its mode's colour.
+// One dot a picture, a gap where the game mode changes.
 .pips {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .pip {
-  width: 22px;
-  height: 10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  background: var(--lo);
+  background: none;
+  border: 0;
   cursor: pointer;
-  @include sunken;
 
-  &[aria-current="true"] {
+  &::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: var(--off);
+    border-radius: 9px;
+    transition: width 0.2s var(--ease);
+  }
+
+  &:hover::before {
+    background: var(--muted);
+  }
+
+  &[aria-current="true"]::before {
+    width: 20px;
     background: var(--mode);
-  }
-
-  &:hover:not([aria-current="true"]) {
-    background: color-mix(in srgb, var(--mode) 40%, var(--lo));
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: 2px;
   }
 }
 
 .group {
-  margin-inline-start: 8px;
+  margin-inline-start: 12px;
 }
 
-// The tour: tabs like the control page's own over a sunken picture, a caption under it.
 .tour {
-  padding: 14px;
-
-  @include narrow {
-    padding: 10px;
-  }
+  margin-top: 28px;
 }
 
 .tabs {
   display: flex;
-  gap: 2px;
-  @include no-scrollbar;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 14px;
+  padding: 4px;
   overflow-x: auto;
+  @include sheet(14px);
+  @include no-scrollbar;
 }
 
 .tab {
   flex: none;
-  padding: 6px 14px;
-  background: var(--row);
+  min-height: 38px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
   color: var(--text-2);
-  font: bold 13px var(--ui);
+  font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
-  border: 1px solid;
-  border-color: var(--hi) var(--lo) transparent var(--hi);
 
-  &:hover:not([aria-selected="true"]) {
+  &:hover {
     background: var(--row-hover);
   }
 
   &[aria-selected="true"] {
-    position: relative;
-    inset-block-start: 1px;
-    background: var(--panel-2);
-    color: var(--accent-text);
+    background: var(--on);
+    color: var(--bright);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--accent-text);
-    outline-offset: -3px;
-  }
-}
-
-.tourBody {
-  padding: 10px;
-  background: var(--panel-2);
-  border: 1px solid;
-  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
-
-  @include narrow {
-    padding: 6px;
+    outline-offset: -2px;
   }
 }
 
 .caption {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 13px;
-  color: var(--text-2);
+  gap: 16px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
 
   b {
     color: var(--bright);
@@ -197,7 +173,6 @@
 
   > span:last-child {
     flex: none;
-    color: var(--muted);
-    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
   }
 }

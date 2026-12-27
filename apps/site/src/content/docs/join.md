@@ -2,6 +2,7 @@
 title: Join a server
 description: Nostalgia's game client, another Xash3D client, or the browser, and how to connect to a server by its address.
 order: 1
+search: How to join a Counter-Strike 1.6 server
 ---
 
 On [Servers](/servers/), press **Play** on a server and pick how to play:

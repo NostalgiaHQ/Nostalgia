@@ -1,0 +1,33 @@
+// The site's shared patterns, with no output of their own.
+@forward "@nostalgia/theme/scss/glass/mixins";
+
+$narrow: 900px;
+$phone: 640px;
+
+/// Tablets and smaller: side by side becomes one column.
+@mixin narrow {
+  @media (max-width: $narrow) {
+    @content;
+  }
+}
+
+@mixin phone {
+  @media (max-width: $phone) {
+    @content;
+  }
+}
+
+@mixin no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/// A solid sheet, for text and lists: glass is only for what floats over a picture.
+@mixin sheet($radius: 20px) {
+  background: var(--solid);
+  border: 1px solid var(--line);
+  border-radius: $radius;
+}

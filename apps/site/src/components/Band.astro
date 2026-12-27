@@ -1,0 +1,35 @@
+---
+// The top of a page that is mostly text or a list: a band of picture with the page's title on it, and the pages above.
+import { trail } from "../lib/search";
+import type { ArtName } from "../lib/games";
+import css from "../styles/hero.module.scss";
+import Art from "./Art.astro";
+
+interface Props {
+  title: string;
+  lead?: string;
+  crumb?: string;
+  art?: ArtName;
+}
+const { title, lead, crumb = title, art = "home" } = Astro.props;
+// Home is the logo; a page right under it needs no trail.
+const above = trail(Astro.url, crumb).slice(1, -1);
+---
+
+<div class:list={["on-art", css.band]}>
+  <Art name={art} />
+  <div class="wrap">
+    {
+      above.length > 0 && (
+        <nav class={css.crumbs} aria-label="Breadcrumb">
+          {above.map(({ name, href }) => (
+            <a href={href}>{name}</a>
+          ))}
+        </nav>
+      )
+    }
+    <h1>{title}</h1>
+    {lead && <p class={css.lead}>{lead}</p>}
+    <slot />
+  </div>
+</div>

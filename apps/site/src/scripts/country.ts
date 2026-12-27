@@ -21,7 +21,7 @@ export function countryFlags(globe: () => SVGSVGElement) {
     const country = hostingCountry(code);
     const flag = document.createElement("button");
     flag.type = "button";
-    flag.className = css.country;
+    flag.className = "srv-country";
     flag.setAttribute("aria-label", country ? `This server is hosted in ${country.name}.` : "Hosting country unknown");
     if (country) {
       const image = document.createElement("img");
