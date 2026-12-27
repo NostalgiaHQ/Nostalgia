@@ -124,6 +124,22 @@ test('local tickets expire and only grant datagrams to the matching game and ori
   assert.equal(route(27015, origin, ''), undefined)
 })
 
+test('a listed game takes the site and the game client without a ticket, and nobody else', () => {
+  const site = 'https://frag16.com'
+  const content = Object.assign(async () => ({ kind: 'missing' as const }), { close: async () => {} })
+  const games = new Map<number, Game>([
+    [27960, { content, sessions: new Set() }],
+    [27961, { local: localAccess(), sessions: new Set() }]
+  ])
+  const route = (port: number, from: string) =>
+    playRoute({ origin: from, ':path': `/servers/${port}/play` }, site, games)?.port
+  assert.equal(route(27960, site), 27960)
+  assert.equal(route(27960, 'app://nostalgia'), 27960)
+  assert.equal(route(27961, 'app://nostalgia'), undefined)
+  for (const other of ['https://evil.test', 'app://nostalgia.evil', 'null', ''])
+    assert.equal(route(27960, other), undefined)
+})
+
 test('an unlisted Docker game can use WebTransport without advertising public web play', async t => {
   const temp = net.createServer()
   await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))

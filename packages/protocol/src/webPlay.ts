@@ -10,3 +10,9 @@ export const DEFAULT_SERVICES_PORT = 27023;
 
 /** The game stays on its own UDP port. The shared services select it by this path. */
 export const servicePath = (port: number) => `/servers/${port}/`;
+
+/**
+ * The origin of the game client's own pages (apps/client). No website can have it, so a server that takes public web
+ * play takes the client's connections too.
+ */
+export const CLIENT_ORIGIN = "app://nostalgia";

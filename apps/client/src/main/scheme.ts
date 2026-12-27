@@ -6,12 +6,11 @@ import { createReadStream, promises as fs } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
 import type { ContentReply } from "@nostalgia/content/node";
-import { COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
+import { CLIENT_ORIGIN, COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
 import type { ServerContent } from "./content";
 
-export const APP_SCHEME = "app";
-export const APP_HOST = "nostalgia";
-export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
+export const APP_ORIGIN = CLIENT_ORIGIN;
+export const [APP_SCHEME, APP_HOST] = CLIENT_ORIGIN.split("://") as [string, string];
 /** The game page, which plays full screen; the launcher is index.html. */
 export const GAME_PAGE = `${APP_ORIGIN}/game.html`;
 
