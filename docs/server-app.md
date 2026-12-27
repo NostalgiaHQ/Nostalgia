@@ -14,9 +14,9 @@ To keep servers running on a home server or VPS, [host with Docker](../README.md
 
 <table>
   <tr>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/server-windows.webp"><img src="../apps/site/src/assets/shots/apps/server-windows.webp" width="100%" alt="Nostalgia Server on Windows, online on de_dust2 with 12 bots: who's playing, the next map and the uptime"></a><br><sub><b>Players</b> · Windows</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/server-windows.webp"><img src="../apps/site/src/assets/shots/apps/server-windows.webp" width="100%" alt="Nostalgia Server on Windows with a server of each game: de_dust2 with 12 bots, who's playing and the next map"></a><br><sub><b>Players</b> · Windows</sub></td>
     <td width="33%"><a href="../apps/site/src/assets/shots/apps/server-macos.webp"><img src="../apps/site/src/assets/shots/apps/server-macos.webp" width="100%" alt="Nostalgia Server's plugins on macOS: Ultimate Sounds, StatsX, vote kick and the game modes"></a><br><sub><b>Plugins</b> · macOS</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/server-linux.webp"><img src="../apps/site/src/assets/shots/apps/server-linux.webp" width="100%" alt="Nostalgia Server's bots on Linux: filling the server to 12, their skill and team"></a><br><sub><b>Bots</b> · Linux</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/server-linux.webp"><img src="../apps/site/src/assets/shots/apps/server-linux.webp" width="100%" alt="A Quake III Arena server in Nostalgia Server on Linux: its map rotation, with minutes for each map"></a><br><sub><b>Quake III Arena</b> · Linux</sub></td>
   </tr>
 </table>
 

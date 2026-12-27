@@ -77,11 +77,11 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:server-app -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/server-app.webp" width="555" alt="Nostalgia Server's desktop app on Windows, macOS and Linux: its players, plugins and bots"></td>
+    <td><img src="docs/assets/readme/slides/server-app.webp" width="554" alt="Nostalgia Server's desktop app on Windows, macOS and Linux: a Counter-Strike server's players and plugins, and a Quake III Arena server's maps"></td>
     <td align="center">
-      <a href="apps/site/src/assets/shots/apps/server-windows.webp"><img src="docs/assets/readme/thumbs/server-app-server.webp" width="200" alt="Players (Windows): Online on de_dust2 with 12 bots: who's playing, the next map and the uptime"></a><br>
-      <a href="apps/site/src/assets/shots/apps/server-macos.webp"><img src="docs/assets/readme/thumbs/server-app-plugins.webp" width="200" alt="Plugins (macOS): Ultimate Sounds, StatsX, vote kick and the game modes, one switch each"></a><br>
-      <a href="apps/site/src/assets/shots/apps/server-linux.webp"><img src="docs/assets/readme/thumbs/server-app-bots.webp" width="200" alt="Bots (Linux): Bots fill the server to 12 and leave as people join; their skill and team"></a>
+      <a href="apps/site/src/assets/shots/apps/server-windows.webp"><img src="docs/assets/readme/thumbs/server-app-server.webp" width="201" alt="Players (Windows): A server of each game: de_dust2 with 12 bots, who's playing and the next map"></a><br>
+      <a href="apps/site/src/assets/shots/apps/server-macos.webp"><img src="docs/assets/readme/thumbs/server-app-plugins.webp" width="201" alt="Plugins (macOS): Ultimate Sounds, StatsX, vote kick and the game modes, one switch each"></a><br>
+      <a href="apps/site/src/assets/shots/apps/server-linux.webp"><img src="docs/assets/readme/thumbs/server-app-quake3.webp" width="201" alt="Quake III Arena (Linux): A Quake III Arena server beside it: the map rotation, with minutes for each map"></a>
     </td>
   </tr>
 </table>
@@ -95,8 +95,8 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
     <td><img src="docs/assets/readme/slides/client.webp" width="527" alt="Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Classic, Zombie Plague and Warcraft 3 in game"></td>
     <td align="center">
       <a href="apps/site/src/assets/shots/apps/client-macos.webp"><img src="docs/assets/readme/thumbs/client-profiles.webp" width="112" alt="Who's playing? (macOS): Each player on the computer has a profile: pick yours, then Next"></a>
-      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="112" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with its controls and graphics a click away"></a><br>
-      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="112" alt="Servers (Windows): Every server on frag16.com, by game mode, with its ping"></a>
+      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="112" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with both games' controls and graphics a click away"></a><br>
+      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="112" alt="Servers (Windows): Counter-Strike and Quake III Arena servers in one list, with their ping"></a>
       <a href="apps/site/src/assets/shots/game/classic-mega-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-mega-kill.webp" width="112" alt="Classic (de_dust2): Ultimate Sounds calls a mega kill as a teammate fires an M4A1"></a><br>
       <a href="apps/site/src/assets/shots/game/classic-bomb-planted.webp"><img src="docs/assets/readme/thumbs/client-classic-bomb-planted.webp" width="112" alt="Classic (de_dust2): The bomb is planted at A, dual Elites drawn"></a>
       <a href="apps/site/src/assets/shots/game/classic-multi-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-multi-kill.webp" width="112" alt="Classic (de_dust2): A multi kill, a Steyr AUG and the round timer counting the bomb"></a><br>
