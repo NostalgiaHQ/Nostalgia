@@ -17,7 +17,7 @@ h3{font-size:16px;font-weight:600}
 p{color:var(--soft);max-width:72ch}h1+p,h2+p{margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 20px;margin-top:18px}
 .grid.small{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-figure{margin:0}figcaption{margin-top:10px;color:var(--soft)}figcaption h3{color:var(--ink)}
+figure{margin:0}figure>img{display:block;width:100%;height:auto;border-radius:14px}figcaption{margin-top:10px;color:var(--soft)}figcaption h3{color:var(--ink)}
 button{font:500 14px/1 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 16px;cursor:pointer;margin-top:14px}
 button:hover{background:rgb(255 255 255 / 16%)}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .tag{font-size:12px;font-weight:600;color:#17120a;background:var(--amber);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:1px}
@@ -68,7 +68,7 @@ button:hover{background:rgb(255 255 255 / 16%)}button:focus-visible{outline:2px 
 <main>
 <h1>Last Man Standing for Half-Life</h1>
 <p>Everyone fights everyone, and whoever is alive at the end wins. Five things to pick: how it is played, what ends a round when people hide, how the screen shows who is left, the mode’s icon, and its picture.</p>
-<p><b>Picked on 28 December 2026: R1, E1, L2 and K1.</b> The picture is still open.</p>
+<p><b>Picked on 28 December 2026: R1, E1, L2, K1 and the picture C2.</b></p>
 
 <h2>How it is played</h2>
 <p>The bar is one player’s ten minutes: amber while they play, dark while they watch.</p>
@@ -142,7 +142,14 @@ button:hover{background:rgb(255 255 255 / 16%)}button:focus-visible{outline:2px 
   <figure><div class="icons" data-icon="lamps"></div><figcaption><h3>K3 · The last lamp</h3>Nine lamps, one still lit. It goes with the lamps on the screen.</figcaption></figure>
 </div>
 
-<!-- pictures -->
+<h2>The mode’s picture</h2>
+<p>It goes on the server page, the site, the game’s loading screen and both clients.</p>
+<div class="grid">
+  <figure><img src="half-life-last-man/picture-a21.jpg" alt="A grey-haired fighter in armour stands among dropped helmets below a dam, a last opponent far off in the mist"><figcaption><h3>A1 · The dam, by the water</h3>Quiet after the fight, one opponent left in the mist. The helicopter runs into the dam behind it.</figcaption></figure>
+  <figure><img src="half-life-last-man/picture-a22.jpg" alt="A grey-haired fighter in armour stands on a dam road among dropped rifles and helmets, a last opponent far down the road"><figcaption><h3>A2 · The dam road</h3>The same scene, clearer: the road leads straight to the last opponent. No other mode is this pale, and steel grey was this mode’s colour before the pick.</figcaption></figure>
+  <figure><img src="half-life-last-man/picture-c21.jpg" alt="A guard with a smoking revolver in a flooded red tunnel, a silhouette waiting by a tram"><figcaption><h3>C1 · The tunnel, a shot fired</h3>Red alarm light and black water. More tension, and one shot already fired.</figcaption></figure>
+  <figure><img src="half-life-last-man/picture-c22.jpg" alt="A guard with a lowered revolver faces a silhouette by a tram in a flooded red tunnel"><figcaption><h3>C2 · The tunnel, a duel<span class="tag">Picked</span></h3>Two left, face to face, gas masks in the water. Red is close to Deathmatch’s colours in the other two games.</figcaption></figure>
+</div>
 </main>
 <script>
 const ICONS = {
