@@ -21,6 +21,7 @@ import { createClientFiles } from './client-files.ts'
 import { createDownloads, downloadUrl } from './downloads.ts'
 import type { createServices } from './services.ts'
 import { playServer } from '../web/play.ts'
+import { SKIES } from '../../../../packages/content/src/skies.ts'
 import { createGamePort } from './game-port.ts'
 import { createPackStore, type PackStore } from './pack-store.ts'
 import { createRegistry, statusOf } from './registry.ts'
@@ -177,7 +178,8 @@ export function createController(host: Host) {
     const dir = listed && host.registry ? host.directDir : undefined
     const { game } = settings
     const { mod } = driver
-    const folders = dir && mod && { dir, mod, game: running().folder, server: own, pack: packFiles }
+    const folders = dir &&
+      mod && { dir, mod, game: running().folder, server: own, pack: packFiles, skies: path.join(dir, SKIES) }
     const goldSrc =
       folders && game !== 'quake3'
         ? (): SiteState => ({ game, folders, server: playServer({ state: server.state, settings: running() }) })

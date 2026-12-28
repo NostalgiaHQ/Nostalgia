@@ -6,6 +6,8 @@ import { CS16_VERSION, parseFileList } from "@nostalgia/content/node";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export const VENDOR_DIR = join(ROOT, ".cache", "vendor", `cs16-client@${CS16_VERSION}`);
+/** Nostalgia's skies as the engine reads them, built as the server starts. */
+export const SKIES_DIR = join(ROOT, ".cache", "skies");
 export const OUT_DIR = join(ROOT, "tools", "dev-content", "out");
 
 /** The engine package's dist folder, resolved the way the web app resolves it (npm may or may not hoist it). */

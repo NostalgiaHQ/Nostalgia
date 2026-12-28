@@ -13,6 +13,7 @@ import type { GameManifest } from "@nostalgia/protocol";
 import { catalog } from "../../../server/src/games/cs16/amxx.ts";
 import { clientPath } from "../../../server/src/main/downloads.ts";
 import type { PlayContext } from "../../../server/src/web/play.ts";
+import { addOns } from "./addOns";
 
 export function createDirectContent(context: PlayContext) {
   const base = parseFileList(readFileSync(join(context.dir, BASE_LISTS[context.mod]), "utf8")).filter(
@@ -23,7 +24,7 @@ export function createDirectContent(context: PlayContext) {
     mod: context.mod,
     game: context.game,
     server: context.server,
-    pack: context.pack,
+    pack: addOns(context),
     base,
     allow: (path) =>
       /^valve\/logos\/[a-z0-9_-]+\.bmp$/i.test(path) ||

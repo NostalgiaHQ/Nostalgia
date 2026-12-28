@@ -15,6 +15,7 @@ import {
   protocol,
   shell,
 } from "electron";
+import { SKIES } from "@nostalgia/content/node";
 import { GITHUB_RELEASES } from "@nostalgia/protocol/githubReleases";
 import { hasGameData } from "../../../server/src/games/cs16/game-folder.ts";
 import { type Answer, EVENTS, INVOKE, SEND } from "../shared/api";
@@ -65,6 +66,7 @@ const host = createClientHost({
     engine: path.join(dist, "engine"),
     client: path.join(dist, "client"),
     halflife: path.join(dist, "halflife"),
+    skies: path.join(dist, SKIES),
     lists: dist,
   },
   gameFiles,

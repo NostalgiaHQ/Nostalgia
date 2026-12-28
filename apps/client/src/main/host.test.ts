@@ -34,6 +34,7 @@ function setup(overrides: Partial<ClientHostOptions> = {}) {
       engine: at("build/engine"),
       client: at("build/client"),
       halflife: at("build/halflife"),
+      skies: at("build/skies"),
       lists: at("build"),
     },
     gameFiles: { status: () => ({ ...ready, game: { folder: at("game"), from: "steam" } }) },

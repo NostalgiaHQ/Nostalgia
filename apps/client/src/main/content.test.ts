@@ -62,6 +62,26 @@ describe("the client's own content for a join", () => {
     expect(content.reply("manifest.json", new URLSearchParams({ map: "de_none" })).kind).toBe("missing");
   });
 
+  it("takes a sky from the server's own files, then Nostalgia's skies, then the map pack", () => {
+    const night = bsp('{\n"classname" "worldspawn"\n"skyname" "night"\n}\n', []);
+    put("pack/cstrike/maps/zm_night.bsp", night);
+    for (const side of ["up", "dn", "lf", "rt", "ft", "bk"]) {
+      put(`pack/cstrike/gfx/env/night${side}.tga`, "the pack's");
+      put(`skies/gfx/env/night${side}.tga`, "ours");
+    }
+    const sky = (server: string) => {
+      const content = createClientContent({ ...data(), mapPack: at("pack/cstrike"), skies: at("skies") }).forServer(
+        at(server),
+      );
+      content.reply("manifest.json", new URLSearchParams({ map: "zm_night" }));
+      return bytes(content.reply("files/cstrike/gfx/env/nightup.tga", new URLSearchParams()))?.toString();
+    };
+    expect(sky("server/cstrike")).toBe("ours");
+    for (const side of ["up", "dn", "lf", "rt", "ft", "bk"])
+      put(`custom/cstrike/gfx/env/night${side}.tga`, "the server's own");
+    expect(sky("custom/cstrike")).toBe("the server's own");
+  });
+
   it("is a store by hash of every file the maps so far need, trimmed WADs and the engine too", () => {
     const content = createClientContent(data()).forServer(at("server/cstrike"));
     expect(json(content.reply("hashes.json", new URLSearchParams()))).toEqual([]);

@@ -5,6 +5,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { build, type BuildOptions } from 'esbuild'
 import * as sass from 'sass'
+import sharp from 'sharp'
+import { buildSkies, SKIES, skySources } from '../../../packages/content/src/skies.ts'
 import { LIST_PAGE, SERVER_PAGE } from '../src/web/http.ts'
 import { isEntry } from './entry.ts'
 import { installLinks, writeWebApp } from './web-app.ts'
@@ -57,6 +59,7 @@ async function directHost(out: string) {
   fs.mkdirSync(dir, { recursive: true })
   for (const list of ['base-files.txt', 'base-files-valve.txt'])
     fs.copyFileSync(from(`../../packages/content/data/${list}`), path.join(dir, list))
+  await buildSkies(skySources(from('../..')), path.join(dir, SKIES), sharp)
   await build({
     ...node,
     entryPoints: [from('../play/src/server/directWorker.ts')],

@@ -44,8 +44,8 @@ function inLimit(limit: number) {
 
 export type ClientHostOptions = {
   paths: ClientPaths;
-  /** The engine's and the games' client builds, and the folder with the base lists, where scripts/build.ts put them. */
-  build: Record<BuildFile["from"] | "lists", string>;
+  /** The engine's and the games' client builds, Nostalgia's skies, and the folder with the base lists, where scripts/build.ts put them. */
+  build: Record<BuildFile["from"] | "lists" | "skies", string>;
   gameFiles: Pick<GameFiles, "status">;
   list: ServerListSource;
   fetch: Fetch;
@@ -74,8 +74,8 @@ export function createClientHost(options: ClientHostOptions) {
     return (made.contents[mod] ??= createClientContent({
       mod,
       game,
-      // The map pack is Counter-Strike's.
-      ...(mod === "cstrike" ? { mapPack: join(paths.mapPack, PACK_FILES) } : {}),
+      // The skies and the map pack are Counter-Strike's.
+      ...(mod === "cstrike" ? { skies: build.skies, mapPack: join(paths.mapPack, PACK_FILES) } : {}),
       ...buildFiles(build, mod),
       baseList: join(build.lists, BASE_LISTS[mod]),
     }));

@@ -24,8 +24,8 @@ export type ContentSources = {
   game: string;
   /**
    * Trusted folders laid out as cstrike/ that the game server reads above Valve's game data, each above the ones after
-   * it: Nostalgia's map pack (maps and their files), and for Nostalgia's game client a server's own files above that. Their
-   * files are game files to clients, sent with the maps that need them. Read only.
+   * it: Nostalgia's map pack (maps and their files), Nostalgia's skies above that (skies.ts), and for Nostalgia's game
+   * client a server's own files above both. Their files are game files to clients, sent with the maps that need them. Read only.
    */
   pack?: string | readonly string[];
   /** The game server's own folder of its game, where its plugins and their files are. */
