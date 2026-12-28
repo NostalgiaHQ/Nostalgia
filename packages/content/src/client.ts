@@ -1,16 +1,20 @@
-// The game client builds the web client runs, pinned by SHA-256: Counter-Strike's (cs16-client) and Half-Life's
-// (hlsdk-portable). Both packages were unpublished from npm on 2026-09-08 and their source repository is gone, so
-// jsDelivr's cached copies are the only source; the pins make sure we keep using the exact bytes we tested.
+// The game client builds the web client runs, pinned by SHA-256: Counter-Strike's (cs16-client), and Half-Life's client,
+// which we build (tools/halflife-client) and keep on a release, with its server library (hlsdk-portable). Both packages
+// were unpublished from npm on 2026-09-08 and their source repository is gone, so jsDelivr's cached copies are the only
+// source; the pins make sure we keep using the exact bytes we tested.
 // Counter-Strike's is GPL: the matching source must be offered when we ship it. Half-Life's is under Valve's SDK
 // licence, which must go with it (data/halflife-sdk-license.txt) and allows only giving it away free.
 // Node only.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { EngineModuleName, GameMod } from "@nostalgia/protocol";
 
 export const CS16_VERSION = "0.1.2";
 export const HALFLIFE_VERSION = "0.0.2";
+/** The release our build of Half-Life's client is on: its tag, on github.com/NostalgiaHQ/Nostalgia. */
+export const HALFLIFE_CLIENT_RELEASE = "halflife-client-2026-12-28";
+const RELEASES = "https://github.com/NostalgiaHQ/Nostalgia/releases/download";
 
 /** Each game's list of the files any match opens, in this package's data folder. */
 export const BASE_LISTS: Readonly<Record<GameMod, string>> = {
@@ -41,12 +45,15 @@ export const CS16_FILES: readonly PinnedFile[] = [
   { path: "extras.pk3", size: 25111596, sha256: "49d5e00ce50ed01aace3a1c2035a2959c3f7e4457ca2b6c31d01e4cd2a7a5d69" },
 ];
 
+/** What `npm run client -w @nostalgia/halflife-client` builds. */
+export const HALFLIFE_CLIENT: PinnedFile = {
+  path: "cl_dll/client_emscripten_wasm32.wasm",
+  size: 248256,
+  sha256: "59fa5df5d6f33ab6ce286b31209be53ec1d67ae06a5a9cd3bf3fffe6b0c9a4d9",
+};
+
 export const HALFLIFE_FILES: readonly PinnedFile[] = [
-  {
-    path: "cl_dll/client_emscripten_wasm32.wasm",
-    size: 236357,
-    sha256: "55268580e594d80602d6d687575b8b7dc158b1b7a971f61416c04b7026de6e74",
-  },
+  HALFLIFE_CLIENT,
   {
     path: "dlls/hl_emscripten_wasm32.so",
     size: 1120979,
@@ -89,25 +96,32 @@ export async function fetchClient(
   }
 }
 
-const jsDelivr = (folder: string) => async (path: string) => {
-  const url = `https://cdn.jsdelivr.net/npm/${folder}/${path}`;
+const jsDelivr = (folder: string) => (path: string) => get(`https://cdn.jsdelivr.net/npm/${folder}/${path}`);
+
+/** Half-Life's client is a file of our release, by its name alone; the rest of the package is jsDelivr's. */
+export const halfLifeUrl = (path: string): string =>
+  path === HALFLIFE_CLIENT.path
+    ? `${RELEASES}/${HALFLIFE_CLIENT_RELEASE}/${basename(path)}`
+    : `https://cdn.jsdelivr.net/npm/hlsdk-portable@${HALFLIFE_VERSION}/dist/${path}`;
+
+const get = async (url: string) => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
 };
 
+/** Where Half-Life's client and server library are kept under `cache`. Each release of the client has its own folder. */
+export const halfLifeFolder = (cache: string): string => join(cache, HALFLIFE_CLIENT_RELEASE);
+
 /** Fetches both games' clients into folders of their own under `cache`, and says where each is. */
 export async function fetchClients(cache: string): Promise<Record<"client" | "halflife", string>> {
   const dirs = {
     client: join(cache, `cs16-client@${CS16_VERSION}`),
-    halflife: join(cache, `hlsdk-portable@${HALFLIFE_VERSION}`),
+    halflife: halfLifeFolder(cache),
   };
   await Promise.all([
     fetchClient(dirs.client),
-    fetchClient(dirs.halflife, {
-      pins: HALFLIFE_FILES,
-      download: jsDelivr(`hlsdk-portable@${HALFLIFE_VERSION}/dist`),
-    }),
+    fetchClient(dirs.halflife, { pins: HALFLIFE_FILES, download: (path) => get(halfLifeUrl(path)) }),
   ]);
   return dirs;
 }

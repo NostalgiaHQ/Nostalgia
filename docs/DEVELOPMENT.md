@@ -335,11 +335,34 @@ from two places:
 
 - **The server's**, native: `npm run build:amxx --prefix apps/server` builds it from the hlsdk-portable archive
   `apps/server/native/sources.json` pins, kept in a `plugin-sources-<date>` release.
-- **The players'**, WebAssembly: `packages/content/src/client.ts` pins the `hlsdk-portable` npm package by each file's
-  SHA-256. Valve's SDK licence (`packages/content/data/halflife-sdk-license.txt`) ships beside it.
+- **The players'**, WebAssembly: `packages/content/src/client.ts` pins the server library from the `hlsdk-portable` npm
+  package and our build of the client, each by its SHA-256. Valve's SDK licence (`packages/content/data/halflife-sdk-license.txt`) ships beside it.
 
 `packages/content/data/base-files-valve.txt` lists what the engine opens on any Half-Life map, as `base-files.txt` does for
 Counter-Strike. `packages/content/scripts/base-list.ts` makes both; give it `valve` for this one.
+
+### Building the client
+
+`tools/halflife-client` builds Half-Life's client from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable) at a pinned
+commit, with two functions of ours (`native/nostalgia.cpp`): one tells it to leave the HUD to the page, the other says
+what the HUD can't learn from the server's messages. It needs [emsdk](https://github.com/emscripten-core/emsdk) in
+`.cache/emsdk`, at the version the engine was built with:
+
+```sh
+git clone --depth 1 --branch 4.0.17 https://github.com/emscripten-core/emsdk .cache/emsdk
+.cache/emsdk/emsdk install 4.0.17 && .cache/emsdk/emsdk activate 4.0.17
+npm run client -w @nostalgia/halflife-client
+```
+
+The same sources give the same bytes. A build that is the pinned one is put where the pages' builds look for it
+(`.cache/vendor`), so they work without its release. To change the client:
+
+1. Build it, and put the size and SHA-256 it prints in `HALFLIFE_CLIENT` (`packages/content/src/client.ts`), with a new
+   tag in `HALFLIFE_CLIENT_RELEASE`: `halflife-client-<date>`, and in
+   `apps/server/scripts/backup.ts`. Build once more.
+2. Publish `.cache/halflife-client/client_emscripten_wasm32.wasm` as a release with that tag on this repository, with
+   `packages/content/data/halflife-sdk-license.txt` beside it. CI, and everyone else's builds, download it from there.
+3. Run `npm run backup --prefix apps/server`, and keep the older releases: old checkouts build with them.
 
 ## Updating the ioquake3 engine
 
