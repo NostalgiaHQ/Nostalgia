@@ -9,6 +9,7 @@
 //                   the engine quake3.html starts, with its licence
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
+//   skies/          Nostalgia's skies for Counter-Strike's maps (packages/content/skies), as the files the engine reads
 //   base-files.txt  game files any match opens (packages/content)
 import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -16,7 +17,15 @@ import { dirname, join, resolve } from "node:path";
 import { build, type BuildOptions, type Plugin } from "esbuild";
 import * as sass from "sass";
 import sharp from "sharp";
-import { ALL_BUILD_FILES, BASE_LISTS, fetchClients, HALFLIFE_LICENSE } from "@nostalgia/content/node";
+import {
+  ALL_BUILD_FILES,
+  BASE_LISTS,
+  buildSkies,
+  fetchClients,
+  HALFLIFE_LICENSE,
+  SKIES,
+  skySources,
+} from "@nostalgia/content/node";
 import { copyMapPictures } from "../../play/scripts/pictures";
 import { copyQuake3Engine } from "../../play/scripts/quake3";
 import { ART_NAMES, THUMB_SIZE } from "../../site/src/lib/games";
@@ -115,6 +124,7 @@ await Promise.all(
   ),
 );
 await copyQuake3Engine(repo, ui);
+await buildSkies(skySources(repo), join(dist, SKIES), sharp);
 const data = join(repo, "packages", "content", "data");
 for (const list of Object.values(BASE_LISTS)) copyFileSync(join(data, list), join(dist, list));
 

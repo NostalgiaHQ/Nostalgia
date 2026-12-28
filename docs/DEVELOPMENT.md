@@ -328,6 +328,17 @@ Keep the older `engine-` releases: versions of Nostalgia Server already installe
 new installs, Docker servers when their image is updated, and desktop servers when their host updates the app and then
 presses **Update engine** in Settings. The engine folder's `.nostalgia-engine-release` says which release it came from.
 
+## The skies
+
+`packages/content/skies` holds our own skies for Counter-Strike's maps, six WebP pictures each, in a folder named after
+the sky maps ask for (`skyname` in the map). Where they come from is in the README there. `packages/content/src/skies.ts`
+turns them into the 256-colour TGAs the engine reads, when the server app, the game client and the dev content server
+are built or started. The content hosts read them above the map pack and Valve's files, so ours is sent in place of the
+sky of the same name; a server's own sky still wins. Players on Steam's game keep Valve's skies.
+
+To change a sky, replace its pictures (`ft`, `rt`, `bk`, `lf`, `up` and `dn`; square, up to 1024 px, `dn` can be
+small). To give a map its old sky back, delete the folder.
+
 ## Half-Life's game library
 
 Half-Life servers run on Counter-Strike's engine build with the `hl` library in place of ReGameDLL. Two copies of it,

@@ -14,5 +14,8 @@
   },
   "dependencies": {
     "@nostalgia/protocol": "0.1.0"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6"
   }
 }

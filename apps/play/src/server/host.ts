@@ -14,6 +14,7 @@ import {
 } from "@nostalgia/content/node";
 import { catalog } from "../../../server/src/games/cs16/amxx.ts";
 import type { PlayContext, PlayHost } from "../../../server/src/web/play.ts";
+import { addOns } from "./addOns";
 
 /** The play folder's layout, as scripts/build.ts writes it. */
 export const LAYOUT = {
@@ -65,7 +66,7 @@ export function createPlayHost(context: PlayContext): PlayHost {
     mod,
     game: context.game,
     server: context.server,
-    ...(context.pack ? { pack: context.pack } : {}),
+    pack: addOns(context),
     ...buildFiles(
       {
         engine: join(dir, LAYOUT.engine),

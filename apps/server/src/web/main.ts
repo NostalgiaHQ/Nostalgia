@@ -20,6 +20,7 @@ import path from 'node:path'
 import * as amxx from '../games/goldsrc/amxx.ts'
 import type { Controller } from '../main/controller.ts'
 import { createFleet, serverPaths } from '../main/fleet.ts'
+import { SKIES } from '../../../../packages/content/src/skies.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'
 import { hasGameData } from '../games/cs16/game-folder.ts'
 import { filesOf, type GameId } from '../shared/games.ts'
@@ -102,6 +103,7 @@ function goldSrcPlay(id: number, controller: Controller, folder: string | null):
     server: path.join(serverPaths(data, id).root, mod),
     // The map pack is Counter-Strike's.
     ...(folder && mod === 'cstrike' ? { pack: path.join(folder, PACK_FILES) } : {}),
+    skies: path.join(__dirname, 'direct', SKIES),
     running: () => playServer(controller.snapshot())
   })
 }

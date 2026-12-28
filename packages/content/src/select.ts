@@ -102,6 +102,26 @@ export function overviewImages(lines: readonly string[]): string[] {
 /** `relative` without its game folder (`valve/models/x.mdl` is `models/x.mdl`). */
 const gameRelative = (path: string): string => path.slice(path.indexOf("/") + 1);
 
+/** The sky the engine draws for a map that names none, or one that isn't whole. */
+const FALLBACK_SKY = "desert";
+
+/** A sky's files: its TGAs when it has all six, which the engine looks for first, or whatever it has. */
+function skyFiles(index: FileIndex, sky: string): { files: string[]; whole: boolean } {
+  const sides = (ext: string) =>
+    ["up", "dn", "lf", "rt", "ft", "bk"].flatMap((side) => resolve(index, `gfx/env/${sky}${side}.${ext}`) ?? []);
+  const tga = sides("tga");
+  if (tga.length === 6) return { files: tga, whole: true };
+  const bmp = sides("bmp");
+  return { files: [...tga, ...bmp], whole: bmp.length === 6 };
+}
+
+/** The files of the skies `names`, and of the engine's own where one of them can't be drawn. */
+function skiesFiles(index: FileIndex, names: readonly string[]): string[] {
+  const skies = names.map((name) => skyFiles(index, name));
+  if (!skies.length || skies.some((sky) => !sky.whole)) skies.push(skyFiles(index, FALLBACK_SKY));
+  return skies.flatMap((sky) => sky.files);
+}
+
 /**
  * The files for `context.map`: the shared base list (what a client opens in any match), the game's sounds (SOUNDS) but
  * an add-on's, Half-Life's player models, the map itself with its sky, overview, detail and custom resources,
@@ -126,11 +146,7 @@ export function selectMapFiles(index: FileIndex, context: MapContext, base: read
   add(resolve(index, `maps/${map}_detail.txt`));
   add(resolve(index, `overviews/${map}.txt`));
   for (const image of overviewImages(context.overviewFile ?? [])) add(resolve(index, image));
-  for (const sky of context.skies) {
-    for (const side of ["up", "dn", "lf", "rt", "ft", "bk"]) {
-      for (const ext of ["tga", "bmp"]) add(resolve(index, `gfx/env/${sky}${side}.${ext}`));
-    }
-  }
+  for (const path of skiesFiles(index, context.skies)) add(path);
   for (const line of context.resFile ?? []) {
     const rel = line.replace(/\/\/.*$/, "").trim();
     if (rel) add(resolve(index, rel));

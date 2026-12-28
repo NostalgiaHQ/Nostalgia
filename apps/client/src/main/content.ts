@@ -1,6 +1,6 @@
 // What the game reads to join a server, from this computer: the content protocol the play page uses (manifest.json,
-// engine/, files/, custom/, packages/content), answered from the client's own game data, Nostalgia's map pack and the
-// server's own files (server-files.ts), the first above the rest, as that server's engine finds them. The window reads
+// engine/, files/, custom/, packages/content), answered from the server's own files (server-files.ts), Nostalgia's skies and
+// map pack, and the client's own game data, each above the ones after it. The window reads
 // it through the nostalgia-content: scheme (main.ts). Two more paths make it a store the join reads by hash
 // (lib/game/content/store): hashes.json, every hash this computer holds for the maps asked for so far, and
 // by-hash/<sha256>, the bytes. So the loading screen counts nothing as downloaded: it's all here.
@@ -21,6 +21,8 @@ export type ClientData = {
   game: string;
   /** Nostalgia's map pack, laid out as cstrike/, when it's installed. */
   mapPack?: string;
+  /** Nostalgia's skies (packages/content skies.ts), laid out as cstrike/: in place of the map pack's and the game's. */
+  skies?: string;
   engine: Record<EngineModuleName, string>;
   extras: Record<string, string>;
   /** The file with the game files any match opens (packages/content BASE_LISTS). */
@@ -43,7 +45,7 @@ export function createClientContent(data: ClientData) {
     const host = createContentHost({
       mod: data.mod,
       game: data.game,
-      pack: data.mapPack ? [folder, data.mapPack] : [folder],
+      pack: [folder, data.skies, data.mapPack].filter((dir) => dir !== undefined),
       // Every one of the server's own files loads before the join, as the play page sends them all.
       server: folder,
       engine: data.engine,

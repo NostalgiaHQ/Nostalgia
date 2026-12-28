@@ -111,6 +111,19 @@ describe("map file selection", () => {
   };
   const selection = selectMapFiles(index, context, ["cstrike/models/player/gign/gign.mdl", "cstrike/missing.mdl"]);
 
+  it("ships the engine's own sky with a map that names none, or one nobody has", () => {
+    const sides = ["up", "dn", "lf", "rt", "ft", "bk"];
+    const files = (names: string[], ext: string) =>
+      names.flatMap((n) => sides.map((s) => `cstrike/gfx/env/${n}${s}.${ext}`));
+    const all = [...files(["desert", "night"], "tga"), ...files(["night", "old"], "bmp")];
+    const game = indexFiles(all.map((path) => ({ path, size: 1 })));
+    const skies = (...names: string[]) => selectMapFiles(game, { ...context, skies: names }, []).files.toSorted();
+    expect(skies()).toEqual(files(["desert"], "tga").toSorted());
+    expect(skies("city2")).toEqual(files(["desert"], "tga").toSorted());
+    expect(skies("night")).toEqual(files(["night"], "tga").toSorted());
+    expect(skies("old")).toEqual(files(["old"], "bmp").toSorted());
+  });
+
   it("ships the map, its sky, overview, entity and custom resources, all CS sounds and the base list", () => {
     expect(selection.files).toEqual([
       "cstrike/decals.wad",

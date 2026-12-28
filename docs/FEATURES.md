@@ -152,6 +152,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
 - **Map rotation**: add, remove and reorder maps, with 1 to 180 minutes each.
 - **Fast map downloads**: a player missing a map gets it over HTTP from the server's game port in seconds, instead of
   the engine's own transfer at about 35 KB/s.
+- 18 sharper skies of our own, for players in the browser and in our game client. A server's own sky still wins.
 - Our own pictures of every stock and map pack map, on frag16.com's list and the loading screen.
 
 ## Admins without Steam

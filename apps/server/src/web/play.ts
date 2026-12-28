@@ -34,6 +34,8 @@ export type PlayContext = {
   server: string
   /** Nostalgia's map pack's game files (games/cs16/map-pack.ts), laid out as cstrike/, where the image has the pack. */
   pack?: string
+  /** Nostalgia's skies (packages/content skies.ts), laid out as cstrike/: Counter-Strike's players see them in place of the map pack's and the game's. */
+  skies?: string
   /** The server players can join now, or null while it isn't running. */
   running(): PlayServer | null
 }
