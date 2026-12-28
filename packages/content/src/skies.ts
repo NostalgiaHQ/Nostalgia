@@ -3,8 +3,22 @@
 // a content host takes as a pack: its skies replace the game's and the map pack's of the same name. Node only.
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-// The type alone: each app builds with its own copy of sharp, and hands it in.
-import type Sharp from "sharp";
+
+/**
+ * What buildSkies uses of sharp. Each app builds with its own copy and hands it in; its types aren't imported, since an
+ * app installed on its own has none where this package looks for them.
+ */
+interface Picture {
+  resize(width: number, height: number, options: { withoutEnlargement: boolean }): Picture;
+  removeAlpha(): Picture;
+  png(options: { palette: boolean; colours: number; dither: number }): Picture;
+  raw(): Picture;
+  toBuffer(): Promise<Uint8Array>;
+  toBuffer(options: {
+    resolveWithObject: true;
+  }): Promise<{ data: Uint8Array; info: { width: number; height: number } }>;
+}
+type OpenPicture = (input: string | Uint8Array) => Picture;
 
 /** The skies' folder in a build. */
 export const SKIES = "skies";
@@ -68,7 +82,7 @@ export const skyNames = (from: string): string[] =>
  * Writes every sky in `from` into `to`, a folder laid out as cstrike/ (gfx/env/<sky><side>.tga), and returns their
  * names. A file newer than its picture is left alone. Throws when a sky lacks a side.
  */
-export async function buildSkies(from: string, to: string, sharp: typeof Sharp): Promise<string[]> {
+export async function buildSkies(from: string, to: string, sharp: OpenPicture): Promise<string[]> {
   const names = skyNames(from);
   const sides = names.flatMap((name) =>
     SKY_SIDES.map((side) => ({
