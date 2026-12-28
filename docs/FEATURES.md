@@ -99,7 +99,9 @@ Docker and the desktop app run Quake III Arena servers beside the Counter-Strike
 Docker and the desktop app run Half-Life servers beside the others, on the same Xash3D engine as Counter-Strike with
 the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable).
 
-- **Deathmatch** and **Team Deathmatch**, with the map rotation and the frag and time limits on the control page.
+- **Deathmatch**, **Team Deathmatch** and **Instagib**, with the map rotation and the frag and time limits on the control page.
+- **Instagib** is one hit from the tau cannon. It never runs dry and is ready again after a second, which a ring round the
+  crosshair counts; a charged shot is a jump, blasts and falls hurt no one, and the map holds nothing to take.
 - **No download of its own**: Half-Life's files are part of the game data Counter-Strike uses.
 - **In the browser** or in Nostalgia's game client, with our HUD in the suit's amber: health, armour and ammo as dials,
   the weapons you carry with the wheel's choice, the clock and the frags to win, chat, kill feed and scoreboard.

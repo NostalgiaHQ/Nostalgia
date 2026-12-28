@@ -15,7 +15,8 @@ export const LIMIT_MAX: Readonly<Record<HldmLimit, number>> = { frags: 999, minu
 /** The limits a new server of each mode has. */
 const LIMITS: Readonly<Record<HldmMode, Pick<HldmRules, HldmLimit>>> = {
   hlffa: { frags: 30, minutes: 15 },
-  hltdm: { frags: 75, minutes: 20 }
+  hltdm: { frags: 75, minutes: 20 },
+  hlinstagib: { frags: 50, minutes: 15 }
 }
 
 /** A new server's rules: the game's own, but with the flashlight and with falls that hurt by their height. */

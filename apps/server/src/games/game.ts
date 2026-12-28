@@ -20,6 +20,7 @@ export type Picture =
   | 'q3ctf'
   | 'hlffa'
   | 'hltdm'
+  | 'hlinstagib'
 
 /** Somewhere an admin can move a player: `name` stands after "Move to" and "the". */
 export type TeamInfo = { id: Team; name: string }

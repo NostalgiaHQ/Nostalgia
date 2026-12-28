@@ -1,6 +1,7 @@
 // What Half-Life Deathmatch does for a server while it runs: the console lines that apply settings saved meanwhile, the
 // maps it may change to, the map the game itself goes to when a match ends, and the rotation. The driver passes these to
 // main/server.ts, which runs the process and asks.
+import { MODE_NAMES } from '../../shared/modes.ts'
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
 import {
@@ -16,6 +17,7 @@ import { announceThenChange, type Announced, type Due } from '../rotation.ts'
 import { botCommands } from './bots.ts'
 import { checkData, cycleFile } from './launch.ts'
 import { ALL_MAPS } from './maps.ts'
+import { MODE_PLUGINS } from './modes.ts'
 import { ruleCvars } from './options.ts'
 import type { HldmSettings } from './settings.ts'
 
@@ -36,7 +38,8 @@ const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
   ['[Nostalgia] Admins ready', 'nostalgia_admin'],
   ['[Nostalgia] Welcome plugin ready', 'welcome'],
-  ['[Nostalgia] High ping kicker ready', 'ping_kicker']
+  ['[Nostalgia] High ping kicker ready', 'ping_kicker'],
+  ['[Nostalgia] Instagib ready', 'nostalgia_instagib']
 ])
 
 export function heard(run: HldmRun, text: string): void {
@@ -71,6 +74,11 @@ export const commands = (run: HldmRun): string[] => ['status', ...pluginCommands
 
 export function mapChanged(run: HldmRun, tools: RunTools): void {
   listPlugins(run, tools)
+  const { mode } = run.settings
+  const plugin = MODE_PLUGINS[mode]
+  // Without its plugin the server runs a plain deathmatch, which nothing else would tell the host.
+  if (plugin && run.notes.amxxLoaded && !run.notes.readyPlugins.has(plugin))
+    tools.log(`${MODE_NAMES[mode]} did not confirm startup. Check the console output.`, 'error')
   run.notes.announced = undefined
 }
 

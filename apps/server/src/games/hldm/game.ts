@@ -26,7 +26,11 @@ export const hldm = {
       starting: 'Starting Steam…'
     }
   },
-  modes: [mode('hlffa', 'Everyone for themselves'), mode('hltdm', 'Soldiers against scientists')],
+  modes: [
+    mode('hlffa', 'Everyone for themselves'),
+    mode('hltdm', 'Soldiers against scientists'),
+    mode('hlinstagib', 'One hit kills')
+  ],
   teams: (running: GameMode) => TEAMS.filter(team => team.id === 'SPEC' || running === 'hltdm'),
   mapGroups: (maps: readonly string[]) => mapGroups(maps),
   modeOf: (settings: HldmSettings) => settings.mode,

@@ -15,8 +15,10 @@ import { announcerFiles, installAnnouncer, KILL_SOUNDS } from '../goldsrc/announ
 import { moduleFile } from '../goldsrc/libraries.ts'
 import { optionCvars } from '../goldsrc/plugins.ts'
 import type { PluginSettings } from '../goldsrc/settings.ts'
+import { MODE_NAMES } from '../../shared/modes.ts'
 import { prepareBots } from './bots.ts'
 import { BUNDLE_FOLDER, libraryName } from './library.ts'
+import { MODE_PLUGINS } from './modes.ts'
 import { catalog } from './plugins.ts'
 import type { HldmSettings } from './settings.ts'
 
@@ -37,6 +39,7 @@ export const required = (): string[] => [
   // The gamedata fits this library alone, which goes into the engine folder with it.
   `${BUNDLE_FOLDER}/${libraryName()}`,
   ...catalog.map(plugin => pluginFile(plugin.id)),
+  ...Object.values(MODE_PLUGINS).map(pluginFile),
   ...announcerFiles(KILL_SOUNDS)
 ]
 
@@ -52,18 +55,21 @@ export function writeAmxxConfig(root: string, { amxx, localAdmin }: PluginSettin
 }
 
 /**
- * Installs Metamod with AMX Mod X, the chosen plugins and the bots, and returns the engine's arguments that load them,
+ * Installs Metamod with AMX Mod X, the mode's plugin, the chosen ones and the bots, and returns the engine's arguments that load them,
  * and whether the bots are among them. There are none where plugins are off, as on a system AMX Mod X isn't built for.
  * `maps` are the server's, for the admin plugin.
  */
 export function prepare(
   root: string,
   bundle: string | null,
-  settings: Pick<HldmSettings, 'amxx' | 'localAdmin' | 'bots' | 'slots'>,
+  settings: Pick<HldmSettings, 'mode' | 'amxx' | 'localAdmin' | 'bots' | 'slots'>,
   maps: readonly string[] = []
 ): { args: string[]; bots: boolean } {
-  const { enabled, plugins } = settings.amxx
+  const { enabled } = settings.amxx
+  const modePlugin = MODE_PLUGINS[settings.mode]
   if (!enabled) {
+    if (modePlugin)
+      throw Error(`${MODE_NAMES[settings.mode]} needs AMX Mod X, which this build of Nostalgia Server lacks.`)
     if (settings.bots.enabled) throw Error('Bots need AMX Mod X, which this build of Nostalgia Server lacks.')
     return { args: [], bots: false }
   }
@@ -74,6 +80,7 @@ export function prepare(
   installAnnouncer(root, bundle, 'valve', KILL_SOUNDS)
   writeMapList(addons, maps)
   writeAmxxConfig(root, settings)
+  const plugins = [...(modePlugin ? [modePlugin] : []), ...settings.amxx.plugins]
   for (const id of plugins) addons.copy(pluginFile(id), 'amxmodx/plugins')
   const args = writeLists(addons, {
     library: `dlls/${libraryName()}`,

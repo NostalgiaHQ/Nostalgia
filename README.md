@@ -40,7 +40,7 @@ config files and a plugin manager. Nostalgia does that part for you, for three o
 |---|---|---|
 | **Counter-Strike 1.6** | Classic, Zombie Plague, Warcraft 3, Deathmatch, GunGame | From Steam, with no account |
 | **Quake III Arena** | Free for All, Team Deathmatch, Tournament, Capture the Flag | id Software's free demo, or the full game if you own it |
-| **Half-Life Deathmatch** | Deathmatch, Team Deathmatch | The ones Counter-Strike already has |
+| **Half-Life Deathmatch** | Deathmatch, Team Deathmatch, Instagib | The ones Counter-Strike already has |
 
 **Nostalgia Game Server** runs them in one Docker container on a home server or a small VPS, or as a desktop app on
 your own computer: up to 8 servers side by side, of any of the three. You pick the game, the map and the rules on a
@@ -138,7 +138,7 @@ AMX Mod X
 
 **[Half-Life Deathmatch](docs/FEATURES.md#half-life-deathmatch)**, on Xash3D FWGS
 
-- **Deathmatch and Team Deathmatch** on nineteen maps, with our HUD in the suit's amber
+- **Deathmatch, Team Deathmatch and Instagib** on nineteen maps, with our HUD in the suit's amber
 - **Nothing more to download** beside a Counter-Strike server
 
 **[More features…](docs/FEATURES.md)**
@@ -237,7 +237,7 @@ steps and what your players need.
 
 #### Host Half-Life Deathmatch
 
-**Add a server** and pick Deathmatch or Team Deathmatch. It needs no download of its own: Half-Life's files come with
+**Add a server** and pick Deathmatch, Team Deathmatch or Instagib. It needs no download of its own: Half-Life's files come with
 Counter-Strike's.
 
 #### Make it public

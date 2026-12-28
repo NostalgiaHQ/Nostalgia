@@ -427,6 +427,21 @@ test(
   }
 )
 
+test(
+  'Instagib runs on Half-Life: a clear map, one hit from the cannon, and a second between shots',
+  { skip, timeout: TIMEOUT + 15_000 },
+  async () => {
+    const run = await runGame(
+      'valve',
+      root =>
+        planHldm({ ...hldmDefaults('hlinstagib'), map: 'crossfire', slots: 4, port: PORT, folder: GAME }, root, BUNDLE),
+      path.join(CHECKS, 'halflife_instagib')
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.halflife-instagib`, run.log)
+    assertChecks(run, modeProblems(run.log, 'Instagib', '[Nostalgia] Instagib ready'))
+  }
+)
+
 /** One of a Pawn source's number arrays, `new name[11] = {0,150,…}`, as numbers. */
 export function pawnArray(source: string, name: string): number[] {
   const found = new RegExp(String.raw`\b${name}\[\d*\]\s*=\s*\{([^}]*)\}`).exec(source)

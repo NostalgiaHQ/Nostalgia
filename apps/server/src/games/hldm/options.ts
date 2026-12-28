@@ -59,9 +59,17 @@ export function stepLimit(limit: HldmLimit, current: number, direction: 1 | -1):
   return next ?? current
 }
 
+/** What Instagib's plugin leaves nothing of: weapons to take, and falls that hurt. */
+const INSTAGIB_UNUSED: Readonly<Partial<Record<keyof HldmRules, string>>> = {
+  weaponStay: 'Instagib has no weapons to take.',
+  fallDamage: 'No fall hurts in Instagib.'
+}
+
 /** Why a rule means nothing in `mode`, if it doesn't: without teams everyone is fair game. */
-export const ruleUnused = (rule: keyof HldmRules, mode: HldmMode): string | undefined =>
-  rule === 'friendlyFire' && mode !== 'hltdm' ? 'Only Team Deathmatch has teams.' : undefined
+export function ruleUnused(rule: keyof HldmRules, mode: HldmMode): string | undefined {
+  if (rule === 'friendlyFire' && mode !== 'hltdm') return 'Only Team Deathmatch has teams.'
+  return mode === 'hlinstagib' ? INSTAGIB_UNUSED[rule] : undefined
+}
 
 /**
  * The rules as console lines. The limits go in the server's info as well, which every player's game gets: Half-Life's

@@ -8,7 +8,7 @@
  */
 export const CS16_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame'] as const
 export const QUAKE3_MODES = ['q3ffa', 'q3tdm', 'q3duel', 'q3ctf'] as const
-export const HLDM_MODES = ['hlffa', 'hltdm'] as const
+export const HLDM_MODES = ['hlffa', 'hltdm', 'hlinstagib'] as const
 
 /** Every mode a server can run. */
 export const GAME_MODES = [...CS16_MODES, ...QUAKE3_MODES, ...HLDM_MODES] as const
@@ -25,7 +25,8 @@ export const MODE_NAMES: Readonly<Record<GameMode, string>> = {
   q3duel: 'Tournament',
   q3ctf: 'Capture the Flag',
   hlffa: 'Deathmatch',
-  hltdm: 'Team Deathmatch'
+  hltdm: 'Team Deathmatch',
+  hlinstagib: 'Instagib'
 }
 
 export const isGameMode = (value: unknown): value is GameMode => GAME_MODES.includes(value as GameMode)

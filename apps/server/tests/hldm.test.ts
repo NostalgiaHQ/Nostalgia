@@ -13,6 +13,7 @@ import { checkData, cycleFile, plan, refreshConfig } from '../src/games/hldm/lau
 import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
 import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
 import { formatLimit, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
+import { catalog } from '../src/games/hldm/plugins.ts'
 import {
   begin,
   changeMap,
@@ -210,6 +211,24 @@ test(
   }
 )
 
+test(
+  'Instagib brings its plugin, which no host switches and no other mode loads',
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const folder = gameFolder()
+    const plugins = path.join(root, 'valve/addons/amxmodx/configs/plugins.ini')
+    plan(settings({ mode: 'hlinstagib', folder }), root, bundle)
+    assert.equal(fs.readFileSync(plugins, 'utf8').split('\n')[0], 'nostalgia_instagib.amxx')
+    assert.match(fs.readFileSync(path.join(root, 'valve/server.cfg'), 'utf8'), /^mp_teamplay 0$/m)
+    assert.ok(!catalog.some(plugin => plugin.id === 'nostalgia_instagib'))
+    plan(settings({ folder }), root, bundle)
+    assert.doesNotMatch(fs.readFileSync(plugins, 'utf8'), /instagib/)
+    const off = settings({ mode: 'hlinstagib', amxx: { enabled: false, plugins: [], options: {} } })
+    assert.throws(() => prepare(root, null, off), /Instagib needs AMX Mod X/)
+  }
+)
+
 test('plugins are checked: known ones only, the locked ones always on, a value for each setting', () => {
   const amxx = (value: unknown) => validate({ ...settings(), amxx: value }).amxx
   assert.throws(() => amxx({ enabled: true, plugins: ['war3ft'] }), /Invalid AMX Mod X settings/)
@@ -370,6 +389,18 @@ test('the console says what the plugins do: ready, a new game, and who is who', 
   assert.deepEqual(online(run, []).unconfirmed, ['ultimate_sounds', 'nostalgia_admin'])
 })
 
+test('a mode whose plugin did not start says so, as the server would run a plain deathmatch', () => {
+  const { run } = running({ mode: 'hlinstagib' })
+  const logged: string[] = []
+  const tools = { log: (text: string) => void logged.push(text), changeMap: () => {} }
+  heard(run, '[Nostalgia] AMX Mod X core loaded')
+  mapChanged(run, tools)
+  assert.match(logged.join(), /^Instagib did not confirm startup/)
+  heard(run, '[Nostalgia] Instagib ready')
+  mapChanged(run, tools)
+  assert.equal(logged.length, 1)
+})
+
 test("another game's server on the port isn't taken for this one's", () => {
   const reply = Buffer.from('\xff\xff\xff\xffI1HL\0crossfire\0valve\0Half-Life\0\0\0\x03\x10\x01', 'latin1')
   assert.deepEqual(parseInfo(reply, 'valve'), { name: 'HL', map: 'crossfire', players: 3, slots: 16, bots: 1 })
@@ -385,4 +416,7 @@ test('the Rules section walks the limits in words, and friendly fire needs teams
   assert.equal(stepLimit('minutes', 60, 1), 60)
   assert.ok(ruleUnused('friendlyFire', 'hlffa'))
   assert.equal(ruleUnused('friendlyFire', 'hltdm'), undefined)
+  assert.ok(ruleUnused('weaponStay', 'hlinstagib'))
+  assert.ok(ruleUnused('fallDamage', 'hlinstagib'))
+  assert.equal(ruleUnused('flashlight', 'hlinstagib'), undefined)
 })

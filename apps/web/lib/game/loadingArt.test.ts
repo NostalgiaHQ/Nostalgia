@@ -37,6 +37,7 @@ it("shows Half-Life's modes under Half-Life's name", () => {
     tagline: "Half-Life",
     image: "maps/reactor.webp",
   });
+  expect(loadingArt("hlinstagib", "maps")).toMatchObject({ name: "Instagib", image: "maps/one-beam.webp" });
 });
 
 it("keeps the mode's words without a picture folder", () => {

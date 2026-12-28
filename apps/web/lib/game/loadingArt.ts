@@ -57,6 +57,13 @@ const scenes = {
     lettering: ["Team ", "Deathmatch"],
     tagline: "Half-Life",
   },
+  hlinstagib: {
+    name: "Instagib",
+    image: "one-beam.webp",
+    frame: null,
+    lettering: ["Insta", "gib"],
+    tagline: "Half-Life",
+  },
 } satisfies Record<string, Scene>;
 
 type SceneMode = keyof typeof scenes;
