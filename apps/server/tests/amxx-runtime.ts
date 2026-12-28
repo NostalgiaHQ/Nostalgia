@@ -457,6 +457,21 @@ test(
   }
 )
 
+test(
+  'Capture the Flag runs on Half-Life: teams and their starts, a flag taken, lost, returned and captured, and the end',
+  { skip, timeout: TIMEOUT + 15_000 },
+  async () => {
+    const run = await runGame(
+      'valve',
+      root =>
+        planHldm({ ...hldmDefaults('hlctf'), map: 'boot_camp', slots: 6, port: PORT, folder: GAME }, root, BUNDLE),
+      path.join(CHECKS, 'halflife_ctf')
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.halflife-ctf`, run.log)
+    assertChecks(run, modeProblems(run.log, 'Capture the Flag', '[Nostalgia] Capture the Flag ready'))
+  }
+)
+
 /** One of a Pawn source's number arrays, `new name[11] = {0,150,…}`, as numbers. */
 export function pawnArray(source: string, name: string): number[] {
   const found = new RegExp(String.raw`\b${name}\[\d*\]\s*=\s*\{([^}]*)\}`).exec(source)

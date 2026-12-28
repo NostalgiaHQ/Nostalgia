@@ -71,6 +71,13 @@ const scenes = {
     lettering: ["Last Man ", "Standing"],
     tagline: "Half-Life",
   },
+  hlctf: {
+    name: "Capture the Flag",
+    image: "two-bases.webp",
+    frame: null,
+    lettering: ["Capture ", "the Flag"],
+    tagline: "Half-Life",
+  },
 } satisfies Record<string, Scene>;
 
 type SceneMode = keyof typeof scenes;

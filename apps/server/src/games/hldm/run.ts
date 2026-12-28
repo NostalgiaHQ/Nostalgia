@@ -16,9 +16,9 @@ import {
 import { announceThenChange, type Announced, type Due } from '../rotation.ts'
 import { botCommands } from './bots.ts'
 import { checkData, cycleFile } from './launch.ts'
-import { ALL_MAPS } from './maps.ts'
+import { ALL_MAPS, mapsFor } from './maps.ts'
 import { MODE_PLUGINS } from './modes.ts'
-import { ruleCvars } from './options.ts'
+import { pluginCvars, ruleCvars } from './options.ts'
 import type { HldmSettings } from './settings.ts'
 
 /** What Half-Life Deathmatch remembers about a running server. */
@@ -40,7 +40,8 @@ const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] Welcome plugin ready', 'welcome'],
   ['[Nostalgia] High ping kicker ready', 'ping_kicker'],
   ['[Nostalgia] Instagib ready', 'nostalgia_instagib'],
-  ['[Nostalgia] Last Man Standing ready', 'nostalgia_lastman']
+  ['[Nostalgia] Last Man Standing ready', 'nostalgia_lastman'],
+  ['[Nostalgia] Capture the Flag ready', 'nostalgia_ctf']
 ])
 
 export function heard(run: HldmRun, text: string): void {
@@ -52,9 +53,10 @@ export function heard(run: HldmRun, text: string): void {
 /** The name, the rules and the bots reach a running server at once; its mode is read only as it starts. */
 export function configure(run: HldmRun, next: HldmSettings, rotationChanged: boolean): string[] {
   // The slots are the running server's: it takes new ones as it starts.
-  const { slots } = run.settings
+  const { slots, mode } = run.settings
   const lines = ({ rules, bots }: HldmSettings) => [
-    ...ruleCvars(rules),
+    ...ruleCvars(rules, mode),
+    ...pluginCvars(rules, mode),
     ...(run.notes.bots ? botCommands(bots, slots) : [])
   ]
   const before = new Set(lines(run.settings))
@@ -66,7 +68,7 @@ export function configure(run: HldmRun, next: HldmSettings, rotationChanged: boo
 }
 
 export function changeMap(run: HldmRun, map: string): string {
-  if (!ALL_MAPS.includes(map)) throw Error('Choose a map this server offers.')
+  if (!mapsFor(run.settings.mode).includes(map)) throw Error('Choose a map this server offers.')
   checkData(run.settings.folder, map)
   return 'changelevel ' + map
 }

@@ -28,7 +28,7 @@ permissions:
 
 env:
   # The game data subset the live servers run on; bump the version when trim-game-data.ts changes.
-  GAME_DATA_KEY: game-data-de_dust2-crossfire-v1
+  GAME_DATA_KEY: game-data-de_dust2-crossfire-boot_camp-v1
 
 jobs:
   checks:
@@ -181,7 +181,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/steamcmd"
           curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$RUNNER_TEMP/steamcmd"
           complete() {
-            for file in cstrike/maps/de_dust2.bsp valve/maps/crossfire.bsp valve/gfx.wad; do
+            for file in cstrike/maps/de_dust2.bsp valve/maps/crossfire.bsp valve/maps/boot_camp.bsp valve/gfx.wad; do
               [ -f "$RUNNER_TEMP/hlds/$file" ] || return 1
             done
           }
@@ -197,7 +197,7 @@ jobs:
             echo "::error::SteamCMD left the game data incomplete; not caching it." >&2
             exit 1
           fi
-          node apps/server/scripts/trim-game-data.ts "$RUNNER_TEMP/hlds" .cache/game-data de_dust2 crossfire
+          node apps/server/scripts/trim-game-data.ts "$RUNNER_TEMP/hlds" .cache/game-data de_dust2 crossfire boot_camp
           du -sh .cache/game-data
       - if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

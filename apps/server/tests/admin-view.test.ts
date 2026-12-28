@@ -42,9 +42,11 @@ test("a player's menu: roles, a team, a kick and a ban, a level at a time; bots 
   assert.ok(playerMenu(viper, 'ban', teams).back)
 })
 
-test("Half-Life's players move between Team Deathmatch's teams, and only to watch when everyone is for themselves", () => {
-  const moves = (mode: 'hlffa' | 'hltdm') => playerMenu(viper, 'team', hldm.teams(mode)).items.map(item => item.label)
+test("Half-Life's players move between their mode's teams, and only to watch when everyone is for themselves", () => {
+  const moves = (mode: 'hlffa' | 'hltdm' | 'hlctf') =>
+    playerMenu(viper, 'team', hldm.teams(mode)).items.map(item => item.label)
   assert.deepEqual(moves('hltdm'), ['Soldiers', 'Scientists', 'Spectators'])
+  assert.deepEqual(moves('hlctf'), ['Blue team', 'Red team', 'Spectators'])
   assert.deepEqual(moves('hlffa'), ['Spectators'])
   const move = { kind: 'team', userid: 5, team: 'hgrunt' } as const
   assert.equal(actionNote(move, 'Viper', hldm.teams('hltdm')), 'Moved Viper to the soldiers.')

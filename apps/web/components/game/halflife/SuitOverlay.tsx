@@ -8,8 +8,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlayerSource } from "@/lib/game/engine/players";
 import type { SuitLink } from "@/lib/game/halflife/attach";
 import { HIDE } from "@/lib/game/halflife/client";
+import { carriedBy } from "@/lib/game/halflife/flags";
 import { routeSuitKey, type SuitKeys } from "@/lib/game/halflife/keys";
-import { alive as isAlive, sideOf, type Suit, suitBar } from "@/lib/game/halflife/state";
+import { alive as isAlive, flagTeamOf, sideOf, type Suit, suitBar } from "@/lib/game/halflife/state";
 import { isConsoleKey, pauseEsc } from "@/lib/game/match/keys";
 import { holdScoreButton } from "@/lib/game/match/scoreButton";
 import { closeMenu } from "@/lib/game/match/state";
@@ -32,6 +33,7 @@ import { VoteKick } from "../overlay/VoteKick";
 import { CannonRing } from "./SuitCannon";
 import { SuitBoard, SuitClock } from "./SuitBoard";
 import { Ammunition, Vitals } from "./SuitDials";
+import { Carrying, FlagLine, FlagSays } from "./SuitFlags";
 import { RoundLamps, RoundSays } from "./SuitRound";
 import { Pickups, WeaponStrip } from "./SuitWeapons";
 import { useLook } from "./useLook";
@@ -88,6 +90,8 @@ export function SuitOverlay(props: Props) {
   const menu = useMatch(store, (s) => s.menu);
   const teamplay = useStore(suit, (s) => s.numbers.teamplay);
   const rounds = useStore(suit, (s) => s.round !== null);
+  const flags = useStore(suit, (s) => s.flags !== null);
+  const carrying = useStore(suit, (s) => carriedBy(s.flags, me) !== null);
   const over = useStore(suit, (s) => s.numbers.intermission);
   const hidden = useStore(suit, (s) => (s.numbers.hidden & HIDE.all) !== 0);
   const health = useMatch(store, (s) => s.hud.health > 0);
@@ -108,7 +112,7 @@ export function SuitOverlay(props: Props) {
   // The key handler reads the latest of everything through this, and is registered once.
   const now = useRef({ keys: {} as SuitKeys, paused, onPause, fps, onFps, admin, chat });
   now.current = {
-    keys: { menu, admin: role, voteKick: voteReady && (!alive || scores) },
+    keys: { menu, admin: role, voteKick: voteReady && (!alive || scores), carrying },
     paused,
     onPause,
     fps,
@@ -180,14 +184,22 @@ export function SuitOverlay(props: Props) {
   const down = !alive && !over;
 
   return (
-    <div ref={root} className={`${overlay.overlay} ${css.suit}`} data-teams={teamplay || undefined}>
+    <div
+      ref={root}
+      className={`${overlay.overlay} ${css.suit}`}
+      data-teams={teamplay || undefined}
+      data-flags={flags || undefined}
+      data-carrying={carrying || undefined}
+    >
       {!hidden && (
         <div className={overlay.hud}>
           <SuitClock store={store} suit={suit} players={link.players} />
           <RoundLamps suit={suit} me={me} />
+          <FlagLine suit={suit} players={link.players} />
           <AnnounceFlash store={store} />
-          <div className={`${overlay.band} ${overlay.bandLow} ${rounds ? css.bandUnder : ""}`}>
+          <div className={`${overlay.band} ${overlay.bandLow} ${rounds || flags ? css.bandUnder : ""}`}>
             {!scores && <RoundSays store={store} suit={suit} players={link.players} me={me} />}
+            {!scores && <FlagSays suit={suit} players={link.players} me={me} team={flagTeamOf(team)} />}
             <NextMap store={store} base={pictures} />
             <FpsNote toggle={fpsToggle} />
             <Announcer store={store} players={link.players} />
@@ -202,6 +214,7 @@ export function SuitOverlay(props: Props) {
             {alive && <Vitals store={store} suit={suit} />}
           </div>
           {alive && !scores && <CannonRing suit={suit} />}
+          {alive && !scores && <Carrying suit={suit} me={me} />}
           {alive && <WeaponStrip suit={suit} pictures={link} />}
           {alive && (
             <div className={css.right}>

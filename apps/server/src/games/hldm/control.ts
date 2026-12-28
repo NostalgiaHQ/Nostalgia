@@ -22,7 +22,7 @@ export function control(host: ControlHost<HldmSettings>): GameControl<HldmSettin
   )
   return {
     plan: settings => plan(settings, root, bundle),
-    maps: settings => mapsIn(settings.folder),
+    maps: settings => mapsIn(settings.folder, settings.mode),
     checkMap: (settings, map) => checkData(settings.folder, map),
     served: () => ({ own: path.join(root, 'valve'), pack: null }),
     view: () => ({

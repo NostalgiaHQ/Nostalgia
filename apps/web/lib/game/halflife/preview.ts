@@ -8,6 +8,7 @@ import { apply, initialState, type MatchState, withAnnouncement, withChat } from
 import { VOTE_KICK_SLOTS } from "../match/voteKick";
 import { RELOAD_SLOT } from "./cannon";
 import { type HudNumbers, NO_NUMBERS } from "./client";
+import { FLAG_SLOTS, FLAG_STATES, type FlagState } from "./flags";
 import type { AmmoKind, SuitMessage } from "./messages";
 import { type Phase, PHASES, ROUND_SLOTS } from "./round";
 import { applySuit, chatDraft, initialSuit, sideOf, type Suit, withDeath, withNumbers, withSides } from "./state";
@@ -29,6 +30,12 @@ export const SUIT_MOMENTS = {
   roundOver: "Last Man Standing: the end",
   roundWatch: "Last Man Standing: out",
   roundScores: "Last Man Standing: scoreboard",
+  flags: "Capture the Flag: both at home",
+  flagMine: "Capture the Flag: you have theirs",
+  flagsAway: "Capture the Flag: they have yours",
+  flagDown: "Capture the Flag: yours is dropped",
+  flagScore: "Capture the Flag: you score",
+  flagScores: "Capture the Flag: scoreboard",
 } as const;
 export type SuitMoment = keyof typeof SUIT_MOMENTS;
 export const isSuitMoment = (value: unknown): value is SuitMoment =>
@@ -98,6 +105,34 @@ const ROUNDS: Readonly<Partial<Record<SuitMoment, { phase: Phase; tenths: number
   roundScores: { phase: "live", tenths: 480, alive: 0b01011 },
 };
 
+type FlagAt = readonly [state: FlagState, carrier: number, seconds: number, place: number];
+const AT_HOME: readonly [FlagAt, FlagAt] = [
+  ["home", 0, 0, 0],
+  ["home", 0, 0, 100],
+];
+const MINE: FlagAt = ["carried", PREVIEW_ME, 0, 66];
+/** The flags' moments: each flag in turn, blue first. We are blue. What a moment starts from is told first. */
+const FLAGS: Readonly<Partial<Record<SuitMoment, readonly (readonly [FlagAt, FlagAt])[]>>> = {
+  flags: [AT_HOME],
+  flagMine: [AT_HOME, [AT_HOME[0], MINE]],
+  flagsAway: [
+    [AT_HOME[0], MINE],
+    [
+      ["carried", 2, 0, 60],
+      ["carried", PREVIEW_ME, 0, 29],
+    ],
+  ],
+  flagDown: [
+    [["carried", 2, 0, 60], MINE],
+    [
+      ["dropped", 0, 24, 76],
+      ["carried", PREVIEW_ME, 0, 10],
+    ],
+  ],
+  flagScore: [[AT_HOME[0], ["carried", PREVIEW_ME, 0, 2]], AT_HOME],
+  flagScores: [[AT_HOME[0], MINE]],
+};
+
 const NUMBERS: Readonly<Record<SuitMoment, Partial<HudNumbers>>> = {
   play: {},
   team: { teamplay: true, fragLimit: 50 },
@@ -115,6 +150,12 @@ const NUMBERS: Readonly<Record<SuitMoment, Partial<HudNumbers>>> = {
   roundOver: { fragLimit: 10 },
   roundWatch: { fragLimit: 10, observing: 4, watched: 2 },
   roundScores: { fragLimit: 10, intermission: true },
+  flags: { fragLimit: 10, teamplay: true },
+  flagMine: { fragLimit: 10, teamplay: true },
+  flagsAway: { fragLimit: 10, teamplay: true },
+  flagDown: { fragLimit: 10, teamplay: true },
+  flagScore: { fragLimit: 10, teamplay: true },
+  flagScores: { fragLimit: 10, teamplay: true, intermission: true },
 };
 
 export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; match: MatchState } {
@@ -150,10 +191,22 @@ export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; matc
     ] as const;
     for (const [index, value] of told) hear({ name: "StatusValue", data: { index, value } });
   }
+  const flags = FLAGS[moment];
+  flags?.forEach((both, step) => {
+    const scored = moment === "flagScore" && step === 1;
+    hear({ name: "StatusValue", data: { index: FLAG_SLOTS.scores, value: scored ? 4 : 3 } });
+    hear({ name: "StatusValue", data: { index: FLAG_SLOTS.scores + 1, value: 2 } });
+    both.forEach(([state, carrier, seconds, place], team) => {
+      for (const [part, value] of [place, seconds, carrier, FLAG_STATES.indexOf(state)].entries())
+        hear({ name: "StatusValue", data: { index: FLAG_SLOTS.flags + team * 4 + 3 - part, value } });
+    });
+  });
   hear({ name: "Flashlight", data: { on: moment === "play", battery: moment === "play" ? 64 : 100 } });
   if (suit.numbers.teamplay) {
-    hear({ name: "TeamNames", data: { names: ["hgrunt", "scientist"] } });
-    for (const { index, model } of SUIT_PLAYERS) hear({ name: "TeamInfo", data: { player: index, team: model } });
+    const names = flags ? ["blue", "red"] : ["hgrunt", "scientist"];
+    hear({ name: "TeamNames", data: { names } });
+    for (const { index, model } of SUIT_PLAYERS)
+      hear({ name: "TeamInfo", data: { player: index, team: names[model === "hgrunt" ? 0 : 1]! } });
   }
   if (moment === "watch") hear({ name: "TeamInfo", data: { player: PREVIEW_ME, team: "" } });
   if (moment === "play" || moment === "team") {

@@ -9,6 +9,7 @@ import { KILLS_KEPT, type MatchState, type Player } from "../match/state";
 import { ammoWords, itemWords, weaponWords } from "./arsenal";
 import { type Cooldown, RELOAD_SLOT } from "./cannon";
 import { type HudNumbers, NO_NUMBERS } from "./client";
+import { type Flags, type FlagTeam, withFlags } from "./flags";
 import type { AmmoKind, SuitMessage } from "./messages";
 import { type Round, withRound } from "./round";
 
@@ -40,6 +41,8 @@ export type Suit = {
   cannon: Cooldown | null;
   /** The round, in a mode of ours that has them. */
   round: Round | null;
+  /** Both flags, in Capture the Flag. */
+  flags: Flags | null;
   pickups: readonly Pickup[];
   /** A team match's teams, by the names the server gives them, in its order. */
   teams: readonly string[];
@@ -57,6 +60,7 @@ export const initialSuit = (): Suit => ({
   reload: 0,
   cannon: null,
   round: null,
+  flags: null,
   pickups: [],
   teams: [],
   teamOf: {},
@@ -115,7 +119,8 @@ export function applySuit(suit: Suit, message: SuitMessage, now: number): Suit {
       const { index, value } = message.data;
       if (index === RELOAD_SLOT) return suit.reload === value ? suit : { ...suit, reload: value };
       const round = withRound(suit.round, index, value, now);
-      return round === suit.round ? suit : { ...suit, round };
+      const flags = withFlags(suit.flags, index, value, now);
+      return round === suit.round && flags === suit.flags ? suit : { ...suit, round, flags };
     }
     case "Flashlight":
       return withLight(suit, message.data);
@@ -141,7 +146,7 @@ export function withNumbers(suit: Suit, numbers: HudNumbers): Suit {
   return keys.every((key) => suit.numbers[key] === numbers[key]) ? suit : { ...suit, numbers };
 }
 
-/** Our servers' teams are named for the player models they wear (apps/server, games/hldm/options TEAMS). */
+/** Team Deathmatch's teams are named for the player models they wear (apps/server, games/hldm/modes TEAM_IDS). */
 const TEAM_WORDS: Readonly<Record<string, string>> = { hgrunt: "Soldiers", scientist: "Scientists" };
 
 export const teamWords = (team: string): string =>
@@ -149,7 +154,7 @@ export const teamWords = (team: string): string =>
 
 /**
  * A player's side in the terms the shared screens colour by: the server's first team is T's (amber here), its second
- * CT's (blue), and more teams than two have no colour. Where everyone plays alone, all are amber.
+ * CT's (blue), and in Capture the Flag blue and red. More teams than two have no colour. Where everyone plays alone, all are amber.
  */
 export function sideOf(suit: Pick<Suit, "teams" | "teamOf" | "numbers">, player: number): TeamName {
   const team = suit.teamOf[player];
@@ -159,13 +164,20 @@ export function sideOf(suit: Pick<Suit, "teams" | "teamOf" | "numbers">, player:
   return at === 0 ? "T" : at === 1 ? "CT" : "UNASSIGNED";
 }
 
+/** A side as Capture the Flag numbers its teams: the server's first is blue, its second red. */
+export const flagTeamOf = (side: TeamName | null): FlagTeam | null => (side === "T" ? 0 : side === "CT" ? 1 : null);
+
+/** "the soldiers", "the blue team". */
+const theTeam = (id: string): string =>
+  `the ${teamWords(id).toLowerCase()}${TEAM_WORDS[id.toLowerCase()] ? "" : " team"}`;
+
 /**
  * What the admin bar offers on Half-Life: no rounds to restart, and only a team match's own two teams to move players
  * between, by the names the server gives them.
  */
 export const suitBar = (teams: readonly string[]): BarGame => ({
   rounds: false,
-  teams: teams.slice(0, 2).map((id, i) => ({ id, side: i ? "CT" : "T", name: `the ${teamWords(id).toLowerCase()}` })),
+  teams: teams.slice(0, 2).map((id, i) => ({ id, side: i ? "CT" : "T", name: theTeam(id) })),
 });
 
 /** Puts each player's side and team in the state the shared screens read, for the players it has and `more`. */

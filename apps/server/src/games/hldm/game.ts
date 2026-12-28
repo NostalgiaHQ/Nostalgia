@@ -3,7 +3,7 @@ import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import type { Game, ModeInfo } from '../game.ts'
 import { mapGroups } from './maps.ts'
 import { type HldmMode, hldmMode, rulesFor } from './modes.ts'
-import { TEAMS } from './options.ts'
+import { teamsFor } from './options.ts'
 import type { HldmSettings } from './settings.ts'
 
 const mode = (id: HldmMode, text: string): ModeInfo => ({ id, name: MODE_NAMES[id], text, picture: id })
@@ -30,11 +30,13 @@ export const hldm = {
     mode('hlffa', 'Everyone for themselves'),
     mode('hltdm', 'Soldiers against scientists'),
     mode('hlinstagib', 'One hit kills'),
-    mode('hllms', 'One life a round')
+    mode('hllms', 'One life a round'),
+    mode('hlctf', 'Steal theirs, guard yours')
   ],
-  teams: (running: GameMode) => TEAMS.filter(team => team.id === 'SPEC' || running === 'hltdm'),
+  teams: (running: GameMode) => teamsFor(hldmMode(running)),
   mapGroups: (maps: readonly string[]) => mapGroups(maps),
   modeOf: (settings: HldmSettings) => settings.mode,
+  // The main process fits the maps to the mode as it checks the settings (config.ts).
   withMode: (settings: HldmSettings, next: GameMode) => {
     const mode = hldmMode(next)
     return { ...settings, mode, rules: rulesFor(settings.rules, settings.mode, mode) }

@@ -5,6 +5,7 @@
 
 $amber: #ffb62e;
 $blue: #8fd8ff;
+$red: #ff6b57;
 $pale: #ffd99a;
 $low: #ff6a4a;
 $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -64,12 +65,26 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
     font-family: $letters;
   }
 
+  // Capture the Flag's teams have colours of their own, which its announcer says aloud.
+  .suit[data-flags] {
+    --team-t: #{$blue};
+    --team-ct: #{$red};
+  }
+
+  .suit [data-team="blue"] {
+    --flag: #{$blue};
+  }
+
+  .suit [data-team="red"] {
+    --flag: #{$red};
+  }
+
   .t1 {
-    color: $amber;
+    color: var(--team-t);
   }
 
   .t2 {
-    color: $blue;
+    color: var(--team-ct);
   }
 
   // ---- Dials ----
@@ -412,6 +427,127 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
     &[data-warn] b {
       color: $low;
     }
+
+    &[data-team] b {
+      color: var(--flag);
+    }
+  }
+
+  // ---- Both flags on a line between the bases ----
+  .flagLine {
+    position: absolute;
+    inset-block-start: hud(60);
+    inset-inline-start: 50%;
+    inline-size: min(hud(420), 100cqw - hud(24));
+    block-size: hud(44);
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgb(20 12 0 / 72%) 10% 90%, transparent);
+
+    // The line, and a dot at each end for a base.
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 12%;
+      inset-block-start: 50%;
+      block-size: hud(2);
+      background: linear-gradient(90deg, $blue, rgb(255 182 46 / 45%) 25% 75%, $red);
+    }
+
+    &::after {
+      inset-inline: calc(12% - #{hud(6)});
+      block-size: hud(12);
+      margin-block-start: hud(-5);
+      background:
+        radial-gradient(circle closest-side, $blue 92%, transparent) left / hud(12) 100% no-repeat,
+        radial-gradient(circle closest-side, $red 92%, transparent) right / hud(12) 100% no-repeat;
+    }
+
+    span {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 50%;
+      inset-inline-start: calc(12% + 76% * var(--place));
+      inline-size: hud(32);
+      block-size: hud(32);
+      transform: translate(-50%, -68%);
+      transition: inset-inline-start 0.3s linear;
+    }
+  }
+
+  .sign {
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    color: var(--flag);
+    fill: currentcolor;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    filter: drop-shadow(0 0 hud(4) color-mix(in srgb, var(--flag) 60%, transparent));
+
+    circle {
+      fill: none;
+      stroke-width: 2.2;
+    }
+
+    &[data-state="carried"] .cloth {
+      fill-opacity: 0;
+    }
+
+    &[data-state="dropped"] g {
+      transform: rotate(62deg);
+      transform-origin: 50% 83%;
+    }
+  }
+
+  // ---- What a carrier sees until the flag is gone ----
+  .carryEdge {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 hud(110) hud(12) color-mix(in srgb, var(--flag) 62%, transparent);
+    pointer-events: none;
+  }
+
+  .carryLine {
+    position: absolute;
+    inset-block-end: hud(20);
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: center;
+    gap: hud(14);
+    margin: 0;
+    padding: hud(8) hud(22) hud(8) hud(14);
+    transform: translateX(-50%);
+    border-block-end: hud(2) solid var(--flag);
+    background: rgb(20 12 0 / 74%);
+    color: var(--flag);
+    font: 600 hud(19)/1.25 #{$letters};
+    white-space: nowrap;
+
+    svg {
+      flex: none;
+      inline-size: hud(32);
+      block-size: hud(32);
+    }
+
+    small {
+      display: block;
+      font-size: hud(14);
+      color: $pale;
+    }
+
+    kbd {
+      font: inherit;
+      color: #fff;
+    }
+  }
+
+  .suit[data-carrying] .strip {
+    inset-block-end: hud(96);
+  }
+
+  .suit[data-flags] .bandUnder {
+    inset-block-start: hud(116);
   }
 
   // Upright on a phone there is no room beside them: the kill feed starts under the lamps, and the words under that.
@@ -420,7 +556,12 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
       inset-block-start: max(hud(90), var(--corner-taken, #{hud(90)}));
     }
 
-    .bandUnder {
+    .flagLine ~ .feed ol {
+      inset-block-start: max(hud(110), var(--corner-taken, #{hud(110)}));
+    }
+
+    .bandUnder,
+    .suit[data-flags] .bandUnder {
       inset-block-start: hud(190);
     }
   }
@@ -601,6 +742,19 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
       inset-block-end: hud(108);
     }
 
+    .carryLine {
+      inset-block-end: hud(108);
+      font-size: hud(16);
+    }
+
+    .suit[data-carrying] .strip {
+      inset-block-end: hud(172);
+    }
+
+    .suit[data-carrying] .dials {
+      margin-block-start: hud(120);
+    }
+
     .dials {
       gap: hud(6);
       margin-block-start: hud(56);
@@ -617,6 +771,26 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .carryEdge {
+      animation: suit-breathe 1.6s ease-in-out infinite alternate;
+    }
+
+    .sign[data-state="carried"] {
+      animation: suit-beat 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes suit-breathe {
+      to {
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes suit-beat {
+      to {
+        opacity: 0.45;
+      }
+    }
+
     .pickups li {
       animation: suit-pickup 0.2s ease-out;
     }
