@@ -27,6 +27,8 @@ export const decodeSuit = {
   AmmoPickup: (r: MessageReader) => ({ type: r.byte(), count: r.byte() }),
   WeapPickup: (r: MessageReader) => ({ id: r.byte() }),
   ItemPickup: (r: MessageReader) => ({ item: r.string() }),
+  /** A number from a plugin, by its slot. */
+  StatusValue: (r: MessageReader) => ({ index: r.byte(), value: r.short() }),
   Flashlight: (r: MessageReader) => ({ on: r.byte() !== 0, battery: r.byte() }),
   FlashBat: (r: MessageReader) => ({ battery: r.byte() }),
   /** The teams of a team match, in the server's order. */

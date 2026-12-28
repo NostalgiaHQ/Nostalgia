@@ -9,6 +9,7 @@ import { MatchStore, Store } from "../match/store";
 import { AMBER, inAmber } from "./amber";
 import { ammoDials, pictureList, strip } from "./arsenal";
 import { lookAt, suitListeners } from "./attach";
+import { type Cooldown, followCannon, RELOAD_SLOT, timesCannon } from "./cannon";
 import { type HudNumbers, NO_NUMBERS, readNumbers, suitClient } from "./client";
 import { routeSuitKey, type SuitKeys } from "./keys";
 import { decodeSuit } from "./messages";
@@ -37,6 +38,7 @@ function match(numbers: Partial<HudNumbers> = {}) {
   let now = 1000;
   const changed: string[] = [];
   const hud = { ...NO_NUMBERS, ...numbers };
+  const cannon = followCannon();
   const listeners = suitListeners({
     store,
     suit,
@@ -49,9 +51,9 @@ function match(numbers: Partial<HudNumbers> = {}) {
     hudText: (b) => new TextDecoder().decode(b),
     now: () => now,
   });
-  const look = (change: Partial<HudNumbers> = {}) => {
+  const look = (change: Partial<HudNumbers> = {}, left = 0) => {
     Object.assign(hud, change);
-    lookAt({ read: () => ({ ...hud }) }, store, suit);
+    lookAt({ read: () => ({ ...hud }), cannonWait: () => left }, store, suit, cannon, now);
   };
   look();
   return {
@@ -185,6 +187,73 @@ describe("weapons and ammunition", () => {
 
   it("finds the game's pictures by the name of their file", () => {
     expect(pictureList("weapon_9mmAR")).toBe("weapon_9mmar");
+  });
+});
+
+describe("the tau cannon in Instagib", () => {
+  const GAUSS = weapon("weapon_gauss", 7, 100, 3, 1, 9);
+  const armed = (reload?: number) => {
+    const m = match();
+    for (const w of [GAUSS, CROWBAR]) m.send("WeaponList", w);
+    m.send("AmmoX", 7, 100);
+    m.send("CurWeapon", 1, 9, 255);
+    if (reload !== undefined) m.send("StatusValue", RELOAD_SLOT, short(reload));
+    return m;
+  };
+
+  it("keeps its dial where the game has its own rules, and no wait is followed", () => {
+    const m = armed();
+    m.look({}, 180);
+    expect(m.suit.get().cannon).toBeNull();
+    expect(ammoDials(m.suit.get()).main).toMatchObject({ value: 100 });
+  });
+
+  it("has the ring in place of the dial, for the cannon and not the crowbar", () => {
+    const m = armed(1000);
+    expect(timesCannon(m.suit.get())).toBe(true);
+    expect(ammoDials(m.suit.get())).toEqual({ main: null, second: null });
+    m.send("CurWeapon", 1, 1, 255);
+    expect(timesCannon(m.suit.get())).toBe(false);
+  });
+
+  it("waits a whole second from the shot, before the server has said so", () => {
+    const m = armed(1000);
+    m.look({}, 170);
+    expect(m.suit.get().cannon).toEqual({ from: 970, until: 1970 });
+  });
+
+  /** Each wait seen in turn, for looks of [the page's time, what is left]. */
+  const follow = (...looks: [now: number, left: number][]) => {
+    const cannon = followCannon();
+    return [...new Set(looks.map(([now, left]) => cannon(left, 1000, now)))].filter((wait) => wait !== null);
+  };
+  const wait = (from: number): Cooldown => ({ from, until: from + 1000 });
+
+  it("runs on undisturbed while the server agrees, however late it answers", () => {
+    // 90 ms to the server and back, then 300 ms, when the game's own pause is over first.
+    expect(follow([1000, 200], [1060, 140], [1120, 880], [1500, 510], [1900, 100], [1990, 10], [2050, 0])).toEqual([
+      wait(1000),
+    ]);
+    expect(follow([1000, 200], [1190, 10], [1250, 0], [1310, 690], [1950, 50], [2010, 0])).toEqual([wait(1000)]);
+  });
+
+  it("isn't disturbed by a slow computer, whose frames are looked at again and again", () => {
+    expect(
+      follow([1000, 200], [1060, 200], [1300, 200], [1360, 900], [1600, 900], [1700, 600], [1960, 600], [2100, 50]),
+    ).toEqual([wait(1000)]);
+  });
+
+  it("takes no small rise for a shot, and no shot for lost that was first seen late", () => {
+    expect(follow([1000, 200], [1100, 900], [2000, 0], [2060, 60], [2120, 0])).toEqual([wait(1000)]);
+    expect(follow([3000, 0], [3140, 60], [3200, 800])).toEqual([wait(3000)]);
+  });
+
+  it("starts again with the next shot, and follows a wait the server sets differently", () => {
+    expect(follow([1000, 200], [1500, 500], [1990, 60], [2010, 190], [2100, 900])).toEqual([wait(1000), wait(2000)]);
+    // Taking the cannon in hand takes half a second.
+    expect(follow([5000, 500], [5060, 440])).toEqual([wait(4500)]);
+    // A charged shot: only the server's answer tells of it.
+    expect(follow([7000, 0], [7100, 930])).toEqual([wait(7030)]);
   });
 });
 
@@ -421,7 +490,7 @@ describe("being alive", () => {
   it("has a preview of every moment", () => {
     for (const moment of Object.keys(SUIT_MOMENTS) as SuitMoment[]) {
       const { suit, match: state } = previewSuit(moment, 0);
-      expect(strip(suit).length, moment).toBeGreaterThan(3);
+      expect(strip(suit).length, moment).toBeGreaterThan(moment === "instagib" ? 1 : 3);
       expect(board(SUIT_PLAYERS, state, suit).teams.length, moment).toBe(suit.numbers.teamplay ? 2 : 1);
       expect(state.chat, moment).toHaveLength(1);
     }

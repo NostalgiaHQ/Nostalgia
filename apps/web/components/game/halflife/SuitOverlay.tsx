@@ -29,6 +29,7 @@ import { useChatBox } from "../overlay/useChatBox";
 import { useHudSize } from "../overlay/useHudSize";
 import { useMe } from "../overlay/useMe";
 import { VoteKick } from "../overlay/VoteKick";
+import { CannonRing } from "./SuitCannon";
 import { SuitBoard, SuitClock } from "./SuitBoard";
 import { Ammunition, Vitals } from "./SuitDials";
 import { Pickups, WeaponStrip } from "./SuitWeapons";
@@ -195,6 +196,7 @@ export function SuitOverlay(props: Props) {
             <StatusLine store={store} players={link.players} />
             {alive && <Vitals store={store} suit={suit} />}
           </div>
+          {alive && !scores && <CannonRing suit={suit} />}
           {alive && <WeaponStrip suit={suit} pictures={link} />}
           {alive && (
             <div className={css.right}>

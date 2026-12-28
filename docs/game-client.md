@@ -625,6 +625,9 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
   carried, what the server hides, the time left. A client without our functions keeps Half-Life's own HUD.
 - **The clock and the frags to win** need the server to put `mp_timelimit` and `mp_fraglimit` in its info. Xash3D doesn't do
   that itself, so Nostalgia Server does (`ruleCvars`); on other servers the HUD shows neither.
+- **Instagib's ring** round the crosshair (`cannon.ts`, `SuitCannon.tsx`) closes as the tau cannon gets ready. The mode's
+  plugin sends how long that takes (StatusValue slot 139), and the client says what is left (`native/cannon.cpp`). A shot
+  shows at once, from the player's own prediction; the server's answer corrects it.
 - **Weapon pictures** are the game's own sprites in the suit's amber (`amber.ts`).
 - **Without a server:** `/dev/suit?moment=…` in development shows each moment of a match over a still picture.
 

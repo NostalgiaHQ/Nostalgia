@@ -1,5 +1,6 @@
 // Half-Life's weapons in words, and what the suit's HUD shows of the ones carried (design/half-life-hud.html, option C):
 // the strip at the bottom, one weapon a slot, and the ammunition dials. Pure, so each rule is tested.
+import { timesCannon } from "./cannon";
 import type { Suit, Weapon } from "./state";
 
 type Words = {
@@ -112,10 +113,13 @@ export type Dial = { value: number; label: string; fill: number };
 
 const part = (value: number, of: number) => (of > 0 ? Math.min(1, Math.max(0, value / of)) : 0);
 
-/** The dials for the weapon in hand: what its next shots come from, and its second ammunition. */
+/**
+ * The dials for the weapon in hand: what its next shots come from, and its second ammunition. None for a cannon that
+ * never runs dry, whose ring round the crosshair says when it fires.
+ */
 export function ammoDials(suit: Suit): { main: Dial | null; second: Dial | null } {
   const weapon = suit.weapons[suit.active];
-  if (!weapon) return { main: null, second: null };
+  if (!weapon || timesCannon(suit)) return { main: null, second: null };
   const carried = rounds(suit, weapon.ammo?.type);
   const clip = suit.clips[weapon.id] ?? -1;
   const main: Dial | null =

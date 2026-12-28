@@ -6,6 +6,7 @@ import { parseAnnouncement } from "../match/announce";
 import type { MessageName } from "../match/messages";
 import { apply, initialState, type MatchState, withAnnouncement, withChat } from "../match/state";
 import { VOTE_KICK_SLOTS } from "../match/voteKick";
+import { RELOAD_SLOT } from "./cannon";
 import { type HudNumbers, NO_NUMBERS } from "./client";
 import type { AmmoKind, SuitMessage } from "./messages";
 import { applySuit, chatDraft, initialSuit, sideOf, type Suit, withDeath, withNumbers, withSides } from "./state";
@@ -20,6 +21,7 @@ export const SUIT_MOMENTS = {
   scores: "Scoreboard",
   teamScores: "Team scoreboard",
   shout: "Announcement",
+  instagib: "Instagib",
 } as const;
 export type SuitMoment = keyof typeof SUIT_MOMENTS;
 export const isSuitMoment = (value: unknown): value is SuitMoment =>
@@ -89,6 +91,7 @@ const NUMBERS: Readonly<Record<SuitMoment, Partial<HudNumbers>>> = {
   scores: { intermission: true },
   teamScores: { intermission: true, teamplay: true, fragLimit: 50 },
   shout: {},
+  instagib: { fragLimit: 50, weaponBits: bits(1, 9) },
 };
 
 export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; match: MatchState } {
@@ -107,6 +110,12 @@ export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; matc
   for (const [i, type] of [1, 3, 2].entries()) hear({ name: "AmmoX", data: { type, count: counts[i]! } });
   if (!empty) for (const type of [4, 5, 7, 12]) hear({ name: "AmmoX", data: { type, count: 5 * type } });
   hear({ name: "CurWeapon", data: { state: 1, id: 4, clip: empty ? 0 : 38 } });
+  if (moment === "instagib") {
+    hear({ name: "CurWeapon", data: { state: 1, id: 9, clip: -1 } });
+    hear({ name: "StatusValue", data: { index: RELOAD_SLOT, value: 1000 } });
+    // Just fired.
+    suit = { ...suit, cannon: { from: now, until: now + 1000 } };
+  }
   hear({ name: "Flashlight", data: { on: moment === "play", battery: moment === "play" ? 64 : 100 } });
   if (suit.numbers.teamplay) {
     hear({ name: "TeamNames", data: { names: ["hgrunt", "scientist"] } });

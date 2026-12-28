@@ -7,6 +7,7 @@ import { chatSpans } from "../match/chat";
 import type { TeamName } from "../match/messages";
 import { KILLS_KEPT, type MatchState, type Player } from "../match/state";
 import { ammoWords, itemWords, weaponWords } from "./arsenal";
+import { type Cooldown, RELOAD_SLOT } from "./cannon";
 import { type HudNumbers, NO_NUMBERS } from "./client";
 import type { AmmoKind, SuitMessage } from "./messages";
 
@@ -32,6 +33,10 @@ export type Suit = {
   /** The weapon in hand, 0 for none. */
   active: number;
   light: { on: boolean; battery: number };
+  /** How long the tau cannon takes after a shot, in milliseconds, in a mode of ours that sets it; 0 in the others. */
+  reload: number;
+  /** Its last wait, where a mode sets one. */
+  cannon: Cooldown | null;
   pickups: readonly Pickup[];
   /** A team match's teams, by the names the server gives them, in its order. */
   teams: readonly string[];
@@ -46,6 +51,8 @@ export const initialSuit = (): Suit => ({
   ammo: {},
   active: 0,
   light: { on: false, battery: 100 },
+  reload: 0,
+  cannon: null,
   pickups: [],
   teams: [],
   teamOf: {},
@@ -100,6 +107,10 @@ export function applySuit(suit: Suit, message: SuitMessage, now: number): Suit {
     }
     case "ItemPickup":
       return withPickup(suit, { text: itemWords(message.data.item) }, now);
+    case "StatusValue": {
+      const { index, value } = message.data;
+      return index !== RELOAD_SLOT || suit.reload === value ? suit : { ...suit, reload: value };
+    }
     case "Flashlight":
       return withLight(suit, message.data);
     case "FlashBat":

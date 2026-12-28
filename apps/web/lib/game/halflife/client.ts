@@ -69,6 +69,8 @@ export type SuitClient = {
   /** Has the game stop drawing what the page draws. */
   take(): void;
   read(): HudNumbers;
+  /** Milliseconds until the tau cannon can fire, 0 when it can. */
+  cannonWait(): number;
 };
 
 /** Undefined for a client that isn't our build. */
@@ -79,6 +81,7 @@ export function suitClient(rt: EngineRuntime): SuitClient | undefined {
   };
   const take = of("Nostalgia_TakeHud");
   const read = of("Nostalgia_ReadHud");
+  const cannonWait = of("Nostalgia_CannonWait");
   if (!take || !read) return undefined;
   return {
     take: () => void take(),
@@ -86,5 +89,6 @@ export function suitClient(rt: EngineRuntime): SuitClient | undefined {
       const at = read();
       return readNumbers(heap(rt), at);
     },
+    cannonWait: () => cannonWait?.() ?? 0,
   };
 }

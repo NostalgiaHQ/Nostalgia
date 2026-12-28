@@ -144,6 +144,51 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
     --suit: #{$low};
   }
 
+  // ---- The tau cannon's wait, round the crosshair ----
+  .aim {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: hud(64);
+    block-size: hud(64);
+    transform: translate(-50%, -50%);
+    color: $amber;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 5;
+    filter: drop-shadow(0 0 hud(3) #000);
+  }
+
+  .aimRing {
+    stroke-dasharray: 1;
+    animation: suit-close 1s linear backwards;
+  }
+
+  .aimDot {
+    fill: currentcolor;
+    stroke: none;
+    animation: suit-wait 1s step-end backwards;
+  }
+
+  // It says when to fire, so it stays with reduced motion: the ring then comes back whole, at once.
+  @media (prefers-reduced-motion: reduce) {
+    .aimRing {
+      animation-timing-function: step-end;
+    }
+  }
+
+  @keyframes suit-close {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes suit-wait {
+    from {
+      opacity: 0.35;
+    }
+  }
+
   .light {
     display: grid;
     gap: hud(4);

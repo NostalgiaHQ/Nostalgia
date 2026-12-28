@@ -14,6 +14,7 @@ import { takeRotation } from "../match/rotation";
 import { initialState, withAnnouncement, withChat } from "../match/state";
 import { MatchStore, Store } from "../match/store";
 import { inAmber } from "./amber";
+import { followCannon } from "./cannon";
 import { suitClient, type SuitClient } from "./client";
 import { decodeSuit, type SuitMessage } from "./messages";
 import { applySuit, chatDraft, initialSuit, sideOf, type Suit, withDeath, withNumbers, withSides } from "./state";
@@ -24,7 +25,7 @@ export type SuitLink = Pick<
   "store" | "players" | "frames" | "command" | "hooked" | "image" | "model" | "hud"
 > & {
   suit: Store<Suit>;
-  /** Reads the client's own numbers into the suit: the open weapon list, the time left, who is watched. */
+  /** Reads the client's own numbers into the suit: the open weapon list, the time left, who is watched, the cannon. */
   look(): void;
   /** Forgets the match, as the server changes map. */
   reset(): void;
@@ -109,10 +110,20 @@ export function suitListeners({ store, suit, chat, rotate, hudText, now = Date.n
   return listeners;
 }
 
-/** The client's numbers, read into the suit; the sides follow the game's mode, which one of them is. */
-export function lookAt(client: Pick<SuitClient, "read">, store: MatchStore, suit: Store<Suit>): void {
+/** The client's numbers and the cannon's wait, read into the suit; the sides follow the game's mode, which one of them is. */
+export function lookAt(
+  client: Pick<SuitClient, "read" | "cannonWait">,
+  store: MatchStore,
+  suit: Store<Suit>,
+  cannon: ReturnType<typeof followCannon>,
+  now = Date.now(),
+): void {
   const { teamplay } = suit.get().numbers;
-  suit.update((s) => withNumbers(s, client.read()));
+  suit.update((s) => {
+    const next = withNumbers(s, client.read());
+    const wait = next.reload > 0 ? cannon(client.cannonWait(), next.reload, now) : null;
+    return wait === next.cannon ? next : { ...next, cannon: wait };
+  });
   if (suit.get().numbers.teamplay !== teamplay) store.update((s) => withSides(s, suit.get()));
 }
 
@@ -143,7 +154,8 @@ export function attachSuit(booted: Booted, rotate: (map: string) => void): SuitL
   });
   const hooks = hookUserMessages(runtime, listeners, (error) => console.warn("[game] HUD message:", error));
   client.take();
-  const look = () => lookAt(client, store, suit);
+  const cannon = followCannon();
+  const look = () => lookAt(client, store, suit, cannon);
   look();
   const read = async (path: string) => readGameFile(path);
   const pictures = picturesFrom(read, blobUrl, "valve");
