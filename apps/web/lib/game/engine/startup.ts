@@ -147,8 +147,9 @@ export function joinCommands({
     `hud_scale ${hudScale(pixelRatio, hudSize)}`,
     `name "${name}"`,
     // Tells server plugins that our HUD draws their notices, so they can leave theirs out for us (Nostalgia Server's
-    // Zombie Plague does). Keys starting with "_" stay on the server; other players never see them.
-    ...(cstrike ? ["setinfo _hud web"] : []),
+    // Zombie Plague does) or name its keys (its admins' F2). Keys starting with "_" stay on the server; other players
+    // never see them.
+    "setinfo _hud web",
     // How Nostalgia Server's admin plugin knows us again (lib/game/adminKey): only its letters, so it can't end the
     // command.
     ...(adminKey && /^[\w-]+$/.test(adminKey) ? [`setinfo _oa "${adminKey}"`] : []),

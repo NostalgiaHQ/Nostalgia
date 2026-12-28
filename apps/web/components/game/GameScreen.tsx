@@ -20,6 +20,7 @@ import { type LeftBy, leftBy, menuNote } from "@/lib/game/gameMenu";
 import { initialState } from "@/lib/game/match/state";
 import { pauseEsc } from "@/lib/game/match/keys";
 import { attachMatch, type MatchLink } from "@/lib/game/match/attach";
+import { attachSuit, type SuitLink } from "@/lib/game/halflife/attach";
 import { type Chime, prepareChime } from "@/lib/game/chime";
 import { holdEsc, holdKey, type MapWatch, watchNextMap } from "@/lib/game/mapChange";
 import {
@@ -48,6 +49,8 @@ import { GameMenu, type GameMenuExtras, type MenuPick } from "./GameMenu";
 import { EndWindow } from "./EndWindow";
 import { LoadingBackdrop, LoadingView } from "./LoadingView";
 import { radarOf } from "./mapArt";
+import { SuitLive } from "./halflife/SuitLive";
+import { SuitOverlay } from "./halflife/SuitOverlay";
 import { GameOverlay } from "./overlay/GameOverlay";
 import { PlayStart } from "./setup/PlayStart";
 import css from "./GameScreen.module.scss";
@@ -158,6 +161,8 @@ export function GameScreen({
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | undefined>(undefined);
   const [match, setMatch] = useState<MatchLink | undefined>(undefined);
+  // The same for Half-Life, whose screens are its own.
+  const [suit, setSuit] = useState<SuitLink | undefined>(undefined);
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [status, setStatus] = useState(initial);
   const [paused, setPaused] = useState(false);
@@ -263,6 +268,7 @@ export function GameScreen({
       link.close();
     };
     let linked: MatchLink | undefined;
+    let worn: SuitLink | undefined;
     joinServer({
       mod,
       canvas: canvas.current,
@@ -284,13 +290,23 @@ export function GameScreen({
       },
       look: look.current,
       onMapChange: (step, target) => {
-        if (step === "started") linked?.store.update(initialState);
+        if (step === "started") {
+          linked?.store.update(initialState);
+          worn?.reset();
+        }
         onMapChange(step, target);
       },
       onLine: process.env.NODE_ENV === "development" ? (line) => console.debug("[engine]", line) : undefined,
       onStarted: (booted, rotate) => {
-        // The page's in-game screens are Counter-Strike's. Half-Life keeps its own HUD, menus and scoreboard.
-        if (mod !== "cstrike") return;
+        if (mod === "valve") {
+          worn = attachSuit(booted, rotate);
+          if (process.env.NODE_ENV === "development") {
+            console.debug("[suit] hooked", worn?.hooked.join(" ") ?? "nothing: this client keeps its own HUD");
+            (window as unknown as { __nostalgiaSuit?: SuitLink }).__nostalgiaSuit = worn;
+          }
+          setSuit(worn);
+          return;
+        }
         linked = attachMatch(booted, rotate);
         if (process.env.NODE_ENV === "development") {
           console.debug("[match] hooked", linked.hooked.join(" "));
@@ -407,7 +423,7 @@ export function GameScreen({
   // Esc pauses; the engine never sees it. With our in-game screens on, their key handler does this, since Esc first
   // closes a screen of ours.
   useEffect(() => {
-    if (match) return;
+    if (match || suit) return;
     const onKey = (e: KeyboardEvent) => {
       const esc = pauseEsc(e.code, e.type, e.repeat);
       if (!esc || phase.kind !== "playing") return;
@@ -417,7 +433,7 @@ export function GameScreen({
     };
     window.addEventListener("keydown", onKey, { capture: true });
     return () => window.removeEventListener("keydown", onKey, { capture: true });
-  }, [match, phase.kind]);
+  }, [match, suit, phase.kind]);
 
   // Full screen ended without our Full screen button or Alt+Enter: by Esc where the browser keeps it, or by holding it
   // down where it doesn't. The player was after a menu, or on their way out: the menu has both, and says why.
@@ -541,6 +557,20 @@ export function GameScreen({
           portraits={pictures}
         />
       )}
+      {phase.kind === "playing" && suit && (
+        <SuitOverlay
+          link={suit}
+          serverName={server.name}
+          map={map}
+          paused={paused}
+          onPause={toggleMenu}
+          adminAsk={adminAsk}
+          onResume={backToGame}
+          fps={fps}
+          onFps={onFps}
+          pictures={pictures}
+        />
+      )}
       {(phase.kind === "loading" || phase.kind === "full" || phase.kind === "waiting") && (
         <LoadingView
           server={server}
@@ -583,7 +613,8 @@ export function GameScreen({
           leaveTo={exit.label}
           fullscreenKeys={fullscreenKeys()}
           onPick={onMenu}
-          store={match?.store}
+          store={(match ?? suit)?.store}
+          live={suit && <SuitLive link={suit} />}
           picture={picture}
           onPicture={onPicture}
           back={menuBack}

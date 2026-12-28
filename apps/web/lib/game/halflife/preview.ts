@@ -1,0 +1,142 @@
+// Made-up moments of a Half-Life match for the suit's preview (/dev/suit): the server's messages and the client's
+// numbers that bring the HUD to each. Pure, so each moment is tested.
+import type { PlayerInfo } from "../engine/players";
+import { ADMIN_SLOT } from "../match/admin";
+import { parseAnnouncement } from "../match/announce";
+import type { MessageName } from "../match/messages";
+import { apply, initialState, type MatchState, withAnnouncement, withChat } from "../match/state";
+import { VOTE_KICK_SLOTS } from "../match/voteKick";
+import { type HudNumbers, NO_NUMBERS } from "./client";
+import type { AmmoKind, SuitMessage } from "./messages";
+import { applySuit, chatDraft, initialSuit, sideOf, type Suit, withDeath, withNumbers, withSides } from "./state";
+
+export const SUIT_MOMENTS = {
+  play: "Free for all",
+  team: "Team match",
+  select: "Choosing a weapon",
+  low: "Hurt and empty",
+  down: "Killed",
+  watch: "Spectating",
+  scores: "Scoreboard",
+  teamScores: "Team scoreboard",
+  shout: "Announcement",
+} as const;
+export type SuitMoment = keyof typeof SUIT_MOMENTS;
+export const isSuitMoment = (value: unknown): value is SuitMoment =>
+  typeof value === "string" && Object.hasOwn(SUIT_MOMENTS, value);
+
+export const PREVIEW_ME = 1;
+const player = (index: number, name: string, ping: number, model: string, bot = false): PlayerInfo => ({
+  index,
+  name,
+  ping,
+  loss: 0,
+  me: index === PREVIEW_ME,
+  spectator: false,
+  model,
+  bot,
+});
+export const SUIT_PLAYERS: PlayerInfo[] = [
+  player(1, "Gordon", 24, "hgrunt"),
+  player(2, "Barney", 31, "scientist"),
+  player(3, "Gina", 47, "hgrunt"),
+  player(4, "Dr. Kleiner", 38, "scientist", true),
+  player(5, "Otis", 55, "hgrunt"),
+];
+const SCORES = [
+  [1, 18, 11],
+  [2, 21, 9],
+  [3, 14, 12],
+  [4, 9, 15],
+  [5, 6, 17],
+] as const;
+
+const kind = (type: number, max: number): AmmoKind => ({ type, max });
+/** The game's weapons, as its server lists them (dlls/, ItemInfo). */
+const WEAPONS: readonly [
+  id: number,
+  name: string,
+  slot: number,
+  position: number,
+  ammo?: AmmoKind,
+  second?: AmmoKind,
+][] = [
+  [1, "weapon_crowbar", 0, 0],
+  [2, "weapon_9mmhandgun", 1, 0, kind(1, 250)],
+  [3, "weapon_357", 1, 1, kind(2, 36)],
+  [4, "weapon_9mmAR", 2, 0, kind(1, 250), kind(3, 10)],
+  [6, "weapon_crossbow", 2, 2, kind(4, 50)],
+  [7, "weapon_shotgun", 2, 1, kind(5, 125)],
+  [8, "weapon_rpg", 3, 0, kind(6, 5)],
+  [9, "weapon_gauss", 3, 1, kind(7, 100)],
+  [10, "weapon_egon", 3, 2, kind(7, 100)],
+  [11, "weapon_hornetgun", 3, 3, kind(8, 8)],
+  [12, "weapon_handgrenade", 4, 0, kind(9, 10)],
+  [13, "weapon_tripmine", 4, 2, kind(10, 5)],
+  [14, "weapon_satchel", 4, 1, kind(11, 5)],
+  [15, "weapon_snark", 4, 3, kind(12, 15)],
+];
+
+const bits = (...ids: number[]) => ids.reduce((all, id) => all | (1 << id), 1 << 31);
+
+const NUMBERS: Readonly<Record<SuitMoment, Partial<HudNumbers>>> = {
+  play: {},
+  team: { teamplay: true, fragLimit: 50 },
+  select: { selecting: 6 },
+  low: { fragLimit: 0, secondsLeft: null },
+  down: {},
+  watch: { observing: 4, watched: 2 },
+  scores: { intermission: true },
+  teamScores: { intermission: true, teamplay: true, fragLimit: 50 },
+  shout: {},
+};
+
+export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; match: MatchState } {
+  let suit = withNumbers(initialSuit(), {
+    ...NO_NUMBERS,
+    weaponBits: bits(1, 2, 3, 4, 6, 7, 9, 15),
+    secondsLeft: 402,
+    fragLimit: 30,
+    ...NUMBERS[moment],
+  });
+  const hear = (message: SuitMessage) => (suit = applySuit(suit, message, now));
+  for (const [id, name, slot, position, ammo = null, second = null] of WEAPONS)
+    hear({ name: "WeaponList", data: { id, name, slot, position, ammo, second } });
+  const empty = moment === "low";
+  const counts = empty ? [0, 0, 0] : [150, 4, 12];
+  for (const [i, type] of [1, 3, 2].entries()) hear({ name: "AmmoX", data: { type, count: counts[i]! } });
+  if (!empty) for (const type of [4, 5, 7, 12]) hear({ name: "AmmoX", data: { type, count: 5 * type } });
+  hear({ name: "CurWeapon", data: { state: 1, id: 4, clip: empty ? 0 : 38 } });
+  hear({ name: "Flashlight", data: { on: moment === "play", battery: moment === "play" ? 64 : 100 } });
+  if (suit.numbers.teamplay) {
+    hear({ name: "TeamNames", data: { names: ["hgrunt", "scientist"] } });
+    for (const { index, model } of SUIT_PLAYERS) hear({ name: "TeamInfo", data: { player: index, team: model } });
+  }
+  if (moment === "watch") hear({ name: "TeamInfo", data: { player: PREVIEW_ME, team: "" } });
+  if (moment === "play" || moment === "team") {
+    hear({ name: "AmmoPickup", data: { type: 4, count: 5 } });
+    hear({ name: "ItemPickup", data: { item: "item_longjump" } });
+  }
+
+  let match = initialState();
+  const send = <N extends MessageName>(name: N, data: unknown) =>
+    (match = apply(match, { name, data } as Parameters<typeof apply>[1], now));
+  for (const [index, frags, deaths] of SCORES) send("ScoreInfo", { player: index, frags, deaths, teamId: 0 });
+  send("Health", { health: moment === "down" ? 0 : moment === "watch" ? 1 : empty ? 14 : 72 });
+  send("Battery", { armor: empty ? 0 : 45 });
+  send("StatusValue", { index: ADMIN_SLOT, value: moment === "watch" ? 1 : 0 });
+  send("StatusValue", { index: VOTE_KICK_SLOTS.state, value: 1 });
+  match = withSides(match, suit);
+  match = withDeath(match, { killer: 2, victim: 5, weapon: "gauss" }, now);
+  match = withDeath(match, { killer: 1, victim: 4, weapon: "9mmAR" }, now);
+  if (moment === "down") match = withDeath(match, { killer: 2, victim: 1, weapon: "crossbow" }, now);
+  const said = chatDraft(
+    { sender: 3, text: "\u0002Gina: the crossbow is back up top\n" },
+    (index) => SUIT_PLAYERS.find((p) => p.index === index)?.name,
+    (index) => sideOf(suit, index),
+  );
+  if (said) match = withChat(match, said, now);
+  const shout = moment === "shout" ? parseAnnouncement("Gordon: Godlike!") : null;
+  if (shout) match = withAnnouncement(match, shout, now);
+  return { suit, match };
+}
