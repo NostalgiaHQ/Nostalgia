@@ -2,8 +2,8 @@
 
 One repository for Nostalgia Game Server (`apps/server`: the desktop app and the Docker image that host
 Counter-Strike 1.6 servers) and the Nostalgia website, which lists those servers and lets people join them from the
-browser. Theme: the glass look (`design/server-glass.html`); Counter-Strike's in-match screens keep the Retro Panel. The work the server app has
-to do to fit in is tracked in `index-todo.html`. Rules for changing the code are in [AGENTS.md](../AGENTS.md).
+browser. Theme: the glass look (`design/server-glass.html`); Counter-Strike's in-match screens keep the Retro Panel. Rules
+for changing the code are in [AGENTS.md](../AGENTS.md).
 
 ## Layout
 
