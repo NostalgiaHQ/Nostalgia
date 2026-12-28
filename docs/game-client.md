@@ -732,7 +732,7 @@ What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl
   engine repeats "Verifying and downloading resources…" in one synchronous loop, about 835 times in 38 s, leaking
   memory until it aborts (OOM). Throwing from its print hook or re-entering it doesn't stop the loop, so it must
   never start: the downloader fills gaps (slowly, about 2 s per file, and uncached), and the manifest should list
-  every precached file (index-todo G8). `engine/resourceCheck.ts` names the missing files if it happens anyway.
+  every precached file. `engine/resourceCheck.ts` names the missing files if it happens anyway.
 - **Test the engine in headless Chrome with software WebGL** (`--use-angle=swiftshader
   --enable-unsafe-swiftshader`): GPU memory becomes ordinary memory that `ps` sees and macOS can swap.
 
@@ -742,7 +742,7 @@ What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl
   `navigator.connection.saveData` is on or the connection is 2G.
 - **Play pressed:** downloads start at once. The guest notice and Log in sit on the loading strip,
   so logging in costs no waiting.
-- **In game:** Nostalgia Server adds `nextMap` to its `state` message (index-todo C6). The client fetches
+- **In game:** Nostalgia Server adds `nextMap` to its `state` message. The client fetches
   that map pack over the open connection before the change.
 - Game files are not prefetched while browsing the list: that would mean connecting to hosts the
   player may never join.
