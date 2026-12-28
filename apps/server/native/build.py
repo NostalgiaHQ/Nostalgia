@@ -170,8 +170,11 @@ def compile_native():
     build('pawncc' + TARGET.executable, compiler, pawn + ['-Iamxx/compiler/libpc300'], TARGET.program)
 
 
-# The plugins that also run on Half-Life Deathmatch, each compiled for it too, with HALFLIFE defined.
-HALFLIFE_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
+# The plugins that run on Half-Life Deathmatch, each compiled for it with HALFLIFE defined: those Counter-Strike has
+# too, and Half-Life's own.
+SHARED_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
+HALFLIFE_ONLY = ['nostalgia_instagib']
+HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
 
 def compile_halflife():
@@ -243,7 +246,8 @@ def main():
         OUTPUT.mkdir(parents=True, exist_ok=True)
         compile_halflife()
         for source in sorted((HERE / 'plugins').glob('*.sma')):
-            compile_plugin(source)
+            if source.stem not in HALFLIFE_ONLY:
+                compile_plugin(source)
         (OUTPUT / 'sprites').mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
         shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
@@ -291,6 +295,7 @@ def main():
             # A Half-Life Deathmatch server, which has its own game library and gamedata.
             'halflife': [],
             'halflife_plugins': [HERE / 'plugins'],
+            'halflife_instagib': [],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],
