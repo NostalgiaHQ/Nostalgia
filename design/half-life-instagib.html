@@ -17,7 +17,7 @@ h3{font-size:16px;font-weight:600}
 p{color:var(--soft);max-width:72ch}h1+p,h2+p{margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 20px;margin-top:18px}
 .grid.small{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-figure{margin:0}figcaption{margin-top:10px;color:var(--soft)}figcaption h3{color:var(--ink)}
+figure{margin:0}figure>img{display:block;width:100%;height:auto;border-radius:14px}figcaption{margin-top:10px;color:var(--soft)}figcaption h3{color:var(--ink)}
 button{font:500 14px/1 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 16px;cursor:pointer;margin-top:14px}
 button:hover{background:rgb(255 255 255 / 16%)}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
@@ -56,9 +56,16 @@ button:hover{background:rgb(255 255 255 / 16%)}button:focus-visible{outline:2px 
 <main>
 <h1>Instagib for Half-Life</h1>
 <p>One hit from the tau cannon kills. It never runs out and needs a second between shots. Three things to pick: the mode’s picture, how the screen says the cannon is ready, and the mode’s small icon on the site.</p>
-<p><b>Picked on 28 December 2026: H3 and I3.</b> The picture is still open.</p>
+<p><b>Picked on 28 December 2026: the picture C2, H3 and I3.</b></p>
 
-<!-- pictures -->
+<h2>The mode’s picture</h2>
+<p>It goes on the server page, the site, the game’s loading screen and both clients.</p>
+<div class="grid">
+  <figure><img src="half-life-instagib/picture-a21.jpg" alt="From behind, a woman fires a blue beam that hits a soldier in mid-air in a concrete silo"><figcaption><h3>A1 · The silo, from further back</h3>One beam, one hit, with more of the hall around it. A faint made-up signature in the corner would be painted out.</figcaption></figure>
+  <figure><img src="half-life-instagib/picture-a22.jpg" alt="From behind, a woman fires a thick blue beam that hits a soldier in mid-air in a round concrete hall"><figcaption><h3>A2 · The silo, closer</h3>The same shot with a bigger flash. It reads best when small, and the blue was the mode’s colour on the site before the pick.</figcaption></figure>
+  <figure><img src="half-life-instagib/picture-c21.jpg" alt="A scientist fires a pink beam at a soldier on a floating island on Xen"><figcaption><h3>C1 · Xen, a hit</h3>A scientist among floating islands. No other mode is pink, but the others shoot as well, so it is less about one beam.</figcaption></figure>
+  <figure><img src="half-life-instagib/picture-c22.jpg" alt="A scientist fires a pink beam past two soldiers on a floating island on Xen"><figcaption><h3>C2 · Xen, a miss (picked)</h3>The richest place, but the beam passes between the soldiers, in a mode where one hit kills.</figcaption></figure>
+</div>
 
 <h2>When the cannon is ready again</h2>
 <p>After a shot the cannon needs a second. Without a cue, the dial at the bottom right says “100 left” all the time, which means nothing here. The pictures fire on their own; press the button to fire yourself.</p>

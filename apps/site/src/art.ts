@@ -28,6 +28,9 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   q3ctf: { src: q3ctf, alt: "A runner carrying a violet flag over a broken bridge between two castles" },
   hlffa: { src: hlffa, alt: "Survivors fighting outside a bunker in a red desert canyon" },
   hltdm: { src: hltdm, alt: "Soldiers and scientists fighting around a glowing green reactor" },
-  hlinstagib: { src: hlinstagib, alt: "One straight beam from a tau cannon hitting a soldier in mid-air" },
+  hlinstagib: {
+    src: hlinstagib,
+    alt: "A scientist firing one straight pink beam across the floating islands of an alien world",
+  },
   hllms: { src: hllms, alt: "One survivor on their feet after a long fight" },
 };
