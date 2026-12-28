@@ -5,8 +5,9 @@ order: 2
 search: CS 1.6, Quake 3 and Half-Life game client for Windows, macOS and Linux
 ---
 
-Nostalgia's game client plays every server listed on frag16.com: Counter-Strike 1.6, with Nostalgia's own HUD,
-scoreboard, menus and radar, Quake III Arena and Half-Life Deathmatch. It's a desktop app for Windows, macOS and Linux: free, with no account.
+Nostalgia's game client plays every server listed on frag16.com: Counter-Strike 1.6 and Half-Life Deathmatch, each with
+Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows, macOS and Linux: free, with no
+account.
 
 ## Install it
 

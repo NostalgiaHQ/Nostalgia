@@ -178,7 +178,8 @@ has how it's built and run.
   folder, then the map pack Nostalgia Server pins (`src/main/game-files.ts`).
 - **Half-Life** plays on Counter-Strike's page (`game.html`, `GameScreen`), over the same UDP link. The mode says which
   game folder the engine runs (`modOf` in `packages/protocol`), and with it the client build, the base file list and the
-  search order: `valve/` alone, without the map pack. Its HUD, chat and scoreboard are the game's own. No plugin announces a
+  search order: `valve/` alone, without the map pack. Its HUD is
+  ours too (see [Half-Life's HUD](#half-lifes-hud)). No plugin announces a
   map change there, so at the engine's "reconnecting" the session leaves, asks the server for its map, loads that map's
   files and joins again (`apps/web/lib/game/session.ts`).
 - **Quake III Arena** has its own page (`quake3.html`, `src/renderer/quake3`): the browser's screen for the game
@@ -612,6 +613,20 @@ any server, because they read what the server already sends every client:
   and ZP in other languages, stay the glass list. While dead, the player watched gets the same role card as our own
   (role, real health, armour, the bar), from the bridge's slots 57 to 61, in place of ZP's "Spectating" text, which
   `zp508.patch` leaves out for the web client.
+
+### Half-Life's HUD
+
+`components/game/halflife` and `lib/game/halflife`, from `design/half-life-hud.html` (C, the suit). It shares what the two
+games have in common with Counter-Strike's screens: the store, the chat box, the kill feed, the admin bar, vote kick and
+the map change card. Its state is its own (`state.ts`), as is what it says about the standing (`standing.ts`).
+
+- **Where it reads from:** the server's messages (`messages.ts`), and nine numbers our build of the client gives each time
+  the page looks (`client.ts`, `tools/halflife-client/native/nostalgia.cpp`): the weapon the wheel is on, the weapons
+  carried, what the server hides, the time left. A client without our functions keeps Half-Life's own HUD.
+- **The clock and the frags to win** need the server to put `mp_timelimit` and `mp_fraglimit` in its info. Xash3D doesn't do
+  that itself, so Nostalgia Server does (`ruleCvars`); on other servers the HUD shows neither.
+- **Weapon pictures** are the game's own sprites in the suit's amber (`amber.ts`).
+- **Without a server:** `/dev/suit?moment=…` in development shows each moment of a match over a still picture.
 
 ## Frame rate
 

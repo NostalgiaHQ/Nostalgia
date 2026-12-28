@@ -354,7 +354,7 @@ git clone --depth 1 --branch 4.0.17 https://github.com/emscripten-core/emsdk .ca
 npm run client -w @nostalgia/halflife-client
 ```
 
-The same sources give the same bytes. A build that is the pinned one is put where the pages' builds look for it
+Building again gives the same bytes (checked on macOS). A build that is the pinned one is put where the pages' builds look for it
 (`.cache/vendor`), so they work without its release. To change the client:
 
 1. Build it, and put the size and SHA-256 it prints in `HALFLIFE_CLIENT` (`packages/content/src/client.ts`), with a new

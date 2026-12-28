@@ -101,7 +101,8 @@ the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-porta
 
 - **Deathmatch** and **Team Deathmatch**, with the map rotation and the frag and time limits on the control page.
 - **No download of its own**: Half-Life's files are part of the game data Counter-Strike uses.
-- **In the browser** or in Nostalgia's game client, with Half-Life's own HUD, chat and scoreboard.
+- **In the browser** or in Nostalgia's game client, with our HUD in the suit's amber: health, armour and ammo as dials,
+  the weapons you carry with the wheel's choice, the clock and the frags to win, chat, kill feed and scoreboard.
 - **Admins, vote kick and Ultimate Sounds** on every server, with a welcome message and a high ping kicker to switch on.
   Anyone with 5 kills can start a vote kick, and the whole server votes.
 - Bots and the other plugins are Counter-Strike's only.

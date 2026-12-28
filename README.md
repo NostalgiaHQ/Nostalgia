@@ -138,7 +138,7 @@ AMX Mod X
 
 **[Half-Life Deathmatch](docs/FEATURES.md#half-life-deathmatch)**, on Xash3D FWGS
 
-- **Deathmatch and Team Deathmatch** on nineteen maps, with Half-Life's own HUD and weapons
+- **Deathmatch and Team Deathmatch** on nineteen maps, with our HUD in the suit's amber
 - **Nothing more to download** beside a Counter-Strike server
 
 **[More features…](docs/FEATURES.md)**

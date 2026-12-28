@@ -15,8 +15,8 @@ order: 7
 Press **Play** on a server and the match opens in this tab. There is nothing to install: about 50 MB of game files come
 from the server the first time and stay in your browser, for every map it plays.
 
-The game is Half-Life's own, with its HUD, its weapons and its scoreboard on <kbd>Tab</kbd>. <kbd>Y</kbd> talks to
-everyone and <kbd>U</kbd> to your team.
+The weapons and the maps are Half-Life's own; the HUD is ours, in the suit's amber, with the scoreboard on <kbd>Tab</kbd>.
+<kbd>Y</kbd> talks to everyone and <kbd>U</kbd> to your team. Anyone with 5 kills can start a vote kick with <kbd>K</kbd>.
 
 ## The modes
 
