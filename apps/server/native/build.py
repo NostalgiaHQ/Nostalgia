@@ -296,10 +296,14 @@ def main():
             'halflife': [],
             'halflife_plugins': [HERE / 'plugins'],
             'halflife_instagib': [],
+            'halflife_lastman': [],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],
         }
+        unlisted = {folder.name for folder in (HERE / 'checks').iterdir() if folder.is_dir()} - modes.keys()
+        if unlisted:
+            raise SystemExit('Checks this build would leave out: ' + ', '.join(sorted(unlisted)))
         for mode, includes in modes.items():
             os.mkdir(mode)
             for source in sorted((HERE / 'checks' / mode).glob('*.sma')):
