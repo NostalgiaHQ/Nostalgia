@@ -376,10 +376,24 @@ index 1a5fedc..ecf3250 100644
  //new/delete operators with malloc/free to remove need for libstdc++
  
 diff --git a/util.cpp b/util.cpp
-index 8b94367..4d3cfff 100644
+index 8b94367..a7fd5be 100644
 --- a/util.cpp
 +++ b/util.cpp
-@@ -168,14 +168,16 @@ inline double fcos_sse(double x)
+@@ -6,6 +6,13 @@
+ 
+ #include <string.h>
+ 
++#ifdef _WIN32
++#include <malloc.h>
++#else
++#include <stdlib.h>
++#include <alloca.h>
++#endif
++
+ #include <extdll.h>
+ #include <dllapi.h>
+ #include <h_export.h>
+@@ -168,14 +175,16 @@ inline double fcos_sse(double x)
  }
  
  // x87 fsincos asm: ~2.4x faster than glibc sin()+cos().
@@ -397,7 +411,7 @@ index 8b94367..4d3cfff 100644
     fsincos_sse(x, s, c);
  #else
     fsincos_x87(x, s, c);
-@@ -186,7 +188,7 @@ inline void fsincos(double x, double &s, double &c)
+@@ -186,7 +195,7 @@ inline void fsincos(double x, double &s, double &c)
  // __builtin_constant_p fails (runtime arguments).
  inline double fcos_runtime(double x)
  {
@@ -406,7 +420,7 @@ index 8b94367..4d3cfff 100644
     return fcos_sse(x);
  #else
     return cos(x);
-@@ -288,7 +290,7 @@ inline double fatan2_sse(double y, double x)
+@@ -288,7 +297,7 @@ inline double fatan2_sse(double y, double x)
  // SSE/libm dispatch for atan2.
  inline double fatan2(double y, double x)
  {
@@ -415,7 +429,7 @@ index 8b94367..4d3cfff 100644
     return fatan2_sse(y, x);
  #else
     return atan2(y, x);
-@@ -484,6 +486,14 @@ Vector UTIL_AdjustOriginWithExtent(bot_t &pBot, const Vector & v_target_origin,
+@@ -484,6 +493,14 @@ Vector UTIL_AdjustOriginWithExtent(bot_t &pBot, const Vector & v_target_origin,
  
  
  // classic way of getting connected client count without using data collected from 'ClientPutInServer'/'ClientDisconnect'.
@@ -430,7 +444,7 @@ index 8b94367..4d3cfff 100644
  int UTIL_GetClientCount(void)
  {
     int count = 0;
-@@ -492,7 +502,7 @@ int UTIL_GetClientCount(void)
+@@ -492,7 +509,7 @@ int UTIL_GetClientCount(void)
     {
        edict_t * pClient = INDEXENT(i);
  
@@ -439,7 +453,7 @@ index 8b94367..4d3cfff 100644
           continue;
  
        count++;
-@@ -1317,7 +1327,7 @@ void UTIL_ConsolePrintf( const char *fmt, ... )
+@@ -1317,7 +1334,7 @@ void UTIL_ConsolePrintf( const char *fmt, ... )
  void UTIL_AssertConsolePrintf(const char *file, const char *str, int line)
  {
     UTIL_ConsolePrintf("[ASSERT] '%s' : '%s' : 'line %d'", file, str, line);
@@ -512,3 +526,16 @@ index dc4ac01..a7face1 100644
  } WAYPOINT;
  
  #define WAYPOINT_UNREACHABLE  (USHRT_MAX)
+diff --git a/zlib/zconf.h b/zlib/zconf.h
+index ebeef5e..997400d 100644
+--- a/zlib/zconf.h
++++ b/zlib/zconf.h
+@@ -443,7 +443,7 @@ typedef uLong FAR uLongf;
+    typedef unsigned long z_crc_t;
+ #endif
+ 
+-#if 1     /* was set to #if 1 by ./configure */
++#ifndef _MSC_VER     /* was set to #if 1 by ./configure; Microsoft's headers have no unistd.h */
+ #  define Z_HAVE_UNISTD_H
+ #endif
+ 
