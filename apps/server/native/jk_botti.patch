@@ -461,7 +461,7 @@ index bf5af25..6cd4f07 100644
  int UTIL_GetBotCount(void);
  
 diff --git a/waypoint.cpp b/waypoint.cpp
-index ec8d9cc..9343016 100644
+index ec8d9cc..a66ea32 100644
 --- a/waypoint.cpp
 +++ b/waypoint.cpp
 @@ -6,7 +6,7 @@
@@ -486,3 +486,29 @@ index ec8d9cc..9343016 100644
  
  #include <extdll.h>
  #include <dllapi.h>
+@@ -3263,9 +3268,9 @@ qboolean WaypointLoad(edict_t *pEntity)
+       {
+          for(int i = 0; i < num_waypoints; i++)
+          {
+-            waypoints[i].__reserved[0] = 0;
+-            waypoints[i].__reserved[1] = 0;
+-            waypoints[i].__reserved[2] = 0;
++            waypoints[i].unused[0] = 0;
++            waypoints[i].unused[1] = 0;
++            waypoints[i].unused[2] = 0;
+          }
+       }
+ 
+diff --git a/waypoint.h b/waypoint.h
+index dc4ac01..a7face1 100644
+--- a/waypoint.h
++++ b/waypoint.h
+@@ -69,7 +69,7 @@ typedef struct {
+    int flags;     // button, lift, flag, health, ammo, etc.
+    Vector origin; // location
+    int itemflags; // different flags for different ammo/weapons
+-   int __reserved[3];
++   int unused[3]; // Microsoft's headers take the name __reserved
+ } WAYPOINT;
+ 
+ #define WAYPOINT_UNREACHABLE  (USHRT_MAX)
