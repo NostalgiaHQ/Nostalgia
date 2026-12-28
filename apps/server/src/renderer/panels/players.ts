@@ -5,13 +5,19 @@ import { actionNote, canAct, type MenuLevel, menuBack, playerMenu, roleNames } f
 import { $, $$, element, errorMessage } from '../dom.ts'
 import { duration } from '../format.ts'
 import { notify } from '../notify.ts'
-import type { AppData } from '../store.ts'
+import { gameOf, modeOf } from '../../shared/games.ts'
+import { type AppData, current } from '../store.ts'
 import { onSelect } from '../nav.ts'
 import { slotStrip } from '../settings-view.ts'
 import { rosterEmpty } from '../view.ts'
 
 const api = () => window.nostalgia
 const menu = () => $('#playerMenu')
+/** Where the host can move the players of the server on the page. */
+const teams = () => {
+  const { settings } = current()
+  return gameOf(settings).teams?.(modeOf(settings)) ?? []
+}
 /** The player whose menu is open, at which level. Rows are rebuilt with every update, so it's kept by user ID. */
 let open: { player: Player & { userid: number }; level: MenuLevel } | undefined
 
@@ -44,7 +50,7 @@ function items(): HTMLButtonElement[] {
 function draw(focus = true): void {
   if (!open) return
   const { player, level } = open
-  const { title, items: entries, back } = playerMenu(player, level)
+  const { title, items: entries, back } = playerMenu(player, level, teams())
   const heading = element('div', undefined, 'menu-title')
   heading.id = 'playerMenuTitle'
   if (back) {
@@ -88,7 +94,7 @@ async function act(action: AdminAction, name: string): Promise<void> {
   close()
   try {
     await api().adminAction(action)
-    notify(actionNote(action, name))
+    notify(actionNote(action, name, teams()))
   } catch (error) {
     notify(errorMessage(error))
   }

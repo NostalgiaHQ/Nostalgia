@@ -1,7 +1,7 @@
 // The Plugins section: AMX Mod X plugins, with game modes that exclude each other. A plugin with settings has a cog, which
 // opens its settings in the list's place: each setting's choices as cards (design/plugin-settings-view.html).
-import { choiceClimbs, climbKey, pluginSettings, withOption } from '../../games/cs16/plugins.ts'
-import type { PluginOptions } from '../../games/cs16/settings.ts'
+import { choiceClimbs, climbKey, pluginSettings, withOption } from '../../games/goldsrc/plugins.ts'
+import type { PluginOptions } from '../../games/goldsrc/settings.ts'
 import type { Plugin, PluginOption } from '../../shared/types.ts'
 import { pictureOf, pictureSummary } from '../../shared/advert-picture.ts'
 import { chart } from '../climb.ts'
@@ -9,7 +9,7 @@ import { cards, type Picture, setChoice, setPicture } from '../controls.ts'
 import { $, $$, element, errorMessage, icon } from '../dom.ts'
 import { notify } from '../notify.ts'
 import { createPictureControl, type PictureControl } from '../picture-input.ts'
-import { type AppData, apply, current, currentOf, type GameData } from '../store.ts'
+import { type AppData, apply, current, currentPlugins, hasPlugins } from '../store.ts'
 import { select } from '../nav.ts'
 import { amxxStatus, climbCaption, isActive, isBusy, pluginHint, settingsHint, settingsSummary } from '../view.ts'
 
@@ -33,7 +33,7 @@ type Setting = {
 
 /** A plugin's settings view. */
 type Page = { plugin: Plugin; root: HTMLElement; state: HTMLElement; settings: Setting[] }
-const pages: Page[] = []
+let pages: Page[] = []
 /** The list's cogs and the badges beside them that sum up each plugin's settings. */
 const cogs = new Map<string, { cog: HTMLButtonElement; summary: HTMLElement }>()
 
@@ -171,7 +171,7 @@ async function change(event: Event): Promise<void> {
   saving = true
   try {
     for (const input of $$<HTMLInputElement>('#pluginOptions input')) input.disabled = true
-    const { settings } = currentOf('cs16')
+    const { settings } = currentPlugins()
     apply(await api().save({ ...settings, amxx: { ...settings.amxx, enabled: true, plugins } }))
   } catch (error) {
     notify(errorMessage(error))
@@ -183,7 +183,7 @@ async function change(event: Event): Promise<void> {
 
 /** Saves a setting's new choice. The choice shows at once; one picked while a save runs is dropped. */
 async function pick(plugin: string, setting: string, value: string, control: HTMLElement): Promise<void> {
-  const { settings } = currentOf('cs16')
+  const { settings } = currentPlugins()
   if (saving || settings.amxx.options[plugin]?.[setting] === value) return
   saving = true
   setChoice(control, value, false)
@@ -200,7 +200,7 @@ async function pick(plugin: string, setting: string, value: string, control: HTM
 
 /** Saves the picture setting's new value, a picture's hash or '' for the placeholder. Rejects when it can't save. */
 async function savePicture(plugin: string, setting: string, value: string): Promise<void> {
-  const { settings } = currentOf('cs16')
+  const { settings } = currentPlugins()
   if (saving) throw Error('Wait for the current save to finish.')
   if (settings.amxx.options[plugin]?.[setting] === value) return
   saving = true
@@ -213,12 +213,18 @@ async function savePicture(plugin: string, setting: string, value: string): Prom
   }
 }
 
-/** Builds the list from Counter-Strike's catalog: once, when the page first shows a server of it. */
-export function init({ catalog }: Pick<GameData<'cs16'>, 'catalog'>): void {
+/** Builds the list from a game's catalog, in place of another game's. */
+export function list(catalog: readonly Plugin[]): void {
+  open = null
+  cogs.clear()
   $('#pluginOptions').replaceChildren(...catalog.map(row))
-  $('#pluginOptions').addEventListener('change', change)
-  pages.push(...catalog.filter(plugin => plugin.options?.length).map(page))
+  for (const { root } of pages) root.remove()
+  pages = catalog.filter(plugin => plugin.options?.length).map(page)
   $('#pluginConfig').append(...pages.map(({ root }) => root))
+}
+
+export function init(): void {
+  $('#pluginOptions').addEventListener('change', change)
   $('#pluginBack').addEventListener('click', () => show(null))
   $('#pluginConfig').addEventListener('keydown', event => {
     if (event.key !== 'Escape') return
@@ -241,8 +247,9 @@ export function reset(): void {
 }
 
 export function render(data: AppData): void {
-  if (data.game !== 'cs16') return
-  const { settings, catalog, amxxAvailable: available, state, advertMaps } = data
+  if (!hasPlugins(data)) return
+  const { settings, catalog, amxxAvailable: available, state } = data
+  const advertMaps = data.game === 'cs16' ? data.advertMaps : undefined
   const { enabled, plugins, options } = settings.amxx
   const running = isActive(state.status)
   const locked = running || saving
@@ -307,5 +314,5 @@ export function render(data: AppData): void {
   $<HTMLButtonElement>('#inspectPlugins').disabled = isBusy(state.status)
   $('#pluginHint').textContent = shown
     ? settingsHint({ available, state, name: shown.plugin.name, on: available && plugins.includes(shown.plugin.id) })
-    : pluginHint({ available, state })
+    : pluginHint({ available, state, modes: catalog.some(plugin => plugin.tier === 1) })
 }

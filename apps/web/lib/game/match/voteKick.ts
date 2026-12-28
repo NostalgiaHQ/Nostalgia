@@ -44,11 +44,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
+/** Who a vote asks: the player's team, or on Half-Life everyone on the server. */
+export type Voters = "team" | "server";
+
 /**
  * What the HUD's button shows at `now`, or null when it isn't shown. Only the server makes it ready: a wait stays at
  * its last second until the server's next word, which comes within a second.
  */
-export function voteKickButton(voteKick: VoteKick | null, now: number): VoteKickButton | null {
+export function voteKickButton(voteKick: VoteKick | null, now: number, voters: Voters = "team"): VoteKickButton | null {
   if (!voteKick || voteKick.state === "hidden") return null;
   switch (voteKick.state) {
     case "ready":
@@ -64,7 +67,10 @@ export function voteKickButton(voteKick: VoteKick | null, now: number): VoteKick
     case "team":
       return {
         ready: false,
-        reason: voteKick.value > 0 ? `needs ${voteKick.value} players on your team` : "no one to vote off",
+        reason:
+          voteKick.value > 0
+            ? `needs ${voteKick.value} players${voters === "team" ? " on your team" : ""}`
+            : "no one to vote off",
       };
   }
 }

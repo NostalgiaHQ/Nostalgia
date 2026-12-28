@@ -4,6 +4,7 @@ import {
   formatLimit,
   type HldmLimit,
   LIMIT_LABELS,
+  limitLabel,
   limitSteps,
   ruleUnused,
   stepLimit,
@@ -36,7 +37,10 @@ export function init(change: (patch: Partial<HldmRules>) => void): void {
     updates.push((data, draft) => {
       shown = draft[limit]
       const ends = { min: shown <= (values[0] ?? 0), max: shown >= (values.at(-1) ?? 0) }
-      setStepper(control, formatLimit(limit, shown), ends, false)
+      const { mode } = data.settings
+      row.text.textContent = limitLabel(limit, mode)
+      control.root.setAttribute('aria-label', limitLabel(limit, mode))
+      setStepper(control, formatLimit(limit, shown, mode), ends, false)
       setRow(row, when(data), undefined)
     })
   }

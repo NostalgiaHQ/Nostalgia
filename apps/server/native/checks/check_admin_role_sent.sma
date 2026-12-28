@@ -50,7 +50,7 @@ public join()
 	if (g_Player) {
 		new reject[128]
 		engfunc(EngFunc_SetClientKeyValue, g_Player, engfunc(EngFunc_GetInfoKeyBuffer, g_Player), "_pw", PASSWORD)
-		dllfunc(DLLFunc_ClientConnect, g_Player, NAME, "127.0.0.1", reject)
+		dllfunc(DLLFunc_ClientConnect, g_Player, NAME, "127.0.0.1", reject, charsmax(reject))
 		dllfunc(DLLFunc_ClientPutInServer, g_Player)
 		set_pev(g_Player, pev_flags, pev(g_Player, pev_flags) | FL_FAKECLIENT)
 		set_user_info(g_Player, "model", "gign")

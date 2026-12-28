@@ -17,6 +17,8 @@ import zlib
 import downloads
 import gamedata
 import halflife
+import halflife_gamedata
+import jk_botti
 import zombie
 
 
@@ -168,27 +170,44 @@ def compile_native():
     build('pawncc' + TARGET.executable, compiler, pawn + ['-Iamxx/compiler/libpc300'], TARGET.program)
 
 
+# The plugins that run on Half-Life Deathmatch, each compiled for it with HALFLIFE defined: those Counter-Strike has
+# too, and Half-Life's own.
+SHARED_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
+HALFLIFE_ONLY = ['nostalgia_instagib', 'nostalgia_lastman']
+HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
+
+
 def compile_halflife():
-    """Half-Life Deathmatch's game library, at its place in the engine folder."""
+    """Half-Life Deathmatch's game library, the gamedata AMX Mod X reads beside it, its bots and its plugins."""
     # Only macOS has strlcpy in every version of its C library.
     copies = platform.system() != 'Darwin'
     name = halflife.library_name(TARGET.name, TARGET.library)
-    build(name, halflife.sources(copies), TARGET.flags + halflife.flags(
-        TARGET.posix, copies, SOURCES['hlsdk-portable']['revision']), TARGET.shared)
+    flags = TARGET.flags + halflife.flags(TARGET.posix, copies, SOURCES['hlsdk-portable']['revision'])
+    build(name, halflife.sources(copies), flags, TARGET.shared)
     # Apart from the libraries AMX Mod X loads, which are copied by their extension.
     folder = OUTPUT / 'halflife'
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     shutil.move(name, folder / name)
+    halflife_gamedata.write('amxx/gamedata/common.games', folder / 'gamedata', TARGET.platform, flags)
+    bots = 'jk_botti_mm' + TARGET.library
+    flags = TARGET.flags + jk_botti.flags(TARGET.posix, SOURCES['jk_botti']['revision'])
+    build(bots, jk_botti.sources(HERE / 'jk_botti_query.cpp', flags), flags, TARGET.shared)
+    shutil.move(bots, folder / bots)
+    jk_botti.install(folder / 'jk_botti')
+    # Counter-Strike's own builds of these keep the same names at the top of the bundle.
+    for plugin in HALFLIFE_PLUGINS:
+        compile_plugin(HERE / 'plugins' / (plugin + '.sma'), defines=['HALFLIFE=1'])
+        shutil.move(plugin + '.amxx', folder / (plugin + '.amxx'))
 
 
-def compile_plugin(source, includes=()):
+def compile_plugin(source, includes=(), defines=()):
     name = source.stem
     shutil.copy(source, source.name)
     # pawncc exits with 1 when it printed only warnings (upstream War3FT has some) and 2 on errors.
     pawncc = str(Path.cwd() / ('pawncc' + TARGET.executable))
     args = [pawncc, source.name, '-iamxx/plugins/include', '-i' + str(source.parent),
-            *['-i' + str(folder) for folder in includes], '-o' + name + '.amx', '-d0']
+            *['-i' + str(folder) for folder in includes], '-o' + name + '.amx', '-d0', *defines]
     code = subprocess.call(args)
     if code not in (0, 1):
         raise subprocess.CalledProcessError(code, args)
@@ -224,10 +243,11 @@ def main():
         compile_plugin(Path('war3ft/war3ft.sma'), [HERE / 'plugins'])
         compile_plugin(Path('amxx/plugins/cstrike/statsx.sma'))
         compile_plugin(Path('amxx/plugins/cstrike/csstats.sma'))
-        for source in sorted((HERE / 'plugins').glob('*.sma')):
-            compile_plugin(source)
         OUTPUT.mkdir(parents=True, exist_ok=True)
         compile_halflife()
+        for source in sorted((HERE / 'plugins').glob('*.sma')):
+            if source.stem not in HALFLIFE_ONLY:
+                compile_plugin(source)
         (OUTPUT / 'sprites').mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
         shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
@@ -272,10 +292,18 @@ def main():
             'warmup_stop': [],
             'warmup_off': [],
             'war3ft_warmup': [],
+            # A Half-Life Deathmatch server, which has its own game library and gamedata.
+            'halflife': [],
+            'halflife_plugins': [HERE / 'plugins'],
+            'halflife_instagib': [],
+            'halflife_lastman': [],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],
         }
+        unlisted = {folder.name for folder in (HERE / 'checks').iterdir() if folder.is_dir()} - modes.keys()
+        if unlisted:
+            raise SystemExit('Checks this build would leave out: ' + ', '.join(sorted(unlisted)))
         for mode, includes in modes.items():
             os.mkdir(mode)
             for source in sorted((HERE / 'checks' / mode).glob('*.sma')):
@@ -292,11 +320,13 @@ def main():
         shutil.copy('metamod-p/GPL.txt', OUTPUT / 'licenses/metamod-GPL.txt')
         shutil.copy('hlsdk/LICENSE', OUTPUT / 'licenses/hlsdk.txt')
         shutil.copy('hlsdk-portable/LICENSE', OUTPUT / 'licenses/hlsdk-portable.txt')
+        shutil.copy('jk_botti/jk_botti_license.txt', OUTPUT / 'licenses/jk_botti.txt')
         shutil.copytree(HERE, OUTPUT / 'source', dirs_exist_ok=True)
         # Keep the modified sources with these local builds, including AMTL.
         # A relative path: GNU tar on Windows reads the drive letter in an absolute one as a host name.
         run('tar', '-czf', os.path.relpath(OUTPUT / 'source/native-sources.tar.gz'),
-            '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable')
+            '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable',
+            'jk_botti')
 
 
 if __name__ == '__main__':

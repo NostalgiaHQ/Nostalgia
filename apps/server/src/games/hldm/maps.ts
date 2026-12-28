@@ -30,7 +30,7 @@ export const ANNIVERSARY_MAPS: readonly string[] = [
   'xen_dm'
 ]
 
-/** Every map a Half-Life Deathmatch server can be saved with. Both modes play them all. */
+/** Every map a Half-Life Deathmatch server can be saved with. Every mode plays them all. */
 export const ALL_MAPS: readonly string[] = [...CLASSIC_MAPS, ...ANNIVERSARY_MAPS]
 
 /** `maps` in the groups the map selectors show, each map in one. Empty groups are left out. */

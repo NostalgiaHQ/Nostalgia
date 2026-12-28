@@ -36,8 +36,14 @@
 *   https://forums.alliedmods.net/showthread.php?t=66006
 *   Port changes: matching precache names, safe buffer lengths, player checks,
 *   user-supplied and mirrored audio and English messages. See licenses/GPLv2.txt.
+*   Half-Life Deathmatch gets a build of its own (HALFLIFE, native/build.py): the crowbar
+*   for the knife, headshots from where the last bullet hit, and none of the rounds' sounds,
+*   as it has no rounds.
 ********************************************************************************/
 #include <amxmodx>
+#if defined HALFLIFE
+#include <fakemeta>
+#endif
 
 // Plugin Info
 
@@ -53,15 +59,20 @@ new const AUTHOR[]  = "Dizzy / Bmann_420"
 #define LEVELS 10
 //Pcvars
 
-new streak_mode, knife_mode, hs_mode, lastman_mode
+new streak_mode, knife_mode, hs_mode
+#if !defined HALFLIFE
+new lastman_mode
+#endif
 
-new gmsgHudSync
+new gmsgHudSync, g_SoundForward
 
 new kills[33] = {0,...};
 
 new deaths[33] = {0,...};
 
+#if !defined HALFLIFE
 new alone_ann = 0
+#endif
 
 new levels[10] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
 //Streak Sounds
@@ -103,6 +114,7 @@ new knifemessages[KNIFEMESSAGES][] =
     "KNIFE_MSG_5"
 }
 
+#if !defined HALFLIFE
 new messagesnohp[MESSAGESNOHP][] =
 {
     "NOHP_MSG_1",
@@ -120,6 +132,7 @@ new messageshp[MESSAGESHP][] =
     "HP_MSG_4",
     "HP_MSG_5"
 }
+#endif
 
 public plugin_init()
 {
@@ -127,21 +140,38 @@ public plugin_init()
     register_cvar("ultimate_sounds",VERSION,FCVAR_SERVER|FCVAR_EXTDLL|FCVAR_UNLOGGED|FCVAR_SPONLY)
     register_dictionary("ultimate_sounds.txt")
     server_print("[Nostalgia] Ultimate Sounds 1.7 ready")
+#if defined HALFLIFE
+    register_event("DeathMsg","hs","a","1>0")
+    register_event("DeathMsg","knife_kill","a","1>0","3=crowbar")
+#else
     register_logevent("prepare", 2, "1=Round_Start")
     register_event("DeathMsg","hs","a","3=1")
     register_event("DeathMsg","knife_kill","a","4&kni")
+#endif
     register_event("ResetHUD", "reset_hud", "b");
     register_event("DeathMsg", "death_event", "a", "1>0");
+#if !defined HALFLIFE
     register_event("DeathMsg","death_msg","a")
     register_event("SendAudio","roundend_msg","a","2=%!MRAD_terwin","2=%!MRAD_ctwin","2=%!MRAD_rounddraw")
     register_event("TextMsg","roundend_msg","a","2&#Game_C","2&#Game_w")
     lastman_mode = register_cvar("lastman_mode","abc")
+#endif
     streak_mode = register_cvar("streak_mode","ab")
     knife_mode = register_cvar("knife_mode","ab")
     hs_mode = register_cvar("hs_mode","ab")
     gmsgHudSync = CreateHudSyncObj()
+    g_SoundForward = CreateMultiForward("nostalgia_sound", ET_IGNORE, FP_STRING)
     return PLUGIN_CONTINUE
 }
+// Plays a sound to every player, and tells the plugins that listen (public nostalgia_sound(const sound[])).
+play_all(const sound[])
+{
+    for (new id = 1; id <= get_maxplayers(); id++)
+        if (is_user_connected(id) && !is_user_bot(id)) client_cmd(id, "spk %s", sound)
+    new ignored
+    ExecuteForward(g_SoundForward, ignored, sound)
+}
+
 get_streak()
 {
     new streak[3]
@@ -157,6 +187,15 @@ public death_event(id)
         new killer = read_data(1);
         if (!is_user_connected(killer)) return PLUGIN_CONTINUE;
         new victim = read_data(2);
+#if defined HALFLIFE
+        // The game names a teammate's death so. It is no kill to be proud of.
+        new weapon[16];
+        read_data(3, weapon, charsmax(weapon));
+        if (equal(weapon, "teammate")) {
+            kills[victim] = 0;
+            return PLUGIN_CONTINUE;
+        }
+#endif
         kills[killer] += 1;
         kills[victim] = 0;
         deaths[killer] = 0;
@@ -184,10 +223,7 @@ announce(killer, level)
     }
     if (streak&2)
     {
-        for(new i=1;i<=get_maxplayers();i++)
-        {
-            if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk %s", stksounds[level])
-        }
+        play_all(stksounds[level])
     }
 }
 
@@ -236,14 +272,12 @@ public knife_kill()
     }
     if (knifemode_bit & 2)
     {
-        for(new i=1;i<=get_maxplayers();i++)
-        {
-            if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk nostalgia/humiliation")
-        }
+        play_all("nostalgia/humiliation")
     }
 }
 
 
+#if !defined HALFLIFE
 public roundend_msg(id)
 {
     alone_ann = 0
@@ -275,10 +309,7 @@ public death_msg(id)
             }
             if (lmmode_bit & 4)
             {
-                for(new i=1;i<=get_maxplayers();i++)
-                {
-                    if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk nostalgia/maytheforce9")
-                }
+                play_all("nostalgia/maytheforce9")
             }
         }
     }
@@ -316,10 +347,30 @@ public death_msg(id)
     }
     return PLUGIN_CONTINUE
 }
+#endif
 
+#if defined HALFLIFE
+// The guns whose bullets hit a part of the body, as DeathMsg names them. A blast has no place, so the last bullet's would
+// be left from before.
+new const BULLETS[][] = { "357", "python", "9mmhandgun", "glock", "9mmAR", "mp5", "shotgun" }
+
+// Whether the kill DeathMsg tells of was a bullet to the head: Half-Life's message doesn't say.
+bool:head_shot()
+{
+    new weapon[16], victim = read_data(2)
+    read_data(3, weapon, charsmax(weapon))
+    for (new i = 0; i < sizeof(BULLETS); i++)
+        if (equal(weapon, BULLETS[i]))
+            return read_data(1) != victim && get_ent_data(victim, "CBaseMonster", "m_LastHitGroup") == HIT_HEAD
+    return false
+}
+#endif
 
 public hs()
 {
+#if defined HALFLIFE
+    if (!head_shot()) return
+#endif
     new hsmode[4]
     get_pcvar_string(hs_mode, hsmode, charsmax(hsmode))
     new hsmode_bit = read_flags(hsmode)
@@ -335,22 +386,24 @@ public hs()
     }
     if (hsmode_bit & 2)
     {
-        for(new i=1;i<=get_maxplayers();i++)
-        {
-            if (is_user_connected(i) && !is_user_bot(i)) client_cmd(i, "spk nostalgia/headshot9")
-        }
+        play_all("nostalgia/headshot9")
     }
 }
 
+#if !defined HALFLIFE
 public prepare()
 {
-    for (new id = 1; id <= get_maxplayers(); id++)
-        if (is_user_connected(id) && !is_user_bot(id)) client_cmd(id, "spk nostalgia/prepare")
+    play_all("nostalgia/prepare")
 }
+#endif
 
 public plugin_precache()
 {
+#if !defined HALFLIFE
     precache_sound("nostalgia/prepare.wav")
+    precache_sound("nostalgia/maytheforce9.wav")
+    precache_sound("nostalgia/oneandonly9.wav")
+#endif
     precache_sound("nostalgia/monsterkill9.wav")
     precache_sound("nostalgia/godlike9.wav")
     precache_sound("nostalgia/headshot9.wav")
@@ -358,8 +411,6 @@ public plugin_precache()
     precache_sound("nostalgia/killingspree.wav")
     precache_sound("nostalgia/multikill9.wav")
     precache_sound("nostalgia/ultrakill9.wav")
-    precache_sound("nostalgia/maytheforce9.wav")
-    precache_sound("nostalgia/oneandonly9.wav")
     precache_sound("nostalgia/rampage9.wav")
     precache_sound("nostalgia/holyshit.wav")
     precache_sound("nostalgia/megakill9.wav")

@@ -17,7 +17,7 @@ describe("the play page's map pictures", () => {
     dir = mkdtempSync(join(tmpdir(), "play-pictures-"));
     const count = copyMapPictures(site, join(dir, "maps"));
     expect(count).toBe(
-      Object.keys(MAP_PICTURES).length * 2 + Object.keys(RADAR_PLACEMENTS).length * 2 + PORTRAIT_FILES.length + 9,
+      Object.keys(MAP_PICTURES).length * 2 + Object.keys(RADAR_PLACEMENTS).length * 2 + PORTRAIT_FILES.length + 11,
     );
     for (const file of [
       "war3-scoreboard.webp",
@@ -29,6 +29,8 @@ describe("the play page's map pictures", () => {
       "desert-squad.webp",
       "canyon-base.webp",
       "reactor.webp",
+      "one-beam.webp",
+      "last-one.webp",
     ]) {
       expect(existsSync(join(dir, "maps", file))).toBe(true);
     }

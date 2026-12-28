@@ -59,7 +59,7 @@ the app.
 
 The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock opens its
 sections: **Players**, **Console**, **Maps** (the rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin
-and game mode), **Admins** and **General**. Quake and Half-Life servers have no bots, plugins or admins to set. **Change mode**
+and game mode), **Admins** and **General**. Quake servers have no bots, plugins or admins to set. **Change mode**
 switches to another mode of the same game. The [features](FEATURES.md) cover what each one does.
 
 - The map changes live for everyone; the startup map, players, network and port change while the server is stopped.

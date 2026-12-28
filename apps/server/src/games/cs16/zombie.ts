@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { moduleFile } from './libraries.ts'
+import { moduleFile } from '../goldsrc/libraries.ts'
 
 // Zombie Plague 5.0.8, as native/zombie.py lays it out in the bundle: an amxmodx folder (plugins, their list,
 // configs and language files) that merges into the server's, and a cstrike folder of models, sounds and a sprite.

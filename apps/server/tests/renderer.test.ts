@@ -10,8 +10,8 @@ import {
   amxxBlocked,
   botSentence,
   botsBlocked,
+  hldmBotsBlocked,
   capacityLabel,
-  fillLimit,
   modeLock,
   people,
   savingNote,
@@ -22,6 +22,7 @@ import {
   whenLabel
 } from '../src/renderer/settings-view.ts'
 import { defaultBots } from '../src/games/cs16/options.ts'
+import { fillLimit } from '../src/games/goldsrc/bots.ts'
 import { mapsFor, STOCK_MAPS } from '../src/games/cs16/maps.ts'
 import {
   accessNote,
@@ -179,10 +180,14 @@ test('plugin status and hints', () => {
   assert.equal(amxxStatus({ available: true, enabled: true, state: { status: 'Offline' } }), 'Enabled')
   assert.equal(amxxStatus({ available: true, enabled: true, state: { ...online, amxxLoaded: true } }), 'Loaded')
   assert.equal(amxxStatus({ available: true, enabled: true, state: online }), 'Unconfirmed')
-  assert.match(pluginHint({ available: true, state: { ...online, unconfirmed: ['welcome'] } }), /unconfirmed/)
-  assert.match(pluginHint({ available: true, state: online }), /Stop the server/)
-  assert.match(pluginHint({ available: true, state: { status: 'Offline' } }), /One game mode at a time/)
-  assert.doesNotMatch(pluginHint({ available: true, state: { status: 'Stopping' } }), /Stop the server/)
+  assert.match(
+    pluginHint({ modes: true, available: true, state: { ...online, unconfirmed: ['welcome'] } }),
+    /unconfirmed/
+  )
+  assert.match(pluginHint({ modes: true, available: true, state: online }), /Stop the server/)
+  assert.match(pluginHint({ modes: true, available: true, state: { status: 'Offline' } }), /One game mode at a time/)
+  assert.doesNotMatch(pluginHint({ modes: false, available: true, state: { status: 'Offline' } }), /game mode/)
+  assert.doesNotMatch(pluginHint({ modes: true, available: true, state: { status: 'Stopping' } }), /Stop the server/)
 })
 
 test("a plugin's settings say why they can't change, or when a change applies", () => {
@@ -518,6 +523,8 @@ test('the Bots section explains why it is blocked: no engine, or an engine from 
   assert.match(botsBlocked({ installed: false, botsInstalled: false }) ?? '', /Install the engine/)
   assert.match(botsBlocked({ installed: true, botsInstalled: false }) ?? '', /Download YaPB/)
   assert.equal(botsBlocked({ installed: true, botsInstalled: true }), undefined)
+  assert.match(hldmBotsBlocked({ botsAvailable: false }) ?? '', /no bots for Half-Life/)
+  assert.equal(hldmBotsBlocked({ botsAvailable: true }), undefined)
 })
 
 const amxxOn: AmxxState = { available: true, enabled: true, gamedataMismatch: false, plugins: [] }

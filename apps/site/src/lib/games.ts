@@ -17,6 +17,8 @@ export const ART_NAMES = [
   "q3ctf",
   "hlffa",
   "hltdm",
+  "hlinstagib",
+  "hllms",
 ] as const;
 export type ArtName = (typeof ART_NAMES)[number];
 
@@ -116,6 +118,22 @@ export const MODE_TILES: readonly ModeTile[] = [
     text: "Half-Life, soldiers against scientists.",
     href: `${HALFLIFE_PAGE}#team-deathmatch`,
     art: "hltdm",
+  },
+  {
+    mode: "hlinstagib",
+    game: "hldm",
+    name: "Instagib",
+    text: "Half-Life with one gun: a single hit from the tau cannon kills.",
+    href: `${HALFLIFE_PAGE}#instagib`,
+    art: "hlinstagib",
+  },
+  {
+    mode: "hllms",
+    game: "hldm",
+    name: "Last Man Standing",
+    text: "Half-Life in short rounds: every weapon, one life, and the last one alive wins.",
+    href: `${HALFLIFE_PAGE}#last-man-standing`,
+    art: "hllms",
   },
 ];
 

@@ -3,28 +3,27 @@
 // map change plugin carries out, and what it adds to the server's state. The driver passes these to main/server.ts,
 // which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
-import { changedAt, readPlayers, withRoles } from './admins.ts'
 import { pluginCvars } from './amxx.ts'
 import { extraMaps } from './map-pack.ts'
-import type { Server } from '../../main/server.ts'
 import { mapsFor } from './maps.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
 import { botCvars } from './bots.ts'
 import { checkData } from './launch.ts'
+import {
+  heardPlugins,
+  listPlugins,
+  NEW_GAME_LINE,
+  pluginCommands,
+  type PluginNotes,
+  pluginState,
+  type ReadyLines
+} from '../goldsrc/plugin-run.ts'
 import { modeOf } from './modes.ts'
 import { changes, ruleCvars } from './rules.ts'
 import type { Cs16Settings } from './settings.ts'
 
-/** What nostalgia_admin.sma prints when an admin starts a new game on the map. */
-const NEW_GAME_LINE = '[Nostalgia] New game'
-
 /** What Counter-Strike remembers about a running server. */
-export type Cs16Notes = {
-  /** The plugins that said they are ready on this map. */
-  readyPlugins: Set<string>
-  amxxLoaded?: boolean
-  /** The local-admin switch, changed while the admin plugin couldn't be told; sent once it can. */
-  localAdmin?: boolean
+export type Cs16Notes = PluginNotes & {
   /** YaPB loaded with the server, so bot settings reach it live. */
   bots?: boolean
   /** The command already sent for this map, or null while the plugin is unavailable. */
@@ -38,7 +37,7 @@ export const notes = (known: Partial<Cs16Notes> = {}): Cs16Notes => ({ readyPlug
 
 export const begin = (launch: Launch): Cs16Notes => notes({ bots: !!launch.bots })
 
-const pluginReady = new Map([
+const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] Map change plugin ready', 'nostalgia_mapchange'],
   ['[Nostalgia] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
   ['[Nostalgia] StatsX ready', 'statsx'],
@@ -49,18 +48,9 @@ const pluginReady = new Map([
 ])
 
 export function heard(run: Cs16Run, text: string): void {
-  const { notes } = run
-  if (text.startsWith('[Nostalgia] AMX Mod X core loaded')) notes.amxxLoaded = true
-  if (text.includes('-------- Mapchange to ')) notes.readyPlugins.clear()
-  // nostalgia_admin.sma prints this when an admin starts a new game: the map's clock starts over, and the next answer
-  // sends the plugin the new deadline.
-  if (text === NEW_GAME_LINE) {
-    run.mapSince = Date.now()
-    notes.rotation = undefined
-  }
-  const plugin = pluginReady.get(text)
-  if (plugin === 'nostalgia_mapchange') notes.rotation = undefined
-  if (plugin) notes.readyPlugins.add(plugin)
+  const plugin = heardPlugins(run, text, pluginReady)
+  // The map's clock started over, or the plugin did: the next answer sends it the deadline.
+  if (text === NEW_GAME_LINE || plugin === 'nostalgia_mapchange') run.notes.rotation = undefined
 }
 
 export function configure(run: Cs16Run, next: Cs16Settings, rotationChanged: boolean): string[] {
@@ -89,42 +79,15 @@ export function changeMap(run: Cs16Run, map: string, pack: string | null): strin
   return 'changelevel ' + map
 }
 
-export const commands = (run: Cs16Run): string[] => [
-  'status',
-  'users',
-  ...(run.settings.amxx?.enabled ? ['meta list', 'amxx version', 'amxx plugins', 'amxx modules'] : [])
-]
+export const commands = (run: Cs16Run): string[] => ['status', 'users', ...pluginCommands(run)]
 
 export function mapChanged(run: Cs16Run, tools: RunTools): void {
-  if (run.settings.amxx?.enabled) {
-    if (run.notes.amxxLoaded) run.link?.send('amxx plugins')
-    else tools.log('AMX Mod X did not confirm startup. Check the console output.', 'error')
-  }
+  listPlugins(run, tools)
   run.notes.rotation = undefined
 }
 
-export function online(run: Cs16Run, players: Player[] | undefined): Partial<ServerState> {
-  // With the admin plugin, each player's user ID and role, and when it last changed its admins.
-  const admin = run.settings.amxx?.enabled && run.root ? run.root : undefined
-  const roster = admin && players ? withRoles(players, readPlayers(admin)) : players
-  const unconfirmed = [...pluginReady.values()].filter(
-    id => run.settings.amxx?.plugins.includes(id) && !run.notes.readyPlugins.has(id)
-  )
-  return {
-    roster,
-    amxxLoaded: !!run.notes.amxxLoaded,
-    unconfirmed,
-    ...(admin ? { adminsChanged: changedAt(admin) } : {})
-  }
-}
-
-/** Tells the admin plugin the local-admin switch that waited for it. */
-export function answered(run: Cs16Run): void {
-  const { notes } = run
-  if (notes.localAdmin === undefined || !run.link || !notes.amxxLoaded) return
-  run.link.send(`oa_local ${notes.localAdmin ? 1 : 0}`)
-  notes.localAdmin = undefined
-}
+export const online = (run: Cs16Run, players: Player[] | undefined): Partial<ServerState> =>
+  pluginState(run, players, 'cstrike', pluginReady)
 
 export function rotate(
   run: Cs16Run,
@@ -154,24 +117,4 @@ export function rotate(
     tools.log(e instanceof Error ? e.message : String(e), 'error')
     run.mapSince = Date.now()
   }
-}
-
-/** The run of a server of this game, with its notes. */
-const own = (server: Server): Cs16Run | undefined =>
-  server.run?.settings.game === 'cs16' ? (server.run as Cs16Run) : undefined
-
-/** Sends one of the admin plugin's console commands. It answers in the console and in its files. */
-export function adminCommand(server: Server, line: string): void {
-  const link = server.console()
-  const run = own(server)
-  if (!run?.settings.amxx?.enabled || !run.notes.amxxLoaded) throw Error("AMX Mod X isn't running on this server.")
-  link.send(line)
-}
-
-/** Tells the admin plugin whether players on this computer are admins: now, or once the server answers again. */
-export function setLocalAdmin(server: Server, on: boolean): void {
-  const run = own(server)
-  if (!run?.settings.amxx?.enabled) return
-  run.notes.localAdmin = on
-  if (server.state.status === 'Online') answered(run)
 }

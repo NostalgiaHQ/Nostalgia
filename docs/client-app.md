@@ -1,8 +1,8 @@
 # Nostalgia game client
 
-Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/): Counter-Strike 1.6, with
-Nostalgia's own HUD, scoreboard, menus and radar, Quake III Arena and Half-Life Deathmatch. It's a desktop app for Windows, macOS and Linux:
-free, with no account, and it reaches each server directly.
+Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/): Counter-Strike 1.6 and
+Half-Life Deathmatch, each with Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows,
+macOS and Linux: free, with no account, and it reaches each server directly.
 
 <p align="center">
   <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-windows-x64.exe"><img src="assets/readme/download-client-windows.png" width="196" alt="Download Nostalgia's game client for Windows (x64 installer)"></a>

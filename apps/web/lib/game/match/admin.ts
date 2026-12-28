@@ -165,13 +165,11 @@ export const BAN_LENGTHS: readonly { minutes: number; label: string }[] = [
 export const banLengths = (actor: Role): typeof BAN_LENGTHS =>
   rank(actor) >= rank("admin") ? BAN_LENGTHS : BAN_LENGTHS.filter((b) => b.minutes > 0 && b.minutes <= MODERATOR_BAN);
 
-export type Team = "T" | "CT" | "SPEC";
-
 /** The plugin's console commands, by what they do. Player commands take the player's user ID. */
 export const adminCommand = {
   slap: (userid: number) => `oa_slap ${userid}`,
   slay: (userid: number) => `oa_slay ${userid}`,
-  team: (userid: number, team: Team) => `oa_team ${userid} ${team}`,
+  team: (userid: number, team: string) => `oa_team ${userid} ${team}`,
   kick: (userid: number) => `oa_kick ${userid}`,
   ban: (userid: number, minutes: number) => `oa_ban ${userid} ${minutes}`,
   grant: (userid: number, role: Role) => `oa_grant ${userid} ${role}`,

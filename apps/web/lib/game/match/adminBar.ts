@@ -13,6 +13,8 @@ export type BarPlayer = {
   index: number;
   name: string;
   team: TeamName;
+  /** Half-Life's team name, "" where everyone plays alone (Player.squad); absent in Counter-Strike. */
+  squad?: string;
   frags: number;
   dead: boolean;
   /** Null until the plugin's list has them: they have only just joined. */
@@ -20,6 +22,22 @@ export type BarPlayer = {
   role: Role;
   bot: boolean;
 };
+
+/** What the bar offers that depends on the game it runs over. */
+export type BarGame = {
+  /** The game has rounds to restart. */
+  rounds: boolean;
+  /** The teams a player can be moved to: what the plugin calls each, and what players do. */
+  teams: readonly { id: string; side: "T" | "CT"; name: string }[];
+};
+export const COUNTER_STRIKE_BAR: BarGame = {
+  rounds: true,
+  teams: [
+    { id: "T", side: "T", name: "the terrorists" },
+    { id: "CT", side: "CT", name: "the counter-terrorists" },
+  ],
+};
+const TEAM_KEYS = { T: "T", CT: "C" } as const;
 
 /** What the bar shows, from the plugin's lists, the client's player list and the scoreboard. */
 export type BarView = {
@@ -32,6 +50,7 @@ export type BarView = {
   players: readonly BarPlayer[];
   /** By name. */
   maps: readonly ListedMap[];
+  game: BarGame;
 };
 
 const byName = (a: { name: string }, b: { name: string }) =>
@@ -41,6 +60,7 @@ export function barView(
   admin: Admin | null,
   roster: readonly PlayerInfo[],
   scores: Readonly<Record<number, Player>>,
+  game: BarGame = COUNTER_STRIKE_BAR,
 ): BarView {
   const lists = admin?.lists ?? null;
   const players = roster
@@ -52,6 +72,7 @@ export function barView(
         index: p.index,
         name: p.name,
         team: score?.team ?? "UNASSIGNED",
+        squad: score?.squad,
         frags: score?.frags ?? 0,
         dead: score?.dead ?? false,
         userid: listed?.userid ?? null,
@@ -66,6 +87,7 @@ export function barView(
     map: lists?.map ?? "",
     players: players.sort(byName),
     maps: [...(lists?.maps ?? [])].sort(byName),
+    game,
   };
 }
 
@@ -151,11 +173,12 @@ const article = (role: Role) => (role === "admin" || role === "owner" ? "an" : "
 
 /** A player as the bar describes them: "CT · 12 kills · dead". */
 export function playerText(p: BarPlayer): string {
-  const parts = [TEAM_TEXT[p.team]];
-  if (p.team === "T" || p.team === "CT") parts.push(`${p.frags} ${p.frags === 1 ? "kill" : "kills"}`);
+  const plays = p.squad !== undefined || p.team === "T" || p.team === "CT";
+  const parts = [p.squad ?? TEAM_TEXT[p.team]].filter(Boolean);
+  if (plays) parts.push(`${p.frags} ${p.frags === 1 ? "kill" : "kills"}`);
   if (p.bot) parts.push("bot");
   else if (p.role !== "none") parts.push(p.role);
-  if (p.dead && (p.team === "T" || p.team === "CT")) parts.push("dead");
+  if (p.dead && plays) parts.push("dead");
   return parts.join(" · ");
 }
 
@@ -188,7 +211,7 @@ function commandsOf(view: BarView, picked: readonly string[]): Command[] {
   const add = (words: readonly string[], item: BarItem) =>
     commands.push({ item: { ...item, group: "commands" }, label: item.label, words });
   const bots = view.players.filter((p) => p.bot).length;
-  if (may(view.role, "restart")) {
+  if (may(view.role, "restart") && view.game.rounds) {
     add(["restart", "rr", "round", "sv_restart"], {
       id: "restart",
       label: "Restart the round",
@@ -199,7 +222,7 @@ function commandsOf(view: BarView, picked: readonly string[]): Command[] {
     add(["restart map", "map restart", "new game", "fresh", "reset"], {
       id: "newgame",
       label: "Restart the map",
-      detail: "Scores, levels and the map timer start over",
+      detail: view.game.rounds ? "Scores, levels and the map timer start over" : "Scores and the map timer start over",
       does: run(adminCommand.newGame()),
     });
   }
@@ -314,22 +337,15 @@ function playerItems(view: BarView, p: BarPlayer): BarItem[] {
   if (playing && !p.dead && may(actor, "slay"))
     items.push({ id: "slay", key: "Y", label: "Slay", harsh: true, does: run(adminCommand.slay(userid)) });
   if (may(actor, "team")) {
-    if (p.team !== "T")
-      items.push({
-        id: "team-t",
-        key: "T",
-        label: "Move to the terrorists",
-        team: "T",
-        does: run(adminCommand.team(userid, "T")),
-      });
-    if (p.team !== "CT")
-      items.push({
-        id: "team-ct",
-        key: "C",
-        label: "Move to the counter-terrorists",
-        team: "CT",
-        does: run(adminCommand.team(userid, "CT")),
-      });
+    for (const { id, side, name } of view.game.teams)
+      if (p.team !== side)
+        items.push({
+          id: `team-${side.toLowerCase()}`,
+          key: TEAM_KEYS[side],
+          label: `Move to ${name}`,
+          team: side,
+          does: run(adminCommand.team(userid, id)),
+        });
     if (p.team !== "SPECTATOR")
       items.push({
         id: "team-spec",

@@ -54,8 +54,8 @@ export const QUAKE3_MODES = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] as const;
 export const ListedQuake3Mode = z.enum([...QUAKE3_MODES, UNKNOWN_MODE]);
 export type ListedQuake3Mode = z.infer<typeof ListedQuake3Mode>;
 
-/** Half-Life's modes: deathmatch, and deathmatch in teams. */
-export const HLDM_MODES = ["hlffa", "hltdm"] as const;
+/** Half-Life's modes: deathmatch, deathmatch in teams, Instagib and Last Man Standing. */
+export const HLDM_MODES = ["hlffa", "hltdm", "hlinstagib", "hllms"] as const;
 export const ListedHldmMode = z.enum([...HLDM_MODES, UNKNOWN_MODE]);
 export type ListedHldmMode = z.infer<typeof ListedHldmMode>;
 

@@ -4,15 +4,32 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { prepare, required } from '../src/games/hldm/amxx.ts'
+import { botCommands, botConfig, botsAvailable } from '../src/games/hldm/bots.ts'
 import { defaults, validate } from '../src/games/hldm/config.ts'
 import { hasGameData, mapsIn } from '../src/games/hldm/game-folder.ts'
 import { hldm } from '../src/games/hldm/game.ts'
-import { checkData, cycleFile, plan } from '../src/games/hldm/launch.ts'
+import { checkData, cycleFile, plan, refreshConfig } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
 import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
-import { formatLimit, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
-import { begin, changeMap, configure, type HldmRun, online, rotate } from '../src/games/hldm/run.ts'
+import { formatLimit, limitLabel, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
+import { catalog } from '../src/games/hldm/plugins.ts'
+import {
+  begin,
+  changeMap,
+  commands,
+  configure,
+  heard,
+  type HldmRun,
+  mapChanged,
+  online,
+  rotate
+} from '../src/games/hldm/run.ts'
 import type { HldmSettings } from '../src/games/hldm/settings.ts'
+import { supported } from '../src/games/goldsrc/amxx.ts'
+import { defaultBots, names } from '../src/games/goldsrc/bots.ts'
+import { library as libraryFile } from '../src/games/goldsrc/libraries.ts'
+import type { BotSettings } from '../src/games/goldsrc/settings.ts'
 import { parseInfo } from '../src/games/goldsrc/query.ts'
 import { WARNING } from '../src/games/rotation.ts'
 import { consoleKind } from '../src/main/console.ts'
@@ -37,6 +54,8 @@ function gameFolder(maps: readonly string[] = CLASSIC_MAPS): string {
 
 const library = libraryName() ?? ''
 const settings = (extra: Partial<HldmSettings> = {}): HldmSettings => ({ ...defaults('hlffa'), ...extra })
+
+const playing = (extra: Partial<BotSettings> = {}): BotSettings => ({ ...defaultBots(), enabled: true, ...extra })
 
 /** A running server and the lines its console was sent. */
 function running(extra: Partial<HldmSettings> = {}): { run: HldmRun; sent: string[] } {
@@ -69,6 +88,12 @@ test('settings are checked: the mode, the maps, the limits and the switches', ()
   assert.deepEqual(validate({ ...settings(), rules: undefined }).rules, rules, 'missing rules are the mode’s own')
   assert.equal(withMode(settings(), 'hltdm').game, 'hldm')
   assert.throws(() => withMode(settings(), 'q3tdm'), /Half-Life Deathmatch's modes/)
+})
+
+test('a server that changes mode gets its limits, but keeps one the host chose', () => {
+  const chosen = settings({ rules: { ...defaults('hlffa').rules, minutes: 45 } })
+  assert.partialDeepStrictEqual(withMode(chosen, 'hllms'), { mode: 'hllms', rules: { frags: 10, minutes: 45 } })
+  assert.partialDeepStrictEqual(withMode(withMode(settings(), 'hllms'), 'hlffa'), { rules: { frags: 30, minutes: 15 } })
 })
 
 test("Half-Life's files are in Counter-Strike's folder, wherever the host has it", () => {
@@ -119,7 +144,7 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
   write(path.join(root, build?.[2] ?? ''))
   write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
   assert.throws(() => plan(made, root, bundle), /lacks Half-Life's game library/)
-  write(path.join(bundle, BUNDLE_FOLDER, library))
+  for (const file of required()) write(path.join(bundle, file), file)
   const { args, options, console } = plan(made, root, bundle)
   const line = args.join(' ')
   assert.match(line, /-game valve\b/)
@@ -134,19 +159,188 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
     'hostname "Black Mesa"',
     'mp_teamplay 1',
     'mp_teamlist "hgrunt;scientist"',
-    'mp_fraglimit 30'
+    'mp_fraglimit 30',
+    // Xash3D tells players' games the limits only this way, and our HUD's clock counts down from them.
+    'serverinfo mp_fraglimit 30',
+    `serverinfo mp_timelimit ${made.rules.minutes}`
   ])
     assert.ok(config.includes(expected), expected)
   for (const map of ALL_MAPS)
     assert.equal(fs.readFileSync(path.join(root, 'valve', cycleFile(map)), 'utf8').trim(), map)
 })
 
+/** An engine folder and a bundle with everything a server needs, AMX Mod X too. */
+function withAmxx(): { root: string; bundle: string } {
+  const root = temp('root')
+  const bundle = temp('bundle')
+  write(path.join(root, build?.[2] ?? ''))
+  write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
+  for (const file of required()) write(path.join(bundle, file), file)
+  return { root, bundle }
+}
+
+test('a server loads AMX Mod X with gamedata for its own library', { skip: !build || !supported }, () => {
+  const { root, bundle } = withAmxx()
+  const { args } = plan(settings({ folder: gameFolder() }), root, bundle)
+  assert.equal(args[0], '-dll')
+  assert.match(args[1] ?? '', /^addons\/metamod\/dlls\/metamod\./)
+  const addons = path.join(root, 'valve', 'addons')
+  const read = (file: string) => fs.readFileSync(path.join(addons, file), 'utf8').trim()
+  assert.equal(read('metamod/config.ini'), `gamedll dlls/${library}`)
+  const modules = read('amxmodx/configs/modules.ini').split('\n')
+  assert.deepEqual(modules, ['engine', 'fakemeta', 'fun', 'hamsandwich'], "none of Counter-Strike's")
+  const gamedata = 'common.games/virtual.games/valve/offsets-common.txt'
+  assert.equal(read(`amxmodx/data/gamedata/${gamedata}`), `halflife/gamedata/${gamedata}`)
+  assert.ok(!fs.existsSync(path.join(root, 'cstrike', 'addons')), "Counter-Strike's folder is left alone")
+})
+
+test(
+  'a server runs its locked plugins and those its host chose, each in this game’s build',
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const folder = gameFolder(['crossfire', 'stalkyard'])
+    const amxx = { enabled: true, plugins: ['ping_kicker'], options: { ping_kicker: { limit: '150' } } }
+    plan(settings({ folder, amxx, localAdmin: true, map: 'crossfire' }), root, bundle)
+    const addons = path.join(root, 'valve', 'addons', 'amxmodx')
+    const read = (file: string) => fs.readFileSync(path.join(addons, file), 'utf8').trim().split('\n')
+    const chosen = ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'ping_kicker'].map(id => id + '.amxx')
+    assert.deepEqual(read('configs/plugins.ini'), chosen)
+    // Counter-Strike's own builds have the same names at the top of the bundle.
+    for (const file of chosen) assert.deepEqual(read('plugins/' + file), ['halflife/' + file])
+    assert.deepEqual(read('configs/amxx.cfg'), ['nostalgia_local_admin 1', 'nostalgia_maxping 150'])
+    assert.deepEqual(read('data/nostalgia_maplist.ini').slice(1), ['crossfire', 'stalkyard'])
+    assert.ok(read('data/nostalgia_hosts.ini').includes('127.0.0.1'))
+    const sounds = fs.readdirSync(path.join(root, 'valve/sound/nostalgia'))
+    assert.ok(sounds.includes('humiliation.wav'))
+    assert.ok(!sounds.includes('prepare.wav'), "a round's sounds stay out of a game without rounds")
+  }
+)
+
+test(
+  'a mode brings its own plugin, which no host switches and no other mode loads',
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const folder = gameFolder()
+    const plugins = path.join(root, 'valve/addons/amxmodx/configs/plugins.ini')
+    plan(settings({ mode: 'hllms', folder }), root, bundle)
+    assert.equal(fs.readFileSync(plugins, 'utf8').split('\n')[0], 'nostalgia_lastman.amxx')
+    plan(settings({ mode: 'hlinstagib', folder }), root, bundle)
+    assert.equal(fs.readFileSync(plugins, 'utf8').split('\n')[0], 'nostalgia_instagib.amxx')
+    assert.match(fs.readFileSync(path.join(root, 'valve/server.cfg'), 'utf8'), /^mp_teamplay 0$/m)
+    assert.ok(!catalog.some(plugin => plugin.id === 'nostalgia_instagib'))
+    plan(settings({ folder }), root, bundle)
+    assert.doesNotMatch(fs.readFileSync(plugins, 'utf8'), /instagib/)
+    const off = settings({ mode: 'hlinstagib', amxx: { enabled: false, plugins: [], options: {} } })
+    assert.throws(() => prepare(root, null, off), /Instagib needs AMX Mod X/)
+  }
+)
+
+test('plugins are checked: known ones only, the locked ones always on, a value for each setting', () => {
+  const amxx = (value: unknown) => validate({ ...settings(), amxx: value }).amxx
+  assert.throws(() => amxx({ enabled: true, plugins: ['war3ft'] }), /Invalid AMX Mod X settings/)
+  assert.throws(() => amxx({ plugins: [] }), /Invalid AMX Mod X settings/)
+  const on = amxx({ enabled: true, plugins: ['welcome'], options: { ping_kicker: { limit: 'fast' } } })
+  assert.deepEqual(on.plugins, ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'welcome'])
+  assert.deepEqual(on.options, { ping_kicker: { limit: '200' } })
+  // A server from before the game had plugins gets them, but no new admins.
+  const { amxx: _amxx, localAdmin: _localAdmin, ...before } = settings()
+  assert.equal(validate(before).localAdmin, false)
+  assert.deepEqual(validate(before).amxx, defaults().amxx)
+})
+
+test(
+  'a system without AMX Mod X runs the game alone, and a build that lost it says so',
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const off = settings({ amxx: { enabled: false, plugins: [], options: {} }, localAdmin: false })
+    assert.deepEqual(prepare(root, null, off), { args: [], bots: false })
+    assert.throws(() => prepare(root, null, { ...off, bots: playing() }), /Bots need AMX Mod X/)
+    fs.rmSync(path.join(bundle, 'halflife/votekick.amxx'))
+    assert.throws(() => plan(settings({ folder: gameFolder() }), root, bundle), /AMX Mod X files are missing/)
+  }
+)
+
+test("an addons folder Nostalgia Server didn't make is left alone", { skip: !supported }, () => {
+  const { root, bundle } = withAmxx()
+  write(path.join(root, 'valve/addons/mine.txt'))
+  assert.throws(() => prepare(root, bundle, settings()), /unmanaged addons folder/)
+})
+
+test('bots are checked, off until the host wants them, and never fill past the slots', () => {
+  const { bots, ...before } = settings()
+  assert.equal(bots.enabled, false)
+  assert.deepEqual(validate(before).bots, defaultBots(), 'a server from before the game had bots')
+  assert.equal(validate({ ...settings(), slots: 4, bots: playing({ fill: 9 }) }).bots.fill, 4)
+  for (const bad of ['on', { fill: 0 }, { skill: 5 }, { enabled: 1 }, { playWhenEmpty: 'no' }])
+    assert.throws(() => validate({ ...settings(), bots: bad }), /[Bb]ot/)
+})
+
+test("the bots' own words for the settings: a slot stays free, and 1 is their best skill", () => {
+  assert.deepEqual(botCommands(playing({ fill: 8, skill: 4 }), 8), [
+    'jk_botti max_bots 7',
+    'jk_botti botskill 1',
+    'jk_botti bot_join_after_player 1'
+  ])
+  const [none, skill, waits] = botCommands({ ...defaultBots(), skill: 0, playWhenEmpty: true }, 16)
+  assert.deepEqual(
+    [none, skill, waits],
+    ['jk_botti max_bots 0', 'jk_botti botskill 5', 'jk_botti bot_join_after_player 0']
+  )
+  const config = botConfig(playing(), 16, true).split('\n')
+  for (const line of ['min_bots 0', 'max_bots 6', 'autowaypoint 1', 'bot_chat_percent 0'])
+    assert.ok(config.includes(line), line)
+  assert.ok(botConfig(playing(), 16, false).includes('autowaypoint 0'))
+})
+
+test('the bots load with every server, know the classic maps and keep what they learned', { skip: !supported }, () => {
+  const { root, bundle } = withAmxx()
+  assert.equal(botsAvailable(bundle), false)
+  assert.equal(prepare(root, bundle, settings()).bots, false, 'a bundle without them still runs the game')
+  assert.throws(() => prepare(root, bundle, settings({ bots: playing() })), /lacks Half-Life's bots/)
+
+  write(path.join(bundle, 'halflife', libraryFile('jk_botti_mm')))
+  for (const map of ['crossfire', 'op4_park'])
+    write(path.join(bundle, `halflife/jk_botti/waypoints/${map}.wpt`), 'ours')
+  const addons = path.join(root, 'valve/addons')
+  const learned = path.join(addons, 'jk_botti/waypoints/xen_dm.wpt')
+  write(learned, 'theirs')
+  assert.equal(prepare(root, bundle, settings()).bots, true, 'so they can be turned on while it runs')
+  const read = (file: string) => fs.readFileSync(path.join(addons, file), 'utf8')
+  assert.match(read('metamod/plugins.ini'), /amxmodx[^\n]*\n\w+ addons\/jk_botti\/dlls\/jk_botti_mm\.\w+\n$/)
+  assert.deepEqual(read('jk_botti/jk_botti_names.txt').trim().split('\n'), names)
+  assert.deepEqual(fs.readdirSync(path.dirname(learned)).toSorted(), ['crossfire.wpt', 'xen_dm.wpt'])
+  assert.equal(fs.readFileSync(learned, 'utf8'), 'theirs')
+  assert.match(read('jk_botti/jk_botti.cfg'), /^max_bots 0$[^]*^autowaypoint 0$/m)
+  assert.match(read('jk_botti/jk_botti_xen_dm.cfg'), /^autowaypoint 1$/m)
+
+  // A save while the server runs holds on the next map too.
+  refreshConfig(root, settings({ bots: playing({ fill: 9 }) }))
+  for (const file of ['jk_botti.cfg', 'jk_botti_xen_dm.cfg']) assert.match(read(`jk_botti/${file}`), /^max_bots 9$/m)
+})
+
+test('bot changes reach a running server only when they loaded with it', () => {
+  const { run } = running()
+  const next = { ...run.settings, slots: 4, bots: playing({ skill: 3 }) }
+  assert.deepEqual(configure(run, next, false), [])
+  run.notes = begin({ bots: true })
+  assert.deepEqual(configure(run, next, false), ['jk_botti max_bots 6', 'jk_botti botskill 2'])
+})
+
 test('a save reaches a running server through its console: only what changed', () => {
   const { run } = running()
   const next = { ...run.settings, name: 'Xen', rules: { ...run.settings.rules, frags: 50, weaponStay: true } }
-  assert.deepEqual(configure(run, next, false), ['hostname "Xen"', 'mp_fraglimit 50', 'mp_weaponstay 1'])
+  assert.deepEqual(configure(run, next, false), [
+    'hostname "Xen"',
+    'mp_fraglimit 50',
+    'mp_weaponstay 1',
+    'serverinfo mp_fraglimit 50'
+  ])
   assert.deepEqual(configure(run, run.settings, false), [])
-  assert.deepEqual(ruleCvars(run.settings.rules).length, Object.keys(run.settings.rules).length)
+  const limits = 2 // in the server's info as well
+  assert.equal(ruleCvars(run.settings.rules).length, Object.keys(run.settings.rules).length + limits)
 })
 
 test('a map change goes to a map the game has', () => {
@@ -180,6 +374,41 @@ test('a match that ends at its limits plays the map again, or the next one of th
   assert.deepEqual(changed, ['boot_camp'])
 })
 
+test('the console says what the plugins do: ready, a new game, and who is who', () => {
+  const { run, sent } = running()
+  run.root = temp('root')
+  heard(run, '[Nostalgia] AMX Mod X core loaded')
+  for (const line of ['[Nostalgia] Ultimate Sounds 1.7 ready', '[Nostalgia] Admins ready']) heard(run, line)
+  const data = path.join(run.root, 'valve/addons/amxmodx/data')
+  write(path.join(data, 'nostalgia_players.ini'), '"7" "2" "0" "Gordon"\n')
+  const state = online(run, [{ name: 'Gordon', score: 2, seconds: 9 }])
+  assert.deepEqual(state.roster, [{ name: 'Gordon', score: 2, seconds: 9, userid: 7, role: 'admin', bot: false }])
+  assert.deepEqual([state.amxxLoaded, state.unconfirmed], [true, []])
+  assert.ok(commands(run).includes('amxx plugins'))
+  mapChanged(run, { log: () => assert.fail('it started'), changeMap: () => {} })
+  assert.equal(sent.at(-1), 'amxx plugins')
+  // A new game gives the map its whole time again.
+  run.mapSince = 1
+  run.notes.announced = 'stalkyard 5'
+  heard(run, '[Nostalgia] New game')
+  assert.ok((run.mapSince ?? 0) > 1)
+  assert.equal(run.notes.announced, undefined)
+  heard(run, 'L 12/27/2026 - 15:00:00: -------- Mapchange to crossfire --------')
+  assert.deepEqual(online(run, []).unconfirmed, ['ultimate_sounds', 'nostalgia_admin'])
+})
+
+test('a mode whose plugin did not start says so, as the server would run a plain deathmatch', () => {
+  const { run } = running({ mode: 'hlinstagib' })
+  const logged: string[] = []
+  const tools = { log: (text: string) => void logged.push(text), changeMap: () => {} }
+  heard(run, '[Nostalgia] AMX Mod X core loaded')
+  mapChanged(run, tools)
+  assert.match(logged.join(), /^Instagib did not confirm startup/)
+  heard(run, '[Nostalgia] Instagib ready')
+  mapChanged(run, tools)
+  assert.equal(logged.length, 1)
+})
+
 test("another game's server on the port isn't taken for this one's", () => {
   const reply = Buffer.from('\xff\xff\xff\xffI1HL\0crossfire\0valve\0Half-Life\0\0\0\x03\x10\x01', 'latin1')
   assert.deepEqual(parseInfo(reply, 'valve'), { name: 'HL', map: 'crossfire', players: 3, slots: 16, bots: 1 })
@@ -187,12 +416,20 @@ test("another game's server on the port isn't taken for this one's", () => {
 })
 
 test('the Rules section walks the limits in words, and friendly fire needs teams', () => {
-  assert.equal(formatLimit('frags', 0), 'No limit')
-  assert.equal(formatLimit('frags', 1), '1 frag')
-  assert.equal(formatLimit('minutes', 15), '15 min')
+  assert.equal(formatLimit('frags', 0, 'hlffa'), 'No limit')
+  assert.equal(formatLimit('frags', 1, 'hlffa'), '1 frag')
+  assert.equal(formatLimit('frags', 10, 'hllms'), '10 wins')
+  assert.equal(limitLabel('frags', 'hllms'), 'Win limit')
+  assert.equal(limitLabel('frags', 'hltdm'), 'Frag limit')
+  assert.equal(formatLimit('minutes', 15, 'hllms'), '15 min')
   assert.equal(stepLimit('frags', 30, 1), 40)
   assert.equal(stepLimit('frags', 33, -1), 30)
   assert.equal(stepLimit('minutes', 60, 1), 60)
   assert.ok(ruleUnused('friendlyFire', 'hlffa'))
   assert.equal(ruleUnused('friendlyFire', 'hltdm'), undefined)
+  assert.ok(ruleUnused('weaponStay', 'hlinstagib'))
+  assert.ok(ruleUnused('fallDamage', 'hlinstagib'))
+  assert.equal(ruleUnused('flashlight', 'hlinstagib'), undefined)
+  assert.ok(ruleUnused('forceRespawn', 'hllms'))
+  assert.equal(ruleUnused('fallDamage', 'hllms'), undefined)
 })

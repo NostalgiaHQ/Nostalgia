@@ -41,7 +41,7 @@ public join()
 	}
 	// As check_cstrike.sma joins its client.
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server war3", "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server war3", "127.0.0.1", reject, charsmax(reject))
 	dllfunc(DLLFunc_ClientPutInServer, g_Bot)
 	set_pev(g_Bot, pev_flags, pev(g_Bot, pev_flags) | FL_FAKECLIENT)
 	set_task(0.5, "calls")

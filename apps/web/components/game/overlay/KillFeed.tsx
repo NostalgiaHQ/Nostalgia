@@ -63,11 +63,14 @@ export function KillFeed({
   me,
   players,
   pictures,
+  teams = true,
 }: {
   store: MatchStore;
   me: number | null;
   players: PlayerSource | undefined;
   pictures: Pictures | undefined;
+  /** False where everyone plays alone: names have no team's colour, and no kill is a team kill. */
+  teams?: boolean;
 }) {
   const kills = useMatch(store, (s) => s.kills);
   const roster = useMatch(store, (s) => s.players);
@@ -82,7 +85,7 @@ export function KillFeed({
   return (
     <ol className={css.feed} aria-label={zombie ? "Kills and infections" : "Kills"}>
       {shown.map((kill) => {
-        const row = feedRow(kill, me, (index) => roster[index]?.team, zombie);
+        const row = feedRow(kill, me, (index) => (teams ? roster[index]?.team : undefined), zombie);
         return (
           <li key={row.key} className={row.mine === "kill" ? css.mine : row.mine === "death" ? css.died : undefined}>
             {row.killer && (

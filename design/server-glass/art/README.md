@@ -96,3 +96,24 @@ Add its name to `Picture` in `apps/server/src/games/game.ts`, put the WebP in `a
 > green lightning. Two teams fight across a flooded test chamber: at the right, large and seen from behind, soldiers in
 > black gas masks advance with rifles behind a barricade; at the left scientists in white lab coats fire back. Broken
 > pipes, sparks, floating papers, shallow water. No daylight. Dominant colour: acid green and deep teal-black.
+
+## `hlinstagib`: one beam across Xen (hot pink, accent `#ff74b8`)
+
+> A strange alien borderworld at night: floating islands of dark rock in a deep rose and magenta nebula sky, glowing
+> organic plants, thin waterfalls falling into nothing. Four fighters leap between the islands in low gravity. Very
+> large in the foreground at the left, seen from behind and the side, a bearded scientist in a torn white lab coat and
+> safety goggles braces an improvised experimental energy cannon at his hip: exposed copper coils, glass tubes, cables
+> and a spinning brass rotor, glowing hot pink. One perfectly straight thin blinding beam crosses the whole picture and
+> strikes a masked soldier in mid-leap between two islands, who bursts into a cloud of glowing magenta sparks. Far off a
+> second straight thin beam crosses the first, fired by a small figure in an armoured hazard suit on a high island.
+> Dominant colour: hot magenta and rose against near-black indigo.
+
+## `hllms`: the last two in the tunnel (alarm red, accent `#ff5d73`)
+
+> A vast flooded underground rail hall of a research base in total power failure, lit only by rotating deep crimson
+> emergency lights through smoke. A long fight is over and one person is still standing. Very large in the
+> foreground at the right, seen from behind and the side, a security guard in a torn blue-grey shirt and bulletproof
+> vest without any emblem, helmet gone, holds a heavy revolver low, shoulders rising with breath. In front, ankle-
+> deep black water reflects long crimson streaks, with floating helmets, gas masks and dropped rifles, no bodies. At
+> the far end of the tunnel, small and sharp against a red lamp, the one last opponent steps out from behind a
+> derelict tram. Dominant colour: deep crimson and wine red against near-black.

@@ -6,29 +6,19 @@ import type { AdvertImage, AdvertPictureInfo } from '../../shared/types.ts'
 import { AdvertImageError, checkImage, imageToSprite } from '../../shared/advert-image.ts'
 import { describeSprite, fromBase64, pictureOf } from '../../shared/advert-picture.ts'
 import { mapsFor } from './maps.ts'
-import * as admins from './admins.ts'
+import { adminControl } from '../goldsrc/admin-control.ts'
 import { createAdvertStore } from '../../main/advert-store.ts'
 import { advertSprite, bundleSpots } from '../../main/advert.ts'
 import * as amxx from './amxx.ts'
-import { hostsKeeper } from './local-host.ts'
 import { extraMaps, PACK_FILES, runnable } from './map-pack.ts'
 import { botsInstalled, installBots } from '../../main/runtime.ts'
+import { supported } from '../goldsrc/amxx.ts'
+import { keepsLocked } from '../goldsrc/plugins.ts'
 import type { ControlHost, GameControl } from '../driver.ts'
 import { checkData, plan } from './launch.ts'
 import { modeOf, withMode } from './modes.ts'
-import { adminCommand, setLocalAdmin } from './run.ts'
+import { TEAMS } from './options.ts'
 import type { Cs16Settings } from './settings.ts'
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
-
-/** Waits until `read` gives something other than `before`, checking every 50 ms for up to `limit` ms. */
-export async function changeOf(read: () => number, before: number, limit = 1500): Promise<boolean> {
-  for (let waited = 0; waited < limit; waited += 50) {
-    if (read() !== before) return true
-    await new Promise(resolve => setTimeout(resolve, 50))
-  }
-  return read() !== before
-}
 
 /** Why AMX Mod X settings can't run with this bundle, if they can't: it lacks AMX Mod X or a chosen plugin. */
 export function pluginProblem(
@@ -49,10 +39,14 @@ export function modeProblem(settings: Cs16Settings, bundle: string | null): stri
 }
 
 export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settings> {
-  const { root, bundle, pack, server } = host
+  const { root, bundle, pack } = host
   const pictures =
     host.adverts ?? createAdvertStore(path.join(host.dir, 'adverts'), () => [pictureOf(host.settings().amxx.options)])
-  const hosts = hostsKeeper(root)
+  const admins = adminControl(
+    host,
+    'cstrike',
+    TEAMS.map(team => team.id)
+  )
   let spotMaps: number | undefined
   /** How many maps the bundle has advertisement spots for, read once: the bundle doesn't change while running. */
   const advertMaps = (): number | undefined => {
@@ -109,21 +103,11 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
       advertMaps: advertMaps()
     }),
     // The plugins a profile names change between releases: the checked list is the one to keep.
-    loaded: (previous, settings) => amxx.supported && JSON.stringify(previous.amxx) !== JSON.stringify(settings.amxx),
+    loaded: (previous, settings) => supported && JSON.stringify(previous.amxx) !== JSON.stringify(settings.amxx),
     incoming(next, input) {
       const current = host.settings()
-      const data = input as Partial<Cs16Settings>
-      if (
-        amxx.supported &&
-        (!data.amxx?.enabled ||
-          amxx.required.some(
-            id =>
-              // A mode change may remove a locked plugin or restore one absent from the previous form.
-              current.amxx.plugins.includes(id) && next.amxx.plugins.includes(id) && !data.amxx?.plugins.includes(id)
-          ))
-      ) {
+      if (supported && !keepsLocked(amxx.required, current.amxx, next.amxx, input))
         throw Error('AMX Mod X and all locked plugins are required on this server.')
-      }
       // The Admins section's switch saves this one, so a form with an older value must not undo it.
       return { ...next, localAdmin: current.localAdmin }
     },
@@ -136,49 +120,10 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
       if (next.bots.enabled && !botsInstalled(root)) throw Error('Download YaPB to add bots.')
     },
     saved: () => pictures.clean(),
-    state(state) {
-      // The network can change while the server runs, and this computer's old address go to someone else's.
-      if (state.status !== 'Online' || !host.settings().localAdmin || !state.amxxLoaded) return
-      try {
-        hosts.refresh()
-      } catch (error) {
-        server.log("Could not update this computer's addresses for the admin plugin. " + message(error), 'error')
-      }
-    },
+    state: admins.state,
     handlers: {
       installBots: () => (botsInstalled(root) ? host.snapshot() : host.download(installBots)),
-      admins: () => admins.view(admins.readEntries(root)),
-      adminAction: async input => {
-        const action = admins.validateAction(input)
-        const code = action.kind === 'invite' ? admins.inviteCode() : undefined
-        if (server.run) {
-          // The plugin writes its file once it has taken the command; the list waits for that, a moment at most.
-          const before = admins.changedAt(root)
-          adminCommand(server, admins.consoleCommand(action, code))
-          if (!['kick', 'team'].includes(action.kind)) await changeOf(() => admins.changedAt(root), before)
-        } else {
-          admins.writeEntries(root, admins.applyOffline(admins.readEntries(root), action, code))
-        }
-        return { ...admins.view(admins.readEntries(root)), ...(code ? { code } : {}) }
-      },
-      localAdmin: input => {
-        if (typeof input !== 'boolean') throw Error('Expected on or off.')
-        if (host.fixed?.localAdmin !== undefined)
-          throw Error("This server can't tell which players are on its own computer.")
-        if (server.run && input) hosts.write()
-        const saved = host.save({ ...host.settings(), localAdmin: input })
-        if (server.run) {
-          server.configure(saved)
-          // The plugin sets its variable and gives the players on the server their roles again.
-          setLocalAdmin(server, input)
-        }
-        server.log(
-          input ? 'Players on this computer are admins.' : 'Players on this computer are no longer admins.',
-          'success'
-        )
-        host.changed()
-        return host.snapshot()
-      },
+      ...admins.handlers,
       advertPicture: input => storePicture(input),
       advertPreview: hash => previewPicture(hash)
     }

@@ -22,7 +22,7 @@ import {
   isOwnAddress,
   ownAddresses,
   writeHosts
-} from '../src/games/cs16/local-host.ts'
+} from '../src/games/goldsrc/local-host.ts'
 
 const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-local-'))
 type Table = Parameters<typeof ownAddresses>[0]
@@ -100,7 +100,7 @@ test('the bridge file is not made without the plugin data folder, and a failed w
 test("writeHosts lists this computer's addresses in the plugin's data folder", () => {
   const root = folder()
   fs.mkdirSync(path.join(root, 'cstrike'))
-  writeHosts(root, ownAddresses(table))
+  writeHosts(root, 'cstrike', ownAddresses(table))
   const file = path.join(root, 'cstrike/addons/amxmodx/data', HOSTS_FILE)
   assert.match(fs.readFileSync(file, 'utf8'), /^192\.168\.1\.20$/m)
 })
@@ -110,7 +110,7 @@ test('the address list is written again only when the addresses change', () => {
   fs.mkdirSync(path.join(root, 'cstrike'))
   const file = path.join(root, 'cstrike/addons/amxmodx/data', HOSTS_FILE)
   let own = new Set(['127.0.0.1', '192.168.1.20'])
-  const hosts = hostsKeeper(root, () => own)
+  const hosts = hostsKeeper(root, 'cstrike', () => own)
   hosts.refresh()
   assert.match(fs.readFileSync(file, 'utf8'), /^192\.168\.1\.20$/m)
   fs.rmSync(file)

@@ -72,19 +72,24 @@ export function amxxStatus({ available, enabled, state }: AmxxView): string {
   return state.amxxLoaded ? 'Loaded' : 'Unconfirmed'
 }
 
-export function pluginHint({ available, state }: Pick<AmxxView, 'available' | 'state'>): string {
+/** The hint under the plugins. `modes`: some of them are game modes, which exclude each other. */
+export function pluginHint({
+  available,
+  state,
+  modes
+}: Pick<AmxxView, 'available' | 'state'> & { modes: boolean }): string {
   if (!available) return "Plugins need AMX Mod X, which this copy of Nostalgia Server doesn't include."
   if (state.status === 'Stopping') return 'Plugins can change once the server has stopped.'
   if (state.unconfirmed?.length) return 'Plugin startup unconfirmed. Check the console for errors.'
   if (isActive(state.status)) return 'Stop the server to change plugins.'
-  return 'Changes save straight away and apply on the next start. One game mode at a time.'
+  return `Changes save straight away and apply on the next start.${modes ? ' One game mode at a time.' : ''}`
 }
 
 export type PluginSettingsView = Pick<AmxxView, 'available' | 'state'> & { name: string; on: boolean }
 
 /** The hint under a plugin's settings: why they can't change, or what a change does. */
 export function settingsHint({ available, state, name, on }: PluginSettingsView): string {
-  if (!available) return pluginHint({ available, state })
+  if (!available) return pluginHint({ available, state, modes: false })
   if (state.status === 'Stopping') return `${name}'s settings can change once the server has stopped.`
   if (isActive(state.status)) return `Stop the server to change ${name}'s settings.`
   if (!on) return `${name} is off. Its settings are kept for when it's on.`

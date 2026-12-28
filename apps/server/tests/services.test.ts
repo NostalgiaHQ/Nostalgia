@@ -1,7 +1,8 @@
 import { appendFile, mkdtemp, rename, rm, truncate, writeFile } from 'node:fs/promises'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import net, { type AddressInfo } from 'node:net'
+import dgram from 'node:dgram'
+import net from 'node:net'
 import { X509Certificate, createPrivateKey } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -141,10 +142,7 @@ test('a listed game takes the site and the game client without a ticket, and nob
 })
 
 test('an unlisted Docker game can use WebTransport without advertising public web play', async t => {
-  const temp = net.createServer()
-  await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))
-  const port = (temp.address() as AddressInfo).port
-  await new Promise(resolve => temp.close(resolve))
+  const port = await freePort()
   const host = createServices(port)
   t.after(() => host.detach(27015))
   const origin = 'http://localhost:3210'
@@ -160,12 +158,21 @@ test('an unlisted Docker game can use WebTransport without advertising public we
   assert.equal(host.localPlay(27015, origin), undefined)
 })
 
+/** A port free for both TCP and UDP, which the listener opens together. Windows sets ranges of each aside on its own. */
 async function freePort(): Promise<number> {
-  const temp = net.createServer()
-  await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))
-  const { port } = temp.address() as AddressInfo
-  await new Promise(resolve => temp.close(resolve))
-  return port
+  for (let tries = 0; tries < 50; tries++) {
+    const udp = dgram.createSocket('udp4')
+    await new Promise<void>(resolve => udp.bind(0, '127.0.0.1', resolve))
+    const { port } = udp.address()
+    const tcp = net.createServer()
+    const free = await new Promise<boolean>(resolve => {
+      tcp.once('error', () => resolve(false)).listen(port, '127.0.0.1', () => resolve(true))
+    })
+    if (free) await new Promise(resolve => tcp.close(resolve))
+    await new Promise<void>(resolve => udp.close(resolve))
+    if (free) return port
+  }
+  throw Error('No port is free for both TCP and UDP.')
 }
 const handlers = { file: () => undefined, status: () => undefined }
 const arena: SiteState = {
@@ -244,10 +251,7 @@ test('a server the network reaches opens the listener wider for all, and one for
 })
 
 test('two game routes share a live QUIC listener, rotate together and detach independently', async t => {
-  const temp = net.createServer()
-  await new Promise<void>(resolve => temp.listen(0, '127.0.0.1', resolve))
-  const port = (temp.address() as AddressInfo).port
-  await new Promise(resolve => temp.close(resolve))
+  const port = await freePort()
   const host = createServices(port)
   const base = `http://127.0.0.1:${port}`
   const get = (prefix: string) => fetch(`${base}${prefix}/nostalgia/status?nonce=abcdefghijklmnop`)

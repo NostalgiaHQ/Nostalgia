@@ -1,6 +1,15 @@
 // Counter-Strike 1.6's rules and bots: defaults, the values each one may take and when a change reaches a running server. Shared by
 // the main process, which checks and applies them, and the renderer, which draws their controls.
+import type { TeamInfo } from '../game.ts'
+import { defaultBots as commonBots } from '../goldsrc/bots.ts'
 import type { Bots, Rules } from './settings.ts'
+
+/** Where an admin can move players. */
+export const TEAMS: readonly TeamInfo[] = [
+  { id: 'T', name: 'Terrorists' },
+  { id: 'CT', name: 'Counter-terrorists' },
+  { id: 'SPEC', name: 'Spectators' }
+]
 
 /** When a change saved while the server runs takes effect. */
 export type Applies = 'now' | 'next round' | 'next map' | 'new players' | 'new bots'
@@ -83,8 +92,6 @@ export function formatMinutes(minutes: number): string {
 
 export const formatMoney = (amount: number): string => '$' + amount.toLocaleString('en-US')
 
-export const skills = ['Newbie', 'Average', 'Normal', 'Pro', 'Godlike'] as const
-
 export const botApplies: Record<keyof Bots, Applies> = {
   enabled: 'now',
   fill: 'now',
@@ -93,18 +100,7 @@ export const botApplies: Record<keyof Bots, Applies> = {
   team: 'new bots'
 }
 
-export function defaultBots(): Bots {
-  return { enabled: false, fill: 6, skill: 2, playWhenEmpty: false, team: 'any' }
-}
-
-/**
- * How many bots play beside `players` people on a team, as YaPB's fill quota works it out: up to `fill` players in
- * all, none on an empty server unless they play there too, and always one slot left free for the next person to join.
- */
-export function botCount(bots: Bots, players: number, slots: number): number {
-  if (!bots.enabled || (!bots.playWhenEmpty && players === 0)) return 0
-  return Math.max(0, Math.min(bots.fill - players, slots - 1 - players))
-}
+export const defaultBots = (): Bots => ({ ...commonBots(), team: 'any' })
 
 /** Rules a game mode sets itself on every map, so a host's value would not hold, with the mode's name. */
 const modeRules: Record<string, { name: string; rules: readonly (keyof Rules)[] }> = {

@@ -8,7 +8,8 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { managedAddons } from './addons.ts'
+import { dataDir, managedAddons } from './addons.ts'
+import type { Mod } from './query.ts'
 
 export const HOSTS_FILE = 'nostalgia_hosts.ini'
 export const BRIDGE_FILE = 'nostalgia_bridge.ini'
@@ -61,9 +62,6 @@ export const formatBridge = (links: ReadonlyMap<number, boolean>): string =>
     .concat([...links].sort((a, b) => a[0] - b[0]).map(([port, host]) => `${port} ${host ? 1 : 0}`))
     .join('\n') + '\n'
 
-/** The folder the admin plugin keeps its data in, under the engine folder `root`. */
-export const dataFolder = (root: string): string => path.join(root, 'cstrike', 'addons', 'amxmodx', 'data')
-
 /** Writes `text` to `file` whole or not at all. */
 function writeAtomic(file: string, text: string): void {
   fs.writeFileSync(file + '.tmp', text)
@@ -71,9 +69,9 @@ function writeAtomic(file: string, text: string): void {
 }
 
 /** Writes this computer's addresses for the admin plugin. */
-export function writeHosts(root: string, own: ReadonlySet<string> = ownAddresses()): void {
-  managedAddons(root)
-  const dir = dataFolder(root)
+export function writeHosts(root: string, mod: Mod, own: ReadonlySet<string> = ownAddresses()): void {
+  managedAddons(root, mod)
+  const dir = dataDir(root, mod)
   fs.mkdirSync(dir, { recursive: true })
   writeAtomic(path.join(dir, HOSTS_FILE), formatHosts(own))
 }
@@ -82,12 +80,12 @@ export function writeHosts(root: string, own: ReadonlySet<string> = ownAddresses
  * Keeps the plugin's list of this computer's addresses current: `write` writes it, and `refresh` only when the addresses
  * changed since it last did. A failed refresh throws once, then waits for the next change.
  */
-export function hostsKeeper(root: string, addresses: () => ReadonlySet<string> = ownAddresses) {
+export function hostsKeeper(root: string, mod: Mod, addresses: () => ReadonlySet<string> = ownAddresses) {
   let written: string | undefined
   const write = () => {
     const own = addresses()
     written = formatHosts(own)
-    writeHosts(root, own)
+    writeHosts(root, mod, own)
   }
   return {
     write,
@@ -123,4 +121,13 @@ export function bridgeFile(dir: string) {
       }
     }
   }
+}
+
+/**
+ * Readies the admin plugin's two files for a server that starts, with players on this computer as admins or not. Ports a
+ * crashed run left listed mean nothing to this one: the bridge lists its own as sessions open.
+ */
+export function prepareLocalAdmin(root: string, mod: Mod, on: boolean): void {
+  fs.rmSync(path.join(dataDir(root, mod), BRIDGE_FILE), { force: true })
+  if (on) writeHosts(root, mod)
 }

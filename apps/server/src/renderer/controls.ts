@@ -207,7 +207,7 @@ export function setChoice(root: HTMLElement, value: string | number, disabled: b
   }
 }
 
-export type Row = { root: HTMLElement; when: HTMLElement; hint: HTMLElement }
+export type Row = { root: HTMLElement; text: HTMLElement; when: HTMLElement; hint: HTMLElement }
 
 /** A setting: its name, a tag saying when a change applies, a hint below, and its control on the right. */
 export function settingRow(label: string, control: HTMLElement): Row {
@@ -219,7 +219,7 @@ export function settingRow(label: string, control: HTMLElement): Row {
   hint.hidden = true
   name.append(text, when, hint)
   root.append(name, control)
-  return { root, when, hint }
+  return { root, text, when, hint }
 }
 
 export function setRow({ root, when, hint }: Row, tag: string, note: string | undefined, locked = false): void {

@@ -44,7 +44,7 @@ stock check_add_bot(const name[])
 	new bot = engfunc(EngFunc_CreateFakeClient, name)
 	if (!bot) return 0
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, bot, name, "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, bot, name, "127.0.0.1", reject, charsmax(reject))
 	dllfunc(DLLFunc_ClientPutInServer, bot)
 	set_pev(bot, pev_flags, pev(bot, pev_flags) | FL_FAKECLIENT)
 	set_user_info(bot, "model", "gign")

@@ -105,7 +105,8 @@ export type BanEntry = { id: number; name: string; until: number; by: string }
 /** The Admins section: the admin plugin's file, without the hashes. Times are in milliseconds. */
 export type AdminView = { admins: AdminEntry[]; invites: InviteEntry[]; bans: BanEntry[] }
 
-export type Team = 'T' | 'CT' | 'SPEC'
+/** Where an admin moves a player: Counter-Strike's teams, Half-Life's by their player models, or to watch. */
+export type Team = 'T' | 'CT' | 'hgrunt' | 'scientist' | 'SPEC'
 /** What the host can do from the Players section and the Admins section. Player actions need the server online. */
 export type AdminAction =
   | { kind: 'grant'; userid: number; role: Role }

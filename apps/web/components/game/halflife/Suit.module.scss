@@ -1,0 +1,631 @@
+// Half-Life's in-game screens, in the hazard suit's amber (design/half-life-hud.html, option C): thin glowing lines on
+// warm dark glass. The parts Counter-Strike has too (chat, kill feed, admin bar, menus) come from ../overlay, in the
+// suit's two colours: amber for the first team or everyone, blue for the second.
+@use "../overlay/kit" as *;
+
+$amber: #ffb62e;
+$blue: #8fd8ff;
+$pale: #ffd99a;
+$low: #ff6a4a;
+$letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+
+@mixin letters($size, $weight: 600) {
+  font: #{$weight} #{$size}/1 #{$letters};
+  font-variant-numeric: tabular-nums;
+}
+
+// The dials and weapons for a small picture.
+@mixin compact {
+  .dial {
+    inline-size: hud(84);
+    block-size: hud(84);
+
+    b {
+      font-size: hud(27);
+    }
+
+    small {
+      font-size: hud(9);
+      letter-spacing: 0.06em;
+    }
+  }
+
+  .dialSmall {
+    inline-size: hud(64);
+    block-size: hud(64);
+
+    b {
+      font-size: hud(20);
+    }
+
+    small {
+      font-size: hud(8);
+      letter-spacing: 0;
+    }
+  }
+
+  .strip li {
+    min-inline-size: 0;
+    padding-inline: hud(3);
+  }
+
+  .weapon {
+    inline-size: hud(48);
+  }
+}
+
+@layer game-overlay {
+  .suit {
+    --team-t: #{$amber};
+    --team-ct: #{$blue};
+    --suit: #{$amber};
+
+    color: $pale;
+    font-family: $letters;
+  }
+
+  .t1 {
+    color: $amber;
+  }
+
+  .t2 {
+    color: $blue;
+  }
+
+  // ---- Dials ----
+  .dials {
+    display: flex;
+    align-items: flex-end;
+    gap: hud(8);
+  }
+
+  .dial {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: hud(118);
+    block-size: hud(118);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(20 12 0 / 66%) 70%, rgb(20 12 0 / 26%));
+    color: var(--suit);
+    text-shadow:
+      0 0 hud(7) rgb(255 150 0 / 45%),
+      0 hud(1) hud(2) #000;
+
+    svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 6;
+    }
+
+    div {
+      display: grid;
+      justify-items: center;
+      gap: hud(3);
+    }
+
+    b {
+      @include letters(hud(38));
+
+      letter-spacing: -0.02em;
+    }
+
+    small {
+      @include letters(hud(10));
+
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+  }
+
+  .ringOff {
+    opacity: 0.22;
+  }
+
+  .dialSmall {
+    inline-size: hud(82);
+    block-size: hud(82);
+
+    b {
+      font-size: hud(27);
+    }
+
+    small {
+      font-size: hud(8.5);
+      letter-spacing: 0.04em;
+    }
+  }
+
+  .dialLow {
+    --suit: #{$low};
+  }
+
+  // ---- The tau cannon's wait, round the crosshair ----
+  .aim {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: hud(64);
+    block-size: hud(64);
+    transform: translate(-50%, -50%);
+    color: $amber;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 5;
+    filter: drop-shadow(0 0 hud(3) #000);
+  }
+
+  .aimRing {
+    stroke-dasharray: 1;
+    animation: suit-close 1s linear backwards;
+  }
+
+  .aimDot {
+    fill: currentcolor;
+    stroke: none;
+    animation: suit-wait 1s step-end backwards;
+  }
+
+  // It says when to fire, so it stays with reduced motion: the ring then comes back whole, at once.
+  @media (prefers-reduced-motion: reduce) {
+    .aimRing {
+      animation-timing-function: step-end;
+    }
+  }
+
+  @keyframes suit-close {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes suit-wait {
+    from {
+      opacity: 0.35;
+    }
+  }
+
+  .light {
+    display: grid;
+    gap: hud(4);
+    inline-size: hud(34);
+    margin-block-end: hud(10);
+    color: $amber;
+    opacity: 0.7;
+
+    svg {
+      inline-size: 100%;
+      fill: currentcolor;
+      filter: drop-shadow(0 hud(1) hud(1) #000);
+    }
+
+    i {
+      block-size: hud(3);
+      background: currentcolor;
+      box-shadow: 0 0 hud(2) #000;
+    }
+  }
+
+  .lightOn {
+    opacity: 1;
+  }
+
+  .right {
+    position: absolute;
+    inset-inline-end: hud(22);
+    inset-block-end: hud(16);
+    display: grid;
+    justify-items: end;
+    gap: hud(12);
+  }
+
+  // ---- Weapons and pickups ----
+  .strip {
+    position: absolute;
+    inset-block-end: hud(20);
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: flex-end;
+    gap: hud(3);
+    margin: 0;
+    padding: 0;
+    transform: translateX(-50%);
+    list-style: none;
+
+    li {
+      display: grid;
+      justify-items: center;
+      gap: hud(2);
+      min-inline-size: hud(66);
+      padding: hud(4) hud(6);
+      border-block-end: hud(1) solid rgb(255 182 46 / 30%);
+      background: rgb(20 12 0 / 52%);
+      color: rgb(255 182 46 / 80%);
+    }
+
+    li[data-chosen] {
+      border-block-end: hud(2) solid $amber;
+      background: linear-gradient(0deg, rgb(255 150 0 / 26%), rgb(20 12 0 / 40%));
+      color: $amber;
+    }
+
+    small {
+      @include letters(hud(11), 700);
+    }
+  }
+
+  .weapon {
+    display: grid;
+    place-items: center;
+    inline-size: hud(64);
+    block-size: hud(20);
+    opacity: 0.6;
+
+    img {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+
+    em {
+      @include letters(hud(10));
+
+      font-style: normal;
+      text-align: center;
+    }
+
+    &[data-empty] {
+      opacity: 0.3;
+    }
+
+    &[data-chosen] {
+      opacity: 1;
+      filter: drop-shadow(0 0 hud(3) rgb(255 150 0 / 70%));
+    }
+
+    // Looking through a slot: the one a click takes is on a bar of its own.
+    &[data-chosen]:not(:only-of-type) {
+      background: rgb(255 170 30 / 34%);
+      box-shadow: 0 0 0 hud(2) rgb(255 170 30 / 34%);
+    }
+  }
+
+  .pickups {
+    display: grid;
+    justify-items: end;
+    gap: hud(3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: hud(3) hud(9) hud(3) hud(26);
+      background: linear-gradient(270deg, rgb(20 12 0 / 58%) 60%, transparent);
+      font: 600 hud(13)/1.35 #{$letters};
+      color: $pale;
+    }
+  }
+
+  // ---- Top: the clock and the kill feed ----
+  .clock {
+    position: absolute;
+    inset-block-start: hud(12);
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: baseline;
+    gap: hud(26);
+    padding: hud(10) hud(36);
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgb(20 12 0 / 78%), rgb(20 12 0 / 62%) 60%, transparent);
+    color: $amber;
+    white-space: nowrap;
+
+    @include letters(hud(22));
+
+    small {
+      font-size: hud(12);
+      opacity: 0.8;
+    }
+  }
+
+  .dash {
+    opacity: 0.5;
+  }
+
+  .clock [data-warn] {
+    color: $low;
+  }
+
+  // ---- A round's lamps, one a player, and its words ----
+  .lamps {
+    position: absolute;
+    inset-block-start: hud(56);
+    inset-inline-start: 50%;
+    display: flex;
+    gap: hud(6);
+    padding: hud(8) hud(16);
+    transform: translateX(-50%);
+    border-radius: hud(20);
+    background: rgb(20 12 0 / 60%);
+
+    i {
+      inline-size: hud(20);
+      block-size: hud(9);
+      border-radius: hud(2);
+      background: $amber;
+      box-shadow: 0 0 hud(7) rgb(255 150 0 / 70%);
+      transition:
+        background-color 0.25s,
+        box-shadow 0.25s;
+    }
+
+    i[data-me] {
+      background: #fff;
+      box-shadow: 0 0 hud(8) rgb(255 255 255 / 70%);
+    }
+
+    i[data-out] {
+      background: rgb(255 182 46 / 22%);
+      box-shadow: none;
+    }
+
+    i[data-me][data-out] {
+      background: rgb(255 255 255 / 30%);
+    }
+
+    &[data-many] {
+      gap: hud(4);
+
+      i {
+        inline-size: hud(8);
+      }
+    }
+  }
+
+  .bandUnder {
+    inset-block-start: hud(96);
+  }
+
+  .roundSays {
+    max-inline-size: 96cqw;
+    margin: 0;
+    padding: hud(10) hud(60);
+    background: linear-gradient(90deg, transparent, rgb(20 12 0 / 80%) 18% 82%, transparent);
+    font: 600 hud(18)/1.35 #{$letters};
+    font-variant-numeric: tabular-nums;
+    color: $pale;
+    text-align: center;
+    text-wrap: balance;
+
+    b {
+      display: block;
+      font-size: hud(34);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: $amber;
+    }
+
+    &[data-warn] b {
+      color: $low;
+    }
+  }
+
+  // Upright on a phone there is no room beside them: the kill feed starts under the lamps, and the words under that.
+  @container (max-width: 560px) {
+    .lamps ~ .feed ol {
+      inset-block-start: max(hud(90), var(--corner-taken, #{hud(90)}));
+    }
+
+    .bandUnder {
+      inset-block-start: hud(190);
+    }
+  }
+
+  @container (max-width: 560px) or (max-height: 460px) {
+    .roundSays {
+      padding-inline: hud(30);
+      font-size: hud(14);
+
+      b {
+        font-size: hud(23);
+      }
+    }
+  }
+
+  // The kill feed as thin amber lines: no glass, only a shade under the names, and ours in white.
+  .feed ol {
+    inset-block-start: max(hud(58), var(--corner-taken, #{hud(58)}));
+    gap: hud(2);
+
+    li[class],
+    li {
+      padding-block: hud(2);
+      background: linear-gradient(270deg, rgb(20 12 0 / 58%) 70%, transparent);
+      box-shadow: none;
+      color: $pale;
+    }
+
+    li[class] {
+      color: #fff;
+      background: linear-gradient(270deg, rgb(120 68 0 / 78%) 70%, transparent);
+    }
+  }
+
+  // ---- Scoreboard ----
+  .board {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    inline-size: min(hud(720), 100cqw - hud(24));
+    max-block-size: calc(100cqh - hud(140));
+    padding: hud(18) hud(20);
+    transform: translate(-50%, -50%);
+    border-radius: hud(3);
+    background: linear-gradient(180deg, rgb(28 17 2 / 92%), rgb(14 9 2 / 92%));
+    box-shadow:
+      0 0 0 hud(1) rgb(255 182 46 / 45%),
+      0 0 hud(40) rgb(255 140 0 / 16%);
+
+    h3 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: hud(4) hud(16);
+      margin: 0;
+      font: 600 hud(20)/1.2 #{$letters};
+      color: $amber;
+
+      span {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      i {
+        margin-inline-end: hud(9);
+        font:
+          400 hud(23)/1 georgia,
+          serif;
+      }
+
+      small {
+        font-size: hud(13);
+        font-weight: 500;
+        opacity: 0.85;
+      }
+    }
+
+    table {
+      inline-size: 100%;
+      margin-block-start: hud(10);
+      border-collapse: collapse;
+      font: 500 hud(14)/1.3 #{$letters};
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: hud(6);
+      text-align: end;
+    }
+
+    thead th {
+      font-size: hud(11);
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    td {
+      border-block-start: hud(1) solid rgb(255 182 46 / 16%);
+    }
+
+    :is(th, td):nth-child(2) {
+      text-align: start;
+    }
+
+    :is(th, td):first-child {
+      inline-size: hud(34);
+      text-align: start;
+      opacity: 0.75;
+    }
+
+    tr[data-me] td {
+      background: rgb(255 182 46 / 18%);
+      color: #fff;
+    }
+
+    // Out of the round.
+    tr[data-dead] td {
+      opacity: 0.55;
+    }
+  }
+
+  .boardRows {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .team :is(th, td) {
+    padding-block-start: hud(12);
+    border-block-start: 0;
+    font-weight: 700;
+  }
+
+  // The vote kick button sits above the spectator bar elsewhere; here it takes a row of its own.
+  .boardVote {
+    display: flex;
+    justify-content: center;
+
+    button[type] {
+      position: static;
+      margin-block-start: hud(10);
+      transform: none;
+    }
+  }
+
+  // ---- Smaller pictures ----
+  @container (max-width: 900px) {
+    @include compact;
+  }
+
+  // A phone held sideways.
+  @container (max-height: 460px) {
+    @include compact;
+
+    // The board says what the clock does, and needs its room.
+    .suit:has(.board) .clock {
+      visibility: hidden;
+    }
+
+    .board {
+      max-block-size: calc(100cqh - hud(24));
+      padding-block: hud(10);
+
+      :is(th, td) {
+        padding-block: hud(3);
+      }
+    }
+  }
+
+  // Held upright, the weapons take a row of their own, between the dials and the chat and pickups over them.
+  @container (max-width: 680px) {
+    .strip {
+      inset-block-end: hud(108);
+    }
+
+    .dials {
+      gap: hud(6);
+      margin-block-start: hud(56);
+    }
+
+    .light {
+      inline-size: hud(20);
+    }
+
+    .clock {
+      gap: hud(16);
+      font-size: hud(18);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pickups li {
+      animation: suit-pickup 0.2s ease-out;
+    }
+
+    @keyframes suit-pickup {
+      from {
+        opacity: 0;
+        transform: translateX(hud(16));
+      }
+    }
+  }
+}

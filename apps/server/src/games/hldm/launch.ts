@@ -4,12 +4,15 @@ import path from 'node:path'
 import { installed } from '../../main/runtime.ts'
 import type { Launch } from '../driver.ts'
 import { commonConfig, engineProcess, serverArgs } from '../goldsrc/launch.ts'
+import { prepareLocalAdmin } from '../goldsrc/local-host.ts'
+import { prepare, writeAmxxConfig } from './amxx.ts'
+import { botsPrepared, writeBotConfig } from './bots.ts'
 import { validate } from './config.ts'
-import { hasMap, missingFile } from './game-folder.ts'
+import { hasMap, mapsIn, missingFile } from './game-folder.ts'
 import { installLibrary } from './library.ts'
 import { ALL_MAPS } from './maps.ts'
 import { TEAMPLAY } from './modes.ts'
-import { ruleCvars } from './options.ts'
+import { ruleCvars, TEAMS } from './options.ts'
 import type { HldmSettings } from './settings.ts'
 
 /** Checks the game's files are in `folder`, and `map` with them. */
@@ -32,8 +35,8 @@ export function checkMaps({ folder, map, rotate, pool }: HldmSettings): void {
  */
 export const cycleFile = (map: string): string => `nostalgia_next_${map}.txt`
 
-/** The two teams of Team Deathmatch, by the player models they wear. */
-const TEAMS = 'hgrunt;scientist'
+/** Team Deathmatch's two teams, by the player models they wear. */
+const MODELS = TEAMS.filter(team => team.id !== 'SPEC').map(team => team.id)
 
 /** Writes server.cfg, which the engine reads as each map starts. */
 export function writeConfig(root: string, settings: HldmSettings): void {
@@ -43,12 +46,19 @@ export function writeConfig(root: string, settings: HldmSettings): void {
     [
       ...commonConfig(settings),
       `mp_teamplay ${TEAMPLAY[mode]}`,
-      `mp_teamlist "${TEAMS}"`,
+      `mp_teamlist "${MODELS.join(';')}"`,
       'allow_spectators 1',
       ...ruleCvars(rules),
       ''
     ].join('\n')
   )
+}
+
+/** Rewrites the files a running server reads again on each new map, after a save. */
+export function refreshConfig(root: string, settings: HldmSettings): void {
+  writeConfig(root, settings)
+  if (settings.amxx.enabled) writeAmxxConfig(root, settings)
+  if (botsPrepared(root)) writeBotConfig(root, settings.bots, settings.slots)
 }
 
 /** Checks the settings, prepares the engine folder and returns the command that starts the server. */
@@ -62,6 +72,14 @@ export function plan(data: unknown, root: string, bundle: string | null = null):
   for (const map of ALL_MAPS) fs.writeFileSync(path.join(root, 'valve', cycleFile(map)), map + '\n')
   // The game picks its rules, with teams or without, before the first map's server.cfg is read.
   const args = ['+mp_teamplay', String(TEAMPLAY[settings.mode])]
+  const metamod = prepare(root, bundle, settings, mapsIn(settings.folder))
+  prepareLocalAdmin(root, 'valve', metamod.args.length > 0 && settings.localAdmin)
   const { file, env, console } = engineProcess(root)
-  return { file, args: [...args, ...serverArgs(settings, 'valve')], options: { cwd: root, env }, console }
+  return {
+    file,
+    args: [...metamod.args, ...args, ...serverArgs(settings, 'valve')],
+    options: { cwd: root, env },
+    bots: metamod.bots,
+    console
+  }
 }

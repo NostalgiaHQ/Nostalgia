@@ -99,10 +99,20 @@ Docker and the desktop app run Quake III Arena servers beside the Counter-Strike
 Docker and the desktop app run Half-Life servers beside the others, on the same Xash3D engine as Counter-Strike with
 the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable).
 
-- **Deathmatch** and **Team Deathmatch**, with the map rotation and the frag and time limits on the control page.
+- **Deathmatch**, **Team Deathmatch**, **Instagib** and **Last Man Standing**, with the map rotation and the frag and time limits on the control page.
+- **Instagib** is one hit from the tau cannon. It never runs dry and is ready again after a second, which a ring round the
+  crosshair counts; a charged shot is a jump, blasts and falls hurt no one, and the map holds nothing to take.
+- **Last Man Standing** is short rounds of one life. Everyone starts with every weapon and full armour, the dead watch, and
+  the last one alive wins the round; 10 wins take the match. After two minutes a radiation leak takes 2 health a second
+  from everyone left, so hiding doesn't hold up the next round. A row of lamps under the clock shows who is still in it.
 - **No download of its own**: Half-Life's files are part of the game data Counter-Strike uses.
-- **In the browser** or in Nostalgia's game client, with Half-Life's own HUD, chat and scoreboard.
-- Bots, plugins and admins are Counter-Strike's only.
+- **In the browser** or in Nostalgia's game client, with our HUD in the suit's amber: health, armour and ammo as dials,
+  the weapons you carry with the wheel's choice, the clock and the frags to win, chat, kill feed and scoreboard.
+- **Admins, vote kick and Ultimate Sounds** on every server, with a welcome message and a high ping kicker to switch on.
+  Anyone with 5 kills can start a vote kick, and the whole server votes.
+- **Bots that make room**: [jk_botti](https://github.com/Bots-United/jk_botti) bots, set up as
+  [Counter-Strike's](#bots-and-game-rules) are. They know the twelve classic maps, keep the teams even, and stay out of the chat.
+- The other plugins are Counter-Strike's only.
 
 ## Plugins
 

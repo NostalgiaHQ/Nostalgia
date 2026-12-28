@@ -1,4 +1,5 @@
 // What the Players section's row menu and the Admins section show, as pure functions of the data.
+import type { TeamInfo } from '../shared/games.ts'
 import type { AdminAction, Player, Role } from '../shared/types.ts'
 import { plural } from './format.ts'
 
@@ -22,8 +23,8 @@ export const banLengths: readonly { label: string; minutes: number }[] = [
 /** A player can be acted on once the admin plugin has given their user ID. */
 export const canAct = (player: Player): player is Player & { userid: number } => player.userid !== undefined
 
-/** The row menu for a player, at a level. Bots only move or go; people also get roles and bans. */
-export function playerMenu(player: Player & { userid: number }, level: MenuLevel): Menu {
+/** The row menu for a player, at a level, on a server with these teams. Bots only move; people also get roles and bans. */
+export function playerMenu(player: Player & { userid: number }, level: MenuLevel, teams: readonly TeamInfo[]): Menu {
   const { userid } = player
   switch (level) {
     case 'role':
@@ -43,11 +44,7 @@ export function playerMenu(player: Player & { userid: number }, level: MenuLevel
       return {
         title: 'Move to',
         back: true,
-        items: [
-          { label: 'Terrorists', action: { kind: 'team', userid, team: 'T' } },
-          { label: 'Counter-terrorists', action: { kind: 'team', userid, team: 'CT' } },
-          { label: 'Spectators', action: { kind: 'team', userid, team: 'SPEC' } }
-        ]
+        items: teams.map(({ id, name }) => ({ label: name, action: { kind: 'team', userid, team: id } as const }))
       }
     case 'ban':
       return {
@@ -80,14 +77,14 @@ export function playerMenu(player: Player & { userid: number }, level: MenuLevel
 export const menuBack = (level: MenuLevel): MenuLevel | undefined => (level === 'root' ? undefined : 'root')
 
 /** The toast after an action on a player. */
-export function actionNote(action: AdminAction, name: string): string {
+export function actionNote(action: AdminAction, name: string, teams: readonly TeamInfo[]): string {
   switch (action.kind) {
     case 'grant':
       return `${name} is now ${action.role === 'moderator' ? 'a' : 'an'} ${action.role}.`
     case 'revoke':
       return `${name} no longer has a role.`
     case 'team':
-      return `Moved ${name} to the ${{ T: 'terrorists', CT: 'counter-terrorists', SPEC: 'spectators' }[action.team]}.`
+      return `Moved ${name} to the ${teams.find(team => team.id === action.team)?.name.toLowerCase() ?? action.team}.`
     case 'kick':
       return `Kicked ${name}.`
     case 'ban':

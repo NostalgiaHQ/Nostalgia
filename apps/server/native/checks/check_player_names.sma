@@ -46,7 +46,7 @@ fake_player(const name[])
 		return 0
 	// As in check_admin_idle: the game sets the player up, and AMX Mod X counts them at their next userinfo change.
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, id, name, "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, id, name, "127.0.0.1", reject, charsmax(reject))
 	dllfunc(DLLFunc_ClientPutInServer, id)
 	set_pev(id, pev_flags, pev(id, pev_flags) | FL_FAKECLIENT)
 	set_user_info(id, "model", "gign")

@@ -7,7 +7,15 @@ import { bsp, wad } from "./fixtures";
 import { createContentHost, parseFileList, type ContentSources } from "./host";
 import { contentReply, contentType } from "./http";
 import { enabledPlugins, pluginPrecache } from "./plugins";
-import { buildFiles, fetchClient, pinMismatch, type PinnedFile } from "./client";
+import {
+  buildFiles,
+  fetchClient,
+  HALFLIFE_CLIENT,
+  HALFLIFE_FILES,
+  halfLifeUrl,
+  pinMismatch,
+  type PinnedFile,
+} from "./client";
 
 let root: string;
 const at = (...parts: string[]) => join(root, ...parts);
@@ -346,6 +354,16 @@ it("runs Half-Life on the same engine with its own client, menu and library", ()
     server: "/halflife/dlls/hl_emscripten_wasm32.so",
   });
   expect(extras).toEqual({ "valve/extras.pk3": "/engine/valve/extras.pk3" });
+});
+
+it("takes Half-Life's client from our own release, and its library from the npm package", () => {
+  expect(HALFLIFE_FILES.map(({ path }) => halfLifeUrl(path))).toEqual([
+    expect.stringMatching(
+      /^https:\/\/github\.com\/NostalgiaHQ\/Nostalgia\/releases\/download\/halflife-client-\d{4}-\d\d-\d\d(\.\d+)?\/client_emscripten_wasm32\.wasm$/,
+    ),
+    "https://cdn.jsdelivr.net/npm/hlsdk-portable@0.0.2/dist/dlls/hl_emscripten_wasm32.so",
+  ]);
+  expect(HALFLIFE_FILES[0]).toBe(HALFLIFE_CLIENT);
 });
 
 describe("client download", () => {

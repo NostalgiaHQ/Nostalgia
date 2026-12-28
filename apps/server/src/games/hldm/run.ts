@@ -1,31 +1,67 @@
 // What Half-Life Deathmatch does for a server while it runs: the console lines that apply settings saved meanwhile, the
 // maps it may change to, the map the game itself goes to when a match ends, and the rotation. The driver passes these to
 // main/server.ts, which runs the process and asks.
+import { MODE_NAMES } from '../../shared/modes.ts'
 import type { Player, ServerState } from '../../shared/types.ts'
-import type { GameRun, RunTools } from '../driver.ts'
+import type { GameRun, Launch, RunTools } from '../driver.ts'
+import {
+  heardPlugins,
+  listPlugins,
+  NEW_GAME_LINE,
+  pluginCommands,
+  type PluginNotes,
+  pluginState,
+  type ReadyLines
+} from '../goldsrc/plugin-run.ts'
 import { announceThenChange, type Announced, type Due } from '../rotation.ts'
+import { botCommands } from './bots.ts'
 import { checkData, cycleFile } from './launch.ts'
 import { ALL_MAPS } from './maps.ts'
+import { MODE_PLUGINS } from './modes.ts'
 import { ruleCvars } from './options.ts'
 import type { HldmSettings } from './settings.ts'
 
 /** What Half-Life Deathmatch remembers about a running server. */
-export type HldmNotes = Announced & {
-  /** The map the game was told to go to as a match ends. */
-  after?: string
-}
+export type HldmNotes = Announced &
+  PluginNotes & {
+    /** The map the game was told to go to as a match ends. */
+    after?: string
+    /** The bots loaded with the server, so their settings reach it live. */
+    bots?: boolean
+  }
 
 export type HldmRun = GameRun<HldmSettings, HldmNotes>
 
-export const begin = (): HldmNotes => ({})
+export const begin = (launch?: Pick<Launch, 'bots'>): HldmNotes => ({ readyPlugins: new Set(), bots: !!launch?.bots })
 
-/** The name and the rules reach a running server at once; its mode is read only as it starts. */
+const pluginReady: ReadyLines = new Map([
+  ['[Nostalgia] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
+  ['[Nostalgia] Admins ready', 'nostalgia_admin'],
+  ['[Nostalgia] Welcome plugin ready', 'welcome'],
+  ['[Nostalgia] High ping kicker ready', 'ping_kicker'],
+  ['[Nostalgia] Instagib ready', 'nostalgia_instagib'],
+  ['[Nostalgia] Last Man Standing ready', 'nostalgia_lastman']
+])
+
+export function heard(run: HldmRun, text: string): void {
+  heardPlugins(run, text, pluginReady)
+  // An admin's new game gives the map its time again, so the next change isn't the one players were told of.
+  if (text === NEW_GAME_LINE) run.notes.announced = undefined
+}
+
+/** The name, the rules and the bots reach a running server at once; its mode is read only as it starts. */
 export function configure(run: HldmRun, next: HldmSettings, rotationChanged: boolean): string[] {
-  const before = new Set(ruleCvars(run.settings.rules))
+  // The slots are the running server's: it takes new ones as it starts.
+  const { slots } = run.settings
+  const lines = ({ rules, bots }: HldmSettings) => [
+    ...ruleCvars(rules),
+    ...(run.notes.bots ? botCommands(bots, slots) : [])
+  ]
+  const before = new Set(lines(run.settings))
   if (rotationChanged) run.notes.announced = undefined
   return [
     ...(run.settings.name === next.name ? [] : [`hostname "${next.name}"`]),
-    ...ruleCvars(next.rules).filter(line => !before.has(line))
+    ...lines(next).filter(line => !before.has(line))
   ]
 }
 
@@ -35,9 +71,15 @@ export function changeMap(run: HldmRun, map: string): string {
   return 'changelevel ' + map
 }
 
-export const commands = (): string[] => ['status']
+export const commands = (run: HldmRun): string[] => ['status', ...pluginCommands(run)]
 
-export function mapChanged(run: HldmRun): void {
+export function mapChanged(run: HldmRun, tools: RunTools): void {
+  listPlugins(run, tools)
+  const { mode } = run.settings
+  const plugin = MODE_PLUGINS[mode]
+  // Without its plugin the server runs a plain deathmatch, which nothing else would tell the host.
+  if (plugin && run.notes.amxxLoaded && !run.notes.readyPlugins.has(plugin))
+    tools.log(`${MODE_NAMES[mode]} did not confirm startup. Check the console output.`, 'error')
   run.notes.announced = undefined
 }
 
@@ -51,7 +93,7 @@ function goToAfter(run: HldmRun, map: string): void {
 /** A server without a rotation plays its map again when a match ends. */
 export function online(run: HldmRun, players: Player[] | undefined): Partial<ServerState> {
   if (!run.settings.rotate && run.map && ALL_MAPS.includes(run.map)) goToAfter(run, run.map)
-  return { roster: players }
+  return pluginState(run, players, 'valve', pluginReady)
 }
 
 /** Carries out the rotation. A match that ends at its limits before the map's time is up goes to the same next map. */

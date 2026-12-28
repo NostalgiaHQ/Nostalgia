@@ -7,7 +7,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { bundleName } from '../src/games/cs16/amxx.ts'
+import { bundleName } from '../src/games/goldsrc/amxx.ts'
 import * as quake3 from '../src/games/quake3/engine.ts'
 import * as xash from '../src/main/runtime.ts'
 import { STAMP } from '../src/web/seed.ts'

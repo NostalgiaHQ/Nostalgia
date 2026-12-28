@@ -75,7 +75,7 @@ export function createPlayHost(context: PlayContext): PlayHost {
       mod,
     ),
     base: parseFileList(readFileSync(join(dir, BASE_LISTS[mod]), "utf8")),
-    // Only Counter-Strike's servers have plugins.
+    // None of Half-Life's plugins needs a file the game doesn't already send.
     precache: () => (mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });
 

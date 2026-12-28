@@ -23,7 +23,7 @@ public join()
 	}
 	// As in check_cstrike: AMX Mod X counts the client after the next userinfo change.
 	new reject[128]
-	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server menus", "127.0.0.1", reject)
+	dllfunc(DLLFunc_ClientConnect, g_Bot, "Nostalgia Server menus", "127.0.0.1", reject, charsmax(reject))
 	dllfunc(DLLFunc_ClientPutInServer, g_Bot)
 	set_pev(g_Bot, pev_flags, pev(g_Bot, pev_flags) | FL_FAKECLIENT)
 	set_user_info(g_Bot, "model", "gign")

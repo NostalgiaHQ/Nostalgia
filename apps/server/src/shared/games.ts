@@ -20,7 +20,8 @@ export type {
   MapGroup,
   ModeInfo,
   Picture,
-  Section
+  Section,
+  TeamInfo
 } from '../games/game.ts'
 
 export const GAMES = { cs16, quake3, hldm } as const satisfies Record<string, AnyGame>
