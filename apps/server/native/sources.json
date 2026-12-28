@@ -1,5 +1,5 @@
 {
-  "release": "plugin-sources-2026-12-27",
+  "release": "plugin-sources-2026-12-28",
   "sources": [
     {
       "folder": "war3ft",
@@ -78,6 +78,16 @@
         "public"
       ],
       "sha256": "4222ec8048a40488c050f0934a5269c9d15c8cc82eeaa2bf09f6d7d035d14a92"
+    },
+    {
+      "folder": "jk_botti",
+      "project": "Bots-United/jk_botti",
+      "revision": "a5ff4735209a0a87cf2ec07ce64b82421ff01fa9",
+      "paths": [
+        ".",
+        ":!tests"
+      ],
+      "sha256": "20527ed342de75af010431a6c3803e9a2bf501a2e6acc83402e8e607f44eb344"
     }
   ]
 }

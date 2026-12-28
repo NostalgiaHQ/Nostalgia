@@ -18,6 +18,7 @@ import downloads
 import gamedata
 import halflife
 import halflife_gamedata
+import jk_botti
 import zombie
 
 
@@ -174,7 +175,7 @@ HALFLIFE_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'voteki
 
 
 def compile_halflife():
-    """Half-Life Deathmatch's game library, the gamedata AMX Mod X reads beside it, and its plugins."""
+    """Half-Life Deathmatch's game library, the gamedata AMX Mod X reads beside it, its bots and its plugins."""
     # Only macOS has strlcpy in every version of its C library.
     copies = platform.system() != 'Darwin'
     name = halflife.library_name(TARGET.name, TARGET.library)
@@ -186,6 +187,11 @@ def compile_halflife():
     folder.mkdir(parents=True)
     shutil.move(name, folder / name)
     halflife_gamedata.write('amxx/gamedata/common.games', folder / 'gamedata', TARGET.platform, flags)
+    bots = 'jk_botti_mm' + TARGET.library
+    flags = TARGET.flags + jk_botti.flags(TARGET.posix, SOURCES['jk_botti']['revision'])
+    build(bots, jk_botti.sources(HERE / 'jk_botti_query.cpp', flags), flags, TARGET.shared)
+    shutil.move(bots, folder / bots)
+    jk_botti.install(folder / 'jk_botti')
     # Counter-Strike's own builds of these keep the same names at the top of the bundle.
     for plugin in HALFLIFE_PLUGINS:
         compile_plugin(HERE / 'plugins' / (plugin + '.sma'), defines=['HALFLIFE=1'])
@@ -305,11 +311,13 @@ def main():
         shutil.copy('metamod-p/GPL.txt', OUTPUT / 'licenses/metamod-GPL.txt')
         shutil.copy('hlsdk/LICENSE', OUTPUT / 'licenses/hlsdk.txt')
         shutil.copy('hlsdk-portable/LICENSE', OUTPUT / 'licenses/hlsdk-portable.txt')
+        shutil.copy('jk_botti/jk_botti_license.txt', OUTPUT / 'licenses/jk_botti.txt')
         shutil.copytree(HERE, OUTPUT / 'source', dirs_exist_ok=True)
         # Keep the modified sources with these local builds, including AMTL.
         # A relative path: GNU tar on Windows reads the drive letter in an absolute one as a host name.
         run('tar', '-czf', os.path.relpath(OUTPUT / 'source/native-sources.tar.gz'),
-            '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable')
+            '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable',
+            'jk_botti')
 
 
 if __name__ == '__main__':
