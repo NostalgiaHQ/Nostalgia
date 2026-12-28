@@ -146,7 +146,10 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
     'hostname "Black Mesa"',
     'mp_teamplay 1',
     'mp_teamlist "hgrunt;scientist"',
-    'mp_fraglimit 30'
+    'mp_fraglimit 30',
+    // Xash3D tells players' games the limits only this way, and our HUD's clock counts down from them.
+    'serverinfo mp_fraglimit 30',
+    `serverinfo mp_timelimit ${made.rules.minutes}`
   ])
     assert.ok(config.includes(expected), expected)
   for (const map of ALL_MAPS)
@@ -235,9 +238,15 @@ test("an addons folder Nostalgia Server didn't make is left alone", { skip: !sup
 test('a save reaches a running server through its console: only what changed', () => {
   const { run } = running()
   const next = { ...run.settings, name: 'Xen', rules: { ...run.settings.rules, frags: 50, weaponStay: true } }
-  assert.deepEqual(configure(run, next, false), ['hostname "Xen"', 'mp_fraglimit 50', 'mp_weaponstay 1'])
+  assert.deepEqual(configure(run, next, false), [
+    'hostname "Xen"',
+    'mp_fraglimit 50',
+    'mp_weaponstay 1',
+    'serverinfo mp_fraglimit 50'
+  ])
   assert.deepEqual(configure(run, run.settings, false), [])
-  assert.deepEqual(ruleCvars(run.settings.rules).length, Object.keys(run.settings.rules).length)
+  const limits = 2 // in the server's info as well
+  assert.equal(ruleCvars(run.settings.rules).length, Object.keys(run.settings.rules).length + limits)
 })
 
 test('a map change goes to a map the game has', () => {

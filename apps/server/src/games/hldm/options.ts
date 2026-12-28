@@ -63,6 +63,11 @@ export function stepLimit(limit: HldmLimit, current: number, direction: 1 | -1):
 export const ruleUnused = (rule: keyof HldmRules, mode: HldmMode): string | undefined =>
   rule === 'friendlyFire' && mode !== 'hltdm' ? 'Only Team Deathmatch has teams.' : undefined
 
-/** The rules as console lines. */
-export const ruleCvars = (rules: HldmRules): string[] =>
-  (Object.keys(RULE_CVARS) as (keyof HldmRules)[]).map(rule => `${RULE_CVARS[rule]} ${Number(rules[rule])}`)
+/**
+ * The rules as console lines. The limits go in the server's info as well, which every player's game gets: Half-Life's
+ * own engine puts them there itself, Xash3D doesn't. Our HUD shows the time left and the frags to win from them.
+ */
+export const ruleCvars = (rules: HldmRules): string[] => [
+  ...(Object.keys(RULE_CVARS) as (keyof HldmRules)[]).map(rule => `${RULE_CVARS[rule]} ${Number(rules[rule])}`),
+  ...(Object.keys(limitSteps) as HldmLimit[]).map(limit => `serverinfo ${RULE_CVARS[limit]} ${rules[limit]}`)
+]
