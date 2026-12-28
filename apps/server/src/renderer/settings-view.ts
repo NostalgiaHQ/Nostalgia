@@ -1,7 +1,9 @@
 // Pure view logic for the Rules and Bots sections, kept free of the DOM so it is unit tested
 // (tests/renderer.test.ts).
-import { type Applies, botCount, setByMode } from '../games/cs16/options.ts'
-import type { Bots, Rules } from '../games/cs16/settings.ts'
+import { type Applies, setByMode } from '../games/cs16/options.ts'
+import type { Rules } from '../games/cs16/settings.ts'
+import { botCount, fillLimit } from '../games/goldsrc/bots.ts'
+import type { BotSettings } from '../games/goldsrc/settings.ts'
 import type { ServerState, ServerStatus } from '../shared/types.ts'
 import { plural } from './format.ts'
 import { busyReason, isActive } from './view.ts'
@@ -40,7 +42,7 @@ export type Emphasis = { text: string; strong?: boolean }[]
  * What these bot settings do: on a running server with its people now, otherwise once it starts. On a running server,
  * settings not saved yet say what saving them does, so they don't read as already in play.
  */
-export function botSentence(bots: Bots, state: ServerState, slots: number, saved = true): Emphasis {
+export function botSentence(bots: BotSettings, state: ServerState, slots: number, saved = true): Emphasis {
   const sentence = describeBots(bots, state, slots)
   const [first, ...rest] = sentence
   if (saved || !first || !isActive(state.status)) return sentence
@@ -51,7 +53,7 @@ export function botSentence(bots: Bots, state: ServerState, slots: number, saved
   ]
 }
 
-function describeBots(bots: Bots, state: ServerState, slots: number): Emphasis {
+function describeBots(bots: BotSettings, state: ServerState, slots: number): Emphasis {
   if (!bots.enabled) return [{ text: 'Bots are off.' }]
   if (!isActive(state.status)) {
     const total = Math.min(bots.fill, fillLimit(slots))
@@ -78,7 +80,7 @@ function describeBots(bots: Bots, state: ServerState, slots: number): Emphasis {
 export type Slot = 'person' | 'bot' | 'free'
 
 /** The slot strip: who would fill each player slot with these settings, people first. */
-export function slotCells(bots: Bots, state: ServerState, slots: number): Slot[] {
+export function slotCells(bots: BotSettings, state: ServerState, slots: number): Slot[] {
   const online = Math.min(people(state), slots)
   const count = botCount(bots, online, slots)
   return Array.from({ length: slots }, (_, index) =>
@@ -108,8 +110,9 @@ export function botsBlocked({
   return undefined
 }
 
-/** The most players bots fill a server to: they always leave one slot free for a person to join (botCount). */
-export const fillLimit = (slots: number): number => slots - 1
+/** Why a Half-Life Deathmatch server's Bots section can't be used, if it can't: they come with Nostalgia Server. */
+export const hldmBotsBlocked = (server: { botsAvailable: boolean }): string | undefined =>
+  server.botsAvailable ? undefined : 'This build of Nostalgia Server has no bots for Half-Life.'
 
 /** AMX Mod X as Settings sees it: built into this copy of Nostalgia Server, switched on, and fitting the game library. */
 export type AmxxState = { available: boolean; enabled: boolean; gamedataMismatch: boolean; plugins: readonly string[] }

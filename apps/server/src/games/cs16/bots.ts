@@ -2,49 +2,27 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import tls from 'node:tls'
-import { defaultBots, skills } from './options.ts'
 import type { Bots, Cs16Settings as Settings } from './settings.ts'
 import { managedAddons } from '../goldsrc/addons.ts'
+import { names, validateBots as validateCommon } from '../goldsrc/bots.ts'
 import { metamodPlatform } from '../goldsrc/libraries.ts'
 import { botPath, botsInstalled } from '../../main/runtime.ts'
 
 const teams = ['any', 'T', 'CT'] as const
 
 /**
- * Checks bot settings from disk or IPC (untrusted) and returns a clean copy. A setting missing from an older profile
- * takes its default, and an older profile's "wait for a person" becomes its opposite, playing on an empty server. Bots
- * fill to at most the server's player slots.
+ * Checks bot settings from disk or IPC (untrusted) and returns a clean copy: those every game's bots have, and the team.
+ * An older profile's "wait for a person" becomes its opposite, playing on an empty server.
  */
 export function validateBots(input: unknown, slots: number): Bots {
-  if (input === undefined) return { ...defaultBots(), fill: Math.min(defaultBots().fill, slots) }
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) throw Error('Invalid bot settings.')
-  const given = input as Partial<Record<keyof Bots | 'waitForPlayer', unknown>>
-  const { enabled, fill, skill, team, waitForPlayer } = given
-  const playWhenEmpty = given.playWhenEmpty ?? (typeof waitForPlayer === 'boolean' ? !waitForPlayer : waitForPlayer)
-  const bots = defaultBots()
-  for (const [key, value] of [
-    ['enabled', enabled],
-    ['playWhenEmpty', playWhenEmpty]
-  ] as const) {
-    if (value === undefined) continue
-    if (typeof value !== 'boolean') throw Error('Invalid bot settings.')
-    bots[key] = value
-  }
-  if (fill !== undefined) {
-    if (typeof fill !== 'number' || !Number.isInteger(fill) || fill < 1 || fill > 32)
-      throw Error('Bots fill to 1 to 32 players.')
-    bots.fill = fill
-  }
-  if (skill !== undefined) {
-    if (typeof skill !== 'number' || !Number.isInteger(skill) || skill < 0 || skill >= skills.length)
-      throw Error('Invalid bot skill.')
-    bots.skill = skill
-  }
-  if (team !== undefined) {
-    if (!teams.includes(team as Bots['team'])) throw Error('Invalid bot team.')
-    bots.team = team as Bots['team']
-  }
-  return { ...bots, fill: Math.min(bots.fill, slots) }
+  if (typeof input !== 'object' || input === null) return { ...validateCommon(input, slots), team: 'any' }
+  const { waitForPlayer, ...given } = input as Partial<Record<keyof Bots | 'waitForPlayer', unknown>>
+  if (waitForPlayer !== undefined && typeof waitForPlayer !== 'boolean') throw Error('Invalid bot settings.')
+  const playWhenEmpty = given.playWhenEmpty ?? (waitForPlayer === undefined ? undefined : !waitForPlayer)
+  const bots = validateCommon(Array.isArray(input) ? input : { ...given, playWhenEmpty }, slots)
+  const team = given.team ?? 'any'
+  if (!teams.includes(team as Bots['team'])) throw Error('Invalid bot team.')
+  return { ...bots, team: team as Bots['team'] }
 }
 
 /** YaPB's console variables for these settings, one "name value" line each, for yapb.cfg or the live console. */
@@ -88,50 +66,6 @@ Mods {
   ZMInfectedTeam = T
 }
 `
-
-// Bot names, in place of YaPB's own lists.
-export const names = [
-  'Ace',
-  'Badger',
-  'Blitz',
-  'Bolt',
-  'Breaker',
-  'Cinder',
-  'Cobalt',
-  'Comet',
-  'Dagger',
-  'Drift',
-  'Echo',
-  'Falcon',
-  'Flint',
-  'Frost',
-  'Granite',
-  'Havoc',
-  'Hawk',
-  'Jackal',
-  'Jinx',
-  'Kestrel',
-  'Lynx',
-  'Maverick',
-  'Mongoose',
-  'Nomad',
-  'Onyx',
-  'Orbit',
-  'Pike',
-  'Quartz',
-  'Raven',
-  'Rook',
-  'Sable',
-  'Shade',
-  'Sparrow',
-  'Static',
-  'Talon',
-  'Tundra',
-  'Viper',
-  'Vortex',
-  'Wolf',
-  'Zephyr'
-]
 
 const conf = (root: string, file: string) => path.join(root, 'cstrike', 'addons', 'yapb', 'conf', file)
 

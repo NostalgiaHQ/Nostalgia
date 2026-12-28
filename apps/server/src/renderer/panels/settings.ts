@@ -4,6 +4,7 @@ import { gameOf, modeInfo, modeOf } from '../../shared/games.ts'
 import { $, $$, errorMessage, on } from '../dom.ts'
 import { download, downloading } from '../downloads.ts'
 import type { Bots, Rules } from '../../games/cs16/settings.ts'
+import type { BotSettings } from '../../games/goldsrc/settings.ts'
 import type { HldmRules } from '../../games/hldm/settings.ts'
 import type { Limits, PlayerFiles } from '../../games/quake3/settings.ts'
 import type { CommonSettings, Settings } from '../../shared/types.ts'
@@ -14,6 +15,7 @@ import { onSelect } from '../nav.ts'
 import { type AppData, apply, current } from '../store.ts'
 import { accessNote, accessOf, isActive, isBusy, networkOf } from '../view.ts'
 import * as game from './game.ts'
+import * as botRows from './bots.ts'
 import * as hldmRuleRows from './hldm-rules.ts'
 import * as limitRows from './limits.ts'
 import * as playerFilesChoice from './player-files.ts'
@@ -41,6 +43,8 @@ const edited = new Map<string, number>()
 /** Counter-Strike's Rules and Bots sections' values: saved ones, or the host's unsaved changes once edited. */
 let rules: Rules
 let bots: Bots
+/** Half-Life Deathmatch's bots, likewise. */
+let hldmBots: BotSettings
 /** Quake III Arena's Rules section's values, kept the same way. */
 let limits: Limits
 /** Where Quake III Arena's players get the full game, kept the same way. */
@@ -100,6 +104,9 @@ function fill(keep = false): void {
     set('rules', () => {
       hldmRules = settings.rules
     })
+    set('bots', () => {
+      hldmBots = settings.bots
+    })
   }
   showNote()
 }
@@ -122,11 +129,15 @@ function slots(): number {
   return Number.isInteger(value) && value >= 2 && value <= 32 ? value : current().settings.slots
 }
 
-/** Draws the sections of the server's game: its Rules, with Counter-Strike's Bots or Quake III Arena's files. */
+/** Draws the sections of the server's game: its Rules, with its Bots or Quake III Arena's files. */
 function drawGame(data: AppData): void {
-  if (data.game === 'cs16') game.render(data, { rules, bots, slots: slots() }, downloading() === 'bots')
-  else if (data.game === 'hldm') hldmRuleRows.render(data, hldmRules)
-  else {
+  if (data.game === 'cs16') {
+    game.render(data, { rules })
+    botRows.render(data, { bots, slots: slots() }, downloading() === 'bots')
+  } else if (data.game === 'hldm') {
+    hldmRuleRows.render(data, hldmRules)
+    botRows.render(data, { bots: hldmBots, slots: slots() }, false)
+  } else {
     limitRows.render(data, limits)
     playerFilesChoice.render(data, playerFiles)
   }
@@ -159,20 +170,28 @@ function changeHldmRules(patch: Partial<HldmRules>): void {
 /** The settings as the form has them: the common ones, and those of the server's game. */
 function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'game'>>): Settings {
   if (saved.game === 'cs16') return { ...saved, ...common, rules, bots }
-  if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules }
+  if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules, bots: hldmBots }
   return { ...saved, ...common, limits, playerFiles }
 }
 
-/** Takes a change from the Rules or Bots section into the draft. */
+/** Takes a change from the Bots section into the draft of the server's game. */
+function changeBots(patch: Partial<Bots>): void {
+  edits++
+  if (current().game === 'hldm') {
+    // The rows that show are the settings these bots have: none is the team.
+    const { team: _team, ...own } = patch
+    hldmBots = { ...hldmBots, ...own }
+  } else bots = { ...bots, ...patch }
+  edited.set('bots', edits)
+  drawGame(current())
+}
+
+/** Takes a change from Counter-Strike's Rules section into the draft. */
 function change(patch: game.Change): void {
   edits++
   if (patch.rules) {
     rules = { ...rules, ...patch.rules }
     edited.set('rules', edits)
-  }
-  if (patch.bots) {
-    bots = { ...bots, ...patch.bots }
-    edited.set('bots', edits)
   }
   drawGame(current())
 }
@@ -191,6 +210,7 @@ function guard<T>(task: () => Promise<T>): () => Promise<T | undefined> {
 
 export function init(): void {
   game.init(change)
+  botRows.init(changeBots)
   limitRows.init(changeLimits)
   hldmRuleRows.init(changeHldmRules)
   playerFilesChoice.init(changePlayerFiles)

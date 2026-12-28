@@ -10,8 +10,8 @@ import {
   amxxBlocked,
   botSentence,
   botsBlocked,
+  hldmBotsBlocked,
   capacityLabel,
-  fillLimit,
   modeLock,
   people,
   savingNote,
@@ -22,6 +22,7 @@ import {
   whenLabel
 } from '../src/renderer/settings-view.ts'
 import { defaultBots } from '../src/games/cs16/options.ts'
+import { fillLimit } from '../src/games/goldsrc/bots.ts'
 import { mapsFor, STOCK_MAPS } from '../src/games/cs16/maps.ts'
 import {
   accessNote,
@@ -522,6 +523,8 @@ test('the Bots section explains why it is blocked: no engine, or an engine from 
   assert.match(botsBlocked({ installed: false, botsInstalled: false }) ?? '', /Install the engine/)
   assert.match(botsBlocked({ installed: true, botsInstalled: false }) ?? '', /Download YaPB/)
   assert.equal(botsBlocked({ installed: true, botsInstalled: true }), undefined)
+  assert.match(hldmBotsBlocked({ botsAvailable: false }) ?? '', /no bots for Half-Life/)
+  assert.equal(hldmBotsBlocked({ botsAvailable: true }), undefined)
 })
 
 const amxxOn: AmxxState = { available: true, enabled: true, gamedataMismatch: false, plugins: [] }

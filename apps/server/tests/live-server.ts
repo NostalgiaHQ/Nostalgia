@@ -19,7 +19,8 @@ import { defaults } from '../src/main/config.ts'
 import { validate } from './cs16.ts'
 import type { ConsoleKind } from '../src/main/console.ts'
 import { plan } from '../src/games/cs16/launch.ts'
-import { type Mod, query } from '../src/games/goldsrc/query.ts'
+import { names } from '../src/games/goldsrc/bots.ts'
+import { type Mod, query, queryPlayers } from '../src/games/goldsrc/query.ts'
 import * as hldm from '../src/games/hldm/config.ts'
 import { plan as planHldm } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, libraryName } from '../src/games/hldm/library.ts'
@@ -84,7 +85,9 @@ async function checkHalfLife(root: string): Promise<void> {
       name: 'Nostalgia Half-Life Live',
       folder: GAME,
       port: PORT,
-      map: 'crossfire'
+      map: 'crossfire',
+      // They come with the plugins, on the systems those are built for.
+      bots: { enabled: !!BUNDLE, fill: 6, skill: 4, playWhenEmpty: true }
     })
     await server.start(settings)
     const online = await until(
@@ -101,7 +104,27 @@ async function checkHalfLife(root: string): Promise<void> {
         'the server runs the library this build made'
       )
     }
-    server.configure({ ...settings, name: 'Nostalgia Half-Life Renamed' })
+    if (settings.bots.enabled) {
+      const players = await until("Half-Life's bots to join, fight and score", 90, async () => {
+        const found = await queryPlayers(PORT)
+        return found?.length === settings.bots.fill && found.some(player => player.score > 0) && found
+      })
+      assert.ok(
+        players.every(player => names.includes(player.name)),
+        'every player is a bot'
+      )
+      assert.equal((await query(PORT, 'valve'))?.bots, settings.bots.fill)
+      // They make room: as many leave as should, and no more. Xash3D still names a player who left, so a count can go wrong.
+      server.configure({ ...settings, bots: { ...settings.bots, fill: 3 } })
+      const bots = async () => (await query(PORT, 'valve'))?.bots
+      await until("three of Half-Life's bots", 30, async () => (await bots()) === 3)
+      await delay(3000)
+      assert.equal(await bots(), 3, 'the other three stay')
+      // Turned off while the server runs, they leave.
+      server.configure({ ...settings, bots: { ...settings.bots, enabled: false } })
+      await until("Half-Life's bots to leave", 30, async () => (await query(PORT, 'valve'))?.players === 0)
+    }
+    server.configure({ ...settings, name: 'Nostalgia Half-Life Renamed', bots: { ...settings.bots, enabled: false } })
     await until(
       "the Half-Life server's new name",
       20,

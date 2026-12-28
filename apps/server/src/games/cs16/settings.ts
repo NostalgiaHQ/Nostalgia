@@ -2,7 +2,7 @@
 // game's rules, YaPB's bots and whether players on the host's computer are admins. Types only, so pages may import it;
 // config.ts checks them.
 import type { CommonSettings } from '../../shared/types.ts'
-import type { PluginSettings, PluginView } from '../goldsrc/settings.ts'
+import type { BotSettings, PluginSettings, PluginView } from '../goldsrc/settings.ts'
 
 /** Game rules a host can change, saved with the server and applied as console variables. */
 export type Rules = {
@@ -36,16 +36,7 @@ export type Rules = {
 export type BotTeam = 'any' | 'T' | 'CT'
 
 /** YaPB bots, saved with the server. */
-export type Bots = {
-  enabled: boolean
-  /** Bots join until the server has this many players, and one leaves each time a person joins. */
-  fill: number
-  /** 0 to 4, Newbie to Godlike. */
-  skill: number
-  /** Bots play on an empty server too. Off, they come when a person joins and leave with the last one. */
-  playWhenEmpty: boolean
-  team: BotTeam
-}
+export type Bots = BotSettings & { team: BotTeam }
 
 /** A Counter-Strike 1.6 server's settings. `listed` also puts it on Xash3D's master servers. */
 export type Cs16Settings = CommonSettings &

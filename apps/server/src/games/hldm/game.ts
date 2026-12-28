@@ -13,13 +13,13 @@ export const hldm = {
   name: 'Half-Life Deathmatch',
   port: 27015,
   slots: 16,
-  sections: ['roster', 'terminal', 'rotation', 'rules', 'plugins', 'admins', 'general'],
+  sections: ['roster', 'terminal', 'rotation', 'rules', 'bots', 'plugins', 'admins', 'general'],
   publicList: "Xash3D's master servers",
   files: {
     own: 'a folder that holds valve',
     // Counter-Strike is a mod of Half-Life: its folder has Half-Life's files, and its download brings them.
     sharedWith: 'cs16',
-    engine: "Xash3D FWGS, Half-Life's game library and AMX Mod X.",
+    engine: "Xash3D FWGS, Half-Life's game library, jk_botti bots and AMX Mod X.",
     download: {
       label: 'Download from Steam',
       text: 'About 600 MB from Valve, with Counter-Strike’s files. Downloaded once for every server of both games.',

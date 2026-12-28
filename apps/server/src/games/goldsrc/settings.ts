@@ -21,3 +21,14 @@ export type PluginView = {
   catalog: Plugin[]
   amxxAvailable: boolean
 }
+
+/** A server's bots, saved with it. */
+export type BotSettings = {
+  enabled: boolean
+  /** Bots join until the server has this many players, and one leaves each time a person joins. */
+  fill: number
+  /** 0 to 4, Newbie to Godlike. */
+  skill: number
+  /** Bots play on an empty server too. Off, they come when a person joins and leave with the last one. */
+  playWhenEmpty: boolean
+}

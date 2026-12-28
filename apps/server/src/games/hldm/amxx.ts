@@ -15,8 +15,10 @@ import { announcerFiles, installAnnouncer, KILL_SOUNDS } from '../goldsrc/announ
 import { moduleFile } from '../goldsrc/libraries.ts'
 import { optionCvars } from '../goldsrc/plugins.ts'
 import type { PluginSettings } from '../goldsrc/settings.ts'
+import { prepareBots } from './bots.ts'
 import { BUNDLE_FOLDER, libraryName } from './library.ts'
 import { catalog } from './plugins.ts'
+import type { HldmSettings } from './settings.ts'
 
 /** The modules every server loads. */
 export const MODULES = ['engine', 'fakemeta', 'fun', 'hamsandwich'] as const
@@ -50,17 +52,21 @@ export function writeAmxxConfig(root: string, { amxx, localAdmin }: PluginSettin
 }
 
 /**
- * Installs Metamod and AMX Mod X with the chosen plugins, and returns the engine's arguments that load them: none where
- * plugins are off, as on a system AMX Mod X isn't built for. `maps` are the server's, for the admin plugin.
+ * Installs Metamod with AMX Mod X, the chosen plugins and the bots, and returns the engine's arguments that load them,
+ * and whether the bots are among them. There are none where plugins are off, as on a system AMX Mod X isn't built for.
+ * `maps` are the server's, for the admin plugin.
  */
 export function prepare(
   root: string,
   bundle: string | null,
-  settings: PluginSettings,
+  settings: Pick<HldmSettings, 'amxx' | 'localAdmin' | 'bots' | 'slots'>,
   maps: readonly string[] = []
-): string[] {
+): { args: string[]; bots: boolean } {
   const { enabled, plugins } = settings.amxx
-  if (!enabled) return []
+  if (!enabled) {
+    if (settings.bots.enabled) throw Error('Bots need AMX Mod X, which this build of Nostalgia Server lacks.')
+    return { args: [], bots: false }
+  }
   if (!available(bundle))
     throw Error('Required AMX Mod X files are missing. Reinstall Nostalgia Server or run npm run build:amxx.')
   const addons = openAddons(root, bundle, 'valve', MODULES)
@@ -69,9 +75,10 @@ export function prepare(
   writeMapList(addons, maps)
   writeAmxxConfig(root, settings)
   for (const id of plugins) addons.copy(pluginFile(id), 'amxmodx/plugins')
-  return writeLists(addons, {
+  const args = writeLists(addons, {
     library: `dlls/${libraryName()}`,
     modules: MODULES,
     plugins: plugins.map(id => id + '.amxx')
   })
+  return { args, bots: prepareBots(root, bundle, addons, settings.bots, settings.slots) }
 }

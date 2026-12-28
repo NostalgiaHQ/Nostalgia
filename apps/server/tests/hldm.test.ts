@@ -5,10 +5,11 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { prepare, required } from '../src/games/hldm/amxx.ts'
+import { botCommands, botConfig, botsAvailable } from '../src/games/hldm/bots.ts'
 import { defaults, validate } from '../src/games/hldm/config.ts'
 import { hasGameData, mapsIn } from '../src/games/hldm/game-folder.ts'
 import { hldm } from '../src/games/hldm/game.ts'
-import { checkData, cycleFile, plan } from '../src/games/hldm/launch.ts'
+import { checkData, cycleFile, plan, refreshConfig } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
 import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
 import { formatLimit, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
@@ -25,6 +26,9 @@ import {
 } from '../src/games/hldm/run.ts'
 import type { HldmSettings } from '../src/games/hldm/settings.ts'
 import { supported } from '../src/games/goldsrc/amxx.ts'
+import { defaultBots, names } from '../src/games/goldsrc/bots.ts'
+import { library as libraryFile } from '../src/games/goldsrc/libraries.ts'
+import type { BotSettings } from '../src/games/goldsrc/settings.ts'
 import { parseInfo } from '../src/games/goldsrc/query.ts'
 import { WARNING } from '../src/games/rotation.ts'
 import { consoleKind } from '../src/main/console.ts'
@@ -49,6 +53,8 @@ function gameFolder(maps: readonly string[] = CLASSIC_MAPS): string {
 
 const library = libraryName() ?? ''
 const settings = (extra: Partial<HldmSettings> = {}): HldmSettings => ({ ...defaults('hlffa'), ...extra })
+
+const playing = (extra: Partial<BotSettings> = {}): BotSettings => ({ ...defaultBots(), enabled: true, ...extra })
 
 /** A running server and the lines its console was sent. */
 function running(extra: Partial<HldmSettings> = {}): { run: HldmRun; sent: string[] } {
@@ -222,8 +228,9 @@ test(
   { skip: !build || !supported },
   () => {
     const { root, bundle } = withAmxx()
-    const off = { amxx: { enabled: false, plugins: [], options: {} }, localAdmin: false }
-    assert.deepEqual(prepare(root, null, off), [])
+    const off = settings({ amxx: { enabled: false, plugins: [], options: {} }, localAdmin: false })
+    assert.deepEqual(prepare(root, null, off), { args: [], bots: false })
+    assert.throws(() => prepare(root, null, { ...off, bots: playing() }), /Bots need AMX Mod X/)
     fs.rmSync(path.join(bundle, 'halflife/votekick.amxx'))
     assert.throws(() => plan(settings({ folder: gameFolder() }), root, bundle), /AMX Mod X files are missing/)
   }
@@ -233,6 +240,66 @@ test("an addons folder Nostalgia Server didn't make is left alone", { skip: !sup
   const { root, bundle } = withAmxx()
   write(path.join(root, 'valve/addons/mine.txt'))
   assert.throws(() => prepare(root, bundle, settings()), /unmanaged addons folder/)
+})
+
+test('bots are checked, off until the host wants them, and never fill past the slots', () => {
+  const { bots, ...before } = settings()
+  assert.equal(bots.enabled, false)
+  assert.deepEqual(validate(before).bots, defaultBots(), 'a server from before the game had bots')
+  assert.equal(validate({ ...settings(), slots: 4, bots: playing({ fill: 9 }) }).bots.fill, 4)
+  for (const bad of ['on', { fill: 0 }, { skill: 5 }, { enabled: 1 }, { playWhenEmpty: 'no' }])
+    assert.throws(() => validate({ ...settings(), bots: bad }), /[Bb]ot/)
+})
+
+test("the bots' own words for the settings: a slot stays free, and 1 is their best skill", () => {
+  assert.deepEqual(botCommands(playing({ fill: 8, skill: 4 }), 8), [
+    'jk_botti max_bots 7',
+    'jk_botti botskill 1',
+    'jk_botti bot_join_after_player 1'
+  ])
+  const [none, skill, waits] = botCommands({ ...defaultBots(), skill: 0, playWhenEmpty: true }, 16)
+  assert.deepEqual(
+    [none, skill, waits],
+    ['jk_botti max_bots 0', 'jk_botti botskill 5', 'jk_botti bot_join_after_player 0']
+  )
+  const config = botConfig(playing(), 16, true).split('\n')
+  for (const line of ['min_bots 0', 'max_bots 6', 'autowaypoint 1', 'bot_chat_percent 0'])
+    assert.ok(config.includes(line), line)
+  assert.ok(botConfig(playing(), 16, false).includes('autowaypoint 0'))
+})
+
+test('the bots load with every server, know the classic maps and keep what they learned', { skip: !supported }, () => {
+  const { root, bundle } = withAmxx()
+  assert.equal(botsAvailable(bundle), false)
+  assert.equal(prepare(root, bundle, settings()).bots, false, 'a bundle without them still runs the game')
+  assert.throws(() => prepare(root, bundle, settings({ bots: playing() })), /lacks Half-Life's bots/)
+
+  write(path.join(bundle, 'halflife', libraryFile('jk_botti_mm')))
+  for (const map of ['crossfire', 'op4_park'])
+    write(path.join(bundle, `halflife/jk_botti/waypoints/${map}.wpt`), 'ours')
+  const addons = path.join(root, 'valve/addons')
+  const learned = path.join(addons, 'jk_botti/waypoints/xen_dm.wpt')
+  write(learned, 'theirs')
+  assert.equal(prepare(root, bundle, settings()).bots, true, 'so they can be turned on while it runs')
+  const read = (file: string) => fs.readFileSync(path.join(addons, file), 'utf8')
+  assert.match(read('metamod/plugins.ini'), /amxmodx[^\n]*\n\w+ addons\/jk_botti\/dlls\/jk_botti_mm\.\w+\n$/)
+  assert.deepEqual(read('jk_botti/jk_botti_names.txt').trim().split('\n'), names)
+  assert.deepEqual(fs.readdirSync(path.dirname(learned)).toSorted(), ['crossfire.wpt', 'xen_dm.wpt'])
+  assert.equal(fs.readFileSync(learned, 'utf8'), 'theirs')
+  assert.match(read('jk_botti/jk_botti.cfg'), /^max_bots 0$[^]*^autowaypoint 0$/m)
+  assert.match(read('jk_botti/jk_botti_xen_dm.cfg'), /^autowaypoint 1$/m)
+
+  // A save while the server runs holds on the next map too.
+  refreshConfig(root, settings({ bots: playing({ fill: 9 }) }))
+  for (const file of ['jk_botti.cfg', 'jk_botti_xen_dm.cfg']) assert.match(read(`jk_botti/${file}`), /^max_bots 9$/m)
+})
+
+test('bot changes reach a running server only when they loaded with it', () => {
+  const { run } = running()
+  const next = { ...run.settings, slots: 4, bots: playing({ skill: 3 }) }
+  assert.deepEqual(configure(run, next, false), [])
+  run.notes = begin({ bots: true })
+  assert.deepEqual(configure(run, next, false), ['jk_botti max_bots 6', 'jk_botti botskill 2'])
 })
 
 test('a save reaches a running server through its console: only what changed', () => {

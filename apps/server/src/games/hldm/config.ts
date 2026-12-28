@@ -1,5 +1,6 @@
 // A Half-Life Deathmatch server's settings: a new server's, and the check of those from disk or a page.
 import type { GameMode } from '../../shared/modes.ts'
+import { defaultBots, validateBots } from '../goldsrc/bots.ts'
 import { commonSettings } from '../settings.ts'
 import { hldm } from './game.ts'
 import { ALL_MAPS, startingMaps } from './maps.ts'
@@ -61,6 +62,7 @@ export function defaults(mode: GameMode = 'hlffa'): HldmSettings {
     rotate: false,
     mode: own,
     rules: defaultRules(own),
+    bots: defaultBots(),
     amxx: validateAmxx(),
     localAdmin: true
   }
@@ -78,6 +80,7 @@ export function validate(data: Record<string, unknown>): HldmSettings {
     ...common,
     mode: data.mode,
     rules: validateRules(data.rules, data.mode),
+    bots: validateBots(data.bots, common.slots),
     amxx: validateAmxx(data.amxx),
     localAdmin
   }

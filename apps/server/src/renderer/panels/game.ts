@@ -1,16 +1,6 @@
-// The Rules and Bots sections. Their controls are built once from the shared rule and bot
-// definitions, then set from the settings form's draft on every render. A change goes back to that draft.
-import {
-  botApplies,
-  formatMinutes,
-  formatMoney,
-  ruleApplies,
-  skills,
-  step,
-  steps,
-  type Steps
-} from '../../games/cs16/options.ts'
-import type { Bots, Rules } from '../../games/cs16/settings.ts'
+// Counter-Strike's Rules section. Its controls are built once from the shared rule definitions, then set from the settings form's draft on every render. A change goes back to that draft.
+import { formatMinutes, formatMoney, ruleApplies, step, steps, type Steps } from '../../games/cs16/options.ts'
+import type { Rules } from '../../games/cs16/settings.ts'
 import {
   choice,
   type Row,
@@ -22,24 +12,14 @@ import {
   stepper,
   toggleSwitch
 } from '../controls.ts'
-import { $, element } from '../dom.ts'
-import {
-  type AmxxState,
-  amxxBlocked,
-  botSentence,
-  botsBlocked,
-  fillLimit,
-  modeLock,
-  shieldBlocked,
-  slotCells,
-  whenLabel
-} from '../settings-view.ts'
+import { $ } from '../dom.ts'
+import { type AmxxState, amxxBlocked, modeLock, shieldBlocked, whenLabel } from '../settings-view.ts'
 import type { GameData } from '../store.ts'
 import { isActive } from '../view.ts'
 
 /** The settings being edited: saved values with the host's unsaved changes on top. */
-export type Draft = { rules: Rules; bots: Bots; slots: number }
-export type Change = { rules?: Partial<Rules>; bots?: Partial<Bots> }
+export type Draft = { rules: Rules }
+export type Change = { rules?: Partial<Rules> }
 type View = { data: GameData<'cs16'>; draft: Draft; running: boolean }
 
 const updates: ((view: View) => void)[] = []
@@ -101,72 +81,6 @@ function ruleStepper(
   })
 }
 
-function botRows(change: (patch: Change) => void): void {
-  const bots = (patch: Partial<Bots>) => change({ bots: patch })
-  const blocked = ({ data }: View) => !!botsBlocked(data)
-  const tag = (key: keyof Bots, { running }: View) => whenLabel(botApplies[key], running)
-
-  const enabled = toggleSwitch('Bots', on => bots({ enabled: on }))
-  const master = settingRow('Bots', enabled)
-  add(
-    '#botRows',
-    master,
-    view => {
-      setSwitch(enabled, view.draft.bots.enabled, blocked(view))
-      setRow(master, tag('enabled', view), undefined)
-    },
-    'master'
-  )
-
-  let fill = 0
-  const fillTo = stepper('Fill to', direction => bots({ fill: fill + direction }))
-  const fillRow = settingRow('Fill to', fillTo.root)
-  add('#botRows', fillRow, view => {
-    const most = fillLimit(view.draft.slots)
-    fill = Math.min(view.draft.bots.fill, most)
-    setStepper(
-      fillTo,
-      `${fill} ${fill === 1 ? 'player' : 'players'}`,
-      { min: fill <= 1, max: fill >= most },
-      blocked(view)
-    )
-    setRow(fillRow, tag('fill', view), 'Bots make up the rest and leave as people join.')
-  })
-
-  const skill = choice(
-    'Skill',
-    skills.map((name, index) => [index, name] as const),
-    value => bots({ skill: value })
-  )
-  const skillRow = settingRow('Skill', skill)
-  add('#botRows', skillRow, view => {
-    setChoice(skill, view.draft.bots.skill, blocked(view))
-    setRow(skillRow, tag('skill', view), undefined)
-  })
-
-  const empty = toggleSwitch('Play on an empty server', on => bots({ playWhenEmpty: on }))
-  const emptyRow = settingRow('Play on an empty server', empty)
-  add('#botRows', emptyRow, view => {
-    setSwitch(empty, view.draft.bots.playWhenEmpty, blocked(view))
-    setRow(emptyRow, tag('playWhenEmpty', view), 'Bots keep playing while no one is on.')
-  })
-
-  const team = choice(
-    "Bots' team",
-    [
-      ['any', 'Both'],
-      ['T', 'T'],
-      ['CT', 'CT']
-    ] as const,
-    value => bots({ team: value })
-  )
-  const teamRow = settingRow("Bots' team", team)
-  add('#botRows', teamRow, view => {
-    setChoice(team, view.draft.bots.team, blocked(view))
-    setRow(teamRow, tag('team', view), undefined)
-  })
-}
-
 export function init(change: (patch: Change) => void): void {
   ruleSwitch(change, 'friendlyFire', 'Friendly fire')
   ruleSwitch(change, 'shield', 'Tactical shield', 'Counter-terrorists may buy it.')
@@ -200,29 +114,9 @@ export function init(change: (patch: Change) => void): void {
   ruleStepper(change, 'freezeTime', 'Freeze time', seconds => `${seconds} s`)
   ruleStepper(change, 'buyTime', 'Buy time', formatMinutes)
   ruleStepper(change, 'startMoney', 'Start money', formatMoney)
-  botRows(change)
 }
 
-export function render(data: GameData<'cs16'>, draft: Draft, downloading: boolean): void {
+export function render(data: GameData<'cs16'>, draft: Draft): void {
   const view: View = { data, draft, running: isActive(data.state.status) }
   for (const update of updates) update(view)
-
-  const reason = botsBlocked(data)
-  $('#botsBlocked').hidden = !reason
-  $('#botsBlockedText').textContent = reason ?? ''
-  const download = $<HTMLButtonElement>('#installBots')
-  download.hidden = !data.installed || data.botsInstalled
-  download.disabled = downloading || view.running
-  download.textContent = downloading ? 'Downloading…' : 'Download YaPB'
-  $('#botGroup').classList.toggle('off', !draft.bots.enabled || !!reason)
-
-  $('#botSlots').replaceChildren(
-    ...slotCells(draft.bots, data.state, draft.slots).map(slot => element('i', undefined, slot))
-  )
-  const saved = JSON.stringify(draft.bots) === JSON.stringify(data.settings.bots)
-  $('#botSentence').replaceChildren(
-    ...botSentence(draft.bots, data.state, draft.slots, saved).map(({ text, strong }) =>
-      strong ? element('b', text) : document.createTextNode(text)
-    )
-  )
 }

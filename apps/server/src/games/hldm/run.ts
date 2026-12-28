@@ -2,7 +2,7 @@
 // maps it may change to, the map the game itself goes to when a match ends, and the rotation. The driver passes these to
 // main/server.ts, which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
-import type { GameRun, RunTools } from '../driver.ts'
+import type { GameRun, Launch, RunTools } from '../driver.ts'
 import {
   heardPlugins,
   listPlugins,
@@ -13,6 +13,7 @@ import {
   type ReadyLines
 } from '../goldsrc/plugin-run.ts'
 import { announceThenChange, type Announced, type Due } from '../rotation.ts'
+import { botCommands } from './bots.ts'
 import { checkData, cycleFile } from './launch.ts'
 import { ALL_MAPS } from './maps.ts'
 import { ruleCvars } from './options.ts'
@@ -23,11 +24,13 @@ export type HldmNotes = Announced &
   PluginNotes & {
     /** The map the game was told to go to as a match ends. */
     after?: string
+    /** The bots loaded with the server, so their settings reach it live. */
+    bots?: boolean
   }
 
 export type HldmRun = GameRun<HldmSettings, HldmNotes>
 
-export const begin = (): HldmNotes => ({ readyPlugins: new Set() })
+export const begin = (launch?: Pick<Launch, 'bots'>): HldmNotes => ({ readyPlugins: new Set(), bots: !!launch?.bots })
 
 const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
@@ -42,13 +45,19 @@ export function heard(run: HldmRun, text: string): void {
   if (text === NEW_GAME_LINE) run.notes.announced = undefined
 }
 
-/** The name and the rules reach a running server at once; its mode is read only as it starts. */
+/** The name, the rules and the bots reach a running server at once; its mode is read only as it starts. */
 export function configure(run: HldmRun, next: HldmSettings, rotationChanged: boolean): string[] {
-  const before = new Set(ruleCvars(run.settings.rules))
+  // The slots are the running server's: it takes new ones as it starts.
+  const { slots } = run.settings
+  const lines = ({ rules, bots }: HldmSettings) => [
+    ...ruleCvars(rules),
+    ...(run.notes.bots ? botCommands(bots, slots) : [])
+  ]
+  const before = new Set(lines(run.settings))
   if (rotationChanged) run.notes.announced = undefined
   return [
     ...(run.settings.name === next.name ? [] : [`hostname "${next.name}"`]),
-    ...ruleCvars(next.rules).filter(line => !before.has(line))
+    ...lines(next).filter(line => !before.has(line))
   ]
 }
 
