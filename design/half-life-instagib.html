@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Instagib</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--fill:rgb(255 255 255 / 8%);--amber:#ffb62e;--pale:#ffd99a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-top:48px}
+h3{font-size:16px;font-weight:600}
+p{color:var(--soft);max-width:72ch}h1+p,h2+p{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 20px;margin-top:18px}
+.grid.small{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+figure{margin:0}figcaption{margin-top:10px;color:var(--soft)}figcaption h3{color:var(--ink)}
+button{font:500 14px/1 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 16px;cursor:pointer;margin-top:14px}
+button:hover{background:rgb(255 255 255 / 16%)}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* A picture with the words and the shade the server page lays over it. */
+.art{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0 / 60%),transparent 60%),linear-gradient(transparent 50%,rgb(0 0 0 / 70%))}
+.art div{position:absolute;left:5%;bottom:8%;z-index:1}.art b{display:block;font-size:clamp(24px,3vw,38px);line-height:1.1;letter-spacing:-.02em}
+.art span{color:var(--tone);font-weight:600}
+
+/* The game. One designed pixel is 1/1280 of its width. */
+.game{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px var(--line);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+.game>*{--u:calc(100cqw / 1280)}.game>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dial{position:absolute;right:calc(24 * var(--u));bottom:calc(16 * var(--u));width:calc(118 * var(--u));height:calc(118 * var(--u));border-radius:50%;background:#1b1409;color:var(--amber);display:grid;place-items:center;text-align:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:7}
+.dial .off,.aim .off{stroke:rgb(255 182 46 / 20%)}
+.dial b{display:block;font-weight:700;font-size:calc(38 * var(--u));line-height:1;color:var(--pale)}
+.dial small{display:block;font-size:calc(11 * var(--u));line-height:1.3;letter-spacing:.1em;font-weight:600;text-transform:uppercase}
+.dial i{display:block;width:calc(44 * var(--u));height:calc(30 * var(--u));margin:0 auto calc(4 * var(--u));background:currentColor;clip-path:polygon(0 38%,62% 38%,62% 0,100% 50%,62% 100%,62% 62%,0 62%)}
+.gone{position:absolute;right:calc(10 * var(--u));bottom:calc(8 * var(--u));width:calc(150 * var(--u));height:calc(136 * var(--u));background:#46454c;filter:blur(calc(10 * var(--u)))}
+.aim{position:absolute;left:50%;top:50%;width:calc(64 * var(--u));height:calc(64 * var(--u));transform:translate(-50%,-50%);color:var(--amber);filter:drop-shadow(0 0 calc(3 * var(--u)) #000)}
+.aim svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:5}
+.aim .dot{fill:currentColor;stroke:none}
+.fill{stroke-dasharray:var(--all);stroke-dashoffset:0}
+.fired .fill{animation:fill 1s linear}
+.fired .ready{animation:wait 1s steps(1)}
+@keyframes fill{from{stroke-dashoffset:var(--all)}to{stroke-dashoffset:0}}
+@keyframes wait{from{opacity:.35}to{opacity:1}}
+
+.icons{display:flex;gap:18px;align-items:center;padding:20px;border-radius:14px;background:#17181c;box-shadow:0 0 0 1px var(--line)}
+.icons svg{shape-rendering:crispEdges;fill:#ffa81f}.icons svg:first-child{width:96px;height:96px}.icons svg:nth-child(2){width:32px;height:32px}.icons svg:nth-child(3){width:16px;height:16px}
+.icons .beam{fill:#9dbcff}
+</style>
+</head>
+<body>
+<main>
+<h1>Instagib for Half-Life</h1>
+<p>One hit from the tau cannon kills. It never runs out and needs a second between shots. Three things to pick: the mode’s picture, how the screen says the cannon is ready, and the mode’s small icon on the site.</p>
+<p><b>Picked on 28 December 2026: H3 and I3.</b> The picture is still open.</p>
+
+<!-- pictures -->
+
+<h2>When the cannon is ready again</h2>
+<p>After a shot the cannon needs a second. Without a cue, the dial at the bottom right says “100 left” all the time, which means nothing here. The pictures fire on their own; press the button to fire yourself.</p>
+<button id="fire" type="button">Fire all</button>
+<div class="grid">
+  <figure><div class="game"><img src="half-life-instagib/game.jpg" alt="Half-Life’s crossfire, with the tau cannon in hand">
+    <div class="dial"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" pathLength="360" stroke-dasharray="270 90" transform="rotate(135 50 50)"/></svg><span><b>100</b><small>Left</small></span></div></div>
+    <figcaption><h3>H1 · As it is</h3>The dial never changes. You feel the second by habit.</figcaption></figure>
+  <figure><div class="game cue"><img src="half-life-instagib/game.jpg" alt="">
+    <div class="dial"><svg viewBox="0 0 100 100"><g transform="rotate(135 50 50)"><circle class="off" cx="50" cy="50" r="45" pathLength="360" stroke-dasharray="270 90"/><path class="fill" style="--all:270 360" d="M95 50A45 45 0 1 1 50 5" pathLength="270"/></g></svg><span class="ready"><i></i><small>Ready</small></span></div></div>
+    <figcaption><h3>H2 · The dial fills</h3>The dial empties with the shot and fills in a second. Calm, but you have to look away from your aim.</figcaption></figure>
+  <figure><div class="game cue"><img src="half-life-instagib/game.jpg" alt="">
+    <div class="gone"></div>
+    <div class="aim"><svg viewBox="0 0 100 100"><circle class="off" cx="50" cy="50" r="38"/><circle class="fill" style="--all:360 360" cx="50" cy="50" r="38" pathLength="360" transform="rotate(-90 50 50)"/><circle class="dot ready" cx="50" cy="50" r="5"/></svg></div></div>
+    <figcaption><h3>H3 · A ring round the crosshair (picked)</h3>The ring closes where you already look, and the empty dial goes away. The dot brightens when you can fire.</figcaption></figure>
+</div>
+
+<h2>The mode’s icon on the site</h2>
+<p>It stands beside the server’s name in the list, next to Deathmatch’s crowbar and Team Deathmatch’s two.</p>
+<div class="grid small">
+  <figure><div class="icons" data-icon="beam"></div><figcaption><h3>I1 · The beam</h3>One straight shot, corner to corner, and what it hits.</figcaption></figure>
+  <figure><div class="icons" data-icon="cannon"></div><figcaption><h3>I2 · The cannon</h3>The gun from the side with its beam.</figcaption></figure>
+  <figure><div class="icons" data-icon="aim"></div><figcaption><h3>I3 · The crosshair (picked)</h3>A target with a hit in the middle. It reads best at the list’s size.</figcaption></figure>
+</div>
+</main>
+<script>
+const ICONS = {
+  beam: '<path d="M1 13h2v2H1zM3 11h2v2H3zM5 9h2v2H5zM7 7h2v2H7z"/><path class="beam" d="M10 4h2v2h-2zM10 1h1v2h-1zM13 5h2v1h-2zM12 2h1v1h-1zM13 3h1v1h-1zM8 4h1v1H8zM11 7h1v1h-1zM14 1h1v1h-1z"/>',
+  cannon: '<path d="M1 7h7v3H1zM2 5h4v2H2zM2 10h2v3H2zM6 10h1v2H6zM8 8h2v1H8z"/><path class="beam" d="M10 8h5v1h-5zM12 6h1v1h-1zM12 10h1v1h-1z"/>',
+  aim: '<path d="M7 0h2v4H7zM7 12h2v4H7zM0 7h4v2H0zM12 7h4v2h-4zM4 2h2v1H4zM2 4h1v2H2zM10 2h2v1h-2zM13 4h1v2h-1zM2 10h1v2H2zM4 13h2v1H4zM13 10h1v2h-1zM10 13h2v1h-2z"/><path class="beam" d="M7 7h2v2H7zM5 5h1v1H5zM10 5h1v1h-1zM5 10h1v1H5zM10 10h1v1h-1z"/>'
+}
+for (const box of document.querySelectorAll('[data-icon]'))
+  box.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true">'.concat(ICONS[box.dataset.icon], '</svg>').repeat(3)
+const cues = [...document.querySelectorAll('.cue')]
+const fire = () => cues.forEach(cue => { cue.classList.remove('fired'); void cue.offsetWidth; cue.classList.add('fired') })
+document.querySelector('#fire').addEventListener('click', fire)
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(fire, 2600)
+</script>
+</body>
+</html>
