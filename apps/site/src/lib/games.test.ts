@@ -32,7 +32,7 @@ describe("the games' tiles", () => {
 
   it("give every mode on the list a picture of its own game", () => {
     for (const mode of Object.keys(MODES) as (keyof typeof MODES)[]) {
-      const game = mode.startsWith("q3") ? "quake3" : "cs16";
+      const game = mode.startsWith("q3") ? "quake3" : mode.startsWith("hl") ? "hldm" : "cs16";
       const art = artOf({ game, mode } as Parameters<typeof artOf>[0]);
       expect(MODE_TILES.find((tile) => tile.art === art)?.game, mode).toBe(game);
     }

@@ -22,10 +22,11 @@ import type { Controller } from '../main/controller.ts'
 import { createFleet, serverPaths } from '../main/fleet.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'
 import { hasGameData } from '../games/cs16/game-folder.ts'
-import type { GameId } from '../shared/games.ts'
+import { filesOf, type GameId } from '../shared/games.ts'
 import { PACK_FILES, PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createQuake3Play, playServer as quake3PlayServer } from '../games/quake3/play.ts'
 import { editionPlayed } from '../games/quake3/run.ts'
+import { driverOf } from '../main/games.ts'
 import { createServices, servicesPort } from '../main/services.ts'
 import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
@@ -37,8 +38,8 @@ const data = process.env.NOSTALGIA_DATA ?? '/data'
 const admin = createAdminLock(data)
 /** Counter-Strike's files are where a volume from before Nostalgia Server ran other games has them. */
 const game = path.join(data, 'game')
-/** Each game's own files in the volume: a folder named after any other game. */
-const folder = (id: GameId): string => (id === 'cs16' ? game : path.join(data, id))
+/** Each game's own files in the volume: a folder named after any other game, unless it reads Counter-Strike's. */
+const folder = (id: GameId): string => (filesOf(id) === 'cs16' ? game : path.join(data, id))
 const seed = process.env.NOSTALGIA_ENGINE ?? '/opt/nostalgia-game-server/engine-v1'
 const quake3Seed = process.env.NOSTALGIA_QUAKE3_SEED ?? '/opt/nostalgia-game-server/quake3-engine-v1'
 const port = Number(process.env.NOSTALGIA_WEB_PORT ?? 8080)
@@ -84,20 +85,23 @@ const fleet = createFleet({
   // Each server writes into its engine folder (configs, AMX Mod X, plugin data), so each has its own copy of the
   // image's engine in the volume, copied again when the image's engine changes.
   seed: (root, id) => {
-    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed })
+    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed, hldm: seed })
     if (from && seedEngine(from, root)) console.log(`Nostalgia Server: copied the image's engine to ${root}.`)
   },
   attach,
   detach: id => plays.delete(id)
 })
 
-/** Counter-Strike's play page: the game client apps/play builds, where the image has it. */
-function counterStrikePlay(id: number, controller: Controller, folder: string | null): PlayHost | undefined {
+/** A GoldSrc game's play page: the game client apps/play builds, where the image has it. */
+function goldSrcPlay(id: number, controller: Controller, folder: string | null): PlayHost | undefined {
+  const mod = driverOf(controller.settings().game).mod ?? 'cstrike'
   return loadPlay({
     dir: path.join(__dirname, 'play'),
+    mod,
     game,
-    server: path.join(serverPaths(data, id).root, 'cstrike'),
-    ...(folder ? { pack: path.join(folder, PACK_FILES) } : {}),
+    server: path.join(serverPaths(data, id).root, mod),
+    // The map pack is Counter-Strike's.
+    ...(folder && mod === 'cstrike' ? { pack: path.join(folder, PACK_FILES) } : {}),
     running: () => playServer(controller.snapshot())
   })
 }
@@ -130,7 +134,7 @@ function play(id: number): PlayHost | undefined {
   const cached = plays.get(id)
   if (cached?.folder === folder) return cached.host
   const host =
-    controller.settings().game === 'quake3' ? quake3Play(id, controller) : counterStrikePlay(id, controller, folder)
+    controller.settings().game === 'quake3' ? quake3Play(id, controller) : goldSrcPlay(id, controller, folder)
   // The page asks for a ticket as it joins: the game's packets then go over the WebTransport bridge, whatever the game.
   if (host)
     host.connect = origin => {

@@ -54,7 +54,7 @@ test('AMX Mod X builds with the Python 3 command each system has', () => {
 })
 
 test('the game data CI caches holds what a server reads, and no sounds, textures or other maps', () => {
-  const maps = ['de_dust2']
+  const maps = ['de_dust2', 'crossfire']
   for (const file of [
     'valve/liblist.gam',
     'valve/delta.lst',
@@ -66,6 +66,7 @@ test('the game data CI caches holds what a server reads, and no sounds, textures
     'cstrike/models/player/gign/gign.mdl',
     'valve/sprites/laserbeam.spr',
     'cstrike/maps/de_dust2.bsp',
+    'valve/maps/crossfire.bsp',
     'cstrike\\models\\w_c4.mdl'
   ])
     assert.equal(keep(file, maps), true, file)
@@ -74,6 +75,7 @@ test('the game data CI caches holds what a server reads, and no sounds, textures
     'cstrike/cs_dust.wad',
     'cstrike/sound/radio/go.wav',
     'cstrike/maps/de_nuke.bsp',
+    'valve/maps/stalkyard.bsp',
     'cstrike/maps/de_dust2.res',
     'cstrike/overviews/de_dust2.bmp',
     'cstrike/dlls/cs.so',

@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { _electron, type ElectronApplication, type Page } from 'playwright-core'
 import { identity } from '../src/main/certificate.ts'
 import { desktopPlay, type PlaySites } from '../src/main/desktop-play.ts'
-import { query } from '../src/games/cs16/query.ts'
+import { query } from '../src/games/goldsrc/query.ts'
 import { CODE, ENGINE_ENV, SERVER, SERVER_CODE } from '../src/games/quake3/engine.ts'
 import type * as Tray from '../src/main/tray.ts'
 import type { SnapshotOf } from '../src/shared/types.ts'
@@ -55,7 +55,7 @@ async function checkListener() {
   const dir = path.resolve(import.meta.dirname, '../dist/direct')
   const arena = { folder: dir, root: dir, edition: null, playerFiles: 'server' } as const
   let sites: PlaySites = [
-    { gamePort: 27015, site: { game: 'cs16', folders: { dir, game: dir, server: dir }, server: null } }
+    { gamePort: 27015, site: { game: 'cs16', folders: { dir, mod: 'cstrike', game: dir, server: dir }, server: null } }
   ]
   const listener = await desktopPlay(dir, 0, '127.0.0.1', 'https://frag16.com', () => sites, await identity(Date.now()))
   try {
@@ -478,7 +478,7 @@ async function test(): Promise<void> {
       else await page.click('#toggle')
       // The server allows 30 seconds for a cold engine launch.
       await page.waitForSelector('#status[data-status="Online"]', { timeout: 30000 })
-      const current = async () => query(27057)
+      const current = async () => query(27057, 'cstrike')
       assert.equal((await current())?.name, 'Nostalgia Server Test')
       console.log('Online', await current())
       if (amxx) {

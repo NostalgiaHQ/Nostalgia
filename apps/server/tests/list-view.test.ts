@@ -43,7 +43,8 @@ const fleet = (servers: FleetServer[], extra: Partial<Fleet> = {}): Fleet => ({
   nextPort: 27015 + servers.length,
   gameData: {
     cs16: { found: true, steam: true, downloading: false, folder: '/data/game' },
-    quake3: { found: false, steam: true, downloading: false, folder: '/data/quake3' }
+    quake3: { found: false, steam: true, downloading: false, folder: '/data/quake3' },
+    hldm: { found: true, steam: true, downloading: false, folder: '/data/game' }
   },
   mapPack: { version: null, available: null, pending: false, downloading: false },
   updates: {} as Fleet['updates'],

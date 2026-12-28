@@ -43,6 +43,28 @@ export async function waitForRotation(
   }
 }
 
+/**
+ * How long the server's state may still name the map before once the engine was told to reconnect: Nostalgia Server
+ * reads the game server every 2 s, and a map takes the server a moment to load. After that the map is the same again.
+ */
+export const SAME_MAP_MS = 6000;
+
+/** The map a server that just changed it runs now, read from its state until it can be trusted. */
+export async function mapNow(
+  look: (signal: AbortSignal) => Promise<SlotCount | null>,
+  previous: string,
+  signal: AbortSignal,
+  now: () => number = Date.now,
+): Promise<string> {
+  const since = now();
+  for (;;) {
+    const map = (await look(signal).catch(() => null))?.map;
+    signal.throwIfAborted();
+    if (map && (map.toLowerCase() !== previous.toLowerCase() || now() - since >= SAME_MAP_MS)) return map;
+    await sleepFor(LOOK_EVERY_MS, signal);
+  }
+}
+
 export type MapWatch = {
   /** The engine reached the next map's server: from STALE_MS on, the state names the map it runs now. */
   connected: () => void;

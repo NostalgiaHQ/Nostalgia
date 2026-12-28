@@ -10,6 +10,10 @@
   --game: var(--quake);
 }
 
+[data-game="hldm"] {
+  --game: var(--halflife);
+}
+
 // A game's tag, in its own colour, before its name.
 .mark {
   display: inline-grid;

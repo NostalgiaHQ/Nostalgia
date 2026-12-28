@@ -33,11 +33,14 @@ test('settings name their game, and those saved before there was a choice run Co
   assert.throws(() => validate({ ...old, game: 'chess' }), /Choose a game/)
 })
 
+/** What two games share has a folder there too. */
+const SHARED = ['goldsrc']
+
 test('each folder under src/games is a game that is collected, with its own entry and driver', () => {
   const root = path.join(import.meta.dirname, '../src/games')
   const folders = fs
     .readdirSync(root, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
+    .filter(entry => entry.isDirectory() && !SHARED.includes(entry.name))
     .map(entry => entry.name)
   assert.deepEqual(folders.toSorted(), [...GAME_IDS].toSorted())
   for (const id of folders) {

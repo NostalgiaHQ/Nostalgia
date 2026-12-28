@@ -1,7 +1,7 @@
 // Emscripten's SOCKFS tries to use the browser's WebSocket constructor for the engine's TCP
 // downloads. Intercept those calls in memory and answer them from the game's content reader.
 // No network socket opens here. The page chooses HTTP, WebTransport streams or local files.
-import { GamePath } from "@nostalgia/protocol";
+import { type GameMod, GamePath } from "@nostalgia/protocol";
 
 /** Reads a file of the game's content by its game path (cstrike/… or valve/…): its bytes, or undefined without it. */
 export type ReadGameFile = (path: string) => Promise<Uint8Array | undefined>;
@@ -31,13 +31,13 @@ export function requestedFile(head: string): string | null | undefined {
 }
 
 /**
- * Where the engine finds `file` (relative to the game folder), first to last: cstrike/, which holds the server's own
- * files and the map pack too, then valve/. A path that names its game folder already (a download address ending in
+ * Where the engine finds `file` (relative to the game folder), first to last: the game's folder, which holds the
+ * server's own files and the map pack too, then valve/. A path that names its game folder already (a download address ending in
  * /cstrike/, say) is read there.
  */
-export function gamePaths(file: string): string[] {
+export function gamePaths(file: string, mod: GameMod = "cstrike"): string[] {
   if (/^(cstrike|valve)\//i.test(file)) return [file];
-  return [`cstrike/${file}`, `valve/${file}`];
+  return mod === "valve" ? [`valve/${file}`] : [`cstrike/${file}`, `valve/${file}`];
 }
 
 /** An HTTP/1.1 response the engine's downloader reads: the file with its length, or a 404. */
@@ -54,9 +54,9 @@ export function httpResponse(body: Uint8Array | undefined): Uint8Array {
 }
 
 /** The file the engine asked for, from the first place it's found, as a response. */
-export async function answer(read: ReadGameFile, file: string | null): Promise<Uint8Array> {
+export async function answer(read: ReadGameFile, file: string | null, mod?: GameMod): Promise<Uint8Array> {
   if (file === null) return httpResponse(undefined);
-  for (const path of gamePaths(file)) {
+  for (const path of gamePaths(file, mod)) {
     const body = await read(path).catch(() => undefined);
     if (body) return httpResponse(body);
   }
@@ -87,7 +87,7 @@ export type DownloadSocket = {
  * An in-memory SOCKFS adapter that answers the engine's HTTP downloads from `read`. It opens at once, reads one request, sends
  * one response and waits for the engine to close it.
  */
-export function downloadSocket(read: ReadGameFile) {
+export function downloadSocket(read: ReadGameFile, mod?: GameMod) {
   return class LocalDownloads implements DownloadSocket {
     static readonly CONNECTING = 0;
     static readonly OPEN = 1;
@@ -124,7 +124,7 @@ export function downloadSocket(read: ReadGameFile) {
       const file = requestedFile(this.head);
       if (file === undefined) return;
       this.answered = true;
-      void answer(read, file).then((response) => {
+      void answer(read, file, mod).then((response) => {
         if (this.readyState !== this.OPEN) return;
         // SOCKFS copies the message into its own queue: the response is the socket's to give away.
         this.onmessage?.({ data: response.buffer as ArrayBuffer });
@@ -148,6 +148,6 @@ export function contentReader(fetch: (url: string) => Promise<Response>, content
   };
 }
 
-export function installDownloads(read: ReadGameFile) {
-  window.WebSocket = downloadSocket(read) as unknown as typeof WebSocket;
+export function installDownloads(read: ReadGameFile, mod?: GameMod) {
+  window.WebSocket = downloadSocket(read, mod) as unknown as typeof WebSocket;
 }

@@ -4,8 +4,9 @@ import { gameOf, modeInfo, modeOf } from '../../shared/games.ts'
 import { $, $$, errorMessage, on } from '../dom.ts'
 import { download, downloading } from '../downloads.ts'
 import type { Bots, Rules } from '../../games/cs16/settings.ts'
+import type { HldmRules } from '../../games/hldm/settings.ts'
 import type { Limits, PlayerFiles } from '../../games/quake3/settings.ts'
-import type { Settings } from '../../shared/types.ts'
+import type { CommonSettings, Settings } from '../../shared/types.ts'
 import { saveForm, settle, withEdits } from '../forms.ts'
 import { notify } from '../notify.ts'
 import { savingNote } from '../settings-view.ts'
@@ -13,6 +14,7 @@ import { onSelect } from '../nav.ts'
 import { type AppData, apply, current } from '../store.ts'
 import { accessNote, accessOf, isActive, isBusy, networkOf } from '../view.ts'
 import * as game from './game.ts'
+import * as hldmRuleRows from './hldm-rules.ts'
 import * as limitRows from './limits.ts'
 import * as playerFilesChoice from './player-files.ts'
 import { fillMaps } from '../map-select.ts'
@@ -43,6 +45,8 @@ let bots: Bots
 let limits: Limits
 /** Where Quake III Arena's players get the full game, kept the same way. */
 let playerFiles: PlayerFiles
+/** Half-Life Deathmatch's Rules section's values, kept the same way. */
+let hldmRules: HldmRules
 
 function showError(message = ''): void {
   const box = $('#error')
@@ -92,6 +96,11 @@ function fill(keep = false): void {
       playerFiles = settings.playerFiles
     })
   }
+  if (settings.game === 'hldm') {
+    set('rules', () => {
+      hldmRules = settings.rules
+    })
+  }
   showNote()
 }
 
@@ -113,9 +122,10 @@ function slots(): number {
   return Number.isInteger(value) && value >= 2 && value <= 32 ? value : current().settings.slots
 }
 
-/** Draws the sections of the server's game: Counter-Strike's Rules and Bots, or Quake III Arena's Rules and files. */
+/** Draws the sections of the server's game: its Rules, with Counter-Strike's Bots or Quake III Arena's files. */
 function drawGame(data: AppData): void {
   if (data.game === 'cs16') game.render(data, { rules, bots, slots: slots() }, downloading() === 'bots')
+  else if (data.game === 'hldm') hldmRuleRows.render(data, hldmRules)
   else {
     limitRows.render(data, limits)
     playerFilesChoice.render(data, playerFiles)
@@ -136,6 +146,21 @@ function changeLimits(patch: Partial<Limits>): void {
   limits = { ...limits, ...patch }
   edited.set('limits', edits)
   drawGame(current())
+}
+
+/** Takes a change from Half-Life Deathmatch's Rules section into the draft. */
+function changeHldmRules(patch: Partial<HldmRules>): void {
+  edits++
+  hldmRules = { ...hldmRules, ...patch }
+  edited.set('rules', edits)
+  drawGame(current())
+}
+
+/** The settings as the form has them: the common ones, and those of the server's game. */
+function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'game'>>): Settings {
+  if (saved.game === 'cs16') return { ...saved, ...common, rules, bots }
+  if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules }
+  return { ...saved, ...common, limits, playerFiles }
 }
 
 /** Takes a change from the Rules or Bots section into the draft. */
@@ -167,6 +192,7 @@ function guard<T>(task: () => Promise<T>): () => Promise<T | undefined> {
 export function init(): void {
   game.init(change)
   limitRows.init(changeLimits)
+  hldmRuleRows.init(changeHldmRules)
   playerFilesChoice.init(changePlayerFiles)
   fill()
   $('#settings').addEventListener('input', event => {
@@ -207,8 +233,7 @@ export function init(): void {
         port: input('port').valueAsNumber,
         ...networkOf(choice('access').value)
       }
-      const form: Settings =
-        saved.game === 'cs16' ? { ...saved, ...common, rules, bots } : { ...saved, ...common, limits, playerFiles }
+      const form = formSettings(saved, common)
       const settings = withEdits<Record<string, unknown>>(saved, form, submitted.keys()) as Settings
       // The fields stay usable while it saves; edits made meanwhile stay in the form, still unsaved. The fields this
       // save stored are no longer edits, so a later change from another tab shows in them again.

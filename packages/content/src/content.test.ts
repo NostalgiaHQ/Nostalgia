@@ -101,7 +101,7 @@ describe("map file selection", () => {
   const context = {
     map: "de_dust2",
     wads: ["halflife.wad", "cs_dust.wad", "decals.wad"],
-    sky: "des",
+    skies: ["des"],
     textures: ["dust_floor"],
     entityResources: ["sound/ambience/wind1.wav", "sprites/glow01.spr"],
     hostages: true,

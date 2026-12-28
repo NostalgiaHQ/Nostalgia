@@ -1,3 +1,4 @@
+import type { GameMod } from "@nostalgia/protocol";
 import { Fragment, type ReactNode } from "react";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import { choiceIndex } from "./choiceKeys";
@@ -14,7 +15,10 @@ const paths = {
 };
 
 export type Section = keyof typeof paths;
-const sections = Object.keys(paths) as Section[];
+const SECTIONS = Object.keys(paths) as Section[];
+/** The sections of a game's settings. Half-Life's crosshairs are pictures, one for each weapon. */
+const sectionsOf = (mod: GameMod): readonly Section[] =>
+  mod === "valve" ? SECTIONS.filter((section) => section !== "Crosshair") : SECTIONS;
 /** Another game's settings in the same window, for a page whose profiles play both (the game client's launcher). */
 export type OtherGame = {
   /** What Counter-Strike's own sections are under then. */
@@ -27,6 +31,7 @@ export type OtherGame = {
 export type Place = Section | "other";
 
 type Props = {
+  mod?: GameMod;
   profile: PlayerProfile;
   name: string;
   section: Place;
@@ -36,7 +41,8 @@ type Props = {
   onEdit: () => void;
 };
 
-export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, other }: Props) {
+export function SetupMenu({ mod = "cstrike", profile, name, section, onSection, onSwitch, onEdit, other }: Props) {
+  const sections = sectionsOf(mod);
   const places: readonly Place[] = other ? [...sections, "other"] : sections;
   return (
     <div className={css.rail}>

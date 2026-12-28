@@ -29,16 +29,16 @@ const first: Record<System, string> = {
 type Shot = { src: ImageMetadata; alt: string };
 const shots: Record<System, { serverShot: Shot; clientShot: Shot }> = {
   Windows: {
-    serverShot: { src: serverWindows, alt: "Nostalgia Server running a Counter-Strike and a Quake III Arena server: de_dust2 with 12 bots, who's playing and the next map" },
-    clientShot: { src: clientWindows, alt: "Nostalgia's game client: Counter-Strike and Quake III Arena servers in one list, with ping" },
+    serverShot: { src: serverWindows, alt: "Nostalgia Server running a server of each game, with the Counter-Strike one open: de_dust2 with 12 bots, who's playing and the next map" },
+    clientShot: { src: clientWindows, alt: "Nostalgia's game client: Counter-Strike, Quake III Arena and Half-Life servers in one list, with ping" },
   },
   macOS: {
-    serverShot: { src: serverMac, alt: "Nostalgia Server's plugins: Ultimate Sounds, StatsX, vote kick and the game modes" },
+    serverShot: { src: serverMac, alt: "Nostalgia Server's Quake III Arena server: its map rotation, with minutes for each map" },
     clientShot: { src: clientMac, alt: "Nostalgia's game client: picking who's playing from the profiles" },
   },
   Linux: {
-    serverShot: { src: serverLinux, alt: "Nostalgia Server's Quake III Arena server: its map rotation, with minutes for each map" },
-    clientShot: { src: clientLinux, alt: "Nostalgia's game client: a profile's name, flag, spray and crosshair, with settings for both games" },
+    serverShot: { src: serverLinux, alt: "Nostalgia Server's Half-Life Deathmatch server: frag and time limits, friendly fire and the other rules" },
+    clientShot: { src: clientLinux, alt: "Nostalgia's game client: a profile's name, flag, spray and crosshair, with settings for each game" },
   },
 };
 
@@ -51,14 +51,14 @@ const systems = SERVER_APPS.map((serverApp) => ({
 ---
 
 <Site
-  title="Download the CS 1.6 server and game client"
+  title="Download the CS 1.6, Quake 3 and Half-Life server"
   crumb="Downloads"
   section="downloads"
-  description="Download the free Nostalgia server and game client for Windows, macOS or Linux, or install the self-hosted CS 1.6 server with one Docker command."
+  description="Download the free Nostalgia server and game client for Windows, macOS or Linux, or host Counter-Strike 1.6, Quake 3 and Half-Life with one Docker command."
 >
   <Band
     slot="hero"
-    title="Download the CS 1.6 server and game client"
+    title="Download the server and the game client"
     crumb="Downloads"
     lead="Free, no account. Docker for a machine that stays on, or an app for Windows, macOS and Linux."
   />
@@ -134,7 +134,7 @@ const systems = SERVER_APPS.map((serverApp) => ({
                 inset={os === "macOS"}
               />
               <h4>Nostalgia Server</h4>
-              <p>The server as a desktop app: runs Counter-Strike 1.6 and Quake III Arena servers on this computer.</p>
+              <p>The server as a desktop app: runs Counter-Strike 1.6, Quake III Arena and Half-Life servers on this computer.</p>
               <a class="button primary" href={serverApp.href}>
                 ⤓ Download the server <small>{serverApp.detail}</small>
               </a>

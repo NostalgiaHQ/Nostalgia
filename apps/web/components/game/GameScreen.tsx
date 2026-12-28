@@ -5,7 +5,7 @@
 // full screen too where the browser lets the page keep Esc; where it doesn't, leaving full screen opens the menu
 // (lib/game/fullscreen). The desktop app keeps the game full screen itself, so there it offers no way in or out. A full
 // server offers Keep trying, which waits for a slot in the engine already running (design/join-full-server.html, A).
-import type { ListedMode } from "@nostalgia/protocol";
+import { type GoldSrcMode, modOf } from "@nostalgia/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { adminKey } from "@/lib/game/adminKey";
@@ -61,7 +61,8 @@ export type GameServerInfo = {
   slots: number;
   region: string | null;
   amxx: boolean;
-  mode?: ListedMode;
+  /** What it plays, and so which game: Counter-Strike without one. */
+  mode?: GoldSrcMode;
 };
 
 /** Where leaving goes, and the end screen's name for it. */
@@ -153,6 +154,7 @@ export function GameScreen({
   menu = {},
   keptFullscreen = false,
 }: Props) {
+  const mod = modOf(server.mode);
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engine | undefined>(undefined);
   const [match, setMatch] = useState<MatchLink | undefined>(undefined);
@@ -254,7 +256,7 @@ export function GameScreen({
     if (started || !canvas.current || !ready) return;
     started = true;
     const abort = new AbortController();
-    if (bridge.kind === "host") installDownloads(contentReader(window.fetch.bind(window), contentBase));
+    if (bridge.kind === "host") installDownloads(contentReader(window.fetch.bind(window), contentBase), mod);
     const link = openTransport(bridge);
     closeJoin.current = () => {
       abort.abort();
@@ -262,6 +264,7 @@ export function GameScreen({
     };
     let linked: MatchLink | undefined;
     joinServer({
+      mod,
       canvas: canvas.current,
       contentBase,
       map: server.map,
@@ -286,6 +289,8 @@ export function GameScreen({
       },
       onLine: process.env.NODE_ENV === "development" ? (line) => console.debug("[engine]", line) : undefined,
       onStarted: (booted, rotate) => {
+        // The page's in-game screens are Counter-Strike's. Half-Life keeps its own HUD, menus and scoreboard.
+        if (mod !== "cstrike") return;
         linked = attachMatch(booted, rotate);
         if (process.env.NODE_ENV === "development") {
           console.debug("[match] hooked", linked.hooked.join(" "));
@@ -306,7 +311,7 @@ export function GameScreen({
         setPhase({ kind: "failed", message: describe(error) });
       },
     );
-  }, [bridge, contentBase, onMapChange, onStatus, ready, server.id, server.map, showFull, store, builds]);
+  }, [bridge, contentBase, mod, onMapChange, onStatus, ready, server.id, server.map, showFull, store, builds]);
 
   // The profile's admin secret and password join with it, in place of the browser's secret.
   const onPlay = (picked: PlaySetup, picture: string | null, admin: JoinAdmin, profile: string) => {
@@ -318,6 +323,7 @@ export function GameScreen({
     setGuns(readGuns(pageStorage(), profile));
     setReady(
       joinSetupFor(picked, {
+        mod,
         canvas: canvas.current!,
         devicePixelRatio: () => window.devicePixelRatio,
         sprayPng: () => sprayPng(logoSource, picked, picture),
@@ -514,7 +520,7 @@ export function GameScreen({
         ref={canvas}
         id="canvas"
         tabIndex={0}
-        aria-label={`Counter-Strike on ${server.name}`}
+        aria-label={`${mod === "valve" ? "Half-Life" : "Counter-Strike"} on ${server.name}`}
         onContextMenu={(e) => e.preventDefault()}
       />
       {phase.kind === "playing" && match && (

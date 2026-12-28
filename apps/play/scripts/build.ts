@@ -5,13 +5,15 @@
 //                   and maps/, the map pictures for its loading screen (apps/site/public/maps)
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
-//   base-files.txt  game files any match opens (packages/content)
+//   halflife/       Half-Life's client build, likewise, with Valve's SDK licence
+//   base-files.txt, base-files-valve.txt
+//                   game files any match of each game opens (packages/content)
 //   quake3/         Quake III Arena's page (quake3.ts), which its server side in Nostalgia Server serves by itself
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { build } from "esbuild";
-import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
+import { ALL_BUILD_FILES, BASE_LISTS, fetchClients, HALFLIFE_LICENSE } from "@nostalgia/content/node";
 import { PICTURES } from "../src/page/pictures";
 import { LAYOUT } from "../src/server/host";
 import { pageBundle } from "./page";
@@ -46,18 +48,18 @@ await Promise.all([
 ]);
 copyFileSync(join(app, "src", "page", "index.html"), join(page, "index.html"));
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(page, PICTURES));
-copyFileSync(join(repo, "packages", "content", "data", "base-files.txt"), join(out, LAYOUT.baseList));
+const data = join(repo, "packages", "content", "data");
+for (const list of Object.values(BASE_LISTS)) copyFileSync(join(data, list), join(out, list));
 
-// The engine's and the client's files, in the folders the host reads them from (packages/content buildFiles).
-const vendor = join(repo, ".cache", "vendor", `cs16-client@${CS16_VERSION}`);
-await fetchClient(vendor);
+// The engine's and the clients' files, in the folders the host reads them from (packages/content buildFiles).
 const from = {
   engine: dirname(createRequire(join(app, "package.json")).resolve("xash3d-fwgs/xash.wasm")),
-  client: vendor,
+  ...(await fetchClients(join(repo, ".cache", "vendor"))),
 };
-for (const file of [...Object.values(ENGINE_MODULES), ...Object.values(EXTRA_PACKS)]) {
+for (const file of ALL_BUILD_FILES) {
   const target = join(out, LAYOUT[file.from], file.path);
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(join(from[file.from], file.path), target);
 }
+copyFileSync(join(data, HALFLIFE_LICENSE), join(out, LAYOUT.halflife, "LICENSE"));
 console.log(`play page built in ${out}`);

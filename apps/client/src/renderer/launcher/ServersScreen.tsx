@@ -1,5 +1,5 @@
 // Servers (design/desktop-games.html, Stage): the picked server fills the window, with its facts and Join; one list of
-// both games' servers is on the right, pinned ones on top; the game modes are in the dock. The list is frag16.com's, with
+// every game's servers is on the right, pinned ones on top; the game modes are in the dock. The list is frag16.com's, with
 // each server's ping and players asked of it over UDP. Arrows move, Enter or a double-click joins, Esc goes back to
 // Who's playing?.
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +28,7 @@ const GAME_TABS = [
   { game: undefined, name: "All" },
   { game: "cs16", name: "Counter-Strike" },
   { game: "quake3", name: "Quake III" },
+  { game: "hldm", name: "Half-Life" },
 ] as const;
 
 export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }: Props) {

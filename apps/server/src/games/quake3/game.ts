@@ -55,7 +55,7 @@ export const quake3 = {
     mode('q3ffa', 'Everyone for themselves', 'q3ffa'),
     mode('q3tdm', 'Two teams, most frags', 'q3tdm'),
     mode('q3duel', 'One on one, winner stays', 'q3duel'),
-    mode('q3ctf', 'Bring their flag home', null)
+    mode('q3ctf', 'Bring their flag home', 'q3ctf')
   ],
   mapGroups: (maps: readonly string[]) => mapGroups(maps),
   modeOf: (settings: Quake3Settings) => settings.mode,

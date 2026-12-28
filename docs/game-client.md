@@ -176,6 +176,11 @@ has how it's built and run.
   Join. The link is read strictly (an IPv4 address or a host name, and a port) and never reaches the engine as text.
 - **Game files:** Steam's Half-Life where it's installed, read only, or SteamCMD's app 90 downloaded into the app's
   folder, then the map pack Nostalgia Server pins (`src/main/game-files.ts`).
+- **Half-Life** plays on Counter-Strike's page (`game.html`, `GameScreen`), over the same UDP link. The mode says which
+  game folder the engine runs (`modOf` in `packages/protocol`), and with it the client build, the base file list and the
+  search order: `valve/` alone, without the map pack. Its HUD, chat and scoreboard are the game's own. No plugin announces a
+  map change there, so at the engine's "reconnecting" the session leaves, asks the server for its map, loads that map's
+  files and joins again (`apps/web/lib/game/session.ts`).
 - **Quake III Arena** has its own page (`quake3.html`, `src/renderer/quake3`): the browser's screen for the game
   (`apps/web/components/quake3`), joining over WebTransport from the page to the server's host, which also sends the
   game's packs. Electron's Cache Storage takes no `app://` addresses, so the packs are kept under a made-up `https://`
@@ -183,7 +188,7 @@ has how it's built and run.
 - **Launcher** (`design/desktop-games.html`, Stage; `src/renderer/launcher`), in the glass look the server's page and the
   site have. **Who's playing?** shows the profiles as tiles: pick one and press Next (or Enter). The pencil opens the play
   page's setup window for that profile's settings outside a join, with a part for Quake III Arena. **Servers** fills the
-  window with the picked server's map, or its mode's picture, with **Join**. One list has both games' servers, pinned
+  window with the picked server's map, or its mode's picture, with **Join**. One list has every game's servers, pinned
   ones first (kept in `localStorage`, `nostalgia.client.pinned`, at most 50, and still asked for their ping when the list
   no longer has them), then by ping, and the dock has every mode. **Game files** opens at the first join that needs
   Counter-Strike's, and goes on with the join once the game and the map pack are here. A nostalgia:// link opened

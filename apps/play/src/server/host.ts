@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
 import { join, resolve, sep } from "node:path";
 import {
+  BASE_LISTS,
   buildFiles,
   contentReply,
   createContentHost,
@@ -19,7 +20,7 @@ export const LAYOUT = {
   page: "page",
   engine: "engine",
   client: "client",
-  baseList: "base-files.txt",
+  halflife: "halflife",
 } as const;
 
 // As Nostalgia Server's own pages: not framed by other sites, and responses are what they say they are.
@@ -59,14 +60,23 @@ const json = (res: ServerResponse, status: number, value: unknown) =>
   send(res, status, "application/json; charset=utf-8", JSON.stringify(value));
 
 export function createPlayHost(context: PlayContext): PlayHost {
-  const { dir } = context;
+  const { dir, mod } = context;
   const content = createContentHost({
+    mod,
     game: context.game,
     server: context.server,
     ...(context.pack ? { pack: context.pack } : {}),
-    ...buildFiles({ engine: join(dir, LAYOUT.engine), client: join(dir, LAYOUT.client) }),
-    base: parseFileList(readFileSync(join(dir, LAYOUT.baseList), "utf8")),
-    precache: () => pluginPrecache(context.server, catalog),
+    ...buildFiles(
+      {
+        engine: join(dir, LAYOUT.engine),
+        client: join(dir, LAYOUT.client),
+        halflife: join(dir, LAYOUT.halflife),
+      },
+      mod,
+    ),
+    base: parseFileList(readFileSync(join(dir, BASE_LISTS[mod]), "utf8")),
+    // Only Counter-Strike's servers have plugins.
+    precache: () => (mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });
 
   return {

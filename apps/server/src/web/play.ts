@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import type { LocalPlay } from '../../../../packages/protocol/src/webPlay.ts'
 import { modeOf } from '../shared/games.ts'
+import type { Mod } from '../games/goldsrc/query.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type { Snapshot } from '../shared/types.ts'
 
@@ -25,9 +26,11 @@ export type PlayServer = {
 export type PlayContext = {
   /** The play bundle's folder: host.cjs, the page and the engine's files. */
   dir: string
+  /** The game's folder in Valve's game data: Counter-Strike's or Half-Life's own. */
+  mod: Mod
   /** The folder holding valve and cstrike: Valve's game data. Read only. */
   game: string
-  /** The game server's own cstrike folder, with its plugins and their files. */
+  /** The game server's own folder of that name, with its plugins and their files. */
   server: string
   /** Nostalgia's map pack's game files (games/cs16/map-pack.ts), laid out as cstrike/, where the image has the pack. */
   pack?: string

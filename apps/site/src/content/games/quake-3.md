@@ -6,7 +6,7 @@ description: Play Quake III Arena in your browser with nothing to install, or ho
 lead: Quake III Arena in a browser tab, on servers people run themselves. Host one on the free demo or on your own full copy.
 playing: quake3
 art: q3ffa
-shots: []
+shots: [quake3-ready]
 order: 6
 ---
 

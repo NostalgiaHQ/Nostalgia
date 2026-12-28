@@ -1,7 +1,7 @@
 # Nostalgia game client
 
 Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/): Counter-Strike 1.6, with
-Nostalgia's own HUD, scoreboard, menus and radar, and Quake III Arena. It's a desktop app for Windows, macOS and Linux:
+Nostalgia's own HUD, scoreboard, menus and radar, Quake III Arena and Half-Life Deathmatch. It's a desktop app for Windows, macOS and Linux:
 free, with no account, and it reaches each server directly.
 
 <p align="center">
@@ -16,8 +16,8 @@ in the browser.
 <table>
   <tr>
     <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-macos.webp"><img src="../apps/site/src/assets/shots/apps/client-macos.webp" width="100%" alt="Who's playing? on macOS: the profiles Ace, Kestrel and Viper, and Add profile"></a><br><sub><b>Who's playing?</b> · macOS</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: the name, flag, spray and crosshair, with both games' controls and graphics a click away"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
-    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-windows.webp"><img src="../apps/site/src/assets/shots/apps/client-windows.webp" width="100%" alt="One list of Counter-Strike and Quake III Arena servers on Windows, with their ping, the picked server's picture behind it"></a><br><sub><b>Servers</b> · Windows</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-linux.webp"><img src="../apps/site/src/assets/shots/apps/client-linux.webp" width="100%" alt="Profile settings on Linux: the name, flag, spray and crosshair, with each game's controls and graphics a click away"></a><br><sub><b>Profile settings</b> · Linux</sub></td>
+    <td width="33%"><a href="../apps/site/src/assets/shots/apps/client-windows.webp"><img src="../apps/site/src/assets/shots/apps/client-windows.webp" width="100%" alt="One list of Counter-Strike, Quake III Arena and Half-Life servers on Windows, with their ping, the picked server's picture behind it"></a><br><sub><b>Servers</b> · Windows</sub></td>
   </tr>
 </table>
 
@@ -37,8 +37,8 @@ Nostalgia Server. The installers aren't signed, so the first time:
 **Quake III Arena** has nothing to install. The first time you join a server it sends the files its maps need, and the
 client keeps them for next time. For maps of the full game, a server may ask for your own copy's `pak0.pk3`.
 
-**Counter-Strike 1.6** plays with Valve's own files, fetched once for every server. The client asks for them when you
-first join one of its servers, or from **Game files**, the folder in the top bar, before that.
+**Counter-Strike 1.6** and **Half-Life** play with Valve's own files, one set for both, fetched once for every server. The client asks for them when you
+first join one of their servers, or from **Game files**, the folder in the top bar, before that.
 
 - **Half-Life in your Steam library?** The client uses it where it is.
 - **Otherwise, Download** gets the files from Steam with SteamCMD, signed in anonymously (no Steam account needed),
@@ -51,13 +51,13 @@ Then it fetches Nostalgia's map pack, about 106 MB, and joins the server you pic
 
 ## Who's playing?
 
-Each player on the computer has a profile for both games: a name, an avatar, a spray, a crosshair, mouse and graphics
+Each player on the computer has a profile for every game: a name, an avatar, a spray, a crosshair, mouse and graphics
 settings for each game, and an admin password for Counter-Strike servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
 pencil edits a profile, and **Add profile** makes another.
 
 ## Servers
 
-The list is frag16.com's, with both games in it and each server's ping and players asked from the server itself. The
+The list is frag16.com's, with all three games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top, even when frag16.com no longer lists it. Press **Join**, or
 <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and

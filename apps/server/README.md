@@ -1,6 +1,6 @@
 # Nostalgia Game Server
 
-Nostalgia Game Server (Nostalgia Server for short) is an Electron desktop manager for up to 8 native Counter-Strike 1.6 and Quake III Arena dedicated servers on your computer, a trusted LAN or the internet. Counter-Strike uses Xash3D FWGS and the matching CS server module, and Quake [our build of ioquake3](https://github.com/NostalgiaHQ/Nostalgia-ioquake3), with no Steam client, Steam login or remote administration service. The same server and its controls also come as a Docker image with a web page (see [Docker](#docker)).
+Nostalgia Game Server (Nostalgia Server for short) is an Electron desktop manager for up to 8 native Counter-Strike 1.6, Quake III Arena and Half-Life Deathmatch dedicated servers on your computer, a trusted LAN or the internet. Counter-Strike uses Xash3D FWGS and the matching CS server module, Half-Life the same engine with a game library built from hlsdk-portable, and Quake [our build of ioquake3](https://github.com/NostalgiaHQ/Nostalgia-ioquake3), with no Steam client, Steam login or remote administration service. The same server and its controls also come as a Docker image with a web page (see [Docker](#docker)).
 
 Counter-Strike: Source support is deferred. Its [dedicated server](https://steamdb.info/app/232330/depots/) targets Windows and Linux, and we have not verified a Steam-free option for players.
 
@@ -26,7 +26,7 @@ Nostalgia Server is tested on Apple Silicon macOS, and in CI on x64 Linux and Wi
 
 ## Hosting and joining
 
-- The rail on the left has the app's servers, by game, and **Add server**. Each has its own settings and engine. Counter-Strike servers share the folder you chose; Quake ones share the app's `quake3/` folder, with id Software's demo or the full game you add under **App settings › Game files**. The servers share TCP and UDP port 27023 for downloads and web play.
+- The rail on the left has the app's servers, by game, and **Add server**. Each has its own settings and engine. Counter-Strike and Half-Life servers share the folder you chose; Quake ones share the app's `quake3/` folder, with id Software's demo or the full game you add under **App settings › Game files**. The servers share TCP and UDP port 27023 for downloads and web play.
 - The dock opens the picked server's sections: **Players**, **Console**, **Maps**, **Rules**, **Bots**, **Plugins**, **Admins** and **General**. General changes the server name live. Stop hosting to change player capacity, startup map, network, UDP port or game folder.
 - **Change mode** picks another game mode from pictures. A running server stops, then starts again in the new mode. The page's picture and colours follow the mode; under **App settings › Appearance** you can choose plain dark or light instead, and how see-through the panels are.
 - **Map** selects a startup map while offline. While online it switches maps immediately for everyone, leaving the startup setting intact.
@@ -161,6 +161,8 @@ docker run -d --name nostalgia-game-server --restart unless-stopped \
 Open `http://<host>:8080/`. On the first run the page offers to download the game data: SteamCMD, in the image, fetches dedicated server app 90 anonymously into the volume, retrying up to five times. To use game data you already have, mount a folder holding `valve/` and `cstrike/` at `/data/game` instead. The engine reads it through its read-only search path, so it must be a trusted installation.
 
 **Quake III Arena.** A container's servers can run it too, on ioquake3, with their files in `/data/quake3`. The page downloads id Software's free demo from a public copy of id's server, after the host accepts its licence. The full game is the host's own: uploaded as `pak0.pk3`, or brought from Steam with [DepotDownloader](https://github.com/SteamRE/DepotDownloader) (GPL-2.0, in the image with its source), signed in with a QR code or with a name and password. The sign-in lives in a folder in memory that is removed after the run, and a password is taken only over HTTPS or from the machine itself. Every file is checked by its SHA-256 before it goes to its place (`src/games/quake3/intake.ts`). None of id's files are in the image. The [guide for hosts](https://frag16.com/docs/quake3/) has the steps.
+
+**Half-Life Deathmatch.** Half-Life servers read `valve/` of the game data Counter-Strike uses, so they need no download of their own. They run without Metamod, AMX Mod X, bots or admins (`src/games/hldm`).
 
 **Install the control panel as an app.** Open the control page over HTTPS, or use `http://localhost:8080/` on the host. Choose **Install app** in a supported browser or **Share → Add to Home Screen** on iPhone or iPad. For a phone on your network, use a trusted HTTPS reverse proxy. The installed app opens the control page in its own window and needs a connection to the running container.
 

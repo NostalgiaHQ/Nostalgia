@@ -2,6 +2,7 @@
 
 // Option B in design/play-glass.html. PlayStart owns the join draft so changing sections never
 // resets a choice. The desktop launcher reuses these panels with Done/Cancel and its own profile editor.
+import { modOf } from "@nostalgia/protocol";
 import Link from "next/link";
 import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
 import type { LogoSource } from "@/lib/game/setup/join";
@@ -59,6 +60,7 @@ export function PlaySetupWindow({
   onCancel,
   other,
 }: Props) {
+  const mod = modOf(server?.mode);
   const dialog = useRef<HTMLDialogElement>(null);
   const play = useRef<HTMLButtonElement>(null);
   const pane = useRef<HTMLElement>(null);
@@ -66,7 +68,11 @@ export function PlaySetupWindow({
   const id = useId();
   useModal(dialog, play);
 
-  const problem = nameProblem(setup.name) ? "Check name" : admin?.problem ? "Check admin password" : undefined;
+  const problem = nameProblem(setup.name)
+    ? "Check name"
+    : mod === "cstrike" && admin?.problem
+      ? "Check admin password"
+      : undefined;
   const map = server && backdropOf(server.map, pictures);
   // A shortcut leaves the panel that contained the focused button. Move focus into the new one.
   const open = (next: Place) => {
@@ -102,6 +108,7 @@ export function PlaySetupWindow({
         </h1>
         <div className={css.middle}>
           <SetupMenu
+            mod={mod}
             profile={profile}
             name={setup.name}
             section={section}
@@ -128,9 +135,10 @@ export function PlaySetupWindow({
             </header>
             {section === "Profile" && (
               <SetupProfile
+                mod={mod}
                 setup={setup}
                 setSetup={setSetup}
-                admin={admin}
+                admin={mod === "cstrike" ? admin : undefined}
                 nameTaken={nameTaken}
                 contentBase={contentBase}
                 picture={picture}
@@ -154,9 +162,9 @@ export function PlaySetupWindow({
                 onChange={(crosshair) => setSetup((s) => ({ ...s, crosshair }))}
               />
             )}
-            {section === "Controls" && <ControlSettings setup={setup} setSetup={setSetup} />}
+            {section === "Controls" && <ControlSettings mod={mod} setup={setup} setSetup={setSetup} />}
             {section === "Display" && <GraphicsSettings setup={setup} onChange={setSetup} />}
-            {section === "Effects" && <EffectsSettings setup={setup} onChange={setSetup} />}
+            {section === "Effects" && <EffectsSettings mod={mod} setup={setup} onChange={setSetup} />}
             {section === "other" && other?.panel}
           </section>
         </div>

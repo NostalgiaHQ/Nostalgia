@@ -1,0 +1,38 @@
+// Half-Life Deathmatch in the main process: Counter-Strike's engine, Xash3D, with Half-Life's own game library
+// (library.ts), on Valve's game files, which Counter-Strike's download brings too.
+import { install, installed, outdated, updateEngine } from '../../main/runtime.ts'
+import { downloadGame, NO_STEAM } from '../cs16/steam.ts'
+import type { GameDriver } from '../driver.ts'
+import { query, queryPlayers } from '../goldsrc/query.ts'
+import { defaults, validate } from './config.ts'
+import { control } from './control.ts'
+import { hasGameData } from './game-folder.ts'
+import { plan, writeConfig } from './launch.ts'
+import * as run from './run.ts'
+import type { HldmSettings } from './settings.ts'
+
+export const hldmDriver: GameDriver<HldmSettings, run.HldmNotes> = {
+  engine: 'Xash3D',
+  mod: 'valve',
+  runtime: { installed, outdated, install, update: updateEngine },
+  canDownload: steam => !!steam,
+  noDownload: NO_STEAM,
+  download: (steam, ...rest) => (steam ? downloadGame(steam, ...rest) : Promise.reject(Error(NO_STEAM))),
+  control,
+  defaults,
+  validate,
+  refresh: writeConfig,
+  plan: (data, root, bundle) => plan(data, root, bundle),
+  query: port => query(port, 'valve'),
+  players: queryPlayers,
+  hasData: hasGameData,
+  begin: run.begin,
+  heard: () => {},
+  configure: run.configure,
+  downloadFrom: url => `sv_downloadurl "${url}"`,
+  changeMap: (current, map) => run.changeMap(current, map),
+  commands: run.commands,
+  mapChanged: run.mapChanged,
+  online: run.online,
+  rotate: (current, due, _pack, tools) => run.rotate(current, due, tools)
+}

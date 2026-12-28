@@ -48,6 +48,9 @@ describe("a row of the Servers page", () => {
   it("offers Play only where a browser can join", () => {
     expect(row({ fingerprints: undefined })).not.toContain("/play/");
     expect(row({ game: "quake3", mode: "q3ffa", map: "q3dm17" })).toContain("/play/quake3/?server=");
+    const crossfire = row({ game: "hldm", mode: "hltdm", map: "crossfire" });
+    expect(crossfire).toContain('data-kind="hldm"');
+    expect(crossfire).toContain("#mode-hltdm");
   });
 
   it("puts a map without a picture on a name tile", () => {
@@ -92,7 +95,7 @@ describe("the playing-now panel", () => {
   });
 
   it("knows what a panel can be about", () => {
-    for (const value of ["all", "cs16", "quake3", "zombie", "q3ctf"]) expect(isPlaying(value)).toBe(true);
+    for (const value of ["all", "cs16", "quake3", "hldm", "zombie", "q3ctf"]) expect(isPlaying(value)).toBe(true);
     for (const value of [null, "", "toString", "de_dust2"]) expect(isPlaying(value)).toBe(false);
   });
 });

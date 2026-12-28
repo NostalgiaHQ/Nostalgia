@@ -3,10 +3,15 @@ import http from "node:http";
 import net, { type AddressInfo } from "node:net";
 import { Duplex } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { GAME_MODES, GameServerList, QUAKE3_MODES, ServerList } from "@nostalgia/protocol";
+import { GAME_MODES, GameServerList, HLDM_MODES, QUAKE3_MODES, ServerList } from "@nostalgia/protocol";
 import { listenOnGamePort } from "../../server/src/main/game-port";
 import { createRegistry, type Status } from "../../server/src/main/registry";
-import { CS16_MODES, GAME_MODES as SERVER_MODES, QUAKE3_MODES as ARENA_MODES } from "../../server/src/shared/modes";
+import {
+  CS16_MODES,
+  GAME_MODES as SERVER_MODES,
+  HLDM_MODES as HALFLIFE_MODES,
+  QUAKE3_MODES as ARENA_MODES,
+} from "../../server/src/shared/modes";
 import { type Deps, handle } from "./api";
 import type { Dial } from "./probe";
 import { probe } from "./probe";
@@ -82,6 +87,7 @@ describe("server app and registry", () => {
   it("knows every mode the app reports, by the same ids", async () => {
     expect(CS16_MODES).toEqual(GAME_MODES);
     expect(ARENA_MODES).toEqual(QUAKE3_MODES);
+    expect(HALFLIFE_MODES).toEqual(HLDM_MODES);
     const port = await freePort();
     let mode: Status["mode"] = "classic";
     const listener = await listenForStatus(port, () => ({ ...status, mode }));

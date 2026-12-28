@@ -175,6 +175,19 @@ describe("GET /api/servers", () => {
     ]);
   });
 
+  it("lists Half-Life's servers there too, with a mode of their own", async () => {
+    const { deps } = setup((request) =>
+      httpJson({ ...status(nonceOf(request)), game: "hldm", mode: "hltdm", map: "crossfire", name: "Black Mesa" }),
+    );
+    expect((await handle(post({ port: 27015 }), deps)).status).toBe(201);
+    const get = async (query: string) =>
+      (await handle(new Request(`https://frag16.com/api/servers${query}`), deps)).json();
+    expect(ServerList.parse(await get("")).servers).toEqual([]);
+    expect(GameServerList.parse(await get("?games=all")).servers).toEqual([
+      expect.objectContaining({ name: "Black Mesa", game: "hldm", mode: "hltdm", map: "crossfire" }),
+    ]);
+  });
+
   it("caches the two lists apart, and no others", () => {
     const address = (query: string) => listAddress(new URL(`https://frag16.com/api/servers${query}`));
     expect(address("")).toBe("https://frag16.com/api/servers");

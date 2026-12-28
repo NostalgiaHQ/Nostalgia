@@ -27,8 +27,8 @@ describe("balance", () => {
     },
   );
 
-  it("gives the Docker section's eight 16:10 pictures two columns of 133", () => {
-    expect(balance(8, 2, 1.6, 1.6)).toEqual({ slideshow: 485, thumb: 133 });
+  it("gives the Docker section's eight 16:10 pictures two columns of 132", () => {
+    expect(balance(8, 2, 1.6, 1.6)).toEqual({ slideshow: 487, thumb: 132 });
   });
 });
 

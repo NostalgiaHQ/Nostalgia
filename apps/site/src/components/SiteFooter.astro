@@ -1,6 +1,7 @@
 ---
 // The footer: every page of the site in groups, so each is one link away from all others, and the project's own links.
 import { getCollection } from "astro:content";
+import { isGame } from "../lib/rows";
 import { REPO, SPONSOR } from "../lib/site";
 import css from "../styles/footer.module.scss";
 
@@ -11,7 +12,7 @@ const docs = byOrder(await getCollection("docs"));
 const groups: { title: string; links: [string, string][] }[] = [
   {
     title: "Games",
-    links: games.map((game) => [game.data.playing === "quake3" ? game.data.name : `CS 1.6 ${game.data.name}`, `/games/${game.id}/`]),
+    links: games.map((game) => [isGame(game.data.playing) ? game.data.name : `CS 1.6 ${game.data.name}`, `/games/${game.id}/`]),
   },
   {
     title: "Host",
@@ -58,8 +59,8 @@ const groups: { title: string; links: [string, string][] }[] = [
       }
     </div>
     <p class={css.fine}>
-      © {new Date().getFullYear()} Nostalgia. Not affiliated with Valve or id Software. Counter-Strike and Quake III Arena
-      are their owners' trademarks.
+      © {new Date().getFullYear()} Nostalgia. Not affiliated with Valve or id Software. Counter-Strike, Half-Life and
+      Quake III Arena are their owners' trademarks.
     </p>
   </div>
 </footer>

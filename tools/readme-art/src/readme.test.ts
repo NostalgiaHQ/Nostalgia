@@ -84,7 +84,7 @@ describe("svg", () => {
     expect(escapeXml(`<a & "b">`)).toBe("&#60;a &#38; &#34;b&#34;&#62;");
   });
 
-  it("draws a pip for every slide and the caption's words, escaped", () => {
+  it("draws a pip for every slide, the current one filling, and the caption's words, escaped", () => {
     const svg = captionSvg({
       width: 600,
       height: 96,
@@ -96,9 +96,9 @@ describe("svg", () => {
       current: 2,
       progress: 0.5,
     });
-    expect(svg.match(/<rect x="\d+" y="32"/g)).toHaveLength(5);
+    const pips = [...svg.matchAll(/<rect x="[\d.]+" y="29" width="([\d.]+)"/g)].map((match) => Number(match[1]));
+    expect(pips).toEqual([10, 10, 44, 27, 10, 10]);
     expect(svg).toContain("Who&#39;s playing?");
     expect(svg).toContain("Tom &#38; Jerry");
-    expect(svg).toContain('<rect width="300" height="6" fill="url(#seg)"/>');
   });
 });

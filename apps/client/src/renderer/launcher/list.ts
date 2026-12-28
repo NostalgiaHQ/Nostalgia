@@ -1,11 +1,11 @@
-// The Servers screen's list: frag16.com's servers of both games with what each says now over UDP (its name, map, players and ping),
+// The Servers screen's list: frag16.com's servers of every game with what each says now over UDP (its name, map, players and ping),
 // and the pinned ones on top, those frag16.com doesn't list now included. Pinned first, then by ping: servers that
 // answered before those that didn't or haven't yet, then most people, then by name.
-import type { ListedGame, ListedGameServer, ListedMode, ListedQuake3Mode } from "@nostalgia/protocol";
+import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 import { GAMES, MODES } from "../../../../site/src/lib/servers";
 import type { Probe } from "../../shared/api";
 
-export type Mode = ListedMode | ListedQuake3Mode;
+export type Mode = ListedGameServer["mode"];
 
 export type ServerRow = {
   address: string;

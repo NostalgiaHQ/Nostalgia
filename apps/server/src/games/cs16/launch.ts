@@ -7,11 +7,11 @@ import { prepare, writeAmxxConfig } from './amxx.ts'
 import { BRIDGE_FILE, dataFolder, writeHosts } from './local-host.ts'
 import { prepareBots, writeBotConfig } from './bots.ts'
 import { validate } from './config.ts'
-import { consoleKind } from '../../main/console.ts'
 import { gameFiles, isFile } from './game-folder.ts'
 import { extraMaps, installGraphs, packMap, placePack, removePack, runnable } from './map-pack.ts'
 import { ruleCvars } from './rules.ts'
 import { build, botsInstalled, installed } from '../../main/runtime.ts'
+import { commonConfig, engineProcess, serverArgs } from '../goldsrc/launch.ts'
 import { inPack, mapsFor } from './maps.ts'
 import { modeOf } from './modes.ts'
 
@@ -27,41 +27,12 @@ export function checkData(folder: string, map: string, pack: string | null = nul
   if (inPack(map) && !packMap(pack, map)) throw Error(`${map} is in Nostalgia's map pack, which this build lacks.`)
 }
 
-/**
- * The engine's network cvars. A listed server sends heartbeats to Xash3D's master servers (public) and takes players
- * from any address; otherwise sv_lan turns away everyone outside private networks.
- */
-export const networkCvars = (listed: boolean): string[] => [
-  'sv_lan ' + (listed ? '0' : '1'),
-  'public ' + (listed ? '1' : '0')
-]
-
-/**
- * Joins from one address that may be loading at once (Xash3D FWGS's sv_connect_max_per_ip, 3 by default): none, as
- * an address names no one here. Every web player comes from one address, the host's play page bridge (127.0.0.1),
- * and a school or a household shares one too, so a limit turns real players away. Joins
- * that never finish still time out, and a server fills only to its slots.
- */
-export const JOINS_PER_ADDRESS = 0
-
 export function writeConfig(root: string, { name, rules, listed }: Pick<Settings, 'name' | 'rules' | 'listed'>): void {
   // Xash executes server.cfg after command-line cvars. Shadow the stock file
   // in our writable overlay so a map change also keeps these settings.
   fs.writeFileSync(
     path.join(root, 'cstrike', 'server.cfg'),
-    [
-      `hostname "${name}"`,
-      ...networkCvars(listed),
-      'sv_cheats 0',
-      'sv_aim 0',
-      // Server browsers' queries, per address: they stop a server being used to flood someone else with replies, and
-      // limit no player.
-      'sv_query_rate_limit 4',
-      'sv_connect_max_per_ip ' + JOINS_PER_ADDRESS,
-      'mp_timelimit 0',
-      ...ruleCvars(rules),
-      ''
-    ].join('\n')
+    [...commonConfig({ name, listed }), 'mp_timelimit 0', ...ruleCvars(rules), ''].join('\n')
   )
 }
 
@@ -77,19 +48,6 @@ export function checkMaps({ folder, map, rotate, pool }: Settings, pack: string 
   if (rotate) for (const entry of pool) checkData(folder, entry.map, pack)
 }
 
-/** The engine's program in an engine folder, and the environment it needs to find its libraries on this OS. */
-export function engineProcess(root: string): { file: string; env: NodeJS.ProcessEnv } {
-  if (!build) throw Error('Nostalgia Server has no engine build for this system.')
-  const env = { ...process.env }
-  if (process.platform === 'darwin') {
-    env.DYLD_LIBRARY_PATH = root
-    env.DYLD_FRAMEWORK_PATH = root
-  } else if (process.platform === 'linux') {
-    env.LD_LIBRARY_PATH = root
-  }
-  return { file: path.join(root, build[2]), env }
-}
-
 /**
  * Validates settings, prepares the engine folder and returns the command that starts the server. `pack` is Nostalgia's
  * map pack, where this build has it.
@@ -102,7 +60,6 @@ export function plan(
   pictures: AdvertStore | null = null
 ): Launch {
   const settings = validate((data ?? {}) as Record<string, unknown>, pack)
-  const { port, map, slots, lan, listed, folder } = settings
   checkMaps(settings, pack)
   if (!build || !installed(root)) throw Error('Install the engine first, under Game files.')
   removePack(root)
@@ -125,35 +82,13 @@ export function plan(
   // YaPB looks for a map's graph in its own folder before its database, which an offline server can't reach.
   if (botsInstalled(root)) installGraphs(root, pack)
   placePack(root, pack)
-  const args = [
-    ...metamod,
-    ...bots,
-    '-dedicated',
-    '-nowriteconfig',
-    '-noip6',
-    '-ip',
-    lan ? '0.0.0.0' : '127.0.0.1',
-    '-port',
-    String(port),
-    '-rodir',
-    folder,
-    '-game',
-    'cstrike',
-    '+sv_lan',
-    listed ? '0' : '1',
-    '+public',
-    listed ? '1' : '0',
-    '+maxplayers',
-    String(slots),
-    '+map',
-    map
-  ]
-  const { file, env } = engineProcess(root)
+  const args = [...metamod, ...bots, ...serverArgs(settings, 'cstrike')]
+  const { file, env, console } = engineProcess(root)
   // The Windows bundle has the libraries' debug symbols. The engine's crash handler finds them on this path, so a crash
   // report names the function and line.
   const symbols = bundle && path.join(bundle, 'symbols')
   if (symbols && fs.existsSync(symbols)) {
     env._NT_SYMBOL_PATH = [symbols, env._NT_SYMBOL_PATH].filter(Boolean).join(';')
   }
-  return { file, args, options: { cwd: root, env }, bots: botsInstalled(root), console: consoleKind }
+  return { file, args, options: { cwd: root, env }, bots: botsInstalled(root), console }
 }

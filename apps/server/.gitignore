@@ -3,7 +3,8 @@ release/
 .DS_Store
 *.log
 .runtime/
-server-data/
+# A link to the game files, or a folder of them.
+server-data
 build/amxx-darwin-arm64/
 build/map-pack/
 build/map-pack.part-*/

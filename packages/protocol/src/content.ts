@@ -4,6 +4,13 @@ import { z } from "zod";
 export const MapName = z.string().regex(/^[A-Za-z0-9_\-.]{1,32}$/);
 
 /**
+ * The game folders a server can run (the engine's `-game`): Counter-Strike's, which reads Half-Life's under its own, and
+ * Half-Life's alone.
+ */
+export const gameMods = ["cstrike", "valve"] as const;
+export type GameMod = (typeof gameMods)[number];
+
+/**
  * A game file path under the engine's read-only root: `valve/...` or `cstrike/...`, forward slashes, no `..`,
  * no empty or hidden segments. The browser writes files only to paths that pass this check.
  */
@@ -41,7 +48,7 @@ export type EngineModuleName = (typeof engineModules)[number];
 export const ContentManifest = z.object({
   version: z.literal(1),
   map: MapName,
-  /** The engine and Counter-Strike client modules. */
+  /** The engine's modules and the game's client, menu and server library. */
   engine: z.object(
     Object.fromEntries(engineModules.map((name) => [name, EngineModule])) as Record<
       EngineModuleName,

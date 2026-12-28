@@ -10,7 +10,11 @@ import {
   GameServerList,
   guestNick,
   ListedServer,
+  HLDM_MODES,
+  modOf,
   QUAKE3_MODES,
+  readGameServers,
+  ReportedMode,
   ServerList,
   StatusReply,
 } from "./index";
@@ -138,5 +142,50 @@ describe("game modes", () => {
     const mixed = { servers: [{ ...listed, game: "cs16", mode: "q3ffa" }], generatedAt: 0 };
     expect(GameServerList.safeParse(mixed).success).toBe(false);
     expect(ALL_GAMES_QUERY).toBe("?games=all");
+  });
+});
+
+describe("the list of every game", () => {
+  const listed = {
+    id: "abcdefghjk",
+    address: "203.0.113.7:27015",
+    country: null,
+    name: "Black Mesa",
+    map: "crossfire",
+    players: 3,
+    bots: 0,
+    slots: 16,
+    version: "2.2.0",
+    since: 0,
+    checkedAt: 0,
+  };
+
+  it("has Half-Life's servers with its own modes, off the list released clients check", () => {
+    expect(HLDM_MODES).toEqual(["hlffa", "hltdm"]);
+    for (const mode of HLDM_MODES) {
+      const servers = [{ ...listed, game: "hldm", mode }];
+      expect(ServerList.safeParse({ servers, generatedAt: 0 }).success).toBe(false);
+      expect(GameServerList.parse({ servers, generatedAt: 0 }).servers[0]?.mode).toBe(mode);
+      expect(ReportedMode.parse(mode)).toBe(mode);
+    }
+    expect(["hlffa", "hltdm", "classic", "unknown", undefined].map(modOf)).toEqual([
+      "valve",
+      "valve",
+      "cstrike",
+      "cstrike",
+      "cstrike",
+    ]);
+  });
+
+  it("is read without the servers of a game this release doesn't know", () => {
+    const servers = [
+      { ...listed, game: "cs16", mode: "classic" },
+      { ...listed, game: "doom", mode: "coop" },
+    ];
+    expect(readGameServers({ servers, generatedAt: 7 })).toEqual({
+      servers: [expect.objectContaining({ game: "cs16" })],
+      generatedAt: 7,
+    });
+    expect(() => readGameServers({ error: "no" })).toThrow();
   });
 });

@@ -10,7 +10,7 @@ to do to fit in is tracked in `index-todo.html`. Rules for changing the code are
 | Path | What it is |
 | --- | --- |
 | `apps/server` | Nostalgia Game Server: the Electron desktop app that runs CS 1.6 dedicated servers with AMX Mod X, and the Docker image with its web page. Own `package.json` and lockfile; not an npm workspace yet. See [apps/server/README.md](../apps/server/README.md). |
-| `apps/client` | Nostalgia's game client: an Electron app that plays on frag16.com's servers with the web client's screens: Counter-Strike over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
+| `apps/client` | Nostalgia's game client: an Electron app that plays on frag16.com's servers with the web client's screens: Counter-Strike and Half-Life over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
 | `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
@@ -98,6 +98,32 @@ downloads it, keeps it in `.cache/dev-server`, and reads game data through `-rod
 
 The [WebTransport experiment](../tools/dev-bridge/webtransport/README.md) runs a separate local browser test
 against that game or a temporary Linux container. It checks file downloads, certificate fingerprints and gameplay.
+
+### The Docker page without Docker
+
+```sh
+npm run dev:page --prefix apps/server   # http://localhost:8080  the image's control page and play pages
+```
+
+It gets what the image carries (both engines and the map pack) on its first run, and again when their pins move, builds
+the pages and starts them. It keeps everything in `.cache/local-docker`, with `data` in place of the image's volume, and
+its servers are never listed. A variable you set yourself wins, such as `NOSTALGIA_WEB_PORT` or `NOSTALGIA_DATA`.
+
+### In VS Code
+
+**Run and Debug** (`.vscode/launch.json`) starts each part above in a terminal of its own, with the debugger attached to
+its Node processes, so breakpoints work:
+
+| Entry | Starts |
+| --- | --- |
+| Everything | All of the parts below. Heavy: nine processes and their builds |
+| Web client, with a game server | The web client's four parts; open http://localhost:3000/dev/play |
+| Site, with its server list | The site with live reload at http://localhost:4321, and the Worker it asks for servers |
+| Server, Game client, Site, Web client | One part on its own. The name says its address |
+
+**Terminal > Run Task** (`.vscode/tasks.json`) has **Set up** for a fresh clone, each check, and **All checks**, which runs
+them side by side and is the default test task. A new part goes in both the list and **Everything**;
+`scripts/vscode.test.ts` checks that, and that every script the files name exists.
 
 ### Checks
 
@@ -245,14 +271,14 @@ before committing it, and commit them on their own, apart from code.
 
 The README shows the site's own screenshots (`apps/site/src/assets/shots`), so it and frag16.com show the same screens.
 `tools/readme-art` makes everything else from them with sharp: a slideshow for each section (Docker's control page,
-the server app and the game client) as an animated WebP, in which a progress bar fills under each picture and the next
-wipes in behind a gold edge; a thumbnail of each picture, which the README links to the screenshot itself; and the
-cards. It writes them to `docs/assets/readme/` and the tables and card rows between the `readme-art` markers in
+the server app and the game client) as an animated WebP, in which a pip fills under each picture and the next one wipes
+in; a thumbnail of each picture, which the README links to the screenshot itself; the
+cards; and the download buttons of `docs/server-app.md` and `docs/client-app.md`. It writes them to `docs/assets/readme/` and the tables and card rows between the `readme-art` markers in
 `README.md`, sized to fill GitHub's 810-pixel column with each slideshow as tall as its thumbnails.
 
 ```sh
-npm run readme-art                  # everything: about a minute and a half
-npm run readme-art -- client cards  # only these (docker, server-app, client, cards)
+npm run readme-art                  # everything: a little over a minute
+npm run readme-art -- client cards  # only these (docker, server-app, client, cards, buttons)
 ```
 
 What each section shows and says is `SECTIONS` in `tools/readme-art/src/sections.ts`, and the cards are `CARDS` there.
@@ -301,6 +327,19 @@ Do that from time to time, about once a month, as upstream fixes security proble
 Keep the older `engine-` releases: versions of Nostalgia Server already installed download from them. A new pin reaches
 new installs, Docker servers when their image is updated, and desktop servers when their host updates the app and then
 presses **Update engine** in Settings. The engine folder's `.nostalgia-engine-release` says which release it came from.
+
+## Half-Life's game library
+
+Half-Life servers run on Counter-Strike's engine build with the `hl` library in place of ReGameDLL. Two copies of it,
+from two places:
+
+- **The server's**, native: `npm run build:amxx --prefix apps/server` builds it from the hlsdk-portable archive
+  `apps/server/native/sources.json` pins, kept in a `plugin-sources-<date>` release.
+- **The players'**, WebAssembly: `packages/content/src/client.ts` pins the `hlsdk-portable` npm package by each file's
+  SHA-256. Valve's SDK licence (`packages/content/data/halflife-sdk-license.txt`) ships beside it.
+
+`packages/content/data/base-files-valve.txt` lists what the engine opens on any Half-Life map, as `base-files.txt` does for
+Counter-Strike. `packages/content/scripts/base-list.ts` makes both; give it `valve` for this one.
 
 ## Updating the ioquake3 engine
 

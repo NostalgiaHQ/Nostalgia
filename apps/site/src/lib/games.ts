@@ -1,10 +1,23 @@
-// The games' pages: one for each of Counter-Strike's modes and one for Quake III Arena (their text is in content/games),
+// The games' pages: one for each of Counter-Strike's modes, one for Quake III Arena and one for Half-Life (their text is in content/games),
 // the tiles that lead to them, and the picture each mode shows.
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 import type { ModeFilter } from "./servers";
 
 /** The mode pictures, by file name in apps/server/src/assets/art. `home` is for pages about no one mode. */
-export const ART_NAMES = ["home", "classic", "zombie", "war3", "csdm", "gungame", "q3ffa", "q3tdm", "q3duel"] as const;
+export const ART_NAMES = [
+  "home",
+  "classic",
+  "zombie",
+  "war3",
+  "csdm",
+  "gungame",
+  "q3ffa",
+  "q3tdm",
+  "q3duel",
+  "q3ctf",
+  "hlffa",
+  "hltdm",
+] as const;
 export type ArtName = (typeof ART_NAMES)[number];
 
 export type Mode = Exclude<ModeFilter, "all" | "unknown">;
@@ -12,8 +25,9 @@ export type ModeTile = { mode: Mode; game: ListedGame; name: string; text: strin
 
 const page = (slug: string): string => `/games/${slug}/`;
 export const QUAKE3_PAGE = page("quake-3");
+export const HALFLIFE_PAGE = page("half-life");
 
-/** Every mode with a picture, in the list's order. Quake III Arena's share a page, each at its own heading. */
+/** Every mode, in the list's order. Quake III Arena's share a page, each at its own heading, and so do Half-Life's. */
 export const MODE_TILES: readonly ModeTile[] = [
   {
     mode: "classic",
@@ -78,6 +92,30 @@ export const MODE_TILES: readonly ModeTile[] = [
     text: "Quake III Arena, one against one. The winner stays on.",
     href: `${QUAKE3_PAGE}#tournament`,
     art: "q3duel",
+  },
+  {
+    mode: "q3ctf",
+    game: "quake3",
+    name: "Capture the Flag",
+    text: "Quake III Arena, two teams and two flags.",
+    href: `${QUAKE3_PAGE}#capture-the-flag`,
+    art: "q3ctf",
+  },
+  {
+    mode: "hlffa",
+    game: "hldm",
+    name: "Deathmatch",
+    text: "Half-Life on Crossfire and the rest, everyone for themselves.",
+    href: `${HALFLIFE_PAGE}#deathmatch`,
+    art: "hlffa",
+  },
+  {
+    mode: "hltdm",
+    game: "hldm",
+    name: "Team Deathmatch",
+    text: "Half-Life, soldiers against scientists.",
+    href: `${HALFLIFE_PAGE}#team-deathmatch`,
+    art: "hltdm",
   },
 ];
 

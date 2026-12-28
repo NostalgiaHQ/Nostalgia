@@ -1,11 +1,11 @@
 # Mode pictures
 
-Each game mode has its own full-screen picture, and all but one are in `apps/server/src/assets/art/`. `q3ctf` (Capture
-the Flag) is still to be painted. `classic` and `quake3` in this folder are old placeholders the owner turned down, and
+Each game mode has its own full-screen picture in `apps/server/src/assets/art/`. `classic` and `quake3` in this folder are old placeholders the owner turned down, and
 they must not ship.
 
-`war3`, `zombie`, `csdm` and `gungame` came first and set the style. `classic`, `q3ffa`, `q3tdm` and `q3duel` were painted
-from the briefs below with Z-Image-Turbo, and the owner picked each one.
+`war3`, `zombie`, `csdm` and `gungame` came first and set the style. `classic`, the four Quake III
+Arena ones (`q3…`) and the two Half-Life ones (`hl…`) were painted from the briefs below with Z-Image-Turbo, and the owner
+picked each one.
 
 ## What the four final pictures share
 
@@ -22,7 +22,7 @@ No two pictures may share a layout, a time of day or a palette.
 
 Give the image model one of the final pictures as a style reference where it takes one, then the style line and the
 picture's brief. Ask for 16:9, 1672×941 or larger. Save the result under this folder with the name in the heading
-(`classic`, `q3ffa`, `q3tdm`, `q3duel`, `q3ctf`), in any format: it is converted to WebP under 500 KB when it goes
+(`classic`, `q3ffa`, `q3tdm`, `q3duel`, `q3ctf`, `hlffa`, `hltdm`), in any format: it is converted to WebP under 500 KB when it goes
 into `apps/server/src/assets/art/`.
 
 **Style line, first in every prompt:**
@@ -81,3 +81,18 @@ into `apps/server/src/assets/art/`.
 Add its name to `Picture` in `apps/server/src/games/game.ts`, put the WebP in `apps/server/src/assets/art/`, and set
 `picture` on its mode in the game's `game.ts`. Then match the mode's accent in
 `packages/theme/scss/glass/_tokens.scss` to the picture.
+
+## `hlffa`: the canyon base (burnt amber, accent of the mode)
+
+> A secret research base built into a red desert canyon at dusk: a concrete bunker with a huge half-open steel door, a
+> rusted water tower, catwalks, amber warning lamps through the dust. A free-for-all firefight between survivors: large
+> in the foreground at the left, seen from behind, a man in a worn orange-and-grey hazard suit swings a red steel tool;
+> in the middle a scientist in a torn lab coat fires; a masked soldier shoots from a catwalk. An explosion lights the
+> canyon rim. Dominant colour: burnt amber and rust orange against near-black.
+
+## `hltdm`: the reactor (acid green, accent of the mode)
+
+> Deep inside a ruined underground laboratory, lit by a tall glass reactor column of toxic green energy with arcs of
+> green lightning. Two teams fight across a flooded test chamber: at the right, large and seen from behind, soldiers in
+> black gas masks advance with rifles behind a barricade; at the left scientists in white lab coats fire back. Broken
+> pipes, sparks, floating papers, shallow water. No daylight. Dominant colour: acid green and deep teal-black.

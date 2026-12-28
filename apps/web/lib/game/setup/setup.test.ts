@@ -206,3 +206,11 @@ describe("withPicture", () => {
     expect({ ...next, picture: base.picture }).toEqual(base);
   });
 });
+
+it("gives Half-Life only the settings its client and the engine have", () => {
+  const setup = { ...defaultSetup("Gordon"), fps: true };
+  const commands = setupCommands(setup, true, "valve");
+  expect(commands).toEqual(expect.arrayContaining(["cl_showfps 1", "cl_logoext png", "r_drawviewmodel 1"]));
+  expect(commands.join("\n")).not.toMatch(/crosshair|cl_righthand|cl_minmodels|cl_weather|_blood/);
+  expect(setupCommands(setup, true)).toContain("cl_showfps 0");
+});

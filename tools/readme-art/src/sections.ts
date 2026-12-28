@@ -21,14 +21,14 @@ export type Slide = {
   id: string;
   /** The screenshot, under SHOTS. */
   shot: string;
-  /** The caption's first words, in the section's colour or the game mode's. */
+  /** The caption's first words. */
   label: string;
   /** Beside the label: the system, or the map. */
   tag?: string;
   /** The caption's sentence. */
   text: string;
   frame: Frame;
-  /** The label's colour, where it isn't the theme's gold (a game mode's). */
+  /** The label's colour, where it isn't white (a game's or a mode's). */
   color?: string;
 };
 
@@ -52,8 +52,14 @@ export type Section = {
 const CONTROL: Frame = { kind: "browser", address: "192.168.1.20:8080" };
 const GAME: Frame = { kind: "screen" };
 
-/** Game modes' colours, from the theme (packages/theme/scss/_tokens.scss). */
-const MODE = { classic: "#d2c35c", zombie: "#8edb5a", war3: "#b79cf0" } as const;
+/** Games' and modes' colours, from the theme (packages/theme/scss/glass/_palette.scss). */
+const MODE = {
+  classic: "#f0b35a",
+  zombie: "#a5d93f",
+  war3: "#7cc4ff",
+  quake3: "#ff6a4a",
+  halflife: "#ffb347",
+} as const;
 
 const control = (id: string, label: string, text: string): Slide => ({
   id,
@@ -85,7 +91,7 @@ export const SECTIONS: Section[] = [
   {
     id: "server-app",
     heading: "Server app",
-    alt: "Nostalgia Server's desktop app on Windows, macOS and Linux: a Counter-Strike server's players and plugins, and a Quake III Arena server's maps",
+    alt: "Nostalgia Server's desktop app on Windows, macOS and Linux: a Counter-Strike server's players, a Quake III Arena server's maps and a Half-Life server's rules",
     stage: 3 / 2,
     thumb: 3 / 2,
     columns: 1,
@@ -93,25 +99,25 @@ export const SECTIONS: Section[] = [
       {
         id: "server",
         shot: "apps/server-windows.webp",
-        label: "Players",
+        label: "Counter-Strike 1.6",
         tag: "Windows",
-        text: "A server of each game: de_dust2 with 12 bots, who's playing and the next map",
+        text: "de_dust2 with 12 bots, who's playing, and a server of each game on the left",
         frame: { kind: "window", os: "Windows", title: "Nostalgia Server" },
       },
       {
-        id: "plugins",
+        id: "quake3",
         shot: "apps/server-macos.webp",
-        label: "Plugins",
+        label: "Quake III Arena",
         tag: "macOS",
-        text: "Ultimate Sounds, StatsX, vote kick and the game modes, one switch each",
+        text: "The map rotation, in order, with minutes for each map",
         frame: { kind: "window", os: "macOS", title: "Nostalgia Server", inset: true },
       },
       {
-        id: "quake3",
+        id: "half-life",
         shot: "apps/server-linux.webp",
-        label: "Quake III Arena",
+        label: "Half-Life Deathmatch",
         tag: "Linux",
-        text: "A Quake III Arena server beside it: the map rotation, with minutes for each map",
+        text: "Frag and time limits, friendly fire, fall damage and the other rules",
         frame: { kind: "window", os: "Linux", title: "Nostalgia Server" },
       },
     ],
@@ -119,7 +125,7 @@ export const SECTIONS: Section[] = [
   {
     id: "client",
     heading: "Game client",
-    alt: "Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Classic, Zombie Plague and Warcraft 3 in game",
+    alt: "Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Counter-Strike's modes, Quake III Arena and Half-Life Deathmatch",
     stage: 16 / 10,
     thumb: 16 / 10,
     columns: 2,
@@ -137,7 +143,7 @@ export const SECTIONS: Section[] = [
         shot: "apps/client-linux.webp",
         label: "Profile settings",
         tag: "Linux",
-        text: "A profile's name, flag, spray and crosshair, with both games' controls and graphics a click away",
+        text: "A profile's name, flag, spray and crosshair, with each game's controls and graphics a click away",
         frame: { kind: "window", os: "Linux", title: "Nostalgia" },
       },
       {
@@ -145,7 +151,7 @@ export const SECTIONS: Section[] = [
         shot: "apps/client-windows.webp",
         label: "Servers",
         tag: "Windows",
-        text: "Counter-Strike and Quake III Arena servers in one list, with their ping",
+        text: "Counter-Strike, Quake III Arena and Half-Life servers in one list, with their ping",
         frame: { kind: "window", os: "Windows", title: "Nostalgia" },
       },
       {
@@ -163,15 +169,6 @@ export const SECTIONS: Section[] = [
         label: "Classic",
         tag: "de_dust2",
         text: "The bomb is planted at A, dual Elites drawn",
-        frame: GAME,
-        color: MODE.classic,
-      },
-      {
-        id: "classic-multi-kill",
-        shot: "game/classic-multi-kill.webp",
-        label: "Classic",
-        tag: "de_dust2",
-        text: "A multi kill, a Steyr AUG and the round timer counting the bomb",
         frame: GAME,
         color: MODE.classic,
       },
@@ -200,12 +197,22 @@ export const SECTIONS: Section[] = [
         color: MODE.war3,
       },
       {
-        id: "war3-select-race",
-        shot: "game/war3-select-race.webp",
-        label: "Warcraft 3",
-        text: "Choosing a race: Undead, Human, Orc or Night Elf, or a hero",
+        id: "quake3-ready",
+        shot: "game/quake3-ready.webp",
+        label: "Quake III Arena",
+        tag: "q3dm17",
+        text: "A name, the picture size and the mouse, then straight into the arena",
         frame: GAME,
-        color: MODE.war3,
+        color: MODE.quake3,
+      },
+      {
+        id: "halflife-crossfire",
+        shot: "game/halflife-crossfire.webp",
+        label: "Half-Life Deathmatch",
+        tag: "crossfire",
+        text: "Over the yard with a pistol, with Half-Life's own HUD",
+        frame: GAME,
+        color: MODE.halflife,
       },
     ],
   },
@@ -305,3 +312,12 @@ export const CARDS: Card[] = [
     icon: "bell",
   },
 ];
+
+export type Button = { id: string; icon: "windows" | "macos" | "linux"; title: string; text: string };
+
+/** The download buttons over docs/server-app.md and docs/client-app.md, by file name. */
+export const BUTTONS: Button[] = ["", "client-"].flatMap((app): Button[] => [
+  { id: `download-${app}windows`, icon: "windows", title: "Windows", text: "x64 installer" },
+  { id: `download-${app}macos`, icon: "macos", title: "macOS", text: "Apple Silicon .dmg" },
+  { id: `download-${app}linux`, icon: "linux", title: "Linux", text: "x64 AppImage" },
+]);

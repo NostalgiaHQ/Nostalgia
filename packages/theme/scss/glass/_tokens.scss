@@ -43,12 +43,6 @@
   }
 }
 
-[data-mode="q3ctf"] {
-  --scene:
-    radial-gradient(90% 80% at 72% 28%, rgb(170 130 255 / 65%), transparent 60%),
-    linear-gradient(#1a0f3a, #3a2470 52%, #0a0616);
-}
-
 // On white, an accent has to be dark enough to see.
 [data-theme="light"] {
   @each $mode, $colors in palette.$accents {

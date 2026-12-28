@@ -7,7 +7,7 @@ import { BASE_LIST, ENGINE_DIR, GAME_DIR, SERVER_DIR, VENDOR_DIR } from "./paths
 export const content = createContentHost({
   game: GAME_DIR,
   server: SERVER_DIR,
-  ...buildFiles({ engine: ENGINE_DIR, client: VENDOR_DIR }),
+  ...buildFiles({ engine: ENGINE_DIR, client: VENDOR_DIR, halflife: "" }),
   base: BASE_LIST,
   precache: () => pluginPrecache(SERVER_DIR, catalog),
 });

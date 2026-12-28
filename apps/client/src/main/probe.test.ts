@@ -4,10 +4,17 @@ import { afterEach, describe, expect, it } from "vitest";
 import { probePlayers, probeServer } from "./probe";
 
 /** A Source-style A2S_INFO answer, as Xash3D sends it. */
-function infoPacket(name: string, map: string, players: number, slots: number, bots: number): Buffer {
+function infoPacket(
+  name: string,
+  map: string,
+  players: number,
+  slots: number,
+  bots: number,
+  folder = "cstrike",
+): Buffer {
   return Buffer.concat([
     Buffer.from([0xff, 0xff, 0xff, 0xff, 0x49, 48]),
-    Buffer.from(`${name}\0${map}\0cstrike\0Counter-Strike\0`, "utf8"),
+    Buffer.from(`${name}\0${map}\0${folder}\0Counter-Strike\0`, "utf8"),
     Buffer.from([10, 0, players, slots, bots, 0x64, 0x6c, 0, 1]),
   ]);
 }
@@ -80,6 +87,14 @@ describe("asking a server about itself", () => {
     expect(await probeServer("127.0.0.1", silent, "cs16", 150)).toBeUndefined();
     const other = await gameServer(() => Buffer.from("\xff\xff\xff\xffIxhalf-life\0", "latin1"), false);
     expect(await probeServer("127.0.0.1", other, "cs16", 150)).toBeUndefined();
+  });
+
+  it("reads a Half-Life server by the folder it runs, listed or not", async () => {
+    const port = await gameServer(() => infoPacket("Black Mesa", "crossfire", 3, 16, 0, "valve"));
+    const half = { game: "hldm", name: "Black Mesa", map: "crossfire", players: 3, slots: 16 };
+    expect(await probeServer("127.0.0.1", port, "hldm")).toMatchObject(half);
+    expect(await probeServer("127.0.0.1", port)).toMatchObject(half);
+    expect(await probeServer("127.0.0.1", port, "cs16", 150)).toBeUndefined();
   });
 
   it("reads a Quake III Arena server, its bots and its players", async () => {

@@ -1,23 +1,18 @@
-// The engine's and the Counter-Strike client's build files (packages/content ENGINE_MODULES and EXTRA_PACKS): the
-// engine's from xash3d-fwgs on npm, the client's downloaded from jsDelivr and checked against their pins.
+// Each game's build files (packages/content GAME_BUILDS): the engine's from xash3d-fwgs on npm, the clients' downloaded from jsDelivr and checked against their pins.
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { CS16_VERSION, ENGINE_MODULES, EXTRA_PACKS, fetchClient } from "@nostalgia/content/node";
-import type { ContentFile, EngineModule, EngineModuleName } from "@nostalgia/protocol";
+import { type BuildFile, fetchClients, GAME_BUILDS, HALFLIFE_LICENSE } from "@nostalgia/content/node";
+import type { ContentFile, EngineModule, EngineModuleName, GameMod } from "@nostalgia/protocol";
 
 export const app = resolve(import.meta.dirname, "..");
 export const repo = resolve(app, "../..");
 
-type BuildFile = { from: "engine" | "client"; path: string };
-
-/** Where each build's files are on this machine, the client's fetched first when they aren't. */
+/** Where each build's files are on this machine, the clients' fetched first when they aren't. */
 async function sources(): Promise<Record<BuildFile["from"], string>> {
-  const client = join(repo, ".cache", "vendor", `cs16-client@${CS16_VERSION}`);
-  await fetchClient(client);
   const engine = dirname(createRequire(join(app, "package.json")).resolve("xash3d-fwgs/xash.wasm"));
-  return { engine, client };
+  return { engine, ...(await fetchClients(join(repo, ".cache", "vendor"))) };
 }
 
 const described = (data: Uint8Array) => ({
@@ -25,28 +20,33 @@ const described = (data: Uint8Array) => ({
   sha256: createHash("sha256").update(data).digest("hex"),
 });
 
+type Published = { engine: Record<EngineModuleName, EngineModule>; files: ContentFile[] };
+
 /**
- * Copies the build files into `out` as the content protocol lays them out (engine/<name>.wasm, files/<game path>), for
- * a page to fetch from beside it, and describes them as the join plan takes them (apps/web content/plan Builds).
+ * Copies each game's build files into its folder of `out` as the content protocol lays them out (engine/<name>.wasm,
+ * files/<game path>), for a page to fetch from beside it, and describes them as the join plan takes them (apps/web
+ * content/plan Builds).
  */
-export async function publishBuildFiles(
-  out: string,
-): Promise<{ engine: Record<EngineModuleName, EngineModule>; files: ContentFile[] }> {
+export async function publishBuildFiles(out: string): Promise<Record<GameMod, Published>> {
   const from = await sources();
-  const engine = {} as Record<EngineModuleName, EngineModule>;
-  for (const [name, file] of Object.entries(ENGINE_MODULES) as [EngineModuleName, BuildFile][]) {
-    const data = readFileSync(join(from[file.from], file.path));
-    mkdirSync(join(out, "engine"), { recursive: true });
-    copyFileSync(join(from[file.from], file.path), join(out, "engine", `${name}.wasm`));
-    engine[name] = described(data);
-  }
-  const files: ContentFile[] = [];
-  for (const [path, file] of Object.entries(EXTRA_PACKS)) {
-    const data = readFileSync(join(from[file.from], file.path));
-    const target = join(out, "files", path);
-    mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(join(from[file.from], file.path), target);
-    files.push({ path, ...described(data) });
-  }
-  return { engine, files };
+  const publish = (mod: GameMod): Published => {
+    const { modules, packs } = GAME_BUILDS[mod];
+    const put = (file: BuildFile, target: string) => {
+      const source = join(from[file.from], file.path);
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(source, target);
+      return described(readFileSync(source));
+    };
+    const engine = Object.fromEntries(
+      Object.entries(modules).map(([name, file]) => [name, put(file, join(out, mod, "engine", `${name}.wasm`))]),
+    ) as Record<EngineModuleName, EngineModule>;
+    const files = Object.entries(packs).map(([path, file]) => ({
+      path,
+      ...put(file, join(out, mod, "files", path)),
+    }));
+    return { engine, files };
+  };
+  const published = { cstrike: publish("cstrike"), valve: publish("valve") };
+  copyFileSync(join(repo, "packages", "content", "data", HALFLIFE_LICENSE), join(out, "valve", "LICENSE.txt"));
+  return published;
 }

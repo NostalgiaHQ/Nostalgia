@@ -1,6 +1,7 @@
 import { ContentManifest, engineModules } from "@nostalgia/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BootOptions } from "./engine/boot";
+import { NO_GRAPHICS } from "./engine/graphics";
 import { STALL_MS } from "./engine/joinWatch";
 import {
   CHANGE_STALLED,
@@ -16,6 +17,8 @@ import type { SlotCount } from "./slotWait";
 // A join against a stand-in engine and server: the engine runs whatever it's told, and the server answers each
 // connect from a script, with the lines the real engine logs.
 const fake = vi.hoisted(() => ({
+  /** What the browser draws with; none on a computer without 3D graphics. */
+  webgl: ["webgl2", "webgl"] as string[],
   boots: 0,
   onLine: (_line: string) => {},
   /** What the server answers the nth connect with (n from 1). */
@@ -120,6 +123,12 @@ const connects = () => fake.commands.filter((c) => c.startsWith("connect "));
 
 beforeEach(() => {
   Object.assign(fake, { boots: 0, connects: 0, commands: [], files: new Map(), downloaded: [], quit: 0 });
+  fake.webgl = ["webgl2", "webgl"];
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      getContext: (version: string) => (fake.webgl.includes(version) ? { getExtension: () => null } : null),
+    }),
+  });
   // The tests' joins don't stop, so each would go on watching the engine's file opens.
   engine.em.FS.open = fsOpen;
   vi.stubGlobal("window", { alert: () => {}, devicePixelRatio: 1, addEventListener: () => {} });
@@ -181,6 +190,17 @@ describe("keyboard defaults at join", () => {
     expect(fake.downloaded).toContain("cstrike/config.cfg");
     expect(fake.commands).not.toContain("bind w +forward");
     expect(fake.commands).toContain("bind c +duck");
+  });
+});
+
+describe("a computer without 3D graphics", () => {
+  it.each([[[]], [["webgl"]]])("is told so before anything downloads (it has %j)", async (webgl) => {
+    fake.webgl = webgl;
+    const fetched = vi.fn();
+    vi.stubGlobal("fetch", fetched);
+    await expect(joinServer(options())).rejects.toThrow(NO_GRAPHICS);
+    expect(fetched).not.toHaveBeenCalled();
+    expect(fake.boots).toBe(0);
   });
 });
 
@@ -563,7 +583,49 @@ describe("a match ending", () => {
     });
   });
 
-  describe("a map change", () => {
+  describe.each(["cstrike", "valve"] as const)("a %s server's map change, which no plugin announced", (mod) => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      fake.answers = () => IN;
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function told(look: JoinOptions["look"]) {
+      const onEnd = vi.fn();
+      const onMapChange = vi.fn();
+      await joinServer({ ...options(), mod, look, onEnd, onMapChange });
+      fake.downloaded.length = 0;
+      leave();
+      fake.onLine("reconnecting...");
+      return { onEnd, onMapChange, printing: [...fake.commands] };
+    }
+
+    it("leaves, fetches the map the server runs now, then joins it", async () => {
+      const look = vi.fn().mockResolvedValueOnce(count(2)).mockResolvedValue(count(1, "de_nuke"));
+      const { onEnd, onMapChange, printing } = await told(look);
+      // Not from inside the line the engine was printing.
+      expect(printing).not.toContain("disconnect");
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fake.commands.at(-1)).toBe("disconnect");
+      expect(connects()).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1001);
+      expect(fake.downloaded).toEqual(["cstrike/maps/de_nuke.bsp"]);
+      expect(connects()).toHaveLength(2);
+      expect(onMapChange.mock.calls).toEqual([["started", undefined], ["connected"], ["loaded"]]);
+      expect(onEnd).not.toHaveBeenCalled();
+    });
+
+    it("ends the match when the server never says which map it runs", async () => {
+      const { onEnd } = await told(async () => null);
+      await vi.advanceTimersByTimeAsync(100_000);
+      expect(onEnd.mock.calls).toEqual([[CHANGE_STALLED]]);
+      expect(connects()).toHaveLength(1);
+    });
+  });
+
+  describe("a map change, where the server's state can't be read", () => {
     /** In the match, then the map changes. `first` runs just before, as the clocks a test fakes must. */
     async function changing(first = () => {}) {
       fake.answers = () => IN;

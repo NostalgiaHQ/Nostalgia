@@ -1,5 +1,5 @@
 // Electron main process of Nostalgia's game client. Bundled as ES modules to dist/main.mjs, beside ui/, preload.cjs,
-// engine/, client/ and base-files.txt (scripts/build.ts). It gives the window app://nostalgia (scheme.ts), answers what the
+// engine/, client/, halflife/ and the base lists (scripts/build.ts). It gives the window app://nostalgia (scheme.ts), answers what the
 // window asks (host.ts, game-files.ts) and carries the game's datagrams (links.ts). It opens nostalgia:// links.
 import { homedir } from "node:os";
 import path from "node:path";
@@ -64,7 +64,8 @@ const host = createClientHost({
   build: {
     engine: path.join(dist, "engine"),
     client: path.join(dist, "client"),
-    baseList: path.join(dist, "base-files.txt"),
+    halflife: path.join(dist, "halflife"),
+    lists: dist,
   },
   gameFiles,
   list: createServerList({ fetch: (url, init) => net.fetch(url, init) }),
@@ -161,7 +162,7 @@ function wire(): void {
   });
   handle(INVOKE.gamePrepare, async (address) => {
     const { server, ...prepared } = await host.prepare(address, (progress) => send(EVENTS.prepare, progress));
-    if (prepared.game === "cs16") links.allow(server);
+    if (prepared.game !== "quake3") links.allow(server);
     return prepared;
   });
   handle(INVOKE.gameOpen, (address) => {

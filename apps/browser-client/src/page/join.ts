@@ -1,5 +1,5 @@
-// Counter-Strike's server for the site's page: from the site's list, then as its host says it is now.
-import { type ListedMode, REGISTRY_PATH, ServerList } from "@nostalgia/protocol";
+// Counter-Strike's or Half-Life's server for the site's page: from the site's list, then as its host says it is now.
+import { ALL_GAMES_QUERY, type GoldSrcMode, readGameServers, REGISTRY_PATH } from "@nostalgia/protocol";
 import type { GameServerInfo } from "@/components/game/GameScreen";
 import type { SlotCount } from "../../../web/lib/game/slotWait";
 import { PlayServer } from "../contract";
@@ -9,15 +9,16 @@ export type JoinPlace = {
   address: string;
   port: number;
   country: string | null;
-  mode: ListedMode;
+  mode: GoldSrcMode;
   base: string;
   fingerprints: string[];
 };
 
 export async function joinPlace(search: string, get: Get, local = false): Promise<JoinPlace | undefined> {
   const list = async () => {
-    const response = await get(REGISTRY_PATH, { cache: "no-store", redirect: "error" });
-    return response.ok ? ServerList.parse(await response.json()).servers : [];
+    const response = await get(REGISTRY_PATH + ALL_GAMES_QUERY, { cache: "no-store", redirect: "error" });
+    if (!response.ok) return [];
+    return readGameServers(await response.json()).servers.filter((server) => server.game !== "quake3");
   };
   const place = await findPlace(search, list, local);
   if (!place) return undefined;

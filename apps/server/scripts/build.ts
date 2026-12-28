@@ -55,7 +55,8 @@ const node: BuildOptions = {
 async function directHost(out: string) {
   const dir = path.join(out, 'direct')
   fs.mkdirSync(dir, { recursive: true })
-  fs.copyFileSync(from('../../packages/content/data/base-files.txt'), path.join(dir, 'base-files.txt'))
+  for (const list of ['base-files.txt', 'base-files-valve.txt'])
+    fs.copyFileSync(from(`../../packages/content/data/${list}`), path.join(dir, list))
   await build({
     ...node,
     entryPoints: [from('../play/src/server/directWorker.ts')],

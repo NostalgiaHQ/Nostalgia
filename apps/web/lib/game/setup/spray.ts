@@ -1,6 +1,7 @@
 // The player's spray. Xash3D sends the server the picture at logos/remapped.png (or .bmp) as the player's decal,
 // so the page writes one there before connecting: one of Nostalgia's sprays (sprays.ts), a Half-Life logo in a colour,
 // or the player's own picture. Pure: reading the game's 8-bit logos and colouring them.
+import type { GameMod } from "@nostalgia/protocol";
 import { z } from "zod";
 import { nostalgiaSpray } from "./sprays";
 
@@ -94,8 +95,8 @@ export type Spray = z.infer<typeof Spray>;
 
 export const DEFAULT_SPRAY: Spray = { kind: "nostalgia", art: "winged-ak" };
 
-/** Where the engine looks for the spray to send, with cl_logoext png. */
-export const SPRAY_FILE = "cstrike/logos/remapped.png";
+/** Where the engine looks for the spray to send, with cl_logoext png: in the game's folder. */
+export const sprayFile = (mod: GameMod = "cstrike"): string => `${mod}/logos/remapped.png`;
 /**
  * The size Nostalgia's sprays and the player's pictures are made at (the stock logos are 64). The engine keeps the
  * detail and shows it up to cl_logomaxdim, 96 units, across.

@@ -2,7 +2,7 @@
 // sensitivity, the weapon in their hands, a graphics profile and the settings under it, brightness and the frame rate
 // (design/picture-settings.html, option A), the FPS counter and the radar's luck roulette. Kept in the browser
 // between visits, read back with Zod, and turned into the console commands a join runs. Pure, so it is unit tested.
-import { checkPlayerName } from "@nostalgia/protocol";
+import { checkPlayerName, type GameMod } from "@nostalgia/protocol";
 import { z } from "zod";
 import { FlagChoice } from "../country";
 import { Crosshair, crosshairCommands, DEFAULT_CROSSHAIR } from "./crosshair";
@@ -158,14 +158,17 @@ export function nameProblem(name: string): string | undefined {
  * server as the player's. The engine's own FPS text stays off, whatever the setup: it draws under the kill feed, and
  * the HUD has its own counter.
  */
-export function setupCommands(setup: PlaySetup, sprayFile: boolean): string[] {
+export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: GameMod = "cstrike"): string[] {
+  const cstrike = mod === "cstrike";
   return [
-    ...crosshairCommands(setup.crosshair),
-    ...graphicsCommands(setup.graphics),
+    // Half-Life's crosshairs are pictures, one for each weapon.
+    ...(cstrike ? crosshairCommands(setup.crosshair) : []),
+    ...graphicsCommands(setup.graphics, mod),
     ...pictureCommands(setup.picture),
     ...mouseCommands(setup.sensitivity),
-    ...handsCommands(setup.hands),
-    "cl_showfps 0",
+    ...handsCommands(setup.hands, mod),
+    // The page's own counter is part of the screens it draws over Counter-Strike. Half-Life has the engine's.
+    `cl_showfps ${!cstrike && setup.fps ? 1 : 0}`,
     ...(sprayFile ? ["cl_logoext png"] : []),
   ];
 }

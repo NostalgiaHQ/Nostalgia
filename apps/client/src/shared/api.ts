@@ -26,11 +26,11 @@ export type Prepared = {
   address: string;
   /** What the server said when asked just now, or null when it didn't answer. */
   probe: Probe | null;
-} & (PreparedCs16 | PreparedQuake3);
+} & (PreparedGoldSrc | PreparedQuake3);
 
-/** Counter-Strike: the server's own files are here, and the game page's link opens `address`. */
-type PreparedCs16 = {
-  game: "cs16";
+/** Counter-Strike and Half-Life: the server's own files are here, and the game page's link opens `address`. */
+type PreparedGoldSrc = {
+  game: "cs16" | "hldm";
   /** Where the game page reads the server's content (the content protocol), relative to the page. */
   contentBase: string;
   /**
@@ -74,7 +74,7 @@ export type ClientApi = {
     /** Gets the server at `address` ready to join, in its game's way. */
     prepare(address: string): Promise<Prepared>;
     onPrepare: Subscribe<[SyncProgress]>;
-    /** Opens a UDP link to the Counter-Strike server at `address` (ip:port, as prepare gave it). Resolves with its id once it can send. */
+    /** Opens a UDP link to the Counter-Strike or Half-Life server at `address` (ip:port, as prepare gave it). Resolves with its id once it can send. */
     open(address: string): Promise<number>;
     send(id: number, datagram: Uint8Array): void;
     close(id: number): void;

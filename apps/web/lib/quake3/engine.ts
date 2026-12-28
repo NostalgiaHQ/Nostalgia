@@ -1,5 +1,6 @@
 // ioquake3 in the page (our build of it: github.com/NostalgiaHQ/Nostalgia-ioquake3, NOSTALGIA.md there). The engine asks
 // the page for its packets and console commands once a frame, and tells it how the connection goes.
+import { requireGraphics } from "../game/engine/graphics";
 import type { Size } from "./commands";
 import { engineArguments } from "./commands";
 
@@ -91,8 +92,10 @@ export function commandQueue(frame: () => void = () => {}): CommandQueue {
   };
 }
 
-/** Fetches the engine from beside the page and compiles it as it arrives. */
+/** Fetches the engine from beside the page and compiles it as it arrives. Fails first where it couldn't draw. */
 export async function fetchEngine(base: string, signal: AbortSignal): Promise<EngineProgram> {
+  // ioquake3 asks for WebGL 2, then makes do with WebGL 1.
+  requireGraphics(["webgl2", "webgl"]);
   const script = new URL("ioquake3.js", base).href;
   const code = fetch(new URL("ioquake3.wasm", base), { signal });
   const [module, compiled] = await Promise.all([

@@ -1,9 +1,14 @@
+// Asks a GoldSrc game's server about itself, the way Steam's server browser does. The reply names the game folder the
+// server runs (`cstrike`, `valve`), so another game's server on the port doesn't pass for this one's.
 import dgram from 'node:dgram'
 import type { Player, ServerInfo } from '../../shared/types.ts'
 
 const request = Buffer.from('\xff\xff\xff\xffTSource Engine Query\0', 'latin1')
 
-export function parseInfo(packet: Buffer): ServerInfo | undefined {
+/** The folder a game's server runs in, as its replies name it. */
+export type Mod = 'cstrike' | 'valve'
+
+export function parseInfo(packet: Buffer, mod: Mod): ServerInfo | undefined {
   if (packet.length < 6 || packet.readInt32LE() !== -1) return
   const legacy = packet[4] === 0x6d
   if (!legacy && packet[4] !== 0x49) return
@@ -17,7 +22,7 @@ export function parseInfo(packet: Buffer): ServerInfo | undefined {
     offset = end + 1
   }
   if (!legacy) offset += 2 // Steam app ID
-  if (fields.at(-2) !== 'cstrike' || packet.length < offset + 2) return
+  if (fields.at(-2) !== mod || packet.length < offset + 2) return
   const info: ServerInfo = {
     name: fields.at(-4) ?? '',
     map: fields.at(-3) ?? '',
@@ -53,8 +58,8 @@ export function queryPlayers(port: number): Promise<Player[] | undefined> {
   return exchange(port, Buffer.from('ffffffff55', 'hex'), parsePlayers, Buffer.alloc(4, 255))
 }
 
-export function query(port: number): Promise<ServerInfo | undefined> {
-  return exchange(port, request, parseInfo, Buffer.alloc(0))
+export function query(port: number, mod: Mod): Promise<ServerInfo | undefined> {
+  return exchange(port, request, packet => parseInfo(packet, mod), Buffer.alloc(0))
 }
 
 function exchange<T>(

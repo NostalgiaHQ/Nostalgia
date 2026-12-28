@@ -1,6 +1,6 @@
 // Starts the WebAssembly engine from module bytes we already hold (cached or just downloaded), so the
 // engine never fetches anything itself.
-import type { EngineModuleName } from "@nostalgia/protocol";
+import type { EngineModuleName, GameMod } from "@nostalgia/protocol";
 import type { Net, Xash3D } from "xash3d-fwgs";
 import { disableMicrophone } from "./audio";
 import { backgroundLoop } from "./background";
@@ -15,6 +15,8 @@ export type Engine = Xash3D;
 export type EngineFS = NonNullable<Xash3D["em"]>["FS"];
 
 export type BootOptions = {
+  /** The game to run: the engine's -game, whose server library `modules.server` is. */
+  mod: GameMod;
   canvas: HTMLCanvasElement;
   modules: Record<EngineModuleName, Uint8Array>;
   /** The engine's network layer; without one it can't reach any server. */
@@ -66,7 +68,21 @@ export function runDependencies(): { monitor: (left: number) => void; settled: (
   };
 }
 
-export async function bootEngine({ canvas, modules, net, onLine, onFatal, display }: BootOptions): Promise<Booted> {
+/** The name the engine opens each game's server library under, from its liblist.gam. */
+const SERVER_LIBRARY: Readonly<Record<GameMod, string>> = {
+  cstrike: "dlls/cs_emscripten_wasm32.so",
+  valve: "dlls/hl_emscripten_wasm32.so",
+};
+
+export async function bootEngine({
+  mod,
+  canvas,
+  modules,
+  net,
+  onLine,
+  onFatal,
+  display,
+}: BootOptions): Promise<Booted> {
   const { Xash3D } = await import("xash3d-fwgs");
   const urls = Object.fromEntries(
     Object.entries(modules).map(([name, bytes]) => [
@@ -97,20 +113,20 @@ export async function bootEngine({ canvas, modules, net, onLine, onFatal, displa
   });
   const engine = new Xash3D({
     canvas,
-    arguments: ["-windowed", "-game", "cstrike", "-dev", "1"],
+    arguments: ["-windowed", "-game", mod, "-dev", "1"],
     libraries: {
       xash: urls.xash,
       filesystem: urls.filesystem,
       menu: urls.menu,
       client: urls.client,
-      // The wrapper always preloads this slot as dlls/hl_emscripten_wasm32.wasm; CS is preloaded below under
-      // the name the engine opens, so this slot gets the small filesystem module instead of a second CS copy.
+      // The wrapper always preloads this slot as dlls/hl_emscripten_wasm32.wasm; the game's library is preloaded
+      // below under the name the engine opens, so this slot gets the small filesystem module instead of a second copy.
       server: urls.filesystem,
       render: { gl4es: urls.render },
     },
     // liblist.gam's `gamedll_linux "dlls/cs.so"` becomes dlls/cs_emscripten_wasm32.so, which the engine dlopens
     // inside main(), where it can't fetch: it has to be preloaded.
-    dynamicLibraries: ["dlls/cs_emscripten_wasm32.so", "/rwdir/filesystem_stdio.wasm"],
+    dynamicLibraries: [SERVER_LIBRARY[mod], "/rwdir/filesystem_stdio.wasm"],
     filesMap: {
       "dlls/cs_emscripten_wasm32.so": urls.server,
       "dlls/hl_emscripten_wasm32.so": urls.server,

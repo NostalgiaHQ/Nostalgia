@@ -1,15 +1,15 @@
 import { join } from "node:path";
 import { createServices } from "../../../apps/server/src/main/services.ts";
-import { query } from "../../../apps/server/src/games/cs16/query.ts";
+import { query } from "../../../apps/server/src/games/goldsrc/query.ts";
 const dir = import.meta.dirname;
 const port = 27115;
 const game = process.env.GAME_DATA_DIR;
 if (!game) throw Error("Set GAME_DATA_DIR to the local game folder.");
 const container = process.env.LAB_DOCKER === "1";
-let info = await query(port);
+let info = await query(port, "cstrike");
 for (let tries = 0; !info && tries < 12; tries++) {
   await new Promise((resolve) => setTimeout(resolve, 500));
-  info = await query(port);
+  info = await query(port, "cstrike");
 }
 const current = info;
 if (!current) throw Error("Start the local game on port 27115 first.");

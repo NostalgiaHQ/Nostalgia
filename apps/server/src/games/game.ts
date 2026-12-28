@@ -8,7 +8,18 @@ import type { CommonSettings } from '../shared/types.ts'
 export type Section = 'terminal' | 'roster' | 'rotation' | 'rules' | 'bots' | 'plugins' | 'admins' | 'general'
 
 /** Full-screen pictures, by file name in src/assets/art. */
-export type Picture = 'classic' | 'war3' | 'zombie' | 'csdm' | 'gungame' | 'q3ffa' | 'q3tdm' | 'q3duel'
+export type Picture =
+  | 'classic'
+  | 'war3'
+  | 'zombie'
+  | 'csdm'
+  | 'gungame'
+  | 'q3ffa'
+  | 'q3tdm'
+  | 'q3duel'
+  | 'q3ctf'
+  | 'hlffa'
+  | 'hltdm'
 
 export type ModeInfo = {
   id: GameMode
@@ -48,6 +59,8 @@ export type FullGameInfo = {
 export type GameFiles = {
   /** What a host who brings its own copy puts in the game folder: "a folder that holds valve and cstrike". */
   own: string
+  /** The game whose folder and download have these files too, by its id. */
+  sharedWith?: string
   /** What its engine's download brings, as the first-run window says it. */
   engine: string
   /**

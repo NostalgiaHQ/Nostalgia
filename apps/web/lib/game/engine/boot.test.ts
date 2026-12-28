@@ -1,4 +1,4 @@
-import { engineModules, type EngineModuleName } from "@nostalgia/protocol";
+import { engineModules, type EngineModuleName, type GameMod } from "@nostalgia/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bootEngine, runDependencies, stopEngine } from "./boot";
 
@@ -8,6 +8,7 @@ const seen = vi.hoisted(() => ({
   loadingAtInit: 0,
   monitor: undefined as ((left: number) => void) | undefined,
   postMainLoop: undefined as (() => void) | undefined,
+  opts: undefined as { arguments: string[]; dynamicLibraries: string[] } | undefined,
 }));
 
 // A stand-in for the engine wrapper that records what it had when init() ran, and starts loading its libraries then,
@@ -16,8 +17,14 @@ vi.mock("xash3d-fwgs", () => ({
   Xash3D: class {
     net: unknown;
     constructor(
-      readonly opts: { module: { monitorRunDependencies: (left: number) => void; postMainLoop: () => void } },
-    ) {}
+      readonly opts: {
+        arguments: string[];
+        dynamicLibraries: string[];
+        module: { monitorRunDependencies: (left: number) => void; postMainLoop: () => void };
+      },
+    ) {
+      seen.opts = opts;
+    }
     async init() {
       seen.netAtInit = this.net;
       seen.postMainLoop = this.opts.module.postMainLoop;
@@ -59,8 +66,8 @@ const fakeCanvas = (asked: (object | undefined)[] = []) => {
     },
   } as unknown as HTMLCanvasElement;
 };
-const boot = (net: object, canvas = fakeCanvas()) =>
-  bootEngine({ canvas, modules, net: net as never, onLine: () => {}, onFatal: () => {} });
+const boot = (net: object, canvas = fakeCanvas(), mod: GameMod = "cstrike") =>
+  bootEngine({ mod, canvas, modules, net: net as never, onLine: () => {}, onFatal: () => {} });
 
 describe("engine boot", () => {
   afterEach(() => {
@@ -72,6 +79,15 @@ describe("engine boot", () => {
     const net = { name: "test net" };
     await boot(net);
     expect(seen.netAtInit).toBe(net);
+  });
+
+  it.each([
+    ["cstrike", "dlls/cs_emscripten_wasm32.so"],
+    ["valve", "dlls/hl_emscripten_wasm32.so"],
+  ] as const)("starts the game in %s with the server library it opens", async (mod, library) => {
+    await boot({}, fakeCanvas(), mod);
+    expect(seen.opts?.arguments.join(" ")).toContain(`-game ${mod}`);
+    expect(seen.opts?.dynamicLibraries).toContain(library);
   });
 
   it("finishes only once the engine's libraries have loaded, since main() run sooner corrupts its memory", async () => {

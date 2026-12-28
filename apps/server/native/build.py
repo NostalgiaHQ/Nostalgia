@@ -1,5 +1,5 @@
-"""Build the 64-bit AMX Mod X runtime and bundled Pawn plugins for this machine: Apple Silicon, Linux x64 or Windows
-x64."""
+"""Build the 64-bit AMX Mod X runtime, bundled Pawn plugins and Half-Life Deathmatch's game library for this machine:
+Apple Silicon, Linux x64 or Windows x64."""
 import concurrent.futures
 import contextlib
 import json
@@ -16,6 +16,7 @@ import zlib
 
 import downloads
 import gamedata
+import halflife
 import zombie
 
 
@@ -167,6 +168,20 @@ def compile_native():
     build('pawncc' + TARGET.executable, compiler, pawn + ['-Iamxx/compiler/libpc300'], TARGET.program)
 
 
+def compile_halflife():
+    """Half-Life Deathmatch's game library, at its place in the engine folder."""
+    # Only macOS has strlcpy in every version of its C library.
+    copies = platform.system() != 'Darwin'
+    name = halflife.library_name(TARGET.name, TARGET.library)
+    build(name, halflife.sources(copies), TARGET.flags + halflife.flags(
+        TARGET.posix, copies, SOURCES['hlsdk-portable']['revision']), TARGET.shared)
+    # Apart from the libraries AMX Mod X loads, which are copied by their extension.
+    folder = OUTPUT / 'halflife'
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    shutil.move(name, folder / name)
+
+
 def compile_plugin(source, includes=()):
     name = source.stem
     shutil.copy(source, source.name)
@@ -212,6 +227,7 @@ def main():
         for source in sorted((HERE / 'plugins').glob('*.sma')):
             compile_plugin(source)
         OUTPUT.mkdir(parents=True, exist_ok=True)
+        compile_halflife()
         (OUTPUT / 'sprites').mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
         shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
@@ -275,11 +291,12 @@ def main():
         shutil.copytree('amxx/public/licenses', OUTPUT / 'licenses', dirs_exist_ok=True)
         shutil.copy('metamod-p/GPL.txt', OUTPUT / 'licenses/metamod-GPL.txt')
         shutil.copy('hlsdk/LICENSE', OUTPUT / 'licenses/hlsdk.txt')
+        shutil.copy('hlsdk-portable/LICENSE', OUTPUT / 'licenses/hlsdk-portable.txt')
         shutil.copytree(HERE, OUTPUT / 'source', dirs_exist_ok=True)
         # Keep the modified sources with these local builds, including AMTL.
         # A relative path: GNU tar on Windows reads the drive letter in an absolute one as a host name.
         run('tar', '-czf', os.path.relpath(OUTPUT / 'source/native-sources.tar.gz'),
-            '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting')
+            '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable')
 
 
 if __name__ == '__main__':

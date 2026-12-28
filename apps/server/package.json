@@ -12,6 +12,7 @@
     "build": "node scripts/build.ts",
     "build:web": "node scripts/build.ts --web",
     "start:web": "npm run build:web && node dist-web/web.cjs",
+    "dev:page": "node scripts/dev-page.ts",
     "start": "npm run build && electron .",
     "typecheck": "tsc -p .",
     "test": "node --test tests/*.test.ts",

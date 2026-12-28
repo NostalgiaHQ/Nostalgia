@@ -7,7 +7,7 @@ Invite links carry only the game address. The page looks up the matching IPv4 ad
 
 ## Two games, two pages
 
-`/play/` plays Counter-Strike 1.6 (`src/page`) and `/play/quake3/` Quake III Arena (`src/quake3`, the glass page Nostalgia
+`/play/` plays Counter-Strike 1.6 and Half-Life Deathmatch (`src/page`), each with its own client build, and `/play/quake3/` Quake III Arena (`src/quake3`, the glass page Nostalgia
 Server has too). Each is a bundle of its own with nothing of the other game's. They share `src/place.ts`: finding an
 invite's server on the site's list.
 

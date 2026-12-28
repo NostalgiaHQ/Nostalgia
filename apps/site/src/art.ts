@@ -3,6 +3,9 @@ import classic from "../../server/src/assets/art/classic.webp";
 import csdm from "../../server/src/assets/art/csdm.webp";
 import gungame from "../../server/src/assets/art/gungame.webp";
 import home from "../../server/src/assets/art/home.webp";
+import hlffa from "../../server/src/assets/art/hlffa.webp";
+import hltdm from "../../server/src/assets/art/hltdm.webp";
+import q3ctf from "../../server/src/assets/art/q3ctf.webp";
 import q3duel from "../../server/src/assets/art/q3duel.webp";
 import q3ffa from "../../server/src/assets/art/q3ffa.webp";
 import q3tdm from "../../server/src/assets/art/q3tdm.webp";
@@ -20,4 +23,7 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   q3ffa: { src: q3ffa, alt: "Fighters in a burning arena, everyone against everyone" },
   q3tdm: { src: q3tdm, alt: "Two teams meeting in an arena" },
   q3duel: { src: q3duel, alt: "Two fighters facing each other in a lit arena" },
+  q3ctf: { src: q3ctf, alt: "A runner carrying a violet flag over a broken bridge between two castles" },
+  hlffa: { src: hlffa, alt: "Survivors fighting outside a bunker in a red desert canyon" },
+  hltdm: { src: hltdm, alt: "Soldiers and scientists fighting around a glowing green reactor" },
 };

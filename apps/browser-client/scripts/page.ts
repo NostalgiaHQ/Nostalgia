@@ -2,7 +2,7 @@
 // dist/play). Counter-Strike's is the folder's own page:
 //   index.html     the page, with its content security policy
 //   play.js/.css   the page's script (src/page/main.tsx) and styles, with the bundled packages' licences in *.LEGAL.txt
-//   build/         the engine's modules and the packs that ship with them, laid out as the content protocol's engine/
+//   build/         for each game (cstrike/, valve/) the engine's modules and the packs that ship with them, laid out as the content protocol's engine/
 //                  and files/: the page's script runs that engine, so they come from this build (apps/web content/plan
 //                  Builds). The map pictures are the site's own /maps/.
 // and Quake III Arena's is quake3/, with nothing of the other's (src/quake3):

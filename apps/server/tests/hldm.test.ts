@@ -1,0 +1,198 @@
+// Half-Life Deathmatch's servers: their settings, what starts them, and what they are told while they run.
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import { defaults, validate } from '../src/games/hldm/config.ts'
+import { hasGameData, mapsIn } from '../src/games/hldm/game-folder.ts'
+import { hldm } from '../src/games/hldm/game.ts'
+import { checkData, cycleFile, plan } from '../src/games/hldm/launch.ts'
+import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
+import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
+import { formatLimit, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
+import { begin, changeMap, configure, type HldmRun, online, rotate } from '../src/games/hldm/run.ts'
+import type { HldmSettings } from '../src/games/hldm/settings.ts'
+import { parseInfo } from '../src/games/goldsrc/query.ts'
+import { WARNING } from '../src/games/rotation.ts'
+import { consoleKind } from '../src/main/console.ts'
+import { createGameFolders } from '../src/main/game-folders.ts'
+import { build } from '../src/main/runtime.ts'
+import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
+
+const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-hldm-${name}-`))
+
+function write(file: string, text = ''): void {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, text)
+}
+
+/** A copy of Half-Life with these maps. */
+function gameFolder(maps: readonly string[] = CLASSIC_MAPS): string {
+  const folder = temp('game')
+  for (const file of ['gfx.wad', 'liblist.gam', ...maps.map(map => `maps/${map}.bsp`)])
+    write(path.join(folder, 'valve', file))
+  return folder
+}
+
+const library = libraryName() ?? ''
+const settings = (extra: Partial<HldmSettings> = {}): HldmSettings => ({ ...defaults('hlffa'), ...extra })
+
+/** A running server and the lines its console was sent. */
+function running(extra: Partial<HldmSettings> = {}): { run: HldmRun; sent: string[] } {
+  const sent: string[] = []
+  const run: HldmRun = {
+    settings: settings({ folder: gameFolder(), ...extra }),
+    notes: begin(),
+    map: 'crossfire',
+    link: { send: line => void sent.push(line) }
+  }
+  return { run, sent }
+}
+
+test('a new server of each mode passes its own check unchanged', () => {
+  for (const { id } of hldm.modes) {
+    const made = defaults(id)
+    assert.equal(gameOfMode(id).id, 'hldm')
+    assert.equal(made.mode, id)
+    assert.deepEqual(validate(made), made)
+  }
+})
+
+test('settings are checked: the mode, the maps, the limits and the switches', () => {
+  assert.throws(() => validate({ ...settings(), mode: 'classic' }), /Half-Life Deathmatch's modes/)
+  assert.throws(() => validate({ ...settings(), map: 'de_dust2' }), /supported map/)
+  const { rules } = settings()
+  assert.throws(() => validate({ ...settings(), rules: { ...rules, frags: -1 } }), /frag limit from 0 to 999/)
+  assert.throws(() => validate({ ...settings(), rules: { ...rules, minutes: 1.5 } }), /time limit from 0 to 180/)
+  assert.throws(() => validate({ ...settings(), rules: { ...rules, flashlight: '1; quit' } }), /flashlight on or off/)
+  assert.deepEqual(validate({ ...settings(), rules: undefined }).rules, rules, 'missing rules are the mode’s own')
+  assert.equal(withMode(settings(), 'hltdm').game, 'hldm')
+  assert.throws(() => withMode(settings(), 'q3tdm'), /Half-Life Deathmatch's modes/)
+})
+
+test("Half-Life's files are in Counter-Strike's folder, wherever the host has it", () => {
+  assert.equal(filesOf('hldm'), 'cs16')
+  assert.equal(filesOf('quake3'), 'quake3')
+  const data = temp('data')
+  const folders = createGameFolders(data)
+  assert.equal(folders.of('hldm'), '', 'the host has chosen none')
+  folders.keep('hldm', '/games/half-life')
+  assert.equal(folders.of('cs16'), '/games/half-life')
+  assert.equal(createGameFolders(data).of('hldm'), '/games/half-life', 'it is remembered')
+})
+
+test('a server offers the maps its copy of the game has, and all of them before there is one', () => {
+  assert.deepEqual(mapsIn(gameFolder()), CLASSIC_MAPS)
+  assert.deepEqual(mapsIn(''), ALL_MAPS)
+  assert.ok(!hasGameData(temp('empty')))
+  assert.throws(() => checkData('', 'crossfire'), /Choose the folder/)
+  assert.throws(() => checkData(temp('empty'), 'crossfire'), /Missing valve\/gfx\.wad/)
+  assert.throws(() => checkData(gameFolder(), 'disposal'), /no disposal/)
+})
+
+test("the bundle's game library goes into the engine folder, and a newer one takes its place", () => {
+  const bundle = temp('bundle')
+  const root = temp('root')
+  assert.ok(!hasLibrary(root, bundle))
+  assert.throws(() => installLibrary(root, bundle), /lacks Half-Life's game library/)
+  assert.throws(() => installLibrary(root, null), /lacks Half-Life's game library/)
+  const installed = path.join(root, 'valve', 'dlls', library)
+  for (const version of ['one', 'two']) {
+    write(path.join(bundle, BUNDLE_FOLDER, library), version)
+    assert.ok(hasLibrary(root, bundle))
+    installLibrary(root, bundle)
+    assert.equal(fs.readFileSync(installed, 'utf8'), version)
+  }
+  installLibrary(root, null)
+  assert.equal(fs.readFileSync(installed, 'utf8'), 'two', "the engine download's own stays without a bundle")
+  assert.equal(libraryName('linux', 'x64'), 'hl_amd64.so')
+  assert.equal(libraryName('win32', 'x64'), 'hl_amd64.dll')
+  assert.equal(libraryName('darwin', 'arm64'), 'hl_arm64.dylib')
+})
+
+test('the server starts as Half-Life, with its rules in server.cfg and a cycle for each map', { skip: !build }, () => {
+  const root = temp('root')
+  const bundle = temp('bundle')
+  const made = settings({ mode: 'hltdm', folder: gameFolder(), name: 'Black Mesa', slots: 12, port: 27020 })
+  assert.throws(() => plan(made, root, bundle), /Install the engine first/)
+  write(path.join(root, build?.[2] ?? ''))
+  write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
+  assert.throws(() => plan(made, root, bundle), /lacks Half-Life's game library/)
+  write(path.join(bundle, BUNDLE_FOLDER, library))
+  const { args, options, console } = plan(made, root, bundle)
+  const line = args.join(' ')
+  assert.match(line, /-game valve\b/)
+  assert.match(line, /\+mp_teamplay 1\b/)
+  assert.match(line, /\+maxplayers 12 \+map crossfire$/)
+  assert.ok(!args.some(arg => arg.includes(';')), 'the console would split a line there')
+  assert.equal(options.cwd, root)
+  // Windows' engine reads no standard input: a launch that doesn't say so has a console that hears nothing.
+  assert.equal(console, consoleKind)
+  const config = fs.readFileSync(path.join(root, 'valve', 'server.cfg'), 'utf8').split('\n')
+  for (const expected of [
+    'hostname "Black Mesa"',
+    'mp_teamplay 1',
+    'mp_teamlist "hgrunt;scientist"',
+    'mp_fraglimit 30'
+  ])
+    assert.ok(config.includes(expected), expected)
+  for (const map of ALL_MAPS)
+    assert.equal(fs.readFileSync(path.join(root, 'valve', cycleFile(map)), 'utf8').trim(), map)
+})
+
+test('a save reaches a running server through its console: only what changed', () => {
+  const { run } = running()
+  const next = { ...run.settings, name: 'Xen', rules: { ...run.settings.rules, frags: 50, weaponStay: true } }
+  assert.deepEqual(configure(run, next, false), ['hostname "Xen"', 'mp_fraglimit 50', 'mp_weaponstay 1'])
+  assert.deepEqual(configure(run, run.settings, false), [])
+  assert.deepEqual(ruleCvars(run.settings.rules).length, Object.keys(run.settings.rules).length)
+})
+
+test('a map change goes to a map the game has', () => {
+  const { run } = running()
+  assert.equal(changeMap(run, 'stalkyard'), 'changelevel stalkyard')
+  assert.throws(() => changeMap(run, 'c1a0'), /a map this server offers/)
+  assert.throws(() => changeMap(run, 'rustmill'), /no rustmill/)
+})
+
+test('a match that ends at its limits plays the map again, or the next one of the rotation', () => {
+  const still = running()
+  online(still.run, [])
+  online(still.run, [])
+  assert.deepEqual(still.sent, ['mapcyclefile nostalgia_next_crossfire.txt'], 'the game is told once')
+  still.run.map = 'stalkyard'
+  online(still.run, [])
+  assert.equal(still.sent.at(-1), 'mapcyclefile nostalgia_next_stalkyard.txt')
+
+  const { run, sent } = running({ rotate: true })
+  const changed: string[] = []
+  const tools = { log: () => {}, changeMap: (map: string) => void changed.push(map) }
+  online(run, [])
+  assert.deepEqual(sent, [], 'the rotation says where to go')
+  const until = 10 * WARNING
+  rotate(run, { next: 'boot_camp', until, players: 2 }, tools, 0)
+  assert.deepEqual(sent, ['mapcyclefile nostalgia_next_boot_camp.txt'])
+  rotate(run, { next: 'boot_camp', until, players: 2 }, tools, until - WARNING)
+  rotate(run, { next: 'boot_camp', until, players: 2 }, tools, until - 1000)
+  assert.deepEqual(sent.slice(1), ['say Next map: boot_camp, in 30 seconds.'], 'players are told once')
+  rotate(run, { next: 'boot_camp', until, players: 2 }, tools, until)
+  assert.deepEqual(changed, ['boot_camp'])
+})
+
+test("another game's server on the port isn't taken for this one's", () => {
+  const reply = Buffer.from('\xff\xff\xff\xffI1HL\0crossfire\0valve\0Half-Life\0\0\0\x03\x10\x01', 'latin1')
+  assert.deepEqual(parseInfo(reply, 'valve'), { name: 'HL', map: 'crossfire', players: 3, slots: 16, bots: 1 })
+  assert.equal(parseInfo(reply, 'cstrike'), undefined)
+})
+
+test('the Rules section walks the limits in words, and friendly fire needs teams', () => {
+  assert.equal(formatLimit('frags', 0), 'No limit')
+  assert.equal(formatLimit('frags', 1), '1 frag')
+  assert.equal(formatLimit('minutes', 15), '15 min')
+  assert.equal(stepLimit('frags', 30, 1), 40)
+  assert.equal(stepLimit('frags', 33, -1), 30)
+  assert.equal(stepLimit('minutes', 60, 1), 60)
+  assert.ok(ruleUnused('friendlyFire', 'hlffa'))
+  assert.equal(ruleUnused('friendlyFire', 'hltdm'), undefined)
+})

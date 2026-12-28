@@ -16,36 +16,36 @@ import hero from "../styles/hero.module.scss";
 import css from "../styles/home.module.scss";
 
 const features = [
-  ["A real CS 1.6 server", "Xash3D FWGS with ReGameDLL, Metamod-P and AMX Mod X, in Docker or on Windows, macOS and Linux"],
+  ["Real game servers", "Counter-Strike 1.6 on Xash3D FWGS with ReGameDLL and AMX Mod X, Quake III Arena on ioquake3, and Half-Life on Xash3D FWGS"],
   ["One control page", "Start and stop, change the map live, map rotation, the console and the player list, on a phone too"],
-  ["Plugins built in", "Ultimate Sounds, StatsX (/rank, /top15), vote kick, grenade drops and admins"],
-  ["Two games, nine modes", "Zombie Plague, Warcraft 3, deathmatch and GunGame for Counter-Strike, and Quake III Arena, one switch each"],
-  ["Bots that make room", "YaPB bots fill the server to the number you choose and leave as people join"],
-  ["Rules without config files", "Friendly fire, round, freeze and buy time, start money, all talk and more"],
+  ["Plugins built in", "For Counter-Strike: Ultimate Sounds, StatsX (/rank, /top15), vote kick, grenade drops and admins"],
+  ["Three games, eleven modes", "Zombie Plague, Warcraft 3, deathmatch and GunGame for Counter-Strike, Quake III Arena and Half-Life Deathmatch"],
+  ["Bots that make room", "YaPB bots fill a Counter-Strike server to the number you choose and leave as people join"],
+  ["Rules without config files", "Frag and time limits, friendly fire, round and buy time, start money, all talk and more"],
   ["Admins without Steam", "Owners, admins and moderators by invite code, with an in-game menu to kick, ban and vote"],
   ["Play anywhere", "Any server on the list plays in a browser tab or in Nostalgia's game client"],
 ] as const;
 
 const steps = [
-  ["Host", "Run one Docker container on a home server or a small VPS, or install the desktop app. Pick a map, a mode and bots."],
+  ["Host", "Run one Docker container on a home server or a small VPS, or install the desktop app. Pick a game, a mode and a map."],
   ["Go public", "Turn on public listing and forward the ports. Your server joins the list by itself."],
   ["Play", "Press Play on any server. It opens in a browser tab, or in Nostalgia's game client."],
 ] as const;
 ---
 
 <Site
-  title="Host your own Counter-Strike 1.6 server"
-  description="Host a free Counter-Strike 1.6 server with Docker or a desktop app. Choose maps, bots and game modes, then invite friends to play in their browser."
+  title="Host your own CS 1.6, Quake 3 or Half-Life server"
+  description="Host a free Counter-Strike 1.6, Quake III Arena or Half-Life server with Docker or a desktop app, and invite friends to play in their browser."
 >
   <section slot="hero" class:list={["on-art", hero.stage]} aria-labelledby="title">
     <Art name="classic" />
     <div class={hero.split}>
       <div>
-        <p class={hero.eyebrow}>Counter-Strike 1.6 and Quake III Arena</p>
-        <h1 id="title">Host your own CS 1.6 server</h1>
+        <p class={hero.eyebrow}>Self-hosted game servers</p>
+        <h1 id="title">Host your own CS&nbsp;1.6, Quake&nbsp;3 or Half-Life server</h1>
         <p class={hero.lead}>
-          A real Counter-Strike 1.6 server in one Docker container or a desktop app. Pick the map, the bots and the
-          plugins, press Start, and friends join from their browser.
+          Counter-Strike 1.6, Quake III Arena and Half-Life Deathmatch, in one Docker container or a desktop app. Pick a
+          game and a map, press Start, and friends join from their browser.
         </p>
         <div class={hero.actions}>
           <a class="button primary" href={DOCKER}><Icon name="docker" />Host with Docker</a>
@@ -74,7 +74,7 @@ const steps = [
   </section>
 
   <section class="wrap section" aria-labelledby="modes">
-    <h2 id="modes">Two games, and every way to play them</h2>
+    <h2 id="modes">Three games, and every way to play them</h2>
     <p class="section-lead">
       Each mode comes ready to run, with its maps, models and sounds. See how it plays, how to host it and who's on now.
     </p>
@@ -84,10 +84,10 @@ const steps = [
   <section class="wrap section" aria-labelledby="in-game">
     <div class={css.beside}>
       <div>
-        <h2 id="in-game">Real Counter-Strike 1.6, in a browser tab</h2>
+        <h2 id="in-game">The real games, in a browser tab</h2>
         <p class="section-lead">
-          The people you invite install nothing. They open a link, choose a name and play, with the HUD, scoreboard and
-          buy menu they know. Prefer an app? The game client joins the same servers.
+          The people you invite install nothing. They open a link, choose a name and play, with the HUD and scoreboard they
+          know. Prefer an app? The game client joins the same servers.
         </p>
         <p><a class="button" href="/servers/">Browse servers</a></p>
       </div>

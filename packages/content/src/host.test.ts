@@ -242,6 +242,74 @@ describe("plugin files", () => {
   });
 });
 
+describe("Half-Life's content", () => {
+  const deathmatch = (wad: string, sky: string, texture: string, sound: string) =>
+    bsp(
+      `{\n"classname" "worldspawn"\n"wad" "${wad}"\n"skyname" "${sky}"\n}\n{\n"classname" "ambient_generic"\n"message" "${sound}"\n}\n`,
+      [{ name: texture }],
+    );
+  const halfLife = (): ContentSources => {
+    put("game/valve/liblist.gam", 'game "Half-Life"');
+    put("game/valve/halflife.wad", wad(["crate", "steel", "story"]));
+    put("game/valve/maps/crossfire.bsp", deathmatch("halflife.wad", "desert", "crate", "ambience/siren.wav"));
+    put("game/valve/maps/stalkyard.bsp", deathmatch("HalfLife.wad", "night", "steel", "ambience/wind.wav"));
+    put("game/valve/maps/c1a0.bsp", deathmatch("halflife.wad", "dusk", "story", "ambience/story.wav"));
+    for (const file of [
+      "gfx/env/desertup.tga",
+      "gfx/env/nightup.tga",
+      "gfx/env/duskup.tga",
+      "sound/ambience/siren.wav",
+      "sound/ambience/wind.wav",
+      "sound/ambience/story.wav",
+      "sound/weapons/shotgun.wav",
+      "sound/scientist/hello.wav",
+      "models/player/gina/gina.mdl",
+    ])
+      put(`game/valve/${file}`, file);
+    return { ...sources(), mod: "valve", server: at("server", "valve"), extras: {}, base: ["valve/liblist.gam"] };
+  };
+
+  it("has everything its engine needs to change to any other deathmatch map, and nothing of the story", () => {
+    const manifest = createContentHost(halfLife()).manifest("crossfire")!;
+    const paths = manifest.files.map((f) => f.path);
+    expect(paths.toSorted()).toEqual([
+      "valve/gfx.wad",
+      "valve/gfx/env/desertup.tga",
+      "valve/gfx/env/nightup.tga",
+      "valve/halflife.wad",
+      "valve/liblist.gam",
+      "valve/maps/crossfire.bsp",
+      "valve/models/player/gina/gina.mdl",
+      "valve/sound/ambience/siren.wav",
+      "valve/sound/ambience/wind.wav",
+      "valve/sound/weapons/shotgun.wav",
+    ]);
+  });
+
+  it("sends the same textures with every map, so a player fetches them once", () => {
+    const host = createContentHost(halfLife());
+    const textures = (map: string) => host.manifest(map)!.files.find((f) => f.path === "valve/halflife.wad")!;
+    expect(textures("stalkyard")).toEqual(textures("crossfire"));
+    expect(textures("crossfire").size).toBeLessThan(readFileSync(at("game/valve/halflife.wad")).length);
+  });
+
+  it("finds a map added while it runs, and lives with one cut short", () => {
+    const host = createContentHost(halfLife());
+    host.manifest("crossfire");
+    put("game/valve/maps/broken.bsp", "half a map");
+    put("game/valve/maps/bounce.bsp", deathmatch("halflife.wad", "dusk", "story", "ambience/story.wav"));
+    expect(host.manifest("crossfire")!.files.map((f) => f.path)).toContain("valve/gfx/env/duskup.tga");
+  });
+
+  it("shows clients the server's own files under Half-Life's folder, and Counter-Strike's never", () => {
+    put("server/valve/sound/host/hello.wav", "hello");
+    const host = createContentHost(halfLife());
+    expect(host.manifest("crossfire")!.custom.map((f) => f.path)).toEqual(["valve/sound/host/hello.wav"]);
+    expect(host.serverFile("cstrike/sound/host/hello.wav")).toBeUndefined();
+    expect(host.gameFile("cstrike/liblist.gam")).toBeUndefined();
+  });
+});
+
 describe("file lists", () => {
   it("skips blank lines and comments", () => {
     expect(parseFileList("# base files\ncstrike/a.wav\r\n\ncstrike/b.wav\n")).toEqual([
@@ -253,7 +321,7 @@ describe("file lists", () => {
 
 describe("engine and client files", () => {
   it("are found in the engine package's folder and the client build's", () => {
-    const { engine, extras } = buildFiles({ engine: "/engine", client: "/client" });
+    const { engine, extras } = buildFiles({ engine: "/engine", client: "/client", halflife: "/halflife" });
     expect(engine).toEqual({
       xash: "/engine/xash.wasm",
       filesystem: "/engine/filesystem_stdio.wasm",
@@ -267,6 +335,17 @@ describe("engine and client files", () => {
       "cstrike/extras.pk3": "/client/extras.pk3",
     });
   });
+});
+
+it("runs Half-Life on the same engine with its own client, menu and library", () => {
+  const { engine, extras } = buildFiles({ engine: "/engine", client: "/client", halflife: "/halflife" }, "valve");
+  expect(engine).toMatchObject({
+    xash: "/engine/xash.wasm",
+    menu: "/engine/libmenu.wasm",
+    client: "/halflife/cl_dll/client_emscripten_wasm32.wasm",
+    server: "/halflife/dlls/hl_emscripten_wasm32.so",
+  });
+  expect(extras).toEqual({ "valve/extras.pk3": "/engine/valve/extras.pk3" });
 });
 
 describe("client download", () => {

@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
-import { commandQueue, type EngineFiles, type EngineOptions, packetQueue, startEngine } from "./engine";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { NO_GRAPHICS } from "../game/engine/graphics";
+import { commandQueue, type EngineFiles, type EngineOptions, fetchEngine, packetQueue, startEngine } from "./engine";
 
 const packet = (...bytes: number[]) => Uint8Array.from(bytes).buffer;
 
@@ -44,6 +45,18 @@ describe("commands for the engine", () => {
     expect(frame).not.toHaveBeenCalled();
     expect(queue.next()).toBeUndefined();
     expect(frame).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fetching the engine", () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it("stops at once on a computer that can't draw it", async () => {
+    const fetched = vi.fn();
+    vi.stubGlobal("fetch", fetched);
+    vi.stubGlobal("document", { createElement: () => ({ getContext: () => null }) });
+    await expect(fetchEngine("http://play/", new AbortController().signal)).rejects.toThrow(NO_GRAPHICS);
+    expect(fetched).not.toHaveBeenCalled();
   });
 });
 

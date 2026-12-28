@@ -78,7 +78,7 @@ to change or reuse it as above. Running the official Nostalgia Game Server relea
 | `apps/browser-client` | The site’s `/play/` page and engine build. The browser connects directly to the selected game host. |
 | `apps/site` | frag16.com's pages: Astro, built to static files (home, servers, host guide, game modes, downloads, docs) |
 | `apps/registry` | frag16.com's Cloudflare Worker: the server list API and heartbeat (D1), and the site's files, with the servers written into its pages |
-| `apps/server` | Nostalgia Game Server: the desktop app (Electron) and Docker image that run a CS 1.6 server (Xash3D, ReGameDLL, Metamod-P, AMX Mod X); its own lockfile |
+| `apps/server` | Nostalgia Game Server: the desktop app (Electron) and Docker image that run CS 1.6 (Xash3D, ReGameDLL, Metamod-P, AMX Mod X), Quake III Arena and Half-Life servers; its own lockfile |
 | `apps/client` | Nostalgia's game client: a desktop app (Electron) that plays frag16.com's servers in our WebAssembly engine, UDP from its main process; its own lockfile |
 | `packages/*` | Shared contracts (registry, content manifest, maps, names), game content helpers, the theme |
 | `tools/*` | Development tools: content server, dev bridge and dev game server, map pictures |
