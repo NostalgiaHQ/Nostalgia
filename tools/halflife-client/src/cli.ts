@@ -33,14 +33,15 @@ if (!existsSync(join(sdk, "cl_dll"))) {
 
 const files = readdirSync(sdk, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/"));
 const flags = compileFlags(modOptions(readFileSync(join(sdk, "mod_options.txt"), "utf8")));
-const own = join(import.meta.dirname, "..", "native", "nostalgia.cpp");
+const native = join(import.meta.dirname, "..", "native");
+const own = readdirSync(native).filter((file) => file.endsWith(".cpp"));
 rmSync(objects, { recursive: true, force: true });
 mkdirSync(objects, { recursive: true });
 
 const run = promisify(execFile);
 const jobs = [
   ...clientSources(files).map((source) => ({ source, extra: [] as string[] })),
-  { source: own, extra: ["-fno-access-control"] },
+  ...own.sort().map((file) => ({ source: join(native, file), extra: ["-fno-access-control"] })),
 ].map((job, i) => ({ ...job, object: join(objects, `${i}-${basename(job.source)}.o`) }));
 const waiting = [...jobs];
 await Promise.all(

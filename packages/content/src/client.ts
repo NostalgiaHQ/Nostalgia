@@ -13,7 +13,7 @@ import type { EngineModuleName, GameMod } from "@nostalgia/protocol";
 export const CS16_VERSION = "0.1.2";
 export const HALFLIFE_VERSION = "0.0.2";
 /** The release our build of Half-Life's client is on: its tag, on github.com/NostalgiaHQ/Nostalgia. */
-export const HALFLIFE_CLIENT_RELEASE = "halflife-client-2026-12-28";
+export const HALFLIFE_CLIENT_RELEASE = "halflife-client-2026-12-28.2";
 const RELEASES = "https://github.com/NostalgiaHQ/Nostalgia/releases/download";
 
 /** Each game's list of the files any match opens, in this package's data folder. */
@@ -48,8 +48,8 @@ export const CS16_FILES: readonly PinnedFile[] = [
 /** What `npm run client -w @nostalgia/halflife-client` builds. */
 export const HALFLIFE_CLIENT: PinnedFile = {
   path: "cl_dll/client_emscripten_wasm32.wasm",
-  size: 248256,
-  sha256: "59fa5df5d6f33ab6ce286b31209be53ec1d67ae06a5a9cd3bf3fffe6b0c9a4d9",
+  size: 248362,
+  sha256: "992350980f9f68ec01102fa4b84dd531e668f8d4aefd562f93aca2c1abdc80e7",
 };
 
 export const HALFLIFE_FILES: readonly PinnedFile[] = [

@@ -344,8 +344,8 @@ Counter-Strike. `packages/content/scripts/base-list.ts` makes both; give it `val
 ### Building the client
 
 `tools/halflife-client` builds Half-Life's client from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable) at a pinned
-commit, with two functions of ours (`native/nostalgia.cpp`): one tells it to leave the HUD to the page, the other says
-what the HUD can't learn from the server's messages. It needs [emsdk](https://github.com/emscripten-core/emsdk) in
+commit, with three functions of ours: one tells it to leave the HUD to the page, one says what the HUD can't learn from
+the server's messages (`native/nostalgia.cpp`), and one how long until the tau cannon can fire (`native/cannon.cpp`). It needs [emsdk](https://github.com/emscripten-core/emsdk) in
 `.cache/emsdk`, at the version the engine was built with:
 
 ```sh
@@ -358,7 +358,7 @@ Building again gives the same bytes (checked on macOS). A build that is the pinn
 (`.cache/vendor`), so they work without its release. To change the client:
 
 1. Build it, and put the size and SHA-256 it prints in `HALFLIFE_CLIENT` (`packages/content/src/client.ts`), with a new
-   tag in `HALFLIFE_CLIENT_RELEASE`: `halflife-client-<date>`, and in
+   tag in `HALFLIFE_CLIENT_RELEASE`: `halflife-client-<date>` (`.2` after it for a second one that day), and in
    `apps/server/scripts/backup.ts`. Build once more.
 2. Publish `.cache/halflife-client/client_emscripten_wasm32.wasm` as a release with that tag on this repository, with
    `packages/content/data/halflife-sdk-license.txt` beside it. CI, and everyone else's builds, download it from there.

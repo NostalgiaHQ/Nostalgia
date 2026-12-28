@@ -40,12 +40,12 @@ describe("the client's sources", () => {
 
 describe("what the page asks the client for", () => {
   const read = (path: string) => readFileSync(join(import.meta.dirname, "..", "..", "..", path), "utf8");
-  const native = read("tools/halflife-client/native/nostalgia.cpp");
+  const native = ["nostalgia", "cannon"].map((file) => read(`tools/halflife-client/native/${file}.cpp`)).join("\n");
   const page = read("apps/web/lib/game/halflife/client.ts");
 
   it("is in the client by the names the page uses", () => {
     const asked = [...page.matchAll(/of\("(Nostalgia_\w+)"\)/g)].map(([, name]) => name);
-    expect(asked).toHaveLength(2);
+    expect(asked).toHaveLength(3);
     for (const name of asked) expect(native).toMatch(new RegExp(`PAGE_EXPORT .*${name}\\(`));
     const players = read("apps/web/lib/game/engine/players.ts");
     for (const flag of linkFlags().filter((f) => f.includes("--export=")))

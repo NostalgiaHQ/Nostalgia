@@ -359,7 +359,7 @@ it("runs Half-Life on the same engine with its own client, menu and library", ()
 it("takes Half-Life's client from our own release, and its library from the npm package", () => {
   expect(HALFLIFE_FILES.map(({ path }) => halfLifeUrl(path))).toEqual([
     expect.stringMatching(
-      /^https:\/\/github\.com\/NostalgiaHQ\/Nostalgia\/releases\/download\/halflife-client-\d{4}-\d\d-\d\d\/client_emscripten_wasm32\.wasm$/,
+      /^https:\/\/github\.com\/NostalgiaHQ\/Nostalgia\/releases\/download\/halflife-client-\d{4}-\d\d-\d\d(\.\d+)?\/client_emscripten_wasm32\.wasm$/,
     ),
     "https://cdn.jsdelivr.net/npm/hlsdk-portable@0.0.2/dist/dlls/hl_emscripten_wasm32.so",
   ]);
