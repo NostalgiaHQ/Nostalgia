@@ -39,5 +39,6 @@ which side you are on.
 It runs on the game files Counter-Strike's servers use, so with one of those installed there is nothing more to
 download. Nineteen maps come with it: the twelve from the original game and seven from its 25th anniversary update.
 
-Under **Manage › Rules** are the frag and time limits, friendly fire, fall damage, whether weapons stay when someone
+Under **Manage › Bots**, bots fill the server to the number you choose and leave as people join. Under **Manage ›
+Rules** are the frag and time limits, friendly fire, fall damage, whether weapons stay when someone
 takes them, and forced respawns.

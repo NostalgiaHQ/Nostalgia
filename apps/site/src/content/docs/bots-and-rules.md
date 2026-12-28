@@ -1,13 +1,14 @@
 ---
 title: Bots and game rules
-description: YaPB bots that fill empty slots and make room for people, and the game rules you can change without config files.
+description: Bots that fill empty slots and make room for people, and the game rules you can change without config files.
 order: 5
-search: CS 1.6 server bots (YaPB) and game rules
+search: CS 1.6 and Half-Life server bots (YaPB, jk_botti) and game rules
 ---
 
 ## Bots
 
-Bots are [YaPB](https://github.com/yapb/yapb). They fill the server to the number you choose: with **Fill to 6** and 3
+Counter-Strike's bots are [YaPB](https://github.com/yapb/yapb), and Half-Life Deathmatch's are
+[jk_botti](https://github.com/Bots-United/jk_botti). They fill the server to the number you choose: with **Fill to 6** and 3
 people online, 3 bots play, and one leaves each time a person joins. One slot always stays free for the next person.
 An empty server has no bots: they come with the first person and leave with the last, unless **Play on an empty
 server** is on.
@@ -17,6 +18,9 @@ at once. The control page counts people and bots apart, for example `3 + 3 bots 
 
 Nostalgia's map pack brings a navigation graph for most of its maps. For a map without one, YaPB downloads one from its
 graph database, or makes its own the first time bots play it. Nothing is uploaded.
+
+Half-Life's bots join the smaller team, and a new skill applies to bots that join after the change. They know the twelve
+classic maps. On the seven from the anniversary update they learn their way from the people who play.
 
 ## Game rules
 

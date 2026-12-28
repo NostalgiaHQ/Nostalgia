@@ -105,7 +105,9 @@ the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-porta
   the weapons you carry with the wheel's choice, the clock and the frags to win, chat, kill feed and scoreboard.
 - **Admins, vote kick and Ultimate Sounds** on every server, with a welcome message and a high ping kicker to switch on.
   Anyone with 5 kills can start a vote kick, and the whole server votes.
-- Bots and the other plugins are Counter-Strike's only.
+- **Bots that make room**: [jk_botti](https://github.com/Bots-United/jk_botti) bots, set up as
+  [Counter-Strike's](#bots-and-game-rules) are. They know the twelve classic maps, keep the teams even, and stay out of the chat.
+- The other plugins are Counter-Strike's only.
 
 ## Plugins
 
