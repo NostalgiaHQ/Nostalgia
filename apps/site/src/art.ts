@@ -3,6 +3,7 @@ import classic from "../../server/src/assets/art/classic.webp";
 import csdm from "../../server/src/assets/art/csdm.webp";
 import gungame from "../../server/src/assets/art/gungame.webp";
 import home from "../../server/src/assets/art/home.webp";
+import hlctf from "../../server/src/assets/art/hlctf.webp";
 import hlffa from "../../server/src/assets/art/hlffa.webp";
 import hlinstagib from "../../server/src/assets/art/hlinstagib.webp";
 import hllms from "../../server/src/assets/art/hllms.webp";
@@ -33,4 +34,5 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
     alt: "A scientist firing one straight pink beam across the floating islands of an alien world",
   },
   hllms: { src: hllms, alt: "A guard with a lowered revolver faces the last opponent in a flooded tunnel lit red" },
+  hlctf: { src: hlctf, alt: "Soldiers and scientists fighting around a glowing green reactor" },
 };

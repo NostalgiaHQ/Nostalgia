@@ -631,6 +631,10 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 - **Last Man Standing's rounds** (`round.ts`, `SuitRound.tsx`): a row of lamps under the clock, one a player, the round's own
   time in the clock, and the countdown, the leak and the winner in words. The mode's plugin sends the phase, the time and
   who is in the round and alive, as bits (StatusValue slots 140 to 147). Its wins come as the game's frags.
+- **Capture the Flag** (`flags.ts`, `SuitFlags.tsx`): both flags on a line between the bases, what just happened to them in
+  words, and for a carrier the edges and the line that names the key. The mode's plugin sends both scores and, for each flag, its
+  state, its carrier, the seconds it still lies there and how far it is from the blue home to the red one (StatusValue slots
+  148 to 157). What happened is read from how those change. A team's score is its captures; players' frags are points.
 - **Weapon pictures** are the game's own sprites in the suit's amber (`amber.ts`).
 - **Without a server:** `/dev/suit?moment=…` in development shows each moment of a match over a still picture.
 

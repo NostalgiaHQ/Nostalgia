@@ -3,7 +3,7 @@ import type { GameMode } from '../../shared/modes.ts'
 import { defaultBots, validateBots } from '../goldsrc/bots.ts'
 import { commonSettings } from '../settings.ts'
 import { hldm } from './game.ts'
-import { ALL_MAPS, startingMaps } from './maps.ts'
+import { ALL_MAPS, fitMaps, startingMaps } from './maps.ts'
 import { type HldmMode, hldmMode, isHldmMode, LIMITS } from './modes.ts'
 import { type HldmLimit, LIMIT_LABELS, SWITCHES } from './options.ts'
 import { validateAmxx } from './plugins.ts'
@@ -47,7 +47,7 @@ export function defaults(mode: GameMode = 'hlffa'): HldmSettings {
   return {
     game: hldm.id,
     name: 'My Half-Life Server',
-    ...startingMaps(),
+    ...startingMaps(own),
     slots: hldm.slots,
     port: hldm.port,
     lan: false,
@@ -62,14 +62,17 @@ export function defaults(mode: GameMode = 'hlffa'): HldmSettings {
   }
 }
 
-/** Checks settings from disk or a page (untrusted) and returns a clean copy. */
+/**
+ * Checks settings from disk or a page (untrusted) and returns a clean copy, with a map and rotation their mode offers
+ * (fitMaps): a mode change takes the server off the other mode's maps.
+ */
 export function validate(data: Record<string, unknown>): HldmSettings {
   const common = commonSettings(data, ALL_MAPS)
   if (!isHldmMode(data.mode)) throw Error("Choose one of Half-Life Deathmatch's modes.")
   // Off unless saved on, as Counter-Strike's: an update must not make admins of players on this computer.
   const localAdmin = data.localAdmin ?? false
   if (typeof localAdmin !== 'boolean') throw Error('Invalid admin setting.')
-  return {
+  return fitMaps({
     game: hldm.id,
     ...common,
     mode: data.mode,
@@ -77,5 +80,5 @@ export function validate(data: Record<string, unknown>): HldmSettings {
     bots: validateBots(data.bots, common.slots),
     amxx: validateAmxx(data.amxx),
     localAdmin
-  }
+  })
 }

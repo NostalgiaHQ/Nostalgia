@@ -55,8 +55,9 @@ new bool:g_Voted[MAX_PLAYERS + 1]
 new g_VoteMenu = -1
 
 #if defined HALFLIFE
-// Last Man Standing keeps the rounds a player has won as the game's frags, so there kills are counted here.
-new bool:g_FragsAreWins
+// Last Man Standing keeps the rounds a player has won as the game's frags, and Capture the Flag adds points for its
+// flags to them, so there kills are counted here.
+new bool:g_CountsKills
 new g_Kills[MAX_PLAYERS + 1]
 #endif
 
@@ -73,7 +74,7 @@ public plugin_init()
 	register_clcmd("say_team /votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)
 	g_MsgStatusValue = get_user_msgid("StatusValue")
 #if defined HALFLIFE
-	g_FragsAreWins = is_plugin_loaded("Last Man Standing") >= 0
+	g_CountsKills = is_plugin_loaded("Last Man Standing") >= 0 || is_plugin_loaded("Capture the Flag") >= 0
 	register_event("DeathMsg", "counts_kill", "a")
 #endif
 	load_records()
@@ -182,7 +183,7 @@ public counts_kill()
 kills_of(id)
 {
 #if defined HALFLIFE
-	if (g_FragsAreWins) return g_Kills[id]
+	if (g_CountsKills) return g_Kills[id]
 #endif
 	return get_user_frags(id)
 }

@@ -11,8 +11,8 @@ import { hasGameData, mapsIn } from '../src/games/hldm/game-folder.ts'
 import { hldm } from '../src/games/hldm/game.ts'
 import { checkData, cycleFile, plan, refreshConfig } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
-import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
-import { formatLimit, limitLabel, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
+import { ALL_MAPS, CLASSIC_MAPS, FLAG_MAPS } from '../src/games/hldm/maps.ts'
+import { formatLimit, limitLabel, pluginCvars, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
 import { catalog } from '../src/games/hldm/plugins.ts'
 import {
   begin,
@@ -96,6 +96,35 @@ test('a server that changes mode gets its limits, but keeps one the host chose',
   assert.partialDeepStrictEqual(withMode(withMode(settings(), 'hllms'), 'hlffa'), { rules: { frags: 30, minutes: 15 } })
 })
 
+test('Capture the Flag plays only on maps with places for flags, and a server that changes to it moves there', () => {
+  const maps = (made: HldmSettings) => [made.map, ...made.pool.map(entry => entry.map)]
+  assert.deepEqual(maps(defaults('hlctf')), ['boot_camp', ...FLAG_MAPS])
+  const rotating = settings({ rotate: true })
+  assert.deepEqual(
+    maps(validate({ ...withMode(rotating, 'hlctf') }) as HldmSettings),
+    ['boot_camp', 'stalkyard', 'boot_camp'],
+    'a rotation keeps its maps with flags'
+  )
+  const there = settings({ map: 'datacore', pool: [] })
+  assert.deepEqual(maps(validate({ ...withMode(there, 'hlctf') }) as HldmSettings), ['datacore'])
+  assert.deepEqual(hldm.mapGroups(mapsIn('', 'hlctf')), [{ label: 'Half-Life', maps: [...FLAG_MAPS] }])
+  assert.throws(() => changeMap(running({ mode: 'hlctf' }).run, 'crossfire'), /a map this server offers/)
+})
+
+test("Capture the Flag's limit is its plugin's: the game would end the match by a team's kills", () => {
+  const { rules } = defaults('hlctf')
+  // serverinfo is for our HUD, and sets the game's own limit too, so that is taken away after it, in the same line.
+  const limits = ruleCvars(rules, 'hlctf').filter(line => line.includes('mp_fraglimit'))
+  assert.deepEqual(limits, ['serverinfo mp_fraglimit 10; mp_fraglimit 0'])
+  assert.deepEqual(pluginCvars(rules, 'hlctf'), ['nostalgia_capture_limit 10'])
+  assert.deepEqual(pluginCvars(rules, 'hltdm'), [])
+  const { run } = running({ mode: 'hlctf', rules })
+  assert.deepEqual(configure(run, { ...run.settings, rules: { ...rules, frags: 5 } }, false), [
+    'serverinfo mp_fraglimit 5; mp_fraglimit 0',
+    'nostalgia_capture_limit 5'
+  ])
+})
+
 test("Half-Life's files are in Counter-Strike's folder, wherever the host has it", () => {
   assert.equal(filesOf('hldm'), 'cs16')
   assert.equal(filesOf('quake3'), 'quake3')
@@ -108,8 +137,9 @@ test("Half-Life's files are in Counter-Strike's folder, wherever the host has it
 })
 
 test('a server offers the maps its copy of the game has, and all of them before there is one', () => {
-  assert.deepEqual(mapsIn(gameFolder()), CLASSIC_MAPS)
-  assert.deepEqual(mapsIn(''), ALL_MAPS)
+  assert.deepEqual(mapsIn(gameFolder(), 'hlffa'), CLASSIC_MAPS)
+  assert.deepEqual(mapsIn('', 'hlffa'), ALL_MAPS)
+  assert.deepEqual(mapsIn(gameFolder(['crossfire', 'datacore']), 'hlctf'), ['datacore'])
   assert.ok(!hasGameData(temp('empty')))
   assert.throws(() => checkData('', 'crossfire'), /Choose the folder/)
   assert.throws(() => checkData(temp('empty'), 'crossfire'), /Missing valve\/gfx\.wad/)
@@ -165,6 +195,8 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
     `serverinfo mp_timelimit ${made.rules.minutes}`
   ])
     assert.ok(config.includes(expected), expected)
+  // The game makes its teams from the list there is before server.cfg.
+  assert.equal(fs.readFileSync(path.join(root, 'valve', 'game.cfg'), 'utf8'), 'mp_teamlist "hgrunt;scientist"\n')
   for (const map of ALL_MAPS)
     assert.equal(fs.readFileSync(path.join(root, 'valve', cycleFile(map)), 'utf8').trim(), map)
 })
@@ -230,6 +262,19 @@ test(
     assert.equal(fs.readFileSync(plugins, 'utf8').split('\n')[0], 'nostalgia_instagib.amxx')
     assert.match(fs.readFileSync(path.join(root, 'valve/server.cfg'), 'utf8'), /^mp_teamplay 0$/m)
     assert.ok(!catalog.some(plugin => plugin.id === 'nostalgia_instagib'))
+    const valve = (file: string) => path.join(root, 'valve', file)
+    assert.ok(!fs.existsSync(valve('models/nostalgia/flag.mdl')))
+    plan({ ...defaults('hlctf'), folder }, root, bundle)
+    assert.equal(fs.readFileSync(plugins, 'utf8').split('\n')[0], 'nostalgia_ctf.amxx')
+    assert.equal(fs.readFileSync(valve('game.cfg'), 'utf8'), 'mp_teamlist "blue;red"\n')
+    assert.match(
+      fs.readFileSync(valve('addons/amxmodx/configs/amxx.cfg'), 'utf8'),
+      /^nostalgia_capture_limit 10$/m,
+      'the plugin has its variable by then'
+    )
+    for (const file of ['models/nostalgia/flag.mdl', 'sound/nostalgia/ctf/redscores.wav'])
+      assert.ok(fs.existsSync(valve(file)), file)
+    for (const map of FLAG_MAPS) assert.ok(fs.existsSync(valve(`addons/amxmodx/data/ctf/${map}.ctf`)), map)
     plan(settings({ folder }), root, bundle)
     assert.doesNotMatch(fs.readFileSync(plugins, 'utf8'), /instagib/)
     const off = settings({ mode: 'hlinstagib', amxx: { enabled: false, plugins: [], options: {} } })
@@ -340,7 +385,7 @@ test('a save reaches a running server through its console: only what changed', (
   ])
   assert.deepEqual(configure(run, run.settings, false), [])
   const limits = 2 // in the server's info as well
-  assert.equal(ruleCvars(run.settings.rules).length, Object.keys(run.settings.rules).length + limits)
+  assert.equal(ruleCvars(run.settings.rules, 'hlffa').length, Object.keys(run.settings.rules).length + limits)
 })
 
 test('a map change goes to a map the game has', () => {
@@ -420,6 +465,9 @@ test('the Rules section walks the limits in words, and friendly fire needs teams
   assert.equal(formatLimit('frags', 1, 'hlffa'), '1 frag')
   assert.equal(formatLimit('frags', 10, 'hllms'), '10 wins')
   assert.equal(limitLabel('frags', 'hllms'), 'Win limit')
+  assert.equal(formatLimit('frags', 1, 'hlctf'), '1 capture')
+  assert.equal(limitLabel('frags', 'hlctf'), 'Capture limit')
+  assert.equal(ruleUnused('friendlyFire', 'hlctf'), undefined)
   assert.equal(limitLabel('frags', 'hltdm'), 'Frag limit')
   assert.equal(formatLimit('minutes', 15, 'hllms'), '15 min')
   assert.equal(stepLimit('frags', 30, 1), 40)

@@ -173,7 +173,7 @@ def compile_native():
 # The plugins that run on Half-Life Deathmatch, each compiled for it with HALFLIFE defined: those Counter-Strike has
 # too, and Half-Life's own.
 SHARED_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
-HALFLIFE_ONLY = ['nostalgia_instagib', 'nostalgia_lastman']
+HALFLIFE_ONLY = ['nostalgia_ctf', 'nostalgia_instagib', 'nostalgia_lastman']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
 
@@ -297,6 +297,7 @@ def main():
             'halflife_plugins': [HERE / 'plugins'],
             'halflife_instagib': [],
             'halflife_lastman': [],
+            'halflife_ctf': [],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],
@@ -321,6 +322,7 @@ def main():
         shutil.copy('hlsdk/LICENSE', OUTPUT / 'licenses/hlsdk.txt')
         shutil.copy('hlsdk-portable/LICENSE', OUTPUT / 'licenses/hlsdk-portable.txt')
         shutil.copy('jk_botti/jk_botti_license.txt', OUTPUT / 'licenses/jk_botti.txt')
+        shutil.copy(HERE / 'ctf/LICENSE.txt', OUTPUT / 'licenses/agmodx.txt')
         shutil.copytree(HERE, OUTPUT / 'source', dirs_exist_ok=True)
         # Keep the modified sources with these local builds, including AMTL.
         # A relative path: GNU tar on Windows reads the drive letter in an absolute one as a host name.

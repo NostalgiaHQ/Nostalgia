@@ -14,11 +14,24 @@ import { type HudNumbers, NO_NUMBERS, readNumbers, suitClient } from "./client";
 import { routeSuitKey, type SuitKeys } from "./keys";
 import { decodeSuit } from "./messages";
 import { previewSuit, SUIT_MOMENTS, SUIT_PLAYERS, type SuitMoment } from "./preview";
+import {
+  carriedBy,
+  FLAG_SLOTS,
+  FLAG_STATES,
+  flagPlace,
+  type Flags,
+  flagSays,
+  type FlagState,
+  type FlagTeam,
+  NEWS_MS,
+  withFlags,
+} from "./flags";
 import { isOut, lampsOf, PHASES, ROUND_SLOTS, roundSays, roundSeconds, withRound } from "./round";
 import { board, clockText, matchLine, ordinal, scoreWord, standing } from "./standing";
 import {
   alive,
   chatDraft,
+  flagTeamOf,
   freshPickups,
   initialSuit,
   PICKUP_MS,
@@ -443,7 +456,13 @@ describe("the server's messages", () => {
 });
 
 describe("the suit's keys", () => {
-  const keys = (change: Partial<SuitKeys> = {}): SuitKeys => ({ menu: null, admin: null, voteKick: false, ...change });
+  const keys = (change: Partial<SuitKeys> = {}): SuitKeys => ({
+    menu: null,
+    admin: null,
+    voteKick: false,
+    carrying: false,
+    ...change,
+  });
   const menu = { kind: "text", menu: {}, text: "", keys: 0b11, closesAt: null } as unknown as Menu;
 
   it("leaves the game its own keys, the number keys and voice among them", () => {
@@ -576,6 +595,106 @@ describe("Last Man Standing's rounds", () => {
     expect(tell(m, "leak", 1230, 0b111, 0b011).since).toBe(since);
     const round = m.suit.get().round;
     expect(withRound(round, 42, 1, 0)).toBe(round);
+  });
+});
+
+describe("Capture the Flag", () => {
+  const { flags: FLAGS_AT, scores: SCORES_AT } = FLAG_SLOTS;
+  type Told = readonly [state: FlagState, carrier?: number, seconds?: number, place?: number];
+  /** What the server tells a player: both scores, then each flag, its state last. */
+  const tell = (m: ReturnType<typeof match>, blue: Told, red: Told, score: readonly [number, number] = [0, 0]) => {
+    const say = (slot: number, value: number) => m.send("StatusValue", slot, short(value));
+    score.forEach((value, team) => say(SCORES_AT + team, value));
+    [blue, red].forEach(([state, carrier = 0, seconds = 0, place = 0], team) => {
+      const at = FLAGS_AT + team * 4;
+      [place, seconds, carrier, FLAG_STATES.indexOf(state)].forEach((value, i) => say(at + 3 - i, value));
+    });
+    return m.suit.get().flags!;
+  };
+  const nameOf = (player: number) => SUIT_PLAYERS.find((p) => p.index === player)?.name;
+  const says = (flags: Flags, now = 1000, team: FlagTeam | null = 0) => flagSays(flags, now, { me: 1, team, nameOf });
+
+  it("has no flags until a server speaks of them, and what was so before we joined is no news", () => {
+    const m = match();
+    m.send("StatusValue", RELOAD_SLOT, short(1000));
+    expect(m.suit.get().flags).toBeNull();
+    const flags = tell(m, ["carried", 2, 0, 70], ["home", 0, 0, 100], [3, 2]);
+    expect(flags).toMatchObject({ score: [3, 2], news: null });
+    expect(flags.flags[0]).toMatchObject({ state: "carried", carrier: 2, place: 70 });
+    expect(scoreWord(m.suit.get(), 2)).toBe("points");
+  });
+
+  it("tells each of the two teams what happened in its own words, for four seconds", () => {
+    const m = match();
+    tell(m, ["home"], ["home"]);
+    const mine = tell(m, ["home"], ["carried", 1]);
+    expect(says(mine)).toEqual({ title: "You have the red flag", text: "Bring it to your own", team: 1 });
+    expect(says(mine, 1000 + NEWS_MS)).toBeNull();
+    const both = tell(m, ["carried", 2], ["carried", 1]);
+    expect(says(both)).toEqual({ title: "Barney has your flag", text: "You can’t score until it is back", team: 0 });
+    expect(says(both, 1000, 1)?.title).toBe("Barney has the blue flag");
+    const down = tell(m, ["dropped", 0, 30], ["carried", 1]);
+    expect(says(down)).toMatchObject({ title: "Your flag is on the ground", text: "Touch it to send it home" });
+    expect(says(down, 1000, 1)).toMatchObject({ text: "Take it before they send it home" });
+    expect(says(down, 1000, null)).toEqual({ title: "The blue flag is on the ground", team: 0 });
+    expect(says(tell(m, ["home"], ["carried", 1]))?.title).toBe("Your flag is home again");
+  });
+
+  it("knows a capture from a flag that only came home", () => {
+    const m = match();
+    tell(m, ["home"], ["home"]);
+    tell(m, ["home"], ["carried", 1]);
+    const scored = tell(m, ["home"], ["home"], [1, 0]);
+    expect(says(scored)).toEqual({ title: "Blue scores", text: "You captured the red flag", team: 0 });
+    expect(says(scored, 1000, 1)?.text).toBe("You captured your flag");
+    tell(m, ["home"], ["carried", 3], [1, 0]);
+    // The map killed the carrier.
+    expect(tell(m, ["home"], ["home"], [1, 0]).news).toMatchObject({ what: "returned", by: 0 });
+  });
+
+  it("says that ours has to come home first, when both are away", () => {
+    const m = match();
+    tell(m, ["home"], ["home"]);
+    tell(m, ["carried", 2], ["home"]);
+    expect(says(tell(m, ["carried", 2], ["carried", 1]))?.text).toContain("come home before you can score");
+  });
+
+  it("is no news when the server says it all again, as at each spawn", () => {
+    const m = match();
+    tell(m, ["home"], ["home"]);
+    const flags = tell(m, ["dropped", 0, 12, 40], ["home"]);
+    m.wait(500);
+    expect(tell(m, ["dropped", 0, 12, 40], ["home"])).toBe(flags);
+    expect(withFlags(flags, 42, 1, 0)).toBe(flags);
+    expect(withFlags(null, 42, 1, 0)).toBeNull();
+  });
+
+  it("counts captures for the teams and points for the players, by the teams' own names", () => {
+    const { suit, match: state } = previewSuit("flagScores", 0);
+    const { teams } = board(SUIT_PLAYERS, state, suit);
+    expect(teams.map(({ name, frags, side }) => [name, frags, side])).toEqual([
+      ["Blue", 3, "T"],
+      ["Red", 2, "CT"],
+    ]);
+    expect(teams.map(({ side }) => flagTeamOf(side))).toEqual([0, 1]);
+    expect(flagTeamOf("SPECTATOR")).toBeNull();
+    expect(suitBar(["blue", "red"]).teams.map(({ name }) => name)).toEqual(["the blue team", "the red team"]);
+  });
+
+  it("drops the flag with G only while we carry it", () => {
+    const { suit } = previewSuit("flagMine", 0);
+    expect(carriedBy(suit.flags, 1)).toBe(1);
+    expect(carriedBy(suit.flags, 2)).toBeNull();
+    expect(carriedBy(null, 1)).toBeNull();
+    const keys = { menu: null, admin: null, voteKick: false };
+    expect(routeSuitKey("KeyG", true, { ...keys, carrying: true })).toEqual({ take: true, commands: ["dropflag"] });
+    expect(routeSuitKey("KeyG", true, { ...keys, carrying: false })).toEqual({ take: false });
+  });
+
+  it("says where both flags are to those who can't see the line", () => {
+    const { flags } = previewSuit("flagDown", 0).suit;
+    expect(flagPlace(flags!.flags[0], 0, nameOf)).toBe("blue flag: on the ground, 24 seconds left");
+    expect(flagPlace(flags!.flags[1], 1, nameOf)).toBe("red flag: Gordon has it");
   });
 });
 

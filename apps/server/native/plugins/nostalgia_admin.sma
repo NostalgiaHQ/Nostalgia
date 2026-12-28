@@ -78,7 +78,7 @@ public plugin_init()
 	register_concmd("oa_slap", "cmd_slap", ADMIN_ALL, "<userid> - slaps a player", 0)
 	register_concmd("oa_slay", "cmd_slay", ADMIN_ALL, "<userid> - slays a player", 0)
 #if defined HALFLIFE
-	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <hgrunt|scientist|SPEC> - moves a player to a team", 0)
+	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <team|SPEC> - moves a player to a team", 0)
 #else
 	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <T|CT|SPEC> - moves a player to a team", 0)
 	register_concmd("oa_restart", "cmd_restart", ADMIN_ALL, "- restarts the round", 0)
@@ -422,27 +422,30 @@ public cmd_slay(id)
 }
 
 #if defined HALFLIFE
-// Team Deathmatch's teams (hldm/launch.ts), by the models their players wear, and what players call them.
-new const HL_TEAMS[][] = { "hgrunt", "scientist" }
-new const HL_TEAM_NAMES[][] = { "the soldiers", "the scientists" }
+// The teams of Team Deathmatch and of Capture the Flag (hldm/modes.ts), and what players call them. A server has two of
+// them, in its mp_teamlist.
+new const HL_TEAMS[][] = { "hgrunt", "scientist", "blue", "red" }
+new const HL_TEAM_NAMES[][] = { "the soldiers", "the scientists", "the blue team", "the red team" }
 
 public cmd_team(id)
 {
 	new target = target_of(id, 1)
 	if (!target || !allowed(id, OA_TEAM, target))
 		return PLUGIN_HANDLED
-	new text[16], team = -1
+	new text[16], team = -1, list[64]
 	read_argv(2, text, charsmax(text))
+	get_cvar_string("mp_teamlist", list, charsmax(list))
 	for (new i = 0; i < sizeof(HL_TEAMS); i++)
-		if (equali(text, HL_TEAMS[i]))
+		if (equali(text, HL_TEAMS[i]) && containi(list, text) >= 0)
 			team = i
 	new bool:watch = bool:equali(text, "SPEC")
 	if (team < 0 && !watch) {
-		tell(id, "Move them to hgrunt, scientist or SPEC.")
+		replace_all(list, charsmax(list), ";", ", ")
+		tell(id, "Move them to %s or SPEC.", list)
 		return PLUGIN_HANDLED
 	}
 	if (team >= 0 && !get_cvar_num("mp_teamplay")) {
-		tell(id, "Only Team Deathmatch has teams.")
+		tell(id, "This mode has no teams.")
 		return PLUGIN_HANDLED
 	}
 	new bool:watching = pev(target, pev_iuser1) != 0, model[16]

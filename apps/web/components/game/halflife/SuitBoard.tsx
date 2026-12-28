@@ -1,6 +1,6 @@
 "use client";
 
-// The clock at the top of the suit's HUD (our place, or both teams' frags, around the time left) and the scoreboard,
+// The clock at the top of the suit's HUD (our place, or both teams' scores, around the time left) and the scoreboard,
 // which shows while Tab is held and once the match is over. Names and pings come from the game's player list, read
 // again each second.
 import { useEffect, useState } from "react";
@@ -36,13 +36,13 @@ function useBoard({ store, suit, players }: Props, flags = false) {
   }, [players, flags]);
   const state = useMatch(store, (s) => s);
   const own = useStore(suit, (s) => s);
-  return { board: board(info, state, own), numbers: own.numbers, round: own.round };
+  return { board: board(info, state, own), numbers: own.numbers, round: own.round, flags: own.flags };
 }
 
 const sideClass = ({ side }: Pick<BoardTeam, "side">) => (side === "T" ? css.t1 : side === "CT" ? css.t2 : undefined);
 
 export function SuitClock(props: Props) {
-  const { board: now, numbers, round } = useBoard(props);
+  const { board: now, numbers, round, flags } = useBoard(props);
   const { secondsLeft, fragLimit, teamplay } = numbers;
   const mine = standing(now);
   const [first, second] = now.teams;
@@ -70,7 +70,7 @@ export function SuitClock(props: Props) {
       {time}
       {mine && (
         <span>
-          {mine.frags} <small>{fragLimit > 0 ? `/ ${fragLimit}` : scoreWord({ round }, mine.frags)}</small>
+          {mine.frags} <small>{fragLimit > 0 ? `/ ${fragLimit}` : scoreWord({ round, flags }, mine.frags)}</small>
         </span>
       )}
     </div>
@@ -94,7 +94,7 @@ function PlayerRow({ row, place }: { row: Row; place: number }) {
 type BoardProps = Props & { serverName: string; map: string; command: (text: string) => void };
 
 export function SuitBoard({ serverName, map, command, ...props }: BoardProps) {
-  const { board: now, numbers, round } = useBoard(props, true);
+  const { board: now, numbers, round, flags } = useBoard(props, true);
   return (
     <section className={css.board} aria-label="Scoreboard">
       <h3>
@@ -110,7 +110,7 @@ export function SuitBoard({ serverName, map, command, ...props }: BoardProps) {
             <tr>
               <th aria-label="Place" />
               <th>Player</th>
-              <th>{round ? "Wins" : "Frags"}</th>
+              <th>{round ? "Wins" : flags ? "Points" : "Frags"}</th>
               <th>Deaths</th>
               <th>Ping</th>
             </tr>

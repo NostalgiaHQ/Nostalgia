@@ -45,6 +45,15 @@ so do people who join halfway.
 Hiding only helps for so long: after two minutes a radiation leak takes 2 health a second from everyone left, whatever
 armour they have. In our clients a lamp for each player glows under the clock and goes out as they fall.
 
+### Capture the Flag
+
+Two teams, blue and red. Take the other team's flag and bring it to your own, which has to be at home, and the first
+team with 10 captures wins. If you fall, the flag falls with you: a teammate can take it on, and the other team sends it
+home by touching it. Nobody comes for it? Then it goes home after 30 seconds.
+
+In our clients both flags move along a line between the bases under the clock, so you see how close a runner is. **G**
+throws the flag to a teammate. It is played on boot_camp, stalkyard and datacore, with the places from AG Mod X.
+
 ## Host a Half-Life Deathmatch server
 
 1. Start Nostalgia Game Server [with Docker](/host/#docker) or [as a desktop app](/downloads/).

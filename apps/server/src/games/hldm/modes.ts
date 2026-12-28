@@ -3,23 +3,38 @@ import type { GameMode } from '../../shared/modes.ts'
 import type { HldmRules } from './settings.ts'
 
 /** Each mode's `mp_teamplay`. The game reads it as a map starts, so a mode change takes a restart. */
-export const TEAMPLAY = { hlffa: 0, hltdm: 1, hlinstagib: 0, hllms: 0 } as const
+export const TEAMPLAY = { hlffa: 0, hltdm: 1, hlinstagib: 0, hllms: 0, hlctf: 1 } as const
 export type HldmMode = keyof typeof TEAMPLAY
+
+/**
+ * The two teams of a mode that has them, by the names the game knows them under (`mp_teamlist`). It takes a team's name
+ * for its players' model too: Capture the Flag's are no model, so everyone wears the game's own suit, in their team's
+ * colour.
+ */
+export const TEAM_IDS: Readonly<Partial<Record<HldmMode, readonly [string, string]>>> = {
+  hltdm: ['hgrunt', 'scientist'],
+  hlctf: ['blue', 'red']
+}
 
 /** The plugin that makes a mode, for those the game's own rules don't. A host doesn't switch it: the mode brings it. */
 export const MODE_PLUGINS: Readonly<Partial<Record<HldmMode, string>>> = {
   hlinstagib: 'nostalgia_instagib',
-  hllms: 'nostalgia_lastman'
+  hllms: 'nostalgia_lastman',
+  hlctf: 'nostalgia_ctf'
 }
 
 type Limits = Pick<HldmRules, 'frags' | 'minutes'>
 
-/** The limits a new server of each mode has. Last Man Standing counts the rounds a player wins, not kills. */
+/**
+ * The limits a new server of each mode has. `frags` is what a match is won by: in Last Man Standing the
+ * rounds a player wins, in Capture the Flag a team's captures, and kills in the others.
+ */
 export const LIMITS: Readonly<Record<HldmMode, Limits>> = {
   hlffa: { frags: 30, minutes: 15 },
   hltdm: { frags: 75, minutes: 20 },
   hlinstagib: { frags: 50, minutes: 15 },
-  hllms: { frags: 10, minutes: 30 }
+  hllms: { frags: 10, minutes: 30 },
+  hlctf: { frags: 10, minutes: 20 }
 }
 
 /** `rules` for a server that goes from one mode to another: a limit the host left as it came is the new mode's. */

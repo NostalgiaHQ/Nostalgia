@@ -17,8 +17,10 @@ import { optionCvars } from '../goldsrc/plugins.ts'
 import type { PluginSettings } from '../goldsrc/settings.ts'
 import { MODE_NAMES } from '../../shared/modes.ts'
 import { prepareBots } from './bots.ts'
+import { flagFiles, installFlags } from './flags.ts'
 import { BUNDLE_FOLDER, libraryName } from './library.ts'
 import { MODE_PLUGINS } from './modes.ts'
+import { pluginCvars } from './options.ts'
 import { catalog } from './plugins.ts'
 import type { HldmSettings } from './settings.ts'
 
@@ -40,17 +42,21 @@ export const required = (): string[] => [
   `${BUNDLE_FOLDER}/${libraryName()}`,
   ...catalog.map(plugin => pluginFile(plugin.id)),
   ...Object.values(MODE_PLUGINS).map(pluginFile),
-  ...announcerFiles(KILL_SOUNDS)
+  ...announcerFiles(KILL_SOUNDS),
+  ...flagFiles()
 ]
 
 /** Whether this bundle can run AMX Mod X on Half-Life. */
 export const available = (bundle: string | null): bundle is string => inBundle(bundle, required())
 
+/** What amxx.cfg is written from. */
+type Configured = PluginSettings & Pick<HldmSettings, 'mode' | 'rules'>
+
 /** amxx.cfg, which AMX Mod X runs on every map once its plugins have registered their variables. */
-export function writeAmxxConfig(root: string, { amxx, localAdmin }: PluginSettings): void {
+export function writeAmxxConfig(root: string, { amxx, localAdmin, mode, rules }: Configured): void {
   fs.writeFileSync(
     path.join(root, 'valve/addons/amxmodx/configs/amxx.cfg'),
-    [localAdminCvar(localAdmin), ...optionCvars(catalog, amxx), ''].join('\n')
+    [localAdminCvar(localAdmin), ...optionCvars(catalog, amxx), ...pluginCvars(rules, mode), ''].join('\n')
   )
 }
 
@@ -62,7 +68,7 @@ export function writeAmxxConfig(root: string, { amxx, localAdmin }: PluginSettin
 export function prepare(
   root: string,
   bundle: string | null,
-  settings: Pick<HldmSettings, 'mode' | 'amxx' | 'localAdmin' | 'bots' | 'slots'>,
+  settings: Pick<HldmSettings, 'mode' | 'rules' | 'amxx' | 'localAdmin' | 'bots' | 'slots'>,
   maps: readonly string[] = []
 ): { args: string[]; bots: boolean } {
   const { enabled } = settings.amxx
@@ -78,6 +84,7 @@ export function prepare(
   const addons = openAddons(root, bundle, 'valve', MODULES)
   installGamedata(addons, path.join(bundle, GAMEDATA))
   installAnnouncer(root, bundle, 'valve', KILL_SOUNDS)
+  if (settings.mode === 'hlctf') installFlags(root, bundle)
   writeMapList(addons, maps)
   writeAmxxConfig(root, settings)
   const plugins = [...(modePlugin ? [modePlugin] : []), ...settings.amxx.plugins]

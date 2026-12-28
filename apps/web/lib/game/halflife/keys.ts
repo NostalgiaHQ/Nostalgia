@@ -3,6 +3,7 @@
 //
 //   Tab (hold) scoreboard · Y and U our chat box · F2, or ~ for admins, the admin command bar
 //   K asks for a vote kick, while its button shows (dead, spectating or with the scoreboard up); it is voice otherwise
+//   G drops the flag we carry; it is the game's own otherwise
 //   1–0 pick in an open plugin menu · Esc closes it, or pauses when none is open · Shift+F or F8 the FPS counter
 import type { Role } from "../match/admin";
 import { digitOf, isFpsKey, type KeyResult } from "../match/keys";
@@ -10,12 +11,17 @@ import { keyAllowed } from "../match/menu";
 import type { Menu } from "../match/state";
 import { VOTE_KICK_COMMAND } from "../match/voteKick";
 
+/** Capture the Flag's command to let go of the flag (nostalgia_ctf.sma). */
+export const DROP_FLAG_COMMAND = "dropflag";
+
 export type SuitKeys = {
   menu: Menu | null;
   /** Our role on a server that runs Nostalgia Server's admins; null elsewhere. */
   admin: Role | null;
   /** The vote kick button shows, ready to press. */
   voteKick: boolean;
+  /** We carry a flag. */
+  carrying: boolean;
 };
 
 export type SuitKeyResult = Pick<
@@ -42,5 +48,6 @@ export function routeSuitKey(code: string, down: boolean, ctx: SuitKeys, shift =
   }
   if (code === "Escape") return { take: true, pause: true };
   if (code === "KeyK" && ctx.voteKick) return { take: true, commands: [VOTE_KICK_COMMAND] };
+  if (code === "KeyG" && ctx.carrying) return { take: true, commands: [DROP_FLAG_COMMAND] };
   return { take: false };
 }

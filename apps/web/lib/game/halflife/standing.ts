@@ -11,6 +11,7 @@ export type BoardTeam = {
   /** The team's name; "" for the one list where everyone plays alone. */
   name: string;
   side: TeamName;
+  /** What the team is ahead by: its players' frags, or in Capture the Flag its captures. */
   frags: number;
   rows: Row[];
 };
@@ -43,7 +44,8 @@ export function board(info: readonly PlayerInfo[], state: MatchState, suit: Suit
     // The two teams of the match show even while empty; others only with players.
     if (!own.length && i > 1) return [];
     const side = i === 0 ? "T" : i === 1 ? "CT" : "UNASSIGNED";
-    return [{ key, name: name ? teamWords(name) : "Joining", side, frags: fragsOf(own), rows: own }];
+    const frags = suit.flags?.score[i] ?? fragsOf(own);
+    return [{ key, name: name ? teamWords(name) : "Joining", side, frags, rows: own }];
   });
   return { teams, spectators };
 }
@@ -62,9 +64,9 @@ export function standing({ teams }: Board): { place: number; frags: number } | n
   return me ? { place: 1 + rows.filter((r) => r.frags > me.frags).length, frags: me.frags } : null;
 }
 
-/** What a mode counts as frags: kills, or in rounds the ones a player has won. */
-export const scoreWord = ({ round }: Pick<Suit, "round">, count: number): string =>
-  `${round ? "win" : "frag"}${count === 1 ? "" : "s"}`;
+/** What a mode counts as frags: kills, in rounds the ones a player has won, and with flags points for them as well. */
+export const scoreWord = ({ round, flags }: Pick<Suit, "round" | "flags">, count: number): string =>
+  `${round ? "win" : flags ? "point" : "frag"}${count === 1 ? "" : "s"}`;
 
 /** Time left as a clock shows it: "6:42", or "1:05:09" from an hour up. */
 export function clockText(seconds: number): string {

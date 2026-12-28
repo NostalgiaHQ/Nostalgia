@@ -48,6 +48,10 @@ Bmann_420, Dizzy and Hoboman. [Plugin thread](https://forums.alliedmods.net/show
 
 The host supplied 12 audio files in `sounds/misc`. Nostalgia Server includes copies with the plugin's expected filenames under `sounds/`. The remaining three cues came from the public [GameKill server sound directory](https://gamekill.cz/cstrike/sound/misc/). The files are [megakill.wav](https://gamekill.cz/cstrike/sound/misc/megakill.wav) (installed as `megakill9.wav`), [ludacrisskill.wav](https://gamekill.cz/cstrike/sound/misc/ludacrisskill.wav) and [wickedsick.wav](https://gamekill.cz/cstrike/sound/misc/wickedsick.wav). Their mono PCM samples are unchanged. Metadata was stripped. The mirror does not establish that the recordings match the original forum attachment. Replace files in this directory before building to customize the pack. Check rights to the supplied recordings before distributing a build.
 
+## Capture the Flag
+
+rtxA's [AG Mod X](https://github.com/rtxa/agmodx) at `03c94cc`, GPL v3 or later (`ctf/LICENSE.txt`). `plugins/nostalgia_ctf.sma` is made from its `agmodx_ctf.sma`, changed to run without the rest of AG Mod X; its header lists the changes. Three things in the original aren't carried over: a carrier killed by the map lost track of the flag before it was sent home, a flag could keep an old return timer, and the test for a dropped flag ignored which flag was asked about. `ctf/places` holds its files for three of the game's maps, with two class names corrected (`item_health`, `weapon_hornet`). `ctf/sounds` holds its nine announcer lines as they are; AG Mod X doesn't say who recorded them. Its flag model isn't used: ours is written by `build-flag-model.ts`. `checks/halflife_ctf` plays the mode on boot_camp.
+
 ## StatsX and CSX
 
 The AMX Mod X Development Team supplies StatsX, its language file, the CSX module and the CSStats ranking formula in the same pinned revision as the core. The build compiles both Pawn programs for 64-bit cells and places the score calculator in the data folder. CSX loads through `modules.ini`.
