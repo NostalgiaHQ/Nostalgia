@@ -62,13 +62,15 @@ export function Vitals({ store, suit }: { store: MatchStore; suit: Store<Suit> }
   const health = useMatch(store, (s) => s.hud.health);
   const armor = useMatch(store, (s) => s.hud.armor);
   const hidden = useStore(suit, (s) => (s.numbers.hidden & HIDE.health) !== 0);
+  // Radiation takes it, whatever is left.
+  const leaking = useStore(suit, (s) => s.round?.phase === "leak");
   return (
     <div className={css.dials}>
       {!hidden && (
         <>
           <Ring
             name="Health"
-            low={health <= LOW_HEALTH}
+            low={leaking || health <= LOW_HEALTH}
             dial={{ value: health, label: "Health", fill: Math.min(1, health / 100) }}
           />
           <Ring name="Suit" small dial={{ value: armor, label: "Suit", fill: Math.min(1, armor / 100) }} />

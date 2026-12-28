@@ -12,7 +12,7 @@ import { hldm } from '../src/games/hldm/game.ts'
 import { checkData, cycleFile, plan, refreshConfig } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
 import { ALL_MAPS, CLASSIC_MAPS } from '../src/games/hldm/maps.ts'
-import { formatLimit, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
+import { formatLimit, limitLabel, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
 import { catalog } from '../src/games/hldm/plugins.ts'
 import {
   begin,
@@ -88,6 +88,12 @@ test('settings are checked: the mode, the maps, the limits and the switches', ()
   assert.deepEqual(validate({ ...settings(), rules: undefined }).rules, rules, 'missing rules are the mode’s own')
   assert.equal(withMode(settings(), 'hltdm').game, 'hldm')
   assert.throws(() => withMode(settings(), 'q3tdm'), /Half-Life Deathmatch's modes/)
+})
+
+test('a server that changes mode gets its limits, but keeps one the host chose', () => {
+  const chosen = settings({ rules: { ...defaults('hlffa').rules, minutes: 45 } })
+  assert.partialDeepStrictEqual(withMode(chosen, 'hllms'), { mode: 'hllms', rules: { frags: 10, minutes: 45 } })
+  assert.partialDeepStrictEqual(withMode(withMode(settings(), 'hllms'), 'hlffa'), { rules: { frags: 30, minutes: 15 } })
 })
 
 test("Half-Life's files are in Counter-Strike's folder, wherever the host has it", () => {
@@ -212,12 +218,14 @@ test(
 )
 
 test(
-  'Instagib brings its plugin, which no host switches and no other mode loads',
+  'a mode brings its own plugin, which no host switches and no other mode loads',
   { skip: !build || !supported },
   () => {
     const { root, bundle } = withAmxx()
     const folder = gameFolder()
     const plugins = path.join(root, 'valve/addons/amxmodx/configs/plugins.ini')
+    plan(settings({ mode: 'hllms', folder }), root, bundle)
+    assert.equal(fs.readFileSync(plugins, 'utf8').split('\n')[0], 'nostalgia_lastman.amxx')
     plan(settings({ mode: 'hlinstagib', folder }), root, bundle)
     assert.equal(fs.readFileSync(plugins, 'utf8').split('\n')[0], 'nostalgia_instagib.amxx')
     assert.match(fs.readFileSync(path.join(root, 'valve/server.cfg'), 'utf8'), /^mp_teamplay 0$/m)
@@ -408,9 +416,12 @@ test("another game's server on the port isn't taken for this one's", () => {
 })
 
 test('the Rules section walks the limits in words, and friendly fire needs teams', () => {
-  assert.equal(formatLimit('frags', 0), 'No limit')
-  assert.equal(formatLimit('frags', 1), '1 frag')
-  assert.equal(formatLimit('minutes', 15), '15 min')
+  assert.equal(formatLimit('frags', 0, 'hlffa'), 'No limit')
+  assert.equal(formatLimit('frags', 1, 'hlffa'), '1 frag')
+  assert.equal(formatLimit('frags', 10, 'hllms'), '10 wins')
+  assert.equal(limitLabel('frags', 'hllms'), 'Win limit')
+  assert.equal(limitLabel('frags', 'hltdm'), 'Frag limit')
+  assert.equal(formatLimit('minutes', 15, 'hllms'), '15 min')
   assert.equal(stepLimit('frags', 30, 1), 40)
   assert.equal(stepLimit('frags', 33, -1), 30)
   assert.equal(stepLimit('minutes', 60, 1), 60)
@@ -419,4 +430,6 @@ test('the Rules section walks the limits in words, and friendly fire needs teams
   assert.ok(ruleUnused('weaponStay', 'hlinstagib'))
   assert.ok(ruleUnused('fallDamage', 'hlinstagib'))
   assert.equal(ruleUnused('flashlight', 'hlinstagib'), undefined)
+  assert.ok(ruleUnused('forceRespawn', 'hllms'))
+  assert.equal(ruleUnused('fallDamage', 'hllms'), undefined)
 })

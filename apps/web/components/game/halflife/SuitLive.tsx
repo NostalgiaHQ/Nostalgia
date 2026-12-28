@@ -1,7 +1,7 @@
 "use client";
 
 import type { SuitLink } from "@/lib/game/halflife/attach";
-import { board, clockText, ordinal, standing } from "@/lib/game/halflife/standing";
+import { board, clockText, ordinal, scoreWord, standing } from "@/lib/game/halflife/standing";
 import { useMatch, useStore } from "@/lib/game/match/useMatch";
 import menu from "../GameMenu.module.scss";
 
@@ -18,7 +18,7 @@ export function SuitLive({ link }: { link: Pick<SuitLink, "store" | "suit" | "pl
       {secondsLeft !== null && <b>{clockText(secondsLeft)}</b>}
       {mine && (
         <b>
-          {ordinal(mine.place)}, {mine.frags} {mine.frags === 1 ? "frag" : "frags"}
+          {ordinal(mine.place)}, {mine.frags} {scoreWord(suit, mine.frags)}
         </b>
       )}
       {state.hud.health > 0 && suit.numbers.observing === 0 && <b>{state.hud.health} HP</b>}

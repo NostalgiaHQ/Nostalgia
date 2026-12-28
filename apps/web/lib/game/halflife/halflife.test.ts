@@ -14,7 +14,8 @@ import { type HudNumbers, NO_NUMBERS, readNumbers, suitClient } from "./client";
 import { routeSuitKey, type SuitKeys } from "./keys";
 import { decodeSuit } from "./messages";
 import { previewSuit, SUIT_MOMENTS, SUIT_PLAYERS, type SuitMoment } from "./preview";
-import { board, clockText, matchLine, ordinal, standing } from "./standing";
+import { isOut, lampsOf, PHASES, ROUND_SLOTS, roundSays, roundSeconds, withRound } from "./round";
+import { board, clockText, matchLine, ordinal, scoreWord, standing } from "./standing";
 import {
   alive,
   chatDraft,
@@ -475,6 +476,106 @@ describe("the suit's keys", () => {
     expect(routeSuitKey("Tab", false, keys())).toEqual({ take: true, scoreboard: false });
     expect(routeSuitKey("KeyU", true, keys())).toEqual({ take: true, chat: "team" });
     expect(routeSuitKey("KeyF", true, keys(), true)).toEqual({ take: true, fps: true });
+  });
+});
+
+describe("Last Man Standing's rounds", () => {
+  /** What the server tells a player: the phase, its time in tenths, and who plays and lives, a bit each. */
+  const tell = (
+    m: ReturnType<typeof match>,
+    phase: (typeof PHASES)[number],
+    tenths: number,
+    playing = 0,
+    alive = 0,
+  ) => {
+    const half = (bits: number, upper: number) => short((bits >>> (16 * upper)) & 0xffff);
+    const say = (slot: number, value: number[]) => m.send("StatusValue", slot, value);
+    say(ROUND_SLOTS.tenths, short(tenths));
+    for (const upper of [0, 1]) {
+      say(ROUND_SLOTS.playing + upper, half(playing, upper));
+      say(ROUND_SLOTS.alive + upper, half(alive, upper));
+    }
+    say(ROUND_SLOTS.phase, short(PHASES.indexOf(phase)));
+    return m.suit.get().round!;
+  };
+
+  it("are none until a server speaks of them", () => {
+    const m = match();
+    m.send("StatusValue", RELOAD_SLOT, short(1000));
+    expect(m.suit.get().round).toBeNull();
+    expect(scoreWord(m.suit.get(), 1)).toBe("frag");
+    tell(m, "live", 0, 0b11, 0b11);
+    expect(scoreWord(m.suit.get(), 1)).toBe("win");
+    expect(scoreWord(m.suit.get(), 3)).toBe("wins");
+  });
+
+  it("has a lamp for each player, up to the thirty-second", () => {
+    const bits = 0x80018001 | 0;
+    const round = tell(match(), "live", 0, bits, bits & ~0x8000);
+    expect(lampsOf(round)).toEqual([
+      { player: 1, alive: true },
+      { player: 16, alive: false },
+      { player: 17, alive: true },
+      { player: 32, alive: true },
+    ]);
+    expect([1, 2, 16, 32].map((player) => isOut(round, player))).toEqual([false, false, true, false]);
+  });
+
+  it("marks who fell on the scoreboard, without calling them spectators", () => {
+    const m = match();
+    tell(m, "live", 0, 0b11111, 0b11101);
+    const { teams, spectators } = board(SUIT_PLAYERS, m.store.get(), m.suit.get());
+    expect(spectators).toEqual([]);
+    expect(teams[0]!.rows.filter((row) => row.dead).map((row) => row.name)).toEqual(["Barney"]);
+  });
+
+  it("keeps the round's time on the clock through the leak, and stops it at the end", () => {
+    const m = match();
+    const live = tell(m, "live", 475, 0b11, 0b11);
+    expect(roundSeconds(live, 1000)).toBe(47);
+    expect(roundSeconds(live, 1000 + 72_500)).toBe(120);
+    m.wait(72_500);
+    const leak = tell(m, "leak", 1200, 0b11, 0b11);
+    expect(roundSeconds(leak, 73_500 + 4000)).toBe(124);
+    m.wait(4000);
+    expect(roundSeconds(tell(m, "over", 1240, 0b11, 0b01), 200_000)).toBe(124);
+    expect(roundSeconds(tell(m, "countdown", 0, 0b11, 0b11), 200_000)).toBeNull();
+  });
+
+  it("says what goes on: the countdown, the leak for five seconds, and the winner", () => {
+    const m = match();
+    const words = {
+      me: 1,
+      nameOf: (player: number) => SUIT_PLAYERS.find((p) => p.index === player)?.name,
+      winsOf: () => 4,
+      limit: 10,
+    };
+    const says = (round: Parameters<typeof roundSays>[0], now: number) => roundSays(round, now, words);
+    const counting = tell(m, "countdown", 0, 0b11, 0b11);
+    expect([1000, 1999, 2001, 3999, 9000].map((now) => says(counting, now)?.title)).toEqual(["3", "3", "2", "1", "1"]);
+    expect(says(counting, 1000)?.text).toBe("2 players in this round");
+    expect(says(tell(m, "live", 0, 0b11, 0b11), 1000)).toBeNull();
+    const leak = tell(m, "leak", 1200, 0b11, 0b11);
+    expect(says(leak, 5999)).toMatchObject({ title: "Radiation leak", warn: true });
+    expect(says(leak, 6000)).toBeNull();
+    m.send("StatusValue", ROUND_SLOTS.winner, short(3));
+    expect(says(tell(m, "over", 1240), 1000)).toEqual({
+      title: "Gina is the last one standing",
+      text: "4 wins, first to 10",
+    });
+    m.send("StatusValue", ROUND_SLOTS.winner, short(1));
+    expect(says(m.suit.get().round!, 1000)?.title).toBe("You are the last one standing");
+    m.send("StatusValue", ROUND_SLOTS.winner, short(0));
+    expect(says(m.suit.get().round!, 1000)?.title).toBe("Nobody is left standing");
+  });
+
+  it("hears a death again without starting its phase anew", () => {
+    const m = match();
+    const since = tell(m, "leak", 1200, 0b111, 0b111).since;
+    m.wait(3000);
+    expect(tell(m, "leak", 1230, 0b111, 0b011).since).toBe(since);
+    const round = m.suit.get().round;
+    expect(withRound(round, 42, 1, 0)).toBe(round);
   });
 });
 

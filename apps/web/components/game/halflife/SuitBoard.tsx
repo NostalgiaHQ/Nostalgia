@@ -5,13 +5,23 @@
 // again each second.
 import { useEffect, useState } from "react";
 import type { PlayerInfo, PlayerSource } from "@/lib/game/engine/players";
-import { board, type BoardTeam, clockText, matchLine, ordinal, standing } from "@/lib/game/halflife/standing";
+import { roundSeconds } from "@/lib/game/halflife/round";
+import {
+  board,
+  type BoardTeam,
+  clockText,
+  matchLine,
+  ordinal,
+  scoreWord,
+  standing,
+} from "@/lib/game/halflife/standing";
 import type { Suit } from "@/lib/game/halflife/state";
 import { pingText, type Row } from "@/lib/game/match/scoreboard";
 import type { MatchStore, Store } from "@/lib/game/match/store";
 import { useMatch, useStore } from "@/lib/game/match/useMatch";
 import { PlayerName, ScoreboardFooter } from "../overlay/ScoreboardPlayers";
 import { VoteKick } from "../overlay/VoteKick";
+import { useNow } from "./SuitRound";
 import css from "./Suit.module.scss";
 
 type Props = { store: MatchStore; suit: Store<Suit>; players: PlayerSource | undefined };
@@ -26,17 +36,21 @@ function useBoard({ store, suit, players }: Props, flags = false) {
   }, [players, flags]);
   const state = useMatch(store, (s) => s);
   const own = useStore(suit, (s) => s);
-  return { board: board(info, state, own), numbers: own.numbers };
+  return { board: board(info, state, own), numbers: own.numbers, round: own.round };
 }
 
 const sideClass = ({ side }: Pick<BoardTeam, "side">) => (side === "T" ? css.t1 : side === "CT" ? css.t2 : undefined);
 
 export function SuitClock(props: Props) {
-  const { board: now, numbers } = useBoard(props);
+  const { board: now, numbers, round } = useBoard(props);
   const { secondsLeft, fragLimit, teamplay } = numbers;
   const mine = standing(now);
   const [first, second] = now.teams;
-  const time = secondsLeft === null ? null : <span>{clockText(secondsLeft)}</span>;
+  const at = useNow(round !== null);
+  // In a round, its own time: the match's stays on the scoreboard.
+  const seconds = round ? roundSeconds(round, at) : secondsLeft;
+  const time =
+    seconds === null ? null : <span data-warn={round?.phase === "leak" || undefined}>{clockText(seconds)}</span>;
   if (teamplay && first && second)
     return (
       <div className={css.clock}>
@@ -56,7 +70,7 @@ export function SuitClock(props: Props) {
       {time}
       {mine && (
         <span>
-          {mine.frags} <small>{fragLimit > 0 ? `/ ${fragLimit}` : mine.frags === 1 ? "frag" : "frags"}</small>
+          {mine.frags} <small>{fragLimit > 0 ? `/ ${fragLimit}` : scoreWord({ round }, mine.frags)}</small>
         </span>
       )}
     </div>
@@ -65,7 +79,7 @@ export function SuitClock(props: Props) {
 
 function PlayerRow({ row, place }: { row: Row; place: number }) {
   return (
-    <tr data-me={row.me || undefined}>
+    <tr data-me={row.me || undefined} data-dead={row.dead || undefined}>
       <td>{place}</td>
       <td>
         <PlayerName row={row} />
@@ -80,7 +94,7 @@ function PlayerRow({ row, place }: { row: Row; place: number }) {
 type BoardProps = Props & { serverName: string; map: string; command: (text: string) => void };
 
 export function SuitBoard({ serverName, map, command, ...props }: BoardProps) {
-  const { board: now, numbers } = useBoard(props, true);
+  const { board: now, numbers, round } = useBoard(props, true);
   return (
     <section className={css.board} aria-label="Scoreboard">
       <h3>
@@ -96,7 +110,7 @@ export function SuitBoard({ serverName, map, command, ...props }: BoardProps) {
             <tr>
               <th aria-label="Place" />
               <th>Player</th>
-              <th>Frags</th>
+              <th>{round ? "Wins" : "Frags"}</th>
               <th>Deaths</th>
               <th>Ping</th>
             </tr>

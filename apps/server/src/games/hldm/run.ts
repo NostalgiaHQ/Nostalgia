@@ -39,7 +39,8 @@ const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] Admins ready', 'nostalgia_admin'],
   ['[Nostalgia] Welcome plugin ready', 'welcome'],
   ['[Nostalgia] High ping kicker ready', 'ping_kicker'],
-  ['[Nostalgia] Instagib ready', 'nostalgia_instagib']
+  ['[Nostalgia] Instagib ready', 'nostalgia_instagib'],
+  ['[Nostalgia] Last Man Standing ready', 'nostalgia_lastman']
 ])
 
 export function heard(run: HldmRun, text: string): void {

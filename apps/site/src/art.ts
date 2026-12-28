@@ -5,6 +5,7 @@ import gungame from "../../server/src/assets/art/gungame.webp";
 import home from "../../server/src/assets/art/home.webp";
 import hlffa from "../../server/src/assets/art/hlffa.webp";
 import hlinstagib from "../../server/src/assets/art/hlinstagib.webp";
+import hllms from "../../server/src/assets/art/hllms.webp";
 import hltdm from "../../server/src/assets/art/hltdm.webp";
 import q3ctf from "../../server/src/assets/art/q3ctf.webp";
 import q3duel from "../../server/src/assets/art/q3duel.webp";
@@ -28,4 +29,5 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   hlffa: { src: hlffa, alt: "Survivors fighting outside a bunker in a red desert canyon" },
   hltdm: { src: hltdm, alt: "Soldiers and scientists fighting around a glowing green reactor" },
   hlinstagib: { src: hlinstagib, alt: "One straight beam from a tau cannon hitting a soldier in mid-air" },
+  hllms: { src: hllms, alt: "One survivor on their feet after a long fight" },
 };

@@ -161,7 +161,7 @@ describe("the list of every game", () => {
   };
 
   it("has Half-Life's servers with its own modes, off the list released clients check", () => {
-    expect(HLDM_MODES).toEqual(["hlffa", "hltdm", "hlinstagib"]);
+    expect(HLDM_MODES).toEqual(["hlffa", "hltdm", "hlinstagib", "hllms"]);
     for (const mode of HLDM_MODES) {
       const servers = [{ ...listed, game: "hldm", mode }];
       expect(ServerList.safeParse({ servers, generatedAt: 0 }).success).toBe(false);

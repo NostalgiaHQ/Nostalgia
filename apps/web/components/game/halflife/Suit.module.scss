@@ -336,6 +336,106 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
     opacity: 0.5;
   }
 
+  .clock [data-warn] {
+    color: $low;
+  }
+
+  // ---- A round's lamps, one a player, and its words ----
+  .lamps {
+    position: absolute;
+    inset-block-start: hud(56);
+    inset-inline-start: 50%;
+    display: flex;
+    gap: hud(6);
+    padding: hud(8) hud(16);
+    transform: translateX(-50%);
+    border-radius: hud(20);
+    background: rgb(20 12 0 / 60%);
+
+    i {
+      inline-size: hud(20);
+      block-size: hud(9);
+      border-radius: hud(2);
+      background: $amber;
+      box-shadow: 0 0 hud(7) rgb(255 150 0 / 70%);
+      transition:
+        background-color 0.25s,
+        box-shadow 0.25s;
+    }
+
+    i[data-me] {
+      background: #fff;
+      box-shadow: 0 0 hud(8) rgb(255 255 255 / 70%);
+    }
+
+    i[data-out] {
+      background: rgb(255 182 46 / 22%);
+      box-shadow: none;
+    }
+
+    i[data-me][data-out] {
+      background: rgb(255 255 255 / 30%);
+    }
+
+    &[data-many] {
+      gap: hud(4);
+
+      i {
+        inline-size: hud(8);
+      }
+    }
+  }
+
+  .bandUnder {
+    inset-block-start: hud(96);
+  }
+
+  .roundSays {
+    max-inline-size: 96cqw;
+    margin: 0;
+    padding: hud(10) hud(60);
+    background: linear-gradient(90deg, transparent, rgb(20 12 0 / 80%) 18% 82%, transparent);
+    font: 600 hud(18)/1.35 #{$letters};
+    font-variant-numeric: tabular-nums;
+    color: $pale;
+    text-align: center;
+    text-wrap: balance;
+
+    b {
+      display: block;
+      font-size: hud(34);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: $amber;
+    }
+
+    &[data-warn] b {
+      color: $low;
+    }
+  }
+
+  // Upright on a phone there is no room beside them: the kill feed starts under the lamps, and the words under that.
+  @container (max-width: 560px) {
+    .lamps ~ .feed ol {
+      inset-block-start: max(hud(90), var(--corner-taken, #{hud(90)}));
+    }
+
+    .bandUnder {
+      inset-block-start: hud(190);
+    }
+  }
+
+  @container (max-width: 560px) or (max-height: 460px) {
+    .roundSays {
+      padding-inline: hud(30);
+      font-size: hud(14);
+
+      b {
+        font-size: hud(23);
+      }
+    }
+  }
+
   // The kill feed as thin amber lines: no glass, only a shade under the names, and ours in white.
   .feed ol {
     inset-block-start: max(hud(58), var(--corner-taken, #{hud(58)}));
@@ -440,6 +540,11 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
     tr[data-me] td {
       background: rgb(255 182 46 / 18%);
       color: #fff;
+    }
+
+    // Out of the round.
+    tr[data-dead] td {
+      opacity: 0.55;
     }
   }
 

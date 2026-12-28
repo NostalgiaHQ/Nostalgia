@@ -38,6 +38,7 @@ it("shows Half-Life's modes under Half-Life's name", () => {
     image: "maps/reactor.webp",
   });
   expect(loadingArt("hlinstagib", "maps")).toMatchObject({ name: "Instagib", image: "maps/one-beam.webp" });
+  expect(loadingArt("hllms", "maps")).toMatchObject({ name: "Last Man Standing", image: "maps/last-one.webp" });
 });
 
 it("keeps the mode's words without a picture folder", () => {

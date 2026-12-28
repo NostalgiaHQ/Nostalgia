@@ -35,12 +35,13 @@ export const MODES: Record<ListedMode, string> = {
   hlffa: "Deathmatch",
   hltdm: "Team Deathmatch",
   hlinstagib: "Instagib",
+  hllms: "Last Man Standing",
   unknown: "Other mode",
 };
 const MODE_ORDER = Object.keys(MODES) as ListedMode[];
 
 const QUAKE3: readonly ListedMode[] = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] satisfies ListedQuake3Mode[];
-const HLDM: readonly ListedMode[] = ["hlffa", "hltdm", "hlinstagib"] satisfies ListedHldmMode[];
+const HLDM: readonly ListedMode[] = ["hlffa", "hltdm", "hlinstagib", "hllms"] satisfies ListedHldmMode[];
 
 /** A row's mode: its name, and for Quake III Arena which of the game's files a player needs. */
 export function modeText(server: Server): string {

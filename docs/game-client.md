@@ -628,6 +628,9 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 - **Instagib's ring** round the crosshair (`cannon.ts`, `SuitCannon.tsx`) closes as the tau cannon gets ready. The mode's
   plugin sends how long that takes (StatusValue slot 139), and the client says what is left (`native/cannon.cpp`). A shot
   shows at once, from the player's own prediction; the server's answer corrects it.
+- **Last Man Standing's rounds** (`round.ts`, `SuitRound.tsx`): a row of lamps under the clock, one a player, the round's own
+  time in the clock, and the countdown, the leak and the winner in words. The mode's plugin sends the phase, the time and
+  who is in the round and alive, as bits (StatusValue slots 140 to 147). Its wins come as the game's frags.
 - **Weapon pictures** are the game's own sprites in the suit's amber (`amber.ts`).
 - **Without a server:** `/dev/suit?moment=…` in development shows each moment of a match over a still picture.
 

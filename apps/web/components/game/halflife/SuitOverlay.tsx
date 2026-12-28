@@ -32,6 +32,7 @@ import { VoteKick } from "../overlay/VoteKick";
 import { CannonRing } from "./SuitCannon";
 import { SuitBoard, SuitClock } from "./SuitBoard";
 import { Ammunition, Vitals } from "./SuitDials";
+import { RoundLamps, RoundSays } from "./SuitRound";
 import { Pickups, WeaponStrip } from "./SuitWeapons";
 import { useLook } from "./useLook";
 import overlay from "../overlay/Overlay.module.scss";
@@ -58,6 +59,7 @@ type Props = {
 function Watching({ suit, players }: { suit: Store<Suit>; players: PlayerSource | undefined }) {
   const observing = useStore(suit, (s) => s.numbers.observing !== 0);
   const watched = useStore(suit, (s) => s.numbers.watched);
+  const rounds = useStore(suit, (s) => s.round !== null);
   const name = observing && watched ? players?.read().find((p) => p.index === watched)?.name : undefined;
   return (
     <span className={overlay.watchLabel} role="status">
@@ -69,7 +71,7 @@ function Watching({ suit, players }: { suit: Store<Suit>; players: PlayerSource 
       ) : observing ? (
         "Spectating"
       ) : (
-        "Press fire to come back"
+        <>{rounds ? "Out until the next round" : "Press fire to come back"}</>
       )}
     </span>
   );
@@ -85,6 +87,7 @@ export function SuitOverlay(props: Props) {
 
   const menu = useMatch(store, (s) => s.menu);
   const teamplay = useStore(suit, (s) => s.numbers.teamplay);
+  const rounds = useStore(suit, (s) => s.round !== null);
   const over = useStore(suit, (s) => s.numbers.intermission);
   const hidden = useStore(suit, (s) => (s.numbers.hidden & HIDE.all) !== 0);
   const health = useMatch(store, (s) => s.hud.health > 0);
@@ -181,8 +184,10 @@ export function SuitOverlay(props: Props) {
       {!hidden && (
         <div className={overlay.hud}>
           <SuitClock store={store} suit={suit} players={link.players} />
+          <RoundLamps suit={suit} me={me} />
           <AnnounceFlash store={store} />
-          <div className={`${overlay.band} ${overlay.bandLow}`}>
+          <div className={`${overlay.band} ${overlay.bandLow} ${rounds ? css.bandUnder : ""}`}>
+            {!scores && <RoundSays store={store} suit={suit} players={link.players} me={me} />}
             <NextMap store={store} base={pictures} />
             <FpsNote toggle={fpsToggle} />
             <Announcer store={store} players={link.players} />

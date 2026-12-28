@@ -54,6 +54,12 @@ new bool:g_Voter[MAX_PLAYERS + 1]
 new bool:g_Voted[MAX_PLAYERS + 1]
 new g_VoteMenu = -1
 
+#if defined HALFLIFE
+// Last Man Standing keeps the rounds a player has won as the game's frags, so there kills are counted here.
+new bool:g_FragsAreWins
+new g_Kills[MAX_PLAYERS + 1]
+#endif
+
 new g_RecordKind[RECORDS]
 new g_RecordKey[RECORDS][KEY_LEN]
 new g_RecordUntil[RECORDS]
@@ -66,6 +72,10 @@ public plugin_init()
 	register_clcmd("say /votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)
 	register_clcmd("say_team /votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)
 	g_MsgStatusValue = get_user_msgid("StatusValue")
+#if defined HALFLIFE
+	g_FragsAreWins = is_plugin_loaded("Last Man Standing") >= 0
+	register_event("DeathMsg", "counts_kill", "a")
+#endif
 	load_records()
 	set_task(1.0, "send_states", _, _, _, "b")
 }
@@ -78,6 +88,9 @@ public plugin_end()
 public client_putinserver(id)
 {
 	g_SentState[id] = -1
+#if defined HALFLIFE
+	g_Kills[id] = 0
+#endif
 }
 
 // A player voted off comes back only once their time is up.
@@ -158,6 +171,22 @@ vote_team(id)
 #endif
 }
 
+#if defined HALFLIFE
+public counts_kill()
+{
+	new killer = read_data(1)
+	if (killer >= 1 && killer <= MaxClients && killer != read_data(2)) g_Kills[killer]++
+}
+#endif
+
+kills_of(id)
+{
+#if defined HALFLIFE
+	if (g_FragsAreWins) return g_Kills[id]
+#endif
+	return get_user_frags(id)
+}
+
 state_of(id, &value)
 {
 	new team = vote_team(id)
@@ -171,7 +200,7 @@ state_of(id, &value)
 #else
 	new bool:mayAsk = team == 1 || team == 2, bool:alive = bool:is_user_alive(id)
 #endif
-	return vk_state(mayAsk, alive, get_user_frags(id), wait, g_Running, humans, targets, value)
+	return vk_state(mayAsk, alive, kills_of(id), wait, g_Running, humans, targets, value)
 }
 
 // The humans on a team, and those of them other than `id` who can be voted off.

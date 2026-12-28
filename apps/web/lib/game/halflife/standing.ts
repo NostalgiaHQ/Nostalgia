@@ -3,6 +3,7 @@ import type { PlayerInfo } from "../engine/players";
 import type { TeamName } from "../match/messages";
 import { byScore, type Row } from "../match/scoreboard";
 import type { MatchState } from "../match/state";
+import { isOut } from "./round";
 import { sideOf, type Suit, teamWords } from "./state";
 
 export type BoardTeam = {
@@ -26,7 +27,7 @@ export function board(info: readonly PlayerInfo[], state: MatchState, suit: Suit
     bomb: false,
     vip: false,
     ...state.players[i.index],
-    dead: false,
+    dead: isOut(suit.round, i.index),
     team: sideOf(suit, i.index),
     admin: !i.bot && (state.adminBadges & (1 << (i.index - 1))) !== 0,
   }));
@@ -60,6 +61,10 @@ export function standing({ teams }: Board): { place: number; frags: number } | n
   const me = rows.find((r) => r.me);
   return me ? { place: 1 + rows.filter((r) => r.frags > me.frags).length, frags: me.frags } : null;
 }
+
+/** What a mode counts as frags: kills, or in rounds the ones a player has won. */
+export const scoreWord = ({ round }: Pick<Suit, "round">, count: number): string =>
+  `${round ? "win" : "frag"}${count === 1 ? "" : "s"}`;
 
 /** Time left as a clock shows it: "6:42", or "1:05:09" from an hour up. */
 export function clockText(seconds: number): string {

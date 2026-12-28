@@ -36,6 +36,15 @@ Everyone has the tau cannon, and one hit from it kills. It never runs out, and t
 missed shot is the other player's chance. In our clients a ring round the crosshair closes as it gets ready. Hold the second trigger to charge it: the shot throws you back, and fired at
 the floor it lifts you to ledges no jump reaches. No fall hurts, and there is nothing on the map to pick up.
 
+### Last Man Standing
+
+Short rounds with one life each. Everyone starts with every weapon, full ammunition and full armour, and the last one
+alive wins the round. The first to 10 wins takes the match. If you fall you watch the others until the next round, and
+so do people who join halfway.
+
+Hiding only helps for so long: after two minutes a radiation leak takes 2 health a second from everyone left, whatever
+armour they have. In our clients a lamp for each player glows under the clock and goes out as they fall.
+
 ## Host a Half-Life Deathmatch server
 
 1. Start Nostalgia Game Server [with Docker](/host/#docker) or [as a desktop app](/downloads/).

@@ -442,6 +442,21 @@ test(
   }
 )
 
+test(
+  'Last Man Standing runs on Half-Life: rounds of one life, watching until the next, and radiation that ends a long one',
+  { skip, timeout: TIMEOUT + 15_000 },
+  async () => {
+    const run = await runGame(
+      'valve',
+      root =>
+        planHldm({ ...hldmDefaults('hllms'), map: 'crossfire', slots: 6, port: PORT, folder: GAME }, root, BUNDLE),
+      path.join(CHECKS, 'halflife_lastman')
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.halflife-lastman`, run.log)
+    assertChecks(run, modeProblems(run.log, 'Last Man Standing', '[Nostalgia] Last Man Standing ready'))
+  }
+)
+
 /** One of a Pawn source's number arrays, `new name[11] = {0,150,…}`, as numbers. */
 export function pawnArray(source: string, name: string): number[] {
   const found = new RegExp(String.raw`\b${name}\[\d*\]\s*=\s*\{([^}]*)\}`).exec(source)

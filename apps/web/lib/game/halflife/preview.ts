@@ -9,6 +9,7 @@ import { VOTE_KICK_SLOTS } from "../match/voteKick";
 import { RELOAD_SLOT } from "./cannon";
 import { type HudNumbers, NO_NUMBERS } from "./client";
 import type { AmmoKind, SuitMessage } from "./messages";
+import { type Phase, PHASES, ROUND_SLOTS } from "./round";
 import { applySuit, chatDraft, initialSuit, sideOf, type Suit, withDeath, withNumbers, withSides } from "./state";
 
 export const SUIT_MOMENTS = {
@@ -22,6 +23,12 @@ export const SUIT_MOMENTS = {
   teamScores: "Team scoreboard",
   shout: "Announcement",
   instagib: "Instagib",
+  countdown: "Last Man Standing: countdown",
+  round: "Last Man Standing: a round",
+  leak: "Last Man Standing: the leak",
+  roundOver: "Last Man Standing: the end",
+  roundWatch: "Last Man Standing: out",
+  roundScores: "Last Man Standing: scoreboard",
 } as const;
 export type SuitMoment = keyof typeof SUIT_MOMENTS;
 export const isSuitMoment = (value: unknown): value is SuitMoment =>
@@ -81,6 +88,16 @@ const WEAPONS: readonly [
 
 const bits = (...ids: number[]) => ids.reduce((all, id) => all | (1 << id), 1 << 31);
 
+/** The rounds' moments: the phase, how long it has gone on in tenths of a second, and who is alive, a bit each. */
+const ROUNDS: Readonly<Partial<Record<SuitMoment, { phase: Phase; tenths: number; alive: number }>>> = {
+  countdown: { phase: "countdown", tenths: 0, alive: 0b11111 },
+  round: { phase: "live", tenths: 480, alive: 0b01011 },
+  leak: { phase: "leak", tenths: 1210, alive: 0b00011 },
+  roundOver: { phase: "over", tenths: 960, alive: 0b00010 },
+  roundWatch: { phase: "live", tenths: 720, alive: 0b01010 },
+  roundScores: { phase: "live", tenths: 480, alive: 0b01011 },
+};
+
 const NUMBERS: Readonly<Record<SuitMoment, Partial<HudNumbers>>> = {
   play: {},
   team: { teamplay: true, fragLimit: 50 },
@@ -92,6 +109,12 @@ const NUMBERS: Readonly<Record<SuitMoment, Partial<HudNumbers>>> = {
   teamScores: { intermission: true, teamplay: true, fragLimit: 50 },
   shout: {},
   instagib: { fragLimit: 50, weaponBits: bits(1, 9) },
+  countdown: { fragLimit: 10 },
+  round: { fragLimit: 10 },
+  leak: { fragLimit: 10 },
+  roundOver: { fragLimit: 10 },
+  roundWatch: { fragLimit: 10, observing: 4, watched: 2 },
+  roundScores: { fragLimit: 10, intermission: true },
 };
 
 export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; match: MatchState } {
@@ -116,6 +139,17 @@ export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; matc
     // Just fired.
     suit = { ...suit, cannon: { from: now, until: now + 1000 } };
   }
+  const round = ROUNDS[moment];
+  if (round) {
+    const told = [
+      [ROUND_SLOTS.tenths, round.tenths],
+      [ROUND_SLOTS.playing, 0b11111],
+      [ROUND_SLOTS.alive, round.alive],
+      [ROUND_SLOTS.winner, round.phase === "over" ? 2 : 0],
+      [ROUND_SLOTS.phase, PHASES.indexOf(round.phase)],
+    ] as const;
+    for (const [index, value] of told) hear({ name: "StatusValue", data: { index, value } });
+  }
   hear({ name: "Flashlight", data: { on: moment === "play", battery: moment === "play" ? 64 : 100 } });
   if (suit.numbers.teamplay) {
     hear({ name: "TeamNames", data: { names: ["hgrunt", "scientist"] } });
@@ -130,8 +164,10 @@ export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; matc
   let match = initialState();
   const send = <N extends MessageName>(name: N, data: unknown) =>
     (match = apply(match, { name, data } as Parameters<typeof apply>[1], now));
-  for (const [index, frags, deaths] of SCORES) send("ScoreInfo", { player: index, frags, deaths, teamId: 0 });
-  send("Health", { health: moment === "down" ? 0 : moment === "watch" ? 1 : empty ? 14 : 72 });
+  // Rounds are won a few at a time.
+  for (const [index, frags, deaths] of SCORES)
+    send("ScoreInfo", { player: index, frags: round ? Math.floor(frags / 5) : frags, deaths, teamId: 0 });
+  send("Health", { health: moment === "down" ? 0 : suit.numbers.observing ? 1 : empty ? 14 : 72 });
   send("Battery", { armor: empty ? 0 : 45 });
   send("StatusValue", { index: ADMIN_SLOT, value: moment === "watch" ? 1 : 0 });
   send("StatusValue", { index: VOTE_KICK_SLOTS.state, value: 1 });

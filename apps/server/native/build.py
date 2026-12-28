@@ -173,7 +173,7 @@ def compile_native():
 # The plugins that run on Half-Life Deathmatch, each compiled for it with HALFLIFE defined: those Counter-Strike has
 # too, and Half-Life's own.
 SHARED_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
-HALFLIFE_ONLY = ['nostalgia_instagib']
+HALFLIFE_ONLY = ['nostalgia_instagib', 'nostalgia_lastman']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
 

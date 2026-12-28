@@ -126,9 +126,10 @@ describe("the server list", () => {
       { mode: "hlffa", count: 0 },
       { mode: "hltdm", count: 0 },
       { mode: "hlinstagib", count: 0 },
+      { mode: "hllms", count: 0 },
     ]);
     expect(modeChoices(all, { ...none, query: "night" }).map((c) => c.count)).toEqual([
-      1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ]);
   });
 

@@ -4,20 +4,13 @@ import { defaultBots, validateBots } from '../goldsrc/bots.ts'
 import { commonSettings } from '../settings.ts'
 import { hldm } from './game.ts'
 import { ALL_MAPS, startingMaps } from './maps.ts'
-import { type HldmMode, hldmMode, isHldmMode } from './modes.ts'
+import { type HldmMode, hldmMode, isHldmMode, LIMITS } from './modes.ts'
 import { type HldmLimit, LIMIT_LABELS, SWITCHES } from './options.ts'
 import { validateAmxx } from './plugins.ts'
 import type { HldmRules, HldmSettings } from './settings.ts'
 
 /** The most each limit can be; each may be 0, for none. */
 export const LIMIT_MAX: Readonly<Record<HldmLimit, number>> = { frags: 999, minutes: 180 }
-
-/** The limits a new server of each mode has. */
-const LIMITS: Readonly<Record<HldmMode, Pick<HldmRules, HldmLimit>>> = {
-  hlffa: { frags: 30, minutes: 15 },
-  hltdm: { frags: 75, minutes: 20 },
-  hlinstagib: { frags: 50, minutes: 15 }
-}
 
 /** A new server's rules: the game's own, but with the flashlight and with falls that hurt by their height. */
 export const defaultRules = (mode: HldmMode): HldmRules => ({

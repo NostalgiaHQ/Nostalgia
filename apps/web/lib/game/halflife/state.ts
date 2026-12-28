@@ -10,6 +10,7 @@ import { ammoWords, itemWords, weaponWords } from "./arsenal";
 import { type Cooldown, RELOAD_SLOT } from "./cannon";
 import { type HudNumbers, NO_NUMBERS } from "./client";
 import type { AmmoKind, SuitMessage } from "./messages";
+import { type Round, withRound } from "./round";
 
 export type Weapon = {
   id: number;
@@ -37,6 +38,8 @@ export type Suit = {
   reload: number;
   /** Its last wait, where a mode sets one. */
   cannon: Cooldown | null;
+  /** The round, in a mode of ours that has them. */
+  round: Round | null;
   pickups: readonly Pickup[];
   /** A team match's teams, by the names the server gives them, in its order. */
   teams: readonly string[];
@@ -53,6 +56,7 @@ export const initialSuit = (): Suit => ({
   light: { on: false, battery: 100 },
   reload: 0,
   cannon: null,
+  round: null,
   pickups: [],
   teams: [],
   teamOf: {},
@@ -109,7 +113,9 @@ export function applySuit(suit: Suit, message: SuitMessage, now: number): Suit {
       return withPickup(suit, { text: itemWords(message.data.item) }, now);
     case "StatusValue": {
       const { index, value } = message.data;
-      return index !== RELOAD_SLOT || suit.reload === value ? suit : { ...suit, reload: value };
+      if (index === RELOAD_SLOT) return suit.reload === value ? suit : { ...suit, reload: value };
+      const round = withRound(suit.round, index, value, now);
+      return round === suit.round ? suit : { ...suit, round };
     }
     case "Flashlight":
       return withLight(suit, message.data);
