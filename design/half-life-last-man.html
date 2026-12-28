@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Last Man Standing</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--fill:rgb(255 255 255 / 8%);--amber:#ffb62e;--pale:#ffd99a;--low:#ff6a4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,h3,p,ol,ul{margin:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-top:52px}
+h3{font-size:16px;font-weight:600}
+p{color:var(--soft);max-width:72ch}h1+p,h2+p{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 20px;margin-top:18px}
+.grid.small{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+figure{margin:0}figcaption{margin-top:10px;color:var(--soft)}figcaption h3{color:var(--ink)}
+button{font:500 14px/1 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 16px;cursor:pointer;margin-top:14px}
+button:hover{background:rgb(255 255 255 / 16%)}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tag{font-size:12px;font-weight:600;color:#17120a;background:var(--amber);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:1px}
+
+/* A picture with the words and the shade the server page lays over it. */
+.art{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0 / 60%),transparent 60%),linear-gradient(transparent 50%,rgb(0 0 0 / 70%))}
+.art div{position:absolute;left:5%;bottom:8%;z-index:1}.art b{display:block;font-size:clamp(24px,3vw,38px);line-height:1.1;letter-spacing:-.02em}
+.art span{color:var(--tone);font-weight:600}
+
+/* A set of rules, with one player's evening as a line: amber while playing, dark while watching. */
+.rule{padding:20px;border-radius:14px;background:#17181c;box-shadow:0 0 0 1px var(--line);height:100%}
+.rule p{margin-top:6px}
+.rule ul{padding-left:20px;margin-top:12px;color:var(--soft)}.rule li+li{margin-top:4px}
+.life{display:flex;gap:3px;height:16px;margin-top:16px}.life i{border-radius:3px;background:var(--amber);flex:var(--n) 0 0}.life i.out{background:#3b3a3f}
+.rule small{display:block;margin-top:6px;font-size:13px;color:#a9a9b3}
+
+/* The game. One designed pixel is 1/1280 of its width. */
+.game{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px var(--line);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.game>*{--u:calc(100cqw / 1280)}.game>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.clock{position:absolute;top:calc(12 * var(--u));left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:calc(20 * var(--u));padding:calc(10 * var(--u)) calc(36 * var(--u));background:radial-gradient(closest-side,rgb(20 12 0 / 78%),rgb(20 12 0 / 62%) 60%,transparent);color:var(--amber);font-weight:600;font-size:calc(24 * var(--u));line-height:1;white-space:nowrap}
+.clock small{font-size:calc(15 * var(--u))}
+.lamps{position:absolute;top:calc(54 * var(--u));left:50%;transform:translateX(-50%);display:flex;gap:calc(6 * var(--u));padding:calc(8 * var(--u)) calc(16 * var(--u));background:rgb(20 12 0 / 60%);border-radius:calc(20 * var(--u))}
+.lamps i{width:calc(20 * var(--u));height:calc(9 * var(--u));border-radius:calc(2 * var(--u));background:var(--amber);box-shadow:0 0 calc(7 * var(--u)) rgb(255 150 0 / 70%);transition:background .25s,box-shadow .25s}
+.lamps i.me{background:#fff;box-shadow:0 0 calc(8 * var(--u)) rgb(255 255 255 / 70%)}
+.lamps i.out{background:rgb(255 182 46 / 20%);box-shadow:none}
+.names{position:absolute;left:calc(22 * var(--u));top:calc(120 * var(--u));margin:0;padding:calc(10 * var(--u)) calc(30 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u));list-style:none;background:linear-gradient(90deg,rgb(20 12 0 / 72%) 60%,transparent);border-left:calc(2 * var(--u)) solid var(--amber);color:var(--pale);font-weight:600;font-size:calc(15 * var(--u));line-height:1.6}
+.names .me{color:#fff}.names .out{opacity:.45;text-decoration:line-through}
+.dials{position:absolute;left:calc(22 * var(--u));bottom:calc(16 * var(--u))}
+.dial{position:relative;width:calc(118 * var(--u));height:calc(118 * var(--u));border-radius:50%;background:radial-gradient(closest-side,rgb(20 12 0 / 74%) 70%,rgb(20 12 0 / 34%));color:var(--amber);display:grid;place-items:center;text-align:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:6}
+.dial .off{opacity:.22}.dial b{display:block;font-weight:600;font-size:calc(38 * var(--u));line-height:1}
+.dial small{display:block;font-size:calc(11 * var(--u));line-height:1.4;letter-spacing:.12em;font-weight:600;text-transform:uppercase}
+.warn{color:var(--low)}
+.say{position:absolute;left:50%;top:calc(150 * var(--u));transform:translateX(-50%);padding:calc(12 * var(--u)) calc(60 * var(--u));background:linear-gradient(90deg,transparent,rgb(20 12 0 / 80%) 18% 82%,transparent);color:var(--pale);font-weight:600;font-size:calc(20 * var(--u));line-height:1.35;text-align:center;white-space:nowrap}
+.say b{display:block;color:var(--amber);font-size:calc(38 * var(--u));line-height:1.15;letter-spacing:-.01em}
+.say.warn b{color:var(--low)}
+.mark{position:absolute;width:calc(26 * var(--u));height:calc(26 * var(--u));transform:translate(-50%,-50%);color:var(--low);filter:drop-shadow(0 0 calc(3 * var(--u)) #000)}
+.mark svg{width:100%;height:100%;fill:currentColor}.mark span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-weight:600;font-size:calc(14 * var(--u));color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
+
+.icons{display:flex;gap:18px;align-items:center;padding:20px;border-radius:14px;background:#17181c;box-shadow:0 0 0 1px var(--line)}
+.icons svg{shape-rendering:crispEdges;fill:#ffa81f}.icons svg:first-child{width:96px;height:96px}.icons svg:nth-child(2){width:32px;height:32px}.icons svg:nth-child(3){width:16px;height:16px}
+.icons .lit{fill:#fff1d6}.icons .dim{fill:#7d5a22}
+</style>
+</head>
+<body>
+<main>
+<h1>Last Man Standing for Half-Life</h1>
+<p>Everyone fights everyone, and whoever is alive at the end wins. Five things to pick: how it is played, what ends a round when people hide, how the screen shows who is left, the mode’s icon, and its picture.</p>
+<p><b>Picked on 28 December 2026: R1, E1, L2 and K1.</b> The picture is still open.</p>
+
+<h2>How it is played</h2>
+<p>The bar is one player’s ten minutes: amber while they play, dark while they watch.</p>
+<div class="grid small">
+  <figure><div class="rule"><h3>R1 · Short rounds, every weapon<span class="tag">Picked</span></h3>
+    <p>One life a round. Everyone starts with all weapons, full ammunition, 100 health and 100 armour. Nothing lies on the map.</p>
+    <div class="life"><i style="--n:9"></i><i class="out" style="--n:3"></i><i style="--n:5"></i><i class="out" style="--n:6"></i><i style="--n:13"></i><i style="--n:7"></i><i class="out" style="--n:4"></i><i style="--n:4"></i><i class="out" style="--n:7"></i><i style="--n:11"></i></div>
+    <small>Out for a minute or so, then back in.</small>
+    <ul><li>The last one alive scores a win. The first to 10 wins takes the match.</li><li>It is about aim and nerve, not about who knows where the weapons lie.</li></ul></div></figure>
+  <figure><div class="rule"><h3>R2 · One match, five lives</h3>
+    <p>The same start, but you come back at once until your five lives are gone. The last one with a life wins the match.</p>
+    <div class="life"><i style="--n:8"></i><i style="--n:6"></i><i style="--n:9"></i><i style="--n:5"></i><i style="--n:8"></i><i class="out" style="--n:33"></i></div>
+    <small>Whoever loses their lives first watches for many minutes.</small>
+    <ul><li>This is how Unreal Tournament had it.</li><li>Someone who joins late has to watch until the next map.</li></ul></div></figure>
+  <figure><div class="rule"><h3>R3 · Short rounds, find your weapons</h3>
+    <p>One life a round, with the crowbar and the pistol. Weapons, health and armour lie on the map once and don’t come back.</p>
+    <div class="life"><i style="--n:15"></i><i class="out" style="--n:8"></i><i style="--n:19"></i><i style="--n:6"></i><i class="out" style="--n:16"></i><i style="--n:12"></i></div>
+    <small>Rounds last longer, so the wait does too.</small>
+    <ul><li>A hunt, close to today’s battle royale.</li><li>Those who know the map win most rounds.</li></ul></div></figure>
+</div>
+
+<h2>When people hide</h2>
+<p>Staying hidden is the best way to win a mode like this, and those who are out have to wait for it. After two minutes something has to happen.</p>
+<div class="grid">
+  <figure><div class="game"><img src="half-life-last-man/game.jpg" alt="Half-Life’s crossfire, with the pistol in hand">
+    <div class="clock warn"><span>2:14</span></div>
+    <div class="say warn"><b>Radiation leak</b>Everyone loses health until one is left</div>
+    <div class="dials"><div class="dial warn"><svg viewBox="0 0 100 100"><circle class="off" cx="50" cy="50" r="45" pathLength="360" stroke-dasharray="270 90" transform="rotate(135 50 50)"/><circle cx="50" cy="50" r="45" pathLength="360" stroke-dasharray="105 255" transform="rotate(135 50 50)"/></svg><span><b data-hurt>39</b><small>Health</small></span></div></div></div>
+    <figcaption><h3>E1 · A radiation leak<span class="tag">Picked</span></h3>The Geiger counter starts to click and everyone alive loses 2 health a second, armour or not. Nobody can heal, so each round ends within three minutes, and whoever is healthiest has the edge.</figcaption></figure>
+  <figure><div class="game"><img src="half-life-last-man/game.jpg" alt="">
+    <div class="clock"><span>2:14</span></div>
+    <div class="say"><b>Nowhere to hide</b>Everyone alive is marked</div>
+    <div class="mark" style="left:62%;top:46%"><svg viewBox="0 0 10 10"><path d="M5 10 0 2h10z"/></svg><span>Gina</span></div>
+    <div class="mark" style="left:20%;top:63%"><svg viewBox="0 0 10 10"><path d="M5 10 0 2h10z"/></svg><span>Otis</span></div></div>
+    <figcaption><h3>E2 · Everyone is marked</h3>The living see each other through the walls. It gets people to move, but two who both wait can still wait. The marks show only in our own browser and desktop game.</figcaption></figure>
+  <figure><div class="game"><img src="half-life-last-man/game.jpg" alt="">
+    <div class="clock"><span>3:00</span></div>
+    <div class="say"><b>Nobody wins</b>The time is up</div></div>
+    <figcaption><h3>E3 · The round just ends</h3>At three minutes the round is a draw and the next one starts. Simple, but someone about to lose can hide on purpose to save the draw.</figcaption></figure>
+</div>
+
+<h2>Who is left</h2>
+<p>Eight players start, and one falls every second here. The button starts the round again.</p>
+<button id="again" type="button">Start the round again</button>
+<div class="grid">
+  <figure><div class="game round"><img src="half-life-last-man/game.jpg" alt="">
+    <div class="clock"><span>0:48</span><small data-left></small></div></div>
+    <figcaption><h3>L1 · A number beside the clock</h3>The calmest. It says how many, and nothing more.</figcaption></figure>
+  <figure><div class="game round"><img src="half-life-last-man/game.jpg" alt="">
+    <div class="clock"><span>0:48</span></div><div class="lamps" data-lamps></div></div>
+    <figcaption><h3>L2 · A row of lamps<span class="tag">Picked</span></h3>One lamp for each player, yours in white. A lamp goes out with each death, so you see it from the corner of your eye. With more than 16 players the lamps get narrower.</figcaption></figure>
+  <figure><div class="game round"><img src="half-life-last-man/game.jpg" alt="">
+    <div class="clock"><span>0:48</span></div><ul class="names" data-names></ul></div>
+    <figcaption><h3>L3 · The names</h3>You know exactly who you still have to beat. It takes the most room, and a full server fills the left side.</figcaption></figure>
+</div>
+
+<h2>The end of a round</h2>
+<p>The same with every pick: the winner’s name in the middle for five seconds, then a countdown of three and everyone starts again.</p>
+<div class="grid">
+  <figure><div class="game"><img src="half-life-last-man/game.jpg" alt="">
+    <div class="clock"><span>1:36</span></div><div class="say"><b>Gina is the last one standing</b>4 wins, first to 10</div></div></figure>
+  <figure><div class="game"><img src="half-life-last-man/game.jpg" alt="">
+    <div class="clock"><span>0:00</span></div><div class="say"><b>3</b>8 players in this round</div></div></figure>
+</div>
+
+<h2>The mode’s icon on the site</h2>
+<p>It stands beside the server’s name in the list, next to Deathmatch’s crowbar and Instagib’s crosshair.</p>
+<div class="grid small">
+  <figure><div class="icons" data-icon="one"></div><figcaption><h3>K1 · One stands<span class="tag">Picked</span></h3>One figure on its feet and two on the floor. It says the mode by itself.</figcaption></figure>
+  <figure><div class="icons" data-icon="crown"></div><figcaption><h3>K2 · The crown</h3>Clear at every size, but it could stand for any win.</figcaption></figure>
+  <figure><div class="icons" data-icon="lamps"></div><figcaption><h3>K3 · The last lamp</h3>Nine lamps, one still lit. It goes with the lamps on the screen.</figcaption></figure>
+</div>
+
+<!-- pictures -->
+</main>
+<script>
+const ICONS = {
+  one: '<path d="M7 1h3v3H7zM6 5h5v5H6zM6 10h2v4H6zM9 10h2v4H9zM4 5h1v4H4zM12 5h1v4h-1z"/><path class="dim" d="M0 13h2v2H0zM2 14h3v1H2zM14 13h2v2h-2zM12 14h2v1h-2z"/>',
+  crown: '<path d="M1 4h2v2H1zM3 6h2v2H3zM7 2h2v3H7zM6 5h4v3H6zM11 6h2v2h-2zM13 4h2v2h-2zM2 8h12v3H2zM2 12h12v2H2z"/><path class="lit" d="M7 9h2v1H7zM4 9h1v1H4zM11 9h1v1h-1z"/>',
+  lamps: '<path class="dim" d="M1 1h4v4H1zM6 1h4v4H6zM11 1h4v4h-4zM1 6h4v4H1zM11 6h4v4h-4zM1 11h4v4H1zM6 11h4v4H6zM11 11h4v4h-4z"/><path d="M6 6h4v4H6z"/><path class="lit" d="M7 7h2v2H7z"/>'
+}
+for (const box of document.querySelectorAll('[data-icon]'))
+  box.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true">'.concat(ICONS[box.dataset.icon], '</svg>').repeat(3)
+
+const NAMES = ['Gordon', 'Barney', 'Gina', 'Dr. Kleiner', 'Otis', 'Colette', 'Magnusson', 'Shephard']
+// The order they fall in; Gordon is you, and Gina wins.
+const FALL = [7, 3, 5, 1, 6, 0, 4]
+const lamps = document.querySelector('[data-lamps]'), names = document.querySelector('[data-names]'), left = document.querySelector('[data-left]')
+let down = 0
+function draw() {
+  const out = new Set(FALL.slice(0, down))
+  const kind = i => [i === 0 && 'me', out.has(i) && 'out'].filter(Boolean).join(' ')
+  lamps.innerHTML = NAMES.map((_, i) => `<i class="${kind(i)}"></i>`).join('')
+  names.innerHTML = NAMES.map((name, i) => `<li class="${kind(i)}">${name}</li>`).join('')
+  left.textContent = `${Math.max(1, NAMES.length - down)} left`
+}
+let timer
+function start() {
+  clearInterval(timer)
+  down = 0
+  draw()
+  timer = setInterval(() => { down = down < FALL.length + 2 ? down + 1 : 0; draw() }, 1000)
+}
+// With reduced motion the round stands still halfway.
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { down = 3; draw() } else start()
+document.querySelector('#again').addEventListener('click', start)
+</script>
+</body>
+</html>
