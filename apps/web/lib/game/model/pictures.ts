@@ -2,6 +2,7 @@
 // the game's own HUD pictures from its sprites (sprite.ts).
 // They come from any reader of game files by path: the engine's file system in a match (lib/game/match/attach.ts),
 // or the dev content server in the HUD preview. Each file is read and each picture drawn once.
+import type { GameMod } from "@nostalgia/protocol";
 import { decodeTga } from "../match/tga";
 import { parseModel, type StudioModel } from "./mdl";
 import { drawModel, type Look, type Picture } from "./picture";
@@ -17,9 +18,9 @@ export type Pictures = {
   model(look: ModelLook): Promise<string | undefined>;
   /**
    * One of the game's HUD pictures by its name in sprites/hud.txt ("d_ak47"), in white for <img>; undefined if the
-   * files lack it.
+   * files lack it. `list` names another of the game's lists, such as a Half-Life weapon's own ("weapon_gauss").
    */
-  hud(name: string): Promise<string | undefined>;
+  hud(name: string, list?: string): Promise<string | undefined>;
 };
 
 /** Reads a game file by its path under the game root ("cstrike/models/…"); undefined if it isn't there. */
@@ -27,6 +28,7 @@ export type FileReader = (path: string) => Promise<Uint8Array | undefined>;
 /** Turns drawn pixels into a URL for <img>. */
 export type Encoder = (picture: Picture) => Promise<string>;
 
+const HUD_LIST = /^\w{1,32}$/;
 const PLAYER_MODEL = /^[A-Za-z0-9_.-]{1,64}$/;
 
 /** The game path of a player model by the name players wear it under ("sas"), or undefined for a name we won't read. */
@@ -35,13 +37,13 @@ export function playerModelPath(name: string): string | undefined {
 }
 
 /** Pictures drawn from `read`, cached per path and look; a failure gives undefined, never an error. */
-export function picturesFrom(read: FileReader, encode: Encoder): Pictures {
+export function picturesFrom(read: FileReader, encode: Encoder, mod: GameMod = "cstrike"): Pictures {
   const images = new Map<string, Promise<string | undefined>>();
   const models = new Map<string, Promise<StudioModel | undefined>>();
   const drawn = new Map<string, Promise<string | undefined>>();
   const huds = new Map<string, Promise<string | undefined>>();
   const sprites = new Map<string, Promise<Sprite | undefined>>();
-  let hudList: Promise<ReadonlyMap<string, HudRect> | undefined> | undefined;
+  const hudLists = new Map<string, Promise<ReadonlyMap<string, HudRect> | undefined>>();
   const quietly = async <T>(work: () => Promise<T | undefined>): Promise<T | undefined> => {
     try {
       return await work();
@@ -64,12 +66,23 @@ export function picturesFrom(read: FileReader, encode: Encoder): Pictures {
     let sprite = sprites.get(name);
     if (!sprite) {
       sprite = quietly(async () => {
-        const bytes = await read(`cstrike/sprites/${name}.spr`);
+        const bytes = await read(`${mod}/sprites/${name}.spr`);
         return bytes && parseSprite(bytes);
       });
       sprites.set(name, sprite);
     }
     return sprite;
+  };
+  const loadHudList = (name: string) => {
+    let list = hudLists.get(name);
+    if (!list) {
+      list = quietly(async () => {
+        const bytes = HUD_LIST.test(name) ? await read(`${mod}/sprites/${name}.txt`) : undefined;
+        return bytes && parseHudList(new TextDecoder().decode(bytes));
+      });
+      hudLists.set(name, list);
+    }
+    return list;
   };
   return {
     image(path) {
@@ -98,19 +111,16 @@ export function picturesFrom(read: FileReader, encode: Encoder): Pictures {
       }
       return url;
     },
-    hud(name) {
-      let url = huds.get(name);
+    hud(name, list = "hud") {
+      const key = `${list}/${name}`;
+      let url = huds.get(key);
       if (!url) {
         url = quietly(async () => {
-          hudList ??= quietly(async () => {
-            const bytes = await read("cstrike/sprites/hud.txt");
-            return bytes && parseHudList(new TextDecoder().decode(bytes));
-          });
-          const rect = (await hudList)?.get(name);
+          const rect = (await loadHudList(list))?.get(name);
           const sprite = rect && (await loadSprite(rect.sprite));
           return sprite && encode(spriteMask(sprite, rect));
         });
-        huds.set(name, url);
+        huds.set(key, url);
       }
       return url;
     },

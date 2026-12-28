@@ -60,6 +60,8 @@ type Props = {
   onPick: (item: MenuPick) => void;
   /** The match, for the live line and the admin bar; none before the game's own screens attach. */
   store?: MatchStore;
+  /** Half-Life's own live line, in place of Counter-Strike's. */
+  live?: ReactNode;
   /** The picture as set now; the Picture item is offered with `onPicture`, which changes it in the running game. */
   picture?: Picture;
   onPicture?: (picture: Picture) => void;
@@ -156,6 +158,7 @@ export function GameMenu({
   fullscreenKeys,
   onPick,
   store,
+  live,
   picture,
   onPicture,
   back,
@@ -327,7 +330,7 @@ export function GameMenu({
   return (
     <div className={`glass ${css.cover}`}>
       <section ref={root} className={css.menu} role="dialog" aria-modal="true" aria-label={`Menu: ${server}`}>
-        {store && <LiveLine store={store} />}
+        {live ?? (store && <LiveLine store={store} />)}
         <h2 className={css.who}>
           <b>{server}</b> <span>{map}</span>
         </h2>

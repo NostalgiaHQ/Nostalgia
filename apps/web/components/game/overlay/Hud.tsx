@@ -9,23 +9,19 @@
 // centre notices, beside what each is about (Notices), and the game's planting and defusing bar, as the bomb's keypad
 // under the crosshair (Keypad). On Zombie Plague servers the strip, health and money give way to ZombieHud's parts; on
 // GunGame and CSDM servers the strip and money to ModeHud's.
-import { mapPicture } from "@nostalgia/protocol/maps";
 import type { RadarPicture } from "@nostalgia/protocol/radar";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment } from "react";
 import type { FrameCounter } from "@/lib/game/engine/frames";
 import type { PlayerSource } from "@/lib/game/engine/players";
 import type { ViewSource } from "@/lib/game/engine/view";
 import type { Pictures } from "@/lib/game/model/pictures";
 import { aliveCount, pips, type Side } from "@/lib/game/match/alive";
 import { playing, XP_SHOW_MS, type MatchState, type XpGain } from "@/lib/game/match/state";
-import { formatStatus } from "@/lib/game/match/statusBar";
 import { RACES, type War3Status, xpNote, xpScenes } from "@/lib/game/match/war3";
 import type { MatchStore } from "@/lib/game/match/store";
-import { MAP_TILE_MS } from "@/lib/game/match/rotation";
 import { useMatch } from "@/lib/game/match/useMatch";
-import { VOTE_KICK_COMMAND, voteKickButton } from "@/lib/game/match/voteKick";
 import { watching } from "@/lib/game/match/watching";
-import { BombIcon, CartIcon, DefuserIcon, KickIcon } from "./icons";
+import { BombIcon, CartIcon, DefuserIcon } from "./icons";
 import { ItemIcon } from "./war3Icons";
 import { ActionSlots, alertContent, RaceFace, XpCut } from "./War3Hud";
 import { AdminHint } from "./AdminHint";
@@ -43,11 +39,14 @@ import { RoundEnd } from "./RoundEnd";
 import { useCountUp } from "./useCountUp";
 import { useShowing } from "./useShowing";
 import { KillFeed } from "./KillFeed";
+import { NextMap } from "./NextMap";
 import { Notice, useNotice } from "./Notices";
 import { AmmoPacks, WatchedZombieVitals, ZombieBanner, ZombieMeter, ZombieVignette, ZombieVitals } from "./ZombieHud";
 import { BackIn, CsdmStrip, GunGamePop, GunGameStrip, LevelCard, ProtectedTag } from "./ModeHud";
 import { slideAnnouncements } from "./slideAnnouncements";
+import { StatusLine } from "./StatusLine";
 import { teamClass } from "./teams";
+import { VoteKick } from "./VoteKick";
 import css from "./Overlay.module.scss";
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -122,33 +121,6 @@ function Flags({ store }: { store: MatchStore }) {
           {bomb === "in-zone" ? "PLANT HERE" : "BOMB"}
         </span>
       )}
-    </div>
-  );
-}
-
-/** The server's status line: CS's target ID, or a plugin's text such as War3FT's race and XP. */
-function StatusLine({ store, players }: { store: MatchStore; players: PlayerSource | undefined }) {
-  const status = useMatch(store, (s) => s.status);
-  const roster = useMatch(store, (s) => s.players);
-  let info: ReturnType<PlayerSource["read"]> | undefined;
-  const nameOf = (index: number) => (info ??= players?.read() ?? []).find((p) => p.index === index)?.name;
-  const lines = Object.keys(status.lines)
-    .map(Number)
-    .sort((a, b) => a - b)
-    .map((n) => formatStatus(status.lines[n] ?? "", status.values, nameOf))
-    .filter((segments) => segments.length > 0);
-  if (lines.length === 0) return null;
-  return (
-    <div className={css.status}>
-      {lines.map((segments, n) => (
-        <p key={n}>
-          {segments.map((s, i) => (
-            <span key={i} className={s.player === undefined ? undefined : teamClass(roster[s.player]?.team)}>
-              {s.text}
-            </span>
-          ))}
-        </p>
-      ))}
     </div>
   );
 }
@@ -291,37 +263,6 @@ function WatchedWar3({ store, portraits }: { store: MatchStore; portraits: strin
   return <War3Panel war3={war3} ultimate={null} portraits={portraits} />;
 }
 
-/**
- * Nostalgia Server's vote kick, just above the spectator bar (lib/game/match/voteKick.ts): pressed, or K, while the server
- * allows it; otherwise it says why not, with a wait counting down.
- */
-function VoteKick({ store, command }: { store: MatchStore; command: (text: string) => void }) {
-  const voteKick = useMatch(store, (s) => s.voteKick);
-  const [now, setNow] = useState(() => Date.now());
-  const waiting = voteKick?.state === "wait";
-  useEffect(() => {
-    if (!waiting) return;
-    const tick = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(tick);
-  }, [waiting]);
-  // A wait that came after the last tick counts from when it came.
-  const button = voteKickButton(voteKick, Math.max(now, voteKick?.at ?? 0));
-  if (!button) return null;
-  return (
-    <button
-      type="button"
-      className={`${css.voteKick} ${button.ready ? css.voteKickReady : ""}`}
-      disabled={!button.ready}
-      onClick={() => command(VOTE_KICK_COMMAND)}
-      aria-keyshortcuts="K"
-      title={button.ready ? "Ask your team to vote a teammate off (K)" : `Vote kick: ${button.reason}`}
-    >
-      <KickIcon />
-      Vote kick{button.ready ? <kbd>K</kbd> : <small>{button.reason}</small>}
-    </button>
-  );
-}
-
 type WatchProps = {
   store: MatchStore;
   me: number | null;
@@ -411,23 +352,6 @@ function RadarCorner({
   const show = useRadarTv(store, me, tv);
   if (show && tv) return <RadarTv show={show} setup={tv} />;
   return alive ? <Radar store={store} me={me} view={view} picture={picture} map={tv?.map} /> : null;
-}
-
-/** The next map under the clock (design/last-round.html, A), then one line until the change. */
-function NextMap({ store, base }: { store: MatchStore; base?: string }) {
-  const notice = useMatch(store, (s) => s.rotation);
-  const expanded = useShowing(notice?.at ?? null, MAP_TILE_MS);
-  if (!notice) return null;
-  const picture = expanded && base !== undefined && mapPicture(notice.map, "thumb", base);
-  return (
-    <div className={css.nextMap} data-expanded={expanded} role="status">
-      {picture && <span style={{ backgroundImage: `url("${picture.src}")` }} />}
-      <div>
-        <strong>{notice.lastRound ? "Last round" : "Changing soon"}</strong>
-        {expanded ? "Next map" : "Next"} <b>{notice.map}</b>
-      </div>
-    </div>
-  );
 }
 
 type HudProps = {

@@ -20,7 +20,16 @@ import { applyGunGameScore, isGunGameScore, type GunGameRoster } from "./gungame
 import { applyCsdmSlot, type Csdm, isCsdmSlot } from "./csdm";
 import { type ProgressBar, withBarTime } from "./keypad";
 
-export type Player = { team: TeamName; frags: number; deaths: number; dead: boolean; bomb: boolean; vip: boolean };
+export type Player = {
+  team: TeamName;
+  frags: number;
+  deaths: number;
+  dead: boolean;
+  bomb: boolean;
+  vip: boolean;
+  /** Half-Life's: the team's name for a player to read, "" where everyone plays alone. `team` is then T for ours. */
+  squad?: string;
+};
 
 // nostalgia_warmup.sma sends seconds left, then -1 at the first live freeze time.
 export const WARMUP_SLOT = 138;
@@ -152,7 +161,7 @@ export type Spectator = {
 };
 
 /** Deaths kept for the feed; it shows the last few of them. */
-const KILLS_KEPT = 8;
+export const KILLS_KEPT = 8;
 
 export const initialState = (): MatchState => ({
   hud: {

@@ -19,7 +19,10 @@ type AdminHintProps = {
 
 export function AdminHint({ store, me, barOpen, onOpen }: AdminHintProps) {
   const show = useMatch(store, (s) => showAdminHint(s, me, barOpen));
-  if (!show) return null;
+  return show ? <AdminHintCard onOpen={onOpen} /> : null;
+}
+
+export function AdminHintCard({ onOpen }: Pick<AdminHintProps, "onOpen">) {
   return (
     <button type="button" className={css.hint} onClick={onOpen} aria-keyshortcuts="` F2">
       <ShieldIcon />

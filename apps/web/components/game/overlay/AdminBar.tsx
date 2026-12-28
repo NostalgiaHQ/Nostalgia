@@ -9,6 +9,7 @@ import {
   type Bar,
   type BarItem,
   type BarStep,
+  type BarGame,
   barView,
   type BarView,
   choose,
@@ -28,10 +29,10 @@ import { teamClass } from "./teams";
 import css from "./AdminBar.module.scss";
 
 /** What the bar shows now: the plugin's lists, with names from the client and teams and kills from the scoreboard. */
-export function useBarView(store: MatchStore, players: PlayerSource | undefined): BarView {
+export function useBarView(store: MatchStore, players: PlayerSource | undefined, game?: BarGame): BarView {
   const admin = useMatch(store, (s) => s.admin);
   const scores = useMatch(store, (s) => s.players);
-  return barView(admin, players?.read() ?? [], scores);
+  return barView(admin, players?.read() ?? [], scores, game);
 }
 
 /** The label with the part the search found in bold. */
@@ -119,12 +120,14 @@ type Props = {
   store: MatchStore;
   players: PlayerSource | undefined;
   bar: Bar;
+  /** What the bar offers on this game; Counter-Strike's by default. */
+  game?: BarGame;
   /** A click, a hover or the box's typing: the bar after it, and any commands to run. */
   onStep: (step: BarStep) => void;
 };
 
-export function AdminBar({ store, players, bar, onStep }: Props) {
-  const view = useBarView(store, players);
+export function AdminBar({ store, players, bar, game, onStep }: Props) {
+  const view = useBarView(store, players, game);
   const items = itemsOf(bar, view);
   const selected = selectedOf(bar, items);
   const title = titleOf(bar, view);

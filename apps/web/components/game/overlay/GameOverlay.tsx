@@ -9,11 +9,8 @@
 // (War3Shop), and middle click is the ultimate (design/war3-shop-races.html).
 import type { RadarPicture } from "@nostalgia/protocol/radar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LIST_COMMAND } from "@/lib/game/match/admin";
-import { type Bar, barKey, type BarStep, barView, CLOSED_BAR, openBar } from "@/lib/game/match/adminBar";
 import type { MatchLink } from "@/lib/game/match/attach";
 import { type BuyTeam, DEFAULT_RULES } from "@/lib/game/match/buy";
-import { type ChatAudience, chatBoxKey, sayCommand } from "@/lib/game/match/chatBox";
 import {
   gunsCommand,
   type Loadout,
@@ -42,7 +39,10 @@ import { RacePicker } from "./RacePicker";
 import { RadioCard } from "./RadioCard";
 import type { TvSetup } from "./RadarTv";
 import { Scoreboard } from "./Scoreboard";
+import { useAdminBar } from "./useAdminBar";
+import { useChatBox } from "./useChatBox";
 import { useHudSize } from "./useHudSize";
+import { useMe } from "./useMe";
 import { useShowing } from "./useShowing";
 import { War3ShopAlone } from "./War3Shop";
 import { ZombieShop } from "./ZombieShop";
@@ -73,27 +73,6 @@ type Props = {
   /** The page's pictures folder (the map pictures'), where War3FT's race portraits are; without it, race emblems. */
   portraits?: string;
 };
-
-/** Our player index, from the game's player list; it doesn't change while connected. */
-function useMe(link: MatchLink): number | null {
-  const [me, setMe] = useState<number | null>(null);
-  useEffect(() => {
-    if (me !== null || !link.players) return;
-    const look = () => {
-      const index = link.players?.read().find((p) => p.me)?.index;
-      if (index) setMe(index);
-    };
-    look();
-    const retry = setInterval(look, 1000);
-    return () => clearInterval(retry);
-  }, [link, me]);
-  return me;
-}
-
-/** How often the open admin bar asks for its lists again, for players who come and go. */
-const LIST_EVERY_MS = 4000;
-/** How long after an action the bar asks again, for the change it made (a bot more, a player moved). */
-const LIST_AFTER_MS = 600;
 
 export function GameOverlay({
   link,
@@ -155,16 +134,10 @@ export function GameOverlay({
   // Nostalgia Server's admins: F2 opens the command bar on servers that run them, and ~ does for admins (adminBar.ts).
   const hasAdmins = useMatch(store, (s) => s.admin !== null);
   const role = useMatch(store, (s) => s.admin?.role ?? "none");
-  const [bar, setBar] = useState<Bar>(CLOSED_BAR);
-  // The bar as the key handler last left it, ahead of the next render.
-  const barRef = useRef(bar);
   const [scores, setScores] = useState(false);
   const [buy, setBuy] = useState<KeyContext["buy"]>({ open: false, first: null });
   // The look the skin step shows large (0–3).
   const [preview, setPreview] = useState(0);
-  // The chat box, while open: whom it says to and what's typed. The key handler reads both through a ref.
-  const [chat, setChat] = useState<{ audience: ChatAudience; text: string } | null>(null);
-  const chatRef = useRef(chat);
 
   // CSDM: the loadout screen while open, and the spawn whose quick bar was put away. The plugin keeps our guns for the
   // visit once told (`told`), so it's told only on the first spawn and when they change.
@@ -210,8 +183,8 @@ export function GameOverlay({
   };
   const csdmRef = useRef({ spawns: csdm?.spawns ?? 0, onGuns });
   csdmRef.current = { spawns: csdm?.spawns ?? 0, onGuns };
-  const pauseRef = useRef({ paused, onPause, onResume });
-  pauseRef.current = { paused, onPause, onResume };
+  const pauseRef = useRef({ paused, onPause });
+  pauseRef.current = { paused, onPause };
   // The FPS counter's last toggle, for its note; the key handler reads the counter's state through a ref.
   const [fpsToggle, setFpsToggle] = useState<FpsToggle | null>(null);
   const fpsRef = useRef({ fps, onFps });
@@ -219,34 +192,21 @@ export function GameOverlay({
 
   const run = useCallback((commands: readonly string[]) => commands.forEach((c) => link.command(c)), [link]);
 
-  const step = useCallback(
-    (next: BarStep) => {
-      const was = barRef.current;
-      barRef.current = next.bar;
-      setBar(next.bar);
-      if (next.commands?.length) {
-        run(next.commands);
-        if (next.bar.open) setTimeout(() => link.command(LIST_COMMAND), LIST_AFTER_MS);
-      }
-      if (was.open && !next.bar.open) pauseRef.current.onResume();
+  const {
+    bar,
+    step,
+    open: openAdmin,
+    onKey: onAdminKey,
+  } = useAdminBar({
+    link,
+    adminAsk,
+    onOpen: () => {
+      setScores(false);
+      setBuy((b) => (b.open ? { open: false, first: null } : b));
     },
-    [link, run],
-  );
-
-  const toChat = useCallback((next: { audience: ChatAudience; text: string } | null) => {
-    const was = chatRef.current;
-    chatRef.current = next;
-    setChat(next);
-    if (was && !next) pauseRef.current.onResume();
-  }, []);
-
-  const openAdmin = useCallback(() => {
-    const role = store.get().admin?.role ?? "none";
-    step({ bar: openBar(barRef.current, role), take: true });
-    setScores(false);
-    setBuy((b) => (b.open ? { open: false, first: null } : b));
-    if (role !== "none") link.command(LIST_COMMAND);
-  }, [link, step, store]);
+    onResume,
+  });
+  const { chat, open: openChat, type: typeChat, onKey: onChatKey } = useChatBox(link.command, paused, onResume);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -266,46 +226,7 @@ export function GameOverlay({
         }
         return;
       }
-      if (barRef.current.open) {
-        // Key ups go on to the game, so a key held as the bar opened is let go.
-        if (e.type === "keyup") return;
-        e.stopImmediatePropagation();
-        if (e.type !== "keydown") return;
-        const box = e.target instanceof HTMLInputElement ? e.target : null;
-        const s = store.get();
-        const next = barKey(
-          barRef.current,
-          { code, key: e.key, shift: e.shiftKey, caretAtEnd: !box || box.selectionEnd === box.value.length },
-          barView(s.admin, link.players?.read() ?? [], s.players),
-        );
-        // Keys the bar doesn't take type in its box.
-        if (next.take) e.preventDefault();
-        // A key held down acts once: one kick, one level.
-        const acts =
-          next.commands !== undefined || !next.bar.open || next.bar.stack.length !== barRef.current.stack.length;
-        if (e.repeat && acts) return;
-        step(next);
-        return;
-      }
-      const box = chatRef.current;
-      if (box) {
-        // Key ups go on to the game, so a key held as the box opened is let go; the rest type in the box.
-        if (e.type === "keyup") return;
-        e.stopImmediatePropagation();
-        if (e.type !== "keydown") return;
-        // While an input method composes a word, its Enter picks the word.
-        const action = e.isComposing ? "type" : chatBoxKey(e.code);
-        if (action === "type") return;
-        e.preventDefault();
-        if (e.repeat) return;
-        if (action === "switch") toChat({ ...box, audience: box.audience === "all" ? "team" : "all" });
-        else {
-          const say = action === "send" ? sayCommand(box.text, box.audience) : null;
-          if (say) run([say]);
-          toChat(null);
-        }
-        return;
-      }
+      if (onAdminKey(e, code) || onChatKey(e)) return;
       if (e.type === "keypress") return;
       const result = routeKey(code, e.type === "keydown", context.current, e.shiftKey);
       if (!result.take) return;
@@ -322,7 +243,7 @@ export function GameOverlay({
       if (result.pause) pauseRef.current.onPause();
       if (result.admin) openAdmin();
       if (result.chat) {
-        toChat({ audience: result.chat, text: "" });
+        openChat(result.chat);
         setScores(false);
       }
       if (result.fps) {
@@ -348,7 +269,7 @@ export function GameOverlay({
       window.removeEventListener("keyup", onKey, { capture: true });
       window.removeEventListener("blur", onBlur);
     };
-  }, [link, openAdmin, run, step, store, toChat]);
+  }, [openAdmin, onAdminKey, onChatKey, openChat, run, store]);
 
   // Middle click is War3FT's ultimate, while the game has the mouse. The game never sees that button there, so a
   // player's own bind for it doesn't fire as well; held with the fire button, it still comes as its own mousedown.
@@ -383,52 +304,9 @@ export function GameOverlay({
     if (raceMenu) setBuy((b) => buyUnderRaceMenu(b, raceMenu));
   }, [raceMenu]);
 
-  // The Esc menu drops the line being typed; the menu has the keyboard.
-  useEffect(() => {
-    if (!paused || !chatRef.current) return;
-    chatRef.current = null;
-    setChat(null);
-  }, [paused]);
-
-  // The Esc menu's Admin menu tile.
-  const asked = useRef(adminAsk);
-  useEffect(() => {
-    if (adminAsk === asked.current) return;
-    asked.current = adminAsk;
-    openAdmin();
-  }, [adminAsk, openAdmin]);
-
-  // A click on the game, with the mouse free, goes back to it: the bar closes, and the click takes the mouse. (With the
-  // mouse taken, clicks are the game's own, and the bar stays.)
-  useEffect(() => {
-    if (!bar.open) return;
-    const onDown = (e: PointerEvent) => {
-      if (document.pointerLockElement || (e.target instanceof Element && e.target.closest("[data-admin-bar]"))) return;
-      step({ bar: { ...barRef.current, open: false }, take: true });
-    };
-    window.addEventListener("pointerdown", onDown, { capture: true });
-    return () => window.removeEventListener("pointerdown", onDown, { capture: true });
-  }, [bar.open, step]);
-
   // While the scoreboard shows, the game holds its score button, so the server sends everyone's pings (scoreButton.ts).
   // Whatever closes the scoreboard (Tab let go, the window left, the chat or the bar opened) lets the button go.
   useEffect(() => (scores ? holdScoreButton((text) => link.command(text)) : undefined), [scores, link]);
-
-  // While the bar is open, its lists keep up with players who come and go.
-  useEffect(() => {
-    if (!bar.open || role === "none") return;
-    const again = setInterval(() => link.command(LIST_COMMAND), LIST_EVERY_MS);
-    return () => clearInterval(again);
-  }, [bar.open, role, link]);
-
-  // A role lost while the bar is open closes it; one gained (an invite code taken) turns the code box into the bar.
-  useEffect(() => {
-    const open = barRef.current;
-    if (!open.open) return;
-    const root = open.stack[0]?.kind;
-    if (role === "none" && root !== "code") step({ bar: { ...open, open: false }, take: true });
-    if (role !== "none" && root === "code") openAdmin();
-  }, [role, step, openAdmin]);
 
   // The server's own buy menu (its "buy" command, or a plugin) opens ours instead.
   useEffect(() => {
@@ -522,9 +400,7 @@ export function GameOverlay({
         frames={link.frames}
         fps={fps}
         fpsToggle={fpsToggle}
-        chatBox={
-          chat ? { ...chat, team, onText: (text) => chatRef.current && toChat({ ...chatRef.current, text }) } : null
-        }
+        chatBox={chat ? { ...chat, team, onText: typeChat } : null}
       />
       {menu?.kind === "game" && menu.screen === "team" && <TeamPicker store={store} keys={menu.keys} pick={pick} />}
       {menu?.kind === "game" && menu.screen === "skin" && team && (

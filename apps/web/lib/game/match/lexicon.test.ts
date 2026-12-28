@@ -78,7 +78,7 @@ describe("the game's words", () => {
   });
 
   it("reads both files from the game, and goes on without one it can't read", () => {
-    const files: Record<string, Uint8Array> = { [WORD_FILES[1]]: utf16(RESOURCE) };
+    const files: Record<string, Uint8Array> = { [WORD_FILES.cstrike[1]]: utf16(RESOURCE) };
     const words = gameWords((path) => {
       const file = files[path];
       if (!file) throw new Error(`No ${path}`);
