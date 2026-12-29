@@ -63,6 +63,9 @@ export function startVariables(settings: Quake3Settings, root: string, base: str
     ['fraglimit', String(limits.frags)],
     ['timelimit', String(limits.minutes)],
     ['capturelimit', String(limits.captures)],
+    // The team modes put each player on the smaller team. On its own the game leaves them watching until they pick a side
+    // in its menu, which the browser's page doesn't have.
+    ['g_teamAutoJoin', '1'],
     // Players' games read only the packs the server has: the game's own and the engine's game code (packCode).
     ['sv_pure', '1'],
     // Colours as terminal codes, which Nostalgia Server takes out of each line, not as the game's own carets.

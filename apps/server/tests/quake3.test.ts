@@ -441,6 +441,8 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
     fraglimit: '30',
     timelimit: '10',
     capturelimit: '5',
+    // Without it, the team modes leave everyone watching: the browser has no Quake menu to pick a side in.
+    g_teamAutoJoin: '1',
     sv_pure: '1',
     com_ansiColor: '1'
   })
