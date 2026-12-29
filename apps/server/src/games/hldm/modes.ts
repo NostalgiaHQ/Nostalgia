@@ -8,8 +8,8 @@ export type HldmMode = keyof typeof TEAMPLAY
 
 /**
  * The two teams of a mode that has them, by the names the game knows them under (`mp_teamlist`). It takes a team's name
- * for its players' model too: Capture the Flag's are no model, so everyone wears the game's own suit, in their team's
- * colour.
+ * for its players' model too. Capture the Flag's are no model of the game's: our client draws its suit for them, in the
+ * team's colour (apps/web's halflife/suits.ts), and other clients the plain suit.
  */
 export const TEAM_IDS: Readonly<Partial<Record<HldmMode, readonly [string, string]>>> = {
   hltdm: ['hgrunt', 'scientist'],
