@@ -1,5 +1,5 @@
 // The settings a player may change before the game and during it: the picture's size with what it costs, the weapon,
-// the field of view and the mouse.
+// the field of view, the mouse and the HUD.
 import { fewerPixels } from "@/lib/game/setup/graphics";
 import { type Box, pictureSize } from "@/lib/quake3/commands";
 import { FIELD_OF_VIEW, type PictureSize, type Quake3Setup, SENSITIVITY } from "@/lib/quake3/setup";
@@ -65,6 +65,14 @@ export function SetupRows({ setup, box, onChange }: Props) {
           show={(value) => value.toFixed(1)}
         />
       </Row>
+      <Row label="Nostalgia HUD in Free for All">
+        <Switch label="Nostalgia HUD in Free for All" on={setup.hud} onChange={(hud) => set({ hud })} />
+      </Row>
+      {setup.hud && (
+        <Row label="List my weapons">
+          <Switch label="List my weapons" on={setup.weaponList} onChange={(weaponList) => set({ weaponList })} />
+        </Row>
+      )}
     </>
   );
 }

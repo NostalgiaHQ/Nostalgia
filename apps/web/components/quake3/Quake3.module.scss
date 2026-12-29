@@ -671,6 +671,11 @@
   translate: -50%;
   font-size: 13px;
   white-space: nowrap;
+
+  // Above what our HUD has at the bottom.
+  .hud[data-ours] & {
+    inset-block-end: 24%;
+  }
 }
 
 // ---------- The licence of the game files ----------

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NO_GRAPHICS } from "../game/engine/graphics";
 import { commandQueue, type EngineFiles, type EngineOptions, fetchEngine, packetQueue, startEngine } from "./engine";
+import type { PackFile } from "./hud/portraits";
 
 const packet = (...bytes: number[]) => Uint8Array.from(bytes).buffer;
 
@@ -65,9 +66,17 @@ describe("starting the engine", () => {
     const files = new Map([["pak0.pk3", new Uint8Array([1])]]);
     const pack = files.get("pak0.pk3");
     const made: unknown[][] = [];
+    const close = vi.fn();
+    const onPacks = vi.fn<(packs: readonly PackFile[]) => void>();
     const FS: EngineFiles = {
       mkdirTree: (path) => void made.push([path]),
       writeFile: (path, data, options) => void made.push([path, data, options]),
+      open: (path) => ({ path }),
+      read: (_file, into, offset, length, at) => {
+        into.set(pack!.subarray(at, at + length), offset);
+        return length;
+      },
+      close,
     };
     let options: EngineOptions | undefined;
     const line = vi.fn();
@@ -93,8 +102,17 @@ describe("starting the engine", () => {
         onState: () => {},
         onAbort: () => {},
         onExit: () => {},
+        onSnap: () => {},
+        onEvent: () => {},
+        onConfig: () => {},
+        onServerCommand: () => {},
+        onPacks,
       },
     );
+    const [read] = onPacks.mock.calls[0]![0];
+    expect(read!.size).toBe(1);
+    expect([...read!.read(0, 1)]).toEqual([1]);
+    expect(close).toHaveBeenCalledTimes(1);
     expect(made).toEqual([["/demoq3"], ["/demoq3/pak0.pk3", pack, { canOwn: true }]]);
     expect(files.size).toBe(0);
     expect(options?.arguments).toContain("demoq3");

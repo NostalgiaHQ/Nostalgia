@@ -11,10 +11,12 @@ import { isFullscreenShortcut, useIsFullscreen, useMouseTaken } from "@/lib/game
 import type { Box } from "@/lib/quake3/commands";
 import { guardKeys, watchMouse } from "@/lib/quake3/input";
 import type { OwnFile } from "@/lib/quake3/ownFile";
+import { ownHud } from "@/lib/quake3/hud/match";
 import type { Session, SessionView } from "@/lib/quake3/session";
 import type { Quake3Setup } from "@/lib/quake3/setup";
 import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
 import { GameMenu } from "./GameMenu";
+import { ArenaHud } from "./hud/ArenaHud";
 import { JoinCard } from "./JoinCard";
 import { type Licence, LicenceWindow } from "./LicenceWindow";
 import { OwnFileCard } from "./OwnFileCard";
@@ -88,6 +90,15 @@ export function Quake3Screen(props: Quake3ScreenProps) {
   const fullscreen = useIsFullscreen();
   const playing = session !== null && view.step === "playing";
   const inGame = playing && !menu;
+  const hud = session?.hud;
+  const ours = useSyncExternalStore(
+    hud?.store.subscribe ?? nothing,
+    () => hud !== undefined && ownHud(hud.store.get()),
+  );
+  const corner = !fullscreen && !client;
+  /** The HUD's chat box has the keyboard: Esc closes it, and is not a wish for the menu. */
+  const typing = useRef(false);
+  const onTyping = useCallback((open: boolean) => void (typing.current = open), []);
   const gameHasKeys = useRef(false);
   gameHasKeys.current = inGame;
   const menuSince = useRef(0);
@@ -97,11 +108,12 @@ export function Quake3Screen(props: Quake3ScreenProps) {
     setMenu(true);
   }, []);
 
+  // Right after Esc the browser may refuse; a click on the game asks again.
+  const takeMouse = useCallback(() => void canvas.current?.requestPointerLock?.(), []);
   const resume = useCallback(() => {
     setMenu(false);
-    // Right after Esc the browser may refuse; a click on the game asks again.
-    void canvas.current?.requestPointerLock?.();
-  }, []);
+    takeMouse();
+  }, [takeMouse]);
 
   // Before the engine starts, so that its own listeners come after these.
   useEffect(() => {
@@ -131,7 +143,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
         return;
       }
       // The licence window closes itself on Esc, and the guard above keeps the key from the engine.
-      if (e.code !== "Escape" || reading) return;
+      if (e.code !== "Escape" || reading || typing.current) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.repeat || !playing || performance.now() - menuSince.current < ONE_PRESS_MS) return;
@@ -145,7 +157,9 @@ export function Quake3Screen(props: Quake3ScreenProps) {
   // The player took the mouse back, or left full screen by themselves: they are after a menu.
   useEffect(() => {
     if (!inGame) return;
-    const stopMouse = watchMouse(document, openMenu);
+    const stopMouse = watchMouse(document, () => {
+      if (!typing.current) openMenu();
+    });
     const stopFullscreen = pageFullscreen().onLeave((ours) => {
       if (!ours) openMenu();
     });
@@ -276,14 +290,24 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           )}
         </div>
       )}
+      {playing && hud && ours && setup.hud && (
+        <ArenaHud
+          link={hud}
+          paused={menu}
+          weaponList={setup.weaponList}
+          corner={corner}
+          onTyping={onTyping}
+          onResume={takeMouse}
+        />
+      )}
       {playing && (
-        <div className={css.hud} hidden={menu}>
+        <div className={css.hud} hidden={menu} data-ours={(ours && setup.hud) || undefined}>
           <p className={css.pill}>
             {view.fps} fps
             <i />
             {view.ping} ms
           </p>
-          {!fullscreen && !client && (
+          {corner && (
             <div className={css.rounds}>
               <button type="button" aria-label="Menu" title="Menu (Esc)" onClick={openMenu}>
                 <MenuIcon />

@@ -3,15 +3,20 @@
 import { requireGraphics } from "../game/engine/graphics";
 import type { Size } from "./commands";
 import { engineArguments } from "./commands";
+import type { HudHooks } from "./hud/link";
+import type { PackFile } from "./hud/portraits";
 
 /** What the engine's script gives once it runs. */
 export type EngineFiles = {
   mkdirTree(path: string): void;
   writeFile(path: string, data: Uint8Array, options?: { canOwn?: boolean }): void;
+  open(path: string, flags: "r"): object;
+  read(file: object, into: Uint8Array, offset: number, length: number, at: number): number;
+  close(file: object): void;
 };
 
 /** What our build of ioquake3 takes from the page, beside Emscripten's own settings. */
-export type EngineOptions = {
+export type EngineOptions = Omit<HudHooks, "onPacks"> & {
   canvas: HTMLCanvasElement;
   arguments: string[];
   print(line: string): void;
@@ -109,11 +114,27 @@ export async function fetchEngine(base: string, signal: AbortSignal): Promise<En
 export type EngineHooks = Pick<
   EngineOptions,
   "netSend" | "netRecv" | "nextCommand" | "onState" | "onAbort" | "onExit"
-> & {
-  line(text: string): void;
-  /** The browser took the canvas's graphics away: the engine can't draw again in this page. */
-  onGraphicsLost(): void;
-};
+> &
+  HudHooks & {
+    line(text: string): void;
+    /** The browser took the canvas's graphics away: the engine can't draw again in this page. */
+    onGraphicsLost(): void;
+  };
+
+/** A pack where the engine has it, read a part at a time. */
+const packIn = (FS: EngineFiles, path: string, size: number): PackFile => ({
+  size,
+  read(at, length) {
+    const bytes = new Uint8Array(length);
+    const file = FS.open(path, "r");
+    try {
+      FS.read(file, bytes, 0, length, at);
+    } finally {
+      FS.close(file);
+    }
+    return bytes;
+  },
+});
 
 /** Starts the engine on `canvas` with the packs in `files`, by name, in the folder `base`. */
 export async function startEngine(
@@ -121,7 +142,7 @@ export async function startEngine(
   canvas: HTMLCanvasElement,
   size: Size,
   { base, files }: { base: string; files: Map<string, Uint8Array> },
-  { line, onGraphicsLost, ...hooks }: EngineHooks,
+  { line, onGraphicsLost, onPacks, ...hooks }: EngineHooks,
 ): Promise<void> {
   canvas.addEventListener("webglcontextlost", onGraphicsLost, { once: true });
   await start({
@@ -134,8 +155,14 @@ export async function startEngine(
       ({ FS }) => {
         FS.mkdirTree(`/${base}`);
         // The engine's file system takes each buffer as it is: a pack is never in memory twice.
-        for (const [name, data] of files) FS.writeFile(`/${base}/${name}`, data, { canOwn: true });
+        const packs: PackFile[] = [];
+        for (const [name, data] of files) {
+          const path = `/${base}/${name}`;
+          packs.push(packIn(FS, path, data.length));
+          FS.writeFile(path, data, { canOwn: true });
+        }
         files.clear();
+        onPacks(packs);
       },
     ],
     instantiateWasm(imports, done) {
