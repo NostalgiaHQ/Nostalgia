@@ -33,8 +33,8 @@ describe("whose HUD shows", () => {
     expect(take()).not.toContain(HUD_COMMANDS.ours[0]);
   });
 
-  it("is the game's in the other modes, and with an engine whose numbers are new to the page", () => {
-    const { snap, take, hooks } = start(4);
+  it("is the game's in the mission pack's modes, and with an engine whose numbers are new to the page", () => {
+    const { snap, take, hooks } = start(5);
     snap();
     expect(take()).toEqual([]);
     const values = numbers();
@@ -103,12 +103,35 @@ it("holds a line of chat until the server takes another command", () => {
 describe("a player who joins a match between teams", () => {
   const TO_A_TEAM = "cmd team auto";
 
-  it("goes to a team once when the server leaves them watching, whichever HUD the mode has", () => {
+  it("asks again while the server passes over it, but not for ever", () => {
+    const { snap, take } = start(4);
+    const asks = Array.from({ length: 12 }, () => {
+      snap({ team: 3 });
+      snap({ team: 3 });
+      vi.advanceTimersByTime(FLOOD_MS);
+      return take().filter((command) => command === TO_A_TEAM).length;
+    });
+    expect(asks).toEqual([1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it("asks no more once they chose to watch", () => {
+    const { snap, take, hud } = start(4);
+    snap({ team: 3 });
+    take();
+    hud.say("cmd team spectator");
+    vi.advanceTimersByTime(FLOOD_MS);
+    snap({ team: 3 });
+    expect(take()).toEqual(["cmd team spectator"]);
+  });
+
+  it("goes to a team when the server leaves them watching, and only at the join", () => {
     for (const type of [3, 4]) {
       const { snap, take, map } = start(type);
       snap({ team: 3 });
       expect(take(), `mode ${type}`).toContain(TO_A_TEAM);
+      snap({ team: 1 });
       // Watching later is their own choice, on the next map too.
+      vi.advanceTimersByTime(FLOOD_MS);
       snap({ team: 3 });
       map();
       snap({ team: 3 });

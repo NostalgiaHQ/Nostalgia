@@ -39,6 +39,12 @@ export const POWERUP_NAMES: Readonly<Record<Powerup, string>> = {
   flight: "Flight",
 };
 
+/** The game counts a flag as a power-up of whoever has it: red's is this number, and blue's the next. */
+export const FLAG_POWERUP = 7;
+
+/** What the game gives a medal for. The last three are Capture the Flag's. */
+export type Medal = "excellent" | "impressive" | "humiliation" | "capture" | "assist" | "defence";
+
 export type Holdable = "teleporter" | "medkit";
 export const HOLDABLE_NAMES: Readonly<Record<Holdable, string>> = { teleporter: "Teleporter", medkit: "Medkit" };
 

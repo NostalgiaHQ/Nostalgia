@@ -1,7 +1,7 @@
 "use client";
 
-// The HUD of Free for All, Tournament or Team Deathmatch over a plain picture, in one moment of a match at a time
-// (lib/quake3/hud/preview, duelPreview and teamPreview). It is the real one, keys and all; what it asks the engine for
+// The HUD of each mode over a plain picture, in one moment of a match at a time (lib/quake3/hud/preview, duelPreview,
+// teamPreview and flagPreview). It is the real one, keys and all; what it asks the engine for
 // goes nowhere, and the faces, which come from the game's packs, are left out.
 import { useEffect, useMemo, useState } from "react";
 import { Store } from "@/lib/shared/store";
@@ -9,6 +9,7 @@ import type { HudLink } from "@/lib/quake3/hud/link";
 import { initialHud } from "@/lib/quake3/hud/match";
 import { DUEL_MOMENTS, isDuelMoment, previewDuel } from "@/lib/quake3/hud/duelPreview";
 import type { HudState } from "@/lib/quake3/hud/match";
+import { FLAG_MOMENTS, isFlagMoment, previewFlags } from "@/lib/quake3/hud/flagPreview";
 import { ARENA_MOMENTS, isArenaMoment, previewArena } from "@/lib/quake3/hud/preview";
 import { isTeamMoment, previewTeam, TEAM_MOMENTS } from "@/lib/quake3/hud/teamPreview";
 import { startSetup } from "@/lib/quake3/setup";
@@ -19,12 +20,13 @@ import { ArenaHud } from "./ArenaHud";
 const nothing = () => {};
 const SETUP = startSetup(() => 0);
 
-export type PreviewMode = "arena" | "duel" | "team";
+export type PreviewMode = "arena" | "duel" | "team" | "flags";
 type Preview = { names: Readonly<Record<string, string>>; make: (moment: string, now: number) => HudState };
 const PREVIEWS: Readonly<Record<PreviewMode, Preview>> = {
   arena: { names: ARENA_MOMENTS, make: (moment, now) => previewArena(isArenaMoment(moment) ? moment : "play", now) },
   duel: { names: DUEL_MOMENTS, make: (moment, now) => previewDuel(isDuelMoment(moment) ? moment : "play", now) },
   team: { names: TEAM_MOMENTS, make: (moment, now) => previewTeam(isTeamMoment(moment) ? moment : "play", now) },
+  flags: { names: FLAG_MOMENTS, make: (moment, now) => previewFlags(isFlagMoment(moment) ? moment : "play", now) },
 };
 
 export function ArenaPreview({ mode, initial }: { mode: PreviewMode; initial: string }) {

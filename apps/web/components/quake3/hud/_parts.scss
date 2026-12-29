@@ -11,6 +11,12 @@ $sides: (
   "blue": #7dbbff,
 );
 
+// The same for what is filled with them.
+$fills: (
+  "red": #ff4a38,
+  "blue": #3f9bff,
+);
+
 @mixin number($size) {
   font: 800 #{hud($size)} / 0.9 #{$letters};
 }

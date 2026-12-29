@@ -643,8 +643,8 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 ### Quake III Arena's HUD
 
 `components/quake3/hud` and `lib/quake3/hud`, from `design/quake3-hud.html` (B, Arena; kills as icons; the frag message
-under the crosshair). Free for All has it, Tournament and Team Deathmatch have versions of their own, and Capture the Flag
-keeps Quake's own HUD. It shares the store, the chat box and the HUD's size with the other games' screens (`lib/shared`), and nothing of their
+under the crosshair). Free for All has it, and Tournament, Team Deathmatch and Capture the Flag have versions of their own.
+It shares the store, the chat box and the HUD's size with the other games' screens (`lib/shared`), and nothing of their
 match state.
 
 - **Where it reads from:** our build of ioquake3 calls the page with each snapshot, kill, config string and server command
@@ -669,9 +669,15 @@ match state.
     releases up to `engine-2026-12-29` keep from the page: with those, one in trouble has only their name.
   - **A fragged player's face is grey for two seconds**, as the server doesn't say when they are back.
   - **Sides:** a server that puts nobody on a team leaves them watching, so the page asks for the smaller team
-    (`cmd team auto`) once, at the join. This and "Change side" in the Esc menu (`Sides.tsx`) are for Capture the Flag too.
-- **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match, `?mode=duel` those of a duel and
-  `?mode=team` those of a team match.
+    (`cmd team auto`) at the join, again until they play, as the server passes over what comes right after the game's own
+    commands. This and "Change side" in the Esc menu (`Sides.tsx`) are for Capture the Flag too.
+- **Capture the Flag** (`design/quake3-ctf-hud.html`, B In words; `flags.ts`, `FlagHud.tsx`): Team Deathmatch's HUD with a line
+  under the score for each flag that is away, and the flag over the weapon of a player who has it.
+  - **Where the flags are** is config string 23. **Who has one** is only in the line the server prints when it is taken, and in
+    the `scores` list, which the page asks for when a flag was taken before the player joined.
+  - **A dropped flag counts down 30 seconds** from when the page heard of it. One dropped before the join has no count.
+- **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match, `?mode=duel` those of a duel,
+  `?mode=team` those of a team match and `?mode=flags` those of a Capture the Flag.
 
 ## Frame rate
 
