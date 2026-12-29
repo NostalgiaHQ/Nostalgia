@@ -26,6 +26,8 @@ describe("the setup kept in the browser", () => {
       weapon: true,
       fieldOfView: 90,
       sensitivity: 5,
+      hud: true,
+      weaponList: true,
     });
   });
 
@@ -38,7 +40,16 @@ describe("the setup kept in the browser", () => {
 
   it("starts over only the parts it can't read, and moves a number onto its slider", () => {
     const read = readSetup(kept({ name: "BunnyHop", size: "8k", weapon: "yes", fieldOfView: 93, sensitivity: 99 }));
-    expect(read).toEqual({ name: "BunnyHop", size: "1080", weapon: true, fieldOfView: 95, sensitivity: 15 });
+    expect(read).toEqual({
+      name: "BunnyHop",
+      size: "1080",
+      weapon: true,
+      fieldOfView: 95,
+      sensitivity: 15,
+      hud: true,
+      weaponList: true,
+    });
+    expect(readSetup(kept({ hud: false, weaponList: false }))).toMatchObject({ hud: false, weaponList: false });
   });
 
   it("survives a browser that keeps nothing, and a value that isn't ours", () => {

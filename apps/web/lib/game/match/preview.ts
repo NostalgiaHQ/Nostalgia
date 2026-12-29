@@ -7,7 +7,7 @@ import { parseAnnouncement } from "./announce";
 import { ADMIN_SLOT, BADGE_SLOT, type AdminLists, type Role } from "./admin";
 import { type Bar, CLOSED_BAR, openBar, withQuery } from "./adminBar";
 import { type ChatDraft } from "./chat";
-import type { ChatAudience } from "./chatBox";
+import type { ChatAudience } from "../../shared/chatBox";
 import { parseRoundStats, roundResult } from "./roundEnd";
 import { centreNotice } from "./notices";
 import {

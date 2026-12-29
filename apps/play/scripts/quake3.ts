@@ -32,14 +32,18 @@ const ARCHIVE = "ioquake3-web.tar.gz";
 /** A folder with a build of the browser engine to use instead of the pinned one, for development. */
 export const ENGINE_ENV = "NOSTALGIA_QUAKE3_WEB_ENGINE";
 
+/** What the engine calls on the page: the link and the commands, then what our HUD shows. */
+const HOOKS = ["nextCommand", "onState", "netSend", "netRecv", "onSnap", "onEvent", "onConfig", "onServerCommand"];
+
 /**
- * Checks that the engine in `folder` takes the page's commands and tells it how the connection goes. Without that the
- * page would wait for ever, so a build with such an engine must not come out.
+ * Checks that the engine in `folder` takes the page's commands, tells it how the connection goes and gives its HUD the
+ * match. Without that the page would wait for ever, or have a HUD that never shows, so a build with such an engine must
+ * not come out.
  */
 export function checkEngine(folder: string): void {
   for (const file of ENGINE_FILES) if (!existsSync(join(folder, file))) throw Error(`${folder} has no ${file}.`);
   const script = readFileSync(join(folder, ENGINE_FILES[0]), "utf8");
-  for (const hook of ["nextCommand", "onState", "netSend", "netRecv"])
+  for (const hook of HOOKS)
     if (!script.includes(hook))
       throw Error(
         `The browser build of ioquake3 in ${folder} has no Module.${hook}. Pin a newer engine release ` +

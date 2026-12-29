@@ -20,6 +20,7 @@ export const SHIPPED = [
   "apps/play/",
   "apps/web/lib/game/",
   "apps/web/lib/quake3/",
+  "apps/web/lib/shared/",
   "apps/web/components/game/",
   "apps/web/components/quake3/",
   "apps/web/components/Icons.tsx",

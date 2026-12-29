@@ -19,6 +19,7 @@
 !apps/web/components/quake3
 !apps/web/lib/game
 !apps/web/lib/quake3
+!apps/web/lib/shared
 !apps/play
 !packages
 !tools/*/package.json

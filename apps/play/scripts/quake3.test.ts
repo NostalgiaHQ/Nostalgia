@@ -18,10 +18,12 @@ afterEach(() => {
 });
 
 describe("the browser engine the page is built with", () => {
-  it("has to take the page's commands and say how the connection goes", () => {
-    const hooks = "Module.netSend Module.netRecv Module.nextCommand Module.onState";
+  it("has to take the page's commands, say how the connection goes and give the HUD the match", () => {
+    const link = "Module.netSend Module.netRecv Module.nextCommand Module.onState";
+    const hooks = `${link} Module.onSnap Module.onEvent Module.onConfig Module.onServerCommand`;
     expect(() => checkEngine(folder(hooks))).not.toThrow();
     expect(() => checkEngine(folder("Module.netSend Module.netRecv"))).toThrow(/no Module\.nextCommand/);
+    expect(() => checkEngine(folder(link))).toThrow(/no Module\.onSnap/);
     expect(() => checkEngine(folder(hooks, ["ioquake3.js"]))).toThrow(/no ioquake3\.wasm/);
   });
 

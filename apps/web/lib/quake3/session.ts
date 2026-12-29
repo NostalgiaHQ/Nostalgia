@@ -5,6 +5,7 @@ import type { Transport } from "../game/transport/types";
 import { type Box, joinCommands, pictureSize, resizeCommands, type Size, viewCommands } from "./commands";
 import { ASK_REASON, endedBecause, joiningAt, reasonIn, refusalIn } from "./connection";
 import { commandQueue, type EngineHooks, type EngineProgram, packetQueue } from "./engine";
+import { type HudLink, openHud } from "./hud/link";
 import type { Pack, PackDeps, PackList, PackProgress } from "./packs";
 import type { Quake3Setup } from "./setup";
 
@@ -25,6 +26,8 @@ export type SessionView = {
 };
 
 export type Session = {
+  /** The match, for our HUD over the game. */
+  hud: HudLink;
   snapshot(): SessionView;
   subscribe(changed: () => void): () => void;
   /** The player changed their setup during the game. */
@@ -72,6 +75,7 @@ export function openSession(deps: SessionDeps): Session {
   const packets = packetQueue();
   let frames = 0;
   const commands = commandQueue(() => frames++);
+  const { hooks: hudHooks, ...hud } = openHud(commands.run, setup.hud);
   const listeners = new Set<() => void>();
   let view: SessionView = { step: "engine", files: null, played: false, fps: 0, ping: 0, reason: null };
   let running = false;
@@ -122,6 +126,7 @@ export function openSession(deps: SessionDeps): Session {
   }
 
   const hooks: EngineHooks = {
+    ...hudHooks,
     netSend: (bytes) => transport.send(bytes.slice()),
     netRecv: (heap, at, max) => packets.take(heap, at, max),
     nextCommand: commands.next,
@@ -204,6 +209,7 @@ export function openSession(deps: SessionDeps): Session {
   }
 
   return {
+    hud,
     snapshot: () => view,
     subscribe(changed) {
       listeners.add(changed);
@@ -212,6 +218,7 @@ export function openSession(deps: SessionDeps): Session {
     change(next) {
       const sized = next.size !== setup.size;
       setup = next;
+      hud.show(setup.hud);
       // The mouse's speed depends on the picture's size, so with a new size it waits for that.
       if (sized) applySize();
       else applyView();

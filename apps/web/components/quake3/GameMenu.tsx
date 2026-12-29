@@ -84,7 +84,7 @@ export function GameMenu(props: Props) {
           <div className={css.list}>
             <button type="button" onClick={() => setSettings(true)}>
               <PictureIcon />
-              Settings<small>Picture, weapon, mouse</small>
+              Settings<small>Picture, mouse, HUD</small>
             </button>
             {onFullscreen && document.fullscreenEnabled && (
               <button type="button" onClick={onFullscreen}>

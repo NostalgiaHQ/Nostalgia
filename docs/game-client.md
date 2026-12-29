@@ -640,6 +640,22 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 - **Weapon pictures** are the game's own sprites in the suit's amber (`amber.ts`).
 - **Without a server:** `/dev/suit?moment=…` in development shows each moment of a match over a still picture.
 
+### Quake III Arena's HUD
+
+`components/quake3/hud` and `lib/quake3/hud`, from `design/quake3-hud.html` (B, Arena; kills as icons; the frag message
+under the crosshair). Free for All has it; the other modes keep Quake's own HUD. It shares the store, the chat box and the
+HUD's size with the other games' screens (`lib/shared`), and nothing of their match state.
+
+- **Where it reads from:** our build of ioquake3 calls the page with each snapshot, kill, config string and server command
+  (`code/client/cl_web.c` in the fork, described in its `NOSTALGIA.md`). `snap.ts` and `servertext.ts` read them, `match.ts`
+  keeps the match's state, and `link.ts` joins them to the running game. An engine without those calls keeps Quake's own HUD.
+- **Quake's HUD goes away** with `cg_draw2D 0` and `con_notifytime -1`. The player can have it back in the settings.
+- **The leader's name:** the server sends the two best scores without names, so the page asks for the scores
+  (`cmd score`) when it can't tell whose the best is, and while the scoreboard is open. The server ignores a command
+  sent within a second of the last, so the chat waits its turn.
+- **Faces** come from the game's own files on the player's device (`portraits.ts`). Without one, the name stands alone.
+- **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match.
+
 ## Frame rate
 
 What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl`) and the browser:

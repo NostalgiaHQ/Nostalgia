@@ -8,5 +8,6 @@
     // The page is the web app's game screen.
     "paths": { "@/*": ["../web/*"] }
   },
-  "include": ["src", "scripts"]
+  // The page's test reads the release rules, whose plugins come without types.
+  "include": ["src", "scripts", "../../scripts/semantic-release.d.ts"]
 }

@@ -5,6 +5,7 @@ import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
 import browser from "../../browser-client/package.json";
 import web from "../../web/package.json";
+import { ships } from "../../../scripts/server-release";
 import play from "../package.json";
 import { pageBundle } from "./page";
 
@@ -34,6 +35,28 @@ describe("the play page's script", () => {
     expect(css).toContain("classic-bomb-planted");
     expect(outputFiles.some((file) => /lt-[\w-]+\.svg$/.test(file.path))).toBe(true);
     expect(script.match(/\bReact\.createElement\(.{0,40}/g)).toBeNull();
+  }, 60_000);
+});
+
+describe("what the pages take from the web app", () => {
+  // Docker copies only the folders its file names, and a release counts only commits to those it knows.
+  it("is in the Docker image's build and in what a release counts", async () => {
+    const server = join(import.meta.dirname, "../../server");
+    const lines = (file: string) => readFileSync(join(server, file), "utf8").split("\n");
+    const copied = lines("Dockerfile").flatMap((line) => /^COPY (apps\/web\/\S+) \S+$/.exec(line)?.[1] ?? []);
+    const allowed = lines("Dockerfile.dockerignore").flatMap((line) => /^!(apps\/web\/\S+)$/.exec(line)?.[1] ?? []);
+    const within = (folders: readonly string[], file: string) =>
+      folders.some((folder) => file === folder || file.startsWith(`${folder}/`));
+    for (const page of ["game", "quake3"] as const) {
+      const out = join(tmpdir(), "play.js");
+      const bundle = page === "game" ? pageBundle(out) : pageBundle(out, page);
+      const { metafile } = await build({ ...bundle, write: false, metafile: true });
+      const files = Object.keys(metafile.inputs).filter((file) => file.startsWith("apps/web/"));
+      expect(files.length).toBeGreaterThan(10);
+      expect(files.filter((file) => !within(copied, file))).toEqual([]);
+      expect(files.filter((file) => !within(allowed, file))).toEqual([]);
+      expect(files.filter((file) => !ships([file]))).toEqual([]);
+    }
   }, 60_000);
 });
 
