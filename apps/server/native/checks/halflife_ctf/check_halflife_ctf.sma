@@ -176,7 +176,8 @@ public next()
 			check_int(CHECKS[CAPTURES], g_Slot[BLUE_SCORE] == 1 && g_Slot[RED_FLAG + STATE] == HOME, 1)
 			check_int(CHECKS[CAPTURE_POINTS], get_user_frags(alpha), g_Before + 4)
 			check_int(CHECKS[TEAM_POINT], get_user_frags(g_Mate), g_MateBefore + 1)
-			set_cvar_num("nostalgia_flag_return", 2)
+			// Looked at three steps after the throw, 2.1 seconds: well after this and the mode's own tick.
+			set_cvar_num("nostalgia_flag_return", 1)
 		}
 		case 10: put(alpha, g_RedHome)
 		case 11: {

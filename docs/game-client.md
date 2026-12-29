@@ -635,6 +635,8 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
   words, and for a carrier the edges and the line that names the key. The mode's plugin sends both scores and, for each flag, its
   state, its carrier, the seconds it still lies there and how far it is from the blue home to the red one (StatusValue slots
   148 to 157). What happened is read from how those change. A team's score is its captures; players' frags are points.
+  Half-Life has no player model called blue or red, the names the game looks for, so its `helmet` suit goes in their place
+  (`suits.ts`), where the team's colour shows. Any other client draws the plain suit, which takes no colour.
 - **Weapon pictures** are the game's own sprites in the suit's amber (`amber.ts`).
 - **Without a server:** `/dev/suit?moment=…` in development shows each moment of a match over a still picture.
 

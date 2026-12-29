@@ -256,7 +256,8 @@ smaller_team(id)
 	return count[BLUE] < count[RED] ? BLUE : RED
 }
 
-// No player model is called after a team, so players wear the game's own suit, in the team's colour.
+// No player model of the game's is called after a team. Our client draws a suit that takes these colours for them
+// (apps/web's halflife/suits.ts); others draw the game's plain one, which takes none.
 wear_colours(id)
 {
 	new team = team_of(id)

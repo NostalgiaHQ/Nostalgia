@@ -2,6 +2,7 @@
 // connection. Reports progress per loading stage for the loading screen. A full server leaves the engine up, so the
 // player can keep trying in it (ServerFull).
 import { GameManifest, ContentManifest, type EngineModuleName, engineModules, type GameMod } from "@nostalgia/protocol";
+import { placesOf } from "./halflife/suits";
 import { download } from "./content/download";
 import { type Builds, type Item, missingFiles, planJoin, type Stage, stages } from "./content/plan";
 import { type ContentStore, keepOnDevice, openStore } from "./content/store";
@@ -380,7 +381,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
         }
         const { path } = item.target;
         const write = fsReady.promise.then((fs) => {
-          writeGameFile(fs, path, data);
+          for (const place of placesOf(path)) writeGameFile(fs, place, data);
           written.set(path, item.sha256);
         });
         // Awaited below, after the engine starts; if it never does, that failure is the one reported.
@@ -438,7 +439,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
       onItem: (item, data) => {
         if (item.target.kind !== "file") return;
         abort.throwIfAborted();
-        writeGameFile(fs, item.target.path, data);
+        for (const place of placesOf(item.target.path)) writeGameFile(fs, place, data);
         written.set(item.target.path, item.sha256);
       },
     });
