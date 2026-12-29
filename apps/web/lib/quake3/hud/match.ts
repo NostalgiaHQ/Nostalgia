@@ -18,10 +18,13 @@ import {
 import {
   CONFIG,
   GAME,
+  isTeamGame,
+  type Mate,
   MAX_PLAYERS,
   number,
   type Player,
   readChat,
+  readMates,
   readPlayer,
   readRules,
   readScores,
@@ -85,7 +88,7 @@ export type HudState = {
   score: number;
   place: number;
   tied: boolean;
-  /** The two best scores on the server, null where there is no such player. */
+  /** The two best scores on the server, null where there is no such player. With teams, red's and blue's. */
   first: number | null;
   second: number | null;
   /** Seconds left, or played on a server without a time limit; null before it is known. */
@@ -110,6 +113,8 @@ export type HudState = {
   /** Every death of a duel, from when the player joined. */
   story: readonly Frag[];
   returning: readonly Return[];
+  /** The player's team, or that of the one they follow, as the server last told it. */
+  mates: ReadonlyMap<number, Mate>;
   /** Kept for the next change. */
   config: ReadonlyMap<number, string>;
   snap: Snap | null;
@@ -150,6 +155,7 @@ export const initialHud = (): HudState => ({
   stale: true,
   story: [],
   returning: [],
+  mates: new Map(),
   config: new Map(),
   snap: null,
   frag: null,
@@ -207,7 +213,10 @@ export function withDeath(state: HudState, means: number, victim: number, by: nu
   const cause = causeOf(means);
   const kill: Kill = { id: state.ids + 1, at: now, killer, victim, cause };
   const scorer = killer ?? victim;
-  const change = killer === null ? -1 : 1;
+  const side = killer === null ? null : (state.players.get(killer)?.side ?? null);
+  const own = side !== null && side === state.players.get(victim)?.side;
+  // A teammate's death costs a frag, like one's own.
+  const change = killer === null || own ? -1 : 1;
   const next: HudState = {
     ...state,
     ids: kill.id,
@@ -320,18 +329,22 @@ export function withCommand(state: HudState, line: string, now: number): HudStat
     case "chat":
     case "tchat":
       return withLine(state, readChat(text), now);
+    case "tinfo": {
+      const mates = readMates(args);
+      const same = JSON.stringify([...mates]) === JSON.stringify([...state.mates]);
+      return same ? state : { ...state, mates };
+    }
     case "print": {
       // The game has said the rest its own way: deaths, and who joined, in the middle of the screen.
       const said = plainText(text);
+      if (said.startsWith("May not switch teams"))
+        return withNotice(state, "You can change sides every 5 seconds", now);
       return / (disconnected|timed out|was kicked)$/i.test(said)
         ? withLine(state, { name: null, text: said }, now)
         : state;
     }
-    case "cp": {
-      const said = plainText(text.replaceAll("\n", " "));
-      const id = state.ids + 1;
-      return { ...state, ids: id, notice: said ? { id, at: now, text: said } : null };
-    }
+    case "cp":
+      return withNotice(state, plainText(text.replaceAll("\n", " ")), now);
     case "scores":
       return { ...state, rows: readScores(args), stale: false };
     case "map_restart":
@@ -347,12 +360,18 @@ export function withCommand(state: HudState, line: string, now: number): HudStat
         stale: true,
         story: [],
         returning: [],
+        mates: new Map(),
         played: null,
         snap: null,
       };
     default:
       return state;
   }
+}
+
+function withNotice(state: HudState, text: string, now: number): HudState {
+  const id = state.ids + 1;
+  return { ...state, ids: id, notice: text ? { id, at: now, text } : null };
 }
 
 function withLine(state: HudState, said: Said, now: number): HudState {
@@ -376,8 +395,10 @@ export function rivalOf({ first, second, place, tied, self, phase, rows, players
  * duel only the list has the order of those who wait.
  */
 export const wantsScores = (state: HudState): boolean =>
-  state.live && (state.rules?.type === GAME.duel ? state.stale : rivalOf(state)?.client === null);
+  state.live &&
+  !isTeamGame(state.rules) &&
+  (state.rules?.type === GAME.duel ? state.stale : rivalOf(state)?.client === null);
 
-/** Free for All and Tournament have our HUD: the other modes keep the game's own. */
-export const ownHud = ({ live, rules }: HudState): boolean =>
-  live && (rules?.type === GAME.freeForAll || rules?.type === GAME.duel);
+const OURS: readonly number[] = [GAME.freeForAll, GAME.duel, GAME.team];
+/** Whether the mode has a HUD of ours: Capture the Flag keeps the game's own. */
+export const ownHud = ({ live, rules }: HudState): boolean => live && rules !== null && OURS.includes(rules.type);

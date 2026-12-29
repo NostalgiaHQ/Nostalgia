@@ -799,6 +799,62 @@
   }
 }
 
+// Both teams, in their own colours on any theme.
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  button {
+    --side: #2f7fe0;
+
+    display: grid;
+    align-content: start;
+    gap: 3px;
+    min-block-size: 118px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--side) 60%, transparent);
+    border-block-start-width: 4px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--side) 16%, var(--row));
+    color: inherit;
+    text-align: start;
+
+    &[data-side="red"] {
+      --side: #dc3b2a;
+    }
+
+    &:hover:enabled {
+      background: color-mix(in srgb, var(--side) 30%, var(--row));
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  b {
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  span {
+    font-size: 13.5px;
+  }
+
+  small {
+    color: var(--text-2);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
 .back {
   display: flex;
   align-items: center;

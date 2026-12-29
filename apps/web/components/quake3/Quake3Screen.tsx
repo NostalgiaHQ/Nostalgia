@@ -339,6 +339,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           setup={setup}
           box={box}
           invite={invite}
+          link={hud}
           onChange={change}
           onFullscreen={client ? undefined : () => void toggleFullscreen().then(resume)}
           quit={client?.quit}

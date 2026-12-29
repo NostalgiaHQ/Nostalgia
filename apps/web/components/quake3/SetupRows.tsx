@@ -65,8 +65,8 @@ export function SetupRows({ setup, box, onChange }: Props) {
           show={(value) => value.toFixed(1)}
         />
       </Row>
-      <Row label="Nostalgia HUD in Free for All and Tournament">
-        <Switch label="Nostalgia HUD in Free for All and Tournament" on={setup.hud} onChange={(hud) => set({ hud })} />
+      <Row label="Nostalgia HUD, except in Capture the Flag">
+        <Switch label="Nostalgia HUD, except in Capture the Flag" on={setup.hud} onChange={(hud) => set({ hud })} />
       </Row>
       {setup.hud && (
         <Row label="List my weapons">

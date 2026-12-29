@@ -1,0 +1,290 @@
+// Team Deathmatch's own parts of the HUD (design/quake3-team-hud.html, B Faces by the score). The teams' colours for
+// letters come from Arena.module.scss, by `data-side`.
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+$fills: (
+  "red": #ff4a38,
+  "blue": #3f9bff,
+);
+
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+// The score is in the middle of the picture, however many are on a side.
+.top {
+  --face: #{hud(38)};
+
+  position: absolute;
+  inset: hud(12) 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: hud(3) hud(10);
+  white-space: nowrap;
+
+  &[data-many] {
+    --face: #{hud(29)};
+  }
+}
+
+.faces {
+  display: flex;
+  gap: hud(5);
+
+  &:first-child {
+    justify-content: end;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: hud(3);
+  }
+
+  li > :first-child {
+    inline-size: var(--face);
+    block-size: var(--face);
+    background: rgb(8 9 12 / 60%);
+  }
+
+  [data-down] > :first-child {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+
+  svg {
+    position: absolute;
+    inset: hud(-3) hud(-3) auto auto;
+    inline-size: calc(var(--face) * 0.47);
+    block-size: calc(var(--face) * 0.47);
+    filter: drop-shadow(0 0 hud(1.5) #000);
+  }
+}
+
+.bar {
+  block-size: hud(5);
+  background:
+    linear-gradient(currentcolor, currentcolor) 0 0 / var(--full) 100% no-repeat,
+    rgb(0 0 0 / 60%);
+  color: #6fe58a;
+
+  [data-condition="hurt"] & {
+    color: #ffd21f;
+  }
+
+  [data-condition="trouble"] & {
+    color: $red;
+  }
+}
+
+// Under the teammates' faces, next to the score.
+.top .trouble {
+  grid-column: 1;
+  justify-self: end;
+  padding: hud(2) hud(7);
+  background: rgb(8 9 12 / 60%);
+  color: #ffb3a8;
+  font-size: hud(13);
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: hud(14);
+  padding: hud(5) hud(14);
+  background: rgb(8 9 12 / 60%);
+
+  > b {
+    @include number(29);
+
+    min-inline-size: hud(34);
+    text-align: center;
+  }
+
+  > div {
+    display: grid;
+    justify-items: center;
+    min-inline-size: hud(58);
+  }
+
+  div b {
+    @include number(20);
+  }
+
+  small {
+    color: #d6d6dc;
+    font-size: hud(11);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+}
+
+.watching {
+  font-size: hud(16);
+  text-align: center;
+}
+
+.name {
+  max-inline-size: hud(130);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ---------- The scoreboard ----------
+.board {
+  @include centred;
+
+  inset-block-start: 47%;
+  translate: -50% -50%;
+  inline-size: min(#{hud(860)}, 100cqw - 24px);
+  max-block-size: 78cqh;
+  overflow: hidden;
+  padding: hud(18) hud(22);
+  background: rgb(12 13 17 / 92%);
+  font-size: hud(15);
+  text-shadow: none;
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: hud(16);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: hud(21);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  header p,
+  > p {
+    color: #cfcfd6;
+    font-size: hud(14);
+    font-weight: 500;
+  }
+
+  > p {
+    margin-block-start: hud(8);
+  }
+
+  > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: hud(20);
+    margin-block-start: hud(12);
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  @each $side, $colour in $fills {
+    [data-team="#{$side}"] caption {
+      background: color-mix(in srgb, #{$colour} 36%, #0b0c10);
+    }
+  }
+
+  // A flex box in a caption: the caption itself has to stay one for its table.
+  caption {
+    padding: hud(5) hud(11);
+    font-size: hud(19);
+    font-weight: 800;
+    line-height: hud(33);
+    text-align: start;
+
+    b {
+      float: inline-end;
+      font-size: hud(33);
+      line-height: 1;
+    }
+  }
+
+  :is(th, td) {
+    padding: hud(5);
+    text-align: end;
+    font-weight: 600;
+  }
+
+  :is(th, td):first-child {
+    text-align: start;
+  }
+
+  thead th {
+    color: #b9b9c2;
+    font-size: hud(12);
+    font-weight: 500;
+  }
+
+  tbody :is(th, td) {
+    border-block-start: 1px solid rgb(255 255 255 / 11%);
+  }
+
+  tbody th > span {
+    display: flex;
+    align-items: center;
+    gap: hud(8);
+  }
+
+  td:nth-child(2) {
+    font-size: hud(18);
+    font-weight: 800;
+  }
+
+  [data-me] {
+    background: rgb(255 195 31 / 17%);
+  }
+}
+
+.medal {
+  display: inline-flex;
+  align-items: center;
+  gap: hud(3);
+  margin-inline-start: hud(6);
+}
+
+@container (max-width: 820px) {
+  .top {
+    --face: #{hud(29)};
+  }
+
+  .top[data-many] {
+    --face: #{hud(20)};
+  }
+
+  .board > div {
+    gap: hud(10);
+  }
+
+  // Medals and accuracy leave the room to the names.
+  .board :is(th, td):is(:nth-child(3), :nth-child(4)) {
+    display: none;
+  }
+}
+
+// A phone held upright: only the score, and who is in trouble under it.
+@container (max-width: 560px) {
+  .faces {
+    visibility: hidden;
+    inline-size: 0;
+  }
+
+  .top .trouble {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .board > div {
+    grid-template-columns: 1fr;
+  }
+}

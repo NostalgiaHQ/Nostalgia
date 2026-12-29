@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { type Duel, duelOf } from "@/lib/quake3/hud/duel";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import type { HudState } from "@/lib/quake3/hud/match";
+import { type Teams, teamsOf } from "@/lib/quake3/hud/team";
 import { useStore } from "@/lib/shared/useStore";
 import { useWake } from "../../game/overlay/useWake";
 
@@ -13,6 +14,12 @@ export const useHud = <T>({ link }: Part, select: (state: HudState) => T): T => 
 export function useDuel(part: Part): Duel {
   const said = useHud(part, (s) => JSON.stringify(duelOf(s)));
   return useMemo(() => JSON.parse(said) as Duel, [said]);
+}
+
+/** Both teams, compared by what they say, as above. */
+export function useTeams(part: Part): Teams {
+  const said = useHud(part, (s) => JSON.stringify(teamsOf(s)));
+  return useMemo(() => JSON.parse(said) as Teams, [said]);
 }
 
 /** Whether something that came at `at` still shows, `ms` long. */

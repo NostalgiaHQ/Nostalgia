@@ -643,8 +643,8 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 ### Quake III Arena's HUD
 
 `components/quake3/hud` and `lib/quake3/hud`, from `design/quake3-hud.html` (B, Arena; kills as icons; the frag message
-under the crosshair). Free for All has it, and Tournament has its own version; the team modes keep Quake's own HUD. It
-shares the store, the chat box and the HUD's size with the other games' screens (`lib/shared`), and nothing of their
+under the crosshair). Free for All has it, Tournament and Team Deathmatch have versions of their own, and Capture the Flag
+keeps Quake's own HUD. It shares the store, the chat box and the HUD's size with the other games' screens (`lib/shared`), and nothing of their
 match state.
 
 - **Where it reads from:** our build of ioquake3 calls the page with each snapshot, kill, config string and server command
@@ -662,7 +662,16 @@ match state.
     that sets its own time for an item isn't known to the page.
   - **The line of those who wait** is the order of the `scores` list, so the page asks for it when someone joins, leaves or
     changes sides. Wins and losses are in each player's config string.
-- **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match, and `?mode=duel` those of a duel.
+- **Team Deathmatch** (`design/quake3-team-hud.html`, B Faces by the score; `team.ts`, `TeamHud.tsx`, `TeamBoard.tsx`): both
+  teams' faces beside the score, the player's own team on the left with everyone's health and weapon.
+  - **How the team is doing** comes once a second (`tinfo`), only while `cg_drawTeamOverlay` is 1, so our HUD turns it on.
+    It never tells how long a teammate's power-up lasts. The names of the map's places are config strings, which engine
+    releases up to `engine-2026-12-29` keep from the page: with those, one in trouble has only their name.
+  - **A fragged player's face is grey for two seconds**, as the server doesn't say when they are back.
+  - **Sides:** a server that puts nobody on a team leaves them watching, so the page asks for the smaller team
+    (`cmd team auto`) once, at the join. This and "Change side" in the Esc menu (`Sides.tsx`) are for Capture the Flag too.
+- **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match, `?mode=duel` those of a duel and
+  `?mode=team` those of a team match.
 
 ## Frame rate
 

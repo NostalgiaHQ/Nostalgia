@@ -3,6 +3,7 @@
 import { Store } from "../../shared/store";
 import { type HudState, initialHud, ownHud, wantsScores, withCommand, withConfig, withDeath, withSnap } from "./match";
 import { openPortraits, type PackFile, pictureUrl, type Portraits } from "./portraits";
+import { isTeamGame } from "./servertext";
 import { EVENT, readSnap } from "./snap";
 
 /** What our build of ioquake3 tells the page for a HUD. An older one never calls these, and the game keeps its own. */
@@ -33,16 +34,19 @@ export const NAMES_MS = 3000;
 /** The server passes over what a player sends within a second of the last (sv_floodProtect), so chat waits for it. */
 export const FLOOD_MS = 1050;
 const ASK = "cmd score";
+const ENTER = "cmd team auto";
 
 export const HUD_COMMANDS = {
-  ours: ["set cg_draw2D 0", "set con_notifytime -1"],
-  games: ["set cg_draw2D 1", "set con_notifytime 3"],
+  // The team overlay isn't drawn then either, but only with it on does the server tell how the team is doing.
+  ours: ["set cg_draw2D 0", "set con_notifytime -1", "set cg_drawTeamOverlay 1"],
+  games: ["set cg_draw2D 1", "set con_notifytime 3", "set cg_drawTeamOverlay 0"],
 } as const;
 
 export function openHud(run: (...commands: string[]) => void, on: boolean): HudLink & { hooks: HudHooks } {
   const store = new Store(initialHud());
   let ours = false;
   let open = false;
+  let entered = false;
   let asked = -Infinity;
   let faces: Portraits = async () => null;
 
@@ -54,6 +58,16 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
     if (want === ours) return;
     ours = want;
     run(...HUD_COMMANDS[want ? "ours" : "games"]);
+  }
+
+  /**
+   * With teams, a server that puts nobody on one leaves them all watching. The player goes to the smaller team when they
+   * join, and never again: later, watching is what they chose.
+   */
+  function enter(watches: boolean): void {
+    if (entered) return;
+    entered = true;
+    if (watches && isTeamGame(store.get().rules)) run(ENTER);
   }
 
   function ask(now: number): void {
@@ -86,6 +100,7 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
         const now = Date.now();
         store.update((state) => withSnap(state, snap, now));
         choose();
+        enter(snap.spectating);
         ask(now);
       },
       onEvent(event, parm, other, other2) {
