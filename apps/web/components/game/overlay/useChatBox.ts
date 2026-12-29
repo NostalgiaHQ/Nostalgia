@@ -1,9 +1,9 @@
 "use client";
 
-// Our chat box's life over a running game (lib/chatBox): Y or U opens it, it has the keyboard while open,
+// Our chat box's life over a running game (lib/shared/chatBox): Y or U opens it, it has the keyboard while open,
 // Enter says the line, and the Esc menu drops it.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type ChatAudience, chatBoxKey, sayCommand } from "@/lib/chatBox";
+import { type ChatAudience, chatBoxKey, sayCommand } from "@/lib/shared/chatBox";
 
 type Draft = { audience: ChatAudience; text: string };
 

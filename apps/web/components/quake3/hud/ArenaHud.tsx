@@ -5,7 +5,7 @@
 // left, the race with the best other player at the top. It reads the match from the session (lib/quake3/hud) and only
 // what changed draws again. Tab holds the scoreboard open and T says something.
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
-import { useStore } from "@/lib/useStore";
+import { useStore } from "@/lib/shared/useStore";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import {
   CARD_MS,

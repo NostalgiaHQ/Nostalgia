@@ -1,5 +1,5 @@
 // Holds the match state for the in-game screens. React reads it through useMatch.
-import { Store } from "../../store";
+import { Store } from "../../shared/store";
 import { apply, initialState, type MatchState } from "./state";
 
 type Message = Parameters<typeof apply>[1];

@@ -97,6 +97,7 @@ COPY apps/web/components/game apps/web/components/game
 COPY apps/web/components/quake3 apps/web/components/quake3
 COPY apps/web/lib/game apps/web/lib/game
 COPY apps/web/lib/quake3 apps/web/lib/quake3
+COPY apps/web/lib/shared apps/web/lib/shared
 COPY apps/server/src apps/server/src
 COPY apps/play apps/play
 COPY apps/site/public/maps apps/site/public/maps

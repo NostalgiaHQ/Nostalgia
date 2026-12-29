@@ -6,7 +6,7 @@
 // "say:" line at the top of the screen; the recent lines stay up while it's open.
 import { useEffect, useRef, useState } from "react";
 import { type ChatLine, type ChatSpan, type ChatTag, nextStale, shownLines } from "@/lib/game/match/chat";
-import { type ChatAudience, fitSay } from "@/lib/chatBox";
+import { type ChatAudience, fitSay } from "@/lib/shared/chatBox";
 import type { TeamName } from "@/lib/game/match/messages";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";

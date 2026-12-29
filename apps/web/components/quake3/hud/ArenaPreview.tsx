@@ -4,7 +4,7 @@
 // one, keys and all; what it asks the engine for goes nowhere, and the faces, which come from the game's packs, are
 // left out.
 import { useEffect, useMemo, useState } from "react";
-import { Store } from "@/lib/store";
+import { Store } from "@/lib/shared/store";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import { initialHud } from "@/lib/quake3/hud/match";
 import { ARENA_MOMENTS, type ArenaMoment, previewArena } from "@/lib/quake3/hud/preview";

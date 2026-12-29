@@ -644,7 +644,7 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 
 `components/quake3/hud` and `lib/quake3/hud`, from `design/quake3-hud.html` (B, Arena; kills as icons; the frag message
 under the crosshair). Free for All has it; the other modes keep Quake's own HUD. It shares the store, the chat box and the
-HUD's size with the other games' screens (`lib/store.ts`, `lib/chatBox.ts`), and nothing of their match state.
+HUD's size with the other games' screens (`lib/shared`), and nothing of their match state.
 
 - **Where it reads from:** our build of ioquake3 calls the page with each snapshot, kill, config string and server command
   (`code/client/cl_web.c` in the fork, described in its `NOSTALGIA.md`). `snap.ts` and `servertext.ts` read them, `match.ts`

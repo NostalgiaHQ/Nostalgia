@@ -1,6 +1,6 @@
 // Between the engine and the HUD: takes what the engine tells the page into the match's state, turns the game's own HUD
 // off while ours shows, and asks the server for the scores when they are needed.
-import { Store } from "../../store";
+import { Store } from "../../shared/store";
 import { type HudState, initialHud, ownHud, wantsScores, withCommand, withConfig, withDeath, withSnap } from "./match";
 import { openPortraits, type PackFile, pictureUrl, type Portraits } from "./portraits";
 import { EVENT, readSnap } from "./snap";

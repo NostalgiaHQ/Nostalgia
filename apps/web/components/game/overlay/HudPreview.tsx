@@ -14,7 +14,7 @@ import type { ViewSource } from "@/lib/game/engine/view";
 import { DEV_MAPS } from "@/lib/game/devMaps";
 import { blobUrl, picturesFrom } from "@/lib/game/model/pictures";
 import { type Bar, barKey, barView, CLOSED_BAR, openBar } from "@/lib/game/match/adminBar";
-import { type ChatAudience, chatBoxKey } from "@/lib/chatBox";
+import { type ChatAudience, chatBoxKey } from "@/lib/shared/chatBox";
 import {
   MOMENTS,
   type Moment,

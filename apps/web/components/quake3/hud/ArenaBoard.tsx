@@ -1,6 +1,6 @@
 // The scoreboard: while Tab is held, and after a match with who won it. It keeps the server's last list, kept up with
 // every kill since.
-import { useStore } from "@/lib/useStore";
+import { useStore } from "@/lib/shared/useStore";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import type { Medal } from "@/lib/quake3/hud/match";
 import css from "./Arena.module.scss";
