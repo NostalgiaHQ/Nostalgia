@@ -4,7 +4,7 @@ Each game mode has its own full-screen picture in `apps/server/src/assets/art/`.
 they must not ship.
 
 `war3`, `zombie`, `csdm` and `gungame` came first and set the style. `classic`, the four Quake III
-Arena ones (`q3…`) and the two Half-Life ones (`hl…`) were painted from the briefs below with Z-Image-Turbo, and the owner
+Arena ones (`q3…`) and the Half-Life ones (`hl…`) were painted from the briefs below with Z-Image-Turbo, and the owner
 picked each one.
 
 ## What the four final pictures share
@@ -117,3 +117,14 @@ Add its name to `Picture` in `apps/server/src/games/game.ts`, put the WebP in `a
 > deep black water reflects long crimson streaks, with floating helmets, gas masks and dropped rifles, no bodies. At
 > the far end of the tunnel, small and sharp against a red lamp, the one last opponent steps out from behind a
 > derelict tram. Dominant colour: deep crimson and wine red against near-black.
+
+## `hlctf`: the theft before dawn (pale blue, accent `#8fd8ff`)
+
+> Inside a dark concrete military bunker at the first blue light before dawn. The moment a flag is stolen. Very low
+> camera beside the flag's stand: a military standard with a long plain crimson cloth banner, without any emblem, is
+> planted in a round steel pedestal with a glowing pale blue ring. A woman with tied-back dark hair in a worn heavy
+> grey-and-orange armoured hazard suit without any emblem lunges in through a breach in the wall, her gloved hand just
+> closing around the pole. Behind her through the breach lies a misty blue desert valley, with the other team's bunker
+> small and far away, a tiny light burning. At the right, the dark silhouette of a guard with a shotgun turns round, a
+> second too late. The crimson banner is the only warm colour. Dominant colour: pale dawn blue and deep slate blue
+> against near-black.

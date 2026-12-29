@@ -34,5 +34,5 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
     alt: "A scientist firing one straight pink beam across the floating islands of an alien world",
   },
   hllms: { src: hllms, alt: "A guard with a lowered revolver faces the last opponent in a flooded tunnel lit red" },
-  hlctf: { src: hlctf, alt: "Soldiers and scientists fighting around a glowing green reactor" },
+  hlctf: { src: hlctf, alt: "A player pulling a red flag from its stand in a bunker while a guard takes aim behind" },
 };
