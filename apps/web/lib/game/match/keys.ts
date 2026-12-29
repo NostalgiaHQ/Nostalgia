@@ -18,7 +18,7 @@
 //   In its race menu, B does nothing: the game's buy menu would take the race menu's place and leave no race picked
 import type { Role } from "./admin";
 import { AMMO_KEYS, AMMO_SHORTCUTS, type BuyRules, type BuyTeam, findGroup, findItem } from "./buy";
-import type { ChatAudience } from "./chatBox";
+import type { ChatAudience } from "../../chatBox";
 import { gunsCommand, type Loadout, loadoutKey, type LoadoutScreen, openLoadout } from "./csdm";
 import { keyAllowed } from "./menu";
 import type { Menu } from "./state";
