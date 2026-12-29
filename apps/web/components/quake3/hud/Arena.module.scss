@@ -2,11 +2,7 @@
 // game, and nothing blurs: the game draws under it. `hud(13)` is 13 pixels of a 1280 × 720 picture, and grows with it.
 @use "sass:map";
 @use "../../game/overlay/kit" as *;
-
-$letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
-$panel: rgb(8 9 12 / 72%);
-$gold: #ffc31f;
-$red: #ff3b28;
+@use "parts" as *;
 
 $kinds: (
   gauntlet: #4fd8ee,
@@ -38,16 +34,6 @@ $medals: (
   impressive: #37e6f2,
   humiliation: #ff5a45,
 );
-
-@mixin number($size) {
-  font: 800 #{hud($size)} / 0.9 #{$letters};
-}
-
-@mixin centred {
-  position: absolute;
-  inset-inline-start: 50%;
-  translate: -50%;
-}
 
 .arena {
   --hud-px: calc(var(--hud-size, 1) * 1px);

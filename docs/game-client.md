@@ -643,8 +643,9 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 ### Quake III Arena's HUD
 
 `components/quake3/hud` and `lib/quake3/hud`, from `design/quake3-hud.html` (B, Arena; kills as icons; the frag message
-under the crosshair). Free for All has it; the other modes keep Quake's own HUD. It shares the store, the chat box and the
-HUD's size with the other games' screens (`lib/shared`), and nothing of their match state.
+under the crosshair). Free for All has it, and Tournament has its own version; the team modes keep Quake's own HUD. It
+shares the store, the chat box and the HUD's size with the other games' screens (`lib/shared`), and nothing of their
+match state.
 
 - **Where it reads from:** our build of ioquake3 calls the page with each snapshot, kill, config string and server command
   (`code/client/cl_web.c` in the fork, described in its `NOSTALGIA.md`). `snap.ts` and `servertext.ts` read them, `match.ts`
@@ -654,7 +655,14 @@ HUD's size with the other games' screens (`lib/shared`), and nothing of their ma
   (`cmd score`) when it can't tell whose the best is, and while the scoreboard is open. The server ignores a command
   sent within a second of the last, so the chat waits its turn.
 - **Faces** come from the game's own files on the player's device (`portraits.ts`). Without one, the name stands alone.
-- **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match.
+- **Tournament** (`design/quake3-duel-hud.html`, B2 On the edge; `duel.ts`, `DuelHud.tsx`, `DuelBoard.tsx`): the match as a
+  line along the top edge of the picture, a mark for every frag where it happened, and the scores and the clock under it.
+  It starts at the player's join, as the server doesn't tell what came before. There is no kill feed.
+  - **Item timers** count down armour (25 s) and mega health (35 s) that the player took, never what the opponent took. A map
+    that sets its own time for an item isn't known to the page.
+  - **The line of those who wait** is the order of the `scores` list, so the page asks for it when someone joins, leaves or
+    changes sides. Wins and losses are in each player's config string.
+- **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match, and `?mode=duel` those of a duel.
 
 ## Frame rate
 

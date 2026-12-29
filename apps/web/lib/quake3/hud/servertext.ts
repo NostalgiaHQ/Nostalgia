@@ -40,8 +40,11 @@ export const number = (text: string | undefined): number => {
 /** A score from the config strings, or null when no player has it. */
 export const scoreIn = (text: string): number | null => (text === "" || number(text) === NOBODY ? null : number(text));
 
+/** g_gametype, for the modes with a HUD of ours. The game calls the duel "Tournament". */
+export const GAME = { freeForAll: 0, duel: 1 } as const;
+
 export type Rules = {
-  /** g_gametype. Free for All is 0. */
+  /** g_gametype. */
   type: number;
   frags: number;
   minutes: number;
@@ -64,6 +67,9 @@ export type Player = {
   /** The head's folder and its variant ("sarge/default"), whose picture the game's packs have. */
   head: string;
   spectator: boolean;
+  /** Duels won and lost since they joined. */
+  wins: number;
+  losses: number;
 };
 export function readPlayer(text: string): Player | null {
   const read = info(text);
@@ -73,6 +79,8 @@ export function readPlayer(text: string): Player | null {
     name: name || "Player",
     head: (read.get("hmodel") || read.get("model") || "sarge").toLowerCase(),
     spectator: read.get("t") === "3",
+    wins: number(read.get("w")),
+    losses: number(read.get("l")),
   };
 }
 

@@ -182,16 +182,25 @@ describe("the server's lines", () => {
   });
 
   it("read players, and one who left", () => {
-    expect(readPlayer("\\n\\^2Ace\\t\\3\\model\\visor\\hmodel\\Sarge/Krusade")).toEqual({
+    expect(readPlayer("\\n\\^2Ace\\t\\3\\model\\visor\\hmodel\\Sarge/Krusade\\w\\3\\l\\1")).toEqual({
       name: "Ace",
       head: "sarge/krusade",
       spectator: true,
+      wins: 3,
+      losses: 1,
     });
     expect(withConfig(match(NOW), CONFIG.players + 1, "").players.has(1)).toBe(false);
   });
 });
 
 describe("the clock", () => {
+  it("stops with the match", () => {
+    const over = snap(match(NOW), { move: 5 });
+    const later = snap(over, { move: 5, time: LATER + 20_000 });
+    expect(later).toMatchObject({ clock: over.clock, played: over.played });
+    expect(snap(later, { time: LATER + 20_000 }).clock).toBe(over.clock! - 20);
+  });
+
   const rules = (minutes: number) => `\\g_gametype\\0\\timelimit\\${minutes}`;
   it("counts up without a time limit", () => {
     expect(snap(withConfig(match(NOW), CONFIG.rules, rules(0)), { time: 61_500 }).clock).toBe(61);
