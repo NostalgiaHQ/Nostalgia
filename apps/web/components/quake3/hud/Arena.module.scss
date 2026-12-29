@@ -60,6 +60,12 @@ $medals: (
     }
   }
 
+  @each $side, $colour in $sides {
+    [data-side="#{$side}"] {
+      color: $colour;
+    }
+  }
+
   p,
   ul,
   ol {
@@ -493,7 +499,16 @@ $medals: (
 
   b {
     margin-inline-end: hud(6);
+  }
+
+  b:not([data-side]) {
     color: #ffd76a;
+  }
+
+  small {
+    margin-inline-end: hud(6);
+    color: #d5e6fb;
+    font-size: hud(12.5);
   }
 
   [data-server] {
@@ -657,6 +672,11 @@ $medals: (
 
   .rack {
     inset-block-start: hud(68);
+  }
+
+  // With teams, who is in trouble has a line under the score.
+  .arena[data-teams] :is(.feed, .rack) {
+    inset-block-start: max(66px, hud(88));
   }
 
   .talk {

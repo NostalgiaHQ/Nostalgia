@@ -4,7 +4,7 @@ import { ArenaPreview } from "@/components/quake3/hud/ArenaPreview";
 
 export const metadata: Metadata = { title: "Quake III Arena HUD preview", robots: { index: false, follow: false } };
 
-/** Development only: Quake III Arena's HUD in each moment of a match, without a game (?moment=frag, ?mode=duel). */
+/** Development only: Quake III Arena's HUD in each moment of a match, without a game (?moment=frag, ?mode=duel, ?mode=team). */
 export default async function ArenaPreviewPage({
   searchParams,
 }: {
@@ -12,5 +12,5 @@ export default async function ArenaPreviewPage({
 }) {
   if (process.env.NODE_ENV === "production") notFound();
   const { mode, moment = "play" } = await searchParams;
-  return <ArenaPreview mode={mode === "duel" ? "duel" : "arena"} initial={moment} />;
+  return <ArenaPreview mode={mode === "duel" || mode === "team" ? mode : "arena"} initial={moment} />;
 }

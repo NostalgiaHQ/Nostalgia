@@ -1,3 +1,7 @@
+import type { HudState } from "@/lib/quake3/hud/match";
+import { previewArena } from "@/lib/quake3/hud/preview";
+import { previewTeam } from "@/lib/quake3/hud/teamPreview";
+import { Store } from "@/lib/shared/store";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -87,6 +91,7 @@ describe("the Esc menu", () => {
     setup: startSetup(() => 0),
     box: { width: 1440, height: 900, ratio: 2 },
     invite: "",
+    link: undefined,
     onChange: nothing,
     onResume: nothing,
     onLeave: nothing,
@@ -101,6 +106,23 @@ describe("the Esc menu", () => {
     const client = renderToStaticMarkup(createElement(GameMenu, { ...props, quit: { run: nothing, keys: "⌘Q" } }));
     expect(client).not.toContain("ull screen");
     expect(client).toContain("Quit Nostalgia<kbd>⌘Q</kbd>");
+  });
+
+  it("offers the sides only where the mode has them, and says which is the player's", () => {
+    vi.stubGlobal("document", { fullscreenEnabled: true, addEventListener: nothing, removeEventListener: nothing });
+    const menu = (state: HudState) => {
+      const link = {
+        store: new Store(state),
+        portraits: async () => null,
+        say: nothing,
+        board: nothing,
+        show: nothing,
+      };
+      return renderToStaticMarkup(createElement(GameMenu, { ...props, link }));
+    };
+    expect(menu(previewArena("play", 0))).not.toMatch(/Change side|Join a team/);
+    expect(menu(previewTeam("play", 0))).toContain("Change side<small>You&#x27;re on blue");
+    expect(menu(previewTeam("watch", 0))).toContain("Join a team<small>You&#x27;re watching");
   });
 });
 

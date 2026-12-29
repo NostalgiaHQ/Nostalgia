@@ -5,6 +5,11 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
 $panel: rgb(8 9 12 / 72%);
 $gold: #ffc31f;
 $red: #ff3b28;
+// The teams' colours, light enough to read as letters over the game.
+$sides: (
+  "red": #ff8578,
+  "blue": #7dbbff,
+);
 
 @mixin number($size) {
   font: 800 #{hud($size)} / 0.9 #{$letters};

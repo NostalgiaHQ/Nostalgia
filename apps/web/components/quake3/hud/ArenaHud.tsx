@@ -1,13 +1,15 @@
 "use client";
 
 // Our HUD over Quake III Arena's Free for All (design/quake3-hud.html: B Arena, kills as icons, the frag's card under
-// the crosshair) and Tournament (design/quake3-duel-hud.html: B2 On the edge, in DuelHud.tsx), in place of the game's own. Health, weapon and armour are together at the bottom, every weapon at the
-// left, the race with the best other player at the top. It reads the match from the session (lib/quake3/hud) and only
+// the crosshair), Tournament (design/quake3-duel-hud.html: B2 On the edge, in DuelHud.tsx) and Team Deathmatch
+// (design/quake3-team-hud.html: B Faces by the score, in TeamHud.tsx), in place of the game's own. Health, weapon and
+// armour are together at the bottom, every weapon at the left, the race with the best other player at the top. It reads the match from the session (lib/quake3/hud) and only
 // what changed draws again. Tab holds the scoreboard open and T says something.
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import { CARD_MS, CHAT_MS, FEED_MS, NOTICE_MS, PICKUP_MS, RESPAWN_MS, rivalOf } from "@/lib/quake3/hud/match";
-import { GAME } from "@/lib/quake3/hud/servertext";
+import { GAME, isTeamGame } from "@/lib/quake3/hud/servertext";
+import { ownSide } from "@/lib/quake3/hud/team";
 import { HOLDABLE_NAMES, ownDeath, placeName, POWERUP_NAMES, WEAPON_NAMES, withWhat } from "@/lib/quake3/hud/names";
 import { useChatBox } from "../../game/overlay/useChatBox";
 import { useHudSize } from "../../game/overlay/useHudSize";
@@ -18,6 +20,8 @@ import { DuelBoard } from "./DuelBoard";
 import { Countdown, COUNTDOWN_S, DuelStanding, DuelTop, DuelWatching, NoOpponent, Returning } from "./DuelHud";
 import { Face } from "./Face";
 import { Icon, MEDAL_NAMES, MedalIcon } from "./icons";
+import { TeamBoard } from "./TeamBoard";
+import { TeamStanding, TeamTop, TeamWatching } from "./TeamHud";
 import { clockText, type Part, useFresh, useHud } from "./read";
 
 type Props = {
@@ -40,6 +44,7 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
   const typing = chat.chat !== null;
   const board = tab || phase === "over";
   const duel = useHud({ link }, (s) => s.rules?.type === GAME.duel);
+  const team = useHud({ link }, (s) => isTeamGame(s.rules));
   const follows = useHud({ link }, (s) => s.follows !== null);
   // The countdown's card has the middle of the picture to itself.
   const counts = useHud({ link }, (s) => duel && s.warmup !== null && s.warmup > 0 && s.warmup <= COUNTDOWN_S);
@@ -73,7 +78,7 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
       ) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (!e.repeat) open("all");
+        if (!e.repeat) open(team && e.code === "KeyY" ? "team" : "all");
       }
     };
     const away = () => setTab(false);
@@ -84,17 +89,23 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
       for (const kind of kinds) window.removeEventListener(kind, keys, { capture: true });
       window.removeEventListener("blur", away);
     };
-  }, [paused, onKey, open]);
+  }, [paused, onKey, open, team]);
 
   const alive = phase === "playing";
   return (
-    <div ref={root} className={css.arena} data-corner={corner || undefined} hidden={paused}>
+    <div
+      ref={root}
+      className={css.arena}
+      data-corner={corner || undefined}
+      data-teams={team || undefined}
+      hidden={paused}
+    >
       {alive && <Hurt link={link} />}
       {duel ? (
         <DuelTop link={link} />
       ) : (
         <>
-          <Race link={link} />
+          {!team ? <Race link={link} /> : !board && <TeamTop link={link} />}
           <Feed link={link} />
         </>
       )}
@@ -112,7 +123,7 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
             </>
           )}
           {weaponList && <Rack link={link} />}
-          <Card link={link} duel={duel} />
+          <Card link={link}>{duel ? <DuelStanding link={link} /> : team ? <TeamStanding link={link} /> : null}</Card>
           <div className={css.low}>
             <Pickup link={link} />
             <Carries link={link} />
@@ -120,21 +131,30 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
           </div>
         </>
       )}
-      {/* In a duel, one who waits sees what the player they watch has. */}
-      {duel && phase === "watching" && !board && (
+      {/* One who waits for a duel, or watches a team, sees what the player they follow has. */}
+      {(duel || team) && phase === "watching" && !board && (
         <>
           {follows && weaponList && <Rack link={link} />}
           <div className={css.low}>
-            <DuelWatching link={link} />
+            {duel ? <DuelWatching link={link} /> : <TeamWatching link={link} />}
             {follows && <Deck link={link} />}
           </div>
         </>
       )}
       {!board && !counts && <Notices link={link} duel={duel} />}
       {phase === "dead" && !board && <Death link={link} />}
-      {phase === "watching" && !duel && !board && <Watching link={link} />}
-      {board && (duel ? <DuelBoard link={link} /> : <ArenaBoard link={link} />)}
-      <Talk link={link}>{chat.chat && <ChatBox text={chat.chat.text} onText={chat.type} />}</Talk>
+      {phase === "watching" && !duel && !team && !board && <Watching link={link} />}
+      {board && (duel ? <DuelBoard link={link} /> : team ? <TeamBoard link={link} /> : <ArenaBoard link={link} />)}
+      <Talk link={link}>
+        {chat.chat && (
+          <ChatBox
+            text={chat.chat.text}
+            onText={chat.type}
+            toTeam={team && chat.chat.audience === "team"}
+            teams={team}
+          />
+        )}
+      </Talk>
     </div>
   );
 }
@@ -207,9 +227,15 @@ function Feed(part: Part) {
     <ol className={css.feed} aria-label="Kills">
       {shown.map(({ id, killer, victim, cause }) => (
         <li key={id} data-mine={killer === self ? "kill" : victim === self ? "death" : undefined}>
-          {killer !== null && <span className={css.name}>{name(killer)}</span>}
+          {killer !== null && (
+            <span className={css.name} data-side={players.get(killer)?.side ?? undefined}>
+              {name(killer)}
+            </span>
+          )}
           <Icon name={cause} label={cause in WEAPON_NAMES ? WEAPON_NAMES[cause as keyof typeof WEAPON_NAMES] : cause} />
-          <span className={css.name}>{name(victim)}</span>
+          <span className={css.name} data-side={players.get(victim)?.side ?? undefined}>
+            {name(victim)}
+          </span>
         </li>
       ))}
     </ol>
@@ -218,7 +244,14 @@ function Feed(part: Part) {
 
 function Target(part: Part) {
   const name = useHud(part, (s) => (s.target === null ? null : (s.players.get(s.target)?.name ?? null)));
-  return name && <p className={css.target}>{name}</p>;
+  const side = useHud(part, (s) => (s.target === null ? undefined : (s.players.get(s.target)?.side ?? undefined)));
+  return (
+    name && (
+      <p className={css.target} data-side={side}>
+        {name}
+      </p>
+    )
+  );
 }
 
 function Rack(part: Part) {
@@ -309,7 +342,8 @@ function Carries(part: Part) {
   );
 }
 
-function Card({ duel, ...part }: Part & { duel: boolean }) {
+/** `children` says how the match stands, where a place among all players doesn't. */
+function Card({ children, ...part }: Part & { children: ReactNode }) {
   const card = useHud(part, (s) => s.card);
   const fresh = useFresh(card?.at, CARD_MS);
   if (!card || !fresh) return null;
@@ -322,7 +356,7 @@ function Card({ duel, ...part }: Part & { duel: boolean }) {
         <b>{card.victim ?? medal}</b>
         <span>
           {card.victim && medal && `${medal}! `}
-          {duel ? <DuelStanding {...part} /> : standing}
+          {children ?? standing}
         </span>
       </p>
     </div>
@@ -334,12 +368,23 @@ function Death(part: Part) {
   const killer = useHud(part, (s) =>
     s.death?.killer == null ? null : (s.players.get(s.death.killer)?.name ?? "A player"),
   );
+  const side = useHud(part, (s) =>
+    s.death?.killer == null ? undefined : (s.players.get(s.death.killer)?.side ?? undefined),
+  );
   const waits = useFresh(death?.at, RESPAWN_MS);
   const how = death && killer ? withWhat(death.cause) : null;
   return (
     <>
       <div className={css.death} role="status">
-        <b>{killer ? `Fragged by ${killer}` : ownDeath(death?.cause ?? "skull", death?.own ?? false)}</b>
+        <b>
+          {killer ? (
+            <>
+              Fragged by <span data-side={side}>{killer}</span>
+            </>
+          ) : (
+            ownDeath(death?.cause ?? "skull", death?.own ?? false)
+          )}
+        </b>
         {death && how && (
           <p>
             <Icon name={death.cause} /> {how}
@@ -388,15 +433,17 @@ function Notices({ duel, ...part }: Part & { duel: boolean }) {
 
 function Talk({ link, children }: Part & { children: ReactNode }) {
   const lines = useHud({ link }, (s) => s.chat);
+  const side = useHud({ link }, ownSide);
   const [now, setNow] = useState(() => Date.now());
   const shown = children ? lines : lines.filter(({ at }) => now - at < CHAT_MS);
   useWake(!children && shown[0] ? shown[0].at + CHAT_MS : null, setNow);
   return (
     <div className={css.talk}>
       <div role="log" aria-label="Chat">
-        {shown.map(({ id, name, text }) => (
+        {shown.map(({ id, name, text, team, place }) => (
           <p key={id} data-server={name === null || undefined}>
-            {name !== null && <b>{name}</b>}
+            {name !== null && <b data-side={(team && side) || undefined}>{name}</b>}
+            {place && <small>{place}</small>}
             {text}
           </p>
         ))}
@@ -406,11 +453,19 @@ function Talk({ link, children }: Part & { children: ReactNode }) {
   );
 }
 
-function ChatBox({ text, onText }: { text: string; onText: (text: string) => void }) {
+type ChatBoxProps = {
+  text: string;
+  onText: (text: string) => void;
+  toTeam: boolean;
+  /** Tab then changes who hears it. */
+  teams: boolean;
+};
+function ChatBox({ text, onText, toTeam, teams }: ChatBoxProps) {
   const input = useRef<HTMLInputElement>(null);
   // It keeps the focus while it shows, so a click on the game can't take the typing from it.
   const focus = () => input.current?.focus({ preventScroll: true });
   useEffect(focus, []);
+  const label = toTeam ? "Say to your team" : "Say to everyone";
   return (
     <label className={css.say}>
       <input
@@ -419,8 +474,8 @@ function ChatBox({ text, onText }: { text: string; onText: (text: string) => voi
         // The game's own fonts, and so its server, have only ASCII.
         onChange={(e) => onText(e.target.value.replace(/[^\x20-\x7e]/g, ""))}
         onBlur={() => setTimeout(focus)}
-        aria-label="Say to everyone"
-        placeholder="Say to everyone"
+        aria-label={label}
+        placeholder={label}
         maxLength={127}
         autoComplete="off"
         spellCheck={false}
@@ -428,6 +483,12 @@ function ChatBox({ text, onText }: { text: string; onText: (text: string) => voi
       />
       <span aria-hidden="true">
         <kbd>Enter</kbd> send <kbd>Esc</kbd> cancel
+        {teams && (
+          <>
+            {" "}
+            <kbd>Tab</kbd> {toTeam ? "everyone" : "team"}
+          </>
+        )}
       </span>
     </label>
   );

@@ -1,9 +1,8 @@
 "use client";
 
-// The HUD of Free for All or Tournament over a plain picture, in one moment of a match at a time (lib/quake3/hud/preview
-// and duelPreview). It is the real
-// one, keys and all; what it asks the engine for goes nowhere, and the faces, which come from the game's packs, are
-// left out.
+// The HUD of Free for All, Tournament or Team Deathmatch over a plain picture, in one moment of a match at a time
+// (lib/quake3/hud/preview, duelPreview and teamPreview). It is the real one, keys and all; what it asks the engine for
+// goes nowhere, and the faces, which come from the game's packs, are left out.
 import { useEffect, useMemo, useState } from "react";
 import { Store } from "@/lib/shared/store";
 import type { HudLink } from "@/lib/quake3/hud/link";
@@ -11,16 +10,21 @@ import { initialHud } from "@/lib/quake3/hud/match";
 import { DUEL_MOMENTS, isDuelMoment, previewDuel } from "@/lib/quake3/hud/duelPreview";
 import type { HudState } from "@/lib/quake3/hud/match";
 import { ARENA_MOMENTS, isArenaMoment, previewArena } from "@/lib/quake3/hud/preview";
+import { isTeamMoment, previewTeam, TEAM_MOMENTS } from "@/lib/quake3/hud/teamPreview";
+import { startSetup } from "@/lib/quake3/setup";
 import css from "../../game/overlay/HudPreview.module.scss";
+import { GameMenu } from "../GameMenu";
 import { ArenaHud } from "./ArenaHud";
 
 const nothing = () => {};
+const SETUP = startSetup(() => 0);
 
-export type PreviewMode = "arena" | "duel";
+export type PreviewMode = "arena" | "duel" | "team";
 type Preview = { names: Readonly<Record<string, string>>; make: (moment: string, now: number) => HudState };
 const PREVIEWS: Readonly<Record<PreviewMode, Preview>> = {
   arena: { names: ARENA_MOMENTS, make: (moment, now) => previewArena(isArenaMoment(moment) ? moment : "play", now) },
   duel: { names: DUEL_MOMENTS, make: (moment, now) => previewDuel(isDuelMoment(moment) ? moment : "play", now) },
+  team: { names: TEAM_MOMENTS, make: (moment, now) => previewTeam(isTeamMoment(moment) ? moment : "play", now) },
 };
 
 export function ArenaPreview({ mode, initial }: { mode: PreviewMode; initial: string }) {
@@ -65,6 +69,21 @@ export function ArenaPreview({ mode, initial }: { mode: PreviewMode; initial: st
           <ArenaHud link={link} paused={false} weaponList corner={false} onTyping={nothing} onResume={nothing} />
         )}
       </div>
+      {ready && moment === "sides" && (
+        <GameMenu
+          server="Rocket Lunch Break"
+          map="q3dm7"
+          fps={125}
+          ping={24}
+          setup={SETUP}
+          box={{ width: 1280, height: 720, ratio: 1 }}
+          invite=""
+          link={link}
+          onChange={nothing}
+          onResume={() => setMoment("play")}
+          onLeave={nothing}
+        />
+      )}
     </main>
   );
 }

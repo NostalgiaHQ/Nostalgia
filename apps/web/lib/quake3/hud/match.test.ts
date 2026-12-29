@@ -186,6 +186,7 @@ describe("the server's lines", () => {
       name: "Ace",
       head: "sarge/krusade",
       spectator: true,
+      side: null,
       wins: 3,
       losses: 1,
     });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BOARD_MS, FLOOD_MS, HUD_COMMANDS, NAMES_MS, openHud } from "./link";
-import { numbers, SCORES } from "./preview";
+import { numbers, type Numbers, SCORES } from "./preview";
 import { CONFIG } from "./servertext";
 
 beforeEach(() => void vi.useFakeTimers());
@@ -19,7 +19,7 @@ function start(type = 0, on = true) {
   };
   map();
   const take = () => ran.splice(0);
-  return { hooks, hud, map, take, snap: () => hooks.onSnap(numbers()) };
+  return { hooks, hud, map, take, snap: (given: Numbers = {}) => hooks.onSnap(numbers(given)) };
 }
 
 describe("whose HUD shows", () => {
@@ -98,4 +98,40 @@ it("holds a line of chat until the server takes another command", () => {
   expect(take()).toEqual(['say "gg"']);
   hud.say('say "again"');
   expect(take()).toEqual(['say "again"']);
+});
+
+describe("a player who joins a match between teams", () => {
+  const TO_A_TEAM = "cmd team auto";
+
+  it("goes to a team once when the server leaves them watching, whichever HUD the mode has", () => {
+    for (const type of [3, 4]) {
+      const { snap, take, map } = start(type);
+      snap({ team: 3 });
+      expect(take(), `mode ${type}`).toContain(TO_A_TEAM);
+      // Watching later is their own choice, on the next map too.
+      snap({ team: 3 });
+      map();
+      snap({ team: 3 });
+      expect(take()).not.toContain(TO_A_TEAM);
+    }
+  });
+
+  it("stays where the server put them, and watches a full Free for All", () => {
+    const team = start(3);
+    team.snap({ team: 1 });
+    team.snap({ team: 3 });
+    expect(team.take()).not.toContain(TO_A_TEAM);
+    const free = start(0);
+    free.snap({ team: 3 });
+    expect(free.take()).not.toContain(TO_A_TEAM);
+  });
+
+  it("has the server tell how the team is doing while our HUD shows, and no longer than that", () => {
+    const { snap, take, hud } = start(3);
+    snap({ team: 1 });
+    expect(take()).toEqual([...HUD_COMMANDS.ours]);
+    expect(HUD_COMMANDS.ours).toContain("set cg_drawTeamOverlay 1");
+    hud.show(false);
+    expect(take()).toContain("set cg_drawTeamOverlay 0");
+  });
 });
