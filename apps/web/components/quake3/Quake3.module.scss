@@ -2,6 +2,10 @@
 // Over the running game nothing blurs: the pills are solid, and only the Esc menu, which the player opened, is glass.
 @use "@nostalgia/theme/scss/glass/mixins" as *;
 
+// The admins' bar has a look of its own, shared with the other games and in a cascade layer, which any rule here would
+// beat. `:where` keeps these selectors as weak as they are without it.
+$not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
+
 .screen {
   position: fixed;
   inset: 0;
@@ -23,7 +27,7 @@
     font-weight: 600;
   }
 
-  svg {
+  svg#{$not-bar} {
     flex: none;
     inline-size: 16px;
     block-size: 16px;
@@ -35,7 +39,7 @@
     cursor: pointer;
   }
 
-  :focus-visible {
+  :focus-visible#{$not-bar} {
     outline: 2px solid var(--text);
     outline-offset: 2px;
   }
@@ -44,7 +48,7 @@
     font-family: var(--mono);
   }
 
-  kbd {
+  kbd#{$not-bar} {
     padding: 3px 6px;
     border-radius: 5px;
     background: color-mix(in srgb, currentcolor 15%, transparent);

@@ -5,7 +5,7 @@
 import { showAdminHint } from "@/lib/game/match/adminHint";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
-import { ShieldIcon } from "./icons";
+import { ShieldIcon } from "./ShieldIcon";
 import css from "./AdminHint.module.scss";
 
 type AdminHintProps = {

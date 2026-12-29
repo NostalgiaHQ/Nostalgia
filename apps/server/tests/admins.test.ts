@@ -6,20 +6,22 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import {
-  adminsFile,
   applyOffline,
-  consoleCommand,
   type Entry,
   fields,
   formatEntries,
   inviteCode,
   normalCode,
   parseEntries,
-  parsePlayers,
-  readEntries,
   sha256,
   validateAction,
-  view,
+  view
+} from '../src/games/admin-entries.ts'
+import {
+  adminsFile,
+  consoleCommand,
+  parsePlayers,
+  readEntries,
   withRoles,
   writeEntries
 } from '../src/games/goldsrc/admins.ts'
@@ -66,8 +68,8 @@ test('the admins file is read as the plugin reads it: quoted fields, comments sk
     by: 'Nostalgia Server'
   })
   // Written back, it reads the same.
-  assert.deepEqual(parseEntries(formatEntries(entries), now), entries)
-  assert.match(formatEntries(entries), /^; /)
+  assert.deepEqual(parseEntries(formatEntries(entries, 'the admins'), now), entries)
+  assert.match(formatEntries(entries, 'the admins'), /^; /)
 })
 
 test('the Admins section lists admins by role, invites and bans, without the hashes', () => {

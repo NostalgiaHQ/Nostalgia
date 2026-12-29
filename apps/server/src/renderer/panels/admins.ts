@@ -1,5 +1,6 @@
 // The Admins section (design/admin-menu.html, option E): the saved admins, invite codes waiting to be used, and bans.
-// Its changes apply at once, apart from the settings form: while the server runs they go through the admin plugin.
+// Its changes apply at once, apart from the settings form: while the server runs they go through the admin plugin, or
+// in Quake III Arena, which has no plugins, through Nostalgia Server itself.
 import type { AdminAction, AdminResult, AdminView, Role } from '../../shared/types.ts'
 import { setSwitch, toggleSwitch } from '../controls.ts'
 import { adminCount, roleNames, timeLeft, viaText } from '../admins-view.ts'
@@ -9,6 +10,7 @@ import { notify } from '../notify.ts'
 import { type AppData, apply, current, hasPlugins } from '../store.ts'
 import { currentSection, onSelect } from '../nav.ts'
 import { busyReason } from '../view.ts'
+import { gameOf } from '../../shared/games.ts'
 
 const api = () => window.nostalgia
 const roles: readonly Role[] = ['moderator', 'admin', 'owner']
@@ -227,17 +229,22 @@ export function reset(): void {
 }
 
 export function render(data: AppData): void {
-  if (!hasPlugins(data)) return
-  const { amxxAvailable, state, settings, updates } = data
+  if (!gameOf(data.settings).sections.includes('admins')) return
+  const { state, updates } = data
+  const plugins = hasPlugins(data)
+  // A game without plugins asks for nothing else, and knows its admins by their game's key alone.
+  const able = !plugins || data.amxxAvailable
   // Docker can't tell who is on the server's own computer, so it has no such rule.
-  $('#localAdminGroup').hidden = updates.install === 'docker'
-  if (localSwitch && !savingLocal) setSwitch(localSwitch, settings.localAdmin, !amxxAvailable)
-  $('#adminsBlocked').hidden = amxxAvailable
-  $<HTMLButtonElement>('#showPassword').disabled = !amxxAvailable
+  $('#localAdminGroup').hidden = !plugins || updates.install === 'docker'
+  if (plugins && localSwitch && !savingLocal) setSwitch(localSwitch, data.settings.localAdmin, !able)
+  $('#adminsBlocked').hidden = able
+  $('#showPassword').hidden = !plugins
+  $<HTMLButtonElement>('#showPassword').disabled = !able
+  if (!plugins) $('#passwordForm').hidden = true
   const reason = busyReason(state.status)
   const changed = reason !== blocked
   blocked = reason
-  for (const button of ['#invite', 'button[form="adminForm"]']) block($<HTMLButtonElement>(button), !amxxAvailable)
+  for (const button of ['#invite', 'button[form="adminForm"]']) block($<HTMLButtonElement>(button), !able)
   if (changed) draw()
   // While the server runs, the plugin may change the file itself: from the game, or after an action here.
   if (state.adminsChanged !== stamp) {

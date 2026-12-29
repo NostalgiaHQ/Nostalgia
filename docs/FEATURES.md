@@ -167,6 +167,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
 - In the game, <kbd>~</kbd> or <kbd>F2</kbd> opens the admin menu, and a hint shows admins the keys while they are dead
   or spectating. Every action is announced in chat, and no one can act on another
   admin.
+- Quake III Arena servers have the same roles, invite codes and menu; a map vote there is on one map, yes or no.
 - No Steam accounts: browser players are known by a secret of their own for each server, kept only as a hash; desktop
   players sign in by name and password.
 

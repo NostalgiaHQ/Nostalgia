@@ -3,6 +3,7 @@
 import type { Settings } from '../../shared/games.ts'
 import type { Team } from '../../shared/types.ts'
 import type { ControlHost, GameControl } from '../driver.ts'
+import { inviteCode, applyOffline, validateAction, view } from '../admin-entries.ts'
 import * as admins from './admins.ts'
 import { hostsKeeper } from './local-host.ts'
 import { adminCommand, setLocalAdmin } from './plugin-run.ts'
@@ -39,19 +40,19 @@ export function adminControl<S extends Extract<Settings, PluginSettings>>(
       }
     },
     handlers: {
-      admins: () => admins.view(admins.readEntries(root, mod)),
+      admins: () => view(admins.readEntries(root, mod)),
       adminAction: async input => {
-        const action = admins.validateAction(input, teams)
-        const code = action.kind === 'invite' ? admins.inviteCode() : undefined
+        const action = validateAction(input, teams)
+        const code = action.kind === 'invite' ? inviteCode() : undefined
         if (server.run) {
           // The plugin writes its file once it has taken the command; the list waits for that, a moment at most.
           const before = admins.changedAt(root, mod)
           adminCommand(server, admins.consoleCommand(action, code))
           if (!['kick', 'team'].includes(action.kind)) await changeOf(() => admins.changedAt(root, mod), before)
         } else {
-          admins.writeEntries(root, mod, admins.applyOffline(admins.readEntries(root, mod), action, code))
+          admins.writeEntries(root, mod, applyOffline(admins.readEntries(root, mod), action, code))
         }
-        return { ...admins.view(admins.readEntries(root, mod)), ...(code ? { code } : {}) }
+        return { ...view(admins.readEntries(root, mod)), ...(code ? { code } : {}) }
       },
       localAdmin: input => {
         if (typeof input !== 'boolean') throw Error('Expected on or off.')

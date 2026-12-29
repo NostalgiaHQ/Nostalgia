@@ -30,7 +30,7 @@ export const quake3Driver: GameDriver<Quake3Settings, run.Quake3Notes> = {
   players: queryPlayers,
   hasData: hasGameData,
   begin: run.begin,
-  heard: () => {},
+  heard: ({ notes }, line) => notes.desk?.heard(line),
   configure: run.configure,
   // Players' games get the files they lack from the play page's host, not from an address the server names.
   downloadFrom: () => '',

@@ -46,8 +46,13 @@ export function refusalIn(line: string): string | null {
 /** A reason as the page says it, for the ones the engine words for itself. */
 export function endedBecause(reason: string): string {
   if (!reason) return "The game left the server.";
+  const said = reason.replace(/^Server disconnected\s*-\s*/i, "");
+  // The server tells everyone "<name> was kicked by ...", and the player the part after their name.
+  const [, was, rest] = /^(was (?:kicked|banned) by|is banned)\b(.*)$/i.exec(said) ?? [];
+  if (was) {
+    return /^is/i.test(was) ? `You are banned from this server${rest}.` : `You were${was.slice(3)}${rest}.`;
+  }
   if (/timed out/i.test(reason)) return "The server stopped answering.";
   if (/\bwas kicked$/i.test(reason)) return "You were kicked from the server.";
-  const said = reason.replace(/^Server disconnected\s*-\s*/i, "");
   return said[0]!.toUpperCase() + said.slice(1) + (/[.!?]$/.test(said) ? "" : ".");
 }

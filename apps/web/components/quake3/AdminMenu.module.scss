@@ -1,0 +1,29 @@
+// Where the admins' bar lies over Quake III Arena: the overlay it was made for has these lengths and colours, and this
+// page has no such overlay.
+@use "../game/overlay/kit" as *;
+@use "hud/parts" as *;
+@use "sass:map";
+
+.layer {
+  --hud-px: calc(var(--hud-size, 1) * 1px);
+  --hud-base: var(--hud-px);
+
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  color: #fff;
+}
+
+// Without teams a player's name has no colour.
+.bar {
+  --team-t: #fff;
+  --team-ct: #fff;
+
+  &[data-teams] {
+    --team-t: #{map.get($sides, "red")};
+    --team-ct: #{map.get($sides, "blue")};
+  }
+}

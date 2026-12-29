@@ -41,6 +41,8 @@ export type Session = {
 export type SessionDeps = {
   setup: Quake3Setup;
   box: Box;
+  /** This browser's secret for the server, by which it knows its admins again. */
+  adminKey?: string;
   transport: Transport;
   fetchEngine(signal: AbortSignal): Promise<EngineProgram>;
   listPacks(signal: AbortSignal): Promise<PackList>;
@@ -181,7 +183,7 @@ export function openSession(deps: SessionDeps): Session {
     signal.throwIfAborted();
     // What was changed or resized during the downloads counts too.
     drawn = pictureSize(setup, box);
-    commands.run(...joinCommands(setup, box));
+    commands.run(...joinCommands(setup, box, deps.adminKey));
     running = true;
     watch();
     await deps.startEngine(program, drawn, { base, files }, hooks);

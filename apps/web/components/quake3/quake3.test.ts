@@ -1,4 +1,5 @@
 import type { HudState } from "@/lib/quake3/hud/match";
+import { withAdminPreview } from "@/lib/quake3/hud/adminPreview";
 import { previewArena } from "@/lib/quake3/hud/preview";
 import { previewTeam } from "@/lib/quake3/hud/teamPreview";
 import { Store } from "@/lib/shared/store";
@@ -93,6 +94,7 @@ describe("the Esc menu", () => {
     invite: "",
     link: undefined,
     onChange: nothing,
+    onAdmin: nothing,
     onResume: nothing,
     onLeave: nothing,
   };
@@ -108,19 +110,22 @@ describe("the Esc menu", () => {
     expect(client).toContain("Quit Nostalgia<kbd>⌘Q</kbd>");
   });
 
-  it("offers the sides only where the mode has them, and says which is the player's", () => {
+  it("offers the sides only where the mode has them, and the admins' bar to those with a role", () => {
     vi.stubGlobal("document", { fullscreenEnabled: true, addEventListener: nothing, removeEventListener: nothing });
     const menu = (state: HudState) => {
       const link = {
         store: new Store(state),
         portraits: async () => null,
         say: nothing,
+        command: nothing,
         board: nothing,
         show: nothing,
       };
       return renderToStaticMarkup(createElement(GameMenu, { ...props, link }));
     };
     expect(menu(previewArena("play", 0))).not.toMatch(/Change side|Join a team/);
+    expect(menu(previewArena("play", 0))).not.toContain("Admin menu");
+    expect(menu(withAdminPreview(previewArena("play", 0)))).toContain("Admin menu<kbd>~</kbd>");
     expect(menu(previewTeam("play", 0))).toContain("Change side<small>You&#x27;re on blue");
     expect(menu(previewTeam("watch", 0))).toContain("Join a team<small>You&#x27;re watching");
   });

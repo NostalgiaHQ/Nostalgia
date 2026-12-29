@@ -97,7 +97,22 @@ it("holds a line of chat until the server takes another command", () => {
   vi.advanceTimersByTime(FLOOD_MS);
   expect(take()).toEqual(['say "gg"']);
   hud.say('say "again"');
+  expect(take()).toEqual([]);
+  vi.advanceTimersByTime(FLOOD_MS);
   expect(take()).toEqual(['say "again"']);
+});
+
+it("sends an admin's commands one at a time, as the server takes them, with one list at most among them", () => {
+  const { take, hud } = start();
+  hud.command("oa_list");
+  hud.command("oa_kick 5");
+  hud.command("oa_list");
+  hud.command("oa_list");
+  expect(take()).toEqual(["cmd oa_list"]);
+  vi.advanceTimersByTime(FLOOD_MS);
+  expect(take()).toEqual(["cmd oa_kick 5"]);
+  vi.advanceTimersByTime(3 * FLOOD_MS);
+  expect(take()).toEqual(["cmd oa_list"]);
 });
 
 describe("a player who joins a match between teams", () => {

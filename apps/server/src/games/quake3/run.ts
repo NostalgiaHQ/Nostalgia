@@ -4,7 +4,8 @@
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
-import { checkData } from './launch.ts'
+import type { AdminDesk } from './admins.ts'
+import { checkData, type Quake3Launch } from './launch.ts'
 import { mapsFor } from './maps.ts'
 import { announceThenChange, type Announced, type Due } from '../rotation.ts'
 import type { Edition, Limits, Quake3Settings } from './settings.ts'
@@ -15,6 +16,8 @@ export type Quake3Notes = Announced & {
   edition: Edition | null
   /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
   seen: Map<string, number>
+  /** Who its admins are and what they do. */
+  desk?: AdminDesk
 }
 
 export type Quake3Run = GameRun<Quake3Settings, Quake3Notes>
@@ -25,7 +28,10 @@ function editionOf({ args }: Pick<Launch, 'args'>): Edition | null {
   return (['full', 'demo'] as const).find(edition => BASE_GAME[edition] === base) ?? null
 }
 
-export const begin = (launch: Pick<Launch, 'args'>): Quake3Notes => ({ edition: editionOf(launch), seen: new Map() })
+export function begin(launch: Pick<Quake3Launch, 'args' | 'desk'>): Quake3Notes {
+  launch.desk?.start()
+  return { edition: editionOf(launch), seen: new Map(), desk: launch.desk }
+}
 
 /** The edition a server plays: while it runs, the one it started with, and otherwise the one `folder` holds. */
 export function editionPlayed(run: GameRun | null, folder: string): Edition | null {
@@ -71,7 +77,10 @@ export function online(run: Quake3Run, players: Player[] | undefined, now = Date
     return { ...player, seconds: Math.floor((now - since) / 1000) }
   })
   run.notes.seen = seen
-  return { roster }
+  const { desk } = run.notes
+  if (!desk) return { roster }
+  if (run.map) desk.on(run.map)
+  return { roster: desk.roster(roster), adminsChanged: desk.changedAt() }
 }
 
 /** Carries out the rotation. The game's own limits only start the map again. */
