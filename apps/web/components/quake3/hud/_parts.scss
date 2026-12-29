@@ -1,0 +1,17 @@
+// What the styles of Quake III Arena's HUDs share.
+@use "../../game/overlay/kit" as *;
+
+$letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+$panel: rgb(8 9 12 / 72%);
+$gold: #ffc31f;
+$red: #ff3b28;
+
+@mixin number($size) {
+  font: 800 #{hud($size)} / 0.9 #{$letters};
+}
+
+@mixin centred {
+  position: absolute;
+  inset-inline-start: 50%;
+  translate: -50%;
+}

@@ -1,10 +1,23 @@
 // The match as the HUD shows it, from what the engine tells the page: each snapshot of the game, its deaths, the
 // match's settings and the server's lines. Pure, so it is unit tested: every change gives a new state, and a part that
 // didn't change stays the same object, so that only what shows it draws again. Times called `at` are the page's clock.
-import { type Cause, causeOf, type Holdable, holdableOf, itemOf, plainText, type Powerup, POWERUPS } from "./names";
-import { type Item, type Weapon, weaponOf, WEAPONS } from "./names";
+import {
+  type Cause,
+  causeOf,
+  type Holdable,
+  holdableOf,
+  type Item,
+  itemOf,
+  plainText,
+  type Powerup,
+  POWERUPS,
+  type Weapon,
+  weaponOf,
+  WEAPONS,
+} from "./names";
 import {
   CONFIG,
+  GAME,
   MAX_PLAYERS,
   number,
   type Player,
@@ -46,6 +59,10 @@ export type Card = {
   tied: boolean;
   score: number;
 };
+/** A death in a duel, for its story. `killer` is null when nobody gets the frag, and the victim loses one. */
+export type Frag = { id: number; at: number; seconds: number; killer: number | null; victim: number; cause: Cause };
+/** An item the player took, until it is back on the server's clock at `until`. */
+export type Return = { id: number; item: Item; until: number; seconds: number };
 export type Vote = { text: string; yes: number; no: number };
 export type Line = Said & { id: number; at: number };
 
@@ -73,6 +90,8 @@ export type HudState = {
   second: number | null;
   /** Seconds left, or played on a server without a time limit; null before it is known. */
   clock: number | null;
+  /** Seconds since the match started. */
+  played: number | null;
   /** Seconds until the match starts, -1 while it waits for players, null once it goes. */
   warmup: number | null;
   target: number | null;
@@ -86,6 +105,11 @@ export type HudState = {
   vote: Vote | null;
   /** The last list of scores, kept up with every kill until the next. */
   rows: readonly Row[];
+  /** Someone joined, left, or went in or out of the match since the last list of scores. */
+  stale: boolean;
+  /** Every death of a duel, from when the player joined. */
+  story: readonly Frag[];
+  returning: readonly Return[];
   /** Kept for the next change. */
   config: ReadonlyMap<number, string>;
   snap: Snap | null;
@@ -112,6 +136,7 @@ export const initialHud = (): HudState => ({
   first: null,
   second: null,
   clock: null,
+  played: null,
   warmup: null,
   target: null,
   kills: [],
@@ -122,6 +147,9 @@ export const initialHud = (): HudState => ({
   chat: [],
   vote: null,
   rows: [],
+  stale: true,
+  story: [],
+  returning: [],
   config: new Map(),
   snap: null,
   frag: null,
@@ -138,10 +166,12 @@ export function withConfig(state: HudState, index: number, text: string): HudSta
   const next = { ...state, config };
   if (index >= CONFIG.players && index < CONFIG.players + MAX_PLAYERS) {
     const players = new Map(state.players);
+    const client = index - CONFIG.players;
     const player = readPlayer(text);
-    if (player) players.set(index - CONFIG.players, player);
-    else players.delete(index - CONFIG.players);
-    return { ...next, players };
+    if (player) players.set(client, player);
+    else players.delete(client);
+    const stale = state.stale || state.players.get(client)?.spectator !== player?.spectator;
+    return { ...next, players, stale };
   }
   switch (index) {
     case CONFIG.rules:
@@ -184,6 +214,10 @@ export function withDeath(state: HudState, means: number, victim: number, by: nu
     kills: [...state.kills.filter(({ at }) => now - at < FEED_MS), kill].slice(-FEED_LINES),
     rows: state.rows.map((row) => (row.client === scorer ? { ...row, score: row.score + change } : row)),
   };
+  // The warm-up's don't count, and only a duel's few are kept.
+  if (state.rules?.type === GAME.duel && state.warmup === null && state.played !== null) {
+    next.story = [...state.story, { id: kill.id, at: now, seconds: state.played, killer, victim, cause }];
+  }
   if (victim === state.self) next.death = { at: now, killer, cause, own: by === victim };
   else if (killer === state.self) next.frag = { victim };
   return next;
@@ -196,6 +230,9 @@ export function withSnap(state: HudState, snap: Snap, now: number): HudState {
   const watching = follows !== null || snap.spectating;
   const dead = !watching && (snap.move === MOVE.dead || snap.health <= 0);
   const starts = number(config.get(CONFIG.warmup));
+  // The server's clock goes on after a match, whose end is what counts.
+  const ended = over && state.phase === "over" && state.played !== null;
+  const played = ended ? state.played : playedAt(config, snap.time);
   const next: HudState = {
     ...state,
     snap,
@@ -212,11 +249,13 @@ export function withSnap(state: HudState, snap: Snap, now: number): HudState {
     score: snap.score,
     place: snap.place,
     tied: snap.tied,
-    clock: clockAt(state, snap.time),
+    clock: clockOf(state.rules, played),
+    played,
     warmup: starts === 0 ? null : starts < 0 ? -1 : Math.max(0, Math.ceil((starts - snap.time) / 1000)),
     target: snap.target === snap.self ? null : snap.target,
     death: dead ? state.death : null,
     frag: null,
+    returning: keep(state.returning, returningAt(state.returning, snap.time)),
   };
   // The first snapshot, or another player's eyes: its counts say nothing about what just happened.
   const same = before !== null && before.client === snap.client && before.time <= snap.time;
@@ -240,6 +279,10 @@ export function withSnap(state: HudState, snap: Snap, now: number): HudState {
     next.ids++;
     const again = next.pickup && next.pickup.item === item && now - next.pickup.at < PICKUP_MS;
     next.pickup = { id: next.ids, at: now, item, count: again ? next.pickup!.count + 1 : 1 };
+    if (item.back && !watching && state.rules?.type === GAME.duel) {
+      const until = snap.time + item.back * 1000;
+      next.returning = [...next.returning, { id: next.ids, item, until, seconds: item.back }];
+    }
   }
   return next;
 }
@@ -257,12 +300,18 @@ function powerupsIn({ powerups, time }: Snap): { kind: Powerup; seconds: number 
   });
 }
 
-function clockAt({ rules, config }: HudState, time: number): number | null {
+const returningAt = (returning: readonly Return[], time: number): Return[] =>
+  returning
+    .map((one) => ({ ...one, seconds: Math.ceil((one.until - time) / 1000) }))
+    .filter(({ seconds }) => seconds > 0);
+
+function playedAt(config: ReadonlyMap<number, string>, time: number): number | null {
   const started = config.get(CONFIG.started);
-  if (!rules || started === undefined) return null;
-  const played = Math.max(0, time - number(started)) / 1000;
-  return rules.minutes ? Math.max(0, Math.ceil(rules.minutes * 60 - played)) : Math.floor(played);
+  return started === undefined ? null : Math.floor(Math.max(0, time - number(started)) / 1000);
 }
+
+const clockOf = (rules: Rules | null, played: number | null): number | null =>
+  rules && played !== null ? (rules.minutes ? Math.max(0, rules.minutes * 60 - played) : played) : null;
 
 export function withCommand(state: HudState, line: string, now: number): HudState {
   const [command, ...args] = words(line);
@@ -284,10 +333,23 @@ export function withCommand(state: HudState, line: string, now: number): HudStat
       return { ...state, ids: id, notice: said ? { id, at: now, text: said } : null };
     }
     case "scores":
-      return { ...state, rows: readScores(args) };
+      return { ...state, rows: readScores(args), stale: false };
     case "map_restart":
       // The same map from the start: the settings stay, and what happened goes.
-      return { ...state, kills: [], card: null, death: null, pickup: null, frag: null, rows: [], snap: null };
+      return {
+        ...state,
+        kills: [],
+        card: null,
+        death: null,
+        pickup: null,
+        frag: null,
+        rows: [],
+        stale: true,
+        story: [],
+        returning: [],
+        played: null,
+        snap: null,
+      };
     default:
       return state;
   }
@@ -309,8 +371,13 @@ export function rivalOf({ first, second, place, tied, self, phase, rows, players
   return { client: known?.client ?? null, score };
 }
 
-/** The server only says the best scores, not whose they are: true when the list of players has to be asked for. */
-export const wantsScores = (state: HudState): boolean => state.live && rivalOf(state)?.client === null;
+/**
+ * True when the list of players has to be asked for: the server only says the best scores, not whose they are, and in a
+ * duel only the list has the order of those who wait.
+ */
+export const wantsScores = (state: HudState): boolean =>
+  state.live && (state.rules?.type === GAME.duel ? state.stale : rivalOf(state)?.client === null);
 
-/** Our HUD is for Free for All: the other modes keep the game's own. */
-export const ownHud = ({ live, rules }: HudState): boolean => live && rules?.type === 0;
+/** Free for All and Tournament have our HUD: the other modes keep the game's own. */
+export const ownHud = ({ live, rules }: HudState): boolean =>
+  live && (rules?.type === GAME.freeForAll || rules?.type === GAME.duel);

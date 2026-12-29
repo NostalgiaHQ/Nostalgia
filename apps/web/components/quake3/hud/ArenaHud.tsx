@@ -1,30 +1,24 @@
 "use client";
 
 // Our HUD over Quake III Arena's Free for All (design/quake3-hud.html: B Arena, kills as icons, the frag's card under
-// the crosshair), in place of the game's own. Health, weapon and armour are together at the bottom, every weapon at the
+// the crosshair) and Tournament (design/quake3-duel-hud.html: B2 On the edge, in DuelHud.tsx), in place of the game's own. Health, weapon and armour are together at the bottom, every weapon at the
 // left, the race with the best other player at the top. It reads the match from the session (lib/quake3/hud) and only
 // what changed draws again. Tab holds the scoreboard open and T says something.
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
-import { useStore } from "@/lib/shared/useStore";
 import type { HudLink } from "@/lib/quake3/hud/link";
-import {
-  CARD_MS,
-  CHAT_MS,
-  FEED_MS,
-  type HudState,
-  NOTICE_MS,
-  PICKUP_MS,
-  RESPAWN_MS,
-  rivalOf,
-} from "@/lib/quake3/hud/match";
+import { CARD_MS, CHAT_MS, FEED_MS, NOTICE_MS, PICKUP_MS, RESPAWN_MS, rivalOf } from "@/lib/quake3/hud/match";
+import { GAME } from "@/lib/quake3/hud/servertext";
 import { HOLDABLE_NAMES, ownDeath, placeName, POWERUP_NAMES, WEAPON_NAMES, withWhat } from "@/lib/quake3/hud/names";
 import { useChatBox } from "../../game/overlay/useChatBox";
 import { useHudSize } from "../../game/overlay/useHudSize";
 import { useWake } from "../../game/overlay/useWake";
 import css from "./Arena.module.scss";
 import { ArenaBoard } from "./ArenaBoard";
+import { DuelBoard } from "./DuelBoard";
+import { Countdown, COUNTDOWN_S, DuelStanding, DuelTop, DuelWatching, NoOpponent, Returning } from "./DuelHud";
 import { Face } from "./Face";
 import { Icon, MEDAL_NAMES, MedalIcon } from "./icons";
+import { clockText, type Part, useFresh, useHud } from "./read";
 
 type Props = {
   link: HudLink;
@@ -38,24 +32,17 @@ type Props = {
   onResume: () => void;
 };
 
-type Part = { link: HudLink };
-const use = <T,>({ link }: Part, select: (state: HudState) => T): T => useStore(link.store, select);
-
-/** Whether something that came at `at` still shows, `ms` long. */
-function useFresh(at: number | undefined, ms: number): boolean {
-  const [now, setNow] = useState(() => Date.now());
-  const fresh = at !== undefined && now - at < ms;
-  useWake(fresh ? at + ms : null, setNow);
-  return fresh;
-}
-
 export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  const phase = use({ link }, (s) => s.phase);
+  const phase = useHud({ link }, (s) => s.phase);
   const [tab, setTab] = useState(false);
   const chat = useChatBox(link.say, paused, onResume);
   const typing = chat.chat !== null;
   const board = tab || phase === "over";
+  const duel = useHud({ link }, (s) => s.rules?.type === GAME.duel);
+  const follows = useHud({ link }, (s) => s.follows !== null);
+  // The countdown's card has the middle of the picture to itself.
+  const counts = useHud({ link }, (s) => duel && s.warmup !== null && s.warmup > 0 && s.warmup <= COUNTDOWN_S);
   useHudSize(root);
 
   useEffect(() => onTyping(typing), [typing, onTyping]);
@@ -103,17 +90,29 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
   return (
     <div ref={root} className={css.arena} data-corner={corner || undefined} hidden={paused}>
       {alive && <Hurt link={link} />}
-      <Race link={link} />
-      <Feed link={link} />
+      {duel ? (
+        <DuelTop link={link} />
+      ) : (
+        <>
+          <Race link={link} />
+          <Feed link={link} />
+        </>
+      )}
+      {duel && counts && !board && <Countdown link={link} />}
+      {duel && alive && !board && <Returning link={link} />}
       {alive && !board && (
         <>
-          <svg className={css.cross} viewBox="0 0 26 26" aria-hidden="true">
-            <circle cx="13" cy="13" r="9" />
-            <circle cx="13" cy="13" r="1.2" />
-          </svg>
-          <Target link={link} />
+          {!counts && (
+            <>
+              <svg className={css.cross} viewBox="0 0 26 26" aria-hidden="true">
+                <circle cx="13" cy="13" r="9" />
+                <circle cx="13" cy="13" r="1.2" />
+              </svg>
+              <Target link={link} />
+            </>
+          )}
           {weaponList && <Rack link={link} />}
-          <Card link={link} />
+          <Card link={link} duel={duel} />
           <div className={css.low}>
             <Pickup link={link} />
             <Carries link={link} />
@@ -121,10 +120,20 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
           </div>
         </>
       )}
-      {!board && <Notices link={link} />}
+      {/* In a duel, one who waits sees what the player they watch has. */}
+      {duel && phase === "watching" && !board && (
+        <>
+          {follows && weaponList && <Rack link={link} />}
+          <div className={css.low}>
+            <DuelWatching link={link} />
+            {follows && <Deck link={link} />}
+          </div>
+        </>
+      )}
+      {!board && !counts && <Notices link={link} duel={duel} />}
       {phase === "dead" && !board && <Death link={link} />}
-      {phase === "watching" && !board && <Watching link={link} />}
-      {board && <ArenaBoard link={link} />}
+      {phase === "watching" && !duel && !board && <Watching link={link} />}
+      {board && (duel ? <DuelBoard link={link} /> : <ArenaBoard link={link} />)}
       <Talk link={link}>{chat.chat && <ChatBox text={chat.chat.text} onText={chat.type} />}</Talk>
     </div>
   );
@@ -134,8 +143,8 @@ const LOW_HEALTH = 25;
 const LOW_AMMO = 5;
 
 function Hurt(part: Part) {
-  const low = use(part, (s) => s.health <= LOW_HEALTH);
-  const quad = use(part, (s) => s.powerups.some(({ kind }) => kind === "quad"));
+  const low = useHud(part, (s) => s.health <= LOW_HEALTH);
+  const quad = useHud(part, (s) => s.powerups.some(({ kind }) => kind === "quad"));
   return (
     <>
       {quad && <div className={css.quad} />}
@@ -144,20 +153,18 @@ function Hurt(part: Part) {
   );
 }
 
-const clockText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-
 /** The player's place and score, the time, and the best of the others: who leads, or who is next behind. */
 function Race(part: Part) {
-  const state = use(part, (s) => s.players);
-  const self = use(part, (s) => s.self);
-  const plays = use(part, (s) => s.phase !== "watching");
-  const score = use(part, (s) => s.score);
-  const place = use(part, (s) => s.place);
-  const clock = use(part, (s) => s.clock);
-  const frags = use(part, (s) => s.rules?.frags ?? 0);
-  const timed = use(part, (s) => (s.rules?.minutes ?? 0) > 0);
+  const state = useHud(part, (s) => s.players);
+  const self = useHud(part, (s) => s.self);
+  const plays = useHud(part, (s) => s.phase !== "watching");
+  const score = useHud(part, (s) => s.score);
+  const place = useHud(part, (s) => s.place);
+  const clock = useHud(part, (s) => s.clock);
+  const frags = useHud(part, (s) => s.rules?.frags ?? 0);
+  const timed = useHud(part, (s) => (s.rules?.minutes ?? 0) > 0);
   // One value, so that the selector gives the same one while nothing changed.
-  const rival = use(part, (s) => {
+  const rival = useHud(part, (s) => {
     const found = rivalOf(s);
     return found && `${found.client ?? ""} ${found.score}`;
   });
@@ -188,9 +195,9 @@ function Race(part: Part) {
 }
 
 function Feed(part: Part) {
-  const kills = use(part, (s) => s.kills);
-  const players = use(part, (s) => s.players);
-  const self = use(part, (s) => s.self);
+  const kills = useHud(part, (s) => s.kills);
+  const players = useHud(part, (s) => s.players);
+  const self = useHud(part, (s) => s.self);
   const [now, setNow] = useState(() => Date.now());
   const shown = kills.filter(({ at }) => now - at < FEED_MS);
   useWake(shown[0] ? shown[0].at + FEED_MS : null, setNow);
@@ -210,13 +217,13 @@ function Feed(part: Part) {
 }
 
 function Target(part: Part) {
-  const name = use(part, (s) => (s.target === null ? null : (s.players.get(s.target)?.name ?? null)));
+  const name = useHud(part, (s) => (s.target === null ? null : (s.players.get(s.target)?.name ?? null)));
   return name && <p className={css.target}>{name}</p>;
 }
 
 function Rack(part: Part) {
-  const carried = use(part, (s) => s.carried);
-  const held = use(part, (s) => s.weapon);
+  const carried = useHud(part, (s) => s.carried);
+  const held = useHud(part, (s) => s.weapon);
   return (
     <ul className={css.rack} aria-label="Weapons">
       {carried.map(({ weapon, ammo }) => (
@@ -239,10 +246,10 @@ const bars = (value: number) =>
   ({ "--full": `${Math.min(100, value)}%`, "--over": `${Math.min(100, Math.max(0, value - 100))}%` }) as CSSProperties;
 
 function Deck(part: Part) {
-  const health = use(part, (s) => s.health);
-  const armour = use(part, (s) => s.armour);
-  const weapon = use(part, (s) => s.weapon);
-  const ammo = use(part, (s) => s.carried.find((one) => one.weapon === s.weapon)?.ammo ?? 0);
+  const health = useHud(part, (s) => s.health);
+  const armour = useHud(part, (s) => s.armour);
+  const weapon = useHud(part, (s) => s.weapon);
+  const ammo = useHud(part, (s) => s.carried.find((one) => one.weapon === s.weapon)?.ammo ?? 0);
   return (
     <div className={css.deck}>
       <div className={css.health} data-low={health <= LOW_HEALTH || undefined} style={bars(health)}>
@@ -268,7 +275,7 @@ function Deck(part: Part) {
 }
 
 function Pickup(part: Part) {
-  const pickup = use(part, (s) => s.pickup);
+  const pickup = useHud(part, (s) => s.pickup);
   const fresh = useFresh(pickup?.at, PICKUP_MS);
   if (!pickup || !fresh) return null;
   return (
@@ -281,8 +288,8 @@ function Pickup(part: Part) {
 }
 
 function Carries(part: Part) {
-  const powerups = use(part, (s) => s.powerups);
-  const holdable = use(part, (s) => s.holdable);
+  const powerups = useHud(part, (s) => s.powerups);
+  const holdable = useHud(part, (s) => s.holdable);
   if (powerups.length === 0 && !holdable) return null;
   return (
     <ul className={css.carries}>
@@ -302,8 +309,8 @@ function Carries(part: Part) {
   );
 }
 
-function Card(part: Part) {
-  const card = use(part, (s) => s.card);
+function Card({ duel, ...part }: Part & { duel: boolean }) {
+  const card = useHud(part, (s) => s.card);
   const fresh = useFresh(card?.at, CARD_MS);
   if (!card || !fresh) return null;
   const standing = `${card.tied ? "Tied for " : ""}${placeName(card.place)}${card.tied ? "" : " place"} with ${card.score}`;
@@ -313,15 +320,18 @@ function Card(part: Part) {
       {card.medal ? <MedalIcon medal={card.medal} /> : <Icon name="skull" />}
       <p>
         <b>{card.victim ?? medal}</b>
-        <span>{card.victim && medal ? `${medal}! ${standing}` : standing}</span>
+        <span>
+          {card.victim && medal && `${medal}! `}
+          {duel ? <DuelStanding {...part} /> : standing}
+        </span>
       </p>
     </div>
   );
 }
 
 function Death(part: Part) {
-  const death = use(part, (s) => s.death);
-  const killer = use(part, (s) =>
+  const death = useHud(part, (s) => s.death);
+  const killer = useHud(part, (s) =>
     s.death?.killer == null ? null : (s.players.get(s.death.killer)?.name ?? "A player"),
   );
   const waits = useFresh(death?.at, RESPAWN_MS);
@@ -346,15 +356,15 @@ function Death(part: Part) {
 }
 
 function Watching(part: Part) {
-  const name = use(part, (s) => (s.follows === null ? null : (s.players.get(s.follows)?.name ?? "a player")));
+  const name = useHud(part, (s) => (s.follows === null ? null : (s.players.get(s.follows)?.name ?? "a player")));
   return <p className={css.again}>{name ? `Watching ${name}` : "Watching"}</p>;
 }
 
 /** What the server says to everyone in the middle: a vote, the wait for the match, who joined. */
-function Notices(part: Part) {
-  const notice = use(part, (s) => s.notice);
-  const vote = use(part, (s) => s.vote);
-  const warmup = use(part, (s) => s.warmup);
+function Notices({ duel, ...part }: Part & { duel: boolean }) {
+  const notice = useHud(part, (s) => s.notice);
+  const vote = useHud(part, (s) => s.vote);
+  const warmup = useHud(part, (s) => s.warmup);
   const fresh = useFresh(notice?.at, NOTICE_MS);
   return (
     <div className={css.notices} role="status">
@@ -369,14 +379,15 @@ function Notices(part: Part) {
           </span>
         </p>
       )}
-      {warmup !== null && <p>{warmup < 0 ? "Waiting for players" : `The match starts in ${warmup}`}</p>}
+      {warmup !== null && warmup < 0 && (duel ? <NoOpponent /> : <p>Waiting for players</p>)}
+      {warmup !== null && warmup >= 0 && <p>The match starts in {warmup}</p>}
       {notice && fresh && <p key={notice.id}>{notice.text}</p>}
     </div>
   );
 }
 
 function Talk({ link, children }: Part & { children: ReactNode }) {
-  const lines = use({ link }, (s) => s.chat);
+  const lines = useHud({ link }, (s) => s.chat);
   const [now, setNow] = useState(() => Date.now());
   const shown = children ? lines : lines.filter(({ at }) => now - at < CHAT_MS);
   useWake(!children && shown[0] ? shown[0].at + CHAT_MS : null, setNow);

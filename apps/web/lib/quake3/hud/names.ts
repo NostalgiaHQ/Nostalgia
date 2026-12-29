@@ -97,18 +97,23 @@ export function ownDeath(cause: Cause, ownWeapon: boolean): string {
 }
 
 export type ItemKind = "health" | "armour" | Weapon | Powerup | Holdable;
-export type Item = { name: string; kind: ItemKind };
-const item = (name: string, kind: ItemKind): Item => ({ name, kind });
+export type Item = {
+  name: string;
+  kind: ItemKind;
+  /** Seconds until it is back where it was taken (g_items.c), for the ones worth waiting for in a duel. */
+  back?: number;
+};
+const item = (name: string, kind: ItemKind, back?: number): Item => ({ name, kind, ...(back ? { back } : {}) });
 /** bg_itemlist, whose first entry is none. */
 const ITEMS: readonly (Item | null)[] = [
   null,
   item("Armour shard", "armour"),
-  item("Armour", "armour"),
-  item("Heavy armour", "armour"),
+  item("Armour", "armour", 25),
+  item("Heavy armour", "armour", 25),
   item("5 health", "health"),
   item("25 health", "health"),
   item("50 health", "health"),
-  item("Mega health", "health"),
+  item("Mega health", "health", 35),
   item("Gauntlet", "gauntlet"),
   item("Shotgun", "shotgun"),
   item("Machine gun", "machinegun"),
