@@ -21,11 +21,12 @@ new const PASSWORD[] = "black-mesa"
 new const AGAIN[] = "nostalgia_check_again"
 
 enum {
-	RUN, COMMANDS, CHAT, SIGN_IN, ROLE_SENT, TEAM, WATCH, BACK, CROWBAR,
+	RUN, ADVERTS, COMMANDS, CHAT, SIGN_IN, ROLE_SENT, TEAM, WATCH, BACK, CROWBAR,
 	HEAD, CHEST, MATE, VOTE_STATE, VOTE, NEW_GAME
 }
 new const CHECKS[][] = {
 	"halflife plugins run",
+	"the advertisement hangs at crossfire's two spots",
 	"halflife admin commands fit the game",
 	"halflife chat has no colour codes",
 	"a halflife admin signs in",
@@ -67,6 +68,7 @@ public plugin_init()
 public start()
 {
 	check_plugins()
+	check_adverts()
 	new command[32], flags, info[8], bool:newgame, bool:restart
 	for (new i = 0; i < get_concmdsnum(-1, -1); i++) {
 		get_concmd(i, command, charsmax(command), flags, info, charsmax(info), -1, -1)
@@ -97,8 +99,19 @@ check_plugins()
 			check_fail(CHECKS[RUN], "%s is %s", file, status)
 		}
 	}
-	// This one, and the five Nostalgia Server installs when a host has them all on.
-	if (!bad) check_int(CHECKS[RUN], get_pluginsnum(), 6)
+	// This one, and the six Nostalgia Server installs when a host has them all on.
+	if (!bad) check_int(CHECKS[RUN], get_pluginsnum(), 7)
+}
+
+// The advertisement at each of the map's spots (adverts/halflife.ini), as bright as its wall.
+check_adverts()
+{
+	new ent, count, model[64]
+	while ((ent = engfunc(EngFunc_FindEntityByString, ent, "classname", "nostalgia_advert"))) {
+		pev(ent, pev_model, model, charsmax(model))
+		if (contain(model, "sprites/nostalgia_ad_") == 0 && pev(ent, pev_rendermode) == kRenderTransColor) count++
+	}
+	check_int(CHECKS[ADVERTS], count, 2)
 }
 
 public join()

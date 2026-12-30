@@ -248,8 +248,7 @@ export function reset(): void {
 
 export function render(data: AppData): void {
   if (!hasPlugins(data)) return
-  const { settings, catalog, amxxAvailable: available, state } = data
-  const advertMaps = data.game === 'cs16' ? data.advertMaps : undefined
+  const { settings, catalog, amxxAvailable: available, advertMaps, state } = data
   const { enabled, plugins, options } = settings.amxx
   const running = isActive(state.status)
   const locked = running || saving

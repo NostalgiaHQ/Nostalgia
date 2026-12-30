@@ -1,6 +1,6 @@
 // The plugins of a Half-Life Deathmatch server, and the check of what a host chose of them.
 import { supported } from '../goldsrc/amxx.ts'
-import { pingKicker, welcome } from '../goldsrc/catalog.ts'
+import { advertisement, pingKicker, welcome } from '../goldsrc/catalog.ts'
 import { normalizeOptions } from '../goldsrc/plugins.ts'
 import type { AmxxSettings } from '../goldsrc/settings.ts'
 import type { Plugin } from '../../shared/types.ts'
@@ -26,6 +26,7 @@ export const catalog: Plugin[] = [
     required: true,
     description: 'Admins and moderators you choose kick, ban, slap, move players, change the map and start map votes.'
   },
+  advertisement,
   welcome,
   pingKicker
 ]

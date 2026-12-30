@@ -14,6 +14,7 @@ import {
   SpotsError
 } from '../src/shared/advert-spots.ts'
 import { ALL_MAPS } from '../src/games/cs16/maps.ts'
+import { ALL_MAPS as HALF_LIFE_MAPS } from '../src/games/hldm/maps.ts'
 
 /** The maps too low for a poster: it would hang within reach, or where no one sees it. */
 const NO_SPOT: readonly string[] = ['cs_deathmatch', 'fy_pool_day', 'gg_adrenalin', 'gg_bikini']
@@ -124,39 +125,46 @@ test('only the spots of the maps named are kept', () => {
   assert.deepEqual([...spotsFor(maps, ['DE_DUST2', 'de_nuke']).keys()], ['de_dust2'])
 })
 
-const checkedIn = () =>
+const checkedIn = (file: string) =>
   parseSpots(
-    fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../native/adverts/spots.ini'), 'utf8')
+    fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../native/adverts', file), 'utf8')
   )
 
-test('every map has one spot in the checked-in file, or two, but for those with no wall for one', () => {
-  const maps = checkedIn()
-  for (const [map, spots] of maps) {
-    assert.ok(ALL_MAPS.includes(map), `${map} is a map of ours`)
-    assert.ok(spots.length === 1 || spots.length === 2, `${map} has ${spots.length}`)
-  }
-  const without = ALL_MAPS.filter(map => !maps.has(map))
-  assert.deepEqual(without.sort(), [...NO_SPOT].sort())
-})
+/** The checked-in files: each game's maps, those without a spot, and those whose spots the engine lights well. */
+const FILES = [
+  { file: 'spots.ini', maps: ALL_MAPS, without: NO_SPOT, unlit: ['de_dust2'] },
+  { file: 'halflife.ini', maps: HALF_LIFE_MAPS, without: [], unlit: [] }
+] as const satisfies { file: string; maps: readonly string[]; without: readonly string[]; unlit: readonly string[] }[]
 
-test('the checked-in spots stand upright, have the shape of the poster, and are far apart', () => {
-  for (const [map, spots] of checkedIn()) {
-    for (const spot of spots) {
-      assert.equal(spot.pitch, 0, map)
-      assert.equal(spot.roll, 0, map)
-      assert.equal(spot.width, spot.height * 2, map)
-      assert.ok(spot.width >= 128 && spot.width <= 256, `${map}: ${spot.width} wide`)
+for (const { file, maps: all, without, unlit } of FILES) {
+  test(`${file}: every map has one spot, or two, but for those with no wall for one`, () => {
+    const maps = checkedIn(file)
+    for (const [map, spots] of maps) {
+      assert.ok(all.includes(map), `${map} is a map of ours`)
+      assert.ok(spots.length === 1 || spots.length === 2, `${map} has ${spots.length}`)
     }
-    const [a, b] = spots
-    if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 700, `${map}: two spots side by side`)
-  }
-})
+    assert.deepEqual(all.filter(map => !maps.has(map)).toSorted(), [...without].toSorted())
+  })
 
-test('the checked-in spots say how bright their wall is, but for the two on de_dust2, which the engine lights well', () => {
-  for (const [map, spots] of checkedIn()) {
-    for (const { light } of spots) assert.equal(light === undefined, map === 'de_dust2', map)
-  }
-})
+  test(`${file}: the spots stand upright, have the shape of the poster, and are far apart`, () => {
+    for (const [map, spots] of checkedIn(file)) {
+      for (const spot of spots) {
+        assert.equal(spot.pitch, 0, map)
+        assert.equal(spot.roll, 0, map)
+        assert.equal(spot.width, spot.height * 2, map)
+        assert.ok(spot.width >= 128 && spot.width <= 256, `${map}: ${spot.width} wide`)
+      }
+      const [a, b] = spots
+      if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 700, `${map}: two spots side by side`)
+    }
+  })
+
+  test(`${file}: the spots say how bright their wall is, but where the engine lights them well`, () => {
+    for (const [map, spots] of checkedIn(file)) {
+      for (const { light } of spots) assert.equal(light === undefined, (unlit as readonly string[]).includes(map), map)
+    }
+  })
+}
 
 test('an empty section is written only when asked, so a map emptied in the editor stays empty', () => {
   const maps = new Map([

@@ -34,14 +34,26 @@ import { parseInfo } from '../src/games/goldsrc/query.ts'
 import { WARNING } from '../src/games/rotation.ts'
 import { consoleKind } from '../src/main/console.ts'
 import { createGameFolders } from '../src/main/game-folders.ts'
+import type { AdvertStore } from '../src/main/advert-store.ts'
+import { advertSprite, halfLifeSpots, spriteName } from '../src/main/advert.ts'
 import { build } from '../src/main/runtime.ts'
 import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
+import { writeSprite } from '../src/shared/sprite.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-hldm-${name}-`))
 
 function write(file: string, text = ''): void {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, text)
+}
+
+/** Writes what AMX Mod X needs into a bundle: files that say their own names, but for the advertisement's. */
+function fillBundle(bundle: string): void {
+  for (const file of required()) write(path.join(bundle, file), file)
+  const palette = new Uint8Array(768)
+  const sprite = writeSprite({ width: 8, height: 4, frames: [new Uint8Array(32)], palette })
+  fs.writeFileSync(path.join(bundle, advertSprite), sprite)
+  write(path.join(bundle, halfLifeSpots), '[crossfire]\n1 2 3 0 90 0 256 128 90\n[undertow]\n4 5 6 0 0 0 128 64 80\n')
 }
 
 /** A copy of Half-Life with these maps. */
@@ -174,7 +186,7 @@ test('the server starts as Half-Life, with its rules in server.cfg and a cycle f
   write(path.join(root, build?.[2] ?? ''))
   write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
   assert.throws(() => plan(made, root, bundle), /lacks Half-Life's game library/)
-  for (const file of required()) write(path.join(bundle, file), file)
+  fillBundle(bundle)
   const { args, options, console } = plan(made, root, bundle)
   const line = args.join(' ')
   assert.match(line, /-game valve\b/)
@@ -207,7 +219,7 @@ function withAmxx(): { root: string; bundle: string } {
   const bundle = temp('bundle')
   write(path.join(root, build?.[2] ?? ''))
   write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
-  for (const file of required()) write(path.join(bundle, file), file)
+  fillBundle(bundle)
   return { root, bundle }
 }
 
@@ -236,7 +248,9 @@ test(
     plan(settings({ folder, amxx, localAdmin: true, map: 'crossfire' }), root, bundle)
     const addons = path.join(root, 'valve', 'addons', 'amxmodx')
     const read = (file: string) => fs.readFileSync(path.join(addons, file), 'utf8').trim().split('\n')
-    const chosen = ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'ping_kicker'].map(id => id + '.amxx')
+    const chosen = ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'nostalgia_advert', 'ping_kicker'].map(
+      id => id + '.amxx'
+    )
     assert.deepEqual(read('configs/plugins.ini'), chosen)
     // Counter-Strike's own builds have the same names at the top of the bundle.
     for (const file of chosen) assert.deepEqual(read('plugins/' + file), ['halflife/' + file])
@@ -282,13 +296,42 @@ test(
   }
 )
 
+test(
+  "the advertisement hangs in every mode at the spots of the server's maps, with the host's own picture or Nostalgia's",
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const folder = gameFolder(['crossfire', 'stalkyard', 'boot_camp'])
+    const valve = path.join(root, 'valve')
+    const text = () => fs.readFileSync(path.join(valve, 'addons/amxmodx/configs/nostalgia_advert.ini'), 'utf8')
+    const ours = spriteName(fs.readFileSync(path.join(bundle, advertSprite)))
+    for (const { id } of hldm.modes) {
+      plan({ ...defaults(id), folder }, root, bundle)
+      assert.deepEqual(fs.readdirSync(path.join(valve, 'sprites')), [ours], id)
+      assert.ok(fs.existsSync(path.join(valve, 'addons/amxmodx/plugins/nostalgia_advert.amxx')), id)
+    }
+    plan(settings({ folder }), root, bundle)
+    assert.match(text(), new RegExp(`sprite sprites/${ours}\nsize 8 4\n\\[crossfire\\]\n1 2 3 0 90 0 256 128 90\n$`))
+    assert.ok(!fs.existsSync(path.join(root, 'cstrike', 'sprites')), "Counter-Strike's folder is left alone")
+
+    const own = writeSprite({ width: 16, height: 8, frames: [new Uint8Array(128)], palette: new Uint8Array(768) })
+    const hash = 'a'.repeat(64)
+    const store = { read: (asked: string) => (asked === hash ? own : undefined) } as AdvertStore
+    const { amxx } = settings()
+    const options = { ...amxx.options, nostalgia_advert: { picture: hash } }
+    plan(settings({ folder, amxx: { ...amxx, options } }), root, bundle, store)
+    assert.deepEqual(fs.readdirSync(path.join(valve, 'sprites')), [spriteName(own)])
+    assert.match(text(), /size 16 8/)
+  }
+)
+
 test('plugins are checked: known ones only, the locked ones always on, a value for each setting', () => {
   const amxx = (value: unknown) => validate({ ...settings(), amxx: value }).amxx
   assert.throws(() => amxx({ enabled: true, plugins: ['war3ft'] }), /Invalid AMX Mod X settings/)
   assert.throws(() => amxx({ plugins: [] }), /Invalid AMX Mod X settings/)
   const on = amxx({ enabled: true, plugins: ['welcome'], options: { ping_kicker: { limit: 'fast' } } })
-  assert.deepEqual(on.plugins, ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'welcome'])
-  assert.deepEqual(on.options, { ping_kicker: { limit: '200' } })
+  assert.deepEqual(on.plugins, ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'nostalgia_advert', 'welcome'])
+  assert.deepEqual(on.options, { nostalgia_advert: { picture: '' }, ping_kicker: { limit: '200' } })
   // A server from before the game had plugins gets them, but no new admins.
   const { amxx: _amxx, localAdmin: _localAdmin, ...before } = settings()
   assert.equal(validate(before).localAdmin, false)

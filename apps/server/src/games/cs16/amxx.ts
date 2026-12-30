@@ -6,8 +6,8 @@ import type { AmxxSettings } from '../goldsrc/settings.ts'
 import type { Rules } from './settings.ts'
 import type { Plugin, PluginOption } from '../../shared/types.ts'
 import type { AdvertStore } from '../../main/advert-store.ts'
-import { ADVERT_PICTURE_SETTING, pictureOf } from '../../shared/advert-picture.ts'
-import { advertEditor, advertEditorPlugin, advertFiles, advertId, installAdvert } from '../../main/advert.ts'
+import { pictureOf } from '../../shared/advert-picture.ts'
+import { advertEditor, advertEditorPlugin, advertFiles, installAdvert } from '../../main/advert.ts'
 import {
   coreFiles,
   inBundle,
@@ -19,7 +19,7 @@ import {
   writeMapList
 } from '../goldsrc/amxx.ts'
 import { announcerFiles, installAnnouncer, KILL_SOUNDS, ROUND_SOUNDS } from '../goldsrc/announcer.ts'
-import { pingKicker, welcome } from '../goldsrc/catalog.ts'
+import { advertisement, pingKicker, welcome } from '../goldsrc/catalog.ts'
 import { moduleFile } from '../goldsrc/libraries.ts'
 import { build } from '../../main/runtime.ts'
 import { climbs, killXp, quickXp, savedXp, startLevels, xpRates } from './war3.ts'
@@ -78,23 +78,7 @@ export const catalog: Plugin[] = [
     description:
       'Admins and moderators you choose kick, ban, slap, change the map, start map votes and add bots. Press F2 in game.'
   },
-  {
-    id: advertId,
-    name: 'Advertisement',
-    required: true,
-    description: "Hangs a picture on walls at spots chosen for each map: Nostalgia's own, or one you upload.",
-    modules: ['fakemeta'],
-    options: [
-      {
-        id: ADVERT_PICTURE_SETTING,
-        kind: 'picture',
-        name: 'Picture',
-        description: "The picture the ads show: Nostalgia's own, or one you upload.",
-        default: '',
-        choices: []
-      }
-    ]
-  },
+  advertisement,
   {
     id: 'zombie_plague',
     name: 'Zombie Plague 5.0.8',
@@ -540,7 +524,13 @@ export function prepare(
   copy(smokePlugin, 'amxmodx/plugins')
   fs.mkdirSync(path.join(root, 'cstrike', 'sprites'), { recursive: true })
   fs.copyFileSync(path.join(bundle, smokeSprite), path.join(root, 'cstrike', smokeSprite))
-  installAdvert(root, addons, bundle, maps, editor, advertPictures?.read(pictureOf(options)))
+  installAdvert({
+    game: path.join(root, 'cstrike'),
+    bundle,
+    maps,
+    editor,
+    picture: advertPictures?.read(pictureOf(options))
+  })
   copy('csstats.amxx', 'amxmodx/data')
   copy('statsx.txt', 'amxmodx/data/lang')
   installGamedata(installed, gamedataFits(root, bundle) ? path.join(bundle, 'gamedata') : null)
