@@ -240,6 +240,14 @@ steps and what your players need.
 **Add a server** and pick Deathmatch, Team Deathmatch, Instagib or Last Man Standing. It needs no download of its own: Half-Life's files come with
 Counter-Strike's.
 
+#### Host Day of Defeat
+
+**Add a server** and pick Objectives, then **Download**: the game's files from Steam (anonymously, about 1 GB), in a
+folder of their own. If you already have them, mount the folder holding `valve/` and `dod/` at `/data/dod` instead.
+Players join with
+[dod13-client](https://github.com/whamemer/dod13-client) on Xash3D FWGS; Steam's Day of Defeat can't, and there is no
+play page for it.
+
 #### Make it public
 
 Forward **UDP 27015–27022** (or just the game ports in use) for native players. All games share **UDP 27023**

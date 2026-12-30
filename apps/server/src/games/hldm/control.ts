@@ -12,7 +12,7 @@ import { catalog } from './plugins.ts'
 import type { HldmSettings } from './settings.ts'
 
 export const control = (host: ControlHost<HldmSettings>): GameControl<HldmSettings> =>
-  builtControl(host, {
+  builtControl<HldmSettings>(host, {
     mod: 'valve',
     name: 'Half-Life',
     library,

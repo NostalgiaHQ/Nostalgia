@@ -110,4 +110,15 @@ export const HEAD_ART: Readonly<Record<EmoteMode, Drawing>> = {
     flat(circle(9, 6, 1.5), "#9fe0a8"),
     flat(circle(23, 6, 1.5), "#9fe0a8"),
   ],
+  // An American soldier, his chin strap undone: a steel helmet with its net.
+  dodobj: [
+    inked("M5.500 14c0-4 4-6 10.500-6s10.500 2 10.500 6v6c0 7-4.500 11-10.500 11S5.500 27 5.500 20z", "#eebd93"),
+    line("M4.500 14.500L3 24M27.500 14.500L29 24", "#8a6a3c", 1.6),
+    inked(
+      "M3.500 13.500C3.500 5.500 8.500 1 16 1s12.500 4.500 12.500 12.500c1.500.3 2.500 1 2.500 2-9-2.700-21-2.700-30 0 0-1 1-1.700 2.500-2z",
+      "#6b7345",
+    ),
+    line("M8 12.500L15 2M14 12L22 2.800M20 12l6-6.500M24 12.500L15 2M18 12L9 3.500M12 12L6 6.500", "#4a5130", 0.9),
+    line("M12.500 27c2 1 5 1 7 0", "#9c6b45", 1.4),
+  ],
 };

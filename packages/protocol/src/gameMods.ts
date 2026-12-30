@@ -2,10 +2,10 @@
 // serves, joins or shows such a game has to know of it. A new one is a line in each of this file's lists. What one of our
 // programs alone needs is in a table of its own, by the same folders (packages/content games.ts, apps/web
 // lib/game/gameClients.ts).
-import { GAME_MODES, HLDM_MODES } from "./modes.ts";
+import { DOD_MODES, GAME_MODES, HLDM_MODES } from "./modes.ts";
 
 /** The game folders a server can run. */
-export const gameMods = ["cstrike", "valve"] as const;
+export const gameMods = ["cstrike", "valve", "dod"] as const;
 export type GameMod = (typeof gameMods)[number];
 
 /**
@@ -29,6 +29,7 @@ type Mod = {
 export const MODS = {
   cstrike: { game: "cs16", name: "Counter-Strike", folders: ["cstrike", "valve"], modes: GAME_MODES },
   valve: { game: "hldm", name: "Half-Life", folders: ["valve"], modes: HLDM_MODES },
+  dod: { game: "dod", name: "Day of Defeat", folders: ["dod", "valve"], modes: DOD_MODES },
 } as const satisfies Readonly<Record<GameMod, Mod>>;
 
 /** The games on the site's list that this engine runs. */

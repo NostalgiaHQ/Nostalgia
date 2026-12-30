@@ -33,7 +33,7 @@ import { createServices, servicesPort } from '../main/services.ts'
 import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
 import { createWebServer } from './http.ts'
-import { loadPlay, playFolders, type PlayHost, playServer } from './play.ts'
+import { loadPlay, playFolders, type PlayHost, playServer, webMod } from './play.ts'
 import { imageEngine, seedEngine } from './seed.ts'
 
 const data = process.env.NOSTALGIA_DATA ?? '/data'
@@ -84,7 +84,7 @@ const fleet = createFleet({
   // Each server writes into its engine folder (configs, AMX Mod X, plugin data), so each has its own copy of the
   // image's engine in the volume, copied again when the image's engine changes.
   seed: (root, id) => {
-    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed, hldm: seed })
+    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed, hldm: seed, dod: seed })
     if (from && seedEngine(from, root)) console.log(`Nostalgia Server: copied the image's engine to ${root}.`)
   },
   attach,
@@ -94,17 +94,21 @@ const fleet = createFleet({
 /** A GoldSrc game's play page: the game client apps/play builds, where the image has it. */
 function goldSrcPlay(id: number, controller: Controller, pack: string | null): PlayHost | undefined {
   const { game, folder } = controller.settings()
-  return loadPlay({
-    ...playFolders({
-      dir: path.join(__dirname, 'play'),
-      mod: driverOf(game).mod ?? 'cstrike',
-      folder,
-      root: serverPaths(data, id).root,
-      packFiles: pack && path.join(pack, PACK_FILES)
-    }),
-    skies: path.join(__dirname, 'direct', SKIES),
-    running: () => playServer(controller.snapshot())
-  })
+  const mod = webMod(driverOf(game).mod)
+  return (
+    mod &&
+    loadPlay({
+      ...playFolders({
+        dir: path.join(__dirname, 'play'),
+        mod,
+        folder,
+        root: serverPaths(data, id).root,
+        packFiles: pack && path.join(pack, PACK_FILES)
+      }),
+      skies: path.join(__dirname, 'direct', SKIES),
+      running: () => playServer(controller.snapshot())
+    })
+  )
 }
 
 /** Quake III Arena's play page: its own page, where the image has it, the server, and the packs a player's game needs. */

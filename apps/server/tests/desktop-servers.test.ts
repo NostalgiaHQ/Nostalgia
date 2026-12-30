@@ -70,11 +70,12 @@ test('the window opens on the server it showed last, or the first once that is g
 test("no game's folder holds another's, unless its files come with that one's", () => {
   assert.equal(volumeFolder('/data', 'cs16'), path.join('/data', 'game'))
   assert.equal(volumeFolder('/data', 'hldm'), path.join('/data', 'game'))
+  assert.equal(volumeFolder('/data', 'dod'), path.join('/data', 'dod'))
   const owners = GAME_IDS.filter(game => filesOf(game) === game)
   const folders = owners.map(game => volumeFolder('/data', game) + path.sep)
   for (const folder of folders) assert.equal(folders.filter(other => other.startsWith(folder)).length, 1, folder)
 })
 
 test("the desktop's host chooses the folder of each game on Counter-Strike's engine", () => {
-  assert.deepEqual(CHOSEN_GAMES, ['cs16', 'hldm'])
+  assert.deepEqual(CHOSEN_GAMES, ['cs16', 'hldm', 'dod'])
 })

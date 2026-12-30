@@ -7,3 +7,5 @@ export const GAME_MODES = ["classic", "zombie", "war3", "csdm", "gungame"] as co
 export const QUAKE3_MODES = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] as const;
 /** Half-Life's: deathmatch, deathmatch in teams, Instagib, Last Man Standing and Capture the Flag. */
 export const HLDM_MODES = ["hlffa", "hltdm", "hlinstagib", "hllms", "hlctf"] as const;
+/** Day of Defeat's: its own objectives, the flags, charges and tanks of each map. */
+export const DOD_MODES = ["dodobj"] as const;

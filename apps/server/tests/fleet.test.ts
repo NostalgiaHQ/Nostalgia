@@ -410,7 +410,8 @@ test("each game's files have their folder in the container, which a server's set
         folder: folder('quake3'),
         fullGame: { step: 'none', busy: false }
       },
-      hldm: { found: false, steam: false, downloading: false, folder: folder('hldm') }
+      hldm: { found: false, steam: false, downloading: false, folder: folder('hldm') },
+      dod: { found: false, steam: false, downloading: false, folder: folder('dod') }
     })
     gameFiles(folder('cs16'))
     assert.equal(instance.view().gameData.cs16.found, true)

@@ -9,6 +9,8 @@ export const TEAM_NAMES: Readonly<Record<ChatTeam, string>> = {
   scientist: 'Scientists',
   blue: 'Blue team',
   red: 'Red team',
+  Allies: 'Allies',
+  Axis: 'Axis',
   SPEC: 'Spectators',
   own: 'Team'
 }
