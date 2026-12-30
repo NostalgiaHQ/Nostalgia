@@ -25,7 +25,7 @@ export const quake3Driver: GameDriver<Quake3Settings, run.Quake3Notes> = {
   defaults,
   validate,
   refresh: refreshConfig,
-  plan: (data, root) => plan(data, root),
+  plan: (data, root, bundle) => plan(data, root, undefined, bundle),
   query,
   players: queryPlayers,
   hasData: hasGameData,

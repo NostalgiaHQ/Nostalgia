@@ -21,7 +21,7 @@ const NOTE =
   "Nostalgia Server's admins, invite codes and bans for this server. Change them on its page: it writes this file."
 
 export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Settings> {
-  const { root } = host
+  const { root, bundle } = host
   /** The settings the server runs with: saved ones reach some of it only at its next start. */
   const running = (): Quake3Settings => {
     const started = host.server.run?.settings
@@ -58,7 +58,7 @@ export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Se
     changed: () => host.changed()
   })
   return {
-    plan: settings => plan(settings, root, desk),
+    plan: settings => plan(settings, root, desk, bundle),
     maps,
     checkMap: (settings, map) => checkData(settings.folder, map, edition(settings.folder)),
     served: () => ({ own: path.join(root, SERVED), pack: null }),

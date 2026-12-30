@@ -1,9 +1,8 @@
 // Which walls the posters go on: high out of reach, seen well from many of the places players get to, and apart.
-import type { Level } from "../level";
 import { dot, type Vec3 } from "../vector";
 import type { Collision } from "./collision";
 import { EYES, FEET, reachable, starts } from "./reach";
-import { type Candidate, facing, type Frame, framePoint, frames, walls } from "./walls";
+import { type Candidate, facing, type Frame, framePoint, frames, type WallFace, walls } from "./walls";
 
 export const RULES = {
   /** From the feet of anyone near the wall to the frame's lower edge: over the head of a player at the top of a jump. */
@@ -136,8 +135,11 @@ function pick(ranked: readonly Choice[], count: number): Choice[] {
   return chosen;
 }
 
+/** What of a map the search needs: its faces, and the things in it, for where players start. */
+export type Scene = { faces: readonly WallFace[]; entities: readonly Record<string, string>[] };
+
 /** Finds a map's frames. `count` overrides how many its size asks for. */
-export function choose(level: Level, map: Collision, count?: number): Search {
+export function choose(level: Scene, map: Collision, count?: number): Search {
   const reach = reachable(map, starts(level.entities));
   const places = standing(reach, map);
   const squares = new Set(places.map((p) => `${Math.floor(p[0] / 64)},${Math.floor(p[1] / 64)}`)).size;

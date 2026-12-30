@@ -8,10 +8,11 @@ import { readSprite } from '../shared/sprite.ts'
 
 /** The plugin's catalog id. */
 export const advertId = 'nostalgia_advert'
-/** The placeholder sprite, and the spots on Counter-Strike's maps and on Half-Life's, in the AMX Mod X bundle. */
+/** The placeholder sprite, and the spots on each game's maps, in the AMX Mod X bundle. */
 export const advertSprite = 'sprites/nostalgia_advert.spr'
 export const advertSpots = 'adverts/spots.ini'
 export const halfLifeSpots = 'adverts/halflife.ini'
+export const quake3Spots = 'adverts/quake3.ini'
 /** The plugin's file under amxmodx/configs. */
 export const advertConfig = 'nostalgia_advert.ini'
 

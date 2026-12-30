@@ -9,12 +9,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
-import zlib from 'node:zlib'
 import { engineDigest } from '../scripts/install-engine.ts'
 import { installStamped } from '../scripts/install-quake3-engine.ts'
 import { isReleaseTag, pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-quake3-engine.ts'
 import type { RunTools } from '../src/games/driver.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
+import { SIGNS_PACK } from '../src/games/quake3/advert-pack.ts'
 import { quake3Driver } from '../src/games/quake3/driver.ts'
 import { QUAKE3_ENGINE_PIN, type Quake3EnginePin } from '../src/games/quake3/engine-pin.ts'
 import {
@@ -41,11 +41,13 @@ import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3
 import { begin, changeMap, configure, editionPlayed, online, type Quake3Run, rotate } from '../src/games/quake3/run.ts'
 import { WARNING } from '../src/games/rotation.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
+import { advertSprite, quake3Spots } from '../src/main/advert.ts'
 import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
 import { builds as cs16Builds, tar } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
 import { modeOf, withMode } from '../src/shared/games.ts'
 import { imageEngine, seedEngine, STAMP } from '../src/web/seed.ts'
+import { unpacked } from './unpacked.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-quake3-${name}-`))
 
@@ -79,33 +81,9 @@ function engineFolder(): { build: string; root: string } {
 
 const settings = (extra: Partial<Quake3Settings> = {}): Quake3Settings => ({ ...defaults('q3ffa'), ...extra })
 
-/**
- * The files of a zip archive as text, read by the format's own layout and not by the code that wrote it: the directory
- * its last record points to, then each file where the directory says it is.
- */
-function unzip(archive: Buffer): Record<string, string> {
-  const end = archive.length - 22
-  assert.equal(archive.readUInt32LE(end), 0x06054b50, 'the archive ends with its end record')
-  let at = archive.readUInt32LE(end + 16)
-  assert.equal(at + archive.readUInt32LE(end + 12), end, 'the directory runs up to the end record')
-  const files: Record<string, string> = {}
-  for (let index = 0; index < archive.readUInt16LE(end + 10); index++) {
-    assert.equal(archive.readUInt32LE(at), 0x02014b50, 'a directory record')
-    const length = archive.readUInt16LE(at + 28)
-    const name = archive.toString('utf8', at + 46, at + 46 + length)
-    const local = archive.readUInt32LE(at + 42)
-    assert.equal(archive.readUInt32LE(local), 0x04034b50, "the file's own header is where the directory says")
-    assert.equal(archive.toString('utf8', local + 30, local + 30 + archive.readUInt16LE(local + 26)), name)
-    const start = local + 30 + length + archive.readUInt16LE(local + 28)
-    const data = zlib.inflateRawSync(archive.subarray(start, start + archive.readUInt32LE(at + 20)))
-    assert.equal(data.length, archive.readUInt32LE(at + 24))
-    assert.equal(zlib.crc32(data), archive.readUInt32LE(at + 16))
-    files[name] = data.toString()
-    at += 46 + length + archive.readUInt16LE(at + 30) + archive.readUInt16LE(at + 32)
-  }
-  assert.equal(at, end)
-  return files
-}
+/** The files in a pk3, as text. */
+const unzip = (archive: Buffer): Record<string, string> =>
+  Object.fromEntries(Object.entries(unpacked(archive)).map(([name, data]) => [name, data.toString()]))
 
 test('each mode starts on a map the demo has, except Capture the Flag, which the demo lacks', () => {
   for (const { id } of quake3.modes) {
@@ -457,6 +435,20 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
     'vm/qagame.qvm': 'qagame.qvm',
     'vm/ui.qvm': 'ui.qvm'
   })
+
+  const bundle = temp('bundle')
+  for (const file of [advertSprite, quake3Spots]) {
+    fs.mkdirSync(path.dirname(path.join(bundle, file)), { recursive: true })
+    const own = file === quake3Spots ? file : path.join('sprites', path.basename(file))
+    fs.copyFileSync(path.join(import.meta.dirname, '../native', own), path.join(bundle, file))
+  }
+  plan(settings({ folder }), root, undefined, bundle)
+  const signs = unzip(fs.readFileSync(path.join(root, 'home', 'demoq3', SIGNS_PACK)))
+  assert.deepEqual(
+    Object.keys(signs).filter(name => name.startsWith('signs/')),
+    DEMO_MAPS.map(map => `signs/${map}.txt`).toSorted(),
+    "Nostalgia's signs go there too, from what the app ships"
+  )
 
   const full = gameFolder('full')
   const listed = plan(settings({ folder: full, lan: true, listed: true, mode: 'q3ctf', map: 'q3ctf2' }), root).args
