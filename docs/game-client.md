@@ -794,6 +794,21 @@ What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl
   river, which the renderer draws in 64-unit squares with a `glBegin`/`glEnd` each (about 490 of them), and 72 grass
   sprites and 25 plants and skeletons. It is also the only stock map with rain (`cl_weather`, on in Best). So look for
   a map's worst views, not its average.
+- **Six more maps** (2026-12-30, same setup). Each was measured at the worst view its visibility data shows among the
+  places a player can walk, jump, climb or swim to, and at a typical one; the ranges are the two samples per setting.
+
+  | Map | Worst view, off → on (FPS) | Typical view, off → on (FPS) | Vertex buffers |
+  |---|---|---|---|
+  | de_alexandra | 60 → 173–174 | 95–102 → 166–169 | on |
+  | de_westwood | 78–83 → 174–175 | 166–169 → 166–170 | on |
+  | ffa_mongs | 83 → 167–174 | 88–91 → 168–169 | on |
+  | gg_adrenalin | 88–113 → 173–174 | 92–107 → 167–169 | on |
+  | cs_italy | 123–131 → 172–175 | 167–169 → 166–169 | off |
+  | de_inferno | 152–159 → 171–175 | 166–169 → 167–171 | off |
+
+  cs_italy and de_inferno keep their bullet holes, as they stay above 120 without it. gg_adrenalin's two columns are the same view,
+  since GunGame picks its own spawns. No fight was measured. Check that a spot can be reached:
+  rooftops outside a player's reach made de_inferno look twice as heavy as it is.
 - **Developer mode stays on** (`-dev 1`): the loading screen waits for lines only that mode prints
   (`client connected at`, `SKY:`), at every map change too. `scr_drawversion 0` hides the build printed in the
   bottom corner on focus and restore.
