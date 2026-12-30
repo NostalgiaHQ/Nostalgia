@@ -20,7 +20,7 @@
 // Humans a team needs, the player to kick among them, for a vote: with two, the starter alone would decide.
 #define VK_MIN_TEAM 3
 
-// Each player's vote kick state goes to them as StatusValue slots, after Zombie Plague's bridge (32 to 41). CS clients
+// Each player's vote kick state goes to them as nostalgia_hud.inc's slots, after Zombie Plague's bridge (32 to 41). CS clients
 // keep only slots below 8; the web HUD reads these (apps/web/lib/game/match/voteKick.ts). The value comes first.
 #define VK_SLOT_STATE 42
 #define VK_SLOT_VALUE 43

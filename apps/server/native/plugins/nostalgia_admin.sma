@@ -12,17 +12,18 @@
 //   data/nostalgia_maplist.ini  the server's maps, written by Nostalgia Server at launch
 //   data/nostalgia_maps.ini     when each map last ran, for the command bar's "played yesterday"
 //
-// Each player's role goes to their HUD as StatusValue slot 44, again each time the game resets that HUD (reset_hud). An
+// Each player's role goes to their HUD as slot 44 of nostalgia_hud.inc's message, again each time the game resets that HUD (reset_hud). An
 // admin's command bar asks for its lists with oa_list, and gets them as console lines starting "[oa] ", which the web HUD
 // reads and keeps out of the console. Players with a role are never kicked for idling, so they can spectate as long as
 // they like.
 //
 // Half-Life Deathmatch gets a build of its own (HALFLIFE, native/build.py). It has no rounds, so there is no oa_restart
 // and a new game is the map from its start; its teams are the player models of Team Deathmatch; and it never kicks a
-// player for idling.
+// player for idling. So does Day of Defeat (DAYOFDEFEAT), which is the same but for its teams: the Allies and the Axis.
 #include <amxmodx>
 #include <amxmisc>
-#if !defined HALFLIFE
+#include "nostalgia_game.inc"
+#if defined COUNTER_STRIKE
 #include <cstrike>
 #endif
 #include <fakemeta>
@@ -57,7 +58,7 @@ new Float:g_LastTry[MAX_PLAYERS + 1]
 new bool:g_Local[MAX_PLAYERS + 1], g_LocalCvar
 // Whether someone took that away from them, or gave them a lower role, for this visit.
 new bool:g_LocalWaived[MAX_PLAYERS + 1]
-new g_MsgStatusValue, g_NewGameForward
+new g_HudMessage, g_NewGameForward
 new g_SentBadges[MAX_PLAYERS + 1][2]
 
 new g_Maps[MAPS][32], g_MapCount
@@ -68,7 +69,7 @@ new g_VoteMenu = -1, g_VoteMaps[OA_VOTE_MAPS][32], g_VoteCount, g_Votes[OA_VOTE_
 public plugin_init()
 {
 	register_plugin("Nostalgia Server admin", "1.0", "Nostalgia Server")
-	g_MsgStatusValue = get_user_msgid("StatusValue")
+	g_HudMessage = nostalgia_hud_message()
 	// Plugins holding match state (GunGame levels, the map notice) implement a public nostalgia_new_game().
 	g_NewGameForward = CreateMultiForward("nostalgia_new_game", ET_IGNORE)
 	// Listed for everyone (ADMIN_ALL with a description), checked here against the player's role.
@@ -77,11 +78,11 @@ public plugin_init()
 	register_concmd("oa_ban", "cmd_ban", ADMIN_ALL, "<userid> <minutes, 0 until lifted> - bans a player", 0)
 	register_concmd("oa_slap", "cmd_slap", ADMIN_ALL, "<userid> - slaps a player", 0)
 	register_concmd("oa_slay", "cmd_slay", ADMIN_ALL, "<userid> - slays a player", 0)
-#if defined HALFLIFE
-	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <team|SPEC> - moves a player to a team", 0)
-#else
+#if defined COUNTER_STRIKE
 	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <T|CT|SPEC> - moves a player to a team", 0)
 	register_concmd("oa_restart", "cmd_restart", ADMIN_ALL, "- restarts the round", 0)
+#else
+	register_concmd("oa_team", "cmd_team", ADMIN_ALL, "<userid> <team|SPEC> - moves a player to a team", 0)
 #endif
 	register_concmd("oa_map", "cmd_map", ADMIN_ALL, "<map> - changes the map", 0)
 	register_concmd("oa_vote", "cmd_vote", ADMIN_ALL, "[maps] - starts a vote for the next map", 0)
@@ -104,7 +105,7 @@ public plugin_init()
 	load_maps()
 	write_players()
 	set_task(1.0, "send_roles", _, _, _, "b")
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 	set_task(1.0, "keep_staff", _, _, _, "b")
 #endif
 	set_task(60.0, "expire", _, _, _, "b")
@@ -466,7 +467,49 @@ public cmd_team(id)
 	announce("%s moved %s to %s.", actor, name, watch ? "the spectators" : HL_TEAM_NAMES[team])
 	return PLUGIN_HANDLED
 }
-#else
+#endif
+
+#if defined DAYOFDEFEAT
+// The game's teams (dod/options.ts), each at the number its jointeam command has, and what players call them.
+new const DOD_TEAMS[][] = { "", "Allies", "Axis", "SPEC" }
+new const DOD_TEAM_NAMES[][] = { "", "the Allies", "the Axis", "the spectators" }
+
+public cmd_team(id)
+{
+	new target = target_of(id, 1)
+	if (!target || !allowed(id, OA_TEAM, target))
+		return PLUGIN_HANDLED
+	new text[8], team
+	read_argv(2, text, charsmax(text))
+	for (new i = 1; i < sizeof(DOD_TEAMS); i++)
+		if (equali(text, DOD_TEAMS[i]))
+			team = i
+	if (!team) {
+		tell(id, "Move them to Allies, Axis or SPEC.")
+		return PLUGIN_HANDLED
+	}
+	if (pev(target, pev_team) == team)
+		return PLUGIN_HANDLED
+	new actor[NAME_LEN], name[NAME_LEN], number[2]
+	actor_name(id, actor)
+	get_user_name(target, name, charsmax(name))
+	// The game's own command, which ends their life and has them choose a class. It refuses a team that is ahead, and a
+	// second change in one life: neither holds an admin back.
+	new limit = get_cvar_pointer("mp_teamlimit"), Float:ahead = get_pcvar_float(limit)
+	set_pcvar_float(limit, 0.0)
+	set_ent_data(target, "CBasePlayer", "m_ilastteam", 0)
+	num_to_str(team, number, charsmax(number))
+	engclient_cmd(target, "jointeam", number)
+	set_pcvar_float(limit, ahead)
+	// Bots choose a class only as they join, and would stay dead: the game picks one the limits leave.
+	if (is_user_bot(target) && team != sizeof(DOD_TEAMS) - 1)
+		engclient_cmd(target, "cls_random")
+	announce("%s moved %s to %s.", actor, name, DOD_TEAM_NAMES[team])
+	return PLUGIN_HANDLED
+}
+#endif
+
+#if defined COUNTER_STRIKE
 public cmd_team(id)
 {
 	new target = target_of(id, 1)
@@ -653,7 +696,7 @@ public do_change()
 	server_cmd("changelevel %s", g_ChangeTo)
 }
 
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 public cmd_restart(id)
 {
 	if (!allowed(id, OA_RESTART))
@@ -680,13 +723,13 @@ public cmd_newgame(id)
 	ExecuteForward(g_NewGameForward, ignored)
 	// Nostalgia Server's host matches this line to restart the map timer (goldsrc/plugin-run.ts, NEW_GAME_LINE).
 	server_print("[Nostalgia] New game")
-#if defined HALFLIFE
+#if defined COUNTER_STRIKE
+	server_cmd("sv_restart 1")
+#else
 	// Without a restart of its own, the game starts over with the map: scores, weapons and its time limit.
 	new map[32]
 	get_mapname(map, charsmax(map))
 	change_to(map, 3.0)
-#else
-	server_cmd("sv_restart 1")
 #endif
 	return PLUGIN_HANDLED
 }
@@ -1038,15 +1081,16 @@ refresh_all()
 
 // ---- To players ----
 
-// Where an admin's commands are. Half-Life's own HUD has no admin menu: a web HUD that says it is ours does.
+// Where an admin's commands are. Half-Life's and Day of Defeat's own HUDs have no admin menu: a web HUD that says it is
+// ours does.
 how_to(id)
 {
 	new text[64] = "Press F2 for the admin menu."
-#if defined HALFLIFE
+#if defined COUNTER_STRIKE
+	#pragma unused id
+#else
 	if (!nostalgia_web_hud(id))
 		copy(text, charsmax(text), "Your commands start with oa_ in the console.")
-#else
-	#pragma unused id
 #endif
 	return text
 }
@@ -1109,7 +1153,7 @@ public send_roles()
 		if (!is_user_connected(p) || is_user_bot(p) || g_SentRole[p] == g_Role[p])
 			continue
 		g_SentRole[p] = g_Role[p]
-		nostalgia_send_slot(p, g_MsgStatusValue, OA_SLOT, g_Role[p])
+		nostalgia_send_slot(p, g_HudMessage, OA_SLOT, g_Role[p])
 	}
 }
 
@@ -1128,12 +1172,12 @@ send_badges(leaving)
 			if (g_SentBadges[p][half] == masks[half])
 				continue
 			g_SentBadges[p][half] = masks[half]
-			nostalgia_send_slot(p, g_MsgStatusValue, OA_BADGES + half, masks[half])
+			nostalgia_send_slot(p, g_HudMessage, OA_BADGES + half, masks[half])
 		}
 	}
 }
 
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 // Each second, players with a role count as just having moved. ReGameDLL kicks a player as idle once the game time since
 // their last movement (CBasePlayer::m_fLastMovement) passes its limit (two rounds, or mp_autokick_timeout), and has no
 // setting that spares admins.

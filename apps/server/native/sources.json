@@ -106,6 +106,50 @@
         ":!tests"
       ],
       "sha256": "20527ed342de75af010431a6c3803e9a2bf501a2e6acc83402e8e607f44eb344"
+    },
+    {
+      "folder": "yapb",
+      "project": "whamemer/yapb",
+      "revision": "4c6c161945e64db7c1e8b0482c483a873ed28766",
+      "paths": [
+        "CMakeLists.txt",
+        "README.md",
+        "UNLICENSE",
+        "cfg/addons/yapb",
+        "docs.md",
+        "ext/ldscripts",
+        "inc",
+        "src"
+      ],
+      "sha256": "ef3e63a76543f81825d3123f216161d272642fec9971e9313f0ddedda4a7271b"
+    },
+    {
+      "folder": "yapb/ext/linkage",
+      "project": "yapb/linkage",
+      "revision": "b2a9d9004fb11510b93ba1ef63841a1ed232b98f",
+      "sha256": "f217dfab53c93e2ea9e30fc221c56b35c4343bfb3bd8e2743d8706f18f0d5eeb"
+    },
+    {
+      "folder": "yapb/ext/ystl",
+      "project": "yapb/ystl",
+      "revision": "671c0f80884ed2a4bf95cab21fc0d61261b09523",
+      "paths": [
+        "README.md",
+        "UNLICENSE",
+        "ext/printf",
+        "ystl"
+      ],
+      "sha256": "438a2ddf566b1a0c0bfa4e26fa4bf5843ea8ad34d627fae4f4a51d6a52e96e2a"
+    },
+    {
+      "folder": "yapb/maps",
+      "project": "whamemer/dod13-client",
+      "revision": "ffe5f652ad986bf86c44f350f19a86094fb81549",
+      "paths": [
+        "LICENSE",
+        "3rdparty/dod13client-extras/addons/yapb"
+      ],
+      "sha256": "51b5bb614e8c07632b351de9873c05ea7e77ca0465ebe43340d6252539197de3"
     }
   ]
 }

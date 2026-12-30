@@ -1,0 +1,14 @@
+diff --git a/dlls/player.cpp b/dlls/player.cpp
+index 4b08d5d..0a3a88d 100644
+--- a/dlls/player.cpp
++++ b/dlls/player.cpp
+@@ -311,6 +311,9 @@ void LinkUserMessages( void )
+ 	gmsgCurMarker = REG_USER_MSG( "CurMarker", 1 );
+ 	gmsgSendCorpse = REG_USER_MSG( "ClCorpse", -1 );
+ 	gmsgTimeLeft = REG_USER_MSG( "TimeLeft", 2 );
++	// Nostalgia Server: numbers for the web HUD, a slot and a short (plugins/nostalgia_hud.inc). The game's StatusValue
++	// has room for a byte. Plugins can send only the messages the game registers: Metamod knows no others.
++	REG_USER_MSG( "NosStatus", 3 );
+ }
+ 
+ extern char *sHandSignals[30];	// defined in dod_shared.cpp

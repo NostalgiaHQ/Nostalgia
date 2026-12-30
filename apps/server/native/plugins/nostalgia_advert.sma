@@ -6,6 +6,7 @@
 #include <amxmisc>
 #include <fakemeta>
 #include "nostalgia_advert.inc"
+#include "nostalgia_game.inc"
 
 #define CLASS "nostalgia_advert"
 #define CONFIG "nostalgia_advert.ini"
@@ -27,7 +28,9 @@ public plugin_init()
 	register_plugin("Nostalgia Server advertisement", "1.0", "Nostalgia Server")
 	g_Target = engfunc(EngFunc_AllocString, "info_target")
 	// A new round may clear what the map made, so the pictures are checked at every one. Half-Life has no rounds.
-#if !defined HALFLIFE
+#if defined DAYOFDEFEAT
+	register_event("RoundState", "place_ads", "a", "1=1")
+#elseif defined COUNTER_STRIKE
 	register_event("HLTV", "place_ads", "a", "1=0", "2=0")
 #endif
 	place_ads()
