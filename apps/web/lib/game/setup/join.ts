@@ -4,6 +4,7 @@
 import type { GameMod } from "@nostalgia/protocol";
 import type { JoinSetup } from "../session";
 import { detectCountry, flagCommand } from "../country";
+import { GAME_CLIENTS } from "../gameClients";
 import { pixelRatioFor } from "./graphics";
 import { type PlaySetup, setupCommands } from "./setup";
 import {
@@ -33,11 +34,12 @@ export type JoinSetupDeps = {
 
 export async function joinSetupFor(setup: PlaySetup, deps: JoinSetupDeps): Promise<JoinSetup> {
   const { resolution, antialias } = setup.graphics;
+  const { flags } = GAME_CLIENTS[deps.mod ?? "cstrike"];
   // A spray that can't be made, or that the engine wouldn't send, only means joining without one.
   const [made, flag] = await Promise.all([
     deps.sprayPng().catch(() => undefined),
-    // Half-Life's scoreboard shows no flags, so nothing about the player's country is looked up or sent.
-    deps.mod === "valve" ? undefined : flagCommand(setup.flag, deps.detectCountry ?? detectCountry),
+    // For a game whose scoreboard shows no flags, nothing about the player's country is looked up or sent.
+    flags ? flagCommand(setup.flag, deps.detectCountry ?? detectCountry) : undefined,
   ]);
   const spray = made && sprayFits(made) ? made : undefined;
   return {

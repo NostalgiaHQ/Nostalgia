@@ -4,6 +4,7 @@
 // colours and sharpness: see docs/game-client.md, Frame rate) are taste, not speed against looks, so presets leave
 // them as they are.
 import type { GameMod } from "@nostalgia/protocol";
+import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import { useEffect, useRef, useState } from "react";
 import {
   ANISOTROPY,
@@ -207,8 +208,9 @@ export function PresetLink({ profile, onDisplay }: { profile: Profile; onDisplay
   );
 }
 
-/** The effects Half-Life's client draws are few: most of these settings are Counter-Strike's client's. */
+/** Most of these settings are Counter-Strike's client's (gameClients `effects`): Half-Life's draws few of them. */
 export function EffectsSettings({ mod, setup, onChange }: Props & { mod: GameMod }) {
+  const { effects } = GAME_CLIENTS[mod];
   const g = setup.graphics;
   const set = <K extends keyof Graphics>(key: K, value: Graphics[K]) => onChange(withSetting(setup, key, value));
   return (
@@ -220,7 +222,7 @@ export function EffectsSettings({ mod, setup, onChange }: Props & { mod: GameMod
       >
         <Switch label="Muzzle-flash lighting" on={g.dynamicLights} onChange={(v) => set("dynamicLights", v)} />
       </Setting>
-      {mod === "cstrike" && (
+      {effects && (
         <>
           {" "}
           <Setting label="Player shadows" cost="CPU">
@@ -264,7 +266,7 @@ export function EffectsSettings({ mod, setup, onChange }: Props & { mod: GameMod
           onChange={(v) => set("decals", v)}
         />
       </Setting>
-      {mod === "cstrike" && (
+      {effects && (
         <Setting label="Bodies stay" cost="GPU">
           <Pick
             label="Bodies stay"

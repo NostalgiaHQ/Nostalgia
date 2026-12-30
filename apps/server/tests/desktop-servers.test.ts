@@ -5,8 +5,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { createGameFolders, FOLDERS_FILE } from '../src/main/game-folders.ts'
+import { CHOSEN_GAMES, createGameFolders, FOLDERS_FILE, volumeFolder } from '../src/main/game-folders.ts'
 import { lastServer } from '../src/renderer/desktop/last-server.ts'
+import { filesOf, GAME_IDS } from '../src/shared/games.ts'
 import { createTarget, Superseded } from '../src/renderer/server-target.ts'
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-desktop-'))
@@ -64,4 +65,16 @@ test('the window opens on the server it showed last, or the first once that is g
   assert.equal(lastServer(servers, kept('4')), 4)
   for (const none of [null, '9', 'x']) assert.equal(lastServer(servers, kept(none)), 1)
   assert.equal(lastServer([], kept('4')), undefined)
+})
+
+test("no game's folder holds another's, unless its files come with that one's", () => {
+  assert.equal(volumeFolder('/data', 'cs16'), path.join('/data', 'game'))
+  assert.equal(volumeFolder('/data', 'hldm'), path.join('/data', 'game'))
+  const owners = GAME_IDS.filter(game => filesOf(game) === game)
+  const folders = owners.map(game => volumeFolder('/data', game) + path.sep)
+  for (const folder of folders) assert.equal(folders.filter(other => other.startsWith(folder)).length, 1, folder)
+})
+
+test("the desktop's host chooses the folder of each game on Counter-Strike's engine", () => {
+  assert.deepEqual(CHOSEN_GAMES, ['cs16', 'hldm'])
 })

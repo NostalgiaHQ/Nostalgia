@@ -8,8 +8,7 @@ import { advertSpots } from '../../main/advert.ts'
 import * as amxx from './amxx.ts'
 import { extraMaps, PACK_FILES, runnable } from './map-pack.ts'
 import { botsInstalled, installBots } from '../../main/runtime.ts'
-import { supported } from '../goldsrc/amxx.ts'
-import { keepsLocked } from '../goldsrc/plugins.ts'
+import { lockedPlugins } from '../goldsrc/plugin-settings.ts'
 import type { ControlHost, GameControl } from '../driver.ts'
 import { checkData, plan } from './launch.ts'
 import { modeOf, withMode } from './modes.ts'
@@ -59,15 +58,7 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
       botsInstalled: botsInstalled(root),
       advertMaps: adverts.maps()
     }),
-    // The plugins a profile names change between releases: the checked list is the one to keep.
-    loaded: (previous, settings) => supported && JSON.stringify(previous.amxx) !== JSON.stringify(settings.amxx),
-    incoming(next, input) {
-      const current = host.settings()
-      if (supported && !keepsLocked(amxx.required, current.amxx, next.amxx, input))
-        throw Error('AMX Mod X and all locked plugins are required on this server.')
-      // The Admins section's switch saves this one, so a form with an older value must not undo it.
-      return { ...next, localAdmin: current.localAdmin }
-    },
+    ...lockedPlugins(host, amxx.required),
     startup: settings => settings.amxx,
     check(next) {
       adverts.check(next)

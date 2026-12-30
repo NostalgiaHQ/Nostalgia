@@ -31,7 +31,7 @@ export type PlayContext = {
   dir: string
   /** The game's folder in Valve's game data: Counter-Strike's or Half-Life's own. */
   mod: Mod
-  /** The folder holding valve and cstrike: Valve's game data. Read only. */
+  /** The folder holding valve and the game's own folder: Valve's game data. Read only. */
   game: string
   /** The game server's own folder of that name, with its plugins and their files. */
   server: string
@@ -63,6 +63,28 @@ export function loadPlay(context: PlayContext): PlayHost | undefined {
   const { createPlayHost } = createRequire(file)(file) as PlayModule
   return createPlayHost(context)
 }
+
+/** What a GoldSrc game's play page reads: the game's own files from `folder`, the server's from its engine folder `root`. */
+export const playFolders = ({
+  dir,
+  mod,
+  folder,
+  root,
+  packFiles
+}: {
+  dir: string
+  mod: Mod
+  folder: string
+  root: string
+  packFiles?: string | null
+}): Omit<PlayContext, 'running' | 'skies'> => ({
+  dir,
+  mod,
+  game: folder,
+  server: path.join(root, mod),
+  // The map pack is Counter-Strike's.
+  ...(packFiles && mod === 'cstrike' ? { pack: packFiles } : {})
+})
 
 /** The server the play page may join, from Nostalgia Server's snapshot: only while it is online. */
 export function playServer({ state, settings }: Pick<Snapshot, 'state' | 'settings'>): PlayServer | null {

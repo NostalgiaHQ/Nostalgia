@@ -16,14 +16,6 @@ export const HALFLIFE_VERSION = "0.0.2";
 export const HALFLIFE_CLIENT_RELEASE = "halflife-client-2026-12-28.2";
 const RELEASES = "https://github.com/NostalgiaHQ/Nostalgia/releases/download";
 
-/** Each game's list of the files any match opens, in this package's data folder. */
-export const BASE_LISTS: Readonly<Record<GameMod, string>> = {
-  cstrike: "base-files.txt",
-  valve: "base-files-valve.txt",
-};
-/** Valve's SDK licence, in the same folder, which goes wherever Half-Life's client does. */
-export const HALFLIFE_LICENSE = "halflife-sdk-license.txt";
-
 export type PinnedFile = { path: string; size: number; sha256: string };
 
 export const CS16_FILES: readonly PinnedFile[] = [
@@ -128,6 +120,11 @@ export async function fetchClients(cache: string): Promise<Record<"client" | "ha
 
 /** A file of the engine package (xash3d-fwgs's dist folder), or of Counter-Strike's or Half-Life's client build. */
 export type BuildFile = { from: "engine" | "client" | "halflife"; path: string };
+
+/** The licence that must go wherever a build's files do, in this package's data folder: Valve's SDK's for Half-Life. */
+export const BUILD_LICENSES: Readonly<Partial<Record<BuildFile["from"], string>>> = {
+  halflife: "halflife-sdk-license.txt",
+};
 
 const ENGINE = {
   xash: { from: "engine", path: "xash.wasm" },

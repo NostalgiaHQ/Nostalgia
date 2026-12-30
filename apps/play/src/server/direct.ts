@@ -2,10 +2,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  BASE_LISTS,
   type ContentReply,
   contentReply,
   createGameContent,
+  GAME_CONTENT,
   parseFileList,
   pluginPrecache,
 } from "@nostalgia/content/node";
@@ -16,7 +16,7 @@ import type { PlayContext } from "../../../server/src/web/play.ts";
 import { addOns } from "./addOns";
 
 export function createDirectContent(context: PlayContext) {
-  const base = parseFileList(readFileSync(join(context.dir, BASE_LISTS[context.mod]), "utf8")).filter(
+  const base = parseFileList(readFileSync(join(context.dir, GAME_CONTENT[context.mod].baseList), "utf8")).filter(
     (path) => !/\.(cfg|rc|tmp)$/i.test(path),
   );
   const stock = new Set(base.map((path) => path.toLowerCase()));

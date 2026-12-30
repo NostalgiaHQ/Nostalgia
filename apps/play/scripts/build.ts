@@ -13,7 +13,7 @@ import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { build } from "esbuild";
-import { ALL_BUILD_FILES, BASE_LISTS, fetchClients, HALFLIFE_LICENSE } from "@nostalgia/content/node";
+import { ALL_BUILD_FILES, BUILD_LICENSES, type BuildFile, fetchClients, GAME_CONTENT } from "@nostalgia/content/node";
 import { PICTURES } from "../src/page/pictures";
 import { LAYOUT } from "../src/server/host";
 import { pageBundle } from "./page";
@@ -49,7 +49,7 @@ await Promise.all([
 copyFileSync(join(app, "src", "page", "index.html"), join(page, "index.html"));
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(page, PICTURES));
 const data = join(repo, "packages", "content", "data");
-for (const list of Object.values(BASE_LISTS)) copyFileSync(join(data, list), join(out, list));
+for (const { baseList } of Object.values(GAME_CONTENT)) copyFileSync(join(data, baseList), join(out, baseList));
 
 // The engine's and the clients' files, in the folders the host reads them from (packages/content buildFiles).
 const from = {
@@ -61,5 +61,6 @@ for (const file of ALL_BUILD_FILES) {
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(join(from[file.from], file.path), target);
 }
-copyFileSync(join(data, HALFLIFE_LICENSE), join(out, LAYOUT.halflife, "LICENSE"));
+for (const [build, license] of Object.entries(BUILD_LICENSES))
+  copyFileSync(join(data, license), join(out, LAYOUT[build as BuildFile["from"]], "LICENSE"));
 console.log(`play page built in ${out}`);

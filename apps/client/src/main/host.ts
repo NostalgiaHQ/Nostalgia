@@ -3,9 +3,9 @@
 // to the game, or a Quake III Arena server's direct connection found for its page to use.
 // Electron stays out of it: main.ts gives it Electron's fetch and folders, and wires its answers to IPC.
 import { join } from "node:path";
-import { BASE_LISTS, type BuildFile, buildFiles } from "@nostalgia/content/node";
+import { type BuildFile, buildFiles, GAME_CONTENT } from "@nostalgia/content/node";
 import { PACK_FILES } from "../../../server/src/games/cs16/map-pack.ts";
-import { type GameMod, type ListedGameServer, servicePath } from "@nostalgia/protocol";
+import { type GameMod, type GoldSrcGame, type ListedGameServer, modOfGame, servicePath } from "@nostalgia/protocol";
 import type { JoinCheck, Prepared, ServerListView } from "../shared/api";
 import { type Probe, type ProbedPlayer, probePlayers, probeServer } from "./probe";
 import { type ClientContent, createClientContent, type ServerContent } from "./content";
@@ -78,7 +78,7 @@ export function createClientHost(options: ClientHostOptions) {
       // The skies and the map pack are Counter-Strike's.
       ...(mod === "cstrike" ? { skies: build.skies, mapPack: join(paths.mapPack, PACK_FILES) } : {}),
       ...buildFiles(build, mod),
-      baseList: join(build.lists, BASE_LISTS[mod]),
+      baseList: join(build.lists, GAME_CONTENT[mod].baseList),
     }));
   }
 
@@ -88,9 +88,9 @@ export function createClientHost(options: ClientHostOptions) {
     return parsed;
   }
 
-  /** Counter-Strike and Half-Life: the server's own files fetched into its folder, and its content served. */
+  /** A game of the Xash3D engine's: the server's own files fetched into its folder, and its content served. */
   async function prepareGoldSrc(
-    plays: "cs16" | "hldm",
+    plays: GoldSrcGame,
     server: ServerAddress,
     listed: ListedGameServer | undefined,
     probing: Promise<Probe | undefined>,
@@ -108,7 +108,7 @@ export function createClientHost(options: ClientHostOptions) {
       probing,
     ]);
     const name = `${server.host}_${server.port}`;
-    contents.set(name, clientContent(game.folder, plays === "hldm" ? "valve" : "cstrike").forServer(folder));
+    contents.set(name, clientContent(game.folder, modOfGame(plays)).forServer(folder));
     return {
       game: plays,
       server,

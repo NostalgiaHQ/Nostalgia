@@ -2,7 +2,14 @@
 // window's session storage: which server, how the page reaches it and its files, who's playing and what the list said about the server. The engine starts once a page,
 // so each join is a page of its own; a reload of that page joins again from the same ticket. A match that ends on its
 // own leaves why for the launcher, as the play page does for its list (apps/play back.ts).
-import { type ListedGameServer, ListedHldmMode, ListedMode, ListedQuake3Mode } from "@nostalgia/protocol";
+import {
+  gameMods,
+  type ListedGameServer,
+  ListedHldmMode,
+  ListedMode,
+  ListedQuake3Mode,
+  MODS,
+} from "@nostalgia/protocol";
 import { z } from "zod";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
 import { WEBSITE } from "@nostalgia/protocol/website";
@@ -73,9 +80,9 @@ export function readTicket<G extends JoinTicket["game"]>(
   }
 }
 
-/** The ticket for the page Counter-Strike and Half-Life share. */
+/** The ticket for the page the games on Counter-Strike's engine share. */
 export const readGoldSrcTicket = (storage: Session | null): GoldSrcTicket | undefined =>
-  readTicket(storage, "cs16") ?? readTicket(storage, "hldm");
+  gameMods.map((mod) => readTicket(storage, MODS[mod].game)).find((ticket) => ticket !== undefined);
 
 /** Why the last match ended, on which server. */
 export type LeftNote = { server: string; reason: string };

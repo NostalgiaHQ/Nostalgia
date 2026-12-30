@@ -1,7 +1,7 @@
 // Quake III Arena's maps: the ones the game comes with, which of them the free demo has, and which each mode offers.
 // Pure, so pages may import it.
-import type { PoolEntry } from '../../shared/types.ts'
 import type { MapGroup } from '../game.ts'
+import { firstMaps, fitPool, type MapPool } from '../map-pool.ts'
 import type { Quake3Mode } from './modes.ts'
 import type { Edition } from './settings.ts'
 
@@ -44,30 +44,16 @@ export function mapsFor(mode: Quake3Mode, edition?: Edition | null): string[] {
 const MINUTES = 15
 
 /** A new server's map and rotation in `mode`: its first map, then the others the demo has, or its first three. */
-export function startingMaps(mode: Quake3Mode): { map: string; pool: PoolEntry[] } {
+export function startingMaps(mode: Quake3Mode): MapPool {
   const map = FIRST[mode]
   const demo = mapsFor(mode, 'demo')
   const others = (demo.length > 1 ? demo : mapsFor(mode)).filter(other => other !== map)
-  return { map, pool: [map, ...others].slice(0, 3).map(name => ({ map: name, minutes: MINUTES })) }
+  return firstMaps([map, ...others], MINUTES, map)
 }
 
-/**
- * The settings with a map and rotation their mode offers, as after the mode changes: a map it doesn't offer gives way
- * to the mode's first map, and the rotation loses the maps it doesn't offer. A rotation left with fewer than two maps
- * takes the mode's first ones, so it keeps rotating.
- */
-export function fitMaps<T extends { mode: Quake3Mode; map: string; pool: PoolEntry[]; rotate: boolean }>(
-  settings: T
-): T {
-  const offered = mapsFor(settings.mode)
-  const start = startingMaps(settings.mode)
-  const kept = settings.pool.filter(entry => offered.includes(entry.map))
-  const pool =
-    settings.rotate && kept.length < 2
-      ? [...kept, ...start.pool.filter(entry => !kept.some(other => other.map === entry.map))]
-      : kept
-  return { ...settings, map: offered.includes(settings.map) ? settings.map : start.map, pool }
-}
+/** The settings with a map and rotation their mode offers, as after the mode changes. */
+export const fitMaps = <T extends MapPool & { mode: Quake3Mode; rotate: boolean }>(settings: T): T =>
+  fitPool(settings, mapsFor(settings.mode), startingMaps(settings.mode))
 
 /** `maps` in the groups the map selectors show, each map in one. Empty groups are left out. */
 export function mapGroups(maps: readonly string[]): MapGroup[] {

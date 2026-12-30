@@ -17,15 +17,13 @@ export function hudScale(pixelRatio: number, size = 1): number {
   return Math.round(ratio * grow * 100) / 100;
 }
 
+type Bind = { key: string; command: string };
+
 /**
- * Keys bound unlike the game's defaults (gfx/shell/kb_def.lst), set at every join since the engine saves binds between
- * visits. C crouches, as in most browser games: on the game's own crouch key, Ctrl, crouching forward is Ctrl+W, which
- * closes the browser tab, and a page can't stop it. The report radio menu moves from C to V, which the game leaves free.
+ * C crouches, as in most browser games: on the games' own crouch key, Ctrl, crouching forward is Ctrl+W, which closes the
+ * browser tab, and a page can't stop it.
  */
-export const KEY_BINDS: readonly { key: string; command: string }[] = [
-  { key: "c", command: "+duck" },
-  { key: "v", command: "radio3" },
-];
+const CROUCH: Bind = { key: "c", command: "+duck" };
 
 // Public hosts omit local configuration files. The bare engine has arrow keys but lacks
 // the game's letter and slot bindings. Supply those here without downloading executable configs.
@@ -75,6 +73,31 @@ const HALFLIFE_CONTROLS = [
   "bind u messagemode2",
 ];
 
+/** What a join tells one game's client and not the others'. */
+type GameStart = {
+  /** Its keys, for a page that got no configuration of the game's. */
+  controls: readonly string[];
+  /** Keys bound unlike the game's defaults (gfx/shell/kb_def.lst), at every join: the engine saves binds between visits. */
+  binds: readonly Bind[];
+  commands: readonly string[];
+};
+
+export const GAME_STARTS: Readonly<Record<GameMod, GameStart>> = {
+  cstrike: {
+    controls: CSTRIKE_CONTROLS,
+    // The report radio menu moves from C to V, which the game leaves free.
+    binds: [CROUCH, { key: "v", command: "radio3" }],
+    commands: [
+      // The radio menus (Z, X, V) as the text menus they are. With this on, cs16-client swaps them for touch-screen
+      // buttons, which a desktop never shows, so the radio keys opened nothing.
+      "_extended_menus 0",
+      // Plain wall where a map's maker painted an advertisement (packages/content, repaint.ts).
+      REPAINT_COMMAND,
+    ],
+  },
+  valve: { controls: HALFLIFE_CONTROLS, binds: [CROUCH], commands: [] },
+};
+
 /** The most bytes a second the client asks the server for; the server caps it at its own sv_maxrate. */
 export const RATE = 100_000;
 
@@ -116,7 +139,7 @@ export function joinCommands({
   hasGameConfig,
   settings = [],
 }: JoinCommandOptions): string[] {
-  const cstrike = mod === "cstrike";
+  const { controls, binds, commands } = GAME_STARTS[mod];
   return [
     // The loader put the manifest's files on disk; the engine's own downloader fills any gap (a stock file a plugin
     // precaches, say). Turned off, a gap sends its resource check into a loop that runs out of memory.
@@ -141,15 +164,9 @@ export function joinCommands({
     `rate ${RATE}`,
     // A number key switches straight to that slot's weapon, without the weapon menu in between.
     "hud_fastswitch 1",
-    // The radio menus (Z, X, V) as the text menus they are. With this on, cs16-client swaps them for touch-screen
-    // buttons, which a desktop never shows, so the radio keys opened nothing.
-    ...(cstrike ? ["_extended_menus 0"] : []),
-    // Plain wall where a map's maker painted an advertisement (packages/content, repaint.ts).
-    ...(cstrike ? [REPAINT_COMMAND] : []),
-    ...(hasGameConfig ? [] : cstrike ? CSTRIKE_CONTROLS : HALFLIFE_CONTROLS),
-    ...KEY_BINDS.filter(({ command }) => cstrike || !command.startsWith("radio")).map(
-      ({ key, command }) => `bind ${key} ${command}`,
-    ),
+    ...commands,
+    ...(hasGameConfig ? [] : controls),
+    ...binds.map(({ key, command }) => `bind ${key} ${command}`),
     // The game's own HUD at the size of ours (set every time: the engine saves it between visits).
     `hud_scale ${hudScale(pixelRatio, hudSize)}`,
     `name "${name}"`,

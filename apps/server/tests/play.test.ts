@@ -8,7 +8,7 @@ import test from 'node:test'
 import { createAdminLock, type AdminLock } from '../src/web/admin-lock.ts'
 import { defaults } from '../src/main/config.ts'
 import { createWebServer, type FleetBackend, type ServerBackend } from '../src/web/http.ts'
-import { loadPlay, type PlayContext, type PlayHost, playServer } from '../src/web/play.ts'
+import { loadPlay, type PlayContext, playFolders, type PlayHost, playServer } from '../src/web/play.ts'
 
 /** A play host that records what reaches it. */
 function fakeHost() {
@@ -173,4 +173,21 @@ test('locking admin keeps direct and legacy play links and play tickets public',
   assert.equal(await (await fetch(base + '/play/')).text(), 'play')
   assert.equal(await (await fetch(base + '/servers/1/play/content/file')).text(), 'play')
   assert.equal((await connect(base, { origin: base })).status, 200)
+})
+
+test("a play page reads its own game's folder, and the map pack only for Counter-Strike", () => {
+  const at = { dir: '/play', root: '/data/engine-v1', packFiles: '/pack/files' }
+  assert.deepEqual(playFolders({ ...at, mod: 'cstrike', folder: '/data/game' }), {
+    dir: '/play',
+    mod: 'cstrike',
+    game: '/data/game',
+    server: path.join('/data/engine-v1', 'cstrike'),
+    pack: '/pack/files'
+  })
+  assert.deepEqual(playFolders({ ...at, mod: 'valve', folder: '/data/other' }), {
+    dir: '/play',
+    mod: 'valve',
+    game: '/data/other',
+    server: path.join('/data/engine-v1', 'valve')
+  })
 })

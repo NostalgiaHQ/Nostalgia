@@ -5,10 +5,11 @@
 // full screen too where the browser lets the page keep Esc; where it doesn't, leaving full screen opens the menu
 // (lib/game/fullscreen). The desktop app keeps the game full screen itself, so there it offers no way in or out. A full
 // server offers Keep trying, which waits for a slot in the engine already running (design/join-full-server.html, A).
-import { type GoldSrcMode, modOf } from "@nostalgia/protocol";
+import { type GoldSrcMode, MODS, modOf } from "@nostalgia/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { adminKey } from "@/lib/game/adminKey";
+import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import { keepGuns, readGuns } from "@/lib/game/csdmGuns";
 import type { Loadout } from "@/lib/game/match/csdm";
 import type { Builds } from "@/lib/game/content/plan";
@@ -329,7 +330,7 @@ export function GameScreen({
       },
       onLine: process.env.NODE_ENV === "development" ? (line) => console.debug("[engine]", line) : undefined,
       onStarted: (booted, rotate) => {
-        if (mod === "valve") {
+        if (GAME_CLIENTS[mod].hud === "suit") {
           worn = attachSuit(booted, rotate);
           if (process.env.NODE_ENV === "development") {
             console.debug("[suit] hooked", worn?.hooked.join(" ") ?? "nothing: this client keeps its own HUD");
@@ -585,7 +586,7 @@ export function GameScreen({
           ref={canvas}
           id="canvas"
           tabIndex={0}
-          aria-label={`${mod === "valve" ? "Half-Life" : "Counter-Strike"} on ${server.name}`}
+          aria-label={`${MODS[mod].name} on ${server.name}`}
           onContextMenu={(e) => e.preventDefault()}
         />
         {phase.kind === "playing" && match && (

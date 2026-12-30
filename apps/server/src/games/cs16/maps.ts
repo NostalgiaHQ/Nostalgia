@@ -6,7 +6,8 @@ import { ALL_PACK_MAPS, MODE_MAPS, mapsForMode } from '../../../../../packages/p
 import { modeOf } from './modes.ts'
 import type { Cs16Settings as Settings } from './settings.ts'
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
-import type { PoolEntry } from '../../shared/types.ts'
+import type { MapGroup } from '../game.ts'
+import { firstMaps, fitPool, type MapPool } from '../map-pool.ts'
 
 /** The stock maps, the most played first: how the map lists show them. */
 export const STOCK_MAPS: readonly string[] = [
@@ -54,9 +55,6 @@ const exclusiveMode = (map: string) => (/^zm_/i.test(map) ? 'zombie' : /^gg_/i.t
 export const inPack = (map: string): boolean =>
   /^[a-z0-9_][a-z0-9_.-]{0,30}$/i.test(map) && !STOCK_MAPS.includes(map.toLowerCase())
 
-/** A labelled part of a map list. */
-export type MapGroup = { label: string; maps: string[] }
-
 /** The pack's maps a server running `mode` lists first, under the mode's name: none for a mode without its own. */
 const modeMaps = (mode: GameMode): readonly string[] =>
   Object.hasOwn(MODE_MAPS, mode) ? MODE_MAPS[mode as keyof typeof MODE_MAPS] : []
@@ -78,29 +76,14 @@ export function mapGroups(maps: readonly string[], mode: GameMode): MapGroup[] {
 /** Minutes a map plays in a rotation the app makes. */
 const MINUTES = 20
 
-/** A new server's map and rotation in `mode`: the first three maps it offers, starting on the first. */
-export function startingMaps(mode: GameMode): Pick<Settings, 'map' | 'pool'> {
-  const maps = mapsFor(mode)
-  return { map: maps[0] ?? 'de_dust2', pool: maps.slice(0, 3).map(map => ({ map, minutes: MINUTES })) }
-}
+/** A new server's map and rotation in `mode`. */
+export const startingMaps = (mode: GameMode): MapPool => firstMaps(mapsFor(mode), MINUTES, 'de_dust2')
 
-/**
- * The settings with a map and rotation their game mode offers, as after the mode changes: a map it doesn't offer gives
- * way to the mode's first map, and the rotation loses the maps it doesn't offer. A rotation left with fewer than two
- * maps takes the mode's first ones, so it keeps rotating.
- */
+/** The settings with a map and rotation their game mode offers, as after the mode changes. */
 export function fitMaps<T extends Pick<Settings, 'map' | 'pool' | 'rotate' | 'amxx'>>(
   settings: T,
   extra: readonly string[] = []
 ): T {
   const mode = modeOf(settings)
-  const offered = mapsFor(mode, extra)
-  const start = startingMaps(mode)
-  const kept = settings.pool.filter(entry => offered.includes(entry.map))
-  const pool: PoolEntry[] =
-    settings.rotate && kept.length < 2
-      ? [...kept, ...start.pool.filter(entry => !kept.some(other => other.map === entry.map))]
-      : kept
-  const map = offered.includes(settings.map) ? settings.map : start.map
-  return { ...settings, map, pool }
+  return fitPool(settings, mapsFor(mode, extra), startingMaps(mode))
 }

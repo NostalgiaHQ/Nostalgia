@@ -3,7 +3,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test, type TestContext } from 'node:test'
-import { gameFiles, hasGameData, isFile } from '../src/games/cs16/game-folder.ts'
+import { gameFiles, hasGameData } from '../src/games/cs16/game-folder.ts'
+import { isFile } from '../src/games/goldsrc/game-folder.ts'
 
 const tempFolder = (t: TestContext): string => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-game-folder-'))

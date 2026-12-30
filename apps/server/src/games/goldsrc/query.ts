@@ -1,12 +1,13 @@
 // Asks a GoldSrc game's server about itself, the way Steam's server browser does. The reply names the game folder the
 // server runs (`cstrike`, `valve`), so another game's server on the port doesn't pass for this one's.
 import dgram from 'node:dgram'
+import type { GameMod } from '../../../../../packages/protocol/src/gameMods.ts'
 import type { Player, ServerInfo } from '../../shared/types.ts'
 
 const request = Buffer.from('\xff\xff\xff\xffTSource Engine Query\0', 'latin1')
 
 /** The folder a game's server runs in, as its replies name it. */
-export type Mod = 'cstrike' | 'valve'
+export type Mod = GameMod
 
 export function parseInfo(packet: Buffer, mod: Mod): ServerInfo | undefined {
   if (packet.length < 6 || packet.readInt32LE() !== -1) return
