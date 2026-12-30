@@ -119,7 +119,9 @@ def build(name, files, flags, link):
         return obj
 
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
-        objects = list(pool.map(compile_one, enumerate(files)))
+        # Each file is tried whatever fails, so that one log names every error.
+        tried = [pool.submit(compile_one, item) for item in enumerate(files)]
+    objects = [one.result() for one in tried]
     run('clang++', *objects, *link, '-o', name)
 
 

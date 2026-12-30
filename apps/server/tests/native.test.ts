@@ -293,6 +293,12 @@ test('each game library is built with the switches of its own source', () => {
   }
 })
 
+// It includes C++'s headers after windows.h, and Clang's prfchwintrin.h then clashed with it over _m_prefetchw.
+test("Day of Defeat's Windows library leaves out the Clang header that clashes with windows.h", () => {
+  assert.ok(libraryFlags('dayofdefeat', false).flags.includes('-D__PRFCHWINTRIN_H'))
+  assert.ok(!libraryFlags('dayofdefeat', true).flags.includes('-D__PRFCHWINTRIN_H'))
+})
+
 // Its source exports GiveFnptrsToDll through a .def file on Windows. Without it the engine finds no game there.
 test("Day of Defeat's Windows library exports the function the engine starts it with", () => {
   assert.deepEqual(libraryFlags('dayofdefeat', false).link, ['-Wl,/EXPORT:GiveFnptrsToDll'])

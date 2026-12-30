@@ -30,7 +30,7 @@ Half-Life's bots are [jk_botti](https://github.com/Bots-United/jk_botti), a Meta
 
 ## Day of Defeat
 
-Day of Defeat 1.3's game library (`dayofdefeat.py`) is built from [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD), a restored copy of the game's server code on hlsdk-portable, by the same `game_library.py`. It goes to `dayofdefeat/` in the bundle, with gamedata measured by the same `library_gamedata.py`. Three things set its build apart: it needs `cl_dll/dod_shared.h`, it asks what an entity is with `dynamic_cast` and so is built with run-time types, and on Windows its `GiveFnptrsToDll` has to be exported by the linker. Upstream's places for its virtual functions are right up to `Special`; `WeaponIdle` and the three after it are one later. Its source is under the Half-Life SDK's licence, which goes to `licenses/regamedll-dod.txt`.
+Day of Defeat 1.3's game library (`dayofdefeat.py`) is built from [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD), a restored copy of the game's server code on hlsdk-portable, by the same `game_library.py`. It goes to `dayofdefeat/` in the bundle, with gamedata measured by the same `library_gamedata.py`. Four things set its build apart: it needs `cl_dll/dod_shared.h`, it asks what an entity is with `dynamic_cast` and so is built with run-time types, and on Windows its `GiveFnptrsToDll` has to be exported by the linker, and Clang's `prfchwintrin.h` is left out there, which clashes with `windows.h` when C++'s headers come after it. Upstream's places for its virtual functions are right up to `Special`; `WeaponIdle` and the three after it are one later. Its source is under the Half-Life SDK's licence, which goes to `licenses/regamedll-dod.txt`.
 
 ## AMX Mod X core
 

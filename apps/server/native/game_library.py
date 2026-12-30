@@ -23,6 +23,7 @@ class GameLibrary(NamedTuple):
     headers: List[str]
     files: Tuple[str, ...] = ()  # Sources upstream's build adds outside its own list.
     includes: Tuple[str, ...] = ()  # Folders with headers beside INCLUDES.
+    windows_flags: Tuple[str, ...] = ()
     windows_link: Tuple[str, ...] = ()
     posix_flags: Tuple[str, ...] = ()  # What its build adds to POSIX.
     # Ham Sandwich's names for functions the library spells otherwise.
@@ -60,7 +61,7 @@ class GameLibrary(NamedTuple):
         # The console's sv_game_build_commit says what the library was built from.
         version = [f'-DXASH_BUILD_COMMIT="{revision[:8]}"', '-DXASH_BUILD_BRANCH="nostalgia"']
         system = [] if copies else ['-DHAVE_STRLCPY', '-DHAVE_STRLCAT']
-        return includes + self.options() + version + system + ([*POSIX, *self.posix_flags] if posix else [])
+        return includes + self.options() + version + system + ([*POSIX, *self.posix_flags] if posix else list(self.windows_flags))
 
     def link(self, posix):
         return [] if posix else list(self.windows_link)

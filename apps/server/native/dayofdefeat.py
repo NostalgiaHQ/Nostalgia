@@ -10,6 +10,9 @@ LIBRARY = GameLibrary(
              'soundent.h', 'talkmonster.h', 'trains.h', 'doors.h', 'mapmarker.h'],
     # dod_shared.h, which the players' game shares.
     includes=('cl_dll',),
+    # It includes C++'s headers after windows.h, whose _m_prefetchw Clang's own header then declares another way. Nothing
+    # here uses it, so this has Clang's header skip itself.
+    windows_flags=('-D__PRFCHWINTRIN_H',),
     # Its GiveFnptrsToDll is exported by a .def file, not by its own declaration.
     windows_link=('-Wl,/EXPORT:GiveFnptrsToDll',),
     spelled={**halflife.SPELLED, 'dod_areasetindex': 'area_SetIndex', 'dod_areasendstatus': 'area_SendStatus',
