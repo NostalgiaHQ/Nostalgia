@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { botCheck, countryReader, readPlayerInfo, saysBot, VALUE_FOR_KEY_AT } from "./players";
+import { botCheck, countryReader, playerSource, readPlayerInfo, saysBot, VALUE_FOR_KEY_AT } from "./players";
 import { type EngineRuntime, readCString } from "./runtime";
 import { asWasmHandler } from "./userMessages";
 
@@ -92,4 +92,21 @@ describe("which players are bots", () => {
     ]);
     expect(readPlayerInfo(bytes, list).map((p) => p.bot)).toEqual([false, false]);
   });
+});
+
+it("has Day of Defeat's client, which has no scoreboard of its own, fill the list by our function", () => {
+  const { rt } = fakeEngine({});
+  const list = 1024;
+  const slot = 1;
+  let filled = 0;
+  rt.table.set(
+    slot,
+    asWasmHandler(() => (filled++, 0)),
+  );
+  rt.exports.dlsym = (_handle, name) => {
+    const known: Record<string, number> = { g_PlayerInfoList: list, Nostalgia_RefreshPlayers: slot };
+    return known[readCString(new Uint8Array(rt.memory.buffer), name)] ?? 0;
+  };
+  expect(playerSource(rt)?.read()).toEqual([]);
+  expect(filled).toBe(1);
 });

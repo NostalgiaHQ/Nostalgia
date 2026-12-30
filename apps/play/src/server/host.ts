@@ -22,6 +22,7 @@ export const LAYOUT = {
   engine: "engine",
   client: "client",
   halflife: "halflife",
+  dod: "dod",
 } as const;
 
 // As Nostalgia Server's own pages: not framed by other sites, and responses are what they say they are.
@@ -72,11 +73,12 @@ export function createPlayHost(context: PlayContext): PlayHost {
         engine: join(dir, LAYOUT.engine),
         client: join(dir, LAYOUT.client),
         halflife: join(dir, LAYOUT.halflife),
+        dod: join(dir, LAYOUT.dod),
       },
       mod,
     ),
     base: parseFileList(readFileSync(join(dir, GAME_CONTENT[mod].baseList), "utf8")),
-    // None of Half-Life's plugins needs a file the game doesn't already send.
+    // None of the other games' plugins needs a file the game doesn't already send.
     precache: () => (mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });
 

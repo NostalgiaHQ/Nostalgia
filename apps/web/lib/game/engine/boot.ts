@@ -72,6 +72,7 @@ export function runDependencies(): { monitor: (left: number) => void; settled: (
 const SERVER_LIBRARY: Readonly<Record<WebMod, string>> = {
   cstrike: "dlls/cs_emscripten_wasm32.so",
   valve: "dlls/hl_emscripten_wasm32.so",
+  dod: "dlls/dod_emscripten_wasm32.so",
 };
 
 export async function bootEngine({
@@ -128,8 +129,7 @@ export async function bootEngine({
     // inside main(), where it can't fetch: it has to be preloaded.
     dynamicLibraries: [SERVER_LIBRARY[mod], "/rwdir/filesystem_stdio.wasm"],
     filesMap: {
-      "dlls/cs_emscripten_wasm32.so": urls.server,
-      "dlls/hl_emscripten_wasm32.so": urls.server,
+      ...Object.fromEntries(Object.values(SERVER_LIBRARY).map((path) => [path, urls.server])),
       "/rwdir/filesystem_stdio.wasm": urls.filesystem,
     },
     module: {

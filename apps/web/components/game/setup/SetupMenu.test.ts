@@ -18,6 +18,7 @@ const props = {
   onSection: nothing,
   onEdit: nothing,
   radar: true,
+  crosshair: true,
 } as const;
 /** The headings and the sections, in the order they're read. */
 const menu = (html: string) =>
@@ -32,6 +33,13 @@ describe("the setup window's sections", () => {
   it("leave the radar out where the game has none of ours", () => {
     const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, section: "Profile", radar: false }));
     expect(menu(html)).toEqual(["Profile", "Spray", "Crosshair", "Controls", "Display", "Effects"]);
+  });
+
+  it("leave out the crosshair where the game has none to choose", () => {
+    const html = renderToStaticMarkup(
+      createElement(SetupMenu, { ...props, section: "Profile", radar: false, crosshair: false }),
+    );
+    expect(menu(html)).toEqual(["Profile", "Spray", "Controls", "Display", "Effects"]);
   });
 
   it("come under each game's name where a profile plays two", () => {

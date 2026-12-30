@@ -3,10 +3,12 @@
 import type { WebMod } from "@nostalgia/protocol";
 
 export type GameClient = {
-  /** Our screens over the game: Counter-Strike's match (match/attach) or Half-Life's suit (halflife/attach). */
-  hud: "match" | "suit";
-  /** Which of a profile's crosshairs is the game's: its client draws Counter-Strike's, our HUD Half-Life's. */
-  crosshair: "crosshair" | "suitCrosshair";
+  /** Our screens over the game: Counter-Strike's match (match/attach), Half-Life's suit (halflife/attach) or Day of
+   * Defeat's front (dod/attach). */
+  hud: "match" | "suit" | "front";
+  /** Which of a profile's crosshairs is the game's: its client draws Counter-Strike's, our HUD Half-Life's. Null for one
+   * whose crosshair can't be chosen: Day of Defeat's is as wide as the weapon scatters. */
+  crosshair: "crosshair" | "suitCrosshair" | null;
   /** Our HUD has the radar. */
   radar: boolean;
   /** The scoreboard shows the flags of players' countries. */
@@ -35,6 +37,16 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
   valve: {
     hud: "suit",
     crosshair: "suitCrosshair",
+    radar: false,
+    flags: false,
+    leftHand: false,
+    effects: false,
+    fpsCounter: false,
+    roulette: false,
+  },
+  dod: {
+    hud: "front",
+    crosshair: null,
     radar: false,
     flags: false,
     leftHand: false,

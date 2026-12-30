@@ -12,7 +12,7 @@ export type GameMod = (typeof gameMods)[number];
  * Those of them a browser can play: the ones with a build of the game's client for it. The play page, its content and the
  * desktop client know these alone, so a game added here makes the compiler name every table of theirs that lacks it.
  */
-export const webMods = ["cstrike", "valve"] as const satisfies readonly GameMod[];
+export const webMods = ["cstrike", "valve", "dod"] as const satisfies readonly GameMod[];
 export type WebMod = (typeof webMods)[number];
 
 type Mod = {
@@ -32,8 +32,18 @@ export const MODS = {
   dod: { game: "dod", name: "Day of Defeat", folders: ["dod", "valve"], modes: DOD_MODES },
 } as const satisfies Readonly<Record<GameMod, Mod>>;
 
+/** What a server the browser plays can say it runs; "unknown" is one of a newer release. */
+export type WebMode = (typeof MODS)[WebMod]["modes"][number] | "unknown";
+
+/**
+ * Those of them on the site's list, which its pages and the desktop client join from. Day of Defeat isn't on it: its
+ * servers are played from their own page.
+ */
+export const siteMods = ["cstrike", "valve"] as const satisfies readonly WebMod[];
+export type SiteMod = (typeof siteMods)[number];
+
 /** The games on the site's list that this engine runs. */
-export type GoldSrcGame = (typeof MODS)[WebMod]["game"];
+export type GoldSrcGame = (typeof MODS)[SiteMod]["game"];
 
 const has = (mod: GameMod, mode: string | undefined) => MODS[mod].modes.some((known) => known === mode);
 
@@ -41,8 +51,8 @@ const has = (mod: GameMod, mode: string | undefined) => MODS[mod].modes.some((kn
 export const modOf = (mode: string | undefined): WebMod => webMods.find((mod) => has(mod, mode)) ?? "cstrike";
 
 /** The folder one of the site's games runs in. */
-export function modOfGame(game: GoldSrcGame): WebMod {
-  const found = webMods.find((mod) => MODS[mod].game === game);
+export function modOfGame(game: GoldSrcGame): SiteMod {
+  const found = siteMods.find((mod) => MODS[mod].game === game);
   if (!found) throw new Error(`${game} has no game folder.`);
   return found;
 }

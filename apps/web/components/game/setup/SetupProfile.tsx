@@ -128,13 +128,15 @@ export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBa
             <small>{spraySummary(setup.spray)}</small>
           </span>
         </button>
-        <button type="button" onClick={() => onSection("Crosshair")}>
-          {CROSSHAIRS[crosshair].preview(setup)}
-          <span>
-            <b>Crosshair</b>
-            <small>{CROSSHAIRS[crosshair].summary(setup)}</small>
-          </span>
-        </button>
+        {crosshair && (
+          <button type="button" onClick={() => onSection("Crosshair")}>
+            {CROSSHAIRS[crosshair].preview(setup)}
+            <span>
+              <b>Crosshair</b>
+              <small>{CROSSHAIRS[crosshair].summary(setup)}</small>
+            </span>
+          </button>
+        )}
       </div>
     </>
   );

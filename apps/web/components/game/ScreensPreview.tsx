@@ -3,7 +3,7 @@
 // The screens around a match without a game running, for the dev pages (app/dev/screens): who's playing, the settings,
 // loading, a map change, the Esc menu over a picture of a match, a full server and a failed join. They render only in
 // the browser, where the player profiles are; this page's are its own, and gone with it.
-import { type GoldSrcMode, modOf } from "@nostalgia/protocol";
+import { modOf, type WebMode } from "@nostalgia/protocol";
 import { useEffect, useState } from "react";
 import { DEV_MAPS } from "@/lib/game/devMaps";
 import { GAME_CLIENTS } from "@/lib/game/gameClients";
@@ -44,7 +44,7 @@ function previewBook(names: readonly string[]): ProfileBook {
   return openProfileBook({ local, session: memoryStorage(), server: "preview" });
 }
 
-export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; mode: GoldSrcMode; map: string }) {
+export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; mode: WebMode; map: string }) {
   const screen = isScreen(asked) ? asked : "before";
   const [client, setClient] = useState<{ book: ProfileBook; store: MatchStore } | null>(null);
   const [picture, setPicture] = useState(DEFAULT_PICTURE);

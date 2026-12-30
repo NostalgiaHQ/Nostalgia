@@ -16,7 +16,7 @@ type CrosshairSetting = {
 };
 
 /** In the order the settings outside a game list them. */
-export const CROSSHAIRS: Readonly<Record<GameClient["crosshair"], CrosshairSetting>> = {
+export const CROSSHAIRS: Readonly<Record<NonNullable<GameClient["crosshair"]>, CrosshairSetting>> = {
   crosshair: {
     title: "Counter-Strike 1.6",
     summary: (setup) => crosshairSummary(setup.crosshair),

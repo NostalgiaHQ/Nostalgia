@@ -109,7 +109,8 @@ export function namer(players: PlayerSource | undefined): (index: number) => str
  */
 export function playerSource(rt: EngineRuntime): PlayerSource | undefined {
   const list = symbol(rt, "g_PlayerInfoList");
-  const refresh = symbol(rt, "_ZN14CHudScoreboard17GetAllPlayersInfoEv");
+  // Day of Defeat's client has no such scoreboard: our build of it has a function of its own for this.
+  const refresh = symbol(rt, "_ZN14CHudScoreboard17GetAllPlayersInfoEv") || symbol(rt, "Nostalgia_RefreshPlayers");
   if (!list || !refresh) return undefined;
   const update = rt.table.get(refresh) as ((self: number) => void) | null;
   const scratch = rt.exports.malloc(64);

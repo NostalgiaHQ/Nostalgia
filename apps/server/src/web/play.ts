@@ -9,7 +9,7 @@ import type { PasswordCheck } from '../main/join-check.ts'
 import type { LocalPlay } from '../../../../packages/protocol/src/webPlay.ts'
 import { modeOf } from '../shared/games.ts'
 import type { Mod } from '../games/goldsrc/query.ts'
-import { type WebMod, webMods } from '../../../../packages/protocol/src/gameMods.ts'
+import { type SiteMod, siteMods, type WebMod, webMods } from '../../../../packages/protocol/src/gameMods.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type { Snapshot } from '../shared/types.ts'
 
@@ -67,6 +67,8 @@ export function loadPlay(context: PlayContext): PlayHost | undefined {
 
 /** The folder of a game whose client browsers have, or undefined for one that only the installed game plays. */
 export const webMod = (mod: Mod | undefined): WebMod | undefined => webMods.find(known => known === mod)
+/** The same of one the site's own play page has too. */
+export const siteMod = (mod: Mod | undefined): SiteMod | undefined => siteMods.find(known => known === mod)
 
 /** What a GoldSrc game's play page reads: the game's own files from `folder`, the server's from its engine folder `root`. */
 export const playFolders = ({
