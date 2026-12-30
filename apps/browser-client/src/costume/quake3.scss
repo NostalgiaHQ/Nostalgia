@@ -1,0 +1,6 @@
+// The costume on Quake III Arena's page, whose HUD has colours of its own and takes none of the page's.
+@use "@nostalgia/theme/scss/game-fonts";
+@use "looks";
+
+@include game-fonts.faces;
+@include looks.wear;

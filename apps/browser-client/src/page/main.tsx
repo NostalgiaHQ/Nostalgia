@@ -2,6 +2,7 @@
 import { modOf } from "@nostalgia/protocol";
 import { createRoot } from "react-dom/client";
 import "@/app/globals.scss";
+import "../costume/page.scss";
 import { GameScreen } from "@/components/game/GameScreen";
 import { memoryStorage, openProfileBook } from "@/lib/game/setup/profileBook";
 import { touchesProfiles } from "@/lib/game/setup/profileStore";
@@ -9,7 +10,9 @@ import { hostConnection } from "@/lib/game/transport/webTransport";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { leaveNote } from "../../../play/src/page/back";
 import { Offline } from "../../../play/src/page/Offline";
-import { EXIT, inviteLink, isLocal } from "../place";
+import { brandOf } from "../costume/brand";
+import { costumeOf, titleOf, wear } from "../costume/costume";
+import { exitTo, inviteLink, isLocal } from "../place";
 import { countPlayers, DOWNLOADS, joinPlace, loadServer } from "./join";
 
 function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
@@ -20,6 +23,10 @@ function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
   }
 }
 
+const site = costumeOf(location.search, ["cs16", "hldm"]);
+wear(site, document.documentElement);
+const brand = brandOf(site);
+const exit = exitTo(site);
 const root = createRoot(document.getElementById("root")!);
 const get = (url: string, init: RequestInit) =>
   fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(15000) });
@@ -28,14 +35,16 @@ if (!place)
   root.render(
     <Offline
       message="This server isn't listed for web play right now. Try the downloaded client or choose another server."
-      exit={EXIT}
+      exit={exit}
+      brand={brand}
     />,
   );
 else if (typeof WebTransport === "undefined")
   root.render(
     <Offline
       message="Web play needs a browser with WebTransport support. Update your browser or use the downloaded client."
-      exit={EXIT}
+      exit={exit}
+      brand={brand}
     />,
   );
 else {
@@ -43,9 +52,9 @@ else {
   window.addEventListener("pagehide", () => host.close());
   const contentBase = `${place.base}content/`;
   const load = await loadServer(host.get, place);
-  if (load.kind === "offline") root.render(<Offline message={load.message} exit={EXIT} />);
+  if (load.kind === "offline") root.render(<Offline message={load.message} exit={exit} brand={brand} />);
   else {
-    document.title = `${load.server.name} · Nostalgia`;
+    document.title = titleOf(load.server.name, site);
     const mod = modOf(load.server.mode);
     // Answer the WebAssembly engine's emulated HTTP downloads over this same session.
     installDownloads(contentReader(host.get, contentBase), mod);
@@ -70,12 +79,16 @@ else {
         contentBase={contentBase}
         logoSource={{ base: contentBase, get: host.get }}
         bridge={{ kind: "link", open: host.open }}
-        exit={{ ...EXIT, onEnded: (reason) => leaveNote(session, { server: load.server.name, reason }) }}
+        exit={{
+          ...exit,
+          onEnded: (reason) => leaveNote(session, { server: load.server.name, reason }),
+        }}
+        brand={brand}
         countPlayers={(signal) => countPlayers(host.get, place, signal)}
         setup={{ book }}
         pictures="/maps"
         builds={{ base: new URL(`build/${mod}/`, location.href).href, ...NOSTALGIA_BUILDS[mod] }}
-        menu={{ invite: inviteLink(location.origin + location.pathname, place.address), appHref: DOWNLOADS }}
+        menu={{ invite: inviteLink(location.origin + location.pathname, place.address, site), appHref: DOWNLOADS }}
       />,
     );
   }

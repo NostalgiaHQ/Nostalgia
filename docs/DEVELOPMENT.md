@@ -209,8 +209,14 @@ written in. It reads the list from the main site's Worker over a service binding
 servers a browser can join. The sites are named once, in `packages/protocol/src/gameSites.ts`. The links they make end in
 `&from=<site>`.
 
+The play page wears that site's costume (`apps/browser-client/src/costume`): its windows, lettering and mark, always
+dark, with every way out leading back to the site. The match and its HUD look the same for everyone. A costume only sets
+custom properties, which the windows read through `packages/theme/scss/glass/_shape.scss`, so without one they look as
+they always did. The invite link keeps `from`, so an invited friend sees the same page.
+
 CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all three at `/cstrike/`, `/quake/` and
-`/halflife/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL Open Font Licence.
+`/halflife/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
+Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 
 ## The site
 
