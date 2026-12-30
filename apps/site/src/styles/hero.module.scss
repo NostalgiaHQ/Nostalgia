@@ -18,7 +18,7 @@
     object-position: 60% 30%;
   }
 
-  // Another mode's picture, over the page's own (scripts/dock.ts).
+  // Another mode's picture, over the page's own (scripts/picture.ts).
   img[data-over] {
     opacity: 0;
     transition: opacity 0.35s var(--ease);

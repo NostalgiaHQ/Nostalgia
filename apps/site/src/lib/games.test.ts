@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import { ART_NAMES, artOf, MODE_TILES } from "./games";
-import { MODES } from "./servers";
+import { GAME_ORDER, GAMES, MODES } from "./servers";
 
 const PAGES = join(import.meta.dirname, "..", "content", "games");
 const ART = join(import.meta.dirname, "..", "..", "..", "server", "src", "assets", "art");
@@ -24,6 +25,23 @@ describe("the games' tiles", () => {
   it("leave no page without a tile", () => {
     const linked = new Set(MODE_TILES.map(({ href }) => href.split("/")[2]));
     for (const file of readdirSync(PAGES)) expect(linked, file).toContain(file.replace(/\.md$/, ""));
+  });
+
+  it("stand game by game: every mode on the list, in three games and fourteen modes as the home page says", () => {
+    expect(GAME_ORDER).toHaveLength(3);
+    expect(MODE_TILES.map(({ mode }) => mode)).toEqual(Object.keys(MODES).filter((mode) => mode !== "unknown"));
+    expect(MODE_TILES).toHaveLength(14);
+    for (const game of GAME_ORDER) {
+      const names = MODE_TILES.filter((tile) => tile.game === game).map(({ name }) => name);
+      expect(new Set(names).size, game).toBe(names.length);
+      // Its card takes its mark and short name from its own site.
+      expect(Object.values(GAME_SITES).filter((site) => site.game === game)).toHaveLength(1);
+    }
+  });
+
+  it("leave the game's name to the heading over them", () => {
+    for (const { text, href } of MODE_TILES)
+      for (const { name } of Object.values(GAMES)) expect(text, href).not.toContain(name.split(" ")[0]);
   });
 
   it("use pictures the server app has", () => {

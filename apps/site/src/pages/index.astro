@@ -5,10 +5,10 @@
 import Art from "../components/Art.astro";
 import ControlTour from "../components/ControlTour.astro";
 import Downloads from "../components/Downloads.astro";
+import GameCards from "../components/GameCards.astro";
 import GameShots from "../components/GameShots.astro";
 import Icon from "../components/Icon.astro";
 import ModeDock from "../components/ModeDock.astro";
-import ModeTiles from "../components/ModeTiles.astro";
 import PlayingNow from "../components/PlayingNow.astro";
 import Site from "../layouts/Site.astro";
 import { CLIENT_DOWNLOADS, DOCKER } from "../lib/site";
@@ -19,8 +19,8 @@ const features = [
   ["Real game servers", "Counter-Strike 1.6 on Xash3D FWGS with ReGameDLL and AMX Mod X, Quake III Arena on ioquake3, and Half-Life on Xash3D FWGS"],
   ["One control page", "Start and stop, change the map live, map rotation, the console and the player list, on a phone too"],
   ["Plugins built in", "For Counter-Strike: Ultimate Sounds, StatsX (/rank, /top15), vote kick, grenade drops and admins"],
-  ["Three games, fourteen modes", "Zombie Plague, Warcraft 3, deathmatch and GunGame for Counter-Strike, Quake III Arena and Half-Life Deathmatch"],
-  ["Bots that make room", "Bots fill a Counter-Strike or Half-Life server to the number you choose and leave as people join"],
+  ["Every mode built in", "Zombie Plague, Warcraft 3, deathmatch and GunGame for Counter-Strike, Quake III Arena and Half-Life Deathmatch"],
+  ["Bots that make room", "Bots fill a server to the number you choose, in all three games, and leave as people join"],
   ["Rules without config files", "Frag and time limits, friendly fire, round and buy time, start money, all talk and more"],
   ["Admins without Steam", "Owners, admins and moderators by invite code, with an in-game menu to kick, ban and vote"],
   ["Play anywhere", "Any server on the list plays in a browser tab or in Nostalgia's game client"],
@@ -74,11 +74,11 @@ const steps = [
   </section>
 
   <section class="wrap section" aria-labelledby="modes">
-    <h2 id="modes">Three games, and every way to play them</h2>
+    <h2 id="modes">Three games, fourteen modes</h2>
     <p class="section-lead">
       Each mode comes ready to run, with its maps, models and sounds. See how it plays, how to host it and who's on now.
     </p>
-    <ModeTiles />
+    <GameCards servers />
   </section>
 
   <section class="wrap section" aria-labelledby="in-game">

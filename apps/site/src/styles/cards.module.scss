@@ -1,0 +1,180 @@
+// The three games as cards (design/home-games.html, B): each game's picture and name, then its modes as a list.
+@use "look" as *;
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  --game: var(--team-t);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  @include sheet(22px);
+
+  &[data-card="quake3"] {
+    --game: var(--quake);
+  }
+
+  &[data-card="hldm"] {
+    --game: var(--halflife);
+  }
+}
+
+.top {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: 232px;
+  background: #111;
+  color: var(--tile-text);
+
+  > img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  // The picture of the mode pointed at, over the game's own (scripts/picture.ts).
+  > img[data-over] {
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  > img[data-shown] {
+    opacity: 1;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 30%, rgb(0 0 0 / 85%));
+  }
+
+  > div {
+    position: absolute;
+    inset: auto 20px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  // Said again here, as the page's own headings and icons have a colour and a size.
+  svg {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+
+  h3 {
+    margin: 0;
+    color: inherit;
+    font-size: 24px;
+    font-weight: 660;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  small {
+    display: block;
+    margin-top: 4px;
+    color: var(--tile-text-2);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  @include narrow {
+    height: clamp(176px, 34vw, 260px);
+  }
+}
+
+// The rows share the height, so a game with fewer modes fills its card too.
+.modes {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+
+  a {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    min-height: 70px;
+    padding: 9px 12px;
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.36;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--on);
+    }
+
+    // Inside the card, which clips what goes past its edge.
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  img {
+    border-radius: 12px;
+  }
+
+  b {
+    display: block;
+    margin-bottom: 1px;
+    color: var(--text);
+    font-size: 16.5px;
+    font-weight: 640;
+  }
+
+  // One card under another has no height to share.
+  @include narrow {
+    grid-auto-rows: auto;
+  }
+
+  // Tablets have room for two modes side by side.
+  @media (min-width: #{$phone + 1px}) and (max-width: $narrow) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.more {
+  margin: 0 20px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+  color: var(--game);
+  font-size: 15.5px;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

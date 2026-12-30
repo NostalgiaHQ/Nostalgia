@@ -4,8 +4,8 @@
 // over from /api/servers and keeps them fresh.
 // Each row ends with Play (design/site-play-downloads.html, 1A).
 import Band from "../components/Band.astro";
+import GameCards from "../components/GameCards.astro";
 import ModeIcons from "../components/ModeIcons.astro";
-import ModeTiles from "../components/ModeTiles.astro";
 import PlayIcons from "../components/PlayIcons.astro";
 import Site from "../layouts/Site.astro";
 import { GAME_ORDER, GAMES, SORTS, type SortKey } from "../lib/servers";
@@ -114,7 +114,7 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
 
   <section class="wrap section" aria-labelledby="ways">
     <h2 id="ways">Pick a way to play</h2>
-    <ModeTiles suffix="servers" />
+    <GameCards />
   </section>
 
   <section class:list={["wrap section", css.join]} aria-label="Joining and listing">

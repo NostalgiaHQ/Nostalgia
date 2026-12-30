@@ -1,0 +1,79 @@
+---
+// The three games side by side (design/home-games.html, B), each with its modes as a list, so it is plain which modes
+// are whose. Pointing at a mode, or moving to it with the keyboard, shows its picture at the top of its game's card
+// (scripts/cards.ts).
+import { GAME_SITES } from "@nostalgia/protocol/gameSites";
+import { MARKS } from "@nostalgia/theme/src/gameMarks";
+import { getImage, Image } from "astro:assets";
+import { ART } from "../art";
+import { MODE_TILES, thumbSrc } from "../lib/games";
+import { GAME_ORDER, GAMES } from "../lib/servers";
+import css from "../styles/cards.module.scss";
+
+interface Props {
+  /** Whether each card ends with a link to its game's servers; the Servers page has them above. */
+  servers?: boolean;
+}
+const { servers = false } = Astro.props;
+
+const cards = await Promise.all(
+  GAME_ORDER.map(async (game) => ({
+    game,
+    ...GAMES[game],
+    site: Object.values(GAME_SITES).find((site) => site.game === game)!,
+    modes: await Promise.all(
+      MODE_TILES.filter((tile) => tile.game === game).map(async (tile) => {
+        const { src } = await getImage({ src: ART[tile.art].src, width: 960, format: "webp", quality: 62 });
+        return { ...tile, picture: src };
+      }),
+    ),
+  })),
+);
+---
+
+<ul class={css.cards}>
+  {
+    cards.map(({ game, name, anchor, site, modes }) => (
+      <li class={css.card} data-card={game}>
+        <div class={css.top} data-card-art>
+          <Image
+            src={ART[modes[0]!.art].src}
+            alt=""
+            widths={[480, 960]}
+            sizes="(max-width: 900px) 100vw, 400px"
+            quality={62}
+            loading="lazy"
+          />
+          <div>
+            <svg viewBox={MARKS[site.id].box} width="44" height="44" aria-hidden="true" set:html={MARKS[site.id].paths} />
+            <h3>
+              {name} <small>{modes.length} modes</small>
+            </h3>
+          </div>
+        </div>
+        <ul class={css.modes}>
+          {modes.map((mode) => (
+            <li>
+              <a href={mode.href} data-picture={mode.picture}>
+                <img src={thumbSrc(mode.art)} alt="" width="52" height="52" loading="lazy" />
+                <span>
+                  <b>{mode.name}</b>
+                  {mode.text}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {servers && (
+          <a class={css.more} href={`/servers/#${anchor}`}>
+            {site.short} servers
+          </a>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  import "../scripts/cards";
+</script>
