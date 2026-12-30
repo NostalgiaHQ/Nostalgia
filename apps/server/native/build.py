@@ -172,7 +172,7 @@ def compile_native():
 
 # The plugins that run on Half-Life Deathmatch, each compiled for it with HALFLIFE defined: those Counter-Strike has
 # too, and Half-Life's own.
-SHARED_PLUGINS = ['nostalgia_admin', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
+SHARED_PLUGINS = ['nostalgia_admin', 'nostalgia_advert', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
 HALFLIFE_ONLY = ['nostalgia_ctf', 'nostalgia_instagib', 'nostalgia_lastman']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
@@ -252,7 +252,8 @@ def main():
         shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
         shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
         (OUTPUT / 'adverts').mkdir(parents=True, exist_ok=True)
-        shutil.copy2(HERE / 'adverts/spots.ini', OUTPUT / 'adverts/spots.ini')
+        for spots in ('spots.ini', 'halflife.ini'):
+            shutil.copy2(HERE / 'adverts' / spots, OUTPUT / 'adverts' / spots)
         shutil.copy('amxx/plugins/lang/statsx.txt', OUTPUT)
         shutil.copy('war3ft/data/lang/war3FT.txt', OUTPUT)
         shutil.copy('war3ft/wc3.css', OUTPUT)

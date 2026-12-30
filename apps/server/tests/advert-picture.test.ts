@@ -7,7 +7,9 @@ import { createAdvertStore, hashOf } from '../src/main/advert-store.ts'
 import { advertId, advertSprite, installAdvert, spriteName } from '../src/main/advert.ts'
 import { catalog, validateAmxx } from '../src/games/cs16/amxx.ts'
 import { supported } from '../src/games/goldsrc/amxx.ts'
+import { defaults as halfLife } from '../src/games/hldm/config.ts'
 import { defaults } from '../src/main/config.ts'
+import { driverOf } from '../src/main/games.ts'
 import { cs16 } from './cs16.ts'
 import { createController, type Host } from '../src/main/controller.ts'
 import { imageToSprite } from '../src/shared/advert-image.ts'
@@ -123,21 +125,22 @@ test('clean-up removes nothing when the servers cannot be asked', t => {
 
 test("a server installs the host's own sprite in place of the placeholder", t => {
   const root = temp(t)
-  const addons = path.join(root, 'cstrike/addons')
+  const game = path.join(root, 'cstrike')
+  const addons = path.join(game, 'addons')
   const bundle = path.join(root, 'bundle')
   fs.mkdirSync(path.join(bundle, 'sprites'), { recursive: true })
   const placeholder = writeSprite({ width: 8, height: 4, frames: [new Uint8Array(32)], palette: new Uint8Array(768) })
   fs.writeFileSync(path.join(bundle, advertSprite), placeholder)
   fs.mkdirSync(path.join(addons, 'amxmodx/configs'), { recursive: true })
   const own = sprite([9, 99, 199]).bytes
-  installAdvert(root, addons, bundle, [], false, own)
+  installAdvert({ game, bundle, picture: own })
   const name = spriteName(own)
   assert.deepEqual(new Uint8Array(fs.readFileSync(path.join(root, 'cstrike/sprites', name))), own)
   const config = fs.readFileSync(path.join(addons, 'amxmodx/configs/nostalgia_advert.ini'), 'utf8')
   assert.match(config, new RegExp(`sprite sprites/${name}`))
   assert.match(config, /size 16 8/)
   // Back to the placeholder: the host's sprite file is removed from the server.
-  installAdvert(root, addons, bundle)
+  installAdvert({ game, bundle })
   assert.equal(fs.existsSync(path.join(root, 'cstrike/sprites', name)), false)
   assert.equal(fs.existsSync(path.join(root, 'cstrike/sprites', spriteName(placeholder))), true)
 })
@@ -207,6 +210,30 @@ test("a host can't turn the advertisement off, whatever picture it shows", { ski
   assert.throws(() => controller.handlers.save({ ...settings, amxx }), /locked plugins are required/)
   assert.ok(cs16(controller.settings()).amxx.plugins.includes(advertId))
 })
+
+test(
+  "a Half-Life server's picture is stored and kept, and its advertisement can't be turned off",
+  {
+    skip: !supported
+  },
+  t => {
+    const made = host(t)
+    fs.writeFileSync(made.file, JSON.stringify(halfLife('hlffa')))
+    const controller = createController(made)
+    const settings = controller.settings()
+    assert.ok(settings.game === 'hldm')
+    const { hash } = controller.handlers.advertPicture(upload(256, 128, [30, 120, 220])) as { hash: string }
+    const using = (picture: string, plugins = settings.amxx.plugins) => ({
+      ...settings,
+      amxx: { ...settings.amxx, plugins, options: { ...settings.amxx.options, [advertId]: { picture } } }
+    })
+    assert.throws(() => controller.handlers.save(using('a'.repeat(64))), /no longer stored/)
+    const without = settings.amxx.plugins.filter(id => id !== advertId)
+    assert.throws(() => controller.handlers.save(using(hash, without)), /locked plugins are required/)
+    // The store every server shares keeps the pictures the drivers name.
+    assert.deepEqual(driverOf('hldm').pictures?.(using(hash)), [hash])
+  }
+)
 
 test('the controller refuses a picture whose bytes do not fit its size, and a hash it does not hold', t => {
   const controller = createController(host(t))

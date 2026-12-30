@@ -20,4 +20,6 @@ export type PluginSettings = {
 export type PluginView = {
   catalog: Plugin[]
   amxxAvailable: boolean
+  /** How many maps have advertisement spots, for the advertisement plugin's summary. */
+  advertMaps?: number
 }

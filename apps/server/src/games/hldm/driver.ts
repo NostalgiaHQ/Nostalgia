@@ -4,6 +4,7 @@ import { install, installed, outdated, updateEngine } from '../../main/runtime.t
 import { downloadGame, NO_STEAM } from '../cs16/steam.ts'
 import type { GameDriver } from '../driver.ts'
 import { query, queryPlayers } from '../goldsrc/query.ts'
+import { pictureOf } from '../../shared/advert-picture.ts'
 import { defaults, validate } from './config.ts'
 import { control } from './control.ts'
 import { hasGameData } from './game-folder.ts'
@@ -24,7 +25,8 @@ export const hldmDriver: GameDriver<HldmSettings, run.HldmNotes> = {
   defaults,
   validate,
   refresh: refreshConfig,
-  plan: (data, root, bundle) => plan(data, root, bundle),
+  pictures: settings => [pictureOf(settings.amxx.options)],
+  plan: (data, root, bundle, _pack, pictures) => plan(data, root, bundle, pictures),
   query: port => query(port, 'valve'),
   players: queryPlayers,
   hasData: hasGameData,

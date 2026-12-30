@@ -115,11 +115,12 @@ test('the saved file is filled in for maps it lacks, and keeps what it has', t =
 test('with the editor on the plugin gets the saved spots, filled in from the bundle', t => {
   const bundle = bundleWith(t, '[de_dust2]\n1 2 3 0 0 0 64 32\n[de_nuke]\n4 5 6 0 0 0 64 32\n')
   const root = temp(t)
-  const addons = path.join(root, 'cstrike/addons')
+  const game = path.join(root, 'cstrike')
+  const addons = path.join(game, 'addons')
   const config = path.join(addons, 'amxmodx/configs', advertConfig)
   fs.mkdirSync(path.dirname(config), { recursive: true })
 
-  installAdvert(root, addons, bundle, [], true)
+  installAdvert({ game, bundle, editor: true })
   assert.match(fs.readFileSync(config, 'utf8'), /\[de_dust2\]\n1 2 3 0 0 0 64 32\n\[de_nuke\]\n4 5 6 0 0 0 64 32\n/)
 
   // What an admin saved wins on the next launch, for the server's maps.
@@ -134,13 +135,13 @@ test('with the editor on the plugin gets the saved spots, filled in from the bun
       true
     )
   )
-  installAdvert(root, addons, bundle, ['de_dust2'], true)
+  installAdvert({ game, bundle, maps: ['de_dust2'], editor: true })
   const text = fs.readFileSync(config, 'utf8')
   assert.match(text, /\[de_dust2\]\n8 0 64 0 90 0 256 128\n/)
   assert.doesNotMatch(text, /de_nuke/)
 
   // Without the editor the spots are the bundle's again, and the saved file stays.
-  installAdvert(root, addons, bundle, ['de_dust2'])
+  installAdvert({ game, bundle, maps: ['de_dust2'] })
   assert.match(fs.readFileSync(config, 'utf8'), /\[de_dust2\]\n1 2 3 0 0 0 64 32\n/)
   assert.ok(fs.existsSync(path.join(addons, advertSavedSpots)))
 })

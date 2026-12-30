@@ -1,4 +1,5 @@
 // The plugins every GoldSrc game offers, as its catalog lists them. IDs double as filenames.
+import { ADVERT_PICTURE_SETTING, ADVERT_PLUGIN } from '../../shared/advert-picture.ts'
 import type { Plugin } from '../../shared/types.ts'
 
 export const welcome: Plugin = {
@@ -28,6 +29,25 @@ export const pingKicker: Plugin = {
         description,
         cvars: { nostalgia_maxping: String(ping) }
       }))
+    }
+  ]
+}
+
+/** Locked on in every server: a host changes only its picture. */
+export const advertisement: Plugin = {
+  id: ADVERT_PLUGIN,
+  name: 'Advertisement',
+  required: true,
+  description: "Hangs a picture on walls at spots chosen for each map: Nostalgia's own, or one you upload.",
+  modules: ['fakemeta'],
+  options: [
+    {
+      id: ADVERT_PICTURE_SETTING,
+      kind: 'picture',
+      name: 'Picture',
+      description: "The picture the ads show: Nostalgia's own, or one you upload.",
+      default: '',
+      choices: []
     }
   ]
 }

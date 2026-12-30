@@ -53,6 +53,4 @@ export type Cs16View = PluginView & {
   gamedataMismatch: boolean
   /** YaPB is in the engine folder. Engines installed before Nostalgia Server shipped bots lack it until installBots runs. */
   botsInstalled: boolean
-  /** How many maps have advertisement spots, for the advertisement plugin's summary. */
-  advertMaps?: number
 }

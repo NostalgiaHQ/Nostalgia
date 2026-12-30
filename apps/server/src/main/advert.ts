@@ -8,16 +8,17 @@ import { readSprite } from '../shared/sprite.ts'
 
 /** The plugin's catalog id. */
 export const advertId = 'nostalgia_advert'
-/** The placeholder sprite and the spots every map has, in the AMX Mod X bundle. */
+/** The placeholder sprite, and the spots on Counter-Strike's maps and on Half-Life's, in the AMX Mod X bundle. */
 export const advertSprite = 'sprites/nostalgia_advert.spr'
 export const advertSpots = 'adverts/spots.ini'
+export const halfLifeSpots = 'adverts/halflife.ini'
 /** The plugin's file under amxmodx/configs. */
 export const advertConfig = 'nostalgia_advert.ini'
 
 const SPRITE_PREFIX = 'nostalgia_ad_'
 const spritePattern = /^nostalgia_ad_[0-9a-f]{8}\.spr$/
 
-/** The bundle files the plugin needs. */
+/** The bundle files the plugin needs on a Counter-Strike server. */
 export const advertFiles = [advertSprite, advertSpots]
 
 /** The placement editor's plugin file, which only a server started with NOSTALGIA_ADVERT_EDITOR=1 installs. */
@@ -87,47 +88,51 @@ export function advertConfigText(sprite: string, width: number, height: number, 
   return ['; Written by Nostalgia Server.', `sprite ${sprite}`, `size ${width} ${height}`, ...sections, ''].join('\n')
 }
 
-/** The spots in the bundle for these maps: all of its maps when none are given. A bundle without the file has none. */
-export function bundleSpots(bundle: string, maps: readonly string[] = []): SpotsByMap {
-  const file = path.join(bundle, advertSpots)
-  const all = fs.existsSync(file) ? parseSpots(fs.readFileSync(file, 'utf8')) : new Map()
-  return maps.length ? spotsFor(all, maps) : all
+/** The spots in one of the bundle's files, by map. A bundle without the file has none. */
+export function bundleSpots(bundle: string, spots: string = advertSpots): SpotsByMap {
+  const file = path.join(bundle, spots)
+  return fs.existsSync(file) ? parseSpots(fs.readFileSync(file, 'utf8')) : new Map()
 }
 
-/** Removes every advertisement sprite the server has installed. */
-export function removeAdvertSprites(root: string): void {
-  const folder = path.join(root, 'cstrike', 'sprites')
+/** Removes every advertisement sprite the server has installed in its game folder. */
+export function removeAdvertSprites(game: string): void {
+  const folder = path.join(game, 'sprites')
   if (!fs.existsSync(folder)) return
   for (const file of fs.readdirSync(folder)) {
     if (spritePattern.test(file)) fs.rmSync(path.join(folder, file), { force: true })
   }
 }
 
-/**
- * Installs the advertisement's sprite as `cstrike/sprites/nostalgia_ad_<hash>.spr` and writes the plugin's file. Sprites
- * of an earlier picture are removed, so the files a player downloads are the ones in use. `picture` is the host's own
- * sprite, where they uploaded one, in place of the placeholder. `maps` are the server's maps; with none, every map the
- * bundle has spots for. With the editor on, the spots are the editor's saved ones, which are first filled in from the
- * bundle's for the maps they lack.
- */
-export function installAdvert(
-  root: string,
-  addons: string,
-  bundle: string,
-  maps: readonly string[] = [],
-  editor = false,
+export type AdvertInstall = {
+  /** The server's own game folder, as `cstrike` in its engine folder, with AMX Mod X in its `addons`. */
+  game: string
+  bundle: string
+  /** The bundle's file with the spots of the game's maps. */
+  spots?: string
+  /** The server's maps; with none, every map the bundle has spots for. */
+  maps?: readonly string[]
+  /** The placement editor is on: the spots are its saved ones, first filled in from the bundle's for the maps they lack. */
+  editor?: boolean
+  /** The host's own sprite, where they uploaded one, in place of the placeholder. */
   picture?: Uint8Array
-): void {
-  const config = path.join(addons, 'amxmodx/configs', advertConfig)
-  removeAdvertSprites(root)
+}
+
+/**
+ * Installs the advertisement's sprite as `sprites/nostalgia_ad_<hash>.spr` and writes the plugin's file. Sprites of an
+ * earlier picture are removed, so the files a player downloads are the ones in use.
+ */
+export function installAdvert({ game, bundle, spots, maps = [], editor = false, picture }: AdvertInstall): void {
+  const addons = path.join(game, 'addons')
+  removeAdvertSprites(game)
   const bytes = picture ?? fs.readFileSync(path.join(bundle, advertSprite))
   const { width, height } = readSprite(bytes)
   const name = spriteName(bytes)
-  fs.mkdirSync(path.join(root, 'cstrike', 'sprites'), { recursive: true })
-  fs.writeFileSync(path.join(root, 'cstrike', 'sprites', name), bytes)
-  const spots = editor ? seedSavedSpots(addons, bundleSpots(bundle)) : bundleSpots(bundle)
+  fs.mkdirSync(path.join(game, 'sprites'), { recursive: true })
+  fs.writeFileSync(path.join(game, 'sprites', name), bytes)
+  const bundled = bundleSpots(bundle, spots)
+  const all = editor ? seedSavedSpots(addons, bundled) : bundled
   fs.writeFileSync(
-    config,
-    advertConfigText('sprites/' + name, width, height, maps.length ? spotsFor(spots, maps) : spots)
+    path.join(addons, 'amxmodx/configs', advertConfig),
+    advertConfigText('sprites/' + name, width, height, maps.length ? spotsFor(all, maps) : all)
   )
 }

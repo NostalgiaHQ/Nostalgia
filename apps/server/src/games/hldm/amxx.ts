@@ -15,6 +15,9 @@ import { announcerFiles, installAnnouncer, KILL_SOUNDS } from '../goldsrc/announ
 import { moduleFile } from '../goldsrc/libraries.ts'
 import { optionCvars } from '../goldsrc/plugins.ts'
 import type { PluginSettings } from '../goldsrc/settings.ts'
+import type { AdvertStore } from '../../main/advert-store.ts'
+import { advertSprite, halfLifeSpots, installAdvert } from '../../main/advert.ts'
+import { pictureOf } from '../../shared/advert-picture.ts'
 import { MODE_NAMES } from '../../shared/modes.ts'
 import { prepareBots } from './bots.ts'
 import { flagFiles, installFlags } from './flags.ts'
@@ -43,6 +46,8 @@ export const required = (): string[] => [
   ...catalog.map(plugin => pluginFile(plugin.id)),
   ...Object.values(MODE_PLUGINS).map(pluginFile),
   ...announcerFiles(KILL_SOUNDS),
+  advertSprite,
+  halfLifeSpots,
   ...flagFiles()
 ]
 
@@ -63,13 +68,14 @@ export function writeAmxxConfig(root: string, { amxx, localAdmin, mode, rules }:
 /**
  * Installs Metamod with AMX Mod X, the mode's plugin, the chosen ones and the bots, and returns the engine's arguments that load them,
  * and whether the bots are among them. There are none where plugins are off, as on a system AMX Mod X isn't built for.
- * `maps` are the server's, for the admin plugin.
+ * `maps` are the server's, for the admin plugin and the advertisement, and `pictures` the host's own for the latter.
  */
 export function prepare(
   root: string,
   bundle: string | null,
   settings: Pick<HldmSettings, 'mode' | 'rules' | 'amxx' | 'localAdmin' | 'bots' | 'slots'>,
-  maps: readonly string[] = []
+  maps: readonly string[] = [],
+  pictures: AdvertStore | null = null
 ): { args: string[]; bots: boolean } {
   const { enabled } = settings.amxx
   const modePlugin = MODE_PLUGINS[settings.mode]
@@ -84,6 +90,13 @@ export function prepare(
   const addons = openAddons(root, bundle, 'valve', MODULES)
   installGamedata(addons, path.join(bundle, GAMEDATA))
   installAnnouncer(root, bundle, 'valve', KILL_SOUNDS)
+  installAdvert({
+    game: path.join(root, 'valve'),
+    bundle,
+    spots: halfLifeSpots,
+    maps,
+    picture: pictures?.read(pictureOf(settings.amxx.options))
+  })
   if (settings.mode === 'hlctf') installFlags(root, bundle)
   writeMapList(addons, maps)
   writeAmxxConfig(root, settings)
