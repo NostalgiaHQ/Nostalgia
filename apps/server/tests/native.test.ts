@@ -225,7 +225,7 @@ const VIRTUAL_GAMEDATA = `"Games"
 // Upstream has Respawn at 48, and our library at 49: every hook from there on would have reached another function.
 test("Half-Life's virtual gamedata takes upstream's names and none of its places", () => {
   const half = (expression: string, input = VIRTUAL_GAMEDATA): string =>
-    python(`import halflife_gamedata as h; text = sys.stdin.read(); print(${expression}, end="")`, [], input)
+    python(`import library_gamedata as h; text = sys.stdin.read(); print(${expression}, end="")`, [], input)
   assert.equal(half('" ".join(h.hooks(text))'), 'respawn item_itemslot fvisible', 'each function once, and no others')
   const file = half('h.virtual_file({"pev": 8, "respawn": 49}, "linux")')
   const values = [...file.matchAll(/"(\w+)"\s*\{\s*"(\w+)"\s+"(\w+)"/g)].map(([, ...entry]) => entry)
@@ -236,20 +236,67 @@ test("Half-Life's virtual gamedata takes upstream's names and none of its places
   ])
 })
 
+/** The C++ our gamedata builder names a Ham Sandwich hook with, in the library of a game these headers declare. */
+const libraryHook = (game: 'halflife' | 'dayofdefeat', hook: string, headers: string): string =>
+  python(
+    `import library_gamedata as h, ${game} as game; text = sys.stdin.read(); ` +
+      'print(h.expression(game.LIBRARY, sys.argv[2], h.spellings([text])), end="")',
+    [hook],
+    headers
+  )
+
 test("Half-Life's hooks name the library's own functions", () => {
   const header =
     'class A {\n\tvirtual void Respawn( void );\n\tvirtual int iItemSlot( void );\n\tint Plain( void );\n};\n'
-  const named = (hook: string): string =>
-    python(
-      'import halflife_gamedata as h; text = sys.stdin.read(); ' +
-        'print(h.expression(sys.argv[2], h.spellings([text])), end="")',
-      [hook],
-      header
-    )
+  const named = (hook: string): string => libraryHook('halflife', hook, header)
   assert.equal(named('respawn'), '&CBasePlayer::Respawn')
   assert.equal(named('item_itemslot'), '&CBasePlayerWeapon::iItemSlot')
   assert.match(named('fvecvisible'), /const Vector &.*FVisible/, 'the form that takes a place, not an entity')
   assert.equal(named('plain'), 'None', 'not virtual')
+})
+
+// Upstream names Day of Defeat's own functions with the game's name before the kind: dod_weapon_zoomin.
+test("Day of Defeat's hooks name its weapons' functions and both forms of GetState", () => {
+  const header =
+    'class A {\n\tvirtual void Spawn( void );\n\tvirtual int ZoomIn( void );\n\tvirtual BOOL CanDrop( void );\n' +
+    '\tvirtual void RoundRespawn( void );\n\tvirtual void area_SetIndex( int i );\n};\n'
+  const named = (hook: string): string => libraryHook('dayofdefeat', hook, header)
+  assert.equal(named('spawn'), '&CBasePlayer::Spawn')
+  assert.equal(named('dod_weapon_zoomin'), '&CBasePlayerWeapon::ZoomIn')
+  assert.equal(named('dod_item_candrop'), '&CBasePlayerWeapon::CanDrop')
+  assert.equal(named('dod_roundrespawn'), '&CBasePlayer::RoundRespawn')
+  assert.equal(named('dod_areasetindex'), '&CBasePlayer::area_SetIndex')
+  assert.match(named('dod_getstate'), /STATE \(CBaseEntity::\*\)\(\)/)
+  assert.match(named('dod_getstateent'), /int \(CBaseEntity::\*\)\(CBaseEntity \*\)/)
+})
+
+const libraryFlags = (game: 'halflife' | 'dayofdefeat', posix: boolean): { flags: string[]; link: string[] } =>
+  JSON.parse(
+    python(
+      `import json, pathlib, ${game} as game\n` +
+        // Its options file is in the source, which only a build has.
+        'pathlib.Path.read_text = lambda self, **options: "FIX_A=ON # a\\nFIX_B=OFF # b\\nGAMEDIR=x # c\\n"\n' +
+        `posix = ${posix ? 'True' : 'False'}\n` +
+        'flags = game.LIBRARY.flags(posix, True, "0123456789")\n' +
+        'print(json.dumps({"flags": flags, "link": game.LIBRARY.link(posix)}), end="")'
+    )
+  ) as { flags: string[]; link: string[] }
+
+// Day of Defeat asks what an entity is with dynamic_cast, which stops a build without run-time types.
+test('each game library is built with the switches of its own source', () => {
+  const [half, dod] = [libraryFlags('halflife', true), libraryFlags('dayofdefeat', true)]
+  assert.ok(half.flags.includes('-fno-rtti') && !dod.flags.includes('-fno-rtti'))
+  assert.ok(dod.flags.includes('-Iregamedll-dod/cl_dll'), 'dod_shared.h is there')
+  for (const { flags, link } of [half, dod]) {
+    assert.ok(flags.includes('-DFIX_A') && !flags.includes('-DFIX_B') && !flags.includes('-DGAMEDIR'))
+    assert.deepEqual(link, [])
+  }
+})
+
+// Its source exports GiveFnptrsToDll through a .def file on Windows. Without it the engine finds no game there.
+test("Day of Defeat's Windows library exports the function the engine starts it with", () => {
+  assert.deepEqual(libraryFlags('dayofdefeat', false).link, ['-Wl,/EXPORT:GiveFnptrsToDll'])
+  assert.deepEqual(libraryFlags('halflife', false).link, [])
 })
 
 // The program that measures offsets was compiled without the build's flags for the system, so on Windows it lacked

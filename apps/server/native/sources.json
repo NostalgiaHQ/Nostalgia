@@ -80,6 +80,24 @@
       "sha256": "4222ec8048a40488c050f0934a5269c9d15c8cc82eeaa2bf09f6d7d035d14a92"
     },
     {
+      "folder": "regamedll-dod",
+      "project": "whamemer/ReGameDLL_DOD",
+      "revision": "10d50683c20465a9802565c93268bf6452e6a67e",
+      "paths": [
+        "LICENSE",
+        "cl_dll",
+        "common",
+        "dlls",
+        "engine",
+        "external/openbsd",
+        "game_shared",
+        "mod_options.txt",
+        "pm_shared",
+        "public"
+      ],
+      "sha256": "f5fb14c464f6eaaf6ac0644b0b520b574d65d5021f900fc800c4c29f1f86bc2c"
+    },
+    {
       "folder": "jk_botti",
       "project": "Bots-United/jk_botti",
       "revision": "a5ff4735209a0a87cf2ec07ce64b82421ff01fa9",
