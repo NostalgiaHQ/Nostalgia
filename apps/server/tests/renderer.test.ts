@@ -856,9 +856,7 @@ test('each server is asked whether it has a play page, once: one game has it and
 })
 
 test('a host is told what a new password does to those who are playing', () => {
-  assert.match(passwordNote('cs16', online) ?? '', /stay/)
-  assert.match(passwordNote('hldm', online) ?? '', /stay/)
-  assert.match(passwordNote('quake3', online) ?? '', /leave when the map changes/)
-  assert.equal(passwordNote('quake3', { ...online, players: 0 }), undefined)
-  assert.equal(passwordNote('cs16', { status: 'Offline', players: 3 }), undefined)
+  assert.match(passwordNote(online) ?? '', /when the map changes/)
+  assert.equal(passwordNote({ ...online, players: 0 }), undefined)
+  assert.equal(passwordNote({ status: 'Offline', players: 3 }), undefined)
 })

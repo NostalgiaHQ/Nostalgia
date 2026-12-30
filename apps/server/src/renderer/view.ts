@@ -2,7 +2,6 @@
 // Kept free of the DOM so the rules are unit tested (tests/renderer.test.ts).
 import type { AdvertPictureInfo, Listing, Progress, ServerState, ServerStatus, Settings } from '../shared/types.ts'
 import type { Game } from '../games/game.ts'
-import type { GameId } from '../shared/games.ts'
 import { countdown } from './format.ts'
 
 /** Running in any form: starting, online, not answering or stopping. */
@@ -160,14 +159,9 @@ export function listingView(
 }
 
 /** What a new password does to the people who are playing, while there are any. */
-export function passwordNote(
-  game: GameId,
-  { status, players = 0 }: Pick<ServerState, 'status' | 'players'>
-): string | undefined {
+export function passwordNote({ status, players = 0 }: Pick<ServerState, 'status' | 'players'>): string | undefined {
   if (status !== 'Online' || !players) return undefined
-  return game === 'quake3'
-    ? 'Players who are on without it have to leave when the map changes.'
-    : 'Players who are already on stay.'
+  return 'Players who are on now may have to type it when the map changes.'
 }
 
 /** The note under the Network choice: what opening the server up means. */

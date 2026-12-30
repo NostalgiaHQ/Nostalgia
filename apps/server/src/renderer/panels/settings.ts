@@ -299,7 +299,7 @@ export function render(data: AppData): void {
   fill(true)
   for (const id of startup) $<HTMLInputElement | HTMLSelectElement>('#' + id).disabled = active || busy === 'engine'
   $('#live').hidden = !active
-  const note = passwordNote(data.settings.game, data.state)
+  const note = passwordNote(data.state)
   $('#joinPasswordNote').textContent = note ?? ''
   $('#joinPasswordNote').hidden = !note
   $('#generalMode').textContent = `Mode: ${modeInfo(modeOf(data.settings)).name}`
