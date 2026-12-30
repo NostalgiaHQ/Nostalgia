@@ -72,6 +72,12 @@ export function setProgress(value: Progress | null): void {
   emit()
 }
 
+/** Takes the first snapshot of another server. A download the last one was waiting for isn't this one's. */
+export function show(snapshot: Snapshot): void {
+  progress = null
+  apply(snapshot)
+}
+
 /** Has every part draw itself again, after something outside the snapshot changed. */
 export const redraw = (): void => emit()
 
