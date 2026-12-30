@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark and Light backgrounds</title>
+<meta name="claude:search" content="Six backgrounds to choose from for the dark and light themes of the Nostalgia game server's control page: a dimmed picture, one colour, a blurred picture, plain colour, contour lines and game symbols. A working preview of the page switches between them, the themes and five game modes, with every option shown side by side below.">
+<!-- The preview is design/theme-backgrounds/page.html, where the backgrounds' CSS is. -->
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255/14%);--fill:rgb(255 255 255/8%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+header,section{padding:clamp(24px,3.4vw,52px) max(4vw,16px) 0}section:last-of-type{padding-bottom:64px}
+.w{max-width:1320px;margin:0 auto}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:600}
+h2{font-size:clamp(24px,2.8vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h3{font-size:20px;font-weight:600;line-height:1.3}
+p{color:var(--soft);max-width:68ch}h1+p,h2+p{margin-top:10px}
+button{font:500 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:rgb(255 255 255/16%)}button[aria-pressed=true]{background:var(--ink);color:#141416;border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 16px}.bar div{display:flex;flex-wrap:wrap;gap:8px}
+.screen{position:relative;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 90px -30px #000}
+iframe{border:0;display:block;position:absolute;inset:0 auto auto 0}
+.desk{aspect-ratio:1440/900;border-radius:clamp(10px,1.4vw,20px)}.desk iframe{width:1440px;height:900px}
+.phone{width:min(390px,100%);aspect-ratio:390/844;border-radius:38px;flex:none}.phone iframe{width:390px;height:844px}
+.pair{display:flex;flex-wrap:wrap;gap:32px 64px;align-items:center;justify-content:center}.pair>div:last-child{flex:1 1 320px;max-width:560px}
+.opt{padding-block:32px;border-bottom:1px solid var(--line)}.opt:last-child{border:0}
+.opt>div:first-child{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+img{display:block;width:100%;height:auto;aspect-ratio:1440/900;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.tag{display:inline-block;font-size:14px;font-weight:500;padding:3px 11px;border-radius:99px;background:var(--ink);color:#141416;margin-left:8px;vertical-align:middle}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:24px}.ways p{margin-top:6px}
+.small{font-size:14px;margin-top:28px}
+@media(max-width:700px){.shots,.ways{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>A background for Dark and Light</h1><p>The choice is 6, Game symbols, for both themes and with no setting. The other five are kept here to compare. The preview works: pick servers in its dock.</p></div></header>
+<section aria-label="Preview"><div class="w">
+<div class="bar"><div id="bgs" role="group" aria-label="Background"></div><div id="themes" role="group" aria-label="Theme"></div></div>
+<div class="screen desk"><iframe id="desk" src="theme-backgrounds/page.html#symbols,dark,classic" title="The server page with the picked background"></iframe></div>
+</div></section>
+<section><div class="w pair"><div class="screen phone"><iframe id="phone" src="theme-backgrounds/page.html#symbols,dark,classic" title="The same page on a phone"></iframe></div>
+<div><h2>On a phone</h2><p>The words cover most of the screen there, so the background shows at the top and fades out below. This follows the choice above.</p></div></div></section>
+<section><div class="w"><h2>All six, side by side</h2><div id="all"></div></div></section>
+<section><div class="w"><h2>Fixed, or a setting?</h2><div class="ways">
+<div><h3>A. Fixed <span class="tag">Chosen</span></h3><p>Dark and Light get the background you pick. There is nothing new to set.</p></div>
+<div><h3>B. A Background setting</h3><p>One more row under Theme, with the backgrounds you like and None for the plain page. Your favourite is the default. The preview’s settings have this row, and it works.</p></div>
+</div><p class="small">The servers and players are samples. Dynamic stays as it is. Small text was measured against every background here in five modes, on desktop and phone, and stays above the 4.5 to 1 contrast minimum. For that, Light’s green text goes one shade deeper.</p></div></section>
+<script>
+{
+const list=[['dimmed','1. Dimmed picture','The mode’s picture from Dynamic, turned down. In Dark it looks the most like Dynamic.'],
+['mono','2. One colour','The same picture in the mode’s colour only. Quieter than Dynamic, and it suits both themes.'],
+['blurred','3. Blurred picture','The picture’s colours without its shapes. Soft, with nothing to look at behind the words.'],
+['colour','4. Plain colour','The mode’s colour as a glow from the top corner, and no picture. The closest to today.'],
+['contours','5. Contour lines','The lines of a height map, in the mode’s colour.'],
+['symbols','6. Game symbols','The mode’s own chat pictures as line drawings: a bomb and pliers for Classic, potions and swords for War3FT.','Chosen']]
+const state={bg:'symbols',theme:'dark',mode:'classic'},$=i=>document.getElementById(i),frames=[$('desk'),$('phone')]
+$('bgs').innerHTML=[...list,['none','Today']].map(([v,t])=>`<button data-bg="${v}">${t}</button>`).join('')
+$('themes').innerHTML=[['dark','Dark'],['light','Light']].map(([v,t])=>`<button data-theme-pick="${v}">${t}</button>`).join('')
+$('all').innerHTML=list.map(([v,t,d,tag])=>`<div class="opt"><div><div><h3>${t}${tag?` <span class="tag">${tag}</span>`:''}</h3><p>${d}</p></div><button data-bg="${v}" data-up>See it in the preview</button></div><div class="shots">${[['dark','Dark'],['light','Light']].map(([k,n])=>`<img src="theme-backgrounds/shots/${v}-${k}.webp" width="1440" height="900" loading="lazy" alt="${t.slice(3)} in ${n}">`).join('')}</div></div>`).join('')
+const draw=()=>{for(const b of document.querySelectorAll('.bar button'))b.ariaPressed=String((b.dataset.bg??b.dataset.themePick)===(b.dataset.bg?state.bg:state.theme))}
+const send=to=>{for(const f of to)f.contentWindow.postMessage({...state},'*')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
+ if(b.dataset.bg)state.bg=b.dataset.bg;if(b.dataset.themePick)state.theme=b.dataset.themePick
+ draw();send(frames);if('up' in b.dataset)$('bgs').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})
+addEventListener('message',e=>{const from=frames.find(f=>f.contentWindow===e.source);if(!from)return
+ for(const k of Object.keys(state))if(typeof e.data?.[k]==='string')state[k]=e.data[k]
+ draw();send(frames.filter(f=>f!==from))})
+for(const f of frames)f.addEventListener('load',()=>send([f]))
+const fit=new ResizeObserver(es=>{for(const e of es)e.target.firstElementChild.style.zoom=e.contentRect.width/(e.target.classList.contains('desk')?1440:390)})
+for(const s of document.querySelectorAll('.screen'))fit.observe(s)
+draw()
+}
+</script>
+</body>
+</html>
