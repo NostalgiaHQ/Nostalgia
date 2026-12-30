@@ -495,6 +495,12 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   }
 }
 
+// Beside another button, not across the card.
+.screen .enter {
+  min-block-size: 40px;
+  border-radius: shape.round(10px);
+}
+
 // ---------- The wait ----------
 .count {
   display: flex;

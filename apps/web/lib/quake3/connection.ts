@@ -1,6 +1,8 @@
 // How far a join has come, from what the engine tells the page: the connection's state (its connstate_t) and the lines
 // of its console. Pure, so it is unit tested.
 
+import { WRONG_PASSWORD } from "../game/serverPassword";
+
 /** The engine's connstate_t, as far as the page cares. */
 export const STATE = {
   disconnected: 1,
@@ -40,6 +42,7 @@ export function reasonIn(line: string): string | null {
 export function refusalIn(line: string): string | null {
   const text = plain(line);
   if (/^Server is full\b/i.test(text)) return "The server is full.";
+  if (/^Invalid password\b/i.test(text)) return WRONG_PASSWORD;
   return /^You are banned\b/i.test(text) ? "You are banned from this server." : null;
 }
 
@@ -52,6 +55,7 @@ export function endedBecause(reason: string): string {
   if (was) {
     return /^is/i.test(was) ? `You are banned from this server${rest}.` : `You were${was.slice(3)}${rest}.`;
   }
+  if (/^invalid password\b/i.test(said)) return WRONG_PASSWORD;
   if (/timed out/i.test(reason)) return "The server stopped answering.";
   if (/\bwas kicked$/i.test(reason)) return "You were kicked from the server.";
   return said[0]!.toUpperCase() + said.slice(1) + (/[.!?]$/.test(said) ? "" : ".");

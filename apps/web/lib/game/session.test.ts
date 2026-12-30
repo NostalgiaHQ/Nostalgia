@@ -1,4 +1,5 @@
 import { repaints } from "@nostalgia/content";
+import { WRONG_PASSWORD } from "./serverPassword";
 import { ContentManifest, engineModules } from "@nostalgia/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BootOptions } from "./engine/boot";
@@ -316,8 +317,14 @@ describe("joining a full server", () => {
   });
 
   it("ends the join on any other refusal, in the server's words, and stops the engine", async () => {
+    fake.answers = () => ["^1Server was reject the connection:^7 You are banned"];
+    await expect(joinServer(options())).rejects.toThrow("The server turned the join down: You are banned.");
+    expect(fake.quit).toBe(1);
+  });
+
+  it("says a password was wrong, for the page to ask again", async () => {
     fake.answers = () => ["^1Server was reject the connection:^7 invalid password"];
-    await expect(joinServer(options())).rejects.toThrow("The server turned the join down: invalid password.");
+    await expect(joinServer(options())).rejects.toThrow(WRONG_PASSWORD);
     expect(fake.quit).toBe(1);
   });
 

@@ -1,3 +1,4 @@
+import { WRONG_PASSWORD } from "../serverPassword";
 import { describe, expect, it } from "vitest";
 import { classify, describeRejection } from "./console";
 
@@ -67,7 +68,7 @@ describe("engine console", () => {
     });
     expect(classify("^1Server was reject the connection:^7 invalid password")).toEqual({
       kind: "rejected",
-      why: "other",
+      why: "password",
       reason: "invalid password",
     });
     expect(classify("^1Server was reject the connection:^7 Connection rejected by game")).toMatchObject({
@@ -80,7 +81,7 @@ describe("engine console", () => {
     expect(describeRejection("busy", "too many connections from your address")).toBe(
       "Too many players are joining the server at once.",
     );
-    expect(describeRejection("other", "invalid password")).toBe("The server turned the join down: invalid password.");
+    expect(describeRejection("password", "invalid password")).toBe(WRONG_PASSWORD);
     expect(describeRejection("other", "You are banned. ")).toBe("The server turned the join down: You are banned.");
     expect(describeRejection("other", "")).toBe("The server turned the join down.");
   });

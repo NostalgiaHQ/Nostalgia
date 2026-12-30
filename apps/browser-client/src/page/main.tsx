@@ -7,6 +7,7 @@ import { GameScreen } from "@/components/game/GameScreen";
 import { memoryStorage, openProfileBook } from "@/lib/game/setup/profileBook";
 import { touchesProfiles } from "@/lib/game/setup/profileStore";
 import { hostConnection } from "@/lib/game/transport/webTransport";
+import { askHost, passwordDoor } from "@/lib/game/serverPassword";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { leaveNote } from "../../../play/src/page/back";
 import { Offline } from "../../../play/src/page/Offline";
@@ -86,6 +87,11 @@ else {
         brand={brand}
         countPlayers={(signal) => countPlayers(host.get, place, signal)}
         setup={{ book }}
+        password={
+          load.locked
+            ? passwordDoor({ storage: session, server: place.address, ask: askHost(host.get, place.base) })
+            : undefined
+        }
         pictures="/maps"
         builds={{ base: new URL(`build/${mod}/`, location.href).href, ...NOSTALGIA_BUILDS[mod] }}
         menu={{ invite: inviteLink(location.origin + location.pathname, place.address, site), appHref: DOWNLOADS }}

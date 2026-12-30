@@ -6,6 +6,7 @@ import { Quake3Offline } from "@/components/quake3/Quake3Offline";
 import { Quake3Screen } from "@/components/quake3/Quake3Screen";
 import { adminKey } from "@/lib/game/adminKey";
 import { keepOnDevice } from "@/lib/game/content/store";
+import { askPage, passwordDoor } from "@/lib/game/serverPassword";
 import { openTransport } from "@/lib/game/transport/open";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
@@ -26,6 +27,15 @@ const LIST_MS = 15_000;
 function pageStorage(): Storage | null {
   try {
     return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** This tab's own storage, likewise. */
+function tabStorage(): Storage | null {
+  try {
+    return window.sessionStorage;
   } catch {
     return null;
   }
@@ -55,9 +65,19 @@ else {
       own={own}
       licence={ID_LICENCE}
       keep={(setup) => keepSetup(storage, setup)}
-      open={(setup, box, canvas) =>
+      password={
+        server.locked
+          ? passwordDoor({
+              storage: tabStorage(),
+              server: location.pathname,
+              ask: askPage((url, init) => fetch(url, init)),
+            })
+          : undefined
+      }
+      open={(setup, box, canvas, serverPassword) =>
         openSession({
           setup,
+          serverPassword,
           box,
           adminKey: adminKey(storage, location.pathname),
           transport: openTransport({ kind: "host", url: new URL("connect", location.href).href }),

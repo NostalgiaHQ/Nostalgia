@@ -176,7 +176,11 @@ export function connect({ base, fingerprints, ticket }: Endpoint, onIdle?: () =>
         return n === MISSING ? new Response(null, { status: 404 }) : new Response(new Uint8Array());
       }
       const cap =
-        path === "server.json" ? 16384 : path.startsWith("content/manifest.json") ? 8 * 1024 * 1024 : 512 * 1024 * 1024;
+        path === "server.json" || path.startsWith("join-password")
+          ? 16384
+          : path.startsWith("content/manifest.json")
+            ? 8 * 1024 * 1024
+            : 512 * 1024 * 1024;
       if (n > cap) throw Error("Invalid file length");
       return new Response(fileBody(lane.read, n, signal, idle.progress, finish, fail));
     } catch (error) {

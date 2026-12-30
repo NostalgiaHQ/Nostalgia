@@ -97,6 +97,8 @@ export type JoinSetup = {
   files?: readonly { path: string; data: Uint8Array }[];
   /** Who the admin plugin knows us by, for a player profile: in place of the browser's secret. */
   admin?: JoinAdmin;
+  /** The password of a server that has one (serverPassword.ts). */
+  serverPassword?: string;
 };
 
 /** A player profile's secret for the admin plugin, and its password for a name and password admin (setup/profiles). */
@@ -128,7 +130,7 @@ function deferred<T>(): Deferred<T> {
 }
 
 /** Why a server turned the join down for now: it's full, or busy with joins from one address. Both pass. */
-export type Refusal = Exclude<Rejection, "other">;
+export type Refusal = Exclude<Rejection, "other" | "password">;
 
 export type KeepTrying = {
   /** Reads the server's player count now, where the page can (the play page's server.json). */
@@ -298,7 +300,8 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
     // try still waiting for its answer takes it. Full or busy passes, so the engine waits (ServerFull); else it ends.
     // A map change turned down ends the match: the player held a slot, and the engine has left the server.
     else if (event.kind === "rejected") {
-      if (event.why === "other" || changing) fail(describeRejection(event.why, event.reason));
+      if (event.why === "other" || event.why === "password" || changing)
+        fail(describeRejection(event.why, event.reason));
       else attempt?.refused.resolve(event.why);
     } else if (event.kind === "disconnected") {
       if (playing) end(event.reason);
@@ -579,6 +582,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
         hudSize: size(),
         adminKey: setup.admin?.key ?? opts.adminKey,
         adminPassword: setup.admin?.password,
+        serverPassword: setup.serverPassword,
         hasGameConfig: written.has(`${mod}/config.cfg`),
         // The map's needs win over the player's settings, and are set before the map loads, so it loads as it needs.
         settings: [...(setup.commands ?? []), ...mapCommands(opts.map)],

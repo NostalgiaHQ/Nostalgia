@@ -4,9 +4,10 @@ import { expect, it } from "vitest";
 import { memoryStorage, openProfileBook } from "../../lib/game/setup/profileBook";
 import { newProfile } from "../../lib/game/setup/profiles";
 import { addProfile } from "../../lib/game/setup/profileStore";
+import type { PasswordDoor } from "../../lib/game/serverPassword";
 import { GameScreen, type GameServerInfo } from "./GameScreen";
 
-function screen(mode: GameServerInfo["mode"], setup = true) {
+function screen(mode: GameServerInfo["mode"], setup = true, password?: PasswordDoor) {
   const local = memoryStorage();
   addProfile(local, newProfile("player", "Player", [], 1));
   const book = openProfileBook({ local, session: memoryStorage(), server: "test" });
@@ -19,9 +20,28 @@ function screen(mode: GameServerInfo["mode"], setup = true) {
       exit: { href: "/", label: "Back" },
       pictures: "/maps",
       setup: setup ? { book } : undefined,
+      password,
     }),
   );
 }
+
+const door = (kept?: string): PasswordDoor => ({
+  kept: () => kept,
+  keep() {},
+  forget() {},
+  ask: async () => "right",
+});
+
+it("asks for a server's password before anything else", () => {
+  const html = screen("classic", true, door());
+  expect(html).toContain("This server has a password");
+  expect(html).not.toContain("Before you play");
+  // One typed in this tab before is checked first.
+  const back = screen("classic", true, door("dust-friday"));
+  expect(back).not.toContain("This server has a password");
+  expect(back).not.toContain("Before you play");
+  expect(back).not.toContain("dust-friday");
+});
 
 const MODES = [
   ["classic", "desert-squad.webp", "Counter-Strike 1.6"],

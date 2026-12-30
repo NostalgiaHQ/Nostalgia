@@ -113,6 +113,35 @@ $corner-size: 34px;
   --corner-taken: #{$corner-edge + $corner-size + 8px};
 }
 
+.place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  img {
+    flex: none;
+    object-fit: cover;
+    border-radius: 9px;
+  }
+
+  div {
+    min-inline-size: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 13px;
+  }
+}
+
 .end {
   position: absolute;
   inset: 0;

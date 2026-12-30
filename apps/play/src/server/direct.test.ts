@@ -18,6 +18,7 @@ it("serves only the running map and public files, without local configs or execu
       amxx: true,
       version: "1",
       mode: "classic" as const,
+      locked: true,
     };
     writeFileSync(join(dir, "base-files.txt"), "cstrike/config.cfg\ncstrike/liblist.gam\n");
     mkdirSync(join(dir, "cstrike/maps"), { recursive: true });

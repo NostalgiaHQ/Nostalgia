@@ -44,6 +44,11 @@ it("resolves invites only through the site list and loads the live state from th
   expect(await loadServer(async () => Response.json({ ...server, mode: "war3" }), place!)).toMatchObject({
     server: { mode: "war3" },
   });
+  // Older servers don't say.
+  expect(await loadServer(get, place!)).toMatchObject({ locked: false });
+  expect(await loadServer(async () => Response.json({ ...server, locked: true }), place!)).toMatchObject({
+    locked: true,
+  });
   expect(get).toHaveBeenCalledWith(
     place!.base + "server.json",
     expect.objectContaining({ credentials: "omit", redirect: "error" }),

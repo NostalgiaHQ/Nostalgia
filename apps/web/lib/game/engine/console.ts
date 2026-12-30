@@ -1,5 +1,7 @@
 // Reads the engine's console output for the moments the loading screen shows. Pure, so it is unit tested.
 
+import { WRONG_PASSWORD } from "../serverPassword";
+
 export type EngineEvent =
   | { kind: "connected" }
   | { kind: "loading" }
@@ -23,9 +25,10 @@ export type EngineEvent =
 /**
  * Why a server turned a join down. `full`: no free slot. `busy`: too many players still joining from one address
  * (Xash3D FWGS's sv_connect_max_per_ip, 3 by default), which every play page player shares, since the bridge sends
- * from 127.0.0.1. Both pass with time, so a join can wait them out; `other` reasons (a password, a ban) won't.
+ * from 127.0.0.1. Both pass with time, so a join can wait them out. `password`: the server has one, and this player's
+ * isn't it. That and `other` reasons (a ban) don't pass.
  */
-export type Rejection = "full" | "busy" | "other";
+export type Rejection = "full" | "busy" | "password" | "other";
 
 /** Drops colour codes (^1) and the timestamp the engine puts in front of most lines ("[21:58:24] "). */
 const strip = (line: string) =>
@@ -49,7 +52,9 @@ function rejection(line: string): EngineEvent | undefined {
     ? "full"
     : /^too many connections from your address\b/i.test(reason)
       ? "busy"
-      : "other";
+      : /^invalid password\b/i.test(reason)
+        ? "password"
+        : "other";
   return { kind: "rejected", why, reason: reason.trim() };
 }
 
@@ -57,6 +62,7 @@ function rejection(line: string): EngineEvent | undefined {
 export function describeRejection(why: Rejection, reason: string): string {
   if (why === "full") return "The server is full.";
   if (why === "busy") return "Too many players are joining the server at once.";
+  if (why === "password") return WRONG_PASSWORD;
   const said = reason.replace(/[.\s]+$/, "");
   return said ? `The server turned the join down: ${said}.` : "The server turned the join down.";
 }

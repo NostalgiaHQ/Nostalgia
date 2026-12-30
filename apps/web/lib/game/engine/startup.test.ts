@@ -121,6 +121,18 @@ describe("join commands", () => {
     expect(sendsPassword("line\nbreak")).toBe(false);
   });
 
+  it("sends the server's password before it connects, and only one the console can hold", () => {
+    for (const mod of ["cstrike", "valve"] as const)
+      expect(joinCommands({ ...at, mod, serverPassword: "dust-friday" }).slice(-2)).toEqual([
+        'password "dust-friday"',
+        expect.stringMatching(/^connect /),
+      ]);
+    const sends = (serverPassword?: string) =>
+      joinCommands({ ...at, serverPassword }).some((c) => c.startsWith("password"));
+    for (const bad of [undefined, "", 'x";quit', "back\\slash", "two words", "line\nbreak"])
+      expect(sends(bad)).toBe(false);
+  });
+
   it("gives Half-Life its own controls and none of Counter-Strike's", () => {
     const commands = joinCommands({ ...at, mod: "valve", adminKey: "secret", adminPassword: "secret" });
     for (const command of ["bind y messagemode", "bind TAB +showscores", "bind MOUSE1 +attack", "bind c +duck"])

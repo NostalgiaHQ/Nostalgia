@@ -8,6 +8,7 @@ import { Quake3Offline } from "@/components/quake3/Quake3Offline";
 import { Quake3Screen } from "@/components/quake3/Quake3Screen";
 import { adminKey } from "@/lib/game/adminKey";
 import { keepOnDevice } from "@/lib/game/content/store";
+import { askHost, passwordDoor } from "@/lib/game/serverPassword";
 import { hostConnection } from "@/lib/game/transport/webTransport";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
@@ -29,6 +30,15 @@ const LIST_MS = 15_000;
 function pageStorage(): Storage | null {
   try {
     return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** This tab's own storage, likewise. */
+function tabStorage(): Storage | null {
+  try {
+    return window.sessionStorage;
   } catch {
     return null;
   }
@@ -62,9 +72,15 @@ async function show(place: Quake3Place): Promise<void> {
       own={own}
       licence={ID_LICENCE}
       keep={(setup) => keepSetup(storage, setup)}
-      open={(setup, box, canvas) =>
+      password={
+        server.locked
+          ? passwordDoor({ storage: tabStorage(), server: place.address, ask: askHost(host.get, place.base) })
+          : undefined
+      }
+      open={(setup, box, canvas, serverPassword) =>
         openSession({
           setup,
+          serverPassword,
           box,
           adminKey: adminKey(storage, place.address),
           // Open from here to the game's end: the packs come over the connection the game then plays on.

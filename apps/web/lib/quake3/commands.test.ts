@@ -66,6 +66,14 @@ describe("what the engine is told", () => {
     expect(commands.indexOf(`setu _oa "${"A".repeat(22)}"`)).toBe(1);
   });
 
+  it("tells the server its password before it connects, where it has one", () => {
+    const commands = joinCommands(setup, RETINA, undefined, "dust-friday");
+    expect(commands).toContain('setu password "dust-friday"');
+    expect(commands.at(-1)).toBe("connect 192.0.2.1:27960");
+    expect(joinCommands(setup, RETINA, undefined, 'x";quit').join()).not.toContain("password");
+    expect(joinCommands(setup, RETINA).join()).not.toContain("password");
+  });
+
   it("starts on the server's folder of packs, with nothing a player typed among its arguments", () => {
     const args = engineArguments("demoq3", { width: 1728, height: 1080 }).join(" ");
     expect(args).toContain("+set com_basegame demoq3");

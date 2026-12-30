@@ -1,5 +1,6 @@
 // The console commands that start a join once the engine is running. Pure, so the order and settings are testable.
 import { REPAINT_COMMAND } from "@nostalgia/content";
+import { isSayable } from "../serverPassword";
 import type { GameMod } from "@nostalgia/protocol";
 import { passwordProblem } from "../setup/profiles";
 
@@ -94,6 +95,8 @@ export type JoinCommandOptions = {
   adminKey?: string;
   /** The player profile's password, for the admin plugin's name and password admins (lib/game/setup/profiles). */
   adminPassword?: string;
+  /** The password of a server that has one (../serverPassword). */
+  serverPassword?: string;
   /** Whether the loader installed the game configuration that normally supplies controls. */
   hasGameConfig?: boolean;
   /** The player's own settings (lib/game/setup), run after ours so they win. */
@@ -109,6 +112,7 @@ export function joinCommands({
   hudSize = 1,
   adminKey,
   adminPassword,
+  serverPassword,
   hasGameConfig,
   settings = [],
 }: JoinCommandOptions): string[] {
@@ -162,6 +166,8 @@ export function joinCommands({
       ? [`setinfo _pw "${adminPassword}"`]
       : []),
     ...settings,
+    // Kept by the engine, which sends it again as it reconnects for each new map.
+    ...(serverPassword !== undefined && isSayable(serverPassword) ? [`password "${serverPassword}"`] : []),
     `connect ${address}`,
   ];
 }

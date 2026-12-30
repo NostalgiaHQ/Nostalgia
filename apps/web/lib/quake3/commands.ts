@@ -1,6 +1,7 @@
 // The player's setup as ioquake3 takes it: the program's arguments, and console commands for what may change during a
 // game. Pure, so it is unit tested.
 import { drawSize } from "../game/setup/graphics";
+import { isSayable } from "../game/serverPassword";
 import type { Quake3Setup } from "./setup";
 
 /** The address the engine sees its server at: the page carries every packet, whatever the address (net_ip.c). */
@@ -48,11 +49,13 @@ export const resizeCommands = (size: Size): string[] => [
 
 /**
  * What the engine is told once it runs: who plays, how it looks, and where to join. `adminKey` is how the server knows
- * this browser again (lib/game/adminKey.ts): only the server gets it, not its players.
+ * this browser again (lib/game/adminKey.ts): only the server gets it, not its players. `serverPassword` is what a server
+ * with a password asks for, again on each new map.
  */
-export const joinCommands = (setup: Quake3Setup, box: Box, adminKey?: string): string[] => [
+export const joinCommands = (setup: Quake3Setup, box: Box, adminKey?: string, serverPassword?: string): string[] => [
   `set name "${setup.name}"`,
   ...(adminKey ? [`setu _oa "${adminKey}"`] : []),
+  ...(serverPassword !== undefined && isSayable(serverPassword) ? [`setu password "${serverPassword}"`] : []),
   ...viewCommands(setup, box),
   `connect ${SERVER_ADDRESS}`,
 ];

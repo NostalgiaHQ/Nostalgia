@@ -12,6 +12,8 @@ const PlayServer = z.object({
   port: z.number().int(),
   /** Players bring their own copy of the full game's main pack (ownFile.ts). */
   ownFiles: z.boolean().default(false),
+  /** Players need its password to join. Servers from before there were any don't say. */
+  locked: z.boolean().default(false),
 });
 export type PlayServer = z.infer<typeof PlayServer>;
 

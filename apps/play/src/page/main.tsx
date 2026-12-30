@@ -5,6 +5,7 @@ import "@/app/globals.scss";
 import { GameScreen, type GameExit } from "@/components/game/GameScreen";
 import { memoryStorage, openProfileBook } from "../../../web/lib/game/setup/profileBook";
 import { touchesProfiles } from "../../../web/lib/game/setup/profileStore";
+import { askPage, passwordDoor } from "../../../web/lib/game/serverPassword";
 import { backTo, inviteLink, leaveNote } from "./back";
 import { Offline } from "./Offline";
 import { PICTURES } from "./pictures";
@@ -61,6 +62,15 @@ else {
       exit={{ ...exit, onEnded: (reason) => leaveNote(tabStorage(), { server: load.server.name, reason }) }}
       countPlayers={(signal) => countPlayers((url, init) => fetch(url, init), signal)}
       setup={{ book }}
+      password={
+        load.locked
+          ? passwordDoor({
+              storage: tabStorage(),
+              server: location.pathname,
+              ask: askPage((url, init) => fetch(url, init)),
+            })
+          : undefined
+      }
       pictures={PICTURES}
       menu={{ invite: inviteLink(location.href) }}
     />,
