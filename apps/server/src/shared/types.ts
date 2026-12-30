@@ -150,7 +150,15 @@ export type AdminResult = AdminView & { code?: string }
 export type ServerStatus = 'Offline' | 'Starting' | 'Online' | 'No response' | 'Stopping' | 'Failed'
 
 /** What a server says about itself. `players` counts bots too. */
-export type ServerInfo = { name: string; map: string; players: number; slots: number; bots?: number }
+export type ServerInfo = {
+  name: string
+  map: string
+  players: number
+  slots: number
+  bots?: number
+  /** It says players need a password. */
+  locked?: true
+}
 
 export type ServerState = Partial<ServerInfo> & {
   status: ServerStatus

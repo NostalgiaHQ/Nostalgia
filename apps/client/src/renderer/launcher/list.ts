@@ -22,6 +22,8 @@ export type ServerRow = {
   pinned: boolean;
   /** The site lists it now. */
   listed: boolean;
+  /** Players need its password. */
+  locked: boolean;
 };
 
 /** What the list shows: every server, one game's, or one mode's. A game has its modes, so picking either drops the other. */
@@ -53,6 +55,7 @@ export function serverRows(
       ping: probe === undefined ? undefined : (probe?.ping ?? null),
       pinned: pins.includes(server.address),
       listed: true,
+      locked: server.locked === true || probe?.locked === true,
     });
   }
   for (const address of pins) {
@@ -72,6 +75,7 @@ export function serverRows(
       ping: probe === undefined ? undefined : (probe?.ping ?? null),
       pinned: true,
       listed: false,
+      locked: probe?.locked === true,
     });
   }
   return [...rows.values()].sort(

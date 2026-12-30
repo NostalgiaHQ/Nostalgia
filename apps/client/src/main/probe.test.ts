@@ -11,11 +11,12 @@ function infoPacket(
   slots: number,
   bots: number,
   folder = "cstrike",
+  locked = false,
 ): Buffer {
   return Buffer.concat([
     Buffer.from([0xff, 0xff, 0xff, 0xff, 0x49, 48]),
     Buffer.from(`${name}\0${map}\0${folder}\0Counter-Strike\0`, "utf8"),
-    Buffer.from([10, 0, players, slots, bots, 0x64, 0x6c, 0, 1]),
+    Buffer.from([10, 0, players, slots, bots, 0x64, 0x6c, Number(locked), 1]),
   ]);
 }
 
@@ -61,6 +62,18 @@ const status = (name: string, map: string, ...players: string[]) =>
 const isStatus = (request: Buffer) => request.toString("latin1", 4).startsWith("getstatus");
 
 describe("asking a server about itself", () => {
+  it("hears whether players need a password", async () => {
+    const goldSrc = await gameServer(() => infoPacket("Clan night", "de_dust2", 1, 10, 0, "cstrike", true));
+    expect((await probeServer("127.0.0.1", goldSrc, "cs16"))?.locked).toBe(true);
+    const quake = (needpass: number) =>
+      gameServer(
+        (request) => (isStatus(request) ? status("Clan night", `q3dm17\\g_needpass\\${needpass}`) : undefined),
+        false,
+      );
+    expect((await probeServer("127.0.0.1", await quake(1), "quake3"))?.locked).toBe(true);
+    expect((await probeServer("127.0.0.1", await quake(0), "quake3"))?.locked).toBeUndefined();
+  });
+
   it("reads its name, map, players and bots, and times the answer, through a challenge", async () => {
     const port = await gameServer(() => infoPacket("Dust2 only", "de_dust2", 14, 20, 2));
     const got = await probeServer("127.0.0.1", port, "cs16");

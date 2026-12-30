@@ -41,6 +41,7 @@ const api: ClientApi = {
     onLink: subscribe(EVENTS.link),
   },
   game: {
+    checkPassword: (address, password) => invoke(INVOKE.gameCheckPassword, address, password),
     prepare: (address) => invoke(INVOKE.gamePrepare, address),
     onPrepare: subscribe(EVENTS.prepare),
     open: (address) => invoke(INVOKE.gameOpen, address),

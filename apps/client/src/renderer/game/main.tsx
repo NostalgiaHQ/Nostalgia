@@ -12,6 +12,7 @@ import { touchesProfiles } from "@/lib/game/setup/profileStore";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { inviteLink, leaveNote, passLink, readGoldSrcTicket } from "../join";
 import { PICTURES } from "../pictures";
+import { serverPasswordDoor } from "../serverPassword";
 import { localStore } from "../store";
 import { linkTransport } from "../transport";
 
@@ -75,6 +76,7 @@ else {
         return probe && { players: probe.players, slots: probe.slots, map: probe.map };
       }}
       setup={{ book, profile: { id: profile, password } }}
+      password={ticket.locked ? serverPasswordDoor(api, session, address) : undefined}
       pictures={PICTURES}
       store={async () => localStore(contentBase)}
       keptFullscreen

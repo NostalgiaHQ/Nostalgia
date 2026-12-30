@@ -17,6 +17,7 @@ function fakeGame(open: (address: string) => Promise<number>) {
       return () => void list.splice(list.indexOf(callback), 1);
     };
   const game: ClientApi["game"] = {
+    checkPassword: async () => null,
     prepare: async () => Promise.reject(Error("unused")),
     onPrepare: () => () => {},
     open,

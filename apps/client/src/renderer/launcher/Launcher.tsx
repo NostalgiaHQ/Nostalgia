@@ -8,6 +8,7 @@ import { touchesProfiles } from "@/lib/game/setup/profileStore";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import type { ClientApi, GameFilesStatus } from "../../shared/api";
 import { GAME_PAGES, type JoinRequest, prepareJoin, takeNote, takePassedLink } from "../join";
+import { serverPasswordDoor } from "../serverPassword";
 import { FilesScreen } from "./FilesScreen";
 import { JoinCard, type JoinPhase } from "./JoinCard";
 import { cs16Files } from "./format";
@@ -21,7 +22,7 @@ import { UpdatesDrawer, useUpdates } from "./Updates";
 import { type LinkTarget, WhoScreen } from "./WhoScreen";
 
 /** A server to join, with what the list says about it when it's listed. */
-type JoinTarget = { address: string; name: string; game: ListedGame; listed?: JoinRequest["listed"] };
+type JoinTarget = { address: string; name: string; game: ListedGame; locked?: boolean; listed?: JoinRequest["listed"] };
 
 type Props = { api: ClientApi; local: Storage; session: Storage };
 
@@ -91,7 +92,9 @@ export function Launcher({ api, local, session }: Props) {
           (probe) =>
             probe &&
             setLink((l) =>
-              l?.address === address ? { address, name: probe.name, map: probe.map, game: probe.game } : l,
+              l?.address === address
+                ? { address, name: probe.name, map: probe.map, game: probe.game, locked: probe.locked }
+                : l,
             ),
           () => {},
         );
@@ -118,7 +121,13 @@ export function Launcher({ api, local, session }: Props) {
     setJoining({ target, who, phase: { kind: "preparing", progress: null } });
     book.save(who.id, { used: Date.now() });
     pick(who.id);
-    const request = { address: target.address, profile: who.id, password, listed: target.listed };
+    const request = {
+      address: target.address,
+      profile: who.id,
+      password,
+      listed: target.listed,
+      locked: target.locked,
+    };
     prepareJoin(api, session, request, (progress) =>
       setJoining((j) => j && { ...j, phase: { kind: "preparing", progress } }),
     ).then(
@@ -127,8 +136,11 @@ export function Launcher({ api, local, session }: Props) {
         setJoining((j) => j && { ...j, phase: { kind: "failed", message: (error as Error).message } }),
     );
   };
-  const join = (target: JoinTarget, who: PlayerProfile | undefined = profile) => {
+  const join = (target: JoinTarget, who: PlayerProfile | undefined = profile, allowed = false) => {
     if (!who) return setScreen("who");
+    // First of all: nothing is fetched for a server that won't let the player in.
+    if (target.locked && !allowed) return setJoining({ target, who, phase: { kind: "serverPassword" } });
+    setJoining(null);
     if (target.game !== "quake3" && !ready) {
       setProblem(null);
       setWaiting({ target, who });
@@ -144,13 +156,15 @@ export function Launcher({ api, local, session }: Props) {
     if (!waiting || !ready) return;
     setWaiting(null);
     setScreen("servers");
-    joinNow.current(waiting.target, waiting.who);
+    // Its password was asked for before the wait.
+    joinNow.current(waiting.target, waiting.who, true);
   }, [waiting, ready]);
   const joinRow = (row: ServerRow) =>
     join({
       address: row.address,
       name: row.name,
       game: row.game,
+      locked: row.locked,
       listed: row.listed ? { name: row.name, country: row.country, mode: row.mode } : undefined,
     });
   /** Next, as `id` (the profile picked, unless a key or a double-click on another said). */
@@ -159,9 +173,19 @@ export function Launcher({ api, local, session }: Props) {
     if (!who) return;
     pick(who.id);
     // A link names no game. One that didn't answer is taken for Counter-Strike's, as an address alone always was.
-    if (link) join({ address: link.address, name: link.name || link.address, game: link.game ?? "cs16" }, who);
+    if (link)
+      join(
+        { address: link.address, name: link.name || link.address, game: link.game ?? "cs16", locked: link.locked },
+        who,
+      );
     else setScreen("servers");
   };
+
+  const asked = joining?.target.locked ? joining.target.address : undefined;
+  const door = useMemo(
+    () => (asked === undefined ? undefined : serverPasswordDoor(api, session, asked)),
+    [api, session, asked],
+  );
 
   const busy = windows.open || joining !== null;
   const onServers = screen === "servers" && profile !== undefined && !link;
@@ -219,6 +243,8 @@ export function Launcher({ api, local, session }: Props) {
           server={joining.target.name}
           profile={joining.who.setup.name}
           phase={joining.phase}
+          door={door}
+          onAllowed={() => join(joining.target, joining.who, true)}
           onPassword={(password) => prepare(joining.target, joining.who, password)}
           onBack={() => setJoining(null)}
         />

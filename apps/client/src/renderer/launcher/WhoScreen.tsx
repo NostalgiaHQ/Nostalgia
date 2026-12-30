@@ -11,7 +11,7 @@ import css from "./Launcher.module.scss";
 import { HOME_PICTURE } from "./modes";
 
 /** A server a nostalgia:// link opened, and what it said about itself. */
-export type LinkTarget = { address: string; name?: string; map?: string; game?: ListedGame };
+export type LinkTarget = { address: string; name?: string; map?: string; game?: ListedGame; locked?: true };
 
 type Props = {
   profiles: readonly PlayerProfile[];
