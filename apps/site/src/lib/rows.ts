@@ -37,8 +37,15 @@ function flag(code: string | null): Html {
     : markup`<svg aria-hidden="true"><use href="#country-unknown"></use></svg>`;
 }
 
+/** A lock, for a server with a password. Drawn here, as the pages these rows go in don't all have the same symbols. */
+export const LOCK: Html = markup`<svg class="srv-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>`;
+
+/** What the button to a server says: one with a password asks for it first. */
+export const playWords = ({ locked }: Pick<Server, "locked">): Html =>
+  locked ? markup`${LOCK}<span><span class="srv-enter">Enter </span>password</span>` : markup`Play`;
+
 function playLink(server: Server, className: string): Html {
-  return markup`<a class="${className}" href="${webLink(server.address, server.game)}" rel="nofollow">Play<span class="sr-only"> on ${server.name}</span></a>`;
+  return markup`<a class="${className}" href="${webLink(server.address, server.game)}" rel="nofollow">${playWords(server)}<span class="sr-only"> on ${server.name}</span></a>`;
 }
 
 /**
@@ -46,10 +53,12 @@ function playLink(server: Server, className: string): Html {
  * link with the menu.
  */
 export function serverRow(server: Server): Html {
-  const mode = markup`<span class="srv-mode"><svg aria-hidden="true"><use href="#mode-${server.mode}"></use></svg>${modeText(server)}</span>`;
+  const mode = markup`<span class="srv-mode"><svg aria-hidden="true"><use href="#mode-${server.mode}"></use></svg>${modeText(server)}${server.locked && markup`<span class="srv-locked">${LOCK}Password</span>`}</span>`;
   const country = markup`<span class="srv-country" data-slot="country">${flag(server.country)}</span>`;
   const bar = markup`<span class="srv-bar" aria-hidden="true"><i style="width: ${fill(server)}%"></i></span>`;
-  const play = inBrowser(server) && playLink(server, "button primary small srv-button");
+  const play =
+    inBrowser(server) &&
+    playLink(server, server.locked ? "button small srv-button" : "button primary small srv-button");
   const cells = [
     markup`<td class="srv-name"><span class="srv-identity">${country}<strong>${server.name}</strong>${mode}</span></td>`,
     markup`<td class="srv-map"><span>${mapThumb(server)}<span>${server.map}</span></span></td>`,
@@ -92,7 +101,7 @@ function playingRow(server: Server, label: string, more: string): Html {
   const action = inBrowser(server)
     ? playLink(server, "now-play")
     : markup`<a class="now-play" href="${more}">Details<span class="sr-only"> of ${server.name}</span></a>`;
-  const text = markup`<span><b>${server.name}</b><small>${label} · ${playersText(server)}</small></span>`;
+  const text = markup`<span><b>${server.name}</b><small>${label} · ${playersText(server)}${server.locked && " · Password"}</small></span>`;
   return markup`<li class="now-row"><img src="${thumbSrc(artOf(server))}" alt="" width="44" height="44" loading="lazy">${text}${action}</li>`;
 }
 

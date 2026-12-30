@@ -81,6 +81,9 @@ const services = {
     .optional(),
 };
 
+/** Players need a password to join. Only such a server says it; the password itself never goes to the registry. */
+const Locked = z.literal(true).optional().catch(undefined);
+
 /** POST /api/servers. The address is the one the request came from; only the port is the server's to say. */
 export const RegisterRequest = z
   .object({
@@ -125,6 +128,7 @@ export const StatusReply = z.object({
   game: ListedGame.default("cs16"),
   mode: ReportedGameMode,
   edition: Edition.optional().catch(undefined),
+  locked: Locked,
   version: z.string().max(32),
 });
 export type StatusReply = z.infer<typeof StatusReply>;
@@ -143,6 +147,7 @@ export const ListedServer = z.object({
   bots: z.int(),
   slots: z.int(),
   mode: ListedMode,
+  locked: Locked,
   version: z.string(),
   /** When it registered. */
   since: z.number(),

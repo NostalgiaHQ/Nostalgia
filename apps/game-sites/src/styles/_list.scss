@@ -186,6 +186,26 @@ td {
     white-space: nowrap;
   }
 
+  // The lock beside the name stands in for the label where the Mode column is hidden.
+  .srv-lock {
+    display: none;
+    width: 14px;
+    height: 14px;
+    margin-inline-end: 7px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    vertical-align: -2px;
+  }
+
+  .locked {
+    margin-inline-start: 9px;
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    color: var(--a);
+    font-size: 0.86em;
+  }
+
   &.players {
     font-variant-numeric: tabular-nums;
     text-align: end;
@@ -381,6 +401,10 @@ tbody tr {
   .hud,
   .bar .plain {
     display: none;
+  }
+
+  td .srv-lock {
+    display: inline;
   }
 
   th button {

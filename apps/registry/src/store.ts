@@ -42,6 +42,8 @@ export type Row = {
   /** One of its game's modes. After a rollback the table can hold one this code doesn't know. */
   mode: string;
   edition: string | null;
+  /** 1 for a server with a password. */
+  locked: number;
   version: string;
   registered_at: number;
   ok_at: number;
@@ -82,13 +84,13 @@ export async function upsert(db: Db, r: Registration): Promise<string> {
   const row = await db
     .prepare(
       `INSERT INTO servers (id, ip, port, token_hash, country, name, map, players, bots, slots, mode, version,
-         registered_at, ok_at, checked_at, service_port, fingerprints, game, edition, failures)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+         registered_at, ok_at, checked_at, service_port, fingerprints, game, edition, locked, failures)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
        ON CONFLICT (ip, port) DO UPDATE SET token_hash = excluded.token_hash, country = excluded.country,
          name = excluded.name, map = excluded.map, players = excluded.players, bots = excluded.bots,
          slots = excluded.slots, mode = excluded.mode, version = excluded.version, ok_at = excluded.ok_at,
          checked_at = excluded.checked_at, service_port=excluded.service_port, fingerprints=excluded.fingerprints,
-         game = excluded.game, edition = excluded.edition, failures = 0
+         game = excluded.game, edition = excluded.edition, locked = excluded.locked, failures = 0
        RETURNING id`,
     )
     .bind(
@@ -111,6 +113,7 @@ export async function upsert(db: Db, r: Registration): Promise<string> {
       s.fingerprints ? JSON.stringify(s.fingerprints) : null,
       s.game,
       s.edition ?? null,
+      s.locked ? 1 : 0,
     )
     .first<{ id: string }>();
   if (!row) throw Error("The server was not saved.");
@@ -166,6 +169,7 @@ export async function listVisible(db: Db, now: number): Promise<ListedGameServer
       bots: row.bots,
       slots: row.slots,
       ...game,
+      ...(row.locked ? { locked: true as const } : {}),
       version: row.version,
       since: row.registered_at,
       checkedAt: row.ok_at,
@@ -185,10 +189,24 @@ export async function due(db: Db, now: number, limit: number): Promise<Row[]> {
 export const recordOk = (db: Db, id: string, s: StatusReply, now: number): Statement =>
   db
     .prepare(
-      `UPDATE servers SET name = ?, map = ?, players = ?, bots = ?, slots = ?, game = ?, mode = ?, edition = ?,
+      `UPDATE servers SET name = ?, map = ?, players = ?, bots = ?, slots = ?, game = ?, mode = ?, edition = ?, locked = ?,
          version = ?, ok_at = ?, checked_at = ?, failures = 0 WHERE id = ?`,
     )
-    .bind(s.name, s.map, s.players, s.bots, s.slots, s.game, s.mode, s.edition ?? null, s.version, now, now, id);
+    .bind(
+      s.name,
+      s.map,
+      s.players,
+      s.bots,
+      s.slots,
+      s.game,
+      s.mode,
+      s.edition ?? null,
+      s.locked ? 1 : 0,
+      s.version,
+      now,
+      now,
+      id,
+    );
 
 export const recordFailure = (db: Db, id: string, now: number): Statement =>
   db.prepare("UPDATE servers SET checked_at = ?, failures = failures + 1 WHERE id = ?").bind(now, id);

@@ -53,6 +53,16 @@ describe("a row of the Servers page", () => {
     expect(crossfire).toContain("#mode-hltdm");
   });
 
+  it("marks a server with a password, and has its button ask for it", () => {
+    const locked = row({ locked: true });
+    expect(locked).toContain("Password</span>");
+    expect(locked).toMatch(/password<\/span><span class="sr-only"> on Friday Night/);
+    expect(locked).not.toContain(">Play<");
+    expect(row()).not.toMatch(/password/i);
+    const playing = panel([server({ locked: true })], "all");
+    expect(playing).toContain("10 + 2 bots / 22 · Password");
+  });
+
   it("puts a map without a picture on a name tile", () => {
     expect(row()).toContain('<img class="srv-thumb" src="/maps/');
     expect(row({ map: "zm_unheard_of" })).toContain("srv-tile");
