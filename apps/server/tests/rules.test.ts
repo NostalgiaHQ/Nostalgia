@@ -148,6 +148,7 @@ test('server.cfg holds the rules, so each new map keeps them', t => {
   writeConfig(root, {
     name: 'Rules',
     listed: false,
+    joinPassword: '',
     rules: { ...defaultRules(), allTalk: true, startMoney: 16000 }
   })
   const config = fs.readFileSync(path.join(root, 'cstrike/server.cfg'), 'utf8').split('\n')
@@ -162,7 +163,7 @@ test('players from one address all join, however many load at once', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-joins-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'cstrike'))
-  writeConfig(root, { name: 'Joins', listed: true, rules: defaultRules() })
+  writeConfig(root, { name: 'Joins', listed: true, joinPassword: '', rules: defaultRules() })
   const config = fs.readFileSync(path.join(root, 'cstrike/server.cfg'), 'utf8').split('\n')
   assert.ok(config.includes('sv_connect_max_per_ip 0'), 'a new map keeps it off')
 })

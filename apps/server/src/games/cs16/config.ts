@@ -28,6 +28,7 @@ export function defaults(mode: GameMode = 'classic'): Cs16Settings {
     port: cs16.port,
     lan: false,
     listed: false,
+    joinPassword: '',
     folder: '',
     rotate: false,
     amxx,

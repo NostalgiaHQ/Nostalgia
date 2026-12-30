@@ -13,10 +13,11 @@ import { notify } from '../notify.ts'
 import { savingNote } from '../settings-view.ts'
 import { onSelect } from '../nav.ts'
 import { type AppData, apply, current } from '../store.ts'
-import { accessNote, accessOf, isActive, isBusy, networkOf } from '../view.ts'
+import { accessNote, accessOf, isActive, isBusy, networkOf, passwordNote } from '../view.ts'
 import * as game from './game.ts'
 import * as botRows from './bots.ts'
 import * as hldmRuleRows from './hldm-rules.ts'
+import * as joinPassword from './join-password.ts'
 import * as limitRows from './limits.ts'
 import * as playerFilesChoice from './player-files.ts'
 import { fillMaps } from '../map-select.ts'
@@ -31,6 +32,7 @@ const fields: Record<string, string[]> = {
   mapChoice: ['map'],
   maxPlayers: ['slots'],
   port: ['port'],
+  joinPassword: ['joinPassword'],
   access: ['lan', 'listed']
 }
 /** The host's edits so far, so a save that finishes late doesn't refill over newer ones. */
@@ -81,6 +83,9 @@ function fill(keep = false): void {
   set('port', () => {
     input('port').value = String(settings.port)
   })
+  set('joinPassword', () => {
+    input('joinPassword').value = settings.joinPassword
+  })
   set('lan', () => {
     choice('access').value = accessOf(settings)
   })
@@ -120,7 +125,8 @@ function showNote(): void {
     choice('access').value,
     input('port').valueAsNumber || current().settings.port,
     gameOf(current().settings),
-    current().servicePort
+    current().servicePort,
+    input('joinPassword').value !== ''
   )
   $('#warning').textContent = note ?? ''
   $('#warning').hidden = !note
@@ -218,6 +224,7 @@ export function init(): void {
   limitRows.init(changeLimits)
   hldmRuleRows.init(changeHldmRules)
   playerFilesChoice.init(changePlayerFiles)
+  joinPassword.init()
   fill()
   $('#settings').addEventListener('input', event => {
     // The Admins section's fields belong to a form of their own.
@@ -226,7 +233,7 @@ export function init(): void {
     edits++
     for (const key of keys) edited.set(key, edits)
     if (keys.includes('slots')) drawGame(current())
-    if (keys.includes('lan') || keys.includes('port')) showNote()
+    if (keys.includes('lan') || keys.includes('port') || keys.includes('joinPassword')) showNote()
   })
   on(
     '#installBots',
@@ -255,6 +262,7 @@ export function init(): void {
         map: choice('mapChoice').value,
         slots: input('maxPlayers').valueAsNumber,
         port: input('port').valueAsNumber,
+        joinPassword: input('joinPassword').value.trim(),
         ...networkOf(choice('access').value)
       }
       const form = formSettings(saved, common)
@@ -281,6 +289,7 @@ export function init(): void {
 /** Forgets the host's unsaved edits: the page shows another server now. */
 export function reset(): void {
   edited.clear()
+  joinPassword.show(false)
   showError()
 }
 
@@ -290,6 +299,9 @@ export function render(data: AppData): void {
   fill(true)
   for (const id of startup) $<HTMLInputElement | HTMLSelectElement>('#' + id).disabled = active || busy === 'engine'
   $('#live').hidden = !active
+  const note = passwordNote(data.settings.game, data.state)
+  $('#joinPasswordNote').textContent = note ?? ''
+  $('#joinPasswordNote').hidden = !note
   $('#generalMode').textContent = `Mode: ${modeInfo(modeOf(data.settings)).name}`
   for (const button of $$<HTMLButtonElement>('#settings > .actions button')) button.disabled = !!busy
   if (isBusy(data.state.status)) $<HTMLButtonElement>('#save').disabled = true

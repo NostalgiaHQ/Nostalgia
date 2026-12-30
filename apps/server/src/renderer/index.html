@@ -31,6 +31,8 @@
     <symbol id="i-sun" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4 3.5 2.5L16 12l4.5 4"/></symbol>
     <symbol id="i-disc" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="11" rx="4"/><path d="M8 11v3m-1.5-1.5h3M15 11.5h.01M17 13.5h.01"/></symbol>
     <symbol id="i-net" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5.5 5 11.5 0 17-5-5.5-5-11.5 0-17"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
     <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 4.5h16M12 20V9.5m-4 4 4-4 4 4"/></symbol>
@@ -87,6 +89,7 @@
         <p class="reach">
           <button class="address" id="address" type="button" title="Copy server address"><span class="mono"></span><svg><use href="#i-copy"/></svg></button>
           <span id="networkType"></span>
+          <span class="locked" id="lockedLine" hidden><svg><use href="#i-lock"/></svg>Only players with the password can join</span>
           <span id="listing" role="status" hidden></span>
         </p>
       </section>
@@ -167,13 +170,14 @@
 
             <form class="panel" id="settings" hidden>
               <div class="game-page" id="general" role="tabpanel" aria-label="General">
-                <p class="note" id="live" hidden>The server is running. You can rename it now. Stop it to change its map, players, network or port.</p>
+                <p class="note" id="live" hidden>The server is running. You can rename it and change its password now. Stop it to change its map, players, network or port.</p>
                 <div class="group rows">
                   <label class="setting"><span class="name">Name</span><input class="field" id="serverName" required maxlength="48" autocomplete="off" spellcheck="false"></label>
                   <div class="setting"><span class="name" id="generalMode">Mode</span><button class="btn" id="changeMode" type="button" aria-haspopup="dialog">Change</button></div>
                   <label class="setting"><span class="name">Starting map</span><select class="field mono" id="mapChoice"></select></label>
                   <label class="setting"><span class="name">Most players</span><input class="field short" id="maxPlayers" type="number" min="2" max="32" required></label>
                   <label class="setting" id="accessRow"><span class="name">Who can join<small id="warning" hidden></small></span><select class="field" id="access"><option value="local">This computer only</option><option value="lan">Local network (LAN)</option><option value="internet">Internet, listed publicly</option></select></label>
+                  <div class="setting"><label class="name" for="joinPassword">Password<small>Players type it to join. Leave it empty to let anyone in.</small><small id="joinPasswordNote" hidden></small></label><span class="secret"><input class="field mono" id="joinPassword" type="password" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="None"><button class="btn" id="showJoinPassword" type="button" aria-pressed="false"><svg><use href="#i-eye"/></svg></button><button class="btn" id="makeJoinPassword" type="button" aria-label="Make a random password" title="Make a random password"><svg><use href="#i-dice"/></svg></button></span></div>
                   <label class="setting"><span class="name">UDP port</span><input class="field short" id="port" type="number" min="1024" max="65535" required></label>
                 </div>
                 <div data-game="quake3" hidden>

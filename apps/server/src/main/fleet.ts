@@ -107,10 +107,11 @@ export function parseDraft(input: unknown): ServerDraft {
 
 /**
  * A new server's settings: the defaults, or another server's rules, bots and maps, with the host's choices. Maps the
- * chosen mode doesn't offer give way to its own (validate).
+ * chosen mode doesn't offer give way to its own (validate). The other server's password stays its own.
  */
 export function newSettings(base: Settings, draft: ServerDraft, pack: string | null = null): Settings {
-  return validate({ ...withMode(base, draft.mode), name: draft.name, port: draft.port, slots: draft.slots }, pack)
+  const { name, port, slots } = draft
+  return validate({ ...withMode(base, draft.mode), name, port, slots, joinPassword: '' }, pack)
 }
 
 /** A server's settings with the host's new name, mode, port and players. Everything else stays. */
@@ -138,6 +139,7 @@ export function summary(id: number, controller: Controller): FleetServer {
     players: online ? (state.players ?? 0) : 0,
     bots: online ? (state.bots ?? 0) : 0,
     ...(state.status === 'Failed' && state.error ? { error: state.error } : {}),
+    ...(settings.joinPassword ? { locked: true as const } : {}),
     listed: online && controller.listing()?.status === 'listed',
     ready: controller.installed() && driverOf(settings.game).hasData(settings.folder),
     ...(controller.installing() ? { installing: true as const } : {}),

@@ -55,7 +55,10 @@ async function checkListener() {
   const dir = path.resolve(import.meta.dirname, '../dist/direct')
   const arena = { folder: dir, root: dir, edition: null, playerFiles: 'server' } as const
   let sites: PlaySites = [
-    { gamePort: 27015, site: { game: 'cs16', folders: { dir, mod: 'cstrike', game: dir, server: dir }, server: null } }
+    {
+      gamePort: 27015,
+      site: { game: 'cs16', folders: { dir, mod: 'cstrike', game: dir, server: dir }, server: null, joinPassword: '' }
+    }
   ]
   const listener = await desktopPlay(
     dir,
@@ -68,7 +71,7 @@ async function checkListener() {
   try {
     assert.ok(listener.alive)
     // Servers of either game come and go while it runs.
-    sites = [...sites, { gamePort: 27960, site: { game: 'quake3', where: arena, server: null } }]
+    sites = [...sites, { gamePort: 27960, site: { game: 'quake3', where: arena, server: null, joinPassword: '' } }]
     listener.update()
     sites = sites.slice(1)
     listener.update()

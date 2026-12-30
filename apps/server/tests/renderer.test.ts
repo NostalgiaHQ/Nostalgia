@@ -41,6 +41,7 @@ import {
   nextMap,
   pageAddress,
   pageTitle,
+  passwordNote,
   playButton,
   pluginHint,
   settingsHint,
@@ -757,6 +758,7 @@ test('the Network choice turns into the LAN and listing settings and back, with 
   assert.deepEqual(networkOf('internet'), { lan: true, listed: true })
   assert.deepEqual(networkOf('local'), { lan: false, listed: false })
   assert.equal(accessNote('local', 27015, GAMES.cs16), undefined)
+  assert.match(accessNote('internet', 27015, GAMES.cs16, 27023, true) ?? '', /lets anyone with the password join/)
   assert.match(accessNote('lan', 27015, GAMES.cs16) ?? '', /all IPv4 interfaces/)
   assert.match(
     accessNote('internet', 27016, GAMES.cs16) ?? '',
@@ -851,4 +853,12 @@ test('each server is asked whether it has a play page, once: one game has it and
   offline = false
   assert.equal(await has('/servers/3/'), false)
   assert.equal(asked.filter(url => url === '/servers/3/play/').length, 2)
+})
+
+test('a host is told what a new password does to those who are playing', () => {
+  assert.match(passwordNote('cs16', online) ?? '', /stay/)
+  assert.match(passwordNote('hldm', online) ?? '', /stay/)
+  assert.match(passwordNote('quake3', online) ?? '', /leave when the map changes/)
+  assert.equal(passwordNote('quake3', { ...online, players: 0 }), undefined)
+  assert.equal(passwordNote('cs16', { status: 'Offline', players: 3 }), undefined)
 })

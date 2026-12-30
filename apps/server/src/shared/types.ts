@@ -22,6 +22,8 @@ export type CommonSettings = {
   lan: boolean
   /** Open to players on the internet, and on the lists the game's servers go on. Needs `lan`. */
   listed: boolean
+  /** What players type to join, or '' for a server anyone can join. */
+  joinPassword: string
   folder: string
   rotate: boolean
   pool: PoolEntry[]
@@ -385,6 +387,8 @@ export type FleetServer = {
   bots: number
   /** Why it failed, when it did. */
   error?: string
+  /** Players need its password to join. */
+  locked?: true
   /** On the site's list now. */
   listed: boolean
   /** Its engine and the game data are in place, so it can start. */

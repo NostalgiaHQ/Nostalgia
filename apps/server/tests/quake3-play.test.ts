@@ -54,7 +54,8 @@ const SERVER: Quake3PlayServer = {
   slots: 8,
   port: 27960,
   edition: 'demo',
-  ownFiles: false
+  ownFiles: false,
+  locked: false
 }
 
 test('the play page joins a server only while it is online, and is told what the server says of itself', () => {
@@ -71,7 +72,8 @@ test('the play page joins a server only while it is online, and is told what the
     slots: 8,
     port: 27961,
     edition: 'full',
-    ownFiles: false
+    ownFiles: false,
+    locked: false
   })
   const answered = { status: 'Online', name: 'Live name', map: 'q3dm1', players: 3, slots: 6 } as const
   assert.deepEqual(playServer({ state: answered, settings, edition: 'demo' }), {
@@ -83,7 +85,8 @@ test('the play page joins a server only while it is online, and is told what the
     slots: 6,
     port: 27961,
     edition: 'demo',
-    ownFiles: false
+    ownFiles: false,
+    locked: false
   })
 })
 

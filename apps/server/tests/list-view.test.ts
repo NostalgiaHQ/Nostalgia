@@ -55,6 +55,7 @@ test('a server in the dock says its state in words, for a screen reader and as i
   assert.equal(dockLabel(server(1, { status: 'Online', players: 14 })), 'Server 1, online, 14 of 22 players')
   assert.equal(dockLabel(server(2)), 'Server 2, offline')
   assert.equal(dockLabel(server(3, { status: 'Failed' })), 'Server 3, failed')
+  assert.equal(dockLabel(server(4, { locked: true })), 'Server 4, offline, with a password')
 })
 
 test('the arrows go from one server to the next, round the ends', () => {

@@ -138,11 +138,13 @@ function play(id: number): PlayHost | undefined {
   const host =
     controller.settings().game === 'quake3' ? quake3Play(id, controller) : goldSrcPlay(id, controller, folder)
   // The page asks for a ticket as it joins: the game's packets then go over the WebTransport bridge, whatever the game.
-  if (host)
+  if (host) {
     host.connect = origin => {
       const { state, run } = controller.server
       return state.status === 'Online' && run ? services.localPlay(run.settings.port, origin) : undefined
     }
+    host.joinCheck = controller.joinCheck
+  }
   plays.set(id, { folder, host })
   return host
 }

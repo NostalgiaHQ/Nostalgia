@@ -3,6 +3,7 @@
 import path from 'node:path'
 import { type ConsoleKind, consoleKind } from '../../main/console.ts'
 import { build } from '../../main/runtime.ts'
+import { READ_PASSWORD, writePassword } from '../password-file.ts'
 import type { CommonSettings } from '../../shared/types.ts'
 import type { Mod } from './query.ts'
 
@@ -23,9 +24,14 @@ export const networkCvars = (listed: boolean): string[] => [
  */
 export const JOINS_PER_ADDRESS = 0
 
+/** Gives the server in the game folder `folder` what players type to join; '' lets anyone in. */
+export const writeJoinPassword = (folder: string, joinPassword: string): void =>
+  writePassword(folder, `sv_password "${joinPassword}"`)
+
 /** The lines of server.cfg every GoldSrc game's server has. */
 export const commonConfig = ({ name, listed }: Pick<CommonSettings, 'name' | 'listed'>): string[] => [
   `hostname "${name}"`,
+  READ_PASSWORD,
   ...networkCvars(listed),
   'sv_cheats 0',
   'sv_aim 0',

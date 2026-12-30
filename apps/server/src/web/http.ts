@@ -6,6 +6,7 @@ import type { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
+import { answerJoinCheck } from '../main/join-check.ts'
 import { playOrigin } from '../main/local-play.ts'
 import { channels, fleetChannels, secretChannels, type UploadPart } from '../shared/types.ts'
 import type { Channel } from '../main/controller.ts'
@@ -321,6 +322,14 @@ export function createWebServer(
       if (!origin || !playOrigin(origin) || !sameOrigin(req.headers)) return text(res, 403, 'Forbidden')
       const endpoint = scope.play.connect?.(origin)
       return endpoint ? json(res, 200, endpoint) : text(res, 503, 'Web play is unavailable')
+    }
+    if (scope.play?.joinCheck && pathname === '/play/join-password') {
+      if (!sameOrigin(req.headers)) return json(res, 403, { error: "Calls come from this server's own page." })
+      answerJoinCheck(req, scope.play.joinCheck).then(
+        answer => json(res, answer.code, answer.body),
+        () => res.destroy()
+      )
+      return
     }
     if (req.method === 'GET' || req.method === 'HEAD') {
       if (scope.play && pathname === '/play') return redirect(res, 'play/')

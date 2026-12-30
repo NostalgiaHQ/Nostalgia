@@ -187,8 +187,10 @@ const arena: SiteState = {
     slots: 8,
     port: 27960,
     edition: 'demo',
-    ownFiles: false
-  }
+    ownFiles: false,
+    locked: false
+  },
+  joinPassword: ''
 }
 
 test("a game's answers follow what its server says of itself", async () => {
@@ -277,7 +279,8 @@ test('two game routes share a live QUIC listener, rotate together and detach ind
       () => ({
         game: 'cs16',
         folders: { dir: import.meta.dirname, mod: 'cstrike', game: '', server: '' },
-        server: { ...state, mode: 'classic' }
+        server: { ...state, mode: 'classic', locked: false },
+        joinPassword: ''
       }),
       changed,
       true

@@ -309,6 +309,22 @@
   color: var(--text-2);
   font-size: 13px;
 
+  .locked {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+
+    &[hidden] {
+      display: none;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
   .address {
     display: inline-flex;
     align-items: center;

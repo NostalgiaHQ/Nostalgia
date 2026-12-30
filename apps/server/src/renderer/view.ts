@@ -2,6 +2,7 @@
 // Kept free of the DOM so the rules are unit tested (tests/renderer.test.ts).
 import type { AdvertPictureInfo, Listing, Progress, ServerState, ServerStatus, Settings } from '../shared/types.ts'
 import type { Game } from '../games/game.ts'
+import type { GameId } from '../shared/games.ts'
 import { countdown } from './format.ts'
 
 /** Running in any form: starting, online, not answering or stopping. */
@@ -158,17 +159,29 @@ export function listingView(
   return { text: listing.text, problem: listing.status === 'problem' }
 }
 
+/** What a new password does to the people who are playing, while there are any. */
+export function passwordNote(
+  game: GameId,
+  { status, players = 0 }: Pick<ServerState, 'status' | 'players'>
+): string | undefined {
+  if (status !== 'Online' || !players) return undefined
+  return game === 'quake3'
+    ? 'Players who are on without it have to leave when the map changes.'
+    : 'Players who are already on stay.'
+}
+
 /** The note under the Network choice: what opening the server up means. */
 export function accessNote(
   access: string,
   port: number,
   { publicList }: Pick<Game, 'publicList'>,
-  services = 27023
+  services = 27023,
+  locked = false
 ): string | undefined {
   if (access === 'lan') return 'LAN opens the port on all IPv4 interfaces. Use it only on a network you trust.'
   if (access === 'internet') {
     return (
-      `Puts the server on Nostalgia's server list${publicList ? ` and ${publicList}` : ''}, and lets anyone join. Players on the internet ` +
+      `Puts the server on Nostalgia's server list${publicList ? ` and ${publicList}` : ''}, and lets anyone ${locked ? 'with the password ' : ''}join. Players on the internet ` +
       `need UDP port ${port} for gameplay and port ${services} on TCP and UDP for listings, downloads and web play.`
     )
   }

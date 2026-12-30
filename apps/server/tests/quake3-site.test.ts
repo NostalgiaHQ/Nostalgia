@@ -17,7 +17,8 @@ const SERVER: Quake3PlayServer = {
   slots: 8,
   port: 27960,
   edition: 'demo',
-  ownFiles: false
+  ownFiles: false,
+  locked: false
 }
 
 /** A server with one pack that holds `data`. */

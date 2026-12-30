@@ -5,7 +5,7 @@ import type { WebTransportSession } from '@fails-components/webtransport'
 import type { localAccess } from './local-play.ts'
 import type { Content } from './web-content.ts'
 import type { Identity } from './certificate.ts'
-import { isOwnAddress } from '../games/goldsrc/local-host.ts'
+import { addressOf, isOwnAddress } from '../games/goldsrc/local-host.ts'
 import { createLinkLimits, tokenBucket } from '../../../play/src/server/limits.ts'
 import { assembler, fragments } from '../../../../packages/protocol/src/webPackets.ts'
 import { CLIENT_ORIGIN } from '../../../../packages/protocol/src/webPlay.ts'
@@ -88,9 +88,9 @@ export async function sendFile(
   }
 }
 
-async function serve(reply: Content, writer: FileWriter, path: string, progress: () => void) {
+async function serve(reply: Content, writer: FileWriter, path: string, progress: () => void, address: string) {
   const url = new URL('/' + path, 'http://local')
-  const result = await reply(url.pathname.slice(1), url.search)
+  const result = await reply(url.pathname.slice(1), url.search, address)
   if (result.kind === 'missing') {
     await writer.write(lengthPrefix(MISSING))
   } else if (result.kind === 'file') {
@@ -103,7 +103,13 @@ async function serve(reply: Content, writer: FileWriter, path: string, progress:
   }
 }
 
-async function downloads(session: WebTransportSession, reply: Content, transfer: Transfer, pace: Pace) {
+async function downloads(
+  session: WebTransportSession,
+  reply: Content,
+  transfer: Transfer,
+  pace: Pace,
+  address: string
+) {
   const receive = requestReceiver()
   const lanes = await Promise.all(
     Array.from({ length: LANES }, async (_, index) => {
@@ -129,7 +135,7 @@ async function downloads(session: WebTransportSession, reply: Content, transfer:
       .then(() =>
         transfer(async progress => {
           if (session.state === 'connected') {
-            await Promise.race([session.closed, serve(reply, lane.writer, request.path, progress)])
+            await Promise.race([session.closed, serve(reply, lane.writer, request.path, progress, address)])
           }
         })
       )
@@ -149,7 +155,8 @@ export async function play(
   game: Game
 ) {
   // A local page already serves its content. Only public site sessions need file streams.
-  const download = reply && (await downloads(session, reply, transfer, pace))
+  const { peerAddress } = session as WebTransportSession & { peerAddress?: string }
+  const download = reply && (await downloads(session, reply, transfer, pace, addressOf(peerAddress) ?? 'unknown'))
   const udp = createSocket('udp4')
   let sent = 0
   const unpack = assembler()
@@ -179,7 +186,6 @@ export async function play(
     // The game must know this port is a web player's before it sees a packet from it: from 127.0.0.1, it would
     // otherwise take them for the host's own computer. If it can't be told, the session is refused.
     if (game.link) {
-      const { peerAddress } = session as WebTransportSession & { peerAddress?: string }
       unlink = game.link(udp.address().port, !!game.own && isOwnAddress(peerAddress, game.own()))
     }
     void session.closed.then(release, release)
