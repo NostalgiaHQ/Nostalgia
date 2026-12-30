@@ -65,6 +65,12 @@ Half-Life Deathmatch servers run Ultimate Sounds, Vote kick and Admins, and you 
 High ping kicker. The other plugins and the game modes above are Counter-Strike's. On Half-Life anyone in the game with
 5 kills can start a vote kick, alive or dead, and everyone on the server votes.
 
+## Day of Defeat servers
+
+Day of Defeat servers run the same plugins as Half-Life's. Admins move players between the Allies and the Axis, and the
+announcer calls out kills with a knife, a spade or a bayonet. Anyone with 5 kills can ask their own team to vote a
+teammate off, alive or dead.
+
 ## Vote kick
 
 On Counter-Strike, start one while dead from `/votekick` in chat or `votekick` in the console. You need 5 kills, and may start one vote

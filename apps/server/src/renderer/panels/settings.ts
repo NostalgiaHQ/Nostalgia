@@ -124,6 +124,9 @@ function fill(keep = false): void {
     set('rules', () => {
       dodRules = settings.rules
     })
+    set('bots', () => {
+      plainBots = settings.bots
+    })
   }
   showNote()
 }
@@ -157,6 +160,7 @@ function drawGame(data: AppData): void {
     botRows.render(data, { bots: plainBots, slots: slots() }, false)
   } else if (data.game === 'dod') {
     dodRuleRows.render(data, dodRules)
+    botRows.render(data, { bots: plainBots, slots: slots() }, false)
   } else {
     limitRows.render(data, limits)
     playerFilesChoice.render(data, playerFiles)
@@ -200,7 +204,7 @@ function changeDodRules({ classes, ...patch }: dodRuleRows.DodChange): void {
 function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'game'>>): Settings {
   if (saved.game === 'cs16') return { ...saved, ...common, rules, bots }
   if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules, bots: plainBots }
-  if (saved.game === 'dod') return { ...saved, ...common, rules: dodRules }
+  if (saved.game === 'dod') return { ...saved, ...common, rules: dodRules, bots: plainBots }
   return { ...saved, ...common, limits, playerFiles, bots: plainBots }
 }
 

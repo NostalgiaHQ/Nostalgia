@@ -3,6 +3,7 @@
 //   npm run build:amxx                  the bundle with its checks (Apple Silicon or Linux x64)
 //   NOSTALGIA_ENGINE or .cache/dev-server/engine   an installed engine (npm run dev:server installs one)
 //   GAME_DATA_DIR or server-data        the folder holding valve/ and cstrike/
+//   DOD_DATA_DIR or that folder         the one holding valve/ and dod/, for the Day of Defeat checks
 // The engine is copied to a temporary folder, so a running dev server is not touched. Set CHECK_LOG to a file path
 // to keep the whole server log (each game mode's server goes to the same path with its own ending, such as
 // .zombie-infection), and CHECK_CONSOLE=xrcon to read the server's output the Windows way (from the engine's log) on
@@ -19,6 +20,10 @@ import { bundleName } from '../src/games/goldsrc/amxx.ts'
 import { defaults } from '../src/main/config.ts'
 import { type ConsoleKind, consoleKind, logFile, tailLines } from '../src/main/console.ts'
 import { plan } from '../src/games/cs16/launch.ts'
+import { defaults as dodDefaults } from '../src/games/dod/config.ts'
+import { hasGameData as hasDod } from '../src/games/dod/game-folder.ts'
+import { plan as planDod } from '../src/games/dod/launch.ts'
+import { catalog as dodCatalog } from '../src/games/dod/plugins.ts'
 import type { Launch } from '../src/games/driver.ts'
 import type { Mod } from '../src/games/goldsrc/query.ts'
 import { defaults as hldmDefaults } from '../src/games/hldm/config.ts'
@@ -35,6 +40,7 @@ const ENGINE = path.resolve(
   process.env.NOSTALGIA_ENGINE ?? path.join(SERVER_APP, '..', '..', '.cache', 'dev-server', 'engine')
 )
 const GAME = path.resolve(process.env.GAME_DATA_DIR ?? path.join(SERVER_APP, 'server-data'))
+const DOD = path.resolve(process.env.DOD_DATA_DIR ?? GAME)
 const PORT = Number(process.env.CHECK_PORT ?? 27190)
 const TIMEOUT = 60_000
 const editorCheck = 'check_advert_editor.amxx'
@@ -469,6 +475,38 @@ test(
     )
     if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.halflife-ctf`, run.log)
     assertChecks(run, modeProblems(run.log, 'Capture the Flag', '[Nostalgia] Capture the Flag ready'))
+  }
+)
+
+const skipDod = skip || (hasDod(DOD) ? false : `Day of Defeat's files at ${DOD}`)
+
+test(
+  "AMX Mod X's hooks and natives reach Day of Defeat's own library in a headless server",
+  { skip: skipDod, timeout: TIMEOUT + 15_000 },
+  async () => {
+    const run = await runGame(
+      'dod',
+      root => planDod({ ...dodDefaults(), map: 'dod_anzio', slots: 4, port: PORT, folder: DOD }, root, BUNDLE),
+      path.join(CHECKS, 'dayofdefeat')
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.dayofdefeat`, run.log)
+    assertChecks(run)
+  }
+)
+
+test(
+  "Nostalgia Server's plugins run a Day of Defeat match: admins, teams, a vote kick, the announcer and a new game",
+  { skip: skipDod, timeout: TIMEOUT + 15_000 },
+  async () => {
+    const made = dodDefaults()
+    const amxx = { ...made.amxx, plugins: dodCatalog.map(plugin => plugin.id) }
+    const run = await runGame(
+      'dod',
+      root => planDod({ ...made, amxx, map: 'dod_anzio', slots: 6, port: PORT, folder: DOD }, root, BUNDLE),
+      path.join(CHECKS, 'dayofdefeat_plugins')
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.dayofdefeat-plugins`, run.log)
+    assertChecks(run, modeProblems(run.log, 'The admin plugin', '[Nostalgia] Admins ready'))
   }
 )
 

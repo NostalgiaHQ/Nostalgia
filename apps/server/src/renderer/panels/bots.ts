@@ -1,5 +1,5 @@
-// The Bots section: Counter-Strike's YaPB, Quake III Arena's own and Half-Life Deathmatch's jk_botti. Its controls
-// are built once, then set from the settings form's draft on every render. A change goes back to that draft.
+// The Bots section: YaPB in Counter-Strike and Day of Defeat, Quake III Arena's own and Half-Life Deathmatch's jk_botti.
+// Its controls are built once, then set from the settings form's draft on every render. A change goes back to that draft.
 import { botApplies } from '../../games/cs16/options.ts'
 import type { Bots } from '../../games/cs16/settings.ts'
 import { fillLimit, skills } from '../../games/bots.ts'
@@ -17,13 +17,13 @@ import {
 } from '../controls.ts'
 import { botLimit } from '../../games/quake3/bots.ts'
 import { $, element } from '../dom.ts'
-import { botSentence, botsBlocked, hldmBotsBlocked, slotCells, whenLabel } from '../settings-view.ts'
+import { botSentence, botsBlocked, bundledBotsBlocked, slotCells, whenLabel } from '../settings-view.ts'
 import type { GameData } from '../store.ts'
 import { isActive } from '../view.ts'
 
 /** The bots being edited, saved values with the host's unsaved changes on top, and the slots the form holds. */
 export type Draft = { bots: BotSettings | Bots; slots: number }
-type Data = GameData<'cs16'> | GameData<'quake3'> | GameData<'hldm'>
+type Data = GameData<'cs16'> | GameData<'quake3'> | GameData<'hldm'> | GameData<'dod'>
 /** `most` is the most players bots fill this server to. */
 type View = { data: Data; draft: Draft; most: number; running: boolean; blocked: string | undefined }
 
@@ -37,13 +37,18 @@ function add(row: Row, update: (view: View) => void, className?: string): void {
 }
 
 /** Quake III Arena's bots are in the game's own files, so nothing keeps them from a server that can start. */
-const blockedReason = (data: Data): string | undefined =>
-  data.game === 'cs16' ? botsBlocked(data) : data.game === 'hldm' ? hldmBotsBlocked(data) : undefined
+function blockedReason(data: Data): string | undefined {
+  if (data.game === 'cs16') return botsBlocked(data)
+  if (data.game === 'hldm') return bundledBotsBlocked(data, 'Half-Life')
+  if (data.game === 'dod') return bundledBotsBlocked(data, 'Day of Defeat')
+  return undefined
+}
 
 const PROGRAMS: Readonly<Record<Data['game'], string>> = {
   cs16: 'YaPB',
   quake3: 'The game’s own',
-  hldm: 'jk_botti'
+  hldm: 'jk_botti',
+  dod: 'YaPB'
 }
 
 const mostFor = ({ game, settings }: Data, slots: number): number =>

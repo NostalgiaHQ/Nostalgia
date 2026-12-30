@@ -10,7 +10,7 @@ import {
   amxxBlocked,
   botSentence,
   botsBlocked,
-  hldmBotsBlocked,
+  bundledBotsBlocked,
   capacityLabel,
   modeLock,
   people,
@@ -524,8 +524,8 @@ test('the Bots section explains why it is blocked: no engine, or an engine from 
   assert.match(botsBlocked({ installed: false, botsInstalled: false }) ?? '', /Install the engine/)
   assert.match(botsBlocked({ installed: true, botsInstalled: false }) ?? '', /Download YaPB/)
   assert.equal(botsBlocked({ installed: true, botsInstalled: true }), undefined)
-  assert.match(hldmBotsBlocked({ botsAvailable: false }) ?? '', /no bots for Half-Life/)
-  assert.equal(hldmBotsBlocked({ botsAvailable: true }), undefined)
+  assert.match(bundledBotsBlocked({ botsAvailable: false }, 'Half-Life') ?? '', /no bots for Half-Life/)
+  assert.equal(bundledBotsBlocked({ botsAvailable: true }, 'Half-Life'), undefined)
 })
 
 const amxxOn: AmxxState = { available: true, enabled: true, gamedataMismatch: false, plugins: [] }

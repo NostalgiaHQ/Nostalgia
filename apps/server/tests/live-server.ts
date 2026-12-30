@@ -177,7 +177,9 @@ async function checkDayOfDefeat(root: string): Promise<void> {
       name: 'Nostalgia Day of Defeat Live',
       folder: DOD,
       port: PORT,
-      map: 'dod_anzio'
+      map: 'dod_anzio',
+      // They come with the plugins, on the systems those are built for.
+      bots: { enabled: !!BUNDLE, fill: 6, skill: 4, playWhenEmpty: true }
     })
     await server.start(settings)
     const on = (map: string) =>
@@ -194,6 +196,12 @@ async function checkDayOfDefeat(root: string): Promise<void> {
         'the server runs the library this build made'
       )
     }
+    if (BUNDLE) {
+      await checkChat(server)
+      await until('the plugins to start', 20, () => server.state.amxxLoaded && !server.state.unconfirmed?.length)
+    }
+    const bots = async () => (await query(PORT, 'dod'))?.bots
+    if (settings.bots.enabled) await until("six of Day of Defeat's bots", 60, async () => (await bots()) === 6)
     await has('mp_timelimit', '25')
     await has('mp_limitaxisscopedkar', '1')
     const { classes } = settings.rules
@@ -205,6 +213,14 @@ async function checkDayOfDefeat(root: string): Promise<void> {
     server.logs.length = 0
     await has('mp_limitaxispschreck', '0')
     await has('mp_limitaxisscopedkar', '1')
+    if (settings.bots.enabled) {
+      // They come to the next map too, make room, and leave once turned off.
+      await until("Day of Defeat's bots on the next map", 60, async () => (await bots()) === 6)
+      server.configure({ ...settings, bots: { ...settings.bots, fill: 3 } })
+      await until("three of Day of Defeat's bots", 30, async () => (await bots()) === 3)
+      server.configure({ ...settings, bots: { ...settings.bots, enabled: false } })
+      await until("Day of Defeat's bots to leave", 30, async () => (await bots()) === 0)
+    }
     await stop(server, 'dod')
     console.log('Live Day of Defeat checks passed.')
   } finally {

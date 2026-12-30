@@ -12,6 +12,7 @@ export const advertId = 'nostalgia_advert'
 export const advertSprite = 'sprites/nostalgia_advert.spr'
 export const advertSpots = 'adverts/spots.ini'
 export const halfLifeSpots = 'adverts/halflife.ini'
+export const dodSpots = 'adverts/dod.ini'
 export const quake3Spots = 'adverts/quake3.ini'
 /** The plugin's file under amxmodx/configs. */
 export const advertConfig = 'nostalgia_advert.ini'

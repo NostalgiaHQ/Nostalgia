@@ -4,21 +4,37 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import type { AdvertStore } from '../src/main/advert-store.ts'
+import { advertSprite, dodSpots, spriteName } from '../src/main/advert.ts'
+import { type BotSettings, defaultBots, names } from '../src/games/bots.ts'
+import { prepare, required } from '../src/games/dod/amxx.ts'
+import { botCommands, botsAvailable } from '../src/games/dod/bots.ts'
 import { defaults, validate } from '../src/games/dod/config.ts'
 import { checkData, hasGameData, mapsIn } from '../src/games/dod/game-folder.ts'
 import { dod } from '../src/games/dod/game.ts'
-import { plan } from '../src/games/dod/launch.ts'
+import { plan, refreshConfig } from '../src/games/dod/launch.ts'
 import { library } from '../src/games/dod/library.ts'
 import { ALL_MAPS } from '../src/games/dod/maps.ts'
-import { CLASS_STEPS, formatClass, formatMinutes, ROLES, ruleCvars, stepThrough } from '../src/games/dod/options.ts'
-import { begin, changeMap, commands, configure, type DodRun, online } from '../src/games/dod/run.ts'
+import {
+  CLASS_STEPS,
+  formatClass,
+  formatMinutes,
+  ROLES,
+  ruleCvars,
+  stepThrough,
+  TEAMS
+} from '../src/games/dod/options.ts'
+import { catalog } from '../src/games/dod/plugins.ts'
+import { begin, changeMap, configure, type DodRun, heard, online } from '../src/games/dod/run.ts'
 import type { DodSettings } from '../src/games/dod/settings.ts'
 import { downloadGame } from '../src/games/dod/steam.ts'
 import { readLog } from '../src/games/goldsrc/chat.ts'
+import { library as libraryFile, libraryNames } from '../src/games/goldsrc/libraries.ts'
 import { cycleFile } from '../src/games/goldsrc/map-cycle.ts'
 import { parseInfo } from '../src/games/goldsrc/query.ts'
 import { build } from '../src/main/runtime.ts'
 import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
+import { writeSprite } from '../src/shared/sprite.ts'
 import { webMod } from '../src/web/play.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-dod-${name}-`))
@@ -37,6 +53,38 @@ function gameFolder(maps: readonly string[] = ALL_MAPS): string {
 }
 
 const settings = (extra: Partial<DodSettings> = {}): DodSettings => ({ ...defaults(), ...extra })
+
+const playing = (extra: Partial<BotSettings> = {}): BotSettings => ({ ...defaultBots(), enabled: true, ...extra })
+
+/** Whether this system has a build of AMX Mod X. */
+const supported = !!libraryNames()
+
+const picture = (width: number, height: number) =>
+  writeSprite({ width, height, frames: [new Uint8Array(width * height)], palette: new Uint8Array(768) })
+
+/** Writes what AMX Mod X needs into a bundle: files that say their own names, but for the advertisement's. */
+function fillBundle(bundle: string): void {
+  for (const file of required()) write(path.join(bundle, file), file)
+  fs.writeFileSync(path.join(bundle, advertSprite), picture(8, 4))
+  write(path.join(bundle, dodSpots), '[dod_anzio]\n1 2 3 0 90 0 256 128 90\n')
+}
+
+/** An engine folder and a bundle with everything a server needs but the bots. */
+function withAmxx(): { root: string; bundle: string } {
+  const root = temp('root')
+  const bundle = temp('bundle')
+  write(path.join(root, build?.[2] ?? ''))
+  write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
+  fillBundle(bundle)
+  return { root, bundle }
+}
+
+/** Adds the bots to such a bundle. */
+function addBots(bundle: string): void {
+  const files = [libraryFile('yapb'), 'yapb/conf/gamedef.cfg', 'yapb/conf/difficulty.cfg']
+  for (const file of [...files, 'yapb/conf/ann/dod_anzio.ann', 'yapb/data/graph/dod_anzio.graph'])
+    write(path.join(bundle, 'dayofdefeat', file), file)
+}
 
 /** A running server and the lines its console was sent. */
 function running(extra: Partial<DodSettings> = {}): { run: DodRun; sent: string[] } {
@@ -68,12 +116,141 @@ test('settings are checked: the mode, the maps, the time limit, the switches and
   assert.deepEqual(check({ rules: undefined }).rules, defaults().rules)
 })
 
-// The bundle has none for the game: a server that asked for them would not start.
-test('plugins and bots stay off, whatever a page or a file asks for', () => {
-  const asked = { amxx: { enabled: true, plugins: ['votekick'] }, bots: { enabled: true, fill: 9 }, localAdmin: true }
-  const { amxx, bots, localAdmin } = validate({ ...defaults(), ...asked })
-  assert.deepEqual([amxx.enabled, amxx.plugins, bots.enabled, localAdmin], [false, [], false, false])
-  for (const section of ['plugins', 'admins', 'bots']) assert.ok(!(dod.sections as readonly string[]).includes(section))
+test('the Manage window has Bots, Plugins and Admins, who move players between the sides', () => {
+  for (const section of ['plugins', 'admins', 'bots'] as const) assert.ok(dod.sections.includes(section), section)
+  // The admin plugin reads these words (native/plugins/nostalgia_admin.sma, DOD_TEAMS).
+  assert.deepEqual(
+    TEAMS.map(team => team.id),
+    ['Allies', 'Axis', 'SPEC']
+  )
+  const plugin = fs.readFileSync(path.join(import.meta.dirname, '../native/plugins/nostalgia_admin.sma'), 'utf8')
+  assert.ok(plugin.includes(`DOD_TEAMS[][] = { "", ${TEAMS.map(team => `"${team.id}"`).join(', ')} }`))
+})
+
+test('plugins and bots are checked: known plugins, the locked ones on, and bots within the slots', () => {
+  const check = (extra: object) => validate({ ...defaults(), ...extra })
+  assert.throws(() => check({ amxx: { enabled: true, plugins: ['war3ft'] } }), /Invalid AMX Mod X settings/)
+  const { amxx } = check({ amxx: { enabled: true, plugins: ['welcome'], options: {} } })
+  assert.deepEqual(amxx.plugins, ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'nostalgia_advert', 'welcome'])
+  assert.equal(defaults().bots.enabled, false)
+  assert.equal(check({ slots: 4, bots: playing({ fill: 9 }) }).bots.fill, 4)
+  assert.throws(() => check({ bots: playing({ skill: 7 }) }), /bot skill/)
+  assert.throws(() => check({ localAdmin: 'yes' }), /Invalid admin setting/)
+  const { localAdmin: _localAdmin, ...before } = defaults()
+  assert.equal(validate(before).localAdmin, false, 'no player becomes an admin without a word from the host')
+})
+
+test(
+  'a server runs its locked plugins and those its host chose, each in this game’s build',
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const folder = gameFolder(['dod_anzio', 'dod_kalt'])
+    const amxx = { enabled: true, plugins: ['ping_kicker'], options: { ping_kicker: { limit: '150' } } }
+    const { args, bots } = plan(settings({ folder, amxx, localAdmin: true }), root, bundle)
+    assert.match(args.slice(0, 2).join(' '), /^-dll addons\/metamod\/dlls\/metamod\./)
+    assert.equal(bots, false, 'a bundle without them still runs the game')
+    const read = (file: string) =>
+      fs
+        .readFileSync(path.join(root, 'dod/addons', file), 'utf8')
+        .trim()
+        .split('\n')
+    assert.deepEqual(read('metamod/config.ini'), [`gamedll dlls/${library.fileName()}`])
+    assert.deepEqual(read('amxmodx/configs/modules.ini'), ['engine', 'fakemeta', 'fun', 'hamsandwich'])
+    const gamedata = 'common.games/virtual.games/dod/offsets-common.txt'
+    assert.deepEqual(read(`amxmodx/data/gamedata/${gamedata}`), [`dayofdefeat/gamedata/${gamedata}`])
+    const chosen = ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'nostalgia_advert', 'ping_kicker']
+    assert.deepEqual(
+      read('amxmodx/configs/plugins.ini'),
+      chosen.map(id => id + '.amxx')
+    )
+    // The other games' builds have the same names.
+    for (const id of chosen) assert.deepEqual(read(`amxmodx/plugins/${id}.amxx`), [`dayofdefeat/${id}.amxx`])
+    assert.deepEqual(read('amxmodx/configs/amxx.cfg'), ['nostalgia_local_admin 1', 'nostalgia_maxping 150'])
+    assert.deepEqual(read('amxmodx/data/nostalgia_maplist.ini').slice(1), ['dod_anzio', 'dod_kalt'])
+    assert.ok(read('amxmodx/data/nostalgia_hosts.ini').includes('127.0.0.1'))
+    assert.ok(fs.existsSync(path.join(root, 'dod/sound/nostalgia/humiliation.wav')))
+    for (const plugin of catalog) assert.ok(required().includes(`dayofdefeat/${plugin.id}.amxx`), plugin.id)
+  }
+)
+
+test(
+  "the advertisement hangs at the spots of the server's maps, with the host's own picture or Nostalgia's",
+  { skip: !build || !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    const folder = gameFolder()
+    const text = () => fs.readFileSync(path.join(root, 'dod/addons/amxmodx/configs/nostalgia_advert.ini'), 'utf8')
+    plan(settings({ folder }), root, bundle)
+    assert.match(text(), /\[dod_anzio\]\n1 2 3 0 90 0 256 128 90\n$/)
+    const [own, hash] = [picture(16, 8), 'a'.repeat(64)]
+    const store = { read: (asked: string) => (asked === hash ? own : undefined) } as AdvertStore
+    const { amxx } = settings()
+    const options = { ...amxx.options, nostalgia_advert: { picture: hash } }
+    plan(settings({ folder, amxx: { ...amxx, options } }), root, bundle, store)
+    assert.deepEqual(fs.readdirSync(path.join(root, 'dod/sprites')), [spriteName(own)])
+  }
+)
+
+test('a system without AMX Mod X runs the game alone, and bots need it', () => {
+  const off = settings({ amxx: { enabled: false, plugins: [], options: {} } })
+  assert.deepEqual(prepare(temp('root'), null, off), { args: [], bots: false })
+  assert.throws(() => prepare(temp('root'), null, { ...off, bots: playing() }), /Bots need AMX Mod X/)
+  assert.throws(() => prepare(temp('root'), null, settings()), /Required AMX Mod X files are missing/)
+})
+
+test(
+  'the bots load with every server, know the maps, stay off the network and keep a slot free',
+  { skip: !supported },
+  () => {
+    const { root, bundle } = withAmxx()
+    assert.equal(botsAvailable(bundle), false)
+    assert.throws(() => prepare(root, bundle, settings({ bots: playing() })), /lacks Day of Defeat's bots/)
+    addBots(bundle)
+    assert.equal(prepare(root, bundle, settings()).bots, true, 'so they can be turned on while it runs')
+    const read = (file: string) => fs.readFileSync(path.join(root, 'dod/addons', file), 'utf8')
+    assert.match(read('metamod/plugins.ini'), /amxmodx[^\n]*\n\w+ addons\/yapb\/bin\/yapb\.\w+\n$/)
+    for (const file of ['data/graph/dod_anzio.graph', 'conf/ann/dod_anzio.ann', 'conf/gamedef.cfg'])
+      assert.equal(read(`yapb/${file}`), `yapb/${file}`)
+    assert.deepEqual(
+      read('yapb/conf/names.cfg').trim().split('\n').slice(1, -1),
+      names.map(name => '  ' + name)
+    )
+    assert.match(read('yapb/conf/yapb.cfg'), /^yb_quota_mode fill\nyb_quota 0$[^]*^yb_chat 0$[^]*^yb_graph_url ""$/m)
+    assert.match(read('yapb/conf/custom.cfg'), /CheckConnectivityHost = 127\.0\.0\.1:/)
+
+    // A save while the server runs holds on the next map too, as does what the bots learned.
+    write(path.join(root, 'dod/addons/yapb/data/train/dod_anzio.prc'), 'theirs')
+    refreshConfig(root, settings({ bots: playing({ fill: 9 }) }))
+    assert.match(read('yapb/conf/yapb.cfg'), /^yb_quota 9$/m)
+    prepare(root, bundle, settings())
+    assert.equal(read('yapb/data/train/dod_anzio.prc'), 'theirs')
+
+    assert.deepEqual(botCommands(playing({ fill: 8, skill: 4 }), 8), [
+      'yb_quota 7',
+      'yb_difficulty 4',
+      'yb_join_after_player 1'
+    ])
+    assert.equal(botCommands(playing({ playWhenEmpty: true }), 8)[2], 'yb_join_after_player 0')
+  }
+)
+
+test('bot changes reach a running server only when they loaded with it', () => {
+  const { run } = running()
+  const next = { ...run.settings, slots: 4, bots: playing({ skill: 3 }) }
+  assert.deepEqual(configure(run, next, false), [])
+  run.notes = begin({ bots: true })
+  assert.deepEqual(configure(run, next, false), ['yb_quota 6', 'yb_difficulty 3'])
+})
+
+test('the server says which of its plugins started', () => {
+  const { run } = running()
+  run.root = temp('root')
+  heard(run, '[Nostalgia] AMX Mod X core loaded')
+  heard(run, '[Nostalgia] Admins ready')
+  assert.deepEqual(online(run, []).unconfirmed, ['ultimate_sounds'])
+  heard(run, '[Nostalgia] Ultimate Sounds 1.7 ready')
+  assert.deepEqual(online(run, []).unconfirmed, [])
 })
 
 test('each rule is the console variable the game reads', () => {
@@ -139,7 +316,7 @@ test("the game's files are in a folder of their own, which must hold Half-Life's
 
 test(
   'the server starts as Day of Defeat, with its rules in server.cfg and a cycle for each map',
-  { skip: !build },
+  { skip: !build || !supported },
   () => {
     const root = temp('root')
     const bundle = temp('bundle')
@@ -149,6 +326,7 @@ test(
     write(path.join(root, 'cstrike', 'dlls', build?.[3] ?? ''))
     assert.throws(() => plan(made, root, bundle), /lacks Day of Defeat's game library/)
     const file = library.fileName() ?? ''
+    fillBundle(bundle)
     write(path.join(bundle, 'dayofdefeat', file), 'ours')
     const { args, options } = plan(made, root, bundle)
     assert.match(args.join(' '), /-game dod\b.*\+maxplayers 20 \+map dod_anzio$/)
@@ -173,7 +351,6 @@ test('a save reaches a running server through its console: only what changed', (
     'mp_limitbritpiat 1',
     'mp_limitaxispschreck 1'
   ])
-  assert.deepEqual(commands(run), ['status'], 'no plugin is there to ask')
 })
 
 test('a map change goes to a map the game has, and a map that ends without a rotation plays again', () => {

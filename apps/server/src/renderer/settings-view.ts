@@ -110,9 +110,9 @@ export function botsBlocked({
   return undefined
 }
 
-/** Why a Half-Life Deathmatch server's Bots section can't be used, if it can't: they come with Nostalgia Server. */
-export const hldmBotsBlocked = (server: { botsAvailable: boolean }): string | undefined =>
-  server.botsAvailable ? undefined : 'This build of Nostalgia Server has no bots for Half-Life.'
+/** Why the Bots section of a game whose bots come with Nostalgia Server can't be used, if it can't. */
+export const bundledBotsBlocked = (server: { botsAvailable: boolean }, game: string): string | undefined =>
+  server.botsAvailable ? undefined : `This build of Nostalgia Server has no bots for ${game}.`
 
 /** AMX Mod X as Settings sees it: built into this copy of Nostalgia Server, switched on, and fitting the game library. */
 export type AmxxState = { available: boolean; enabled: boolean; gamedataMismatch: boolean; plugins: readonly string[] }
