@@ -277,11 +277,13 @@ stock ad_spawn(target, const Float:spot[AD_FIELDS], const sprite[], pixelWidth, 
 	set_pev(ent, pev_movetype, MOVETYPE_NONE)
 	set_pev(ent, pev_solid, SOLID_NOT)
 	set_pev(ent, pev_renderamt, 255.0)
-	// Drawn normally, the engine lights a sprite with see-through parts like the floor under it, without the brightening
+	// Never kRenderNormal: the engine draws such a sprite with the transparency the last model left behind, and a player's
+	// is 0, so the picture vanished whenever a player was drawn. The other modes set their own, from renderamt.
+	// As a texture, the engine lights a sprite with see-through parts like the floor under it, without the brightening
 	// walls get: nearly black where the wall is in plain sight. In colour it doesn't light it, but multiplies it by the
 	// colour, so a spot that says how bright its wall is gets just that.
 	if (spot[AD_LIGHT] == AD_LIT) {
-		set_pev(ent, pev_rendermode, kRenderNormal)
+		set_pev(ent, pev_rendermode, kRenderTransTexture)
 	} else {
 		new Float:light[3]
 		light[0] = light[1] = light[2] = spot[AD_LIGHT]

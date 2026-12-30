@@ -148,15 +148,16 @@ public plugin_cfg()
 	new bool:sprite = !strncmp(model, "sprites/nostalgia_ad_", 21)
 	pev(ents[0], pev_origin, origin)
 	pev(ents[0], pev_angles, angles)
-	// The first spot has no light, so the engine lights it; the second says 181.
+	// The first spot has no light, so the engine lights it; the second says 181. Neither is kRenderNormal, in which a
+	// picture vanishes while the engine draws players.
 	new Float:solid, Float:color[3], bright = 0
 	pev(ents[0], pev_renderamt, solid)
-	if (solid == 255.0 && pev(ents[0], pev_rendermode) == kRenderNormal) bright |= 1
+	if (solid == 255.0 && pev(ents[0], pev_rendermode) == kRenderTransTexture) bright |= 1
 	pev(ents[1], pev_renderamt, solid)
 	pev(ents[1], pev_rendercolor, color)
 	if (solid == 255.0 && pev(ents[1], pev_rendermode) == kRenderTransColor && color[0] == 181.0 && color[1] == 181.0 && color[2] == 181.0) bright |= 2
 	check_int("advert entities are lit by the engine, or as bright as their spot says", bright, 3)
-	if (sprite && pev(ents[0], pev_rendermode) == kRenderNormal && floatabs(origin[0] - 100.0) < 0.01 && floatabs(origin[1] - 201.0) < 0.01 && floatabs(origin[2] - 300.0) < 0.01 && angles[1] == 270.0) shown |= 1
+	if (sprite && pev(ents[0], pev_rendermode) == kRenderTransTexture && floatabs(origin[0] - 100.0) < 0.01 && floatabs(origin[1] - 201.0) < 0.01 && floatabs(origin[2] - 300.0) < 0.01 && angles[1] == 270.0) shown |= 1
 	pev(ents[1], pev_origin, origin)
 	pev(ents[1], pev_angles, angles)
 	if (floatabs(origin[0] + 51.0) < 0.01 && floatabs(origin[1] - 20.0) < 0.01 && floatabs(origin[2] - 64.5) < 0.01 && angles[1] == 0.0) shown |= 2
