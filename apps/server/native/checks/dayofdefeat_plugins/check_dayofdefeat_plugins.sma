@@ -29,7 +29,7 @@ new const PASSWORD[] = "omaha"
 new const AGAIN[] = "nostalgia_check_again"
 
 enum {
-	RUN, ADVERTS, COMMANDS, CHAT, SIGN_IN, ROLE_SENT, TEAM, LIMIT, BOT_CLASS, WATCH, BACK, KNIFE,
+	RUN, ADVERTS, COMMANDS, CHAT, SIGN_IN, ROLE_SENT, BOT_MARK, TEAM, LIMIT, BOT_CLASS, WATCH, BACK, KNIFE,
 	HEAD, CHEST, BLAST, MATE, VOTE_STATE, VOTE, NEW_GAME
 }
 new const CHECKS[][] = {
@@ -39,6 +39,7 @@ new const CHECKS[][] = {
 	"dod chat has no colour codes",
 	"a dod admin signs in",
 	"a dod admin's role is sent",
+	"a dod bot is marked as one",
 	"an admin moves a dod player to the fuller team",
 	"the limit on uneven teams is back after the move",
 	"a dod bot that is moved plays on there",
@@ -110,8 +111,8 @@ check_plugins()
 			check_fail(CHECKS[RUN], "%s is %s", file, status)
 		}
 	}
-	// This one, and the six Nostalgia Server installs when a host has them all on.
-	if (!bad) check_int(CHECKS[RUN], get_pluginsnum(), 7)
+	// This one, the six Nostalgia Server installs when a host has them all on, and the one that marks bots.
+	if (!bad) check_int(CHECKS[RUN], get_pluginsnum(), 8)
 }
 
 // The advertisement at the map's spots (adverts/dod.ini), as bright as its wall.
@@ -155,6 +156,9 @@ public signed_in()
 {
 	check_int(CHECKS[SIGN_IN], get_user_flags(g_Players[BOSS]) & ~ADMIN_USER, read_flags(OA_ROLE_FLAGS[OA_ADMIN]) & ~ADMIN_USER)
 	check_int(CHECKS[ROLE_SENT], g_RoleSent, OA_ADMIN)
+	new mark[2]
+	get_user_info(g_Players[BOT], "*bot", mark, charsmax(mark))
+	check_string(CHECKS[BOT_MARK], mark, "1")
 	// Three are there already and none on the other side: the game itself would refuse a fourth.
 	server_cmd("oa_team %d Allies", g_BenUserid)
 	set_task(0.3, "moved")
