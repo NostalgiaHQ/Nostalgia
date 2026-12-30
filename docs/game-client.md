@@ -116,7 +116,8 @@ in the player profile, read back with Zod part by part.
 - **Network:** every join sets `rate 100000`; the default 25000 chokes in a crowded fight, which looks like stutter.
 - **Spray:** the page writes a PNG to `cstrike/logos/remapped.png` and sets `cl_logoext png`; the engine sends it to
   the server as the player's decal and keeps its detail up to `cl_logomaxdim` (96 units across). Nostalgia's own sprays
-  (`setup/sprays.ts`) are flat-colour paths with a dark outline, painted with `Path2D` at 128 by 128. The Half-Life
+  (`setup/sprays.ts`, and the pack in the logo's colours in `setup/nostalgiaPack.ts`) are flat-colour paths with a dark
+  outline, painted with `Path2D` at 128 by 128. The Half-Life
   logos come from the content host (`files/valve/logos/*.bmp`): their palette greys are how much of the colour shows.
   A picture of the player's own is drawn whole into the same 128 by 128 square. The engine sends only sprays of
   512 bytes to 256 KB (`HPAK_ENTRY_MIN_SIZE`, `HPAK_ENTRY_MAX_SIZE`); the join leaves out one outside them.

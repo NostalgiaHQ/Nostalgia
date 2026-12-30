@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ART_SIZE, circle, NOSTALGIA_SPRAYS, nostalgiaSpray, paintSpray, type Painter, poly, shape } from "./sprays";
+import { MARK_COLORS } from "@nostalgia/theme/src/mark";
+import { NOSTALGIA_PACK } from "./nostalgiaPack";
+import { NOSTALGIA_SPRAYS, nostalgiaSpray, paintSpray, type Painter } from "./sprays";
+import { ART_SIZE, circle, poly, shape } from "./sprayShapes";
 
 /** Every coordinate pair in a path, skipping the radii and flags of its arcs. */
 function points(d: string): [number, number][] {
@@ -27,6 +30,24 @@ describe("Nostalgia's sprays", () => {
       expect(nostalgiaSpray(spray.id)).toBe(spray);
     }
     expect(nostalgiaSpray("lambda")).toBeUndefined();
+  });
+
+  it("keep the ids saved profiles name, in their order, with the Nostalgia pack after them", () => {
+    const first = "nostalgia winged-ak headshot gg c4 grenade awp rush-b ace deagle 1hp bhop";
+    const pack =
+      "rainbow-n winged-n one-coin sunset-ak trooper flashed chicken joystick arcade mixtape save-game ninety-nine rainbow-skull";
+    expect(NOSTALGIA_SPRAYS.map((s) => s.id).join(" ")).toBe(`${first} ${pack}`);
+  });
+
+  it("have the logo's own colours in every spray of the pack", () => {
+    const brand = new Set<string>(Object.values(MARK_COLORS));
+    for (const spray of NOSTALGIA_PACK) {
+      const used = new Set(spray.layers.flatMap((l) => (l.fill && brand.has(l.fill) ? [l.fill] : [])));
+      expect(used.size, spray.id).toBeGreaterThanOrEqual(3);
+    }
+    // The logo itself: its three stripes from the outside in, then the joystick and the light on it.
+    const { red, orange, yellow, teal, cream } = MARK_COLORS;
+    expect(nostalgiaSpray("rainbow-n")!.layers.map((l) => l.fill)).toEqual([red, orange, yellow, teal, teal, cream]);
   });
 
   it("are well-formed paths that stay on the picture", () => {
