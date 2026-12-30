@@ -1,18 +1,16 @@
 // Where a request to one of the sites goes, as a function of its address, so tests need no Worker.
 import { GAME_SITES, type GameSite, type GameSiteId, siteAt, siteUrl } from "@nostalgia/protocol/gameSites";
+import { files, robots, sitemap } from "./identity";
 
 export type Route =
   | { kind: "page"; site: GameSite }
   | { kind: "list" }
   | { kind: "text"; type: string; body: string }
   | { kind: "redirect"; to: string }
-  | { kind: "file" };
+  /** A file: the one asked for, or `path`, one of the site's own at an address all three share. */
+  | { kind: "file"; path?: string };
 
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
-
-const robots = (site: GameSite) => `User-agent: *\nAllow: /\nSitemap: ${siteUrl(site)}sitemap.xml\n`;
-const sitemap = (site: GameSite) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${siteUrl(site)}</loc></url></urlset>\n`;
 
 /**
  * A domain's front page is its own site. The build keeps each site in a folder, which on the domains leads to the
@@ -31,5 +29,8 @@ export function route(url: URL): Route {
   if (url.pathname === "/") return { kind: "page", site: own };
   if (url.pathname === "/robots.txt") return { kind: "text", type: "text/plain; charset=utf-8", body: robots(own) };
   if (url.pathname === "/sitemap.xml") return { kind: "text", type: "application/xml", body: sitemap(own) };
+  // Where a browser or a search engine looks without reading the page.
+  if (url.pathname === "/favicon.ico") return { kind: "file", path: files(own).ico };
+  if (url.pathname === "/apple-touch-icon.png") return { kind: "file", path: files(own).touch };
   return { kind: "file" };
 }

@@ -2,13 +2,13 @@
 // Every page's frame, in Nostalgia Server's glass look (design/site-glass.html, A): the logo and the sections over the
 // page's picture, which the page brings in the `hero` slot (components/Band.astro or its own), the page, and the footer.
 import "../styles/global.scss";
-import { getImage } from "astro:assets";
 import { ART } from "../art";
 import Logo from "../components/Logo.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import festiveScript from "virtual:inline-script/festive";
 import type { ArtName } from "../lib/games";
 import { jsonLd, searchData } from "../lib/search";
+import { SHARE_SIZE, shareImage } from "../lib/share";
 import { REPO, TABS, type Section } from "../lib/site";
 import css from "../styles/site.module.scss";
 
@@ -26,9 +26,7 @@ interface Props {
 const { title, description, crumb = title, section, art = "classic", noindex } = Astro.props;
 const fullTitle = `${title} · Nostalgia`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// 1200 by 630, and JPEG: what every site that previews links can show.
-const share = await getImage({ src: ART[art].src, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 80 });
-const shareUrl = new URL(share.src, Astro.site);
+const share = { url: await shareImage(art, Astro.site), alt: ART[art].alt };
 ---
 
 <!doctype html>
@@ -38,26 +36,30 @@ const shareUrl = new URL(share.src, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {/* Without the second, Google may show only a small picture of the page. */}
+    <meta name="robots" content={noindex ? "noindex" : "max-image-preview:large"} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Nostalgia" />
     <meta name="theme-color" content="#09090b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nostalgia" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
-    <meta property="og:image" content={shareUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ART[art].alt} />
+    <meta property="og:image" content={share.url} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(SHARE_SIZE.width)} />
+    <meta property="og:image:height" content={String(SHARE_SIZE.height)} />
+    <meta property="og:image:alt" content={share.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={shareUrl} />
-    <meta name="twitter:image:alt" content={ART[art].alt} />
-    {!noindex && <script type="application/ld+json" is:inline set:html={jsonLd(searchData(canonical, crumb))}></script>}
+    <meta name="twitter:image" content={share.url} />
+    <meta name="twitter:image:alt" content={share.alt} />
+    {!noindex && <script type="application/ld+json" is:inline set:html={jsonLd(searchData(canonical, crumb, { title: fullTitle, description, image: share.url.href }))}></script>}
   </head>
   <body>
     <a class={css.skip} href="#main">Skip to the page</a>

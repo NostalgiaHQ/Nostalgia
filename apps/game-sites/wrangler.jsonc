@@ -7,11 +7,21 @@
   "compatibility_date": "2026-12-01",
   // The main site's Worker, which holds the server list.
   "services": [{ "binding": "REGISTRY", "service": "nostalgia" }],
-  // Only the front pages and the list run the Worker, and count towards the free plan's requests.
+  // Only the front pages, the list and the addresses the three share run the Worker, and count towards the free plan's requests.
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/api/*", "/cstrike/*", "/quake/*", "/halflife/*", "/robots.txt", "/sitemap.xml"],
+    "run_worker_first": [
+      "/",
+      "/api/*",
+      "/cstrike/*",
+      "/quake/*",
+      "/halflife/*",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/favicon.ico",
+      "/apple-touch-icon.png",
+    ],
     "not_found_handling": "404-page",
   },
   "routes": [
