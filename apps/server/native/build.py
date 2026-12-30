@@ -1,5 +1,5 @@
-"""Build the 64-bit AMX Mod X runtime, bundled Pawn plugins and Half-Life Deathmatch's game library for this machine:
-Apple Silicon, Linux x64 or Windows x64."""
+"""Build the 64-bit AMX Mod X runtime, bundled Pawn plugins and the game libraries of Half-Life Deathmatch
+and Day of Defeat for this machine: Apple Silicon, Linux x64 or Windows x64."""
 import concurrent.futures
 import contextlib
 import json
@@ -14,11 +14,12 @@ import tempfile
 from typing import List, NamedTuple
 import zlib
 
+import dayofdefeat
 import downloads
 import gamedata
 import halflife
-import halflife_gamedata
 import jk_botti
+import library_gamedata
 import zombie
 
 
@@ -118,7 +119,9 @@ def build(name, files, flags, link):
         return obj
 
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
-        objects = list(pool.map(compile_one, enumerate(files)))
+        # Each file is tried whatever fails, so that one log names every error.
+        tried = [pool.submit(compile_one, item) for item in enumerate(files)]
+    objects = [one.result() for one in tried]
     run('clang++', *objects, *link, '-o', name)
 
 
@@ -177,19 +180,24 @@ HALFLIFE_ONLY = ['nostalgia_ctf', 'nostalgia_instagib', 'nostalgia_lastman']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
 
-def compile_halflife():
-    """Half-Life Deathmatch's game library, the gamedata AMX Mod X reads beside it, its bots and its plugins."""
+def compile_game(library, folder):
+    """A game library of our own in its folder of the bundle, with the gamedata AMX Mod X reads beside it."""
     # Only macOS has strlcpy in every version of its C library.
     copies = platform.system() != 'Darwin'
-    name = halflife.library_name(TARGET.name, TARGET.library)
-    flags = TARGET.flags + halflife.flags(TARGET.posix, copies, SOURCES['hlsdk-portable']['revision'])
-    build(name, halflife.sources(copies), flags, TARGET.shared)
+    name = library.file_name(TARGET.name, TARGET.library)
+    flags = TARGET.flags + library.flags(TARGET.posix, copies, SOURCES[library.folder]['revision'])
+    build(name, library.sources(copies), flags, TARGET.shared + library.link(TARGET.posix))
     # Apart from the libraries AMX Mod X loads, which are copied by their extension.
-    folder = OUTPUT / 'halflife'
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     shutil.move(name, folder / name)
-    halflife_gamedata.write('amxx/gamedata/common.games', folder / 'gamedata', TARGET.platform, flags)
+    library_gamedata.write(library, 'amxx/gamedata/common.games', folder / 'gamedata', TARGET.platform, flags)
+
+
+def compile_halflife():
+    """Half-Life Deathmatch's game library, its bots and its plugins."""
+    folder = OUTPUT / 'halflife'
+    compile_game(halflife.LIBRARY, folder)
     bots = 'jk_botti_mm' + TARGET.library
     flags = TARGET.flags + jk_botti.flags(TARGET.posix, SOURCES['jk_botti']['revision'])
     build(bots, jk_botti.sources(HERE / 'jk_botti_query.cpp', flags), flags, TARGET.shared)
@@ -245,6 +253,7 @@ def main():
         compile_plugin(Path('amxx/plugins/cstrike/csstats.sma'))
         OUTPUT.mkdir(parents=True, exist_ok=True)
         compile_halflife()
+        compile_game(dayofdefeat.LIBRARY, OUTPUT / 'dayofdefeat')
         for source in sorted((HERE / 'plugins').glob('*.sma')):
             if source.stem not in HALFLIFE_ONLY:
                 compile_plugin(source)
@@ -322,6 +331,7 @@ def main():
         shutil.copy('metamod-p/GPL.txt', OUTPUT / 'licenses/metamod-GPL.txt')
         shutil.copy('hlsdk/LICENSE', OUTPUT / 'licenses/hlsdk.txt')
         shutil.copy('hlsdk-portable/LICENSE', OUTPUT / 'licenses/hlsdk-portable.txt')
+        shutil.copy('regamedll-dod/LICENSE', OUTPUT / 'licenses/regamedll-dod.txt')
         shutil.copy('jk_botti/jk_botti_license.txt', OUTPUT / 'licenses/jk_botti.txt')
         shutil.copy(HERE / 'ctf/LICENSE.txt', OUTPUT / 'licenses/agmodx.txt')
         shutil.copytree(HERE, OUTPUT / 'source', dirs_exist_ok=True)
@@ -329,7 +339,7 @@ def main():
         # A relative path: GNU tar on Windows reads the drive letter in an absolute one as a host name.
         run('tar', '-czf', os.path.relpath(OUTPUT / 'source/native-sources.tar.gz'),
             '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable',
-            'jk_botti')
+            'regamedll-dod', 'jk_botti')
 
 
 if __name__ == '__main__':

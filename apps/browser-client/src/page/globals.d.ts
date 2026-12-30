@@ -9,7 +9,7 @@ declare module "*.scss";
 /** Each game's modules and the packs beside them, as the page's own build serves them from build/<game folder>/. */
 declare const NOSTALGIA_BUILDS: Readonly<
   Record<
-    import("@nostalgia/protocol").GameMod,
+    import("@nostalgia/protocol").WebMod,
     Pick<import("../../../web/lib/game/content/plan").Builds, "engine" | "files">
   >
 >;

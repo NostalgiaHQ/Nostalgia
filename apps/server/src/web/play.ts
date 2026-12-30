@@ -9,6 +9,7 @@ import type { PasswordCheck } from '../main/join-check.ts'
 import type { LocalPlay } from '../../../../packages/protocol/src/webPlay.ts'
 import { modeOf } from '../shared/games.ts'
 import type { Mod } from '../games/goldsrc/query.ts'
+import { type WebMod, webMods } from '../../../../packages/protocol/src/gameMods.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type { Snapshot } from '../shared/types.ts'
 
@@ -29,8 +30,8 @@ export type PlayServer = {
 export type PlayContext = {
   /** The play bundle's folder: host.cjs, the page and the engine's files. */
   dir: string
-  /** The game's folder in Valve's game data: Counter-Strike's or Half-Life's own. */
-  mod: Mod
+  /** The game's folder in Valve's game data. */
+  mod: WebMod
   /** The folder holding valve and the game's own folder: Valve's game data. Read only. */
   game: string
   /** The game server's own folder of that name, with its plugins and their files. */
@@ -64,6 +65,9 @@ export function loadPlay(context: PlayContext): PlayHost | undefined {
   return createPlayHost(context)
 }
 
+/** The folder of a game whose client browsers have, or undefined for one that only the installed game plays. */
+export const webMod = (mod: Mod | undefined): WebMod | undefined => webMods.find(known => known === mod)
+
 /** What a GoldSrc game's play page reads: the game's own files from `folder`, the server's from its engine folder `root`. */
 export const playFolders = ({
   dir,
@@ -73,7 +77,7 @@ export const playFolders = ({
   packFiles
 }: {
   dir: string
-  mod: Mod
+  mod: WebMod
   folder: string
   root: string
   packFiles?: string | null

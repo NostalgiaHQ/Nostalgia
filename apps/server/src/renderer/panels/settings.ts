@@ -5,6 +5,7 @@ import { $, $$, errorMessage, on } from '../dom.ts'
 import { download, downloading } from '../downloads.ts'
 import type { Bots, Rules } from '../../games/cs16/settings.ts'
 import type { BotSettings } from '../../games/bots.ts'
+import type { DodRules } from '../../games/dod/settings.ts'
 import type { HldmRules } from '../../games/hldm/settings.ts'
 import type { Limits, PlayerFiles } from '../../games/quake3/settings.ts'
 import type { CommonSettings, Settings } from '../../shared/types.ts'
@@ -16,6 +17,7 @@ import { type AppData, apply, current } from '../store.ts'
 import { accessNote, accessOf, isActive, isBusy, networkOf, passwordNote } from '../view.ts'
 import * as game from './game.ts'
 import * as botRows from './bots.ts'
+import * as dodRuleRows from './dod-rules.ts'
 import * as hldmRuleRows from './hldm-rules.ts'
 import * as joinPassword from './join-password.ts'
 import * as limitRows from './limits.ts'
@@ -53,6 +55,8 @@ let limits: Limits
 let playerFiles: PlayerFiles
 /** Half-Life Deathmatch's Rules section's values, kept the same way. */
 let hldmRules: HldmRules
+/** Day of Defeat's Rules section's values, kept the same way. */
+let dodRules: DodRules
 
 function showError(message = ''): void {
   const box = $('#error')
@@ -116,6 +120,11 @@ function fill(keep = false): void {
       plainBots = settings.bots
     })
   }
+  if (settings.game === 'dod') {
+    set('rules', () => {
+      dodRules = settings.rules
+    })
+  }
   showNote()
 }
 
@@ -146,6 +155,8 @@ function drawGame(data: AppData): void {
   } else if (data.game === 'hldm') {
     hldmRuleRows.render(data, hldmRules)
     botRows.render(data, { bots: plainBots, slots: slots() }, false)
+  } else if (data.game === 'dod') {
+    dodRuleRows.render(data, dodRules)
   } else {
     limitRows.render(data, limits)
     playerFilesChoice.render(data, playerFiles)
@@ -177,10 +188,19 @@ function changeHldmRules(patch: Partial<HldmRules>): void {
   drawGame(current())
 }
 
+/** Takes a change from Day of Defeat's Rules section into the draft. */
+function changeDodRules({ classes, ...patch }: dodRuleRows.DodChange): void {
+  edits++
+  dodRules = { ...dodRules, ...patch, classes: { ...dodRules.classes, ...classes } }
+  edited.set('rules', edits)
+  drawGame(current())
+}
+
 /** The settings as the form has them: the common ones, and those of the server's game. */
 function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'game'>>): Settings {
   if (saved.game === 'cs16') return { ...saved, ...common, rules, bots }
   if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules, bots: plainBots }
+  if (saved.game === 'dod') return { ...saved, ...common, rules: dodRules }
   return { ...saved, ...common, limits, playerFiles, bots: plainBots }
 }
 
@@ -223,6 +243,7 @@ export function init(): void {
   botRows.init(changeBots)
   limitRows.init(changeLimits)
   hldmRuleRows.init(changeHldmRules)
+  dodRuleRows.init(changeDodRules)
   playerFilesChoice.init(changePlayerFiles)
   joinPassword.init()
   fill()

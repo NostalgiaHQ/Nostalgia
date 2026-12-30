@@ -3,7 +3,7 @@
 // so each join is a page of its own; a reload of that page joins again from the same ticket. A match that ends on its
 // own leaves why for the launcher, as the play page does for its list (apps/play back.ts).
 import {
-  gameMods,
+  webMods,
   type ListedGameServer,
   ListedHldmMode,
   ListedMode,
@@ -82,7 +82,7 @@ export function readTicket<G extends JoinTicket["game"]>(
 
 /** The ticket for the page the games on Counter-Strike's engine share. */
 export const readGoldSrcTicket = (storage: Session | null): GoldSrcTicket | undefined =>
-  gameMods.map((mod) => readTicket(storage, MODS[mod].game)).find((ticket) => ticket !== undefined);
+  webMods.map((mod) => readTicket(storage, MODS[mod].game)).find((ticket) => ticket !== undefined);
 
 /** Why the last match ended, on which server. */
 export type LeftNote = { server: string; reason: string };

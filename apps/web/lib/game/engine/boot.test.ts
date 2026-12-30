@@ -1,4 +1,4 @@
-import { engineModules, type EngineModuleName, type GameMod } from "@nostalgia/protocol";
+import { engineModules, type EngineModuleName, type WebMod } from "@nostalgia/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bootEngine, runDependencies, stopEngine } from "./boot";
 
@@ -66,7 +66,7 @@ const fakeCanvas = (asked: (object | undefined)[] = []) => {
     },
   } as unknown as HTMLCanvasElement;
 };
-const boot = (net: object, canvas = fakeCanvas(), mod: GameMod = "cstrike") =>
+const boot = (net: object, canvas = fakeCanvas(), mod: WebMod = "cstrike") =>
   bootEngine({ mod, canvas, modules, net: net as never, onLine: () => {}, onFatal: () => {} });
 
 describe("engine boot", () => {

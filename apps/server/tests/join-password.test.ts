@@ -12,6 +12,7 @@ import { joinCheckRequest } from '../../../packages/protocol/src/joinPassword.ts
 import { cs16Driver } from '../src/games/cs16/driver.ts'
 import * as cs16Launch from '../src/games/cs16/launch.ts'
 import { heardStatus, parseRow, type StatusNotes, statusRoster } from '../src/games/goldsrc/status-roster.ts'
+import { dodDriver } from '../src/games/dod/driver.ts'
 import { hldmDriver } from '../src/games/hldm/driver.ts'
 import { PASSWORD_FILE, READ_PASSWORD } from '../src/games/password-file.ts'
 import { playServer as quake3PlayServer } from '../src/games/quake3/play.ts'
@@ -53,6 +54,7 @@ test('each engine reads the password from a file only this user can read, and it
   const games = [
     ['cs16', cs16Driver, 'classic', 'cstrike', 'sv_password'],
     ['hldm', hldmDriver, 'hlffa', 'valve', 'sv_password'],
+    ['dod', dodDriver, 'dodobj', 'dod', 'sv_password'],
     ['quake3', quake3Driver, 'q3ffa', 'home/baseq3', 'set g_password']
   ] as const
   for (const [game, driver, mode, own, variable] of games) {

@@ -20,7 +20,8 @@ import { driverOf } from './games.ts'
 import { createClientFiles } from './client-files.ts'
 import { createDownloads, downloadUrl } from './downloads.ts'
 import type { createServices } from './services.ts'
-import { playServer } from '../web/play.ts'
+import { MODS } from '../../../../packages/protocol/src/gameMods.ts'
+import { playServer, webMod } from '../web/play.ts'
 import { SKIES } from '../../../../packages/content/src/skies.ts'
 import { createGamePort } from './game-port.ts'
 import { createJoinCheck } from './join-check.ts'
@@ -180,14 +181,14 @@ export function createController(host: Host) {
     const { own, packFiles } = served()
     // Only a listed server has anything for the site's play page.
     const dir = listed && host.registry ? host.directDir : undefined
-    const { game } = settings
-    const { mod } = driver
+    // A game that browsers have no client for has none either.
+    const mod = webMod(driver.mod)
     const folders = dir &&
       mod && { dir, mod, game: running().folder, server: own, pack: packFiles, skies: path.join(dir, SKIES) }
     const goldSrc =
-      folders && game !== 'quake3'
+      folders && mod
         ? (): SiteState => ({
-            game,
+            game: MODS[mod].game,
             folders,
             server: playServer({ state: server.state, settings: running() }),
             joinPassword: running().joinPassword

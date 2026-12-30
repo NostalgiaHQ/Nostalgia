@@ -12,11 +12,11 @@ import {
   createContentHost,
   parseFileList,
 } from "@nostalgia/content/node";
-import type { ContentManifest, EngineModuleName, GameMod } from "@nostalgia/protocol";
+import type { ContentManifest, EngineModuleName, WebMod } from "@nostalgia/protocol";
 
 export type ClientData = {
   /** The game of the servers it's for: Counter-Strike unless given. */
-  mod?: GameMod;
+  mod?: WebMod;
   /** Valve's game data: the folder that holds valve/ and cstrike/. */
   game: string;
   /** Nostalgia's map pack, laid out as cstrike/, when it's installed. */

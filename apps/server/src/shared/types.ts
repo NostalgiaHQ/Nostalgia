@@ -128,10 +128,10 @@ export type BanEntry = { id: number; name: string; until: number; by: string }
 export type AdminView = { admins: AdminEntry[]; invites: InviteEntry[]; bans: BanEntry[] }
 
 /**
- * Where an admin moves a player: Counter-Strike's teams, Half-Life's by their player models, Quake III Arena's, into a
- * match without teams (FREE), or to watch.
+ * Where an admin moves a player: Counter-Strike's teams, Half-Life's by their player models, Quake III Arena's, Day of
+ * Defeat's, into a match without teams (FREE), or to watch.
  */
-export type Team = 'T' | 'CT' | 'hgrunt' | 'scientist' | 'blue' | 'red' | 'FREE' | 'SPEC'
+export type Team = 'T' | 'CT' | 'hgrunt' | 'scientist' | 'blue' | 'red' | 'Allies' | 'Axis' | 'FREE' | 'SPEC'
 /** What the host can do from the Players section and the Admins section. Player actions need the server online. */
 export type AdminAction =
   | { kind: 'grant'; userid: number; role: Role }

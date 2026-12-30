@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes";
+import { DOD_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes";
 
 // The server registry at the site: a public Nostalgia Server registers when it comes online and unregisters when it
 // stops. The registry checks that the server answers from the internet before it lists it, and checks again every
@@ -63,7 +63,7 @@ export type Edition = z.infer<typeof Edition>;
 export const ReportedMode = z.enum([...GAME_MODES, ...HLDM_MODES, UNKNOWN_MODE]).catch(UNKNOWN_MODE);
 /** A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list. */
 export const ReportedGameMode = z
-  .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, UNKNOWN_MODE])
+  .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, UNKNOWN_MODE])
   .catch(UNKNOWN_MODE);
 
 const Port = z.int().min(1024).max(65535);

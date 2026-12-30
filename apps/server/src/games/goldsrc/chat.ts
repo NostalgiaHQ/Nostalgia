@@ -13,7 +13,9 @@ const TEAMS: Readonly<Record<string, ChatTeam>> = {
   hgrunt: 'hgrunt',
   scientist: 'scientist',
   blue: 'blue',
-  red: 'red'
+  red: 'red',
+  Allies: 'Allies',
+  Axis: 'Axis'
 }
 
 /** "name<user ID><unique ID><team>" say "text", then (dead) where the game says so. */

@@ -1,6 +1,6 @@
 // What each game's client takes of ours: which of our screens go over it, and which of a player profile's settings mean
 // something to it. By the game's folder; the settings window, the join's commands and the game screen all ask here.
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 
 export type GameClient = {
   /** Our screens over the game: Counter-Strike's match (match/attach) or Half-Life's suit (halflife/attach). */
@@ -21,7 +21,7 @@ export type GameClient = {
   roulette: boolean;
 };
 
-export const GAME_CLIENTS: Readonly<Record<GameMod, GameClient>> = {
+export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
   cstrike: {
     hud: "match",
     crosshair: "crosshair",

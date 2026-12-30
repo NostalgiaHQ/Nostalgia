@@ -2,7 +2,7 @@
 // files the client already has: titles.txt and the game's list of English words. Chat and radio lines then read as the
 // game would write them, without any of the game's text in this project. Pure, so each format is tested.
 
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 
 export type Lexicon = {
   /** The words for a token, with or without its "#"; undefined if the game files lack it. */
@@ -84,13 +84,13 @@ export function fill(words: Lexicon, template: string, args: readonly string[]):
 }
 
 /** The game files the words come from, under the game root. */
-export const WORD_FILES: Readonly<Record<GameMod, readonly [titles: string, resource: string]>> = {
+export const WORD_FILES: Readonly<Record<WebMod, readonly [titles: string, resource: string]>> = {
   cstrike: ["cstrike/titles.txt", "cstrike/resource/cstrike_english.txt"],
   valve: ["valve/titles.txt", "valve/resource/valve_english.txt"],
 };
 
 /** The game's words from its files; a file that can't be read just adds none. */
-export function gameWords(read: (path: string) => Uint8Array, mod: GameMod = "cstrike"): Lexicon {
+export function gameWords(read: (path: string) => Uint8Array, mod: WebMod = "cstrike"): Lexicon {
   const [titles, resource] = WORD_FILES[mod];
   const load = (path: string, parse: (text: string) => Map<string, string>) => {
     try {

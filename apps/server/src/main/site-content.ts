@@ -1,5 +1,6 @@
 // What a server tells the site's play page of itself, as plain data, and each game's answers made from it. The Docker
 // image answers in its own process; the desktop app sends the data to its listener's (desktop-play.ts).
+import type { GoldSrcGame } from '../../../../packages/protocol/src/gameMods.ts'
 import type { PackSource, Quake3PlayServer } from '../games/quake3/play.ts'
 import { siteContent } from '../games/quake3/site.ts'
 import type { PlayContext, PlayServer } from '../web/play.ts'
@@ -12,7 +13,7 @@ import { type Content, directContent, type Reply } from './web-content.ts'
  * is for the check alone, and is no part of what the page gets.
  */
 export type SiteState = { joinPassword: string } & (
-  | { game: 'cs16' | 'hldm'; folders: Omit<PlayContext, 'running'>; server: PlayServer | null }
+  | { game: GoldSrcGame; folders: Omit<PlayContext, 'running'>; server: PlayServer | null }
   | { game: 'quake3'; where: PackSource; server: Quake3PlayServer | null }
 )
 

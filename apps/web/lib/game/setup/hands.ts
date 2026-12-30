@@ -1,7 +1,7 @@
 // The weapon in the player's hands: whether it shows, which hand holds it, and how much it bobs as they run. Taste, not
 // speed against looks, so a graphics preset leaves them as they are. Each is one of the game's own settings, set at
 // every join. Pure, so it is unit tested.
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import { GAME_CLIENTS } from "../gameClients";
 import { z } from "zod";
 import { type Range, snap, stepped } from "./picture";
@@ -34,7 +34,7 @@ export const showBob = (value: number) => {
   return share === 0 ? "Off" : `${Math.round(share * 100)}%`;
 };
 
-export function handsCommands(h: Hands, mod: GameMod = "cstrike"): string[] {
+export function handsCommands(h: Hands, mod: WebMod = "cstrike"): string[] {
   return [
     `r_drawviewmodel ${flag(h.show)}`,
     ...(GAME_CLIENTS[mod].leftHand ? [`cl_righthand ${flag(h.right)}`] : []),

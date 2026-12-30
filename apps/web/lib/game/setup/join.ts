@@ -1,7 +1,7 @@
 // From what the player chose to what a join needs (session.ts JoinSetup): the resolution the engine draws at, the
 // console commands, and the spray as a PNG in the game folder. The browser parts (canvas, fetch) are passed in or kept
 // at the bottom, so the composition is unit tested.
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import type { JoinSetup } from "../session";
 import { detectCountry, flagCommand } from "../country";
 import { GAME_CLIENTS } from "../gameClients";
@@ -23,7 +23,7 @@ import { nostalgiaSpray, paintSpray } from "./sprays";
 
 export type JoinSetupDeps = {
   /** The game to join: Counter-Strike unless given. */
-  mod?: GameMod;
+  mod?: WebMod;
   detectCountry?: () => Promise<string | null>;
   /** The canvas the engine draws on: its CSS height and the screen's pixel ratio set the resolution. */
   canvas: { clientHeight: number };

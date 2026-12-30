@@ -4,13 +4,7 @@ import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { BUILD_LICENSES, type BuildFile, fetchClients, GAME_BUILDS } from "@nostalgia/content/node";
-import {
-  type ContentFile,
-  type EngineModule,
-  type EngineModuleName,
-  type GameMod,
-  gameMods,
-} from "@nostalgia/protocol";
+import { type ContentFile, type EngineModule, type EngineModuleName, type WebMod, webMods } from "@nostalgia/protocol";
 
 export const app = resolve(import.meta.dirname, "..");
 export const repo = resolve(app, "../..");
@@ -33,9 +27,9 @@ type Published = { engine: Record<EngineModuleName, EngineModule>; files: Conten
  * files/<game path>), for a page to fetch from beside it, and describes them as the join plan takes them (apps/web
  * content/plan Builds).
  */
-export async function publishBuildFiles(out: string): Promise<Record<GameMod, Published>> {
+export async function publishBuildFiles(out: string): Promise<Record<WebMod, Published>> {
   const from = await sources();
-  const publish = (mod: GameMod): Published => {
+  const publish = (mod: WebMod): Published => {
     const { modules, packs } = GAME_BUILDS[mod];
     const put = (file: BuildFile, target: string) => {
       const source = join(from[file.from], file.path);
@@ -56,5 +50,5 @@ export async function publishBuildFiles(out: string): Promise<Record<GameMod, Pu
     }
     return { engine, files };
   };
-  return Object.fromEntries(gameMods.map((mod) => [mod, publish(mod)])) as Record<GameMod, Published>;
+  return Object.fromEntries(webMods.map((mod) => [mod, publish(mod)])) as Record<WebMod, Published>;
 }

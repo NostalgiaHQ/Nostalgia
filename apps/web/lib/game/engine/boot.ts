@@ -1,6 +1,6 @@
 // Starts the WebAssembly engine from module bytes we already hold (cached or just downloaded), so the
 // engine never fetches anything itself.
-import type { EngineModuleName, GameMod } from "@nostalgia/protocol";
+import type { EngineModuleName, WebMod } from "@nostalgia/protocol";
 import type { Net, Xash3D } from "xash3d-fwgs";
 import { disableMicrophone } from "./audio";
 import { backgroundLoop } from "./background";
@@ -16,7 +16,7 @@ export type EngineFS = NonNullable<Xash3D["em"]>["FS"];
 
 export type BootOptions = {
   /** The game to run: the engine's -game, whose server library `modules.server` is. */
-  mod: GameMod;
+  mod: WebMod;
   canvas: HTMLCanvasElement;
   modules: Record<EngineModuleName, Uint8Array>;
   /** The engine's network layer; without one it can't reach any server. */
@@ -69,7 +69,7 @@ export function runDependencies(): { monitor: (left: number) => void; settled: (
 }
 
 /** The name the engine opens each game's server library under, from its liblist.gam. */
-const SERVER_LIBRARY: Readonly<Record<GameMod, string>> = {
+const SERVER_LIBRARY: Readonly<Record<WebMod, string>> = {
   cstrike: "dlls/cs_emscripten_wasm32.so",
   valve: "dlls/hl_emscripten_wasm32.so",
 };

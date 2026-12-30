@@ -1,4 +1,4 @@
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import type { Dispatch, SetStateAction } from "react";
 import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import { BOB, type Hands, showBob } from "@/lib/game/setup/hands";
@@ -12,7 +12,7 @@ export function ControlSettings({
   setup,
   setSetup,
 }: {
-  mod: GameMod;
+  mod: WebMod;
   setup: PlaySetup;
   setSetup: Dispatch<SetStateAction<PlaySetup>>;
 }) {

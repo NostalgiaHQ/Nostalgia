@@ -5,7 +5,7 @@
 import { join } from "node:path";
 import { type BuildFile, buildFiles, GAME_CONTENT } from "@nostalgia/content/node";
 import { PACK_FILES } from "../../../server/src/games/cs16/map-pack.ts";
-import { type GameMod, type GoldSrcGame, type ListedGameServer, modOfGame, servicePath } from "@nostalgia/protocol";
+import { type WebMod, type GoldSrcGame, type ListedGameServer, modOfGame, servicePath } from "@nostalgia/protocol";
 import type { JoinCheck, Prepared, ServerListView } from "../shared/api";
 import { type Probe, type ProbedPlayer, probePlayers, probeServer } from "./probe";
 import { type ClientContent, createClientContent, type ServerContent } from "./content";
@@ -64,10 +64,10 @@ export function createClientHost(options: ClientHostOptions) {
   const limited = inLimit(PROBES_AT_ONCE);
   /** Each prepared server's content, by its folder's name. */
   const contents = new Map<string, ServerContent>();
-  let made: { game: string; contents: Partial<Record<GameMod, ClientContent>> } | undefined;
+  let made: { game: string; contents: Partial<Record<WebMod, ClientContent>> } | undefined;
 
   /** The content for Valve's game data in `game`: made again when the game data moves (a folder chosen, say). */
-  function clientContent(game: string, mod: GameMod = "cstrike"): ClientContent {
+  function clientContent(game: string, mod: WebMod = "cstrike"): ClientContent {
     if (made?.game !== game) {
       contents.clear();
       made = { game, contents: {} };

@@ -2,7 +2,7 @@
 // connection. Reports progress per loading stage for the loading screen. A full server leaves the engine up, so the
 // player can keep trying in it (ServerFull).
 import { repaints } from "@nostalgia/content";
-import { GameManifest, ContentManifest, type EngineModuleName, engineModules, type GameMod } from "@nostalgia/protocol";
+import { GameManifest, ContentManifest, type EngineModuleName, engineModules, type WebMod } from "@nostalgia/protocol";
 import { placesOf } from "./halflife/suits";
 import { download } from "./content/download";
 import { type Builds, type Item, missingFiles, planJoin, type Stage, stages } from "./content/plan";
@@ -46,7 +46,7 @@ export type JoinStatus = {
 
 export type JoinOptions = {
   /** The game the server runs: Counter-Strike unless given. */
-  mod?: GameMod;
+  mod?: WebMod;
   canvas: HTMLCanvasElement;
   /** Base URL of the content protocol (manifest.json, engine/, files/, custom/). */
   contentBase: string;

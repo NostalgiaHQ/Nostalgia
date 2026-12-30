@@ -1,10 +1,10 @@
 // Emoticons in the chat (design/chat-emotes.html, B Characters): the texts that show as pictures, and each mode's own
 // set of them. A line stays plain text on its way, so players in other clients read what was typed. Pure; the pictures
 // are in art.ts. The games' chats and Nostalgia Server's page read the same line the same way with these.
-import type { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "../../../protocol/src/modes.ts";
+import type { DOD_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "../../../protocol/src/modes.ts";
 
 /** Every mode has a set: all of every game's. */
-export type EmoteMode = (typeof GAME_MODES | typeof QUAKE3_MODES | typeof HLDM_MODES)[number];
+export type EmoteMode = (typeof GAME_MODES | typeof QUAKE3_MODES | typeof HLDM_MODES | typeof DOD_MODES)[number];
 
 /** The moods, which every mode has, by the ways to type them: the first is the one a pick from the row puts in. */
 export const MOODS = {
@@ -38,6 +38,7 @@ export const NAMED = {
   hlinstagib: ["beam", "zap", "gib", "charge"],
   hllms: ["heart", "skull", "medkit", "last"],
   hlctf: ["flag", "capture", "satchel", "jump"],
+  dodobj: ["flag", "capture", "satchel", "cover"],
 } as const satisfies Record<EmoteMode, readonly string[]>;
 export const EMOTE_MODES = Object.keys(NAMED) as EmoteMode[];
 

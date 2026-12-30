@@ -1,9 +1,11 @@
 // Installs the real engine, CS server module and YaPB from the pinned engine release into a temporary folder, then runs a real
 // server the way Nostalgia Server does: bots fill it, settings saved while it runs reach it, and it stops cleanly. CI runs
 // this on Linux and Windows; it runs on macOS too. A Half-Life Deathmatch server then runs on the same engine, with the
-// library native/build.py made. It needs two things:
+// library native/build.py made, and a Day of Defeat one with its library. It needs two things:
 //   GAME_DATA_DIR or server-data    the folder holding valve/ and cstrike/ (Valve's game data, never committed), with
 //                                   de_dust2 and crossfire
+//   DOD_DATA_DIR or that folder     the one holding valve/ and dod/, with dod_anzio and dod_glider. Only CI must have
+//                                   it: elsewhere, Day of Defeat's checks are skipped without it, and say so
 //   network access                  to GitHub, for the engine downloads and YaPB's navigation graph
 // Set NOSTALGIA_ENGINE to an installed engine folder to copy it instead of downloading, and LIVE_CONSOLE=xrcon to reach
 // the console the Windows way (XRCON and the engine log) on another system.
@@ -21,6 +23,10 @@ import type { ConsoleKind } from '../src/main/console.ts'
 import { plan } from '../src/games/cs16/launch.ts'
 import { names } from '../src/games/bots.ts'
 import { type Mod, query, queryPlayers } from '../src/games/goldsrc/query.ts'
+import * as dod from '../src/games/dod/config.ts'
+import { hasGameData as hasDod } from '../src/games/dod/game-folder.ts'
+import { plan as planDod } from '../src/games/dod/launch.ts'
+import { library as dodLibrary } from '../src/games/dod/library.ts'
 import * as hldm from '../src/games/hldm/config.ts'
 import { plan as planHldm } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, libraryName } from '../src/games/hldm/library.ts'
@@ -29,6 +35,7 @@ import { Server } from '../src/main/server.ts'
 
 const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const GAME = path.resolve(process.env.GAME_DATA_DIR ?? path.join(SERVER_APP, 'server-data'))
+const DOD = path.resolve(process.env.DOD_DATA_DIR ?? GAME)
 const PORT = Number(process.env.LIVE_PORT ?? 27061)
 // Where AMX Mod X is built (Apple Silicon, Linux x64, Windows x64), Nostalgia Server always runs it, so YaPB loads through
 // Metamod there. Elsewhere it loads with -dll.
@@ -148,6 +155,63 @@ async function checkHalfLife(root: string): Promise<void> {
   }
 }
 
+/** A Day of Defeat server on the engine in `root`: it starts, takes rules while it runs, changes map, and stops. */
+async function checkDayOfDefeat(root: string): Promise<void> {
+  if (!hasDod(DOD) && !process.env.CI) return console.log(`Skipped Day of Defeat: ${DOD} lacks its files.`)
+  const server = new Server(settings => ({
+    ...planDod(settings, root, BUNDLE),
+    ...(CONSOLE ? { console: CONSOLE } : {})
+  }))
+  server.on('log', ({ level, message }) => console.log(`[day of defeat ${level}] ${message}`))
+  /** Waits until the running game says this console variable has this value. */
+  const has = (cvar: string, value: string) =>
+    until(`${cvar} to be ${value}`, 20, () => {
+      server.console().send(cvar)
+      return server.logs.some(({ message }) => new RegExp(`"?${cvar}"? is "${value}"`).test(message))
+    })
+  try {
+    const { rules, ...base } = dod.defaults()
+    const settings = dod.validate({
+      ...base,
+      rules: { ...rules, minutes: 25, classes: { ...rules.classes, snipers: 1 } },
+      name: 'Nostalgia Day of Defeat Live',
+      folder: DOD,
+      port: PORT,
+      map: 'dod_anzio'
+    })
+    await server.start(settings)
+    const on = (map: string) =>
+      until(`the Day of Defeat server on ${map}`, 90, async () => {
+        const found = server.state.status === 'Online' && (await query(PORT, 'dod'))
+        return found && found.map === map && found
+      })
+    assert.equal((await on('dod_anzio')).slots, settings.slots)
+    const file = dodLibrary.fileName()
+    if (BUNDLE && file) {
+      assert.deepEqual(
+        fs.readFileSync(path.join(root, 'dod', 'dlls', file)),
+        fs.readFileSync(path.join(BUNDLE, 'dayofdefeat', file)),
+        'the server runs the library this build made'
+      )
+    }
+    await has('mp_timelimit', '25')
+    await has('mp_limitaxisscopedkar', '1')
+    const { classes } = settings.rules
+    server.configure({ ...settings, rules: { ...settings.rules, classes: { ...classes, rockets: 0 } } })
+    await has('mp_limitaxispschreck', '0')
+    // The rules outlast the map, which has a file of Valve's own that the game reads after server.cfg.
+    server.changeMap('dod_glider')
+    await on('dod_glider')
+    server.logs.length = 0
+    await has('mp_limitaxispschreck', '0')
+    await has('mp_limitaxisscopedkar', '1')
+    await stop(server, 'dod')
+    console.log('Live Day of Defeat checks passed.')
+  } finally {
+    await kill(server)
+  }
+}
+
 async function main(): Promise<void> {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-live-'))
   const root = path.join(temp, 'engine-v1')
@@ -208,6 +272,7 @@ async function main(): Promise<void> {
     await stop(server, 'cstrike')
     console.log('Live server checks passed.')
     await checkHalfLife(root)
+    await checkDayOfDefeat(root)
   } finally {
     await kill(server)
     fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })
