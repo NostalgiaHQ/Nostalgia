@@ -785,6 +785,15 @@ What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl
   frame time from 29.6–30.2 to 7.5 ms. On csgo_mirage the change was 99–103 to 142–145 FPS. On de_aztec_go
   the ranges overlapped (160–168 and 165–166 FPS), so the benefit there depends on the view. The last two
   maps shared the machine with a type check.
+- **de_aztec's ledges** (2026-12-30, Chrome on Apple M1, 1280 × 800 on a Retina screen, Recommended, off, on, on, off).
+  Its average view is as light as de_dust2's, so it was missed at first, but from the ledges over the river the
+  visibility data shows the whole canyon, most of it behind walls. Standing at `232 -1560 -168` looking north-west (yaw
+  135), a frame took 17,100 WebGL calls and 2,689 draws. `gl_vbo 1` took it to 6,500 and 895, from 89–94 to 167–173 FPS,
+  and its slowest 1% from 18–21 to 7.5 ms. The intro cameras ran at 92–147 without and 171–176 with it, though they
+  changed view between samples. No fight was measured. What is left is mostly what vertex buffers don't hold: the
+  river, which the renderer draws in 64-unit squares with a `glBegin`/`glEnd` each (about 490 of them), and 72 grass
+  sprites and 25 plants and skeletons. It is also the only stock map with rain (`cl_weather`, on in Best). So look for
+  a map's worst views, not its average.
 - **Developer mode stays on** (`-dev 1`): the loading screen waits for lines only that mode prints
   (`client connected at`, `SKY:`), at every map change too. `scr_drawversion 0` hides the build printed in the
   bottom corner on focus and restore.
