@@ -1,0 +1,361 @@
+// What makes each site its game's: Counter-Strike's olive windows with raised edges, Quake's burning frame, Half-Life's
+// orange lines.
+@mixin raised {
+  border: 1px solid;
+  border-color: var(--raised);
+}
+
+@mixin sunken {
+  border: 1px solid;
+  border-color: var(--sunken);
+}
+
+$phone: "(max-width: 760px)";
+
+.cstrike {
+  @media not all and #{$phone} {
+    .hero {
+      grid-template-columns: minmax(180px, 230px) minmax(0, 980px);
+      justify-content: space-between;
+    }
+  }
+
+  .menu a {
+    font-weight: 700;
+    font-size: 20px;
+    text-shadow: 0 1px 3px #000;
+
+    &:first-child,
+    &:hover {
+      color: var(--a);
+    }
+  }
+
+  .menu small {
+    display: none;
+  }
+
+  .shell {
+    @include raised;
+
+    padding: 0 12px 12px;
+    box-shadow: 0 26px 60px rgb(0 0 0 / 50%);
+  }
+
+  .cap {
+    min-height: 40px;
+    color: #fff;
+    font-weight: 700;
+
+    span {
+      color: #d8ded3;
+      font-weight: 400;
+    }
+  }
+
+  .tabs {
+    position: relative;
+    z-index: 2;
+    margin-bottom: -1px;
+
+    button {
+      margin-inline-end: 2px;
+      padding: 9px 13px;
+      border: 1px solid;
+      border-color: #8c9284 #292c21 transparent #8c9284;
+      background: #434d3c;
+      color: #d8ded3;
+    }
+
+    [aria-pressed="true"] {
+      background: var(--win);
+      color: #e8d25c;
+    }
+  }
+
+  .tools {
+    border-top: 1px solid #8c9284;
+  }
+
+  .tools input[type="search"],
+  .well {
+    @include sunken;
+
+    background: var(--well);
+  }
+
+  th {
+    background: var(--win);
+
+    &.play {
+      @include raised;
+    }
+
+    button {
+      @include raised;
+
+      color: #d8ded3;
+    }
+
+    &[aria-sort] button {
+      color: #e8d25c;
+    }
+  }
+
+  .plain,
+  .go,
+  .row-play {
+    @include raised;
+
+    background: var(--win);
+  }
+
+  .go,
+  .row-play:hover {
+    border-color: var(--raised);
+    background: var(--selected);
+    color: #fff;
+  }
+
+  [aria-selected="true"] .row-play {
+    border-color: var(--raised);
+    background: var(--win);
+    color: #fff;
+  }
+
+  .chosen b {
+    color: #fff;
+  }
+
+  .chosen span {
+    color: #d8ded3;
+  }
+}
+
+.quake {
+  .hero {
+    justify-items: center;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: clamp(46px, 6.4vw, 92px);
+    line-height: 0.8;
+    text-shadow:
+      0 0 26px #ff4a16,
+      0 4px 0 #4a1006;
+
+    small {
+      display: block;
+      margin-top: 16px;
+      font: 500 17px/1.3 var(--ui);
+      text-shadow: 0 1px 4px #000;
+    }
+  }
+
+  .shell {
+    width: min(1180px, 100%);
+    padding: 6px 18px 16px;
+    border: 3px solid var(--line);
+    outline: 1px solid #000;
+    box-shadow:
+      0 30px 80px #000,
+      inset 0 0 60px rgb(255 74 22 / 9%);
+
+    &[data-servers="none"] {
+      width: auto;
+    }
+  }
+
+  .cap {
+    display: none;
+  }
+
+  .tabs {
+    justify-content: center;
+    gap: 0 24px;
+    color: var(--muted);
+    font: 600 24px/1 var(--head);
+
+    button {
+      padding-block: 11px;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+
+    [aria-pressed="true"] {
+      color: #ffc24a;
+      text-shadow: 0 0 14px #ff6a20;
+    }
+  }
+
+  th {
+    background: #170704;
+
+    button,
+    &.play {
+      border-bottom: 2px solid var(--line);
+      color: var(--muted);
+    }
+
+    &[aria-sort] button {
+      color: #ffc24a;
+    }
+  }
+
+  td.name {
+    font: 600 23px/1.1 var(--head);
+  }
+
+  .go {
+    min-height: 64px;
+    padding-inline: 50px;
+    clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+    font-size: 36px;
+  }
+
+  [aria-selected="true"] .row-play {
+    border-color: #ffc24a;
+    background: #ffc24a;
+    color: #1c0502;
+  }
+}
+
+.halflife {
+  @media not all and #{$phone} {
+    .hero {
+      grid-template-columns: minmax(180px, 230px) minmax(0, 1020px);
+      column-gap: 28px;
+      justify-content: space-between;
+    }
+  }
+
+  h1 {
+    font-size: clamp(36px, 4.7vw, 68px);
+  }
+
+  .menu a {
+    color: var(--a);
+    font: 600 22px/1.15 var(--head);
+
+    &:hover {
+      color: #ffc56e;
+    }
+  }
+
+  .menu small {
+    display: block;
+    color: var(--muted);
+    font: 400 15px/1.35 var(--ui);
+    letter-spacing: 0;
+  }
+
+  .shell {
+    padding: 4px 14px 16px;
+    border-top: 2px solid var(--a);
+  }
+
+  .cap {
+    display: none;
+  }
+
+  .tabs {
+    gap: 0 22px;
+    color: var(--muted);
+
+    button {
+      padding-block: 11px;
+      font-weight: 500;
+    }
+
+    [aria-pressed="true"] {
+      box-shadow: inset 0 -2px 0 var(--a);
+      color: var(--a);
+    }
+  }
+
+  th {
+    background: #1c160e;
+
+    button,
+    &.play {
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    button {
+      padding-inline: 9px;
+    }
+
+    &[aria-sort] button {
+      color: var(--a);
+    }
+  }
+
+  td {
+    padding-inline: 9px;
+    border-top: 1px solid rgb(109 77 31 / 45%);
+
+    &.name {
+      font: 600 18.5px/1.2 var(--head);
+    }
+  }
+
+  [aria-selected="true"] td.name {
+    color: var(--a);
+  }
+
+  .go {
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  }
+}
+
+@media #{$phone} {
+  .cstrike .shell,
+  .quake .shell,
+  .halflife .shell {
+    padding-inline: 10px;
+  }
+
+  .cstrike .bar {
+    background: var(--win);
+  }
+
+  .quake {
+    h1 {
+      margin-bottom: 20px;
+      font-size: 50px;
+    }
+
+    .tabs {
+      justify-content: start;
+      font-size: 22px;
+    }
+
+    td.name {
+      font-size: 21px;
+    }
+
+    .bar {
+      background: #170704;
+    }
+
+    .go {
+      min-height: 52px;
+      padding-inline: 26px;
+      font-size: 27px;
+    }
+  }
+
+  .halflife {
+    h1 {
+      font-size: 37px;
+    }
+
+    .bar {
+      background: #1c160e;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+// The three sites' styles: one structure (_page, _list) and a look for each game (_looks), from
+// design/browser-sites/menu.html. Plain class names, because the Worker writes the rows.
+@use "@nostalgia/theme/scss/game-fonts";
+@use "tokens";
+@use "page";
+@use "list";
+@use "looks";
+
+@include game-fonts.faces;

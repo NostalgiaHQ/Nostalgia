@@ -3,6 +3,7 @@
 // connection. scripts/page.ts bundles it, apart from Counter-Strike's page.
 import { createRoot } from "react-dom/client";
 import "../../../play/src/quake3/page.scss";
+import "../costume/quake3.scss";
 import { Quake3Offline } from "@/components/quake3/Quake3Offline";
 import { Quake3Screen } from "@/components/quake3/Quake3Screen";
 import { adminKey } from "@/lib/game/adminKey";
@@ -16,7 +17,9 @@ import { keepSetup, readSetup } from "@/lib/quake3/setup";
 import { ART } from "../../../play/src/quake3/art";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
 import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
-import { EXIT, inviteLink, isLocal } from "../place";
+import { brandOf } from "../costume/brand";
+import { costumeOf, titleOf, wear } from "../costume/costume";
+import { exitTo, inviteLink, isLocal } from "../place";
 import { hostGet, loadPlace, type Quake3Place, quake3Place } from "./join";
 
 /** How long the server has to list its packs before the page opens. It reads each once, the largest for a second. */
@@ -31,8 +34,11 @@ function pageStorage(): Storage | null {
   }
 }
 
+const site = costumeOf(location.search, ["quake3"]);
+wear(site, document.documentElement);
+const exit = exitTo(site);
 const root = createRoot(document.getElementById("root")!);
-const offline = (message: string) => root.render(<Quake3Offline message={message} exit={EXIT} />);
+const offline = (message: string) => root.render(<Quake3Offline message={message} exit={exit} />);
 
 async function show(place: Quake3Place): Promise<void> {
   const host = hostConnection(place);
@@ -43,7 +49,7 @@ async function show(place: Quake3Place): Promise<void> {
   const mode = quake3.modes.find(({ id }) => id === server.mode);
   // On the root, beside the theme: the light theme has darker accents for each mode.
   document.documentElement.dataset.mode = server.mode;
-  document.title = `${server.name} · Nostalgia`;
+  document.title = titleOf(server.name, site);
   const storage = pageStorage();
   const get = hostGet(host.get, place);
   const store = openPackStore(typeof caches === "undefined" ? undefined : caches);
@@ -76,8 +82,9 @@ async function show(place: Quake3Place): Promise<void> {
         const now = await loadPlace(host.get, place);
         return now.kind === "ready" ? { map: now.server.map, players: now.server.players } : null;
       }}
-      invite={inviteLink(location.origin + location.pathname, place.address)}
-      exit={EXIT}
+      invite={inviteLink(location.origin + location.pathname, place.address, site)}
+      exit={exit}
+      brand={brandOf(site)}
     />,
   );
 }

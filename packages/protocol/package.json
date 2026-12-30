@@ -11,6 +11,7 @@
     "./quake3Files": "./src/quake3Files.ts",
     "./radar": "./src/radar.ts",
     "./releases": "./src/releases.ts",
+    "./gameSites": "./src/gameSites.ts",
     "./githubReleases": "./src/githubReleases.ts",
     "./website": "./src/website.ts"
   },

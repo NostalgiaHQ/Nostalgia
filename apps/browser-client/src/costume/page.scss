@@ -1,0 +1,7 @@
+// The costumes on Counter-Strike's and Half-Life's page. Only the windows around a match wear them: the root's own tokens
+// are the HUD's, which stays as it is.
+@use "@nostalgia/theme/scss/game-fonts";
+@use "looks";
+
+@include game-fonts.faces;
+@include looks.wear(" .glass");

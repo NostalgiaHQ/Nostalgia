@@ -31,6 +31,8 @@ const bundle = (page: Page, folder: string, define: Record<string, string> = {})
   format: "esm",
   platform: "browser",
   loader: { ".svg": "file", ".webp": "file" },
+  // The costumes' fonts and pictures, at the site's own addresses.
+  external: ["/fonts/*", "/maps/*", "/play/*"],
   target: ["chrome120", "firefox120", "safari17"],
   minify: true,
   // A public page: no source map, which would publish the code as written (LICENSE).

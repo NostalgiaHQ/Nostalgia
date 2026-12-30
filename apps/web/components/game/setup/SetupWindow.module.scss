@@ -1,6 +1,7 @@
 // The setup window (design/play-glass.html, option B): the profile and the sections down the side, the open section
 // beside them, and Play along the bottom. On a phone it fills the screen, with the sections in a row along the top.
 @use "@nostalgia/theme/scss" as theme;
+@use "@nostalgia/theme/scss/glass/shape";
 
 $phone: "(max-width: 730px)";
 
@@ -56,7 +57,7 @@ $phone: "(max-width: 730px)";
     gap: 12px;
     inline-size: 100%;
     border: 0;
-    border-radius: 11px;
+    border-radius: shape.round(11px);
     background: none;
     color: var(--text-2);
     text-align: start;
@@ -138,9 +139,7 @@ $phone: "(max-width: 730px)";
 
   h2 {
     margin: 0;
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    @include shape.heading(21px, 600, -0.02em);
     line-height: 1.25;
   }
 
@@ -228,8 +227,8 @@ $phone: "(max-width: 730px)";
     align-items: center;
     gap: 14px;
     padding: 10px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    @include shape.raised;
+    border-radius: shape.round(14px);
     background: var(--row);
     text-align: start;
     cursor: pointer;
@@ -242,7 +241,7 @@ $phone: "(max-width: 730px)";
       flex: none;
       inline-size: 116px;
       block-size: 78px;
-      border-radius: 10px;
+      border-radius: shape.round(10px);
     }
 
     > span {
@@ -275,12 +274,12 @@ $phone: "(max-width: 730px)";
   :global(.btn) {
     min-block-size: 50px;
     padding-inline: 20px;
-    border-radius: 13px;
+    border-radius: shape.round(13px);
   }
 
   .play {
     min-inline-size: 170px;
-    font-size: 16px;
+    font-size: calc(16px * var(--head-scale, 1));
   }
 }
 
@@ -323,7 +322,7 @@ $phone: "(max-width: 730px)";
     flex: none;
     inline-size: 66px;
     block-size: 44px;
-    border-radius: 10px;
+    border-radius: shape.round(10px);
     object-fit: cover;
   }
 }
@@ -337,6 +336,7 @@ $phone: "(max-width: 730px)";
   .window {
     border: 0;
     border-radius: 0;
+    background: var(--window-full, var(--window));
   }
 
   .middle {

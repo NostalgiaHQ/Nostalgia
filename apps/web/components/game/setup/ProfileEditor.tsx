@@ -7,7 +7,7 @@ import { type CSSProperties, useId, useRef, useState } from "react";
 import { checkDraft, type ProfileDraft } from "@/lib/game/setup/profileDraft";
 import { AVATAR_COLOURS, initials, type PlayerProfile } from "@/lib/game/setup/profiles";
 import { NOSTALGIA_SPRAYS } from "@/lib/game/setup/sprays";
-import { LogoIcon } from "../../Icons";
+import { WindowMark } from "../Brand";
 import { radioKeys } from "./controls";
 import { useModal } from "./modal";
 import css from "./PlaySetup.module.scss";
@@ -91,7 +91,7 @@ export function ProfileEditor({
         }}
       >
         <div className="win-title">
-          <LogoIcon />
+          <WindowMark />
           <span id={`${id}-title`}>{title}</span>
           <button type="button" className={css.close} aria-label="Cancel" title="Cancel" onClick={onCancel}>
             <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">

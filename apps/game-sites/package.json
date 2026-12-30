@@ -1,0 +1,25 @@
+{
+  "name": "@nostalgia/game-sites",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The three games' own sites: each lists its game's servers from the main site and opens them in the browser.",
+  "scripts": {
+    "dev": "npm run build && wrangler dev --host localhost",
+    "build": "astro build",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "astro sync && tsc -p tsconfig.json && tsc -p tsconfig.worker.json"
+  },
+  "dependencies": {
+    "@nostalgia/protocol": "0.1.0",
+    "@nostalgia/site": "0.1.0",
+    "@nostalgia/theme": "0.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261210.1",
+    "astro": "7.5.1",
+    "sass": "1.108.2",
+    "sharp": "0.35.6",
+    "wrangler": "4.173.1"
+  }
+}

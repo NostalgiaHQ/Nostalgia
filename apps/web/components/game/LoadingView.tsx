@@ -8,6 +8,7 @@ import { type CSSProperties, type ReactNode, useState } from "react";
 import { loadingArt } from "@/lib/game/loadingArt";
 import { megabytes, progressPercent, type Stage, stages, stageWeights } from "@/lib/game/content/plan";
 import type { JoinStatus } from "@/lib/game/session";
+import { type Brand, BrandLine } from "./Brand";
 import type { GameServerInfo } from "./GameScreen";
 import css from "./LoadingView.module.scss";
 import { backdropOf, markShown, wasShown } from "./mapArt";
@@ -27,6 +28,8 @@ type Props = {
   leave: { kind: "cancel"; href: string } | { kind: "leave"; onLeave: () => void };
   /** Where the page serves the maps' and the modes' pictures from; without it, words on the mode's colour. */
   pictures?: string;
+  /** Whose page this is: in the corner, in place of the mode's title. */
+  brand?: Brand;
 };
 
 /**
@@ -59,7 +62,7 @@ function MapTile({ map, pictures }: { map: string; pictures?: string }) {
   );
 }
 
-type SceneProps = Pick<Props, "server" | "pictures"> & {
+type SceneProps = Pick<Props, "server" | "pictures" | "brand"> & {
   /** What a screen reader hears of it; without one it's only a picture. */
   label?: string;
   /** The mode's title in the corner; not behind the setup window, which would cover half of it. */
@@ -67,7 +70,7 @@ type SceneProps = Pick<Props, "server" | "pictures"> & {
   children?: ReactNode;
 };
 
-function Scene({ server, pictures, label, title = true, children }: SceneProps) {
+function Scene({ server, pictures, brand, label, title = true, children }: SceneProps) {
   const art = loadingArt(server.mode, pictures);
   return (
     <div
@@ -77,10 +80,8 @@ function Scene({ server, pictures, label, title = true, children }: SceneProps) 
       {...(label ? { role: "status", "aria-live": "polite", "aria-label": label } : { "aria-hidden": true })}
     >
       <div className={css.scene} />
-      {title && (
-        <div className={css.title}>
-          <ModeTitle art={art} />
-        </div>
+      {(brand || title) && (
+        <div className={css.title}>{brand ? <BrandLine brand={brand} /> : <ModeTitle art={art} />}</div>
       )}
       {children}
     </div>
@@ -88,12 +89,12 @@ function Scene({ server, pictures, label, title = true, children }: SceneProps) 
 }
 
 /** The mode's wallpaper and title alone, behind the window that says how a join ended. */
-export function LoadingBackdrop({ server, pictures }: Pick<Props, "server" | "pictures">) {
-  return <Scene server={server} pictures={pictures} />;
+export function LoadingBackdrop({ server, pictures, brand }: Pick<Props, "server" | "pictures" | "brand">) {
+  return <Scene server={server} pictures={pictures} brand={brand} />;
 }
 
-export function LoadingView({ server, status, name, map, leave, pictures }: Props) {
-  if (!status) return <Scene server={server} pictures={pictures} title={false} />;
+export function LoadingView({ server, status, name, map, leave, pictures, brand }: Props) {
+  if (!status) return <Scene server={server} pictures={pictures} brand={brand} title={false} />;
   const changing = leave.kind === "leave";
   const about = [
     map && server.name,
@@ -105,12 +106,16 @@ export function LoadingView({ server, status, name, map, leave, pictures }: Prop
     <Scene
       server={server}
       pictures={pictures}
+      brand={brand}
       label={changing ? `Changing map on ${server.name}` : `Joining ${server.name}`}
     >
       <div className={css.destination}>
         {map && <MapTile key={map} map={map} pictures={pictures} />}
         <div className={css.description}>
-          <strong>{changing ? "Changing map" : "Joining server"}</strong>
+          {/* The mode's title gave the corner to the brand. */}
+          <strong>
+            {changing ? "Changing map" : brand ? loadingArt(server.mode, pictures).name : "Joining server"}
+          </strong>
           <b>{map || server.name}</b>
           <span>{about.filter(Boolean).join(" · ")}</span>
         </div>

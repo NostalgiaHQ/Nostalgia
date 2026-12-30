@@ -1,6 +1,7 @@
 // The Quake III Arena page in the glass look (design/quake3-play.html, option B). Colours are the shared glass tokens.
 // Over the running game nothing blurs: the pills are solid, and only the Esc menu, which the player opened, is glass.
 @use "@nostalgia/theme/scss/glass/mixins" as *;
+@use "@nostalgia/theme/scss/glass/shape";
 
 // The admins' bar has a look of its own, shared with the other games and in a cascade layer, which any rule here would
 // beat. `:where` keeps these selectors as weak as they are without it.
@@ -23,8 +24,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   }
 
   h2 {
-    font-size: 17px;
-    font-weight: 600;
+    @include shape.heading(17px, 600);
   }
 
   svg#{$not-bar} {
@@ -50,7 +50,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 
   kbd#{$not-bar} {
     padding: 3px 6px;
-    border-radius: 5px;
+    border-radius: shape.round(5px);
     background: color-mix(in srgb, currentcolor 15%, transparent);
     font: 500 11px/1 var(--ui);
     white-space: nowrap;
@@ -71,7 +71,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   display: grid;
   place-items: center;
   padding: 10px;
-  background: var(--bg);
+  background: var(--away, var(--bg));
 
   .card {
     inline-size: min(408px, 100%);
@@ -134,8 +134,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
-  font-weight: 600;
+  @include shape.heading(16px, 600);
   text-shadow: var(--words);
 
   svg {
@@ -152,7 +151,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 .link {
   padding: 8px 14px;
   border: 0;
-  border-radius: 99px;
+  border-radius: shape.round(99px);
   background: none;
   color: var(--text-2);
   text-decoration: none;
@@ -168,10 +167,8 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 
   h1 {
     margin: 8px 0 20px;
-    font-size: clamp(33px, 4.4vw, 62px);
-    font-weight: 600;
+    @include shape.heading(clamp(33px, 4.4vw, 62px), 600, -0.028em);
     line-height: 1.04;
-    letter-spacing: -0.028em;
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
@@ -213,13 +210,14 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 
 .card {
   @include glass;
+  @include shape.frame;
 
   align-self: center;
   display: grid;
   gap: 15px;
   inline-size: 408px;
   padding: 22px;
-  border-radius: 22px;
+  border-radius: shape.round(22px);
 }
 
 .name {
@@ -236,7 +234,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     block-size: 42px;
     padding: 0 12px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: shape.round(10px);
     background: var(--field);
     color: inherit;
     font: 500 16px/1.4 var(--ui);
@@ -281,7 +279,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   gap: 12px;
   padding: 18px 14px 14px;
   border: 1.5px dashed var(--line);
-  border-radius: 14px;
+  border-radius: shape.round(14px);
   background: var(--row);
   text-align: center;
 
@@ -317,7 +315,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     min-inline-size: 0;
     padding: 9px 10px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: shape.round(10px);
     background: var(--field);
     font: 12px/1.4 var(--mono);
     color: var(--text-2);
@@ -342,22 +340,21 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 
 .meter,
 .track {
-  block-size: 6px;
-  border-radius: 99px;
-  background: var(--off);
-  overflow: hidden;
+  @include shape.bar(6px);
 
   i {
-    display: block;
-    block-size: 100%;
-    border-radius: inherit;
-    background: var(--accent);
+    @include shape.bar-fill;
     transition: inline-size 0.25s;
   }
 }
 
+// It shows a share, not progress: thin in a costume too.
+.meter {
+  block-size: 6px;
+}
+
 .track {
-  block-size: 8px;
+  block-size: var(--meter, 8px);
 }
 
 .say {
@@ -378,13 +375,13 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: shape.round(10px);
   background: var(--field);
 
   button {
     padding: 5px 12px;
     border: 0;
-    border-radius: 7px;
+    border-radius: shape.round(7px);
     background: none;
     color: var(--muted);
     font-weight: 500;
@@ -408,7 +405,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   block-size: 26px;
   padding: 0;
   border: 0;
-  border-radius: 99px;
+  border-radius: shape.round(99px);
   background: var(--off);
   transition: background 0.2s;
 
@@ -418,7 +415,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     inset-inline-start: 3px;
     inline-size: 20px;
     block-size: 20px;
-    border-radius: 50%;
+    border-radius: shape.round(99px);
     background: var(--thumb);
     box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
     transition: translate 0.2s;
@@ -462,7 +459,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   min-block-size: 40px;
   padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: shape.round(10px);
   background: var(--field);
   font-weight: 500;
   color: inherit;
@@ -477,13 +474,14 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 .done,
 .main {
   min-block-size: 50px;
-  border-radius: 13px;
+  border-radius: shape.round(13px);
   font-size: 16px;
   font-weight: 600;
 }
 
 .screen .main {
-  border-color: var(--fill);
+  @include shape.go(1em, inherit);
+  border-color: var(--raised, var(--fill));
   background: var(--fill);
   color: var(--on-fill);
 
@@ -506,17 +504,13 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   font-variant-numeric: tabular-nums;
 
   b {
-    font-size: 34px;
-    font-weight: 600;
+    @include shape.heading(34px, 600, -0.02em);
     line-height: 1.1;
-    letter-spacing: -0.02em;
   }
 
   span,
   em {
-    font-size: 17px;
-    font-style: normal;
-    font-weight: 500;
+    font: normal 500 17px/1.45 var(--ui);
     letter-spacing: 0;
     color: var(--text-2);
   }
@@ -537,7 +531,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   gap: 2px;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: shape.round(14px);
   background: var(--row);
   list-style: none;
 
@@ -547,7 +541,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     gap: 10px;
     min-block-size: 32px;
     padding: 4px 8px;
-    border-radius: 9px;
+    border-radius: shape.round(9px);
     color: var(--muted);
     overflow-wrap: anywhere;
   }
@@ -688,7 +682,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: shape.round(12px);
   background: var(--row);
   color: var(--text-2);
   font-size: 13px;
@@ -710,8 +704,8 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   max-block-size: calc(100dvb - 20px);
   margin: auto;
   padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
+  @include shape.frame;
+  border-radius: shape.round(24px);
   background: var(--window);
   backdrop-filter: var(--blur);
   box-shadow: var(--deep);
@@ -742,10 +736,9 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 }
 
 .screen .title {
+  @include shape.heading(28px, 600, -0.02em);
   margin-block-start: 4px;
-  font-size: 28px;
   line-height: 1.1;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -758,7 +751,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 .list {
   display: grid;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: shape.round(14px);
   background: var(--row);
   overflow: hidden;
 
@@ -770,7 +763,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     padding: 0 14px;
     border: 0;
     background: none;
-    font-weight: 500;
+    font: var(--item, 500 1em/1.45 var(--ui));
     text-align: start;
 
     & + button {
@@ -783,7 +776,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 
     &:focus-visible {
       outline-offset: -3px;
-      border-radius: 13px;
+      border-radius: shape.round(13px);
     }
   }
 
@@ -793,8 +786,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   }
 
   small {
-    font-size: 13px;
-    font-weight: 400;
+    font: 400 13px/1.45 var(--ui);
     color: var(--muted);
   }
 
@@ -819,7 +811,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     padding: 14px;
     border: 1px solid color-mix(in srgb, var(--side) 60%, transparent);
     border-block-start-width: 4px;
-    border-radius: 14px;
+    border-radius: shape.round(14px);
     background: color-mix(in srgb, var(--side) 16%, var(--row));
     color: inherit;
     text-align: start;
@@ -888,7 +880,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
   margin-inline-start: auto;
   padding: 5px 11px;
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: shape.round(99px);
   background: var(--row);
   font: 500 12.5px var(--mono);
 }
@@ -909,6 +901,11 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     padding-inline: 8px;
   }
 
+  // The brand beside it says where to.
+  .wide {
+    display: none;
+  }
+
   .hero h1 {
     margin: 3px 0 9px;
   }
@@ -917,7 +914,7 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     align-self: end;
     inline-size: auto;
     padding: 16px;
-    border-radius: 20px;
+    border-radius: shape.round(20px);
   }
 }
 

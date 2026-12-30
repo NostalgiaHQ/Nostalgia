@@ -66,6 +66,9 @@ jobs:
       - run: npm run build -w @nostalgia/site
         env:
           ASTRO_TELEMETRY_DISABLED: 1
+      - run: npm run build -w @nostalgia/game-sites
+        env:
+          ASTRO_TELEMETRY_DISABLED: 1
 
   # The site, the registry Worker and the site it serves, is what main holds: every run on main deploys it once the
   # checks pass, so no change is missed when a newer push takes a waiting run's place. Unchanged files aren't uploaded
@@ -112,6 +115,12 @@ jobs:
       # Builds the site, then uploads it with the Worker. The commit names the Worker's version in the dashboard.
       - name: Deploy
         run: npm run deploy -w @nostalgia/registry -- --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # The three games' own sites, after the Worker they read the list from.
+      - name: Deploy the games' sites
+        run: npm run deploy -w @nostalgia/game-sites -- --message "$GITHUB_SHA"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

@@ -9,7 +9,8 @@ Invite links carry only the game address. The page looks up the matching IPv4 ad
 
 `/play/` plays Counter-Strike 1.6 and Half-Life Deathmatch (`src/page`), each with its own client build, and `/play/quake3/` Quake III Arena (`src/quake3`, the glass page Nostalgia
 Server has too). Each is a bundle of its own with nothing of the other game's. They share `src/place.ts`: finding an
-invite's server on the site's list.
+invite's server on the site's list, and `src/costume`: what the page wears for players from one of the games' own sites
+(`?from=cstrike`, `quake` or `halflife`).
 
 For Quake III Arena the site serves the page and ioquake3, with its licence and source address beside it. The host
 answers `server.json`, `files.json` (its packs) and `files/<pack>?v=<SHA-256>&at=<offset>`, in parts of 4 MB
