@@ -1,6 +1,6 @@
 // What a browser needs of each game beyond what a map names, by the game's folder. The folders themselves, and where each
 // game looks for its files, are the protocol's (MODS).
-import { type GameMod, screenImages } from "@nostalgia/protocol";
+import { type WebMod, screenImages } from "@nostalgia/protocol";
 
 export type GameContent = {
   /** The list of the files any match opens, in this package's data folder. */
@@ -20,7 +20,7 @@ export type GameContent = {
   neverNext?: RegExp;
 };
 
-export const GAME_CONTENT: Readonly<Record<GameMod, GameContent>> = {
+export const GAME_CONTENT: Readonly<Record<WebMod, GameContent>> = {
   cstrike: {
     baseList: "base-files.txt",
     // All of them: its radio and weapons.

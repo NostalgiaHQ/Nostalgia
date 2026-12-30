@@ -8,6 +8,13 @@ import { GAME_MODES, HLDM_MODES } from "./modes.ts";
 export const gameMods = ["cstrike", "valve"] as const;
 export type GameMod = (typeof gameMods)[number];
 
+/**
+ * Those of them a browser can play: the ones with a build of the game's client for it. The play page, its content and the
+ * desktop client know these alone, so a game added here makes the compiler name every table of theirs that lacks it.
+ */
+export const webMods = ["cstrike", "valve"] as const satisfies readonly GameMod[];
+export type WebMod = (typeof webMods)[number];
+
 type Mod = {
   /** The game's id on the site's list (LISTED_GAMES). */
   game: string;
@@ -25,16 +32,16 @@ export const MODS = {
 } as const satisfies Readonly<Record<GameMod, Mod>>;
 
 /** The games on the site's list that this engine runs. */
-export type GoldSrcGame = (typeof MODS)[GameMod]["game"];
+export type GoldSrcGame = (typeof MODS)[WebMod]["game"];
 
 const has = (mod: GameMod, mode: string | undefined) => MODS[mod].modes.some((known) => known === mode);
 
 /** The game folder a server of `mode` runs, for the engine and its content: Counter-Strike's for an unknown one. */
-export const modOf = (mode: string | undefined): GameMod => gameMods.find((mod) => has(mod, mode)) ?? "cstrike";
+export const modOf = (mode: string | undefined): WebMod => webMods.find((mod) => has(mod, mode)) ?? "cstrike";
 
 /** The folder one of the site's games runs in. */
-export function modOfGame(game: GoldSrcGame): GameMod {
-  const found = gameMods.find((mod) => MODS[mod].game === game);
+export function modOfGame(game: GoldSrcGame): WebMod {
+  const found = webMods.find((mod) => MODS[mod].game === game);
   if (!found) throw new Error(`${game} has no game folder.`);
   return found;
 }

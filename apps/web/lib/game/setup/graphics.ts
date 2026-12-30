@@ -1,6 +1,6 @@
 // The graphics settings of the play setup (design/play-setup.html, option A): the Recommended, Performance and Best
 // graphics profiles, the resolution the engine draws at, and the console commands for the rest. Pure, so it is unit tested.
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import { GAME_CLIENTS } from "../gameClients";
 import { z } from "zod";
 
@@ -153,7 +153,7 @@ export function bloodCommand(blood: Blood): string {
  * Console commands for the settings the engine reads while it runs, and the blood choice the join sends the server.
  * Resolution and anti-aliasing are set when it starts instead (engine/display).
  */
-export function graphicsCommands(g: Graphics, mod: GameMod = "cstrike"): string[] {
+export function graphicsCommands(g: Graphics, mod: WebMod = "cstrike"): string[] {
   // The rest are cs16-client's, and the blood choice is for our servers' plugin for it.
   if (!GAME_CLIENTS[mod].effects)
     return [

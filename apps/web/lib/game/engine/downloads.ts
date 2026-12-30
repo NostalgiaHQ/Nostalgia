@@ -1,7 +1,7 @@
 // Emscripten's SOCKFS tries to use the browser's WebSocket constructor for the engine's TCP
 // downloads. Intercept those calls in memory and answer them from the game's content reader.
 // No network socket opens here. The page chooses HTTP, WebTransport streams or local files.
-import { type GameMod, GamePath, inGameFolder, MODS } from "@nostalgia/protocol";
+import { type WebMod, GamePath, inGameFolder, MODS } from "@nostalgia/protocol";
 
 /** Reads a file of the game's content by its game path (cstrike/… or valve/…): its bytes, or undefined without it. */
 export type ReadGameFile = (path: string) => Promise<Uint8Array | undefined>;
@@ -35,7 +35,7 @@ export function requestedFile(head: string): string | null | undefined {
  * server's own files and the map pack too, then valve/ for a mod of Half-Life. A path that names its game folder already (a download address ending in
  * /cstrike/, say) is read there.
  */
-export function gamePaths(file: string, mod: GameMod = "cstrike"): string[] {
+export function gamePaths(file: string, mod: WebMod = "cstrike"): string[] {
   return inGameFolder(file) ? [file] : MODS[mod].folders.map((folder) => `${folder}/${file}`);
 }
 
@@ -53,7 +53,7 @@ export function httpResponse(body: Uint8Array | undefined): Uint8Array {
 }
 
 /** The file the engine asked for, from the first place it's found, as a response. */
-export async function answer(read: ReadGameFile, file: string | null, mod?: GameMod): Promise<Uint8Array> {
+export async function answer(read: ReadGameFile, file: string | null, mod?: WebMod): Promise<Uint8Array> {
   if (file === null) return httpResponse(undefined);
   for (const path of gamePaths(file, mod)) {
     const body = await read(path).catch(() => undefined);
@@ -86,7 +86,7 @@ export type DownloadSocket = {
  * An in-memory SOCKFS adapter that answers the engine's HTTP downloads from `read`. It opens at once, reads one request, sends
  * one response and waits for the engine to close it.
  */
-export function downloadSocket(read: ReadGameFile, mod?: GameMod) {
+export function downloadSocket(read: ReadGameFile, mod?: WebMod) {
   return class LocalDownloads implements DownloadSocket {
     static readonly CONNECTING = 0;
     static readonly OPEN = 1;
@@ -147,6 +147,6 @@ export function contentReader(fetch: (url: string) => Promise<Response>, content
   };
 }
 
-export function installDownloads(read: ReadGameFile, mod?: GameMod) {
+export function installDownloads(read: ReadGameFile, mod?: WebMod) {
   window.WebSocket = downloadSocket(read, mod) as unknown as typeof WebSocket;
 }

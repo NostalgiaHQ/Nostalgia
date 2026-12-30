@@ -1,5 +1,5 @@
 // Which game files a browser needs to play one map. Pure: works on a file index, so it runs without a disk.
-import { type GameMod, MODS } from "@nostalgia/protocol";
+import { type WebMod, MODS } from "@nostalgia/protocol";
 import { GAME_CONTENT } from "./games";
 
 /** WADs every map loads whole (HUD, decals, fonts, sprays); texture WADs are trimmed to the map's textures. */
@@ -17,7 +17,7 @@ export type IndexedFile = { path: string; size: number; extra?: boolean };
 
 export type FileIndex = {
   /** The game being played. */
-  mod: GameMod;
+  mod: WebMod;
   /** Every file in the game data, by lower-case path (`cstrike/sound/x.wav`). */
   files: Map<string, IndexedFile>;
 };
@@ -49,7 +49,7 @@ export type Selection = {
 };
 
 /** The files by lower-case path. A later file takes an earlier one's path, as an add-on's file the game's. */
-export function indexFiles(list: Iterable<IndexedFile>, mod: GameMod = "cstrike"): FileIndex {
+export function indexFiles(list: Iterable<IndexedFile>, mod: WebMod = "cstrike"): FileIndex {
   const files = new Map<string, IndexedFile>();
   for (const f of list) files.set(f.path.toLowerCase(), f);
   return { mod, files };
@@ -168,7 +168,7 @@ export function selectMapFiles(index: FileIndex, context: MapContext, base: read
  * Turns an engine file-open log into base-list entries: game files any match opens, without map-specific files
  * (maps, skies, WADs, overviews), engine caches, and the sounds and models shipped anyway or left out (games.ts).
  */
-export function baseListFromLog(opened: readonly string[], mod: GameMod = "cstrike"): string[] {
+export function baseListFromLog(opened: readonly string[], mod: WebMod = "cstrike"): string[] {
   const { sounds, playerModels, unlisted } = GAME_CONTENT[mod];
   const out = new Set<string>();
   for (const raw of opened) {

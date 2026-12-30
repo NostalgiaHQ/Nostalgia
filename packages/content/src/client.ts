@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { EngineModuleName, GameMod } from "@nostalgia/protocol";
+import type { EngineModuleName, WebMod } from "@nostalgia/protocol";
 
 export const CS16_VERSION = "0.1.2";
 export const HALFLIFE_VERSION = "0.0.2";
@@ -148,10 +148,7 @@ export const EXTRA_PACKS: Readonly<Record<string, BuildFile>> = {
 
 /** What each game runs from the builds: its modules, and its packs by the game path clients load. */
 export const GAME_BUILDS: Readonly<
-  Record<
-    GameMod,
-    { modules: Readonly<Record<EngineModuleName, BuildFile>>; packs: Readonly<Record<string, BuildFile>> }
-  >
+  Record<WebMod, { modules: Readonly<Record<EngineModuleName, BuildFile>>; packs: Readonly<Record<string, BuildFile>> }>
 > = {
   cstrike: { modules: ENGINE_MODULES, packs: EXTRA_PACKS },
   valve: {
@@ -178,7 +175,7 @@ export const ALL_BUILD_FILES: readonly BuildFile[] = [
  * extras. */
 export function buildFiles(
   dirs: Record<BuildFile["from"], string>,
-  mod: GameMod = "cstrike",
+  mod: WebMod = "cstrike",
 ): {
   engine: Record<EngineModuleName, string>;
   extras: Record<string, string>;

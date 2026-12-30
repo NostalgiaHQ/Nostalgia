@@ -9,7 +9,7 @@ import {
   ContentManifest,
   type ContentFile,
   type EngineModuleName,
-  type GameMod,
+  type WebMod,
   GamePath,
   MODS,
 } from "@nostalgia/protocol";
@@ -20,7 +20,7 @@ import { trimWad } from "./wad";
 
 export type ContentSources = {
   /** The game the server runs: Counter-Strike unless given. */
-  mod?: GameMod;
+  mod?: WebMod;
   /** A trusted folder holding valve/ and the other games' folders: Valve's game data. Read only. */
   game: string;
   /**

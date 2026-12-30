@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type GameMod, gameMods, MODS } from "@nostalgia/protocol";
+import { type WebMod, webMods, MODS } from "@nostalgia/protocol";
 import { GAME_CONTENT } from "../src/games";
 import { baseListFromLog } from "../src/select";
 
@@ -12,8 +12,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const file = process.argv[2];
 if (!file) throw new Error("Pass the path of a file-open log.");
 const folder = process.argv[3] ?? "cstrike";
-const mod: GameMod | undefined = gameMods.find((known) => known === folder);
-if (!mod) throw new Error(`${folder} is no game folder: use one of ${gameMods.join(", ")}.`);
+const mod: WebMod | undefined = webMods.find((known) => known === folder);
+if (!mod) throw new Error(`${folder} is no game folder: use one of ${webMods.join(", ")}.`);
 const { baseList } = GAME_CONTENT[mod];
 const log = JSON.parse(readFileSync(resolve(process.cwd(), file), "utf8")) as { opened: string[] };
 const list = baseListFromLog(log.opened, mod);

@@ -1,4 +1,4 @@
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import { type Dispatch, type SetStateAction, useId, useState } from "react";
 import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import type { LogoSource } from "@/lib/game/setup/join";
@@ -61,7 +61,7 @@ function AdminPassword({ value, remember, problem, inClear, onChange }: AdminFie
 }
 
 type Props = {
-  mod: GameMod;
+  mod: WebMod;
   setup: PlaySetup;
   setSetup: Dispatch<SetStateAction<PlaySetup>>;
   nameTaken: boolean;

@@ -1,7 +1,7 @@
 // The console commands that start a join once the engine is running. Pure, so the order and settings are testable.
 import { REPAINT_COMMAND } from "@nostalgia/content";
 import { isSayable } from "../serverPassword";
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import { passwordProblem } from "../setup/profiles";
 
 /**
@@ -82,7 +82,7 @@ type GameStart = {
   commands: readonly string[];
 };
 
-export const GAME_STARTS: Readonly<Record<GameMod, GameStart>> = {
+export const GAME_STARTS: Readonly<Record<WebMod, GameStart>> = {
   cstrike: {
     controls: CSTRIKE_CONTROLS,
     // The report radio menu moves from C to V, which the game leaves free.
@@ -106,7 +106,7 @@ export const HTTP_TIMEOUT = 2;
 
 export type JoinCommandOptions = {
   /** The game: Counter-Strike unless given. */
-  mod?: GameMod;
+  mod?: WebMod;
   /** In-game name, already validated. */
   name: string;
   address: string;

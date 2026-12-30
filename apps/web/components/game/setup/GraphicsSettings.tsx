@@ -3,7 +3,7 @@
 // row makes the settings Custom. The frame rate and brightness (design/picture-settings.html, option A, without its
 // colours and sharpness: see docs/game-client.md, Frame rate) are taste, not speed against looks, so presets leave
 // them as they are.
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -209,7 +209,7 @@ export function PresetLink({ profile, onDisplay }: { profile: Profile; onDisplay
 }
 
 /** Most of these settings are Counter-Strike's client's (gameClients `effects`): Half-Life's draws few of them. */
-export function EffectsSettings({ mod, setup, onChange }: Props & { mod: GameMod }) {
+export function EffectsSettings({ mod, setup, onChange }: Props & { mod: WebMod }) {
   const { effects } = GAME_CLIENTS[mod];
   const g = setup.graphics;
   const set = <K extends keyof Graphics>(key: K, value: Graphics[K]) => onChange(withSetting(setup, key, value));

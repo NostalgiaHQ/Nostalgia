@@ -2,7 +2,7 @@
 // sensitivity, the weapon in their hands, a graphics profile and the settings under it, brightness and the frame rate
 // (design/picture-settings.html, option A), the FPS counter, the radar's size and shape, its luck roulette and the chat's emoticons. Kept in the browser
 // between visits, read back with Zod, and turned into the console commands a join runs. Pure, so it is unit tested.
-import { checkPlayerName, type GameMod } from "@nostalgia/protocol";
+import { checkPlayerName, type WebMod } from "@nostalgia/protocol";
 import { z } from "zod";
 import { FlagChoice } from "../country";
 import { GAME_CLIENTS } from "../gameClients";
@@ -206,7 +206,7 @@ export function nameProblem(name: string): string | undefined {
  * server as the player's. The engine's own FPS text stays off, whatever the setup: it draws under the kill feed, and
  * the HUD has its own counter.
  */
-export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: GameMod = "cstrike"): string[] {
+export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: WebMod = "cstrike"): string[] {
   const { crosshair, fpsCounter } = GAME_CLIENTS[mod];
   return [
     // Our HUD draws the suit's and turns the game's own off as it starts; the engine keeps that between visits.

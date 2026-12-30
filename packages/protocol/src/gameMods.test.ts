@@ -1,23 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { GamePath } from "./content";
-import { gameMods, inGameFolder, modeIn, modOf, modOfGame, MODS } from "./gameMods";
+import { gameMods, inGameFolder, modeIn, modOf, modOfGame, MODS, webMods } from "./gameMods";
 import { GAME_MODES, HLDM_MODES } from "./modes";
 import { LISTED_GAMES } from "./registry";
 
 describe("the games by their folder", () => {
-  it("has each a game of the site's list, its own files first, and modes no other has", () => {
+  it("has each its own files first, and modes no other has", () => {
     const seen = new Set<string>();
     for (const mod of gameMods) {
-      const { game, folders, modes } = MODS[mod];
-      expect(LISTED_GAMES).toContain(game);
-      expect(modOfGame(game)).toBe(mod);
+      const { folders, modes } = MODS[mod];
       expect(folders[0]).toBe(mod);
       expect(folders.at(-1)).toBe("valve");
       for (const mode of modes) {
         expect(seen.has(mode)).toBe(false);
         seen.add(mode);
-        expect(modOf(mode)).toBe(mod);
       }
+    }
+  });
+
+  it("finds the folder of each game a browser can play, by the site's game and by its modes", () => {
+    for (const mod of webMods) {
+      const { game, modes } = MODS[mod];
+      expect(LISTED_GAMES).toContain(game);
+      expect(modOfGame(game)).toBe(mod);
+      for (const mode of modes) expect(modOf(mode)).toBe(mod);
     }
   });
 

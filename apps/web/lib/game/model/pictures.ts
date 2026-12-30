@@ -2,7 +2,7 @@
 // the game's own HUD pictures from its sprites (sprite.ts).
 // They come from any reader of game files by path: the engine's file system in a match (lib/game/match/attach.ts),
 // or the dev content server in the HUD preview. Each file is read and each picture drawn once.
-import type { GameMod } from "@nostalgia/protocol";
+import type { WebMod } from "@nostalgia/protocol";
 import { decodeTga } from "../match/tga";
 import { parseModel, type StudioModel } from "./mdl";
 import { drawModel, type Look, type Picture } from "./picture";
@@ -37,7 +37,7 @@ export function playerModelPath(name: string): string | undefined {
 }
 
 /** Pictures drawn from `read`, cached per path and look; a failure gives undefined, never an error. */
-export function picturesFrom(read: FileReader, encode: Encoder, mod: GameMod = "cstrike"): Pictures {
+export function picturesFrom(read: FileReader, encode: Encoder, mod: WebMod = "cstrike"): Pictures {
   const images = new Map<string, Promise<string | undefined>>();
   const models = new Map<string, Promise<StudioModel | undefined>>();
   const drawn = new Map<string, Promise<string | undefined>>();
