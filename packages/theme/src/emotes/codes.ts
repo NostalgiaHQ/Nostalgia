@@ -1,7 +1,7 @@
 // Emoticons in the chat (design/chat-emotes.html, B Characters): the texts that show as pictures, and each mode's own
 // set of them. A line stays plain text on its way, so players in other clients read what was typed. Pure; the pictures
 // are in art.ts. The games' chats and Nostalgia Server's page read the same line the same way with these.
-import type { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "../../../protocol/src/registry.ts";
+import type { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "../../../protocol/src/modes.ts";
 
 /** Every mode has a set: all of every game's. */
 export type EmoteMode = (typeof GAME_MODES | typeof QUAKE3_MODES | typeof HLDM_MODES)[number];
