@@ -22,6 +22,8 @@ const title = titleOf(site);
 const description = descriptionOf(site);
 const own = files(site);
 const share = { url: new URL(own.share, siteUrl(site)), alt: ART[modes[0]!.art].alt };
+/** How to host a server, on the main site: every link about hosting goes straight there. */
+const HOST_GUIDE = `${WEBSITE}/host/`;
 const owner = site.id === "quake" ? "id Software" : "Valve";
 ---
 
@@ -63,7 +65,7 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
       <a class="id" href="/"><Mark id={site.id} />{site.host}</a>
       <a href="#modes">Modes</a>
       <a href="#how">How it works</a>
-      <a href="#host">Host your own</a>
+      <a href={HOST_GUIDE}>Host your own</a>
     </header>
     <main>
       <section class="hero">
@@ -89,7 +91,7 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
               <a href="#how">
                 How it works<small>What you need, and the first minute</small>
               </a>
-              <a href="#host">
+              <a href={HOST_GUIDE}>
                 Host your own<small>Free, on your own computer</small>
               </a>
               <a href="#other">
@@ -183,9 +185,9 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
           <b>More to play</b>
           {others.map((other) => <a href={siteUrl(other)}>{other.short} in your browser</a>)}
         </nav>
-        <nav aria-label="Nostalgia" id="host">
+        <nav aria-label="Nostalgia">
           <b>Nostalgia</b>
-          <a href={`${WEBSITE}/host/`}>Host a server</a>
+          <a href={HOST_GUIDE}>Host a server</a>
           <a href={`${WEBSITE}/downloads/`}>Download the game client</a>
           <a href={`${WEBSITE}/servers/`}>Every game's servers</a>
         </nav>
