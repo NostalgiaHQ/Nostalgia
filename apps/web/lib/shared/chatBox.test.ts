@@ -47,9 +47,17 @@ describe("the chat box", () => {
   });
 
   it("gives Tab and the arrows to the row of emoticons while it's open, and never Enter", () => {
-    expect(["Tab", "ArrowDown", "ArrowUp"].map((code) => chatBoxKey(code, true))).toEqual(["pick", "next", "back"]);
+    const keys = ["Tab", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
+    expect(keys.map((code) => chatBoxKey(code, true))).toEqual(["pick", "next", "next", "back", "back"]);
     expect(chatBoxKey("Enter", true)).toBe("send");
     expect(chatBoxKey("Escape", true)).toBe("close");
     expect(chatBoxKey("KeyB", true)).toBe("type");
+  });
+
+  it("leaves the arrows to the text with the row closed, or with a modifier held", () => {
+    for (const code of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]) {
+      expect(chatBoxKey(code), code).toBe("type");
+      expect(chatBoxKey(code, true, true), code).toBe("type");
+    }
   });
 });

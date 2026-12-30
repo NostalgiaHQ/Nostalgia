@@ -59,7 +59,8 @@ export function useChatBox(
       if (e.type !== "keydown") return true;
       const hints = hintsOf(box, calls.current.emotes);
       // While an input method composes a word, its Enter picks the word.
-      const action = e.isComposing ? "type" : chatBoxKey(e.code, hints !== null);
+      const held = e.shiftKey || e.ctrlKey || e.altKey || e.metaKey;
+      const action = e.isComposing ? "type" : chatBoxKey(e.code, hints !== null, held);
       if (action === "type") return true;
       e.preventDefault();
       if (hints && (action === "next" || action === "back")) {
