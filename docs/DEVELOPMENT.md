@@ -62,8 +62,7 @@ eyes) before it goes in the file, and give it its wall's light (`wallLight()`) a
 `apps/server/tests/advert-spots.test.ts` names the maps that have none.
 
 You can also place them in the game, with a development-only editor (`nostalgia_advert_editor.sma`), which is never in
-the plugin catalog: it loads only when the server starts with `NOSTALGIA_ADVERT_EDITOR=1`, and then it also turns the
-advertisement plugin on.
+the plugin catalog: it loads only when the server starts with `NOSTALGIA_ADVERT_EDITOR=1`.
 
 1. Build AMX Mod X (`npm run build:amxx --prefix apps/server`) and start the dev server with the flag:
    `NOSTALGIA_ADVERT_EDITOR=1 npm run dev:server` (pick the map with `MAP=de_dust2`).

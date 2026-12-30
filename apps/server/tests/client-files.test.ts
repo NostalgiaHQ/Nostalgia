@@ -72,7 +72,7 @@ test('the advertisement sprite is listed with its SHA-256 like any other game fi
     writeSprite({ width: 4, height: 2, frames: [new Uint8Array(8)], palette: new Uint8Array(PALETTE_SIZE * 3) })
   )
   fs.mkdirSync(path.join(engine, 'cstrike/addons/amxmodx/configs'), { recursive: true })
-  installAdvert(engine, path.join(engine, 'cstrike/addons'), bundle, true)
+  installAdvert(engine, path.join(engine, 'cstrike/addons'), bundle)
   const bytes = fs.readFileSync(path.join(bundle, advertSprite))
   const files = await createClientFiles(path.join(engine, 'cstrike'), () => null)()
   assert.deepEqual(files.files, [

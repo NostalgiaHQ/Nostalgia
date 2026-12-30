@@ -398,10 +398,12 @@ const defaultOptions = {
 
 test('new and existing profiles enforce required plugins and only known plugin IDs are accepted', () => {
   const { amxx, ...old } = defaults()
-  const expected = supported ? ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin'] : []
+  const expected = supported
+    ? ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin', 'nostalgia_advert']
+    : []
   const saved = { enabled: supported, plugins: expected, options: defaultOptions }
-  assert.deepEqual(amxx, { ...saved, plugins: supported ? [...expected, 'nostalgia_advert'] : [] })
-  // A server saved before has only what its host chose: no optional plugin comes with an update.
+  assert.deepEqual(amxx, saved)
+  // A server saved before, or with a locked plugin off, gets the locked ones, and no optional plugin with them.
   assert.deepEqual(validate(old).amxx, saved)
   assert.deepEqual(validate({ ...old, amxx: { enabled: false, plugins: [] } }).amxx, saved)
   assert.deepEqual(validate({ ...old, amxx: { enabled: true, plugins: ['zombie_plague'] } }).amxx.plugins, [
@@ -410,11 +412,12 @@ test('new and existing profiles enforce required plugins and only known plugin I
     'votekick',
     'nadedrop',
     'nostalgia_admin',
+    'nostalgia_advert',
     'zombie_plague'
   ])
   assert.deepEqual(
     validate({ ...old, amxx: { enabled: true, plugins: ['ultimate_sounds', 'welcome'] } }).amxx.plugins,
-    ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin', 'welcome']
+    ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin', 'nostalgia_advert', 'welcome']
   )
   assert.deepEqual(
     validate({ ...old, amxx: { enabled: supported, plugins: [...expected, 'serverinfo'] } }).amxx.plugins,
@@ -489,11 +492,11 @@ test('isolated plugin lists always include Ultimate Sounds, StatsX, the vote kic
   prepare(second, bundle, { ...settings, plugins: ['zombie_plague'] })
   assert.equal(
     list(first),
-    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nwelcome.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nnostalgia_advert.amxx\nwelcome.amxx'
   )
   assert.equal(
     list(second),
-    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nnostalgia_advert.amxx'
   )
   const amx = path.join(first, 'cstrike/addons/amxmodx')
   for (const file of [
@@ -553,7 +556,7 @@ test('isolated plugin lists always include Ultimate Sounds, StatsX, the vote kic
   }
   assert.equal(
     list(first),
-    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nnostalgia_advert.amxx'
   )
   assert.deepEqual(fs.readdirSync(path.join(first, 'cstrike/sound/nostalgia')).sort(), [...sounds].sort())
   assert.ok(fs.existsSync(path.join(first, 'cstrike/addons/amxmodx/data/lang/ultimate_sounds.txt')))
@@ -562,7 +565,7 @@ test('isolated plugin lists always include Ultimate Sounds, StatsX, the vote kic
   fs.writeFileSync(path.join(bundle, 'source/sounds/prepare.wav'), 'test')
   assert.equal(
     list(second),
-    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nnostalgia_advert.amxx'
   )
   const external = temp(t)
   fs.mkdirSync(path.join(external, 'cstrike/addons'), { recursive: true })
@@ -749,7 +752,7 @@ test('War3FT is an optional game mode that installs its modules and excludes Zom
   assert.equal(read('configs/modules.ini'), 'csx\ncstrike\nfakemeta\nhamsandwich\nengine\nfun')
   assert.equal(
     read('configs/plugins.ini'),
-    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nwar3ft.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_warmup.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nnostalgia_advert.amxx\nwar3ft.amxx'
   )
   // War3FT resets its levels when the warmup restarts the round, so the plugin runs and is required beside it.
   assert.ok(fs.existsSync(path.join(amx, 'plugins', warmupPlugin)))
@@ -959,7 +962,7 @@ test('CSDM and GunGame are game modes of our own that load the modules they use,
   const amx = path.join(root, 'cstrike/addons/amxmodx')
   const read = (file: string) => fs.readFileSync(path.join(amx, file), 'utf8').trim()
   const required =
-    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nnostalgia_advert.amxx'
   for (const id of ['nostalgia_csdm', 'nostalgia_gungame']) {
     for (const name of ['fun', 'fakemeta', 'hamsandwich']) {
       const file = path.join(bundle, moduleFile(name))
@@ -1127,7 +1130,7 @@ test('Zombie Plague installs its own plugin list, modules, configs and media', t
   // AMX Mod X loads the release's own list after plugins.ini.
   assert.equal(
     read('configs/plugins.ini'),
-    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx'
+    'nostalgia_rules.amxx\nnostalgia_blood.amxx\nnostalgia_bots.amxx\nnostalgia_mapchange.amxx\nnostalgia_smoke.amxx\nultimate_sounds.amxx\nstatsx.amxx\nvotekick.amxx\nnadedrop.amxx\nnostalgia_admin.amxx\nnostalgia_advert.amxx'
   )
   assert.equal(fs.readFileSync(path.join(amx, 'configs/plugins-zombie_plague.ini'), 'utf8'), ZOMBIE_LIST)
   assert.equal(read('configs/modules.ini'), 'csx\ncstrike\nfakemeta\nhamsandwich\nfun')
@@ -1307,11 +1310,11 @@ test('a listed server listens on every interface, and profiles from before listi
   assert.throws(() => validate({ ...old, lan: true, listed: 'yes' }), /network/)
 })
 
-test('the advertisement is on for a new server, in every mode, and installs its sprite by hash and the spots of the maps', t => {
+test('the advertisement is locked on, in every mode, and installs its sprite by hash and the spots of the maps', t => {
   const plugin = catalog.find(p => p.id === 'nostalgia_advert')
   assert.ok(plugin)
   assert.equal(plugin.name, 'Advertisement')
-  assert.equal(plugin.required ?? false, false)
+  assert.equal(plugin.required, true)
   assert.equal(plugin.tier, undefined)
   for (const mode of ['classic', 'zombie', 'gungame'] as const) {
     assert.equal(defaults(mode).amxx.plugins.includes('nostalgia_advert'), supported, mode)
@@ -1321,19 +1324,10 @@ test('the advertisement is on for a new server, in every mode, and installs its 
   const sprites = (root: string) => fs.readdirSync(path.join(root, 'cstrike/sprites'))
   const config = (root: string) => path.join(root, 'cstrike/addons/amxmodx/configs', advertConfig)
 
-  // Off: no sprite, no file, and the plugin isn't in the list.
+  // The sprite under the hash of its bytes, and the spots of the server's maps only, though the settings leave it off.
   const root = temp(t)
   fakeGame(root)
-  prepare(root, bundle, { enabled: true, plugins: [] })
-  assert.deepEqual(sprites(root), ['nostalgia_smoke.spr'])
-  assert.ok(!fs.existsSync(config(root)))
-  assert.doesNotMatch(
-    fs.readFileSync(path.join(root, 'cstrike/addons/amxmodx/configs/plugins.ini'), 'utf8'),
-    /nostalgia_advert/
-  )
-
-  // On: the sprite under the hash of its bytes, and the spots of the server's maps only.
-  prepare(root, bundle, { enabled: true, plugins: ['nostalgia_advert'] }, defaultRules(), ['de_dust2', 'de_nuke'])
+  prepare(root, bundle, { enabled: true, plugins: [] }, defaultRules(), ['de_dust2', 'de_nuke'])
   const name = spriteName(fs.readFileSync(path.join(bundle, advertSprite)))
   assert.match(name, /^nostalgia_ad_[0-9a-f]{8}\.spr$/)
   assert.deepEqual(sprites(root).sort(), [name, 'nostalgia_smoke.spr'])
@@ -1367,16 +1361,12 @@ test('the advertisement is on for a new server, in every mode, and installs its 
       palette: new Uint8Array(PALETTE_SIZE * 3)
     })
   )
+  fs.writeFileSync(path.join(root, 'cstrike/sprites/nostalgia_ad_logo.spr'), 'mine')
   prepare(root, bundle, { enabled: true, plugins: ['nostalgia_advert'] })
   const renamed = spriteName(fs.readFileSync(path.join(bundle, advertSprite)))
   assert.notEqual(renamed, name)
-  assert.deepEqual(sprites(root).sort(), [renamed, 'nostalgia_smoke.spr'])
-
-  // Turned off again, they are all removed, and a server never loses a sprite that isn't an advertisement's.
-  fs.writeFileSync(path.join(root, 'cstrike/sprites/nostalgia_ad_logo.spr'), 'mine')
-  prepare(root, bundle, { enabled: true, plugins: [] })
-  assert.deepEqual(sprites(root).sort(), ['nostalgia_ad_logo.spr', 'nostalgia_smoke.spr'])
-  assert.ok(!fs.existsSync(config(root)))
+  // A server never loses a sprite that isn't an advertisement's.
+  assert.deepEqual(sprites(root).sort(), [renamed, 'nostalgia_ad_logo.spr', 'nostalgia_smoke.spr'])
 })
 
 test('the advertisement is unavailable without its plugin, sprite or spots', t => {
@@ -1394,7 +1384,7 @@ test('the advertisement is unavailable without its plugin, sprite or spots', t =
   }
 })
 
-test('the advertisement editor is installed only with its flag, and brings the advertisement plugin along', t => {
+test('the advertisement editor is installed only with its flag, after the advertisement plugin', t => {
   const bundle = fakeBundle(t)
   const addons = (root: string) => path.join(root, 'cstrike/addons/amxmodx')
   const list = (root: string) => fs.readFileSync(path.join(addons(root), 'configs/plugins.ini'), 'utf8')
@@ -1404,7 +1394,7 @@ test('the advertisement editor is installed only with its flag, and brings the a
   const root = temp(t)
   fakeGame(root)
   prepare(root, bundle, settings, defaultRules(), [], false)
-  assert.doesNotMatch(list(root), /nostalgia_advert/)
+  assert.doesNotMatch(list(root), /nostalgia_advert_editor/)
   assert.ok(!catalog.some(plugin => plugin.id.includes('editor')))
   assert.ok(!fs.existsSync(path.join(addons(root), 'data/nostalgia_advert_spots.ini')))
 
@@ -1422,10 +1412,9 @@ test('the advertisement editor is installed only with its flag, and brings the a
     /\[cs_office\]\n1 2 3 0 0 0 64 32\n\n\[de_dust2\]\n-1024 512 128.5 0 90 0 256 128\n/
   )
 
-  // Chosen too, the advertisement plugin is listed once. Turned off again, the editor goes with the flag.
-  prepare(root, bundle, { enabled: true, plugins: ['nostalgia_advert'] }, defaultRules(), [], true)
+  // The advertisement plugin is listed once, and the editor goes with the flag.
   assert.equal(list(root).match(/nostalgia_advert\.amxx/g)?.length, 1)
   prepare(root, bundle, settings, defaultRules(), [], false)
-  assert.doesNotMatch(list(root), /nostalgia_advert/)
+  assert.doesNotMatch(list(root), /nostalgia_advert_editor/)
   assert.ok(fs.existsSync(path.join(addons(root), 'data/nostalgia_advert_spots.ini')), 'saved spots are never removed')
 })

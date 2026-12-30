@@ -79,6 +79,23 @@ export const catalog: Plugin[] = [
       'Admins and moderators you choose kick, ban, slap, change the map, start map votes and add bots. Press F2 in game.'
   },
   {
+    id: advertId,
+    name: 'Advertisement',
+    required: true,
+    description: "Hangs a picture on walls at spots chosen for each map: Nostalgia's own, or one you upload.",
+    modules: ['fakemeta'],
+    options: [
+      {
+        id: ADVERT_PICTURE_SETTING,
+        kind: 'picture',
+        name: 'Picture',
+        description: "The picture the ads show: Nostalgia's own, or one you upload.",
+        default: '',
+        choices: []
+      }
+    ]
+  },
+  {
     id: 'zombie_plague',
     name: 'Zombie Plague 5.0.8',
     tier: 1,
@@ -296,24 +313,7 @@ export const catalog: Plugin[] = [
     ]
   },
   welcome,
-  pingKicker,
-  {
-    id: advertId,
-    name: 'Advertisement',
-    description:
-      'Hangs the Nostalgia picture on walls at spots chosen for each map, for every player to see. Turn it off to remove the pictures.',
-    modules: ['fakemeta'],
-    options: [
-      {
-        id: ADVERT_PICTURE_SETTING,
-        kind: 'picture',
-        name: 'Picture',
-        description: "The picture the ads show: Nostalgia's own, or one you upload.",
-        default: '',
-        choices: []
-      }
-    ]
-  }
+  pingKicker
 ]
 
 const modes = catalog.filter(plugin => plugin.tier === 1).map(plugin => plugin.id)
@@ -446,8 +446,8 @@ export function available(bundle: string | null, plugins: readonly string[] = []
       'statsx.txt',
       ...gamedata,
       'regamedll.txt',
-      ...(plugins.includes(advertId) || editor ? advertFiles : []),
-      ...(editor ? [advertId + '.amxx', advertEditorPlugin] : []),
+      ...advertFiles,
+      ...(editor ? [advertEditorPlugin] : []),
       ...(war3 ? ['war3FT.txt', 'wc3.css', ...war3Configs.map(file => 'war3ft/' + file)] : []),
       ...announcerFiles(sounds)
     ])
@@ -540,15 +540,7 @@ export function prepare(
   copy(smokePlugin, 'amxmodx/plugins')
   fs.mkdirSync(path.join(root, 'cstrike', 'sprites'), { recursive: true })
   fs.copyFileSync(path.join(bundle, smokeSprite), path.join(root, 'cstrike', smokeSprite))
-  installAdvert(
-    root,
-    addons,
-    bundle,
-    plugins.includes(advertId),
-    maps,
-    editor,
-    advertPictures?.read(pictureOf(options))
-  )
+  installAdvert(root, addons, bundle, maps, editor, advertPictures?.read(pictureOf(options)))
   copy('csstats.amxx', 'amxmodx/data')
   copy('statsx.txt', 'amxmodx/data/lang')
   installGamedata(installed, gamedataFits(root, bundle) ? path.join(bundle, 'gamedata') : null)
@@ -584,8 +576,8 @@ export function prepare(
   }
   writeAmxxConfig(root, rules, amxx, localAdmin)
   const files = plugins.filter(id => !packs.has(id)).map(id => id + '.amxx')
-  // The placement editor, for development, shows the advertisement plugin's pictures, so it brings that plugin along.
-  if (editor) files.push(...[advertId + '.amxx', advertEditorPlugin].filter(file => !files.includes(file)))
+  // The placement editor, for development, shows the advertisement plugin's pictures.
+  if (editor) files.push(advertEditorPlugin)
   for (const file of files) copy(file, 'amxmodx/plugins')
   // Warmup releases the first live round before map rotation sees its HLTV event.
   const core = [rulesPlugin, bloodPlugin, botsPlugin]

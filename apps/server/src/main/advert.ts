@@ -104,25 +104,22 @@ export function removeAdvertSprites(root: string): void {
 }
 
 /**
- * Installs the advertisement's sprite as `cstrike/sprites/nostalgia_ad_<hash>.spr` and writes the plugin's file, or with
- * the plugin off removes what an earlier launch installed. Sprites of an earlier picture are removed, so the files a
- * player downloads are the ones in use. `picture` is the host's own sprite, where they uploaded one, in place of the placeholder. `maps` are the server's maps; with none, every map the bundle has spots for.
- * With the editor on, the plugin is installed whatever `enabled` says, and the spots are the editor's saved ones, which
- * are first filled in from the bundle's for the maps they lack.
+ * Installs the advertisement's sprite as `cstrike/sprites/nostalgia_ad_<hash>.spr` and writes the plugin's file. Sprites
+ * of an earlier picture are removed, so the files a player downloads are the ones in use. `picture` is the host's own
+ * sprite, where they uploaded one, in place of the placeholder. `maps` are the server's maps; with none, every map the
+ * bundle has spots for. With the editor on, the spots are the editor's saved ones, which are first filled in from the
+ * bundle's for the maps they lack.
  */
 export function installAdvert(
   root: string,
   addons: string,
   bundle: string,
-  enabled: boolean,
   maps: readonly string[] = [],
   editor = false,
   picture?: Uint8Array
 ): void {
   const config = path.join(addons, 'amxmodx/configs', advertConfig)
   removeAdvertSprites(root)
-  fs.rmSync(config, { force: true })
-  if (!enabled && !editor) return
   const bytes = picture ?? fs.readFileSync(path.join(bundle, advertSprite))
   const { width, height } = readSprite(bytes)
   const name = spriteName(bytes)
