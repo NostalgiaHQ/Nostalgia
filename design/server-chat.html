@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game chat in the server page: options</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1b1b1f;color:#e4e4e7;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:clamp(20px,4vw,52px) max(18px,3vw)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.03em;margin:0 0 12px;color:#fff}h2{font-size:26px;letter-spacing:-.02em;margin:0;color:#fff}
+p{margin:0;max-width:76ch}.lead{color:#bcbcc4}
+section{margin-top:56px;padding-top:30px;border-top:1px solid #3a3a42}
+.k{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f0b35a;color:#141210;font-weight:700;margin-right:11px}
+.rec{margin-left:10px;padding:3px 10px;border-radius:99px;background:#4ade9b;color:#0b2417;font:600 12.5px system-ui;vertical-align:4px}
+.about{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px 30px;margin:14px 0 18px;font-size:15px}.about b{color:#fff}
+.set{display:grid;grid-template-columns:1360fr 1180fr 372fr;gap:16px;align-items:start}figure{margin:0}
+figcaption{margin-top:8px;font-size:14px;color:#bcbcc4}
+.fr{position:relative;overflow:hidden;border-radius:14px;border:1px solid #45454e;background:#000}
+.d{aspect-ratio:1360/820}.k2{aspect-ratio:1180/794}.p{aspect-ratio:390/800}
+.fr iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0}
+.d iframe{width:1360px;height:820px}.k2 iframe{width:1180px;height:794px}.p iframe{width:390px;height:800px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+a{color:#f7c67c}a:focus-visible{outline:2px solid #f7c67c;outline-offset:3px}
+ul{padding-left:22px;max-width:80ch;margin:16px 0 0}li{margin-top:8px}li b{color:#fff}
+@media(max-width:900px){.about,.set,.two{grid-template-columns:minmax(0,1fr)}.p{max-width:390px}}
+</style>
+</head>
+<body><main>
+<h1>Game chat in the server page</h1>
+<p class="lead">You read what players write in the game and answer as the server, for Counter-Strike 1.6, Quake III Arena and Half-Life. The Docker page and the desktop app get the same chat. The three options differ in where it goes. Chosen on 30 December 2026: <b>A</b>, with team messages marked, bots left out, and the chat cleared with each new map.</p>
+
+<section id="a"><h2><span class="k">A</span>A Chat section<span class="rec">Chosen</span></h2>
+<div class="about"><p>Chat is a section of its own, next to Players. While another section is open, its tab counts the messages you haven’t read.</p><p><b>For:</b> The most room for messages, it works well on a phone, and the page keeps its layout.</p><p><b>Against:</b> You see the players or the chat, not both.</p></div>
+<div class="set"><figure><div class="fr d" data-q="app=docker&o=a"></div><figcaption>Docker page</figcaption></figure><figure><div class="fr k2" data-q="app=desktop&o=a"></div><figcaption>Desktop app</figcaption></figure><figure><div class="fr p" data-q="app=docker&o=a"></div><figcaption>Phone</figcaption></figure></div>
+<div class="two"><figure><div class="fr d" data-q="app=docker&o=u"></div><figcaption>Three unread messages, with Players open</figcaption></figure><figure><div class="fr d" data-q="app=docker&o=a&theme=light&game=q3"></div><figcaption>Light theme, with Quake’s team colours</figcaption></figure></div></section>
+
+<section id="b"><h2><span class="k">B</span>Under the players</h2>
+<div class="about"><p>The Players section is split: who is on above, what they write below.</p><p><b>For:</b> You see who is on while you read, and can act on a player straight away.</p><p><b>Against:</b> Both halves are small. A full server shows only a few players at a time, and a phone even fewer.</p></div>
+<div class="set"><figure><div class="fr d" data-q="app=docker&o=b"></div><figcaption>Docker page</figcaption></figure><figure><div class="fr k2" data-q="app=desktop&o=b"></div><figcaption>Desktop app</figcaption></figure><figure><div class="fr p" data-q="app=docker&o=b"></div><figcaption>Phone</figcaption></figure></div></section>
+
+<section id="c"><h2><span class="k">C</span>Over the picture, as in the game</h2>
+<div class="about"><p>The last few messages lie over the server’s picture, as they do in a match, whichever section is open.</p><p><b>For:</b> Always in view, and closest to the game.</p><p><b>Against:</b> Only the last four messages fit. They are harder to read over a bright picture, and they cover it.</p></div>
+<div class="set"><figure><div class="fr d" data-q="app=docker&o=c"></div><figcaption>Docker page</figcaption></figure><figure><div class="fr k2" data-q="app=desktop&o=c"></div><figcaption>Desktop app</figcaption></figure><figure><div class="fr p" data-q="app=docker&o=c"></div><figcaption>Phone</figcaption></figure></div></section>
+
+<section><h2>The same in every option</h2><ul>
+<li><b>Your messages reach everyone</b>, and stand out here from the players’ ones.</li>
+<li><b>Nobody can write as someone else.</b> The name comes from the game server itself, whatever a player calls themselves or types.</li>
+<li><b>A message is only ever a message.</b> Nothing typed here can run a server command.</li>
+<li><b>Invite codes never show.</b></li>
+</ul></section>
+</main>
+<script>
+// Frames load as they come into view: each is the whole page.
+const see=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting})=>{if(!isIntersecting||t.firstChild)return;const f=document.createElement('iframe');f.src='server-chat/app.html?'+t.dataset.q;f.title='Mockup';f.tabIndex=-1;t.append(f);size(t)}),{rootMargin:'600px'})
+const size=t=>{if(t.firstChild)t.firstChild.style.transform=`scale(${t.clientWidth/(t.classList.contains('d')?1360:t.classList.contains('p')?390:1180)})`}
+const fit=new ResizeObserver(es=>es.forEach(e=>size(e.target)))
+document.querySelectorAll('.fr').forEach(f=>{fit.observe(f);see.observe(f)})
+</script>
+</body></html>
