@@ -1,6 +1,6 @@
 // Half-Life Deathmatch's maps: the ones the game comes with. Pure, so pages may import it.
-import type { PoolEntry } from '../../shared/types.ts'
 import type { MapGroup } from '../game.ts'
+import { firstMaps, fitPool, type MapPool } from '../map-pool.ts'
 import type { HldmMode } from './modes.ts'
 import type { HldmSettings } from './settings.ts'
 
@@ -50,26 +50,9 @@ export const mapGroups = (maps: readonly string[]): MapGroup[] =>
 /** Minutes a map plays in a rotation the app makes. */
 const MINUTES = 20
 
-/** A new server's map and rotation in `mode`: its first three maps, starting on the first. */
-export function startingMaps(mode: HldmMode): Pick<HldmSettings, 'map' | 'pool'> {
-  const pool: PoolEntry[] = mapsFor(mode)
-    .slice(0, 3)
-    .map(map => ({ map, minutes: MINUTES }))
-  return { map: pool[0]?.map ?? 'crossfire', pool }
-}
+/** A new server's map and rotation in `mode`. */
+export const startingMaps = (mode: HldmMode): MapPool => firstMaps(mapsFor(mode), MINUTES, 'crossfire')
 
-/**
- * The settings with a map and rotation their mode offers, as after the mode changes: a map it doesn't offer gives way
- * to the mode's first map, and the rotation loses the maps it doesn't offer. A rotation left with fewer than two maps
- * takes the mode's first ones, so it keeps rotating.
- */
-export function fitMaps<T extends Pick<HldmSettings, 'mode' | 'map' | 'pool' | 'rotate'>>(settings: T): T {
-  const offered = mapsFor(settings.mode)
-  const start = startingMaps(settings.mode)
-  const kept = settings.pool.filter(entry => offered.includes(entry.map))
-  const pool =
-    settings.rotate && kept.length < 2
-      ? [...kept, ...start.pool.filter(entry => !kept.some(other => other.map === entry.map))]
-      : kept
-  return { ...settings, map: offered.includes(settings.map) ? settings.map : start.map, pool }
-}
+/** The settings with a map and rotation their mode offers, as after the mode changes. */
+export const fitMaps = <T extends Pick<HldmSettings, 'mode' | 'map' | 'pool' | 'rotate'>>(settings: T): T =>
+  fitPool(settings, mapsFor(settings.mode), startingMaps(settings.mode))

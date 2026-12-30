@@ -6,35 +6,21 @@ import { installed } from '../../main/runtime.ts'
 import type { Launch } from '../driver.ts'
 import { commonConfig, engineProcess, serverArgs, writeJoinPassword } from '../goldsrc/launch.ts'
 import { prepareLocalAdmin } from '../goldsrc/local-host.ts'
+import { writeCycles } from '../goldsrc/map-cycle.ts'
 import { prepare, writeAmxxConfig } from './amxx.ts'
 import { botsPrepared, writeBotConfig } from './bots.ts'
 import { validate } from './config.ts'
-import { hasMap, mapsIn, missingFile } from './game-folder.ts'
+import { checkData, mapsIn } from './game-folder.ts'
 import { installLibrary } from './library.ts'
 import { ALL_MAPS } from './maps.ts'
 import { type HldmMode, TEAM_IDS, TEAMPLAY } from './modes.ts'
 import { ruleCvars } from './options.ts'
 import type { HldmSettings } from './settings.ts'
 
-/** Checks the game's files are in `folder`, and `map` with them. */
-export function checkData(folder: string, map: string): void {
-  if (!folder) throw Error('Choose the folder with the game files first, under Game files.')
-  const missing = missingFile(folder)
-  if (missing) throw Error(`Missing ${missing}. Choose the parent folder of valve.`)
-  if (!hasMap(folder, map)) throw Error(`This copy of Half-Life has no ${map}.`)
-}
-
 export function checkMaps({ folder, map, rotate, pool }: HldmSettings): void {
   checkData(folder, map)
   if (rotate) for (const entry of pool) checkData(folder, entry.map)
 }
-
-/**
- * The map cycle that holds only `map`. As a match ends at its limits, the game goes to the next map of its cycle, and
- * it reads a cycle again only when the file's name changes. So each map has a file, and Nostalgia Server names the one
- * the server is to go to next (run.ts).
- */
-export const cycleFile = (map: string): string => `nostalgia_next_${map}.txt`
 
 /** The teams a match has. Without them the game's own list stays, which only a mode with teams reads. */
 const teamList = (mode: HldmMode): string => `mp_teamlist "${(TEAM_IDS[mode] ?? TEAM_IDS.hltdm ?? []).join(';')}"`
@@ -80,7 +66,7 @@ export function plan(
   fs.mkdirSync(path.join(root, 'valve'), { recursive: true })
   installLibrary(root, bundle)
   writeConfig(root, settings)
-  for (const map of ALL_MAPS) fs.writeFileSync(path.join(root, 'valve', cycleFile(map)), map + '\n')
+  writeCycles(root, 'valve', ALL_MAPS)
   // The game picks its rules, with teams or without, before the first map's server.cfg is read.
   const args = ['+mp_teamplay', String(TEAMPLAY[settings.mode])]
   const metamod = prepare(root, bundle, settings, mapsIn(settings.folder, settings.mode), pictures)

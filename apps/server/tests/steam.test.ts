@@ -3,7 +3,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
-import { downloadGame, steamArgs, steamProgress } from '../src/games/cs16/steam.ts'
+import { downloadGame } from '../src/games/cs16/steam.ts'
+import { steamArgs, steamProgress } from '../src/games/goldsrc/steam.ts'
 import type { Progress } from '../src/shared/types.ts'
 
 /**
@@ -23,7 +24,7 @@ function fakeSteam(
     `
 const fs = require('node:fs'), path = require('node:path')
 const args = process.argv.slice(2)
-if (args.join(' ') !== ${JSON.stringify(steamArgs(path.join(temp, 'game')).join(' '))}) { console.log('FAILED bad arguments'); process.exit(1) }
+if (args.join(' ') !== ${JSON.stringify(steamArgs(path.join(temp, 'game'), 'cstrike').join(' '))}) { console.log('FAILED bad arguments'); process.exit(1) }
 const dir = args[args.indexOf('+force_install_dir') + 1]
 const counter = path.join(dir, '..', 'runs')
 const run = fs.existsSync(counter) ? Number(fs.readFileSync(counter, 'utf8')) + 1 : 1
@@ -69,7 +70,7 @@ test("SteamCMD's progress lines give their stage and bytes, its own update inclu
 })
 
 test('SteamCMD signs in anonymously and installs app 90 with Counter-Strike into the game folder', () => {
-  assert.deepEqual(steamArgs('/data/game'), [
+  assert.deepEqual(steamArgs('/data/game', 'cstrike'), [
     '+force_install_dir',
     '/data/game',
     '+login',
