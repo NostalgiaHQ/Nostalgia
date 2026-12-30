@@ -5,6 +5,7 @@ import {
   CHAT_SHOW_MS,
   chatSpans,
   freshLines,
+  isWritten,
   nextStale,
   PRINT,
   readSayText,
@@ -73,6 +74,17 @@ describe("chat messages", () => {
     ]);
     // Nothing said, nothing shown.
     expect(sayTextLine({ sender: 7, format: "#Cstrike_Chat_All", args: ["", "\n"] }, context)).toBeNull();
+  });
+
+  it("tells what players and the host write from what the game and plugins do", () => {
+    const say = (format: string, ...args: string[]) => isWritten(sayTextLine({ sender: 3, format, args }, context)!);
+    const print = (dest: number, text: string, ...args: string[]) =>
+      isWritten(textMsgLine({ dest, text, args }, context)!);
+    expect(say("#Cstrike_Chat_All", "Ghost", "gg :)")).toBe(true);
+    expect(say("%s", "\u0004[Server]\u0001 welcome :)")).toBe(true);
+    expect(print(PRINT.talk, "[Server] welcome :)")).toBe(true);
+    expect(say("\u0004[ZP]\u0001 You bought :)")).toBe(false);
+    expect(print(PRINT.radio, "3", "#Game_radio", "Ghost", "#Fire_in_the_hole")).toBe(false);
   });
 
   it("shows a plugin's coloured line, and a name change, as lines without a sender's name", () => {

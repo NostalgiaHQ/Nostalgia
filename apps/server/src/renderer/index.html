@@ -116,7 +116,8 @@
                 <p class="empty" id="chatEmpty"></p>
                 <div class="lines" id="chatLines" role="log" tabindex="0" aria-label="Messages in the game"></div>
                 <form class="command" id="say">
-                  <input class="field" aria-label="Message to everyone in the game, as the server" autocomplete="off" placeholder="Write as the server">
+                  <div class="emotes" id="sayEmotes" role="listbox" aria-label="Emoticons" hidden></div>
+                  <input class="field" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sayEmotes" aria-label="Message to everyone in the game, as the server" autocomplete="off" placeholder="Write as the server">
                   <button class="btn">Send</button>
                 </form>
               </div>

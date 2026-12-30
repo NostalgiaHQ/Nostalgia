@@ -588,6 +588,66 @@ table.grid {
   }
 }
 
+// The chat's emoticons (packages/theme/src/emotes). A little taller than the letters, and the margins keep the lines where
+// they are.
+.emote {
+  display: inline-block;
+  width: 1.65em;
+  height: 1.65em;
+  margin-block: -0.3em;
+  margin-inline: 0.06em;
+  vertical-align: -0.22em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#say {
+  position: relative;
+}
+
+// The ones that fit what is typed, over the field.
+.emotes {
+  position: absolute;
+  inset-inline: 16px;
+  inset-block-end: calc(100% + 6px);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--solid);
+  box-shadow: var(--deep);
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 6px;
+    border-radius: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--row-hover);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--row-hover);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+  }
+
+  .emote {
+    width: 26px;
+    height: 26px;
+    margin: 0;
+  }
+}
+
 .command {
   display: flex;
   flex: none;

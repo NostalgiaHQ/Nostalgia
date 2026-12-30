@@ -3,11 +3,14 @@
 import { CHAT_LENGTH, type ChatMessage } from '../../shared/types.ts'
 import { emptyText, stillSeen, TEAM_NAMES, unread } from '../chat-view.ts'
 import { $, element, on } from '../dom.ts'
+import { offerEmotes } from '../emote-row.ts'
+import { emoteText } from '../emotes.ts'
 import { sendLine } from '../forms.ts'
 import { timeOfDay } from '../format.ts'
 import { currentSection, onSelect, setCount } from '../nav.ts'
 import { notify } from '../notify.ts'
 import { type AppData, current } from '../store.ts'
+import { modeOf } from '../../shared/games.ts'
 
 const LIMIT = 300
 let messages: ChatMessage[] = []
@@ -15,6 +18,8 @@ let messages: ChatMessage[] = []
 let seen = 0
 
 const box = () => $('#chatLines')
+/** Whose emoticons the chat shows: the players', which are the mode's. */
+const mode = () => modeOf(current().settings)
 
 function row({ time, from, name, text, team, mark }: ChatMessage): HTMLDivElement {
   const line = element('div', undefined, from)
@@ -27,7 +32,9 @@ function row({ time, from, name, text, team, mark }: ChatMessage): HTMLDivElemen
   // Each on its own, so letters that read from the right don't reorder the line.
   words.append(element('bdi', from === 'server' ? 'Server' : name, 'name'))
   if (mark) words.append(element('span', mark, 'mark'))
-  words.append(element('bdi', text))
+  const said = element('bdi')
+  said.append(...emoteText(text, mode()))
+  words.append(said)
   line.append(element('time', timeOfDay(time).slice(0, 5)), words)
   return line
 }
@@ -81,7 +88,9 @@ export function open(next: readonly ChatMessage[]): void {
 }
 
 export function init(first: readonly ChatMessage[]): void {
-  $<HTMLInputElement>('#say input').maxLength = CHAT_LENGTH
+  const field = $<HTMLInputElement>('#say input')
+  field.maxLength = CHAT_LENGTH
+  offerEmotes(field, $('#sayEmotes'), mode, CHAT_LENGTH)
   open(first)
   on(
     '#say',

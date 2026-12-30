@@ -9,7 +9,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import { CARD_MS, CHAT_MS, FEED_MS, NOTICE_MS, PICKUP_MS, RESPAWN_MS, rivalOf } from "@/lib/quake3/hud/match";
-import { GAME, isTeamGame, modeOf } from "@/lib/quake3/hud/servertext";
+import { isWritten, GAME, isTeamGame, modeOf } from "@/lib/quake3/hud/servertext";
 import { ownSide } from "@/lib/quake3/hud/team";
 import { HOLDABLE_NAMES, ownDeath, placeName, POWERUP_NAMES, WEAPON_NAMES, withWhat } from "@/lib/quake3/hud/names";
 import { fitSay } from "@/lib/shared/chatBox";
@@ -455,11 +455,11 @@ function Talk({ link, emotes, children }: Part & { emotes: EmoteMode | null; chi
   return (
     <div className={css.talk}>
       <div role="log" aria-label="Chat">
-        {shown.map(({ id, name, text, team, place }) => (
-          <p key={id} data-server={name === null || undefined}>
-            {name !== null && <b data-side={(team && side) || undefined}>{name}</b>}
-            {place && <small>{place}</small>}
-            <EmoteText text={text} emotes={name === null ? null : emotes} />
+        {shown.map((line) => (
+          <p key={line.id} data-server={line.name === null || undefined}>
+            {line.name !== null && <b data-side={(line.team && side) || undefined}>{line.name}</b>}
+            {line.place && <small>{line.place}</small>}
+            <EmoteText text={line.text} emotes={isWritten(line) ? emotes : null} />
           </p>
         ))}
       </div>
