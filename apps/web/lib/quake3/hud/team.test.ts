@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ownHud, wantsScores, withCommand, withConfig, withDeath } from "./match";
-import { CONFIG, readChat, readMates, readPlayer } from "./servertext";
+import { CONFIG, GAME, modeOf, readChat, readMates, readPlayer, type Rules } from "./servertext";
 import { conditionOf, deathsIn, leadOf, neededSide, teamsOf, troubles, winnerOf } from "./team";
 import { previewTeam, TEAM_MOMENTS, teamMatch, type TeamMoment } from "./teamPreview";
 
@@ -132,4 +132,10 @@ it("every moment of the preview has our HUD", () => {
   expect(previewTeam("dead", NOW)).toMatchObject({ phase: "dead", death: { killer: 4 } });
   expect(teamsOf(previewTeam("full", NOW)).left.members).toHaveLength(7);
   expect(previewTeam("say", NOW).chat).toHaveLength(2);
+});
+
+it("a match's game type is the mode every page knows, and Free for All before it is known", () => {
+  const mode = (type: number) => modeOf({ type } as Rules);
+  expect([GAME.freeForAll, GAME.duel, GAME.team, GAME.flags].map(mode)).toEqual(["q3ffa", "q3duel", "q3tdm", "q3ctf"]);
+  expect(modeOf(null)).toBe("q3ffa");
 });

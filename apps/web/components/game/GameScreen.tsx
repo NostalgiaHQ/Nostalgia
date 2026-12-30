@@ -50,6 +50,7 @@ import { EndWindow } from "./EndWindow";
 import { LoadingBackdrop, LoadingView } from "./LoadingView";
 import { radarOf } from "./mapArt";
 import { SuitLive } from "./halflife/SuitLive";
+import { emoteModeOf } from "@/lib/shared/emotes";
 import { SuitOverlay } from "./halflife/SuitOverlay";
 import { GameOverlay } from "./overlay/GameOverlay";
 import { PlayStart } from "./setup/PlayStart";
@@ -191,6 +192,7 @@ export function GameScreen({
   // The FPS counter, from the setup window's box; Shift+F or F8 in the game turns it on and off, and that is kept.
   const [fps, setFps] = useState(false);
   const [roulette, setRoulette] = useState(true);
+  const [emotes, setEmotes] = useState(true);
   // The player profile playing, which keeps the FPS counter's switch.
   const chosen = useRef<string | undefined>(undefined);
   // Where a match that ends goes back to: read then, long after the join started.
@@ -336,6 +338,7 @@ export function GameScreen({
     setPlayer(picked.name);
     setFps(picked.fps);
     setRoulette(picked.roulette);
+    setEmotes(picked.emotes);
     setGuns(readGuns(pageStorage(), profile));
     setReady(
       joinSetupFor(picked, {
@@ -551,6 +554,7 @@ export function GameScreen({
           onResume={backToGame}
           fps={fps}
           roulette={roulette}
+          emotes={emotes ? emoteModeOf(server.mode) : null}
           onFps={onFps}
           guns={guns}
           onGuns={onGuns}
@@ -568,6 +572,7 @@ export function GameScreen({
           onResume={backToGame}
           fps={fps}
           onFps={onFps}
+          emotes={emotes ? emoteModeOf(server.mode) : null}
           pictures={pictures}
         />
       )}

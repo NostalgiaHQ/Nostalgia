@@ -30,6 +30,7 @@ import { useMatch } from "@/lib/game/match/useMatch";
 import { buyUnderRaceMenu, firstFocus, moveFocus, war3RaceMenu } from "@/lib/game/match/war3Races";
 import { SHOP_COMMANDS, SHOP_KEYS, shopFor, shopPageOf, war3ShopMenu } from "@/lib/game/match/war3Shop";
 import { zombieShop } from "@/lib/game/match/zombieShop";
+import type { EmoteMode } from "@/lib/shared/emotes";
 import { AdminBar } from "./AdminBar";
 import type { FpsToggle } from "./FpsCounter";
 import { Hud } from "./Hud";
@@ -64,6 +65,8 @@ type Props = {
   fps: boolean;
   /** The radar's luck roulette between rounds is on (the play setup's). */
   roulette: boolean;
+  /** Whose pictures the chat's emoticons show as; null for a player who has them off (the play setup's). */
+  emotes: EmoteMode | null;
   /** Shift+F or F8 turned the counter on or off, for the screen to keep. */
   onFps: (on: boolean) => void;
   /** The guns we come back with on CSDM servers, as the player profile keeps them; null before any are chosen. */
@@ -85,6 +88,7 @@ export function GameOverlay({
   onResume,
   fps,
   roulette,
+  emotes,
   onFps,
   guns,
   onGuns,
@@ -206,7 +210,7 @@ export function GameOverlay({
     },
     onResume,
   });
-  const { chat, open: openChat, type: typeChat, onKey: onChatKey } = useChatBox(link.command, paused, onResume);
+  const { chat, open: openChat, type: typeChat, onKey: onChatKey } = useChatBox(link.command, paused, onResume, emotes);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -401,6 +405,7 @@ export function GameOverlay({
         fps={fps}
         fpsToggle={fpsToggle}
         chatBox={chat ? { ...chat, team, onText: typeChat } : null}
+        emotes={emotes}
       />
       {menu?.kind === "game" && menu.screen === "team" && <TeamPicker store={store} keys={menu.keys} pick={pick} />}
       {menu?.kind === "game" && menu.screen === "skin" && team && (

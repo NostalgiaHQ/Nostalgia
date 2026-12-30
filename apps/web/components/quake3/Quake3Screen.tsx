@@ -295,6 +295,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           link={hud}
           paused={menu}
           weaponList={setup.weaponList}
+          emoticons={setup.emotes}
           corner={corner}
           onTyping={onTyping}
           onResume={takeMouse}

@@ -39,9 +39,17 @@ describe("the chat box", () => {
     expect(chatBoxKey("NumpadEnter")).toBe("send");
     expect(chatBoxKey("Escape")).toBe("close");
     expect(chatBoxKey("Tab")).toBe("switch");
+    expect(chatBoxKey("ArrowDown")).toBe("type");
     // Keys that act in the game or open ours (the vote kick, the FPS counter, grenades, buying, the console, the admin
     // bar) only type: the screen asks routeKey nothing while the box is open.
     for (const code of ["KeyK", "F8", "Digit4", "KeyB", "Backquote", "F2", "KeyY", "Space"])
       expect(chatBoxKey(code), code).toBe("type");
+  });
+
+  it("gives Tab and the arrows to the row of emoticons while it's open, and never Enter", () => {
+    expect(["Tab", "ArrowDown", "ArrowUp"].map((code) => chatBoxKey(code, true))).toEqual(["pick", "next", "back"]);
+    expect(chatBoxKey("Enter", true)).toBe("send");
+    expect(chatBoxKey("Escape", true)).toBe("close");
+    expect(chatBoxKey("KeyB", true)).toBe("type");
   });
 });

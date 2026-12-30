@@ -16,6 +16,7 @@ import { holdScoreButton } from "@/lib/game/match/scoreButton";
 import { closeMenu } from "@/lib/game/match/state";
 import type { Store } from "@/lib/game/match/store";
 import { useMatch, useStore } from "@/lib/game/match/useMatch";
+import type { EmoteMode } from "@/lib/shared/emotes";
 import { AdminBar } from "../overlay/AdminBar";
 import { AdminHintCard } from "../overlay/AdminHint";
 import { AnnounceFlash, Announcer } from "../overlay/Announcer";
@@ -53,6 +54,8 @@ type Props = {
   /** The FPS counter is on. */
   fps: boolean;
   onFps: (on: boolean) => void;
+  /** Whose pictures the chat's emoticons show as; null for a player who has them off. */
+  emotes: EmoteMode | null;
   /** The page's pictures folder, for the next map's. */
   pictures?: string;
 };
@@ -80,7 +83,7 @@ function Watching({ suit, players }: { suit: Store<Suit>; players: PlayerSource 
 }
 
 export function SuitOverlay(props: Props) {
-  const { link, serverName, map, paused, onPause, adminAsk, onResume, fps, onFps, pictures } = props;
+  const { link, serverName, map, paused, onPause, adminAsk, onResume, fps, onFps, emotes, pictures } = props;
   const { store, suit } = link;
   const me = useMe(link);
   useLook(link);
@@ -107,7 +110,7 @@ export function SuitOverlay(props: Props) {
   const scores = held || over;
   const [fpsToggle, setFpsToggle] = useState<FpsToggle | null>(null);
   const admin = useAdminBar({ link, adminAsk, game, onOpen: () => setHeld(false), onResume });
-  const chat = useChatBox(link.command, paused, onResume);
+  const chat = useChatBox(link.command, paused, onResume, emotes);
 
   // The key handler reads the latest of everything through this, and is registered once.
   const now = useRef({ keys: {} as SuitKeys, paused, onPause, fps, onFps, admin, chat });
@@ -209,7 +212,7 @@ export function SuitOverlay(props: Props) {
             <KillFeed store={store} me={me} players={link.players} pictures={link} teams={teamplay} />
           </div>
           <div className={overlay.corner}>
-            <Chat store={store} box={chat.chat && { ...chat.chat, team, onText: chat.type }} />
+            <Chat store={store} box={chat.chat && { ...chat.chat, team, onText: chat.type }} emotes={emotes} />
             <StatusLine store={store} players={link.players} />
             {alive && <Vitals store={store} suit={suit} />}
           </div>

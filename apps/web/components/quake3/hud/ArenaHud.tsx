@@ -9,10 +9,15 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import { CARD_MS, CHAT_MS, FEED_MS, NOTICE_MS, PICKUP_MS, RESPAWN_MS, rivalOf } from "@/lib/quake3/hud/match";
-import { GAME, isTeamGame } from "@/lib/quake3/hud/servertext";
+import { GAME, isTeamGame, modeOf } from "@/lib/quake3/hud/servertext";
 import { ownSide } from "@/lib/quake3/hud/team";
 import { HOLDABLE_NAMES, ownDeath, placeName, POWERUP_NAMES, WEAPON_NAMES, withWhat } from "@/lib/quake3/hud/names";
-import { useChatBox } from "../../game/overlay/useChatBox";
+import { fitSay } from "@/lib/shared/chatBox";
+import type { EmoteMode } from "@/lib/shared/emotes";
+import { EmoteRow } from "../../game/emotes/EmoteRow";
+import { EmoteText } from "../../game/emotes/EmoteText";
+import { type OpenChatBox, useChatBox } from "../../game/overlay/useChatBox";
+import { useSayInput } from "../../game/overlay/useSayInput";
 import { useHudSize } from "../../game/overlay/useHudSize";
 import { useWake } from "../../game/overlay/useWake";
 import css from "./Arena.module.scss";
@@ -31,6 +36,8 @@ type Props = {
   /** The Esc menu is open: the HUD hides, and what was being typed goes. */
   paused: boolean;
   weaponList: boolean;
+  /** Emoticons in the chat show as pictures. */
+  emoticons: boolean;
   /** The page's round buttons are in the top right corner, so the kill feed starts under them. */
   corner: boolean;
   /** The chat box has the keyboard, or gives it back. */
@@ -38,11 +45,13 @@ type Props = {
   onResume: () => void;
 };
 
-export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume }: Props) {
+export function ArenaHud({ link, paused, weaponList, emoticons, corner, onTyping, onResume }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const phase = useHud({ link }, (s) => s.phase);
   const [tab, setTab] = useState(false);
-  const chat = useChatBox(link.say, paused, onResume);
+  const mode = useHud({ link }, (s) => modeOf(s.rules));
+  const emotes = emoticons ? mode : null;
+  const chat = useChatBox(link.say, paused, onResume, emotes);
   const typing = chat.chat !== null;
   const board = tab || phase === "over";
   const duel = useHud({ link }, (s) => s.rules?.type === GAME.duel);
@@ -149,10 +158,11 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
       {phase === "dead" && !board && <Death link={link} />}
       {phase === "watching" && !duel && !team && !board && <Watching link={link} />}
       {board && (duel ? <DuelBoard link={link} /> : team ? <TeamBoard link={link} /> : <ArenaBoard link={link} />)}
-      <Talk link={link}>
+      <Talk link={link} emotes={emotes}>
         {chat.chat && (
           <ChatBox
-            text={chat.chat.text}
+            chat={chat.chat}
+            emotes={emotes}
             onText={chat.type}
             toTeam={team && chat.chat.audience === "team"}
             teams={team}
@@ -436,7 +446,7 @@ function Notices({ duel, ...part }: Part & { duel: boolean }) {
   );
 }
 
-function Talk({ link, children }: Part & { children: ReactNode }) {
+function Talk({ link, emotes, children }: Part & { emotes: EmoteMode | null; children: ReactNode }) {
   const lines = useHud({ link }, (s) => s.chat);
   const side = useHud({ link }, ownSide);
   const [now, setNow] = useState(() => Date.now());
@@ -449,7 +459,7 @@ function Talk({ link, children }: Part & { children: ReactNode }) {
           <p key={id} data-server={name === null || undefined}>
             {name !== null && <b data-side={(team && side) || undefined}>{name}</b>}
             {place && <small>{place}</small>}
-            {text}
+            <EmoteText text={text} emotes={name === null ? null : emotes} />
           </p>
         ))}
       </div>
@@ -459,42 +469,37 @@ function Talk({ link, children }: Part & { children: ReactNode }) {
 }
 
 type ChatBoxProps = {
-  text: string;
-  onText: (text: string) => void;
+  chat: OpenChatBox;
+  emotes: EmoteMode | null;
+  onText: (text: string, caret: number) => void;
   toTeam: boolean;
   /** Tab then changes who hears it. */
   teams: boolean;
 };
-function ChatBox({ text, onText, toTeam, teams }: ChatBoxProps) {
-  const input = useRef<HTMLInputElement>(null);
-  // It keeps the focus while it shows, so a click on the game can't take the typing from it.
-  const focus = () => input.current?.focus({ preventScroll: true });
-  useEffect(focus, []);
+/** The game's own fonts, and so its server, have only ASCII. */
+const asGame = (text: string) => fitSay(text.replace(/[^\x20-\x7e]/g, ""));
+
+function ChatBox({ chat: { text, caret, row }, emotes, onText, toTeam, teams }: ChatBoxProps) {
+  const { rowId, props } = useSayInput({ text, caret, row, onText, clean: asGame });
   const label = toTeam ? "Say to your team" : "Say to everyone";
-  return (
+  const box = (
     <label className={css.say}>
-      <input
-        ref={input}
-        value={text}
-        // The game's own fonts, and so its server, have only ASCII.
-        onChange={(e) => onText(e.target.value.replace(/[^\x20-\x7e]/g, ""))}
-        onBlur={() => setTimeout(focus)}
-        aria-label={label}
-        placeholder={label}
-        maxLength={127}
-        autoComplete="off"
-        spellCheck={false}
-        enterKeyHint="send"
-      />
+      <input {...props} aria-label={label} placeholder={label} />
       <span aria-hidden="true">
         <kbd>Enter</kbd> send <kbd>Esc</kbd> cancel
-        {teams && (
+        {(teams || row) && (
           <>
             {" "}
-            <kbd>Tab</kbd> {toTeam ? "everyone" : "team"}
+            <kbd>Tab</kbd> {row ? "pick" : toTeam ? "everyone" : "team"}
           </>
         )}
       </span>
     </label>
+  );
+  return (
+    <>
+      {row && emotes && <EmoteRow id={rowId} row={row} mode={emotes} />}
+      {box}
+    </>
   );
 }

@@ -68,7 +68,15 @@ export function ArenaPreview({ mode, initial }: { mode: PreviewMode; initial: st
       </div>
       <div className={css.stage}>
         {ready && (
-          <ArenaHud link={link} paused={false} weaponList corner={false} onTyping={nothing} onResume={nothing} />
+          <ArenaHud
+            link={link}
+            paused={false}
+            weaponList
+            emoticons
+            corner={false}
+            onTyping={nothing}
+            onResume={nothing}
+          />
         )}
       </div>
       {ready && moment === "sides" && (

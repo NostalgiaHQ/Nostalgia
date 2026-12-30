@@ -1,5 +1,6 @@
 // What the server's lines say, as the engine passes them to the page: the match's settings ("config strings"), and
 // commands for the game's code, such as chat and the scores. Pure, so it is unit tested.
+import type { QUAKE3_MODES } from "@nostalgia/protocol";
 import { FLAG_POWERUP, type Medal, plainText, type Powerup, POWERUPS, type Weapon, weaponOf } from "./names";
 
 /** Config strings the HUD reads (bg_public.h, CS_*). -1 is the engine's own: a new map, so everything before is old. */
@@ -48,6 +49,15 @@ export const scoreIn = (text: string): number | null => (text === "" || number(t
 export const GAME = { freeForAll: 0, duel: 1, team: 3, flags: 4 } as const;
 /** Whether the mode has a red and a blue team. */
 export const isTeamGame = (rules: Rules | null): boolean => rules !== null && rules.type >= GAME.team;
+
+type Quake3Mode = (typeof QUAKE3_MODES)[number];
+const MODES: Readonly<Record<number, Quake3Mode>> = {
+  [GAME.duel]: "q3duel",
+  [GAME.team]: "q3tdm",
+  [GAME.flags]: "q3ctf",
+};
+/** The mode by the name every page knows it by. */
+export const modeOf = (rules: Rules | null): Quake3Mode => MODES[rules?.type ?? GAME.freeForAll] ?? "q3ffa";
 
 export const SIDES = ["red", "blue"] as const;
 export type Side = (typeof SIDES)[number];

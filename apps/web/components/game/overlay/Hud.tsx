@@ -26,6 +26,7 @@ import { ItemIcon } from "./war3Icons";
 import { ActionSlots, alertContent, RaceFace, XpCut } from "./War3Hud";
 import { AdminHint } from "./AdminHint";
 import { AnnounceFlash, Announcer } from "./Announcer";
+import type { EmoteMode } from "@/lib/shared/emotes";
 import { Chat, type ChatBoxProps } from "./Chat";
 import { Clock } from "./Clock";
 import { FpsNote, FpsTag, type FpsToggle } from "./FpsCounter";
@@ -382,6 +383,8 @@ type HudProps = {
   fpsToggle?: FpsToggle | null;
   /** The chat box, while open (Y, U). */
   chatBox?: ChatBoxProps | null;
+  /** Whose pictures the chat's emoticons show as; without it they stay text. */
+  emotes?: EmoteMode | null;
 };
 
 /** Health, money and the rest while we're alive on a team; for spectators and the dead, whom they watch. */
@@ -402,6 +405,7 @@ export function Hud({
   fps,
   fpsToggle,
   chatBox,
+  emotes = null,
 }: HudProps) {
   const zombie = useMatch(store, (s) => s.zombie !== null);
   const gunGame = useMatch(store, (s) => s.gunGame !== null);
@@ -437,7 +441,7 @@ export function Hud({
       {zombie && <ZombieBanner store={store} me={me} players={players} pictures={pictures} />}
       <KillFeed store={store} me={me} players={players} pictures={pictures} />
       <div className={css.corner}>
-        <Chat store={store} box={chatBox ?? null} />
+        <Chat store={store} box={chatBox ?? null} emotes={emotes} />
         <StatusLine store={store} players={players} />
         {alive ? (
           <>

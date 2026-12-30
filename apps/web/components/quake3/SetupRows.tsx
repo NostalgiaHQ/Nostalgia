@@ -69,9 +69,14 @@ export function SetupRows({ setup, box, onChange }: Props) {
         <Switch label="Nostalgia HUD" on={setup.hud} onChange={(hud) => set({ hud })} />
       </Row>
       {setup.hud && (
-        <Row label="List my weapons">
-          <Switch label="List my weapons" on={setup.weaponList} onChange={(weaponList) => set({ weaponList })} />
-        </Row>
+        <>
+          <Row label="List my weapons">
+            <Switch label="List my weapons" on={setup.weaponList} onChange={(weaponList) => set({ weaponList })} />
+          </Row>
+          <Row label="Emoticons in chat">
+            <Switch label="Emoticons in chat" on={setup.emotes} onChange={(emotes) => set({ emotes })} />
+          </Row>
+        </>
       )}
     </>
   );

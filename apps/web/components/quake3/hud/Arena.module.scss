@@ -504,6 +504,9 @@ $medals: (
   inline-size: hud(300);
   font-weight: 500;
   overflow-wrap: anywhere;
+  // The row of emoticons, square as the box is.
+  --emote-mark: #{$gold};
+  --emote-round: 0;
 
   b {
     margin-inline-end: hud(6);

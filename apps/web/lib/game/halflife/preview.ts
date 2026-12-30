@@ -229,7 +229,7 @@ export function previewSuit(moment: SuitMoment, now: number): { suit: Suit; matc
   match = withDeath(match, { killer: 1, victim: 4, weapon: "9mmAR" }, now);
   if (moment === "down") match = withDeath(match, { killer: 2, victim: 1, weapon: "crossbow" }, now);
   const said = chatDraft(
-    { sender: 3, text: "\u0002Gina: the crossbow is back up top\n" },
+    { sender: 3, text: "\u0002Gina: the crossbow is back up top :)\n" },
     (index) => SUIT_PLAYERS.find((p) => p.index === index)?.name,
     (index) => sideOf(suit, index),
   );
