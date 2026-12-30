@@ -13,7 +13,7 @@ import { botPath } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
 import { notes } from '../src/games/cs16/run.ts'
 import { defaultBots } from '../src/games/cs16/options.ts'
-import { botCount, names } from '../src/games/goldsrc/bots.ts'
+import { botCount, names } from '../src/games/bots.ts'
 import type { Bots } from '../src/games/cs16/settings.ts'
 import type { Cs16Settings as Settings } from '../src/games/cs16/settings.ts'
 

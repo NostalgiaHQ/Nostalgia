@@ -2,7 +2,8 @@
 // game's rules, YaPB's bots and whether players on the host's computer are admins. Types only, so pages may import it;
 // config.ts checks them.
 import type { CommonSettings } from '../../shared/types.ts'
-import type { BotSettings, PluginSettings, PluginView } from '../goldsrc/settings.ts'
+import type { PluginSettings, PluginView } from '../goldsrc/settings.ts'
+import type { BotSettings } from '../bots.ts'
 
 /** Game rules a host can change, saved with the server and applied as console variables. */
 export type Rules = {

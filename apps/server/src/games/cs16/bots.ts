@@ -4,7 +4,7 @@ import path from 'node:path'
 import tls from 'node:tls'
 import type { Bots, Cs16Settings as Settings } from './settings.ts'
 import { managedAddons } from '../goldsrc/addons.ts'
-import { names, validateBots as validateCommon } from '../goldsrc/bots.ts'
+import { names, validateBots as validateCommon } from '../bots.ts'
 import { metamodPlatform } from '../goldsrc/libraries.ts'
 import { botPath, botsInstalled } from '../../main/runtime.ts'
 

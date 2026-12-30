@@ -1,7 +1,7 @@
 // Counter-Strike 1.6's rules and bots: defaults, the values each one may take and when a change reaches a running server. Shared by
 // the main process, which checks and applies them, and the renderer, which draws their controls.
 import type { TeamInfo } from '../game.ts'
-import { defaultBots as commonBots } from '../goldsrc/bots.ts'
+import { defaultBots as commonBots } from '../bots.ts'
 import type { Bots, Rules } from './settings.ts'
 
 /** Where an admin can move players. */

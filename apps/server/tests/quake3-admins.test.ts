@@ -21,6 +21,9 @@ function setUp({ mode = 'q3tdm' as Quake3Mode, saved = [] as Entry[] } = {}) {
     logged: [] as string[],
     maps: ['q3dm1', 'q3dm7', 'q3dm17'],
     changedTo: [] as string[],
+    /** What was asked of the bots, and whether there is no place for another. */
+    bots: [] as string[],
+    full: false,
     /** Whether what the desk does in a while waits for the test. */
     wait: false,
     waiting: [] as (() => void)[]
@@ -32,10 +35,13 @@ function setUp({ mode = 'q3tdm' as Quake3Mode, saved = [] as Entry[] } = {}) {
     send: line => void at.sent.push(line),
     log: line => void at.logged.push(line),
     mode: () => mode,
-    slots: () => 8,
     map: () => 'q3dm7',
     maps: () => at.maps,
     changeMap: map => void at.changedTo.push(map),
+    bots(what) {
+      if (at.full) throw Error('The server is full.')
+      at.bots.push(what)
+    },
     changed: () => {},
     now: () => at.now,
     later: run => void (at.wait ? at.waiting.push(run) : run())
@@ -267,17 +273,17 @@ test('a role given or taken reaches the player at once, and only the owner takes
   ])
 })
 
-test('bots come and go one at a time or all together, and never past the last slot', () => {
-  const { join, said } = setUp({ saved: team })
+test('admins bring bots and send them away, one at a time or all; moderators do not', () => {
+  const { at, join, said } = setUp({ saved: team })
   join(0, 'Boss', 'a')
-  assert.deepEqual(said(0, 'oa_bots add'), ['addbot random 3'])
   join(1, 'Sarge', '', true)
-  join(2, 'Visor', '', true)
-  assert.deepEqual(said(0, 'oa_bots remove'), ['clientkick 2'])
-  assert.deepEqual(said(0, 'oa_bots kick'), ['clientkick 1', 'clientkick 2'])
+  for (const what of ['add', 'remove', 'kick', 'dance']) assert.deepEqual(said(0, `oa_bots ${what}`), [])
+  assert.deepEqual(at.bots, ['add', 'remove', 'kick'])
   assert.deepEqual(said(0, 'oa_ban 2 30'), ['oa_tell 0 "Bots can\'t be banned. Remove them instead."'])
-  for (let slot = 3; slot < 8; slot++) join(slot, `Bot ${slot}`, '', true)
+  at.full = true
   assert.deepEqual(said(0, 'oa_bots add'), ['oa_tell 0 "The server is full."'])
+  join(2, 'Moss', 'm')
+  assert.deepEqual(said(2, 'oa_bots add'), ['oa_tell 2 "Your role doesn\'t allow that."'])
 })
 
 test('players are moved only where the mode has a place for them', () => {

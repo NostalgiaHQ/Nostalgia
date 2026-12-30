@@ -1,6 +1,7 @@
-// What a Quake III Arena server has beyond the settings every game's server has: its mode and the limits a match ends
-// at. Pages import it, so it holds types and names only; config.ts checks them.
+// What a Quake III Arena server has beyond the settings every game's server has: its mode, the limits a match ends
+// at, and its bots. Pages import it, so it holds types and names only; config.ts checks them.
 import type { CommonSettings } from '../../shared/types.ts'
+import type { BotSettings } from '../bots.ts'
 import type { Quake3Mode } from './modes.ts'
 
 /** When a match ends, each 0 for no limit: `fraglimit`, `timelimit` and `capturelimit`. */
@@ -24,6 +25,7 @@ export type Quake3Settings = CommonSettings & {
   mode: Quake3Mode
   limits: Limits
   playerFiles: PlayerFiles
+  bots: BotSettings
 }
 
 /** The game's files a folder holds: the full game (baseq3) or the free demo (demoq3). */

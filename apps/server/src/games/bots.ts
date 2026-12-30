@@ -1,6 +1,17 @@
-// Bots on a GoldSrc game's server, whichever program plays them: their settings, how many play, and their names. The
-// main process checks and applies the settings, and the pages draw their controls. Pure, so pages may import it.
-import type { BotSettings } from './settings.ts'
+// Bots on a server, whichever game's and whichever program plays them: their settings, how many play, and the names of
+// those that bring none of their own. The main process checks and applies the settings, and the pages draw their
+// controls. Pure, so pages may import it.
+
+/** A server's bots, saved with it. */
+export type BotSettings = {
+  enabled: boolean
+  /** Bots join until the server has this many players, and one leaves each time a person joins. */
+  fill: number
+  /** 0 to 4, Newbie to Godlike. */
+  skill: number
+  /** Bots play on an empty server too. Off, they come when a person joins and leave with the last one. */
+  playWhenEmpty: boolean
+}
 
 /** The bots' skills, by their number in the settings. */
 export const skills = ['Newbie', 'Average', 'Normal', 'Pro', 'Godlike'] as const

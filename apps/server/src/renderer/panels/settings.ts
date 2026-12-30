@@ -4,7 +4,7 @@ import { gameOf, modeInfo, modeOf } from '../../shared/games.ts'
 import { $, $$, errorMessage, on } from '../dom.ts'
 import { download, downloading } from '../downloads.ts'
 import type { Bots, Rules } from '../../games/cs16/settings.ts'
-import type { BotSettings } from '../../games/goldsrc/settings.ts'
+import type { BotSettings } from '../../games/bots.ts'
 import type { HldmRules } from '../../games/hldm/settings.ts'
 import type { Limits, PlayerFiles } from '../../games/quake3/settings.ts'
 import type { CommonSettings, Settings } from '../../shared/types.ts'
@@ -43,8 +43,8 @@ const edited = new Map<string, number>()
 /** Counter-Strike's Rules and Bots sections' values: saved ones, or the host's unsaved changes once edited. */
 let rules: Rules
 let bots: Bots
-/** Half-Life Deathmatch's bots, likewise. */
-let hldmBots: BotSettings
+/** Quake III Arena's or Half-Life Deathmatch's bots, likewise: only Counter-Strike's have a team. */
+let plainBots: BotSettings
 /** Quake III Arena's Rules section's values, kept the same way. */
 let limits: Limits
 /** Where Quake III Arena's players get the full game, kept the same way. */
@@ -99,13 +99,16 @@ function fill(keep = false): void {
     set('playerFiles', () => {
       playerFiles = settings.playerFiles
     })
+    set('bots', () => {
+      plainBots = settings.bots
+    })
   }
   if (settings.game === 'hldm') {
     set('rules', () => {
       hldmRules = settings.rules
     })
     set('bots', () => {
-      hldmBots = settings.bots
+      plainBots = settings.bots
     })
   }
   showNote()
@@ -129,17 +132,18 @@ function slots(): number {
   return Number.isInteger(value) && value >= 2 && value <= 32 ? value : current().settings.slots
 }
 
-/** Draws the sections of the server's game: its Rules, with its Bots or Quake III Arena's files. */
+/** Draws the sections of the server's game: its Rules and Bots, and Quake III Arena's files. */
 function drawGame(data: AppData): void {
   if (data.game === 'cs16') {
     game.render(data, { rules })
     botRows.render(data, { bots, slots: slots() }, downloading() === 'bots')
   } else if (data.game === 'hldm') {
     hldmRuleRows.render(data, hldmRules)
-    botRows.render(data, { bots: hldmBots, slots: slots() }, false)
+    botRows.render(data, { bots: plainBots, slots: slots() }, false)
   } else {
     limitRows.render(data, limits)
     playerFilesChoice.render(data, playerFiles)
+    botRows.render(data, { bots: plainBots, slots: slots() }, false)
   }
 }
 
@@ -170,17 +174,17 @@ function changeHldmRules(patch: Partial<HldmRules>): void {
 /** The settings as the form has them: the common ones, and those of the server's game. */
 function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'game'>>): Settings {
   if (saved.game === 'cs16') return { ...saved, ...common, rules, bots }
-  if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules, bots: hldmBots }
-  return { ...saved, ...common, limits, playerFiles }
+  if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules, bots: plainBots }
+  return { ...saved, ...common, limits, playerFiles, bots: plainBots }
 }
 
 /** Takes a change from the Bots section into the draft of the server's game. */
 function changeBots(patch: Partial<Bots>): void {
   edits++
-  if (current().game === 'hldm') {
+  if (current().game !== 'cs16') {
     // The rows that show are the settings these bots have: none is the team.
     const { team: _team, ...own } = patch
-    hldmBots = { ...hldmBots, ...own }
+    plainBots = { ...plainBots, ...own }
   } else bots = { ...bots, ...patch }
   edited.set('bots', edits)
   drawGame(current())

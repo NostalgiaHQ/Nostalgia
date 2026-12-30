@@ -2,7 +2,8 @@
 // game's rules, its bots, and its plugins and admins.
 // Pages import it, so it holds types only; config.ts checks them.
 import type { CommonSettings } from '../../shared/types.ts'
-import type { BotSettings, PluginSettings, PluginView } from '../goldsrc/settings.ts'
+import type { PluginSettings, PluginView } from '../goldsrc/settings.ts'
+import type { BotSettings } from '../bots.ts'
 import type { HldmMode } from './modes.ts'
 
 /** The game's rules a host can change, saved with the server and applied as console variables. */

@@ -30,8 +30,6 @@ import { type Quake3Mode, teamsFor } from './modes.ts'
 
 /** Whoever has the server's page, as the players read it. */
 const HOST = 'the host'
-/** How well a bot plays that an admin adds, from 1 to 5. */
-const BOT_SKILL = 3
 /** Wrong invite codes a player may try in one visit. */
 const CODE_TRIES = 10
 /** A browser's secret for this server (apps/web/lib/game/adminKey.ts), and the key ioquake3 makes for itself. */
@@ -49,11 +47,12 @@ export type DeskHost = {
   send(line: string): void
   log(message: string): void
   mode(): Quake3Mode
-  slots(): number
   map(): string
   maps(): readonly string[]
   /** Throws what keeps the server from that map. */
   changeMap(map: string): void
+  /** One bot more, one less or none. Throws when there is no place for another. */
+  bots(what: 'add' | 'remove' | 'kick'): void
   /** What the pages show of the admins changed. */
   changed(): void
   now?(): number
@@ -324,15 +323,12 @@ export function openDesk(secret: string, host: DeskHost): AdminDesk {
 
   function bots(actor: Actor, what: string | undefined): void {
     allow(actor, 'bots')
-    const here = [...visits.values()].filter(({ bot }) => bot)
-    if (what === 'add') {
-      if (visits.size >= host.slots()) throw new Refused('The server is full.')
-      host.send(`addbot random ${BOT_SKILL}`)
-      return
+    if (what !== 'add' && what !== 'remove' && what !== 'kick') return
+    try {
+      host.bots(what)
+    } catch (error) {
+      throw new Refused(error instanceof Error ? error.message : String(error))
     }
-    const gone = what === 'kick' ? here : what === 'remove' ? here.slice(-1) : []
-    // Not `drop`: nobody's page waits for a reason.
-    for (const { slot } of gone) host.send(`clientkick ${slot}`)
   }
 
   /** A command a player sent: `admin <code>`, or one of the command bar's (packages/protocol, adminCommand). */

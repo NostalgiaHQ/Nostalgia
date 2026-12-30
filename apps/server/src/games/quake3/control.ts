@@ -5,11 +5,12 @@ import path from 'node:path'
 import { formatEntries, parseEntries } from '../admin-entries.ts'
 import type { ControlHost, GameControl } from '../driver.ts'
 import { openDesk } from './admins.ts'
+import { ask } from './bots.ts'
 import { editionIn } from './game-folder.ts'
 import { checkData, modeProblem, plan } from './launch.ts'
 import { mapsFor } from './maps.ts'
 import { playServer } from './play.ts'
-import { editionPlayed } from './run.ts'
+import { editionPlayed, type Quake3Run } from './run.ts'
 import type { Quake3Settings } from './settings.ts'
 
 /** The folder in the engine folder whose files players' games may fetch. The server puts none there. */
@@ -47,10 +48,13 @@ export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Se
     send: line => host.server.run?.link?.send(line),
     log: message => host.server.log(message),
     mode: () => running().mode,
-    slots: () => running().slots,
     map: () => host.server.run?.map ?? running().map,
     maps: () => maps(running()),
     changeMap: map => host.server.changeMap(map),
+    bots(what) {
+      const { run } = host.server
+      if (run?.settings.game === 'quake3') for (const line of ask(run as Quake3Run, what)) run.link?.send(line)
+    },
     changed: () => host.changed()
   })
   return {

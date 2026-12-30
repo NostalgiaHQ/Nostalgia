@@ -1,9 +1,9 @@
-// The Bots section of the games that have bots: Counter-Strike's YaPB and Half-Life Deathmatch's jk_botti. Its controls
+// The Bots section: Counter-Strike's YaPB, Quake III Arena's own and Half-Life Deathmatch's jk_botti. Its controls
 // are built once, then set from the settings form's draft on every render. A change goes back to that draft.
 import { botApplies } from '../../games/cs16/options.ts'
 import type { Bots } from '../../games/cs16/settings.ts'
-import { fillLimit, skills } from '../../games/goldsrc/bots.ts'
-import type { BotSettings } from '../../games/goldsrc/settings.ts'
+import { fillLimit, skills } from '../../games/bots.ts'
+import type { BotSettings } from '../../games/bots.ts'
 import {
   choice,
   type Row,
@@ -15,6 +15,7 @@ import {
   stepper,
   toggleSwitch
 } from '../controls.ts'
+import { botLimit } from '../../games/quake3/bots.ts'
 import { $, element } from '../dom.ts'
 import { botSentence, botsBlocked, hldmBotsBlocked, slotCells, whenLabel } from '../settings-view.ts'
 import type { GameData } from '../store.ts'
@@ -22,8 +23,9 @@ import { isActive } from '../view.ts'
 
 /** The bots being edited, saved values with the host's unsaved changes on top, and the slots the form holds. */
 export type Draft = { bots: BotSettings | Bots; slots: number }
-type Data = GameData<'cs16'> | GameData<'hldm'>
-type View = { data: Data; draft: Draft; running: boolean; blocked: string | undefined }
+type Data = GameData<'cs16'> | GameData<'quake3'> | GameData<'hldm'>
+/** `most` is the most players bots fill this server to. */
+type View = { data: Data; draft: Draft; most: number; running: boolean; blocked: string | undefined }
 
 const updates: ((view: View) => void)[] = []
 
@@ -34,8 +36,18 @@ function add(row: Row, update: (view: View) => void, className?: string): void {
   updates.push(update)
 }
 
+/** Quake III Arena's bots are in the game's own files, so nothing keeps them from a server that can start. */
 const blockedReason = (data: Data): string | undefined =>
-  data.game === 'cs16' ? botsBlocked(data) : hldmBotsBlocked(data)
+  data.game === 'cs16' ? botsBlocked(data) : data.game === 'hldm' ? hldmBotsBlocked(data) : undefined
+
+const PROGRAMS: Readonly<Record<Data['game'], string>> = {
+  cs16: 'YaPB',
+  quake3: 'The game’s own',
+  hldm: 'jk_botti'
+}
+
+const mostFor = ({ game, settings }: Data, slots: number): number =>
+  game === 'quake3' && settings.game === 'quake3' ? botLimit(settings.mode, slots) : fillLimit(slots)
 
 export function init(change: (patch: Partial<Bots>) => void): void {
   const tag = (key: keyof Bots, { running }: View) => whenLabel(botApplies[key], running)
@@ -56,7 +68,7 @@ export function init(change: (patch: Partial<Bots>) => void): void {
   const fillTo = stepper('Fill to', direction => change({ fill: fill + direction }))
   const fillRow = settingRow('Fill to', fillTo.root)
   add(fillRow, view => {
-    const most = fillLimit(view.draft.slots)
+    const { most } = view
     fill = Math.min(view.draft.bots.fill, most)
     setStepper(
       fillTo,
@@ -64,7 +76,11 @@ export function init(change: (patch: Partial<Bots>) => void): void {
       { min: fill <= 1, max: fill >= most },
       !!view.blocked
     )
-    setRow(fillRow, tag('fill', view), 'Bots make up the rest and leave as people join.')
+    const duel = view.data.settings.game === 'quake3' && view.data.settings.mode === 'q3duel'
+    const hint = duel
+      ? 'Tournament is one on one: with two, bots play each other until someone joins.'
+      : 'Bots make up the rest and leave as people join.'
+    setRow(fillRow, tag('fill', view), hint)
   })
 
   const skill = choice(
@@ -75,8 +91,8 @@ export function init(change: (patch: Partial<Bots>) => void): void {
   const skillRow = settingRow('Skill', skill)
   add(skillRow, view => {
     setChoice(skill, view.draft.bots.skill, !!view.blocked)
-    // Half-Life's bots take their skill as they join.
-    const when = view.data.game === 'hldm' ? whenLabel('new bots', view.running) : tag('skill', view)
+    // The other games' bots take their skill as they join.
+    const when = view.data.game === 'cs16' ? tag('skill', view) : whenLabel('new bots', view.running)
     setRow(skillRow, when, undefined)
   })
 
@@ -98,7 +114,7 @@ export function init(change: (patch: Partial<Bots>) => void): void {
   )
   const teamRow = settingRow("Bots' team", team)
   add(teamRow, view => {
-    // Half-Life's bots always join the smaller team.
+    // The other games' bots always join the smaller team.
     const { bots } = view.draft
     teamRow.root.hidden = !('team' in bots)
     if (!('team' in bots)) return
@@ -110,9 +126,10 @@ export function init(change: (patch: Partial<Bots>) => void): void {
 export function render(data: Data, draft: Draft, downloading: boolean): void {
   const running = isActive(data.state.status)
   const blocked = blockedReason(data)
-  for (const update of updates) update({ data, draft, running, blocked })
+  const most = mostFor(data, draft.slots)
+  for (const update of updates) update({ data, draft, most, running, blocked })
 
-  $('#botProgram').textContent = data.game === 'cs16' ? 'YaPB' : 'jk_botti'
+  $('#botProgram').textContent = PROGRAMS[data.game]
   $('#botsBlocked').hidden = !blocked
   $('#botsBlockedText').textContent = blocked ?? ''
   const download = $<HTMLButtonElement>('#installBots')
@@ -121,12 +138,12 @@ export function render(data: Data, draft: Draft, downloading: boolean): void {
   download.textContent = downloading ? 'Downloading…' : 'Download YaPB'
   $('#botGroup').classList.toggle('off', !draft.bots.enabled || !!blocked)
 
-  $('#botSlots').replaceChildren(
-    ...slotCells(draft.bots, data.state, draft.slots).map(slot => element('i', undefined, slot))
-  )
+  // What they do, within what this server's mode has room for.
+  const bots = { ...draft.bots, fill: Math.min(draft.bots.fill, most) }
+  $('#botSlots').replaceChildren(...slotCells(bots, data.state, draft.slots).map(slot => element('i', undefined, slot)))
   const saved = JSON.stringify(draft.bots) === JSON.stringify(data.settings.bots)
   $('#botSentence').replaceChildren(
-    ...botSentence(draft.bots, data.state, draft.slots, saved).map(({ text, strong }) =>
+    ...botSentence(bots, data.state, draft.slots, saved).map(({ text, strong }) =>
       strong ? element('b', text) : document.createTextNode(text)
     )
   )

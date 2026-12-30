@@ -6,7 +6,8 @@ import { type ChatNews, plainText } from '../chat.ts'
 import type { GameRun } from '../driver.ts'
 import type { Quake3Settings } from './settings.ts'
 
-type Client = { name: string; bot: boolean; side: ChatTeam | undefined }
+/** Someone on the server, as the game last said. */
+export type Client = { name: string; bot: boolean; side: ChatTeam | undefined }
 
 /** What the chat remembers of a run. */
 export type ChatNotes = {

@@ -133,7 +133,7 @@ test('a new server starts from its mode’s defaults or from a server of its gam
   ])
   assert.deepEqual(sources('q3duel', servers), [
     { value: '', label: "Tournament's defaults" },
-    { value: '2', label: "Arena's rules and maps" }
+    { value: '2', label: "Arena's rules, bots and maps" }
   ])
 })
 

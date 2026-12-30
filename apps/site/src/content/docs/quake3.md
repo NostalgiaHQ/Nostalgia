@@ -17,6 +17,12 @@ Nostalgia Server runs Quake III Arena beside Counter-Strike 1.6, [with Docker](/
 3. Press **Start**. In Docker, **Play** then joins from your browser. A listed server has **Play** on
    [the server list](/servers/) too, wherever it runs.
 
+## Add bots
+
+Under **Bots**, turn **Bots** on and choose how many players to fill to and how good they are. They come when someone
+joins, and one leaves for each person who comes after. They play on the demo's maps too.
+[Bots and game rules](/docs/bots-and-rules/) has the details.
+
 ## Get the full game
 
 The full game has 30 maps. You need to own it: Nostalgia can't supply its files. Open the container's or app's settings,
