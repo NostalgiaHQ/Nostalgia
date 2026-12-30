@@ -3,6 +3,7 @@ import path from 'node:path'
 import type { Launch } from '../driver.ts'
 import { PASSWORD_FILE, writePassword } from '../password-file.ts'
 import type { AdminDesk } from './admins.ts'
+import { packSigns } from './advert-pack.ts'
 import { validate } from './config.ts'
 import { installed, packCode, serverFile } from './engine.ts'
 import { BASE_GAME, editionIn, missingPacks, PACK } from './game-folder.ts'
@@ -91,8 +92,11 @@ export const refreshConfig = (root: string, { folder, joinPassword }: Quake3Sett
 /** A start with the desk that the server's admins are at (admins.ts). */
 export type Quake3Launch = Launch & { desk?: AdminDesk }
 
-/** Checks the settings, packs the game code where the server reads it and returns the command that starts it. */
-export function plan(data: unknown, root: string, desk?: AdminDesk): Quake3Launch {
+/**
+ * Checks the settings, packs the game code and Nostalgia's signs where the server reads them and returns the command that
+ * starts it. `bundle` is what the app ships beside the engine, with the signs.
+ */
+export function plan(data: unknown, root: string, desk?: AdminDesk, bundle: string | null = null): Quake3Launch {
   const settings = validate((data ?? {}) as Record<string, unknown>)
   checkMaps(settings)
   const problem = modeProblem(settings)
@@ -102,6 +106,7 @@ export function plan(data: unknown, root: string, desk?: AdminDesk): Quake3Launc
   const base = BASE_GAME[editionIn(settings.folder) ?? 'full']
   // The demo's own game code doesn't fit ioquake3, and the full game's is older: the engine's goes first.
   packCode(root, ownFolder(root, settings.folder))
+  packSigns(ownFolder(root, settings.folder), bundle)
   refreshConfig(root, settings)
   const relay: [string, string][] = desk ? [['nostalgia_relay', desk.secret]] : []
   const args = [

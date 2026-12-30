@@ -61,6 +61,10 @@ can't tell a window or a sign painted into a wall's texture, so look at each one
 eyes) before it goes in the file, and give it its wall's light (`wallLight()`) as the ninth number.
 `apps/server/tests/advert-spots.test.ts` names the maps that have none.
 
+Quake III Arena has no plugins: our fork's game code draws its signs, from a pack the server sends
+(`apps/server/src/games/quake3/advert-pack.ts`). `tools/map-pictures/src/quake3` reads its maps for the same `choose()`,
+and `quake3WallLight()` gives the ninth number. Only the free demo's four maps have spots.
+
 On Counter-Strike's maps you can also place them in the game, with a development-only editor (`nostalgia_advert_editor.sma`), which is never in
 the plugin catalog: it loads only when the server starts with `NOSTALGIA_ADVERT_EDITOR=1`.
 

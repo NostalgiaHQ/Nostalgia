@@ -15,6 +15,13 @@ import {
 } from '../src/shared/advert-spots.ts'
 import { ALL_MAPS } from '../src/games/cs16/maps.ts'
 import { ALL_MAPS as HALF_LIFE_MAPS } from '../src/games/hldm/maps.ts'
+import { ALL_MAPS as QUAKE3_MAPS, DEMO_MAPS } from '../src/games/quake3/maps.ts'
+
+/**
+ * The spots smaller than the finder's, placed by hand where no larger one fits: on q3dm1's tower, between the lava and
+ * the flag, and between the arms of q3tourney2's portal.
+ */
+const SMALL: readonly string[] = ['669 2356 174 0 -90 0 112 56 172', '-64 -832 112 0 90 0 96 48 181']
 
 /** The maps too low for a poster: it would hang within reach, or where no one sees it. */
 const NO_SPOT: readonly string[] = ['cs_deathmatch', 'fy_pool_day', 'gg_adrenalin', 'gg_bikini']
@@ -130,18 +137,36 @@ const checkedIn = (file: string) =>
     fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../native/adverts', file), 'utf8')
   )
 
-/** The checked-in files: each game's maps, those without a spot, and those whose spots the engine lights well. */
+/**
+ * The checked-in files: each game's maps, those without a spot, those whose spots the engine lights well, and those
+ * with room for three.
+ */
 const FILES = [
-  { file: 'spots.ini', maps: ALL_MAPS, without: NO_SPOT, unlit: ['de_dust2'] },
-  { file: 'halflife.ini', maps: HALF_LIFE_MAPS, without: [], unlit: [] }
-] as const satisfies { file: string; maps: readonly string[]; without: readonly string[]; unlit: readonly string[] }[]
+  { file: 'spots.ini', maps: ALL_MAPS, without: NO_SPOT, unlit: ['de_dust2'], three: [] },
+  { file: 'halflife.ini', maps: HALF_LIFE_MAPS, without: [], unlit: [], three: [] },
+  // Only the free demo's maps were at hand to find walls on.
+  {
+    file: 'quake3.ini',
+    maps: QUAKE3_MAPS,
+    without: QUAKE3_MAPS.filter(map => !DEMO_MAPS.includes(map)),
+    unlit: [],
+    three: ['q3dm1', 'q3dm7', 'q3tourney2']
+  }
+] as const satisfies {
+  file: string
+  maps: readonly string[]
+  without: readonly string[]
+  unlit: readonly string[]
+  three: readonly string[]
+}[]
 
-for (const { file, maps: all, without, unlit } of FILES) {
-  test(`${file}: every map has one spot, or two, but for those with no wall for one`, () => {
+for (const { file, maps: all, without, unlit, three } of FILES) {
+  test(`${file}: every map has one spot, or two, or three where it says so, but for those with no wall for one`, () => {
     const maps = checkedIn(file)
     for (const [map, spots] of maps) {
       assert.ok(all.includes(map), `${map} is a map of ours`)
-      assert.ok(spots.length === 1 || spots.length === 2, `${map} has ${spots.length}`)
+      const most = (three as readonly string[]).includes(map) ? 3 : 2
+      assert.ok(spots.length >= 1 && spots.length <= most, `${map} has ${spots.length}`)
     }
     assert.deepEqual(all.filter(map => !maps.has(map)).toSorted(), [...without].toSorted())
   })
@@ -152,10 +177,13 @@ for (const { file, maps: all, without, unlit } of FILES) {
         assert.equal(spot.pitch, 0, map)
         assert.equal(spot.roll, 0, map)
         assert.equal(spot.width, spot.height * 2, map)
-        assert.ok(spot.width >= 128 && spot.width <= 256, `${map}: ${spot.width} wide`)
+        const least = SMALL.includes(spotLine(spot)) ? 96 : 128
+        assert.ok(spot.width >= least && spot.width <= 256, `${map}: ${spot.width} wide`)
       }
-      const [a, b] = spots
-      if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 700, `${map}: two spots side by side`)
+      spots.forEach((a, i) => {
+        for (const b of spots.slice(i + 1))
+          assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 700, `${map}: two spots side by side`)
+      })
     }
   })
 
