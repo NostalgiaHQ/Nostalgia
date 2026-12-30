@@ -119,8 +119,7 @@ test('with the editor on the plugin gets the saved spots, filled in from the bun
   const config = path.join(addons, 'amxmodx/configs', advertConfig)
   fs.mkdirSync(path.dirname(config), { recursive: true })
 
-  // The editor alone installs it: the plugin isn't chosen.
-  installAdvert(root, addons, bundle, false, [], true)
+  installAdvert(root, addons, bundle, [], true)
   assert.match(fs.readFileSync(config, 'utf8'), /\[de_dust2\]\n1 2 3 0 0 0 64 32\n\[de_nuke\]\n4 5 6 0 0 0 64 32\n/)
 
   // What an admin saved wins on the next launch, for the server's maps.
@@ -135,14 +134,14 @@ test('with the editor on the plugin gets the saved spots, filled in from the bun
       true
     )
   )
-  installAdvert(root, addons, bundle, false, ['de_dust2'], true)
+  installAdvert(root, addons, bundle, ['de_dust2'], true)
   const text = fs.readFileSync(config, 'utf8')
   assert.match(text, /\[de_dust2\]\n8 0 64 0 90 0 256 128\n/)
   assert.doesNotMatch(text, /de_nuke/)
 
-  // Without the editor and the plugin nothing is installed, and the saved file stays.
-  installAdvert(root, addons, bundle, false, [], false)
-  assert.ok(!fs.existsSync(config))
+  // Without the editor the spots are the bundle's again, and the saved file stays.
+  installAdvert(root, addons, bundle, ['de_dust2'])
+  assert.match(fs.readFileSync(config, 'utf8'), /\[de_dust2\]\n1 2 3 0 0 0 64 32\n/)
   assert.ok(fs.existsSync(path.join(addons, advertSavedSpots)))
 })
 

@@ -6,6 +6,7 @@ import test from 'node:test'
 import { createAdvertStore, hashOf } from '../src/main/advert-store.ts'
 import { advertId, advertSprite, installAdvert, spriteName } from '../src/main/advert.ts'
 import { catalog, validateAmxx } from '../src/games/cs16/amxx.ts'
+import { supported } from '../src/games/goldsrc/amxx.ts'
 import { defaults } from '../src/main/config.ts'
 import { cs16 } from './cs16.ts'
 import { createController, type Host } from '../src/main/controller.ts'
@@ -129,14 +130,14 @@ test("a server installs the host's own sprite in place of the placeholder", t =>
   fs.writeFileSync(path.join(bundle, advertSprite), placeholder)
   fs.mkdirSync(path.join(addons, 'amxmodx/configs'), { recursive: true })
   const own = sprite([9, 99, 199]).bytes
-  installAdvert(root, addons, bundle, true, [], false, own)
+  installAdvert(root, addons, bundle, [], false, own)
   const name = spriteName(own)
   assert.deepEqual(new Uint8Array(fs.readFileSync(path.join(root, 'cstrike/sprites', name))), own)
   const config = fs.readFileSync(path.join(addons, 'amxmodx/configs/nostalgia_advert.ini'), 'utf8')
   assert.match(config, new RegExp(`sprite sprites/${name}`))
   assert.match(config, /size 16 8/)
   // Back to the placeholder: the host's sprite file is removed from the server.
-  installAdvert(root, addons, bundle, true)
+  installAdvert(root, addons, bundle)
   assert.equal(fs.existsSync(path.join(root, 'cstrike/sprites', name)), false)
   assert.equal(fs.existsSync(path.join(root, 'cstrike/sprites', spriteName(placeholder))), true)
 })
@@ -192,6 +193,19 @@ test('the controller stores an uploaded picture as a sprite and answers with how
   // A bigger picture is fitted, keeping its shape.
   const big = controller.handlers.advertPicture(upload(512, 512, [1, 2, 3])) as ReturnType<typeof describeSprite>
   assert.deepEqual([big.width, big.height], [128, 128])
+})
+
+test("a host can't turn the advertisement off, whatever picture it shows", { skip: !supported }, t => {
+  const controller = createController(host(t))
+  const settings = cs16(controller.settings())
+  const { hash } = controller.handlers.advertPicture(upload(256, 128, [30, 120, 220])) as { hash: string }
+  const amxx = {
+    ...settings.amxx,
+    plugins: settings.amxx.plugins.filter(id => id !== advertId),
+    options: { ...settings.amxx.options, [advertId]: { picture: hash } }
+  }
+  assert.throws(() => controller.handlers.save({ ...settings, amxx }), /locked plugins are required/)
+  assert.ok(cs16(controller.settings()).amxx.plugins.includes(advertId))
 })
 
 test('the controller refuses a picture whose bytes do not fit its size, and a hash it does not hold', t => {

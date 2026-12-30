@@ -224,7 +224,7 @@ const skip = missing.length ? `needs ${missing.join(', ')}` : false
 test('AMX Mod X runtime checks pass in a headless server', { skip, timeout: TIMEOUT + 15_000 }, async () => {
   // Every module in the bundle is loaded, so checks can use them. The required plugins run, and the optional ones the
   // checks test.
-  const run = await runChecks(['ping_kicker', 'nostalgia_advert'], CHECKS, addons => {
+  const run = await runChecks(['ping_kicker'], CHECKS, addons => {
     // The advertisement plugin hangs a picture at the spots under the map's name (checks/check_advert.sma tests both).
     const config = path.join(addons, 'configs', 'nostalgia_advert.ini')
     const lines = fs.readFileSync(config, 'utf8').split('\n')
