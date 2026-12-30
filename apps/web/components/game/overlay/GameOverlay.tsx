@@ -40,10 +40,12 @@ import { BuyScreen, SkinPicker, TeamPicker, TextMenu } from "./Menus";
 import { RacePicker } from "./RacePicker";
 import { RadioCard } from "./RadioCard";
 import type { TvSetup } from "./RadarTv";
+import type { RadarStyle } from "@/lib/game/setup/radarStyle";
 import { Scoreboard } from "./Scoreboard";
 import { useAdminBar } from "./useAdminBar";
 import { useChatBox } from "./useChatBox";
 import { useHudSize } from "./useHudSize";
+import { useRadarScale } from "./useRadarScale";
 import { useMe } from "./useMe";
 import { useShowing } from "./useShowing";
 import { War3ShopAlone } from "./War3Shop";
@@ -66,6 +68,8 @@ type Props = {
   fps: boolean;
   /** The radar's luck roulette between rounds is on (the play setup's). */
   roulette: boolean;
+  /** The radar's size and shape (the play setup's, or as the Esc menu changes them). */
+  radarStyle: RadarStyle;
   /** Whose pictures the chat's emoticons show as; null for a player who has them off (the play setup's). */
   emotes: EmoteMode | null;
   /** Shift+F or F8 turned the counter on or off, for the screen to keep. */
@@ -89,6 +93,7 @@ export function GameOverlay({
   onResume,
   fps,
   roulette,
+  radarStyle,
   emotes,
   onFps,
   guns,
@@ -114,6 +119,7 @@ export function GameOverlay({
   // Everything here grows with the game picture, as the game's own HUD does.
   const overlay = useRef<HTMLDivElement>(null);
   useHudSize(overlay);
+  useRadarScale(overlay, radarStyle.size);
   const menu = useMatch(store, (s) => s.menu);
   const team = useMatch(store, (s): BuyTeam | null => {
     const t = me === null ? undefined : s.players[me]?.team;
@@ -401,6 +407,7 @@ export function GameOverlay({
         adminOpen={bar.open}
         view={link.view}
         radar={radar}
+        radarStyle={radarStyle}
         tv={tv}
         frames={link.frames}
         fps={fps}

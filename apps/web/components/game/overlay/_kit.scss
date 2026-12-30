@@ -57,6 +57,16 @@ $gold: #e9d58a;
   color: #fff;
 }
 
+// The radar's side: 140 of the HUD's pixels, never more than 30% of the picture's height, at the share of that the
+// player's size draws (--radar-scale, from useRadarScale). What sits under or beside the radar is placed by it, so it
+// follows every size.
+$radar-large: min(hud(140), 30cqh);
+$radar-side: calc($radar-large * var(--radar-scale, 1));
+// A round radar's compass ring.
+$radar-ring: 10;
+// How much shorter it is than Large, for what is placed as Large leaves room.
+$radar-freed: calc($radar-large * (1 - var(--radar-scale, 1)));
+
 // The radar TV's lettering and static (RadarTv.module.scss), which War3FT's XP cut-in shares (War3.module.scss .cut).
 $tv-font: "Lucida Console", "Courier New", ui-monospace, monospace;
 // Static, as a tile: white noise of varying strength.

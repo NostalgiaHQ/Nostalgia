@@ -21,6 +21,7 @@ import { type Avatar, newProfile, newProfileId, type Password, type PlayerProfil
 import type { Picture } from "./picture";
 import { type PlaySetup, withPicture } from "./setup";
 import { DEFAULT_SPRAY } from "./spray";
+import type { RadarStyle } from "./radarStyle";
 import type { SuitCrosshair } from "./suitCrosshair";
 
 /** What the profile editor makes: a name, an avatar and a password, and the setup to start from (else the defaults). */
@@ -124,6 +125,12 @@ export function keepPicture(book: ProfileBook, id: string, picture: Picture): bo
 export function keepSuitCrosshair(book: ProfileBook, id: string, suitCrosshair: SuitCrosshair): boolean {
   const kept = book.open(id);
   return kept !== undefined && book.save(id, { setup: { ...kept.setup, suitCrosshair } }) !== undefined;
+}
+
+/** Keeps a radar's size and shape changed in the game's menu in a profile's setup, as `keepFps` does. */
+export function keepRadarStyle(book: ProfileBook, id: string, radar: RadarStyle): boolean {
+  const kept = book.open(id);
+  return kept !== undefined && book.save(id, { setup: { ...kept.setup, radar } }) !== undefined;
 }
 
 /** A storage held in memory, for a browser that refuses its own: the profiles then last this visit. */

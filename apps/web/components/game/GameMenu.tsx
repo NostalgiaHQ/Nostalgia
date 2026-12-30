@@ -29,12 +29,15 @@ import {
   PictureIcon,
   PlayIcon,
   PowerIcon,
+  RadarIcon,
   ShieldIcon,
 } from "../Icons";
 import { BRIGHTNESS, GAMMA, type Picture, showBrightness, showGamma, snap } from "@/lib/game/setup/picture";
+import type { RadarStyle } from "@/lib/game/setup/radarStyle";
 import type { SuitCrosshair } from "@/lib/game/setup/suitCrosshair";
 import { choiceIndex } from "./setup/choiceKeys";
 import { Slider } from "./setup/controls";
+import { RadarRows } from "./setup/RadarPicker";
 import { SuitCrosshairRows } from "./setup/SuitCrosshairPicker";
 import css from "./GameMenu.module.scss";
 
@@ -73,6 +76,9 @@ type Props = {
   /** Half-Life's crosshair as set now; the Crosshair item is offered with `onCrosshair`, as the Picture item is. */
   crosshair?: SuitCrosshair;
   onCrosshair?: (crosshair: SuitCrosshair) => void;
+  /** Counter-Strike's radar as set now; the Radar item is offered with `onRadar`, as the Picture item is. */
+  radar?: RadarStyle;
+  onRadar?: (radar: RadarStyle) => void;
   /**
    * Set to a function that goes back from a panel to the tiles and returns true, or returns false when the
    * tiles are showing: the game screen asks it first on Esc.
@@ -187,6 +193,8 @@ export function GameMenu({
   onPicture,
   crosshair,
   onCrosshair,
+  radar,
+  onRadar,
   back,
 }: Props) {
   const root = useRef<HTMLElement>(null);
@@ -201,6 +209,7 @@ export function GameMenu({
     fullscreen,
     picture: !!picture && !!onPicture,
     crosshair: !!crosshair && !!onCrosshair,
+    radar: !!radar && !!onRadar,
     admin,
     invite: !!extras.invite,
     quit: !!extras.quit,
@@ -229,6 +238,7 @@ export function GameMenu({
       control: 'input[type="range"], [role="radio"][aria-checked="true"]',
       picture: '[data-tile="picture"]',
       crosshair: '[data-tile="crosshair"]',
+      radar: '[data-tile="radar"]',
     }[to];
     root.current?.querySelector<HTMLElement>(at)?.focus({ preventScroll: true });
   }, [panel]);
@@ -293,6 +303,7 @@ export function GameMenu({
       },
       picture: { icon: <PictureIcon />, label: "Picture", title: "Brightness and gamma" },
       crosshair: { icon: <CrosshairIcon />, label: "Crosshair", title: "Its shape, colour and size" },
+      radar: { icon: <RadarIcon />, label: "Radar", title: "Its size and shape" },
       admin: { icon: <ShieldIcon />, label: "Admin menu", title: "The admin command bar", keys: "F2" },
       invite: {
         icon: copy === "copied" ? <CheckIcon /> : <LinkIcon />,
@@ -308,7 +319,7 @@ export function GameMenu({
         ? () => void invite()
         : item === "quit"
           ? () => extras.quit?.run()
-          : item === "picture" || item === "crosshair"
+          : item === "picture" || item === "crosshair" || item === "radar"
             ? () => setPanel(item)
             : () => onPick(item);
     return (
@@ -326,6 +337,21 @@ export function GameMenu({
         <section ref={root} className={css.panel} role="dialog" aria-modal="true" aria-label="Crosshair">
           <h2>Crosshair</h2>
           <SuitCrosshairRows crosshair={crosshair} onChange={onCrosshair} inPanel />
+          <small>It changes in the game as you pick, and is saved for your next one.</small>
+          <button type="button" className={css.tile} onClick={() => setPanel(null)}>
+            <span>Back</span>
+            <kbd>Esc</kbd>
+          </button>
+        </section>
+      </div>
+    );
+
+  if (panel === "radar" && radar && onRadar)
+    return (
+      <div className={`glass ${css.cover} ${css.clear} ${css.across}`}>
+        <section ref={root} className={css.panel} role="dialog" aria-modal="true" aria-label="Radar">
+          <h2>Radar</h2>
+          <RadarRows radar={radar} onChange={onRadar} inPanel />
           <small>It changes in the game as you pick, and is saved for your next one.</small>
           <button type="button" className={css.tile} onClick={() => setPanel(null)}>
             <span>Back</span>

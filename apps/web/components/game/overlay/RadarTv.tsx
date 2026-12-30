@@ -24,6 +24,7 @@ import {
 } from "@/lib/game/match/radarTv";
 import type { RoundResult } from "@/lib/game/match/roundEnd";
 import type { MatchStore } from "@/lib/game/match/store";
+import type { RadarStyle } from "@/lib/game/setup/radarStyle";
 import { useMatch } from "@/lib/game/match/useMatch";
 import overlay from "./Overlay.module.scss";
 import css from "./RadarTv.module.scss";
@@ -174,10 +175,10 @@ function Scene({ show }: { show: TvShow }) {
   );
 }
 
-/** The TV in the radar's place. */
-export function RadarTv({ show, setup }: { show: TvShow; setup: TvSetup }) {
+/** The TV in the radar's place, in its size and shape. */
+export function RadarTv({ show, setup, look }: { show: TvShow; setup: TvSetup; look: RadarStyle }) {
   return (
-    <div className={`${overlay.radar} ${css.set}`} aria-hidden="true">
+    <div className={`${overlay.radar} ${css.set}`} data-shape={look.shape} data-size={look.size} aria-hidden="true">
       <div className={css.screen}>
         {/* Keyed by its scene, so each comes in afresh, through a burst of static. */}
         <div key={show.scene} className={css.scene}>

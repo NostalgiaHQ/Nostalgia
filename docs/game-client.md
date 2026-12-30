@@ -458,6 +458,14 @@ any server, because they read what the server already sends every client:
   bomb blown or defused, a heat bloom with embers (or a cool blue glow) plays where it was planted, which everyone hears
   (BombDrop), and the radar jolts; the map stays warm round a scorch until the next life (3C). Without motion only the
   warmth and the scorch show.
+  Its size and shape are the player's (`setup/radarStyle.ts`; `design/radar-size-shape.html`): Large (the default),
+  Medium at 80% or Small at 60%, all reaching as far (2A, 3A), and rectangular (the default) or round, with a dark
+  compass ring whose ticks turn with the map and north always on it (1B); what is out of a round one's reach sits on
+  the circle inside the ring. They are picked in the settings window's Radar section (4A) or, live, in the Esc menu's
+  Radar panel, and kept in the player's profile. The size goes on the overlay as `--radar-scale` (`useRadarScale.ts`),
+  and everything placed by the radar takes `$radar-side` or `$radar-freed` from `_kit.scss`, so it follows: the FPS
+  counter, the TV, plugin menus, War3FT's skill menu and the next map's notice. Preview them at
+  `/dev/hud?size=small&shape=round`.
   On Zombie Plague (`design/radar-zombie.html`, `radarLook`), whose maps are dark, the daylight picture would glare:
   humans, the survivor, the dead and spectators see it dark, lit round them and further ahead like a flashlight, which
   flickers faintly (1B). A zombie (the first one too) sees it through its green night vision: scan lines rolling down,

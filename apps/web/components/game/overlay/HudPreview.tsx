@@ -36,6 +36,7 @@ import {
 } from "@/lib/game/match/preview";
 import { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
+import type { RadarStyle } from "@/lib/game/setup/radarStyle";
 import { DEFAULT_RULES } from "@/lib/game/match/buy";
 import { firstFocus, war3RaceMenu } from "@/lib/game/match/war3Races";
 import { war3ShopMenu } from "@/lib/game/match/war3Shop";
@@ -50,8 +51,10 @@ import { RacePicker } from "./RacePicker";
 import { War3ShopAlone } from "./War3Shop";
 import { RadioCard } from "./RadioCard";
 import { EmoteChoice } from "../emotes/EmoteChoice";
+import { RadarRows } from "../setup/RadarPicker";
 import { useChatBox } from "./useChatBox";
 import { useHudSize } from "./useHudSize";
+import { useRadarScale } from "./useRadarScale";
 import { ZombieShop } from "./ZombieShop";
 import overlay from "./Overlay.module.scss";
 import css from "./HudPreview.module.scss";
@@ -161,10 +164,12 @@ export function HudPreview({
   initial,
   content,
   picture: firstPicture = "fit",
+  radar: firstRadar,
 }: {
   initial: Moment;
   content: string;
   picture?: Picture;
+  radar: RadarStyle;
 }) {
   const [moment, setMoment] = useState(initial);
   const players: PlayerSource = useMemo(() => ({ read: () => previewPlayers(moment) }), [moment]);
@@ -174,6 +179,8 @@ export function HudPreview({
   const overlayRef = useRef<HTMLDivElement>(null);
   const fit = useFit(stage, size.width);
   useHudSize(overlayRef);
+  const [radar, setRadar] = useState(firstRadar);
+  useRadarScale(overlayRef, radar.size);
   const [store, setStore] = useState<MatchStore | null>(null);
   const [bar, setBar] = useState<Bar>(() => previewBar(initial) ?? CLOSED_BAR);
   const [emotes, setEmotes] = useState<EmoteMode | null>("classic");
@@ -261,6 +268,7 @@ export function HudPreview({
           </button>
         ))}
       </div>
+      <RadarRows radar={radar} onChange={setRadar} />
       <EmoteChoice modes={GAME_MODES} emotes={emotes} onEmotes={setEmotes} />
       <div
         ref={stage}
@@ -289,6 +297,7 @@ export function HudPreview({
                   adminOpen={bar.open}
                   view={view}
                   radar={radarOf(previewMap(moment), DEV_MAPS)}
+                  radarStyle={radar}
                   tv={{ server: PREVIEW_SERVER, map: previewMap(moment), roulette: true }}
                   frames={frames}
                   fps

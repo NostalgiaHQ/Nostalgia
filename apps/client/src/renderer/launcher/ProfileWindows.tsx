@@ -10,6 +10,7 @@ import { draftPassword, editDraft, newDraft, type ProfileDraft } from "@/lib/gam
 import { nameTaken, type PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem } from "@/lib/game/setup/setup";
 import { GAMES } from "../../../../site/src/lib/servers";
+import { PICTURES } from "../pictures";
 import { forgetQuake3 } from "../quake3/settings";
 import css from "./Launcher.module.scss";
 import { keepSettings, makeProfile, openSettings, type Settings } from "./profileSettings";
@@ -113,6 +114,7 @@ export function useProfileWindows({ book, local, profiles, onChanged, picked, on
             onPicture={(picture) => setSettings((s) => s && { ...s, picture })}
             nameTaken={nameTaken(profiles, settings.setup.name, settings.id)}
             contentBase={LOCAL_CONTENT}
+            pictures={PICTURES}
             onEdit={() => openEditor(settings.id)}
             onPlay={saveSettings}
             onCancel={() => setSettings(undefined)}

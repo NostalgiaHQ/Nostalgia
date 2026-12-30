@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Radar sizes and shapes</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<!-- Four choices about a customisable Counter-Strike radar. Every radar here is drawn by the script at the foot, with the
+     sizes and maths of Radar.tsx, lib/game/match/radar.ts and Overlay.module.scss as they were on 30 December 2026. -->
+<style>
+:root{color-scheme:dark;--page:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--edge:rgb(255 255 255/14%);--amber:#f0b35a;--ct:#8fb6e0;--t:#e0a35f;--bad:#d4623f;--good:#a9c76c;--hud:#c4b550}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-top:60px}
+h3{font-size:16.5px;font-weight:600}
+main>p,.card p,figcaption{color:var(--soft);max-width:74ch}h1+p,h2+p{margin-top:8px}
+.card p{font-size:14.5px;margin-top:4px}
+.mine{font-weight:500;color:var(--amber);font-size:13.5px;margin-left:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px 22px;margin:20px 0 14px}
+.bar>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.bar span{font-size:13.5px;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;padding:3px;border:1px solid var(--edge);border-radius:11px;background:rgb(255 255 255/7%)}
+.seg button{min-height:34px;padding:0 13px;border:0;border-radius:8px;background:none;font-size:13.5px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:rgb(255 255 255/18%);font-weight:600}
+
+.live{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid{display:grid;gap:22px 18px;margin-top:20px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.rowx>:not(.phone){display:none}}
+@media(max-width:900px){.live,.g3,.g2{grid-template-columns:minmax(0,1fr)}}
+.card>.view{margin-bottom:12px}
+figcaption{font-size:13.5px;margin-top:8px}
+
+/* A picture of the game, laid out at its real size and shown to fit. */
+.view{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px var(--edge);background:#000}
+.view>.screen{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:url(radar-size-shape/scene.jpg) center/cover}
+.view[data-tone=dark]>.screen::before,.view[data-tone=green]>.screen::before,.view[data-tone=red]>.screen::before{content:"";position:absolute;inset:0}
+.view[data-tone=dark]>.screen::before{background:rgb(0 0 0/45%)}.view[data-tone=green]>.screen::before{background:rgb(20 160 50/26%)}.view[data-tone=red]>.screen::before{background:rgb(170 10 20/28%)}
+.corner{position:absolute;left:12px;top:12px;display:grid;gap:8px;justify-items:start}
+.corner[data-shape=round]{justify-items:center}
+.corner:has(>[data-small]) .fps{gap:5px;padding:0 6px;}
+.score{position:absolute;left:50%;top:0;translate:-50% 0;display:flex;gap:14px;align-items:center;height:30px;padding:0 16px;border-radius:0 0 8px 8px;background:rgb(14 16 12/82%);font:bold 13px Verdana,sans-serif}
+.hp{position:absolute;left:22px;bottom:16px;font:bold 26px/1 Verdana,sans-serif;text-shadow:0 2px 0 rgb(0 0 0/50%)}.hp small{font-size:.4em;opacity:.7;margin-left:4px}
+.fps{display:inline-flex;gap:7px;align-items:center;height:24px;padding:0 10px 0 9px;border-radius:6px;background:rgb(14 16 12/82%);box-shadow:0 4px 14px rgb(0 0 0/30%);font:bold 13px Verdana,sans-serif;color:#f2f4ee}
+.fps i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px rgb(169 199 108/22%)}.fps small{font-size:9.5px;letter-spacing:.08em;color:#cbd3c1}
+
+/* ---- The radar, as built, at --side pixels ---- */
+.rd{position:relative;overflow:hidden;width:var(--side);height:var(--side);border-radius:8px;background:rgb(18 22 16/74%);box-shadow:0 4px 14px rgb(0 0 0/30%);isolation:isolate;flex:none}
+.rd[data-shape=round]{border-radius:50%}
+.rd::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(255 255 255/25%);z-index:9;pointer-events:none}
+.rd[data-plain]{background:radial-gradient(circle,rgb(90 110 70/55%),rgb(30 40 25/70%))}
+.rd img,.rd .lines{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
+.rd .cone{position:absolute;top:6px;bottom:50%;left:50%;width:54%;translate:-50% 0;background:linear-gradient(to top,rgb(255 255 255/22%),transparent);clip-path:polygon(50% 100%,0 0,100% 0);z-index:4}
+.rd .me{position:absolute;left:50%;top:50%;width:5px;height:5px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgb(0 0 0/55%);z-index:6}
+.rd .mk{position:absolute;left:0;top:0;z-index:7}.rd .mk[data-edge=true]{opacity:.55}
+.rd .mk i{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--ct);box-shadow:0 0 0 1px #fff,0 0 0 2px rgb(0 0 0/60%)}
+.rd .mk.t i{background:var(--t)}
+.rd .mk.bomb i{left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:2px;background:var(--bad);box-shadow:0 0 0 1.5px #fff}
+.rd .n{position:absolute;left:-6px;top:-7px;width:12px;font:bold 9px/14px Verdana,sans-serif;text-align:center;color:var(--hud);text-shadow:0 0 3px #000;z-index:8}
+.rd .name{position:absolute;inset:auto 8px 5px;font:bold 9px ui-monospace,Menlo,monospace;letter-spacing:.04em;text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgb(226 232 219/60%);z-index:5}
+.rd[data-shape=round] .name{inset:auto 21% 10%}
+.rd .plant{position:absolute;left:50%;top:7px;translate:-50% 0;padding:1px 6px;border-radius:3px;background:var(--bad);color:#1b0c07;font:bold 8.5px/1.4 Verdana,sans-serif;letter-spacing:.1em;z-index:9}
+.rd[data-shape=round] .plant{top:13%}
+.rd[data-zone]::after{box-shadow:inset 0 0 0 2px var(--bad),inset 0 0 18px rgb(212 98 63/55%)}
+.rd .fx{position:absolute;inset:0;border-radius:inherit;z-index:2}
+.rd[data-look=torch] img{filter:brightness(.78) saturate(.7) sepia(.18)}.rd[data-look=torch] .fx{background:radial-gradient(ellipse 50% 56% at 50% 42%,transparent 0 34%,rgb(4 5 3/48%) 68%,rgb(4 5 3/78%))}
+.rd[data-look=zombie] img{filter:grayscale(1) brightness(.72) contrast(1.3) sepia(1) hue-rotate(62deg) saturate(2.6)}.rd[data-look=zombie] .fx{background:repeating-linear-gradient(rgb(0 0 0/30%) 0 1px,transparent 1px 3px),radial-gradient(circle,transparent 44%,rgb(0 20 4/62%))}
+.rd[data-look=zombie]::after{box-shadow:inset 0 0 0 1px rgb(140 255 120/40%),inset 0 0 20px rgb(60 230 90/26%)}
+.rd[data-look=nemesis] img{filter:grayscale(1) brightness(.62) sepia(1) hue-rotate(-38deg) saturate(3.2) brightness(.6)}.rd[data-look=nemesis]::after{box-shadow:inset 0 0 0 1px rgb(255 90 90/45%),inset 0 0 22px rgb(190 0 18/60%)}
+
+/* Round B: a compass ring round the glass, turning with you, with north on it. Marks out of reach sit inside it. */
+.rd .ring{position:absolute;inset:0;border-radius:50%;z-index:6;pointer-events:none;background:repeating-conic-gradient(from -.7deg,rgb(255 255 255/62%) 0 1.4deg,transparent 1.4deg 30deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px))}
+.rd[data-round=b]::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9px rgb(12 14 10/78%),inset 0 0 0 10px rgb(255 255 255/16%);z-index:5}
+/* Round C: an old green scope: range rings, cross hairs and a sweep. */
+.rd[data-round=c]::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:3;background:radial-gradient(circle,transparent 32.6%,rgb(150 255 150/30%) 33% 33.8%,transparent 34.2%),radial-gradient(circle,transparent 16%,rgb(150 255 150/26%) 16.4% 17.2%,transparent 17.6%),linear-gradient(90deg,transparent calc(50% - .5px),rgb(150 255 150/22%) 0 calc(50% + .5px),transparent 0),linear-gradient(transparent calc(50% - .5px),rgb(150 255 150/22%) 0 calc(50% + .5px),transparent 0)}
+.rd[data-round=c]::after{box-shadow:inset 0 0 0 1.5px rgb(150 255 150/55%),inset 0 0 14px rgb(40 160 60/35%)}
+.rd[data-round=c] .cone{display:none}
+.rd .sweep{position:absolute;inset:0;border-radius:50%;z-index:4;background:conic-gradient(transparent 285deg,rgb(120 255 130/34%) 360deg)}
+@media(prefers-reduced-motion:no-preference){.rd .sweep{animation:turn 4s linear infinite}@keyframes turn{to{rotate:360deg}}}
+
+/* The TV that takes the radar's place between rounds, at 1/168 of its side a pixel. */
+.tv{container-type:size;position:relative;overflow:hidden;width:var(--side);height:var(--side);border-radius:8px;background:#0d100c;color:var(--hud);box-shadow:0 4px 14px rgb(0 0 0/30%);font:bold 6cqw/1.25 "Courier New",monospace;text-align:center;text-transform:uppercase;text-shadow:0 0 4px rgb(196 181 80/65%)}
+.tv[data-shape=round]{border-radius:50%}
+.tv::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(transparent 0 2px,rgb(0 0 0/28%) 2px 3px),radial-gradient(ellipse,transparent 55%,rgb(0 0 0/55%));box-shadow:inset 0 0 0 1px rgb(255 255 255/25%)}
+.tv>div{position:absolute;inset:0 0 9%;display:grid;place-content:center;place-items:center;gap:3cqh}
+.tv b{font-size:18cqw;line-height:1}.tv small{font-size:max(6.5px,4.6cqw);line-height:1.1;letter-spacing:.1em;opacity:.8}.tv em{font-style:normal;font-size:max(8px,6.6cqw);border:1.5px solid;padding:0 5px;rotate:-8deg;color:var(--good)}
+.tv p{position:absolute;inset:auto 0 0;height:9.5%;font-size:4.8cqw;line-height:2;border-top:1px solid rgb(196 181 80/40%);background:rgb(196 181 80/14%);margin:0;color:inherit;max-width:none;white-space:nowrap;overflow:hidden}
+.tv[data-shape=round] p{inset:auto 22% 9%;border:0;background:none}
+.tv[data-small] p{display:none}.tv[data-small]>div{inset:0}
+
+/* ---- The settings window and the Esc menu, in Nostalgia's glass ---- */
+.glass{--text:#fafafa;--text2:#e4e4e7;--muted:#bcbcc4;--win:#1c1c20;--line:rgb(255 255 255/14%);--row:rgb(255 255 255/6%);--on:rgb(255 255 255/16%);--field:rgb(255 255 255/7%);--veil:rgb(0 0 0/20%);color:var(--text);font-size:14px;line-height:1.45}
+.glass.light{--text:#18181b;--text2:#3f3f46;--muted:#52525b;--win:#fff;--line:rgb(0 0 0/12%);--row:rgb(0 0 0/3%);--on:rgb(0 0 0/9%);--field:#fff;--veil:rgb(0 0 0/5%)}
+.win{display:grid;grid-template-columns:168px minmax(0,1fr);min-height:372px;border:1px solid var(--line);border-radius:22px;background:var(--win);overflow:hidden}
+.rail{padding:14px 10px;border-right:1px solid var(--line);background:var(--veil);display:grid;gap:2px;align-content:start}
+.rail span{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:11px;color:var(--text2);font-weight:500}.rail .on{background:var(--on);color:var(--text);font-weight:600}
+.pane{padding:18px 22px}.pane h4{margin:0 0 12px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.pane .grp{padding:14px 0 4px;color:var(--muted);font-size:13px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;min-height:52px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}.grp+.set{border-top:0}.set b{font-weight:550}
+.pick{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--field)}
+.pick span{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:8px;font-size:13px;color:var(--text2);white-space:nowrap}.pick .on{background:var(--on);color:var(--text);font-weight:600}
+.sw{width:46px;height:27px;border-radius:99px;background:var(--amber);position:relative}.sw::after{content:"";position:absolute;right:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff}
+.draw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:16px;align-items:start}
+.shot{position:relative;height:190px;border-radius:14px;overflow:hidden;background:url(radar-size-shape/scene.jpg) 20% 40%/cover}
+.box{padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--row);display:grid;gap:14px}.box>div{display:grid;gap:7px}
+.phone{width:min(330px,100%)}.phone .win{grid-template-columns:minmax(0,1fr)}.phone .rail{display:flex;overflow:hidden;border-right:0;border-bottom:1px solid var(--line)}.phone .rail span{flex:none}.phone .draw{grid-template-columns:minmax(0,1fr)}.phone .pane{padding:14px 16px}
+.esc{position:relative;padding:20px;border-radius:14px;background:url(radar-size-shape/scene.jpg) center/cover;min-height:300px;display:flex;align-items:flex-end;justify-content:flex-end}
+.esc .panel{width:min(330px,100%);padding:16px 20px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--win) 94%,transparent);display:grid;gap:11px}.esc h4{margin:0;font-size:17px}.esc small{color:var(--muted);font-size:12.5px}.esc .set{border:0;padding:0;min-height:40px}
+.rowx{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin-top:16px}.rowx>*{flex:1 1 420px}.rowx>.phone{flex:0 1 330px}
+</style>
+</head>
+<body>
+<main>
+<h1>Radar sizes and shapes</h1>
+<p>Large and Rectangular together are today's radar, unchanged, and stay the default for everyone. Try the rest here: the FPS tag and everything on the radar follow. The four choices to make are under it.</p>
+
+<div class="bar" id="bar"></div>
+<div class="live">
+  <figure><div class="view" id="desk"></div><figcaption>A laptop's window, 1280 by 720. On bigger screens it all grows together, as today.</figcaption></figure>
+  <figure><div class="view" id="hand"></div><figcaption>A phone on its side, 844 by 390. Today's radar already shrinks here; Medium and Small shrink by the same share.</figcaption></figure>
+</div>
+
+<h2>1. How should the round radar look?</h2>
+<p>Teammates too far away sit on the circle, in the direction they are.</p>
+<div class="grid g3" id="looks"></div>
+
+<h2>2. How big are Medium and Small?</h2>
+<p>Side by side with Large, as big as they are in a laptop's window.</p>
+<div class="grid g2" id="sizes"></div>
+
+<h2>3. What does a smaller radar show?</h2>
+<p>The same moment, with the same teammates, on a Small radar.</p>
+<div class="grid g2" id="zooms"></div>
+
+<h2>4. Where do you change it?</h2>
+<p>Both ways, the Esc menu also gets a Radar tile, so you can change it during a match and see it at once. Counter-Strike only.</p>
+<div class="grid" id="places"></div>
+</main>
+
+<script>
+const MAP={left:-2624,top:3840,upp:3,w:1536,h:1814},MAPS="../apps/site/public/maps/";
+const RANGE=1230,LARGE=140,MARGIN=7;
+const cam={x:-400,y:1100,yaw:70};
+const MATES=[[-250,1650],[-900,1500],[250,2050],[-1500,2700],[1500,700]],BOMB=[-560,560];
+const SETS={a:{large:140,medium:112,small:84},b:{large:140,medium:120,small:100}};
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const facing=(x,y)=>{const a=cam.yaw*Math.PI/180,dx=x-cam.x,dy=y-cam.y;return{ahead:dx*Math.cos(a)+dy*Math.sin(a),right:dx*Math.sin(a)-dy*Math.cos(a)}};
+
+/** A radar `side` pixels wide, as Radar.tsx draws it. */
+function radar({side,shape="rect",round="a",moment="match",zoom="area"}){
+  if(moment==="tv"){
+    const t=el("div","tv",`<div><small>${side<120?"Your luck":"Your luck this round"}</small><b>7 7 7</b><em>Lucky</em></div><p>Nostalgia · de_dust2</p>`);
+    t.style.setProperty("--side",side+"px");t.dataset.shape=shape;if(side<100)t.dataset.small="";return t}
+  const r=el("div","rd");if(side<100)r.dataset.small="";r.style.setProperty("--side",side+"px");r.dataset.shape=shape;
+  const isRound=shape==="round";if(isRound)r.dataset.round=round;
+  const margin=isRound&&round==="b"?14:MARGIN*side/LARGE,reach=side/2-margin;
+  const perUnit=zoom==="area"?(side*(LARGE/2-MARGIN)/LARGE)/RANGE:(LARGE/2-MARGIN)/RANGE,range=reach/perUnit;
+  const look={torch:"torch",zombie:"zombie",nemesis:"nemesis"}[moment];if(look)r.dataset.look=look;
+  const turn=cam.yaw-90,half=side/2;
+  const place=(w,u,v)=>`translate(${half}px,${half}px) rotate(${turn}deg) translate(${-u}px,${-v}px)`;
+  if(moment==="grid"){
+    r.dataset.plain="";const cell=256*perUnit,n=24*cell,l=el("div","lines");
+    l.style.cssText=`width:${n}px;height:${n}px;transform:${place(n,n/2+9,n/2+5)};background:repeating-linear-gradient(rgb(196 181 80/30%) 0 1px,transparent 1px ${cell*4}px),repeating-linear-gradient(90deg,rgb(196 181 80/30%) 0 1px,transparent 1px ${cell*4}px),repeating-linear-gradient(rgb(255 255 255/9%) 0 1px,transparent 1px ${cell}px),repeating-linear-gradient(90deg,rgb(255 255 255/9%) 0 1px,transparent 1px ${cell}px)`;
+    r.append(l,el("span","name","de_piranesi"));
+  }else{
+    const s=MAP.upp*perUnit,i=el("img");i.alt="";i.src=MAPS+"de_dust2.radar.jpg";
+    const mask=`url(${MAPS}de_dust2.radar-mask.png) 0 0/100% 100% no-repeat`;
+    i.style.cssText=`width:${MAP.w*s}px;height:${MAP.h*s}px;transform:${place(0,(cam.x-MAP.left)/MAP.upp*s,(MAP.top-cam.y)/MAP.upp*s)};-webkit-mask:${mask};mask:${mask}`;r.append(i);
+  }
+  if(look)r.append(el("i","fx"));
+  if(isRound&&round==="b"){const g=el("i","ring");g.style.rotate=turn+"deg";r.append(g)}
+  if(isRound&&round==="c")r.append(el("i","sweep"));
+  if(moment==="grid"||isRound&&round==="b"){
+    const a=turn*Math.PI/180;let x=Math.sin(a),y=-Math.cos(a);const inset=isRound&&round==="b"?5:10*side/LARGE;
+    const k=(half-inset)/(isRound?1:Math.max(Math.abs(x),Math.abs(y)));
+    const n=el("span","n","N");n.style.transform=`translate(${half+x*k}px,${half+y*k}px)`;r.append(n)}
+  r.append(el("i","cone"));
+  const mark=(x,y,cls)=>{const f=facing(x,y);let u=f.right/range,v=-f.ahead/range;const far=isRound?Math.hypot(u,v):Math.max(Math.abs(u),Math.abs(v));if(far>1){u/=far;v/=far}
+    const m=el("span","mk "+cls,"<i></i>");m.dataset.edge=far>1;m.style.transform=`translate(${half+u*reach}px,${half+v*reach}px)`;r.append(m)};
+  if(moment==="plant"||moment==="match")mark(...BOMB,"bomb");
+  MATES.forEach(m=>mark(...m,moment==="plant"||moment==="zombie"||moment==="nemesis"?"t":""));
+  r.append(el("i","me"));
+  if(moment==="plant"){r.dataset.zone="";r.append(el("span","plant","PLANT"))}
+  return r}
+
+/** The game at w by h, shown to fit its box; the radar is `side` pixels, or less on a short picture. */
+function game(box,w,h,opts){
+  box.style.aspectRatio=`${w}/${opts.crop||h}`;box.dataset.tone={torch:"dark",zombie:"green",nemesis:"red"}[opts.moment]||"";
+  const s=el("div","screen");s.style.cssText=`width:${w}px;height:${h}px`;
+  const c=el("div","corner");c.dataset.shape=opts.shape||"rect";
+  (opts.all||[opts]).forEach(o=>c.append(radar({...o,side:Math.min(o.side,h*.3*o.side/LARGE)})));
+  if(!opts.bare)c.append(el("div","fps","<i></i>144<small>FPS</small>"));
+  s.append(c);if(!opts.crop)s.append(el("div","score",'<span style="color:var(--t)">4</span>1:12<span style="color:var(--ct)">6</span>'),el("div","hp","100<small>HP</small>"));
+  box.replaceChildren(s);const fit=()=>{s.style.transform=`scale(${box.clientWidth/w})`};fit();new ResizeObserver(fit).observe(box);return box}
+
+// ---- The live one ----
+const now={size:"medium",shape:"round",round:"a",set:"a",zoom:"area",moment:"match"};
+const BAR=[["size","Size",{large:"Large (today)",medium:"Medium",small:"Small"}],["shape","Shape",{rect:"Rectangular (today)",round:"Round"}],["round","Round look",{a:"1A",b:"1B",c:"1C"}],["set","Sizes",{a:"2A",b:"2B"}],["zoom","Shows",{area:"3A",near:"3B"}],
+["moment","Moment",{match:"Match",plant:"Bomb site",grid:"Map without a picture",tv:"Between rounds",torch:"Zombie: human",zombie:"Zombie",nemesis:"Nemesis"}]];
+for(const[key,label,options]of BAR){const d=el("div","",`<span>${label}</span>`),seg=el("div","seg");seg.role="group";seg.ariaLabel=label;
+  for(const[v,t]of Object.entries(options)){const b=el("button","",t);b.type="button";b.dataset.v=v;b.onclick=()=>{now[key]=v;show()};seg.append(b)}d.append(seg);d.dataset.k=key;document.getElementById("bar").append(d)}
+function show(){document.querySelectorAll("#bar>div").forEach(d=>d.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",now[d.dataset.k]===b.dataset.v)));
+  const o={...now,side:SETS[now.set][now.size]};game(document.getElementById("desk"),1280,720,o);game(document.getElementById("hand"),844,390,o)}
+show();
+
+// ---- 1, 2, 3 ----
+const card=(into,title,text,mine,view)=>{const c=el("div","card");c.append(view,el("h3","",title+(mine?'<span class="mine">My pick</span>':"")),el("p","",text));document.getElementById(into).append(c)};
+const near=(o,w=400,h=250)=>game(el("div","view"),w,720,{...o,crop:h});
+[["a","A. Glass","Today's radar cut to a circle: the same thin rim, map and marks. Nothing new to learn, and the most map for its size.",1],["b","B. Compass","A dark ring with ticks that turns with you, north always on it. You always know which way you face, but the ring takes some of the map, most on Small."],["c","C. Scope","An old radar screen: green range rings and a line that sweeps round. The most character, and the busiest behind the marks."]]
+.forEach(([round,t,p,m])=>{const v=el("div");v.append(near({side:140,shape:"round",round}));const w=near({side:84,shape:"round",round},400,140);w.style.marginTop="8px";v.append(w);v.style.marginBottom="12px";card("looks",t,p,m,v)});
+[["a","A. 100, 80 and 60 percent","112 and 84 pixels beside today's 140. Each step is easy to tell from the next, and Small frees the most view.",1],["b","B. 100, 86 and 71 percent","120 and 100 pixels. Easier to read when small, but Medium is close to Large."]]
+.forEach(([set,t,p,m])=>{const v=el("div");for(const shape of["rect","round"]){const g=near({side:140},620,176);g.querySelector(".corner").style.cssText="display:flex;gap:16px;align-items:flex-start";g.querySelector(".corner").replaceChildren(...["large","medium","small"].map(s=>{const c=el("div","corner");c.style.position="static";c.dataset.shape=shape;c.append(radar({side:SETS[set][s],shape}));return c}));g.style.marginBottom="8px";v.append(g)}card("sizes",t,p,m,v)});
+[["area","A. The same area, drawn smaller","You see as far as on Large, so a smaller radar never tells you less. The map's details get finer.",1],["near","B. The same scale, less area","The map stays as large as today, but you see only what is nearer. Teammates go to the edge sooner."]]
+.forEach(([zoom,t,p,m])=>{const g=near({side:140},620,176);g.querySelector(".corner").style.cssText="display:flex;gap:16px;align-items:flex-start";g.querySelector(".corner").replaceChildren(radar({side:140}),radar({side:84,zoom}),radar({side:84,zoom,shape:"round"}));card("zooms",t,p,m,g)});
+
+// ---- 4 ----
+const pick=(list,on)=>`<span class="pick">${list.map(x=>`<span class="${x===on?"on":""}">${x}</span>`).join("")}</span>`;
+const size=pick(["Large","Medium","Small"],"Medium"),shape=pick(["Rectangular","Round"],"Round");
+const RAIL=["Profile","Spray","Crosshair","Controls","Display","Effects"];
+function setup(own,cls=""){
+  const list=own?["Profile","Spray","Crosshair","Radar","Controls","Display","Effects"]:RAIL,on=own?"Radar":"Controls";
+  const w=el("div","glass "+cls),rail=(cls.includes("phone")?list.slice(own?2:2,5):list).map(x=>`<span class="${x===on?"on":""}">${x}</span>`).join("");
+  w.innerHTML=`<div class="win"><div class="rail">${rail}</div><div class="pane"><h4>${on}</h4>${own?`<div class="draw"><div class="shot"></div><div class="box"><div><b>Size</b><span>${size}</span></div><div><b>Shape</b><span>${shape}</span></div></div></div>`
+  :`<div class="set"><b>Hand bob while running</b><span>1.0</span></div><div class="grp">Radar</div><div class="set"><b>Size</b>${size}</div><div class="set"><b>Shape</b>${shape}</div><div class="grp">In game</div><div class="set"><b>FPS counter</b><i class="sw"></i></div>`}</div></div>`;
+  if(own){const c=el("div","corner");c.dataset.shape="round";c.append(radar({side:112,shape:"round"}),el("div","fps","<i></i>144<small>FPS</small>"));w.querySelector(".shot").append(c)}return w}
+for(const[own,t,p,m]of[[true,"A. A Radar section of its own","Beside Crosshair, with a picture that changes as you pick, so you see it before joining.",1],[false,"B. Two rows in Controls","Above FPS counter. One section fewer, but no picture, and harder to find."]]){
+  const c=el("div","card"),r=el("div","rowx");r.append(setup(own),setup(own,"light"),setup(own,"phone"));c.append(el("h3","",t+(m?'<span class="mine">My pick</span>':"")),el("p","",p),r);document.getElementById("places").append(c)}
+const e=el("div","card"),x=el("div","glass esc",`<div class="panel"><h4>Radar</h4><div class="set"><b>Size</b>${size}</div><div class="set"><b>Shape</b>${shape}</div><small>It changes in the game as you pick, and is saved for your next one.</small></div>`),cc=el("div","corner");
+cc.dataset.shape="round";cc.append(radar({side:112,shape:"round"}),el("div","fps","<i></i>144<small>FPS</small>"));x.append(cc);e.append(el("h3","","The Esc menu's Radar panel, with either"),el("p","","It keeps to the bottom right, clear of the radar it changes."),x);x.style.marginTop="16px";document.getElementById("places").append(e);
+</script>
+</body>
+</html>

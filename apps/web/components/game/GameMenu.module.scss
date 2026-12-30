@@ -266,6 +266,20 @@ $phone: "(max-width: 700px)";
   }
 }
 
+// The Radar panel keeps to the corner across from the radar it changes.
+.across {
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 20px;
+
+  .panel {
+    margin-inline: 0;
+    inline-size: min(360px, 100%);
+    max-block-size: 100%;
+    overflow-y: auto;
+  }
+}
+
 .panel {
   display: grid;
   gap: 12px;

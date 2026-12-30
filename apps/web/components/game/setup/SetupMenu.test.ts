@@ -17,6 +17,7 @@ const props = {
   name: "Ace",
   onSection: nothing,
   onEdit: nothing,
+  radar: true,
 } as const;
 /** The headings and the sections, in the order they're read. */
 const menu = (html: string) =>
@@ -25,6 +26,11 @@ const menu = (html: string) =>
 describe("the setup window's sections", () => {
   it("are one game's alone on the play page, with no heading", () => {
     const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, section: "Profile" }));
+    expect(menu(html)).toEqual(["Profile", "Spray", "Crosshair", "Radar", "Controls", "Display", "Effects"]);
+  });
+
+  it("leave the radar out where the game has none of ours", () => {
+    const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, section: "Profile", radar: false }));
     expect(menu(html)).toEqual(["Profile", "Spray", "Crosshair", "Controls", "Display", "Effects"]);
   });
 
@@ -36,6 +42,7 @@ describe("the setup window's sections", () => {
       "# Counter-Strike 1.6",
       "Spray",
       "Crosshair",
+      "Radar",
       "Controls",
       "Display",
       "Effects",

@@ -5,6 +5,7 @@
 // bloody for its zombies (design/radar-zombie.html, 1B and 2D). Pure, so it is unit tested.
 import { type RadarPlacement, radarPixel } from "@nostalgia/protocol/radar";
 import type { View } from "../engine/view";
+import type { RadarShape } from "../setup/radarStyle";
 import { isZombie, type Zombie } from "./zombie";
 
 export type Point = { x: number; y: number; z: number };
@@ -80,23 +81,24 @@ export function withBlast(radar: Radar, kind: RadarBlast["kind"], now: number): 
 }
 
 export type RadarSpot = {
-  /** From the radar's centre to its sides, -1 to 1: across (right is +) and down (behind is +). */
+  /** From the radar's centre to its edge, -1 to 1: across (right is +) and down (behind is +). */
   x: number;
   y: number;
-  /** Farther than the radar reaches: drawn on its side, towards where it is. */
+  /** Farther than the radar reaches: drawn on its edge, towards where it is. */
   edge: boolean;
   level: "above" | "level" | "below";
 };
 
 /**
- * Where a point shows on the radar for a camera at `view`. The radar turns with the camera: what it faces is up. The
- * radar is square, so a point beyond RADAR_RANGE on either axis is drawn on the nearest side.
+ * Where a point shows on the radar for a camera at `view`. The radar turns with the camera: what it faces is up. A
+ * point beyond the rim is drawn on it, towards where it is: on the nearest side of a rectangular radar, which reaches
+ * RADAR_RANGE on either axis, and on a round one's circle.
  */
-export function radarSpot(view: View, p: Point): RadarSpot {
+export function radarSpot(view: View, p: Point, rim: RadarRim = SIDES): RadarSpot {
   const { ahead, right } = facing(view, p);
   let x = right / RADAR_RANGE;
   let y = -ahead / RADAR_RANGE;
-  const far = Math.max(Math.abs(x), Math.abs(y));
+  const far = rimDistance(x, y, rim.shape) / rim.reach;
   if (far > 1) {
     x /= far;
     y /= far;
@@ -104,6 +106,25 @@ export function radarSpot(view: View, p: Point): RadarSpot {
   const dz = p.z - view.z;
   return { x, y, edge: far > 1, level: dz > LEVEL_UNITS ? "above" : dz < -LEVEL_UNITS ? "below" : "level" };
 }
+
+/** Where marks stop: the radar's shape, and how far out as a share of RADAR_RANGE. */
+export type RadarRim = { shape: RadarShape; reach: number };
+const SIDES: RadarRim = { shape: "rectangular", reach: 1 };
+/** How far inside a round radar's compass ring its marks stop, as a share of the ring's width: clear of it. */
+const RING_GAP = 0.4;
+
+/**
+ * The rim of a radar `side` pixels wide with a compass ring `ring` pixels wide, 0 for none. The map keeps the same scale
+ * in both shapes, so a round radar's circle, inside its ring, is a little nearer than a rectangular one's sides.
+ */
+export function radarRim(shape: RadarShape, side: number, ring: number): RadarRim {
+  if (shape === "rectangular") return SIDES;
+  return { shape, reach: (side / 2 - ring * (1 + RING_GAP)) / radarScale(side).reach };
+}
+
+/** How far (x, y) is from the centre, as the shape measures it: a square's sides, or a circle, lie at 1. */
+const rimDistance = (x: number, y: number, shape: RadarShape): number =>
+  shape === "round" ? Math.hypot(x, y) : Math.max(Math.abs(x), Math.abs(y));
 
 /** How far `p` is ahead of the camera and to its right, in map units. */
 function facing(view: View, p: { x: number; y: number }): { ahead: number; right: number } {
@@ -193,14 +214,19 @@ export function radarGridView(
 }
 
 /**
- * Where north lies on the rim of a radar `side` pixels wide, `inset` pixels in from its sides: pixels from its centre,
- * for the N a map without a picture shows there.
+ * Where north lies on the rim of a radar `side` pixels wide, `inset` pixels in from its edge: pixels from its centre,
+ * for the N on a round radar's compass ring, and on any map without a picture.
  */
-export function radarNorth(view: View, side: number, inset: number): { x: number; y: number } {
+export function radarNorth(
+  view: View,
+  side: number,
+  inset: number,
+  shape: RadarShape = "rectangular",
+): { x: number; y: number } {
   const turn = ((view.yaw - 90) * Math.PI) / 180;
   const x = Math.sin(turn);
   const y = -Math.cos(turn);
-  const reach = (side / 2 - inset) / Math.max(Math.abs(x), Math.abs(y));
+  const reach = (side / 2 - inset) / rimDistance(x, y, shape);
   return { x: x * reach, y: y * reach };
 }
 

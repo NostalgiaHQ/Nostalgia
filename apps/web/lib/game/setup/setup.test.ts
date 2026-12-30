@@ -82,6 +82,7 @@ describe("the play setup", () => {
       crosshair: { colour: "yellow" as const, size: "large" as const, translucent: false, dynamic: false },
       fps: true,
       roulette: false,
+      radar: { size: "medium" as const, shape: "round" as const },
       emotes: false,
       sensitivity: 2.4,
       picture: { brightness: 0.85, gamma: 2.4, frameRate: "unlimited" as const },

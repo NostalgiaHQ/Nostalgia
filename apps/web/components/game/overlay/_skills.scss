@@ -98,10 +98,12 @@
 
   // On short landscapes use the space alongside the radar, above the race panel.
   @container (max-height: 570px) and (min-width: 661px) {
-    inset-inline-start: min(#{hud(160)}, 30cqh + #{hud(18)});
+    --skills-start: calc(min(#{hud(160)}, 30cqh + #{hud(18)}) - #{$radar-freed});
+
+    inset-inline-start: var(--skills-start);
     inset-block-start: hud(42);
     translate: none;
-    inline-size: min(hud(278), calc(50cqw - #{hud(22)} - min(#{hud(160)}, 30cqh + #{hud(18)})));
+    inline-size: min(hud(278), calc(50cqw - #{hud(22)} - var(--skills-start)));
     > button {
       padding-block: hud(2);
       column-gap: hud(4);
@@ -126,7 +128,7 @@
     }
   }
   @container (max-width:660px) {
-    inset-block-start: max(#{hud(44)}, min(#{hud(162)}, 50cqh - #{hud(214)}));
+    inset-block-start: max(#{hud(44)}, min(#{hud(162)} - #{$radar-freed}, 50cqh - #{hud(214)}));
     translate: none;
     inset-inline-start: auto;
     inset-inline-end: hud(12);

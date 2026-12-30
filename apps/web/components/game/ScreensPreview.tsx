@@ -17,6 +17,7 @@ import scene from "../../../site/src/assets/shots/game/classic-bomb-planted.webp
 import { EndWindow } from "./EndWindow";
 import { FullServerWindow } from "./FullServerWindow";
 import { GameMenu } from "./GameMenu";
+import { DEFAULT_RADAR_STYLE } from "@/lib/game/setup/radarStyle";
 import { DEFAULT_SUIT_CROSSHAIR } from "@/lib/game/setup/suitCrosshair";
 import type { GameServerInfo } from "./GameScreen";
 import css from "./GameScreen.module.scss";
@@ -47,6 +48,7 @@ export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; 
   const [client, setClient] = useState<{ book: ProfileBook; store: MatchStore } | null>(null);
   const [picture, setPicture] = useState(DEFAULT_PICTURE);
   const [crosshair, setCrosshair] = useState(DEFAULT_SUIT_CROSSHAIR);
+  const [radar, setRadar] = useState(DEFAULT_RADAR_STYLE);
   useEffect(() => {
     const store = new MatchStore();
     store.update(() => previewState("countdown", Date.now()));
@@ -84,6 +86,8 @@ export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; 
             onPicture={setPicture}
             crosshair={modOf(mode) === "valve" ? crosshair : undefined}
             onCrosshair={setCrosshair}
+            radar={modOf(mode) === "cstrike" ? radar : undefined}
+            onRadar={setRadar}
           />
         </>
       ) : screen === "loading" || screen === "change" ? (

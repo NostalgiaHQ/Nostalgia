@@ -4,7 +4,15 @@ import { escapeIn, focusOn, leftBy, matchLine, menuFocus, menuItems, menuNote, p
 import { initialState } from "./match/state";
 
 describe("the Esc menu's items", () => {
-  const plain = { fullscreen: false, picture: false, crosshair: false, admin: false, invite: false, quit: false };
+  const plain = {
+    fullscreen: false,
+    picture: false,
+    crosshair: false,
+    radar: false,
+    admin: false,
+    invite: false,
+    quit: false,
+  };
 
   it("always has Resume first and Leave server", () => {
     expect(menuItems(plain)).toEqual(["resume", "fullscreen", "leave"]);
@@ -20,9 +28,29 @@ describe("the Esc menu's items", () => {
 
   it("adds the admin bar for admins, the invite link where the client has one, and Quit in the app, in order", () => {
     expect(
-      menuItems({ fullscreen: false, picture: true, crosshair: false, admin: true, invite: true, quit: true }),
+      menuItems({
+        fullscreen: false,
+        picture: true,
+        crosshair: false,
+        radar: false,
+        admin: true,
+        invite: true,
+        quit: true,
+      }),
     ).toEqual(["resume", "fullscreen", "picture", "admin", "invite", "leave", "quit"]);
     expect(menuItems({ ...plain, invite: true })).toEqual(["resume", "fullscreen", "invite", "leave"]);
+  });
+
+  it("offers the radar where the game has ours, after the picture, and goes back to its tile from its panel", () => {
+    expect(menuItems({ ...plain, picture: true, radar: true })).toEqual([
+      "resume",
+      "fullscreen",
+      "picture",
+      "radar",
+      "leave",
+    ]);
+    expect(focusOn("tiles", "radar")).toBe("control");
+    expect(focusOn("radar", "tiles")).toBe("radar");
   });
 });
 
@@ -115,7 +143,15 @@ describe("the Esc menu's live line", () => {
 });
 
 describe("the Picture item", () => {
-  const plain = { fullscreen: false, picture: false, crosshair: false, admin: false, invite: false, quit: false };
+  const plain = {
+    fullscreen: false,
+    picture: false,
+    crosshair: false,
+    radar: false,
+    admin: false,
+    invite: false,
+    quit: false,
+  };
   it("comes after full screen and before the admin bar, only when the game runs", () => {
     expect(menuItems({ ...plain, picture: true })).toEqual(["resume", "fullscreen", "picture", "leave"]);
     expect(menuItems({ ...plain, picture: true, admin: true })).toEqual([
@@ -130,7 +166,15 @@ describe("the Picture item", () => {
 
 describe("the Crosshair item", () => {
   it("comes after the picture, in a game whose crosshair our HUD draws", () => {
-    const now = { fullscreen: null, picture: true, crosshair: true, admin: true, invite: false, quit: false };
+    const now = {
+      fullscreen: null,
+      picture: true,
+      crosshair: true,
+      radar: false,
+      admin: true,
+      invite: false,
+      quit: false,
+    };
     expect(menuItems(now)).toEqual(["resume", "picture", "crosshair", "admin", "leave"]);
     expect(menuItems({ ...now, crosshair: false })).not.toContain("crosshair");
   });
