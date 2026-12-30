@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Footer and app link mockup</title>
+<!-- A mockup for ../browser-sites.html. The hash picks the main site's footer (f1, f2, f3) with +light, or where the apps link
+     home (h1, h2, h3) with +client for the game client. -->
+<style>
+:root{color-scheme:dark;--bg:#09090b;--text:#fafafa;--mut:#bcbcc4;--line:rgb(255 255 255/14%);--row:rgb(255 255 255/6%);--a:#f0b35a}
+body.light{color-scheme:light;--bg:#ececef;--text:#18181b;--mut:#52525b;--line:rgb(0 0 0/12%);--row:rgb(0 0 0/3%)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--mut);font:14.500px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}p,ul{margin:0;padding:0;list-style:none}a{color:inherit;text-decoration:none}a:hover{color:var(--text);text-decoration:underline}img{display:block}
+footer{max-width:1240px;margin:0 auto;padding:40px 32px 34px}.groups{display:grid;grid-template-columns:1.500fr repeat(4,1fr);gap:32px 28px}b{display:block;margin-bottom:10px;color:var(--text);font-weight:600}li a{display:inline-block;padding:4px 0}.fine{margin-top:32px;font-size:13.500px}
+.listed{display:flex;align-items:center;gap:18px}.listed b{margin:0}.f1 .listed{margin-top:20px;display:block}.f1 .listed b{margin-bottom:10px;font-size:13.500px;font-weight:500;color:var(--mut)}.f2 .listed{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.end{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-top:32px}.end .fine{margin:0;max-width:70ch}
+.app{position:relative;height:560px;overflow:hidden;color:var(--text);background:linear-gradient(90deg,rgb(0 0 0/72%),rgb(0 0 0/30%) 60%,rgb(0 0 0/20%)),linear-gradient(rgb(0 0 0/50%),transparent 24%,transparent 60%,rgb(0 0 0/70%)),var(--pic) center/cover}
+.bar{display:flex;align-items:center;gap:8px;padding:16px 26px}.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:16px;padding:6px 8px;border-radius:10px;border:0;background:none;color:inherit;font-weight:600}.brand span{font-weight:400;color:#e4e4e7}.nost{width:28px;height:28px}.r{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border-radius:12px;font-weight:550}.r:hover{background:rgb(255 255 255/14%);text-decoration:none}svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.750;stroke-linecap:round;stroke-linejoin:round}
+.big{position:absolute;left:34px;bottom:44px}.big p{font-size:15px;color:#e4e4e7}.big h1{margin:6px 0 16px;font-size:58px;letter-spacing:-.035em;line-height:1}.big span{display:inline-block;background:#fafafa;color:#141416;border-radius:12px;padding:12px 24px;font-weight:600}
+.menu,.card{position:absolute;z-index:2;background:rgb(26 26 30/90%);border:1px solid var(--line);border-radius:18px;box-shadow:0 32px 80px -16px rgb(0 0 0/65%)}.menu{left:26px;top:66px;width:300px;padding:7px}.menu a{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-radius:11px;font-weight:550}.menu a:first-child{background:rgb(255 255 255/12%)}.menu small{display:block;color:var(--mut);font-weight:400}
+.card{right:28px;top:72px;width:430px;padding:22px}.card h2{margin:0 0 14px;font-size:20px;color:#fff}.about{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--row)}.about .nost{width:42px;height:42px}.about b{margin:0;font-size:16px}.links{display:grid;gap:8px;margin-top:12px}.links a{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;font-weight:550}
+@media(max-width:700px){footer{padding-inline:20px}.groups{grid-template-columns:1fr 1fr}.groups>:first-child{grid-column:1/-1}.end{flex-direction:column;align-items:start}.big h1{font-size:40px}.card{left:14px;right:14px;width:auto}.bar{padding-inline:12px}.big{left:20px}.r.u{padding:0 8px}}
+</style>
+</head>
+<body>
+<script src="data.js"></script>
+<script>{
+const I=(d)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,EXT=I("M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"),BELL=I("M6 16V10a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"),SET=I("M3 7h9m6 0h3M3 17h3m6 0h9M15 4.400a2.600 2.600 0 1 0 0 5.200 2.600 2.600 0 0 0 0-5.200M9 14.400a2.600 2.600 0 1 0 0 5.200 2.600 2.600 0 0 0 0-5.200");
+const SITE="nostalgia-games-server.download";
+function draw(){
+  const on=new Set(location.hash.slice(1).split("+")),B=document.body,f=["f1","f2","f3"].find(x=>on.has(x)),h=["h1","h2","h3"].find(x=>on.has(x)),light=on.has("light"),client=on.has("client");
+  B.className=`${f||h} ${light?"light":""}`;let html;
+  if(f){
+    const badge=`<a href="https://self-hosted.club/"><img src="self-hosted-${light?"light":"dark"}.svg" width="${f==="f1"?208:260}" height="${f==="f1"?56:70}" alt="Featured on Self-Hosted Club"></a>`,listed=`<div class="listed"><b>Listed on</b>${badge}</div>`;
+    const cols=[["Games",["CS 1.6 Classic","CS 1.6 Zombie Plague","Quake III Arena","Half-Life Deathmatch"]],["Play in the browser",["browser-cstrike.win","browser-quake.win","browser-halflife.win","Every server"]],["Host",["Host with Docker","The desktop app","Make it public","Downloads"]],["Project",["Guides","GitHub","Latest release","Sponsor"]]];
+    const fine=`<p class="fine">© 2026 Nostalgia. Not affiliated with Valve or id Software. Counter-Strike, Half-Life and Quake III Arena are their owners’ trademarks.</p>`;
+    html=`<footer><div class="groups"><div><b>Nostalgia</b>Free, self-hosted servers for the games you grew up with. No account.${f==="f1"?listed:""}</div>${cols.map(([t,l])=>`<nav><b>${t}</b><ul>${l.map(x=>`<li><a href="#">${x}</a></li>`).join("")}</ul></nav>`).join("")}</div>${f==="f2"?listed+fine:f==="f3"?`<div class="end">${fine}${badge}</div>`:fine}</footer>`;
+  }else{
+    const brand=`${NOST}<div>Nostalgia ${client?"":"<span>Server</span>"}</div>`,p=client?art("home"):art("classic");
+    const right=client?`<span class="r" style="color:#e4e4e7">2.9.0, up to date</span>`:`<a class="r" href="#" aria-label="Updates">${BELL}</a><a class="r" href="#" aria-label="App settings">${SET}</a>`;
+    html=`<div class="app" style="--pic:url('${p}')"><div class="bar"><a class="brand" href="#">${brand}</a>${h==="h2"?`<a class="r u" href="#">Website ${EXT}</a>`:""}${right}</div>${h==="h1"?`<div class="menu"><a href="#"><span>Website<small>${SITE}</small></span>${EXT}</a><a href="#">Server list ${EXT}</a><a href="#">Guides ${EXT}</a><a href="#">GitHub ${EXT}</a></div>`:""}${h==="h3"?`<div class="card"><h2>${client?"About":"App settings"}</h2><div class="about">${NOST}<div><b>Nostalgia ${client?"":"Server"}</b>Version 2.9.0</div></div><div class="links"><a href="#">${SITE} ${EXT}</a><a href="#">Guides ${EXT}</a></div></div>`:""}<div class="big">${client?`<p>Your name and settings go with you</p><h1>Who’s playing?</h1><span>Next</span>`:`<p>Online, Counter-Strike 1.6, Classic</p><h1>Friday Night Classic</h1><span>Play</span>`}</div></div>`;
+  }
+  B.querySelector("#app")?.remove();const app=document.createElement("div");app.id="app";app.innerHTML=html;B.append(app);
+}
+addEventListener("hashchange",draw);document.addEventListener("click",e=>e.target.closest("a")&&e.preventDefault());draw();
+}</script>
+</body>
+</html>

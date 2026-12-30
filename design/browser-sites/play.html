@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themed play page mockup</title>
+<!-- A working mockup for ../browser-sites.html: the play page as someone from one of the three sites sees it. The hash picks how
+     far the theme goes (quiet, dress, costume), the game (cs, quake, hl) and the screen (before, loading, esc, end). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@600;800&family=Chakra+Petch:wght@400;600;700&family=Grenze+Gotisch:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{--a:#f0b35a;--on-a:#141210;--text:#fafafa;--mut:#bcbcc4;--win:rgb(26 26 30/78%);--line:rgb(255 255 255/14%);--row:rgb(255 255 255/6%);--on:rgb(255 255 255/16%);--go:#fafafa;--on-go:#141416;--r:24px;--r2:12px;--head:var(--ui);--hw:680;--hs:-.04em;--ink:#08090b}
+.quake{--a:#ff6b4a}.hl{--a:#ffa81f}
+.dress,.costume{--go:var(--a);--on-go:var(--on-a)}
+.dress.cs,.costume.cs{--a:#e8b64c;--on-a:#1d1a10;--head:"Big Shoulders Stencil","Arial Narrow",sans-serif;--hw:800;--hs:0;--ink:#15170f;--win:rgb(35 39 27/86%);--mut:#c3c5b0}
+.dress.quake,.costume.quake{--a:#ff5a2c;--on-a:#1c0502;--head:"Grenze Gotisch",Georgia,serif;--hw:800;--hs:0;--ink:#120605;--win:rgb(35 12 8/86%);--mut:#d9b3a4}
+.dress.hl,.costume.hl{--a:#ff9d1c;--on-a:#1d1000;--head:"Chakra Petch","Trebuchet MS",sans-serif;--hw:700;--hs:-.025em;--ink:#14110d;--win:rgb(34 27 19/86%);--mut:#d3c0a4}
+.costume{--r:0px;--r2:0px}.costume.cs{--win:#4c5844;--line:#6c7563;--row:#3e4637;--on:#958831;--go:#958831;--on-go:#fff;--mut:#d8ded3;--ui:Verdana,Tahoma,sans-serif}.costume.quake{--win:#140605;--line:#7e3320;--row:#23100b;--on:#8f1e08}.costume.hl{--win:rgb(20 15 9/82%);--line:#a8701e;--row:transparent;--on:rgb(255 157 28/24%)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}body{background:var(--ink);color:var(--text);font:15px/1.45 var(--ui);overflow:hidden}h1,h2,p{margin:0}h1,h2{font-family:var(--head);font-weight:var(--hw);letter-spacing:var(--hs);line-height:1}
+button,a{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer;text-align:left}:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.pic{position:absolute;inset:0;background:linear-gradient(0deg,var(--ink) 4%,color-mix(in srgb,var(--ink) 60%,transparent) 34%,transparent 66%),linear-gradient(rgb(0 0 0/60%),transparent 24%),var(--pic) var(--at)/cover}
+.top{position:absolute;inset:18px 28px auto;display:flex;justify-content:space-between;align-items:center;z-index:3}.id{display:flex;align-items:center;gap:11px;font:650 17px/1 var(--ui)}.dress .id,.costume .id{font:var(--hw) 23px/1 var(--head)}.mark,.nost{width:30px;height:30px}.back{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 4px;font-weight:600}.back::before{content:"";width:8px;height:8px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.win{position:absolute;inset:0;margin:auto;height:fit-content;background:var(--win);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 32px 80px -16px rgb(0 0 0/65%);z-index:2;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+.costume .win{backdrop-filter:none;-webkit-backdrop-filter:none}.costume.cs .win,.costume.cs .btn{border-color:#8c9284 #292c21 #292c21 #8c9284}.costume.quake .win{border-width:3px;outline:1px solid #000}.costume.hl .win{border-width:2px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1px solid var(--line);border-radius:var(--r2);background:var(--row);font-weight:600;white-space:nowrap}.btn.go{background:var(--go);color:var(--on-go);border-color:transparent;font:var(--hw) 21px/1 var(--head)}.quiet .btn.go{font:650 17px/1 var(--ui)}.btn:hover{filter:brightness(1.15)}
+.costume.quake .btn.go,.dress.quake .btn.go{clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}.costume.hl .btn.go,.dress.hl .btn.go{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.set{width:min(940px,calc(100% - 40px));display:grid;grid-template-columns:220px minmax(0,1fr)}.set nav{padding:16px 12px;border-right:1px solid var(--line)}.set nav button{display:block;width:100%;min-height:44px;padding:0 14px;border-radius:var(--r2);font-weight:550}.set nav button:first-child{background:var(--on)}.costume.quake .set nav button,.costume.quake .esc .btn:not(.go){font:600 22px/1 var(--head)}
+.pane{padding:22px 26px 26px}.pane h2,.esc h1{font-size:32px;margin-bottom:16px}.quiet .pane h2{font-size:22px}.f{display:block;color:var(--mut);font-size:14px;margin-bottom:14px}.f span{display:flex;align-items:center;height:46px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r2);background:rgb(0 0 0/22%);color:var(--text);font-size:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bar2{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}.bar2 div{flex:1}.bar2 b{display:block;font-size:16px}
+.load{position:absolute;inset:auto 40px 34px;z-index:2}.load h1{font-size:clamp(56px,9vw,120px);margin:6px 0 22px;text-shadow:0 3px 18px rgb(0 0 0/60%)}.load p b{color:var(--a);font-size:18px}
+.strip{display:grid;grid-template-columns:1fr auto;gap:14px 28px;align-items:center;padding:16px 22px;border:1px solid var(--line);border-radius:20px;background:var(--win)}.costume .strip{border-radius:0}.strip p{display:flex;justify-content:space-between;margin-bottom:9px;font-variant-numeric:tabular-nums}.pr{height:8px;border-radius:9px;background:rgb(255 255 255/18%);overflow:hidden}.pr i{display:block;height:100%;width:62%;background:var(--a)}
+.costume.cs .pr{height:22px;border-radius:0;background:#3e4637;border:1px solid;border-color:#292c21 #8c9284 #8c9284 #292c21;padding:3px}.costume.cs .pr i{background:repeating-linear-gradient(90deg,#958831 0 9px,transparent 9px 12px)}.costume.quake .pr,.costume.hl .pr{height:14px;border-radius:0}.costume.hl .pr i{background:repeating-linear-gradient(90deg,var(--a) 0 16px,transparent 16px 19px)}
+.esc,.end{width:min(460px,calc(100% - 32px));padding:28px;display:grid;gap:10px}.esc p,.end p{color:var(--mut);margin-bottom:8px}.esc h1{margin:0;font-size:40px}.quiet .esc h1,.quiet .end h1{font-size:28px}.end h1{font-size:40px}.end .btn{white-space:normal;text-align:center}
+.shade{position:absolute;inset:0;background:rgb(0 0 0/46%)}
+@media(max-width:700px){.top{inset:12px 16px auto}.top .back{font-size:0;gap:0}.top .back::after{content:"Back";font-size:15px;margin-left:9px}.set{grid-template-columns:minmax(0,1fr)}.set nav{display:flex;gap:4px;overflow:auto;border:0;border-bottom:1px solid var(--line);padding:10px}.set nav button{width:auto;flex:none}.two{grid-template-columns:minmax(0,1fr);gap:0}.pane{padding:18px}.bar2{flex-wrap:wrap}.bar2 div{flex:1 1 100%}.bar2 .btn{flex:1}.load{inset:auto 14px 14px}.strip{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<script src="data.js"></script>
+<script>{
+function draw(){
+  const on=new Set(location.hash.slice(1).split("+")),pick=(...x)=>x.find(k=>on.has(k))||x[0];
+  const how=pick("quiet","dress","costume"),id=pick("cs","quake","hl"),scr=pick("before","loading","esc","end"),g=GAMES[id],s=g.servers[0],B=document.body,back=`Back to ${g.domain}`;
+  B.className=`${how} ${id}`;B.style.setProperty("--pic",`url("${scr==="esc"?(id==="cs"?"../../apps/site/src/assets/shots/game/classic-multi-kill.webp":id==="hl"?"../../apps/site/src/assets/shots/game/halflife-crossfire.webp":g.scene):g.scene}")`);B.style.setProperty("--at",g.at);
+  const who=how==="quiet"?`<span class="id">${NOST}Nostalgia</span>`:`<span class="id">${MARK[id]}${g.domain}</span>`;
+  const top=scr==="esc"?"":`<div class="top">${who}<a class="back" href="#">${back}</a></div>`;
+  const body={
+    before:`<section class="win set"><nav aria-label="Settings">${(id==="quake"?["Player","Picture","Controls"]:["Profile","Spray","Crosshair","Controls","Display","Effects"]).map(x=>`<button>${x}</button>`).join("")}</nav><div class="pane"><h2>${id==="quake"?"Player":"Player profile"}</h2><div class="two"><label class="f">Name in game<span>Ace</span></label><label class="f">Scoreboard flag<span>Automatic</span></label></div><label class="f">Admin password (optional)<span style="color:var(--mut)">Leave blank to play without admin</span></label><p style="color:var(--mut)">Your name and settings are the same whichever site you come from.</p></div><div class="bar2"><div><b>${s.name}</b><span style="color:var(--mut)">${s.map}, ${s.p} of ${s.s} players</span></div><a class="btn" href="#">Back</a><button class="btn go">${g.play}</button></div></section>`,
+    loading:`<section class="load"><p><b>${g.modes[s.mode]}</b></p><h1>${s.map}</h1><div class="strip"><div><p><span>Downloading the map</span><span>62%, 18.4 of 29.7 MB</span></p><div class="pr"><i></i></div></div><button class="btn">Cancel</button></div></section>`,
+    esc:`<div class="shade"></div><section class="win esc"><h1>${s.name}</h1><p>${s.map}, ${s.p} of ${s.s} players</p><button class="btn go">Back to the game</button><button class="btn">Settings</button><button class="btn">Copy invite link</button><button class="btn">Leave to ${g.domain}</button></section>`,
+    end:`<div class="shade"></div><section class="win end"><h1>The server stopped</h1><p>${s.name} went offline during the match.</p><button class="btn go">Try again</button><a class="btn" href="#">${back}</a></section>`,
+  }[scr];
+  B.querySelector("#app")?.remove();const app=document.createElement("div");app.id="app";app.innerHTML=`<div class="pic"></div>${top}${body}`;B.append(app);
+}
+addEventListener("hashchange",draw);document.addEventListener("click",e=>e.target.closest("a")&&e.preventDefault());draw();
+}</script>
+</body>
+</html>
