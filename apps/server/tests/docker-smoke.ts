@@ -2,10 +2,10 @@
 // SteamCMD runs. With no game data, the list and the first server's page offer the download and the server would be
 // listed. With game data in the volume (and unlisted, for a check), a second server can be added beside the first on
 // a port of its own, and none on a port taken; a Half-Life one starts with the image's own library and its play page
-// lists its map's files; the first, started from its page's API, answers queries with AMX Mod X
+// lists its map's files; a Day of Defeat one starts on files of its own; the first, started from its page's API, answers queries with AMX Mod X
 // loaded, its play page lists the map's files, serves the map pictures and WebTransport reaches the server, the server
 // stops cleanly, and the container stops on SIGTERM. CI runs it on the image it built.
-//   node tests/docker-smoke.ts <image> <folder holding valve and cstrike, with de_dust2 and crossfire>
+//   node tests/docker-smoke.ts <image> <folder holding valve, cstrike and dod, with de_dust2, crossfire and dod_anzio>
 import assert from 'node:assert/strict'
 import { execFile as execFileCallback } from 'node:child_process'
 import fs from 'node:fs'
@@ -158,10 +158,31 @@ async function checkHalfLife(): Promise<void> {
   console.log('A Half-Life server runs, and its play page reaches it.')
 }
 
+/** A Day of Defeat server beside the first: the image's own library runs it, on the files in its own folder. */
+async function checkDayOfDefeat(): Promise<void> {
+  const port = PORT + 1
+  const { servers } = await call<Fleet>('addServer', { name: 'Anzio', mode: 'dodobj', port, slots: 8, from: null }, '/')
+  const id = servers.at(-1)!.id
+  const page = `/servers/${id}/`
+  const snapshot = () => call<Snapshot>('snapshot', undefined, page)
+  assert.equal((await snapshot()).gameData.found, true, 'its files are in /data/dod')
+  await call('start', undefined, page)
+  await until('the Day of Defeat server to come online', 90, async () => (await snapshot()).state.status === 'Online')
+  await call('changeMap', 'dod_glider', page)
+  await until('the Day of Defeat server on dod_glider', 60, async () => (await snapshot()).state.map === 'dod_glider')
+  await call('stop', undefined, page)
+  await until('the Day of Defeat server to stop', 20, async () => (await snapshot()).state.status === 'Offline')
+  await call('removeServer', id, '/')
+  console.log('A Day of Defeat server runs and changes its map.')
+}
+
 /** A data volume the container's user (uid 1000) can write, with the game data in it or not. */
 function volume(withGame: boolean): string {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-docker-'))
-  if (withGame) fs.cpSync(game!, path.join(data, 'game'), { recursive: true })
+  // Day of Defeat's download from Steam is a folder of its own, with Half-Life's files in it.
+  const parts = { game: ['valve', 'cstrike'], dod: ['valve', 'dod'] }
+  for (const [folder, mods] of withGame ? Object.entries(parts) : [])
+    for (const mod of mods) fs.cpSync(path.join(game!, mod), path.join(data, folder, mod), { recursive: true })
   fs.chmodSync(data, 0o777)
   return data
 }
@@ -305,6 +326,7 @@ async function main(): Promise<void> {
     await call('removeServer', 2, '/')
     console.log('A second server is added on a port of its own, and deleted.')
     await checkHalfLife()
+    await checkDayOfDefeat()
     await call('start')
     await until(
       'the server to come online',

@@ -28,7 +28,7 @@ permissions:
 
 env:
   # The game data subset the live servers run on; bump the version when trim-game-data.ts changes.
-  GAME_DATA_KEY: game-data-de_dust2-crossfire-boot_camp-v1
+  GAME_DATA_KEY: game-data-de_dust2-crossfire-boot_camp-dod_anzio-dod_glider-v1
 
 jobs:
   checks:
@@ -190,23 +190,32 @@ jobs:
           mkdir -p "$RUNNER_TEMP/steamcmd"
           curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$RUNNER_TEMP/steamcmd"
           complete() {
-            for file in cstrike/maps/de_dust2.bsp valve/maps/crossfire.bsp valve/maps/boot_camp.bsp valve/gfx.wad; do
-              [ -f "$RUNNER_TEMP/hlds/$file" ] || return 1
+            local folder="$1" file
+            shift
+            for file in "$@"; do
+              [ -f "$folder/$file" ] || return 1
             done
           }
-          # SteamCMD often needs more than one pass for app 90.
-          for attempt in 1 2 3 4 5; do
-            echo "SteamCMD game data download, attempt $attempt of 5"
-            "$RUNNER_TEMP/steamcmd/steamcmd.sh" +force_install_dir "$RUNNER_TEMP/hlds" +login anonymous \
-              +app_set_config 90 mod cstrike +app_update 90 validate +quit || true
-            if complete; then break; fi
-          done
-          # A partial download would be cached under the key and reused until it changes.
-          if ! complete; then
-            echo "::error::SteamCMD left the game data incomplete; not caching it." >&2
+          # Each mod goes into a folder of its own: SteamCMD keeps one mod of app 90 in a folder.
+          download() {
+            local mod="$1" folder="$RUNNER_TEMP/hlds-$1" attempt
+            shift
+            # SteamCMD often needs more than one pass for app 90.
+            for attempt in 1 2 3 4 5; do
+              echo "SteamCMD game data download of $mod, attempt $attempt of 5"
+              "$RUNNER_TEMP/steamcmd/steamcmd.sh" +force_install_dir "$folder" +login anonymous \
+                +app_set_config 90 mod "$mod" +app_update 90 validate +quit || true
+              if complete "$folder" "$@"; then return; fi
+            done
+            # A partial download would be cached under the key and reused until it changes.
+            echo "::error::SteamCMD left the game data of $mod incomplete; not caching it." >&2
             exit 1
-          fi
-          node apps/server/scripts/trim-game-data.ts "$RUNNER_TEMP/hlds" .cache/game-data de_dust2 crossfire boot_camp
+          }
+          download cstrike cstrike/maps/de_dust2.bsp valve/maps/crossfire.bsp valve/maps/boot_camp.bsp valve/gfx.wad
+          download dod dod/maps/dod_anzio.bsp dod/maps/dod_glider.bsp dod/dod_glider.cfg dod/liblist.gam dod/gfx.wad
+          trim() { node apps/server/scripts/trim-game-data.ts "$RUNNER_TEMP/hlds-$1" .cache/game-data "${@:2}"; }
+          trim cstrike de_dust2 crossfire boot_camp
+          trim dod dod_anzio dod_glider
           du -sh .cache/game-data
       - if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
@@ -292,7 +301,8 @@ jobs:
           NOSTALGIA_ENGINE: ${{ runner.temp }}/engine
           GAME_DATA_DIR: ${{ github.workspace }}/.cache/game-data
           CHECK_LOG: ${{ runner.temp }}/checks.log
-      # A Counter-Strike server with bots, and with AMX Mod X where Nostalgia Server runs it, then a Half-Life one.
+      # A Counter-Strike server with bots, and with AMX Mod X where Nostalgia Server runs it, then a Half-Life one and
+      # a Day of Defeat one.
       - run: node apps/server/tests/live-server.ts
         env:
           NOSTALGIA_ENGINE: ${{ runner.temp }}/engine

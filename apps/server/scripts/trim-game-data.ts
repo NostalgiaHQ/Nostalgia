@@ -1,19 +1,20 @@
 // Copies the part of Valve's game data that a dedicated server reads into another folder: each game's info and
 // config files, gfx.wad and decals.wad, events, models, sprites and the maps asked for. YaPB needs decals.wad: its
-// spray logos come from it, and with none found it aborts the server. CI caches this subset (about 100 MB)
-// instead of the whole download from Steam (about 800 MB). Sounds, textures, menus and other maps stay behind.
+// spray logos come from it, and with none found it aborts the server. CI caches this subset (about 200 MB)
+// instead of the whole downloads from Steam (about 1.8 GB). Sounds, textures, menus and other maps stay behind.
 //   node scripts/trim-game-data.ts <from> <to> [map…]     (maps default to de_dust2)
 import fs from 'node:fs'
 import path from 'node:path'
 import { isEntry } from './entry.ts'
 
+const games = ['valve', 'cstrike', 'dod']
 const folders = ['events', 'models', 'sprites']
 const wads = ['gfx.wad', 'decals.wad']
 
-/** Whether a server needs this file, given as a path relative to the game data folder (valve/…, cstrike/…). */
+/** Whether a server needs this file, given as a path relative to the game data folder (valve/…, cstrike/…, dod/…). */
 export function keep(file: string, maps: readonly string[]): boolean {
   const [game, ...rest] = file.split(/[\\/]/)
-  if ((game !== 'valve' && game !== 'cstrike') || !rest.length) return false
+  if (!games.includes(game ?? '') || !rest.length) return false
   const [first = '', second] = rest
   if (rest.length === 1) return !first.endsWith('.wad') || wads.includes(first)
   if (first === 'maps') return rest.length === 2 && maps.some(map => second === map + '.bsp')
