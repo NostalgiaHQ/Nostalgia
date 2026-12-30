@@ -1,4 +1,4 @@
-// What the page asks our build of Half-Life's client (tools/halflife-client/native/nostalgia.cpp): to leave the parts
+// What the page asks our build of Half-Life's client (tools/goldsrc-client/native/halflife/nostalgia.cpp): to leave the parts
 // of the HUD the page draws, and for the numbers no message carries. A client without these functions keeps its own HUD.
 import { type EngineRuntime, heap, symbol } from "../engine/runtime";
 

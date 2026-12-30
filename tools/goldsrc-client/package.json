@@ -1,10 +1,10 @@
 {
-  "name": "@nostalgia/halflife-client",
+  "name": "@nostalgia/goldsrc-client",
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
-  "description": "Builds Half-Life's client for the browser (WebAssembly) from FWGS's hlsdk-portable, with what our own HUD asks it for.",
+  "description": "Builds Half-Life's and Day of Defeat's clients for the browser (WebAssembly) from their restored sources, with what our own HUDs ask them for.",
   "scripts": {
     "client": "tsx src/cli.ts",
     "typecheck": "tsc -p tsconfig.json"

@@ -1,9 +1,9 @@
-// The game client builds the web client runs, pinned by SHA-256: Counter-Strike's (cs16-client), and Half-Life's client,
-// which we build (tools/halflife-client) and keep on a release, with its server library (hlsdk-portable). Both packages
-// were unpublished from npm on 2026-09-08 and their source repository is gone, so jsDelivr's cached copies are the only
+// The game client builds the web client runs, pinned by SHA-256: Counter-Strike's (cs16-client), and Half-Life's and Day of
+// Defeat's clients, which we build (tools/goldsrc-client) and keep on releases, with Half-Life's server library
+// (hlsdk-portable). Both packages were unpublished from npm on 2026-09-08 and their source repository is gone, so jsDelivr's cached copies are the only
 // source; the pins make sure we keep using the exact bytes we tested.
-// Counter-Strike's is GPL: the matching source must be offered when we ship it. Half-Life's is under Valve's SDK
-// licence, which must go with it (data/halflife-sdk-license.txt) and allows only giving it away free.
+// Counter-Strike's is GPL: the matching source must be offered when we ship it. The other two are under Valve's SDK
+// licence, which must go with them (data/halflife-sdk-license.txt) and allows only giving them away free.
 // Node only.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +14,8 @@ export const CS16_VERSION = "0.1.2";
 export const HALFLIFE_VERSION = "0.0.2";
 /** The release our build of Half-Life's client is on: its tag, on github.com/NostalgiaHQ/Nostalgia. */
 export const HALFLIFE_CLIENT_RELEASE = "halflife-client-2026-12-28.2";
+/** The one our build of Day of Defeat's client is on. */
+export const DOD_CLIENT_RELEASE = "dod-client-2026-12-30";
 const RELEASES = "https://github.com/NostalgiaHQ/Nostalgia/releases/download";
 
 export type PinnedFile = { path: string; size: number; sha256: string };
@@ -37,7 +39,7 @@ export const CS16_FILES: readonly PinnedFile[] = [
   { path: "extras.pk3", size: 25111596, sha256: "49d5e00ce50ed01aace3a1c2035a2959c3f7e4457ca2b6c31d01e4cd2a7a5d69" },
 ];
 
-/** What `npm run client -w @nostalgia/halflife-client` builds. */
+/** What `npm run client -w @nostalgia/goldsrc-client -- halflife` builds. */
 export const HALFLIFE_CLIENT: PinnedFile = {
   path: "cl_dll/client_emscripten_wasm32.wasm",
   size: 248362,
@@ -52,6 +54,13 @@ export const HALFLIFE_FILES: readonly PinnedFile[] = [
     sha256: "361a2af1966867b9821fa2245c57e8a5d93e118728f0e7dff8f9565e486d512e",
   },
 ];
+
+/** What `npm run client -w @nostalgia/goldsrc-client -- dayofdefeat` builds. */
+export const DOD_CLIENT: PinnedFile = {
+  path: "cl_dlls/client_emscripten_wasm32.wasm",
+  size: 457912,
+  sha256: "005a54af55434ec178c4d501c827d5b36a83ba6bdd195961f11c143dc4e95c64",
+};
 
 const sha256 = (data: Uint8Array) => createHash("sha256").update(data).digest("hex");
 
@@ -105,25 +114,33 @@ const get = async (url: string) => {
 /** Where Half-Life's client and server library are kept under `cache`. Each release of the client has its own folder. */
 export const halfLifeFolder = (cache: string): string => join(cache, HALFLIFE_CLIENT_RELEASE);
 
-/** Fetches both games' clients into folders of their own under `cache`, and says where each is. */
-export async function fetchClients(cache: string): Promise<Record<"client" | "halflife", string>> {
+/** The same of Day of Defeat's client. */
+export const dodFolder = (cache: string): string => join(cache, DOD_CLIENT_RELEASE);
+export const dodUrl = (path: string): string => `${RELEASES}/${DOD_CLIENT_RELEASE}/${basename(path)}`;
+
+/** Fetches the games' clients into folders of their own under `cache`, and says where each is. */
+export async function fetchClients(cache: string): Promise<Record<"client" | "halflife" | "dod", string>> {
   const dirs = {
     client: join(cache, `cs16-client@${CS16_VERSION}`),
     halflife: halfLifeFolder(cache),
+    dod: dodFolder(cache),
   };
   await Promise.all([
     fetchClient(dirs.client),
     fetchClient(dirs.halflife, { pins: HALFLIFE_FILES, download: (path) => get(halfLifeUrl(path)) }),
+    fetchClient(dirs.dod, { pins: [DOD_CLIENT], download: (path) => get(dodUrl(path)) }),
   ]);
   return dirs;
 }
 
-/** A file of the engine package (xash3d-fwgs's dist folder), or of Counter-Strike's or Half-Life's client build. */
-export type BuildFile = { from: "engine" | "client" | "halflife"; path: string };
+/** A file of the engine package (xash3d-fwgs's dist folder), or of a game's client build. */
+export type BuildFile = { from: "engine" | "client" | "halflife" | "dod"; path: string };
 
-/** The licence that must go wherever a build's files do, in this package's data folder: Valve's SDK's for Half-Life. */
+/** The licence that must go wherever a build's files do, in this package's data folder: Valve's SDK's for Half-Life and
+ * Day of Defeat. */
 export const BUILD_LICENSES: Readonly<Partial<Record<BuildFile["from"], string>>> = {
   halflife: "halflife-sdk-license.txt",
+  dod: "halflife-sdk-license.txt",
 };
 
 const ENGINE = {
@@ -156,6 +173,16 @@ export const GAME_BUILDS: Readonly<
       ...ENGINE,
       menu: { from: "engine", path: "libmenu.wasm" },
       client: { from: "halflife", path: "cl_dll/client_emscripten_wasm32.wasm" },
+      server: { from: "halflife", path: "dlls/hl_emscripten_wasm32.so" },
+    },
+    packs: { "valve/extras.pk3": { from: "engine", path: "valve/extras.pk3" } },
+  },
+  dod: {
+    modules: {
+      ...ENGINE,
+      menu: { from: "engine", path: "libmenu.wasm" },
+      client: { from: "dod", path: DOD_CLIENT.path },
+      // The engine opens a server library as it starts, and never asks this one for anything: the page only joins.
       server: { from: "halflife", path: "dlls/hl_emscripten_wasm32.so" },
     },
     packs: { "valve/extras.pk3": { from: "engine", path: "valve/extras.pk3" } },

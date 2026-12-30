@@ -644,7 +644,7 @@ games have in common with Counter-Strike's screens: the store, the chat box and 
 bar, vote kick and the map change card. Its state is its own (`state.ts`), as is what it says about the standing (`standing.ts`).
 
 - **Where it reads from:** the server's messages (`messages.ts`), and nine numbers our build of the client gives each time
-  the page looks (`client.ts`, `tools/halflife-client/native/nostalgia.cpp`): the weapon the wheel is on, the weapons
+  the page looks (`client.ts`, `tools/goldsrc-client/native/halflife/nostalgia.cpp`): the weapon the wheel is on, the weapons
   carried, what the server hides, the time left. A client without our functions keeps Half-Life's own HUD.
 - **The clock and the frags to win** need the server to put `mp_timelimit` and `mp_fraglimit` in its info. Xash3D doesn't do
   that itself, so Nostalgia Server does (`ruleCvars`); on other servers the HUD shows neither.

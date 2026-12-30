@@ -1,4 +1,5 @@
-// What Half-Life's client is built from, and how. Pure: cli.ts fetches the sources and runs the compiler.
+// What Half-Life's client is built from, and how.
+import { modOptions, type Recipe } from "./build";
 
 /** FWGS's portable copy of Valve's SDK, at the last commit whose client needs no VGUI. Its weapons and movement are the
  * same as in the commit the server's library is built from (apps/server/native/sources.json), so prediction agrees. */
@@ -6,9 +7,6 @@ export const SDK = {
   repository: "https://github.com/FWGS/hlsdk-portable",
   revision: "343b09bc4de15ecf310ab97e759bfdef6e883bd8",
 } as const;
-
-/** The engine's (xash3d-fwgs 1.2.1) own Emscripten: a library must match the program that loads it. */
-export const EMSCRIPTEN = "4.0.17";
 
 /** The weapons players' games predict, from the server's sources. */
 const PREDICTED = [
@@ -42,10 +40,6 @@ export function clientSources(files: readonly string[]): string[] {
   );
   return [...picked, "public/safe_snprintf.c", ...PREDICTED].sort();
 }
-
-/** The switches the SDK's builds turn on (mod_options.txt), as the server's library has them. */
-export const modOptions = (listed: string): string[] =>
-  [...listed.matchAll(/^(\w+)=ON\b/gm)].map(([, name]) => `-D${name}`);
 
 export function compileFlags(options: readonly string[]): string[] {
   const folders = [
@@ -89,3 +83,12 @@ export const linkFlags = (): string[] => [
   "-sSIDE_MODULE=1",
   ...READ_BY_NAME.map((name) => `-Wl,--export=${name}`),
 ];
+
+export const HALF_LIFE: Recipe = {
+  name: "halflife",
+  sdk: SDK,
+  folder: ".",
+  sources: (files) => clientSources(files).map((path) => ({ path, flags: [] })),
+  flags: (options) => compileFlags(modOptions(options)),
+  link: linkFlags(),
+};
