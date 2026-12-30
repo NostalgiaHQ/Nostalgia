@@ -665,8 +665,8 @@ match state.
 - **Team Deathmatch** (`design/quake3-team-hud.html`, B Faces by the score; `team.ts`, `TeamHud.tsx`, `TeamBoard.tsx`): both
   teams' faces beside the score, the player's own team on the left with everyone's health and weapon.
   - **How the team is doing** comes once a second (`tinfo`), only while `cg_drawTeamOverlay` is 1, so our HUD turns it on.
-    It never tells how long a teammate's power-up lasts. The names of the map's places are config strings, which engine
-    releases up to `engine-2026-12-29` keep from the page: with those, one in trouble has only their name.
+    It never tells how long a teammate's power-up lasts. The names of the map's places are config strings; on a map
+    that has none, one in trouble has only their name.
   - **A fragged player's face is grey for two seconds**, as the server doesn't say when they are back.
   - **Sides:** a server that puts nobody on a team leaves them watching, so the page asks for the smaller team
     (`cmd team auto`) at the join, again until they play, as the server passes over what comes right after the game's own
