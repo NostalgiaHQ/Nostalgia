@@ -37,11 +37,20 @@ export function sayCommand(text: string, audience: ChatAudience): string | null 
 }
 
 /** What a key press does while the box is open: anything else types in it, and never reaches the game. */
-export type ChatBoxAction = "send" | "close" | "switch" | "type";
+export type ChatBoxAction = "send" | "close" | "switch" | "type" | "pick" | "next" | "back";
 
-export function chatBoxKey(code: string): ChatBoxAction {
+/**
+ * `row`: the emoticons' row is open (emoteRow.ts), which has Tab and the arrows. Enter still sends. `held`: Shift, Ctrl,
+ * Alt or Cmd is down, which leaves the arrows to the text (selecting it, or going to its start).
+ */
+export function chatBoxKey(code: string, row = false, held = false): ChatBoxAction {
   if (code === "Enter" || code === "NumpadEnter") return "send";
   if (code === "Escape") return "close";
+  if (row) {
+    if (code === "Tab") return "pick";
+    if (!held && (code === "ArrowRight" || code === "ArrowDown")) return "next";
+    if (!held && (code === "ArrowLeft" || code === "ArrowUp")) return "back";
+  }
   // Tab switches between everyone and the team, and never moves the focus out of the box.
   if (code === "Tab") return "switch";
   return "type";

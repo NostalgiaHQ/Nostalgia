@@ -7,6 +7,7 @@
 // here as it does in the game (lib/game/match/adminBar); its commands go nowhere. So does the chat box's line. A picture
 // size lays the game out at a screen's size and shows it smaller, so the HUD grows as it would there
 // (design/hud-scale-alive.html).
+import { GAME_MODES } from "@nostalgia/protocol";
 import { type CSSProperties, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import type { FrameCounter } from "@/lib/game/engine/frames";
 import type { PlayerSource } from "@/lib/game/engine/players";
@@ -14,7 +15,7 @@ import type { ViewSource } from "@/lib/game/engine/view";
 import { DEV_MAPS } from "@/lib/game/devMaps";
 import { blobUrl, picturesFrom } from "@/lib/game/model/pictures";
 import { type Bar, barKey, barView, CLOSED_BAR, openBar } from "@/lib/shared/adminBar";
-import { type ChatAudience, chatBoxKey } from "@/lib/shared/chatBox";
+import type { EmoteMode } from "@/lib/shared/emotes";
 import {
   MOMENTS,
   type Moment,
@@ -48,6 +49,8 @@ import { BuyScreen, TextMenu } from "./Menus";
 import { RacePicker } from "./RacePicker";
 import { War3ShopAlone } from "./War3Shop";
 import { RadioCard } from "./RadioCard";
+import { EmoteChoice } from "../emotes/EmoteChoice";
+import { useChatBox } from "./useChatBox";
 import { useHudSize } from "./useHudSize";
 import { ZombieShop } from "./ZombieShop";
 import overlay from "./Overlay.module.scss";
@@ -55,6 +58,7 @@ import css from "./HudPreview.module.scss";
 
 // A still camera for the radar over its map's picture (app/dev/maps), and a steady frame rate for the FPS counter.
 const view: ViewSource = { read: () => PREVIEW_VIEW };
+const nothing = () => {};
 const frames: FrameCounter = { drew: () => {}, tick: () => {}, fps: () => 62 };
 
 /**
@@ -172,7 +176,14 @@ export function HudPreview({
   useHudSize(overlayRef);
   const [store, setStore] = useState<MatchStore | null>(null);
   const [bar, setBar] = useState<Bar>(() => previewBar(initial) ?? CLOSED_BAR);
-  const [chat, setChat] = useState<{ audience: ChatAudience; text: string } | null>(() => previewChatBox(initial));
+  const [emotes, setEmotes] = useState<EmoteMode | null>("classic");
+  const {
+    chat,
+    open: openChat,
+    close: closeChat,
+    type: typeChat,
+    onKey: onChatKey,
+  } = useChatBox(nothing, false, nothing, emotes);
   const pictures = useMemo(
     () =>
       picturesFrom(async (path) => {
@@ -193,21 +204,17 @@ export function HudPreview({
     setMoment(next);
     store?.update(() => previewState(next, Date.now()));
     setBar(previewBar(next) ?? CLOSED_BAR);
-    setChat(previewChatBox(next));
   };
+  useEffect(() => {
+    const box = previewChatBox(moment);
+    if (box) openChat(box.audience, box.text);
+    else closeChat();
+  }, [moment, openChat, closeChat]);
   // The open chat box's keys, as the game's overlay gives them to it.
   useEffect(() => {
-    if (!chat) return;
-    const onKey = (e: KeyboardEvent) => {
-      const action = chatBoxKey(e.code);
-      if (action === "type") return;
-      e.preventDefault();
-      if (action === "switch") setChat({ ...chat, audience: chat.audience === "all" ? "team" : "all" });
-      else setChat(null);
-    };
-    window.addEventListener("keydown", onKey, { capture: true });
-    return () => window.removeEventListener("keydown", onKey, { capture: true });
-  }, [chat]);
+    window.addEventListener("keydown", onChatKey, { capture: true });
+    return () => window.removeEventListener("keydown", onChatKey, { capture: true });
+  }, [onChatKey]);
   // The open bar's keys, as the game's overlay gives them to it.
   useEffect(() => {
     if (!bar.open || !store) return;
@@ -254,6 +261,7 @@ export function HudPreview({
           </button>
         ))}
       </div>
+      <EmoteChoice modes={GAME_MODES} emotes={emotes} onEmotes={setEmotes} />
       <div
         ref={stage}
         className={css.stage}
@@ -284,7 +292,8 @@ export function HudPreview({
                   tv={{ server: PREVIEW_SERVER, map: previewMap(moment), roulette: true }}
                   frames={frames}
                   fps
-                  chatBox={chat ? { ...chat, team: "CT", onText: (text) => setChat({ ...chat, text }) } : null}
+                  chatBox={chat ? { ...chat, team: "CT", onText: typeChat } : null}
+                  emotes={emotes}
                 />
                 <PreviewShop key={moment} store={store} moment={moment} pictures={pictures} />
                 {(moment === "scoreboard" ||

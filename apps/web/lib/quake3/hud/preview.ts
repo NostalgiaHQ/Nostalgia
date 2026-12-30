@@ -116,8 +116,8 @@ export function previewArena(moment: ArenaMoment, now: number): HudState {
       let state = kill(start, MOD.railgun, 3, 1);
       state = kill(state, MOD.lava, 4, 1022);
       state = kill(state, MOD.splash, 1, 2);
-      state = withCommand(state, 'chat "Daemia^7\u0019: ^2who took the red armour"', now);
-      state = withCommand(state, 'chat "Krusade^7\u0019: ^2not me, I was in the void"', now);
+      state = withCommand(state, 'chat "Daemia^7\u0019: ^2who took the red armour >:("', now);
+      state = withCommand(state, 'chat "Krusade^7\u0019: ^2not me :rocket: I was in the void xD"', now);
       return snap(state, { pickups: [2], target: 2 });
     }
     case "frag": {

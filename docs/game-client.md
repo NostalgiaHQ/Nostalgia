@@ -67,8 +67,8 @@ the site.
 Before joining, the play page opens **Before you play** over the mode's wallpaper (design/play-glass.html, option B).
 The profile switcher sits above six sections in the sidebar. On phones the sections sit above the active panel.
 **Profile** has the name, scoreboard flag, optional admin password and shortcuts to **Spray** and **Crosshair**.
-**Controls** includes mouse sensitivity, hand settings, the FPS counter and luck roulette. **Display** holds the
-graphics presets, resolution, filtering, anti-aliasing, frame rate and brightness. **Effects** shows the current
+**Controls** includes mouse sensitivity, hand settings, the FPS counter, luck roulette and the chat's emoticons.
+**Display** holds the graphics presets, resolution, filtering, anti-aliasing, frame rate and brightness. **Effects** shows the current
 preset and its individual effects. The server and **Play** stay visible while the active panel scrolls.
 Nothing downloads or connects until **Play**, which starts the join with what was chosen. The browser keeps the choices
 in the player profile, read back with Zod part by part.
@@ -579,6 +579,15 @@ any server, because they read what the server already sends every client:
   key held as it opened is let go), every line kept stays up, and Tab switches between everyone and the team. Enter
   runs `say "…"` or `say_team "…"`, with double quotes made single and control characters dropped so the line
   stays one argument, cut to the game's 127 bytes; Esc drops it.
+- **Emoticons** (`lib/shared/emotes.ts`, `emoteRow.ts`, `components/game/emotes`; `design/chat-emotes.html`, B with the
+  row), in all three games' chats: `:)` or `:bomb:` in what a player says shows as a picture. Each of the fourteen modes
+  has its own character for the ten moods and four named pictures; a name of another mode stays text. The line itself is
+  sent as typed, so other clients read `:)`. Only whole words turn into pictures, never part of an address, a path, a
+  time or a score, and never the server's, a plugin's or a radio line. A `:` in the chat box opens a row of the mode's
+  pictures: letters narrow it, the arrow keys move the marker, Tab puts the marked one in (in place of
+  switching who hears it), and Enter still sends. The pictures are paths in the page (`heads.ts`, `moods.ts`,
+  `named.ts`), all our own, with no files to load. *Emoticons in chat* in each game's settings turns them and the row
+  off. `/dev/hud?moment=chatEmotes`, `/dev/suit` and `/dev/arena` show them.
 - **Kill feed** (`match/killFeed.ts`, `overlay/KillFeed.tsx`; `design/hud-feed-notices.html`, option A): ours on
   every server, so the game never draws its own. A glass row per death: the killer, the game's own weapon picture
   drawn white from its HUD sprites (`model/sprite.ts` reads `sprites/hud.txt` and the `.spr` sheets; the skull for
@@ -617,8 +626,8 @@ any server, because they read what the server already sends every client:
 ### Half-Life's HUD
 
 `components/game/halflife` and `lib/game/halflife`, from `design/half-life-hud.html` (C, the suit). It shares what the two
-games have in common with Counter-Strike's screens: the store, the chat box, the kill feed, the admin bar, vote kick and
-the map change card. Its state is its own (`state.ts`), as is what it says about the standing (`standing.ts`).
+games have in common with Counter-Strike's screens: the store, the chat box and its emoticons, the kill feed, the admin
+bar, vote kick and the map change card. Its state is its own (`state.ts`), as is what it says about the standing (`standing.ts`).
 
 - **Where it reads from:** the server's messages (`messages.ts`), and nine numbers our build of the client gives each time
   the page looks (`client.ts`, `tools/halflife-client/native/nostalgia.cpp`): the weapon the wheel is on, the weapons
@@ -644,7 +653,7 @@ the map change card. Its state is its own (`state.ts`), as is what it says about
 
 `components/quake3/hud` and `lib/quake3/hud`, from `design/quake3-hud.html` (B, Arena; kills as icons; the frag message
 under the crosshair). Free for All has it, and Tournament, Team Deathmatch and Capture the Flag have versions of their own.
-It shares the store, the chat box and the HUD's size with the other games' screens (`lib/shared`), and nothing of their
+It shares the store, the chat box, its emoticons and the HUD's size with the other games' screens (`lib/shared`), and nothing of their
 match state.
 
 - **Where it reads from:** our build of ioquake3 calls the page with each snapshot, kill, config string and server command

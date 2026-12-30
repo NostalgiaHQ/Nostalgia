@@ -3,13 +3,18 @@
 // Chat and radio lines at the top of the HUD's bottom-left stack (design/hud-chat-war3.html, option A), in place of
 // the game's own chat, which sat under the stack: the last few, each for eight seconds, names in team colours, radio,
 // team and dead lines tagged. Under them, while the player types (Y, U), our chat box, in place of the game's faint
-// "say:" line at the top of the screen; the recent lines stay up while it's open.
-import { useEffect, useRef, useState } from "react";
+// "say:" line at the top of the screen; the recent lines stay up while it's open. Emoticons in what players say show as
+// the mode's pictures (components/game/emotes).
+import { useEffect, useState } from "react";
 import { type ChatLine, type ChatSpan, type ChatTag, nextStale, shownLines } from "@/lib/game/match/chat";
-import { type ChatAudience, fitSay } from "@/lib/shared/chatBox";
+import type { EmoteMode } from "@/lib/shared/emotes";
 import type { TeamName } from "@/lib/game/match/messages";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
+import { EmoteRow } from "../emotes/EmoteRow";
+import { EmoteText } from "../emotes/EmoteText";
+import type { OpenChatBox } from "./useChatBox";
+import { useSayInput } from "./useSayInput";
 import css from "./Overlay.module.scss";
 
 const TAGS: Record<ChatTag, { label: string; className: string | undefined }> = {
@@ -27,7 +32,9 @@ function toneClass(tone: ChatSpan["tone"], team: TeamName | null): string | unde
   return undefined;
 }
 
-function Line({ line }: { line: ChatLine }) {
+function Line({ line, emotes }: { line: ChatLine; emotes: EmoteMode | null }) {
+  // Radio calls, the server and plugins mean what they write.
+  const said = line.name !== "" && !line.tags.includes("radio");
   const kind = line.tags.includes("radio") ? css.chatRadio : line.name ? undefined : css.chatServer;
   return (
     <p className={`${css.chatLine} ${kind ?? ""}`}>
@@ -40,7 +47,7 @@ function Line({ line }: { line: ChatLine }) {
       <span className={css.chatText}>
         {line.spans.map((span, i) => (
           <span key={i} className={toneClass(span.tone, line.team)}>
-            {span.text}
+            <EmoteText text={span.text} emotes={said ? emotes : null} />
           </span>
         ))}
       </span>
@@ -48,44 +55,42 @@ function Line({ line }: { line: ChatLine }) {
   );
 }
 
-export type ChatBoxProps = {
-  audience: ChatAudience;
-  text: string;
-  onText: (text: string) => void;
+export type ChatBoxProps = OpenChatBox & {
+  onText: (text: string, caret: number) => void;
   /** The player's team, whose colour marks a line to the team. */
   team: TeamName | null;
 };
 
 /** The box a line is typed in. Its keys come from the game's overlay, which sends the line on Enter (chatBox.ts). */
-function Box({ audience, text, onText, team }: ChatBoxProps) {
-  const input = useRef<HTMLInputElement>(null);
-  // The box keeps the focus while it shows, so a click on the game can't take the typing from it.
-  const focus = () => input.current?.focus({ preventScroll: true });
-  useEffect(focus, []);
+function Box({ audience, text, caret, row, onText, team, emotes }: ChatBoxProps & { emotes: EmoteMode | null }) {
+  const { rowId, props } = useSayInput({ text, caret, row, onText });
   const toTeam = audience === "team";
-  return (
+  const label = toTeam ? "Say to your team" : "Say to everyone";
+  const box = (
     <label className={`${css.chatLine} ${css.chatBox} ${toTeam ? teamClass(team) : ""}`} data-audience={audience}>
       <span className={`${css.chatTag} ${toTeam ? css.tagTeam : css.tagAll}`}>{toTeam ? "Team" : "All"}</span>
-      <input
-        ref={input}
-        className={css.chatInput}
-        value={text}
-        onChange={(e) => onText(fitSay(e.target.value))}
-        onBlur={() => setTimeout(focus)}
-        aria-label={toTeam ? "Say to your team" : "Say to everyone"}
-        placeholder={toTeam ? "Say to your team" : "Say to everyone"}
-        autoComplete="off"
-        spellCheck={false}
-        enterKeyHint="send"
-      />
+      <input {...props} className={css.chatInput} aria-label={label} placeholder={label} />
       <span className={css.chatKeys} aria-hidden="true">
-        <kbd>Tab</kbd> {toTeam ? "to all" : "to team"} · <kbd>Esc</kbd> cancel
+        <kbd>Tab</kbd> {row ? "pick" : toTeam ? "to all" : "to team"} · <kbd>Esc</kbd> cancel
       </span>
     </label>
   );
+  return (
+    <>
+      {row && emotes && <EmoteRow id={rowId} row={row} mode={emotes} />}
+      {box}
+    </>
+  );
 }
 
-export function Chat({ store, box }: { store: MatchStore; box: ChatBoxProps | null }) {
+type ChatProps = {
+  store: MatchStore;
+  box: ChatBoxProps | null;
+  /** Whose pictures emoticons show as; null for a player who has them off. */
+  emotes: EmoteMode | null;
+};
+
+export function Chat({ store, box, emotes }: ChatProps) {
   const lines = useMatch(store, (s) => s.chat);
   const [now, setNow] = useState(() => Date.now());
   const open = box !== null;
@@ -107,11 +112,11 @@ export function Chat({ store, box }: { store: MatchStore; box: ChatBoxProps | nu
       {shown.length > 0 && (
         <div className={css.chatLines} role="log" aria-live="polite" aria-label="Chat">
           {shown.map((line) => (
-            <Line key={line.id} line={line} />
+            <Line key={line.id} line={line} emotes={emotes} />
           ))}
         </div>
       )}
-      {box && <Box {...box} />}
+      {box && <Box {...box} emotes={emotes} />}
     </div>
   );
 }

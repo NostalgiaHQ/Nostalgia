@@ -130,6 +130,7 @@ export const MOMENTS = {
   voteKick: "Vote kick: your team votes",
   chat: "War3FT: chat and radio",
   chatBox: "Chat box: saying to the team (U)",
+  chatEmotes: "Chat box: the row of emoticons",
   xpGain: "War3FT: XP for a kill and its headshot",
   levelUp: "War3FT: a level gained",
   xpLost: "War3FT: XP lost for a team kill",
@@ -417,6 +418,7 @@ function script(moment: Moment): [Message[], Message[]] {
     }
     case "classic":
     case "chatBox":
+    case "chatEmotes":
     case "radarGrid":
       return [[...base, human, { name: "StatusIcon", data: { status: 1, icon: "buyzone" } }], []];
     case "bombZone":
@@ -921,9 +923,15 @@ const ROUND_ENDS: Partial<Record<Moment, [token: string, stats: string]>> = {
 const CHAT: ChatDraft[] = [
   { sender: 8, name: "Koala", team: "CT", tags: ["radio"], spans: [{ text: "Fire in the hole!", tone: "plain" }] },
   { sender: 7, name: "Moss", team: "CT", tags: [], spans: [{ text: "two long, one is hurt", tone: "plain" }] },
-  { sender: 3, name: "Ghost", team: "T", tags: [], spans: [{ text: "who has the bomb lol", tone: "plain" }] },
+  { sender: 3, name: "Ghost", team: "T", tags: [], spans: [{ text: "who has the :bomb: xD", tone: "plain" }] },
   { sender: 0, name: "", team: null, tags: [], spans: [{ text: "You're on a streak of 4!", tone: "plain" }] },
-  { sender: 8, name: "Koala", team: "CT", tags: ["team"], spans: [{ text: "saving, I have the AWP", tone: "plain" }] },
+  {
+    sender: 8,
+    name: "Koala",
+    team: "CT",
+    tags: ["team"],
+    spans: [{ text: "saving, I have the AWP B)", tone: "plain" }],
+  },
 ];
 
 /** The match state at `now` for a moment. */
@@ -995,15 +1003,20 @@ export function previewState(moment: Moment, now: number): MatchState {
   const gains = XP_GAINS[moment];
   if (gains) return gains.reduce((s, part) => withXpGain(s, part, now), played);
   // With the chat box open, the lines stay up however old: these were said a while ago.
-  const ago = moment === "chatBox" ? 20_000 : 0;
-  return moment === "chat" || moment === "chatBox"
+  const box = previewChatBox(moment) !== null;
+  const ago = box ? 20_000 : 0;
+  return moment === "chat" || box
     ? CHAT.reduce((s, line, i) => withChat(s, line, now - ago - (CHAT.length - i) * 900), played)
     : played;
 }
 
 /** The chat box each chat box moment shows open, half typed; null where it's closed. */
 export const previewChatBox = (moment: Moment): { audience: ChatAudience; text: string } | null =>
-  moment === "chatBox" ? { audience: "team", text: "rush B, I have the bomb" } : null;
+  moment === "chatBox"
+    ? { audience: "team", text: "rush B, I have the bomb" }
+    : moment === "chatEmotes"
+      ? { audience: "all", text: "good round :" }
+      : null;
 
 export const isMoment = (value: string | undefined): value is Moment =>
   value !== undefined && Object.hasOwn(MOMENTS, value);

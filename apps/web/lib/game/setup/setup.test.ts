@@ -82,6 +82,7 @@ describe("the play setup", () => {
       crosshair: { colour: "yellow" as const, size: "large" as const, translucent: false, dynamic: false },
       fps: true,
       roulette: false,
+      emotes: false,
       sensitivity: 2.4,
       picture: { brightness: 0.85, gamma: 2.4, frameRate: "unlimited" as const },
     };
@@ -110,6 +111,7 @@ describe("the play setup", () => {
         custom: { resolution: "4k" },
         fps: "yes",
         roulette: "sometimes",
+        emotes: 1,
         sensitivity: 40,
         picture: { brightness: "dark", frameRate: "unlimited" },
         hands: { show: "no", right: true, bob: 1 },
@@ -123,6 +125,7 @@ describe("the play setup", () => {
     expect(setup.custom).toEqual(CUSTOM_START);
     expect(setup.fps).toBe(false);
     expect(setup.roulette).toBe(true);
+    expect(setup.emotes).toBe(true);
     expect(setup.sensitivity).toBe(3);
     expect(setup.picture).toEqual(fallback.picture);
     expect(setup.hands).toEqual({ show: true, right: true, bob: 1 });

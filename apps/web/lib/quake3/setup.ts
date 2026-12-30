@@ -48,6 +48,8 @@ export const Quake3Setup = z.object({
   hud: z.boolean(),
   /** Every weapon and its ammunition, always at the left of our HUD. */
   weaponList: z.boolean(),
+  /** Emoticons in our HUD's chat show as pictures (lib/shared/emotes). */
+  emotes: z.boolean(),
 });
 export type Quake3Setup = z.infer<typeof Quake3Setup>;
 
@@ -60,6 +62,7 @@ export const startSetup = (random: () => number = Math.random): Quake3Setup => (
   sensitivity: SENSITIVITY.start,
   hud: true,
   weaponList: true,
+  emotes: true,
 });
 
 export const SETUP_KEY = "nostalgia.quake3.setup";
@@ -87,6 +90,7 @@ export function readSetup(storage: Pick<Storage, "getItem"> | null, random?: () 
     sensitivity: part(shape.sensitivity, "sensitivity", start.sensitivity),
     hud: part(shape.hud, "hud", start.hud),
     weaponList: part(shape.weaponList, "weaponList", start.weaponList),
+    emotes: part(shape.emotes, "emotes", start.emotes),
   };
 }
 

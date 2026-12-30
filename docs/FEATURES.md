@@ -208,6 +208,8 @@ screens over the game, on any server:
 - The **bomb**: planting and defusing as its keypad, and a sticker when it's too late.
 - The **scoreboard**, team and skin picker, **buy screen** and plugin menus.
 - The kill feed, radio, kill streaks, round results and chat.
+- **Emoticons** in the chat: `:)` or `:bomb:` shows as a picture, and typing `:` offers them. Every mode has its own set
+  of 14, in Quake III Arena and Half-Life too. Players can turn them off.
 - Each game mode's own: Zombie Plague's infection meter, ammo packs and night vision; Warcraft 3's race emblem filling
   with XP, its level, items and ultimate; GunGame's level card; CSDM's gun bar at each spawn.
 - An **Esc menu** under glass, the match going on behind it: Resume, Full screen and Leave server.

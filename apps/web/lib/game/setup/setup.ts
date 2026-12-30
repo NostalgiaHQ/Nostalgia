@@ -1,6 +1,6 @@
 // What a player chooses before joining (design/play-setup.html, option A): name, spray, crosshair, mouse
 // sensitivity, the weapon in their hands, a graphics profile and the settings under it, brightness and the frame rate
-// (design/picture-settings.html, option A), the FPS counter and the radar's luck roulette. Kept in the browser
+// (design/picture-settings.html, option A), the FPS counter, the radar's luck roulette and the chat's emoticons. Kept in the browser
 // between visits, read back with Zod, and turned into the console commands a join runs. Pure, so it is unit tested.
 import { checkPlayerName, type GameMod } from "@nostalgia/protocol";
 import { z } from "zod";
@@ -26,6 +26,8 @@ export type PlaySetup = {
   fps: boolean;
   /** The radar's luck roulette between rounds (lib/game/match/radarTv): just for fun, so it can be turned off. */
   roulette: boolean;
+  /** Emoticons in the chat show as pictures (lib/shared/emotes). */
+  emotes: boolean;
   /** Mouse sensitivity (picture.ts). */
   sensitivity: number;
   /** Brightness and frame rate (picture.ts): taste, so a graphics profile leaves them as they are. */
@@ -45,6 +47,7 @@ export function defaultSetup(name: string): PlaySetup {
     custom: { ...CUSTOM_START },
     fps: false,
     roulette: true,
+    emotes: true,
     sensitivity: SENSITIVITY.start,
     picture: { ...DEFAULT_PICTURE },
     hands: { ...DEFAULT_HANDS },
@@ -60,6 +63,7 @@ const Stored = z.object({
   custom: Graphics.optional().catch(undefined),
   fps: z.boolean().optional().catch(undefined),
   roulette: z.boolean().optional().catch(undefined),
+  emotes: z.boolean().optional().catch(undefined),
   sensitivity: Sensitivity.optional().catch(undefined),
   picture: Picture.optional().catch(undefined),
   hands: Hands.optional().catch(undefined),
@@ -68,7 +72,17 @@ const Stored = z.object({
 /** The setup as kept, everything but the name: the page keeps the name on its own, a player profile beside it. */
 export type StoredSetup = Pick<
   PlaySetup,
-  "flag" | "spray" | "crosshair" | "profile" | "custom" | "fps" | "roulette" | "sensitivity" | "picture" | "hands"
+  | "flag"
+  | "spray"
+  | "crosshair"
+  | "profile"
+  | "custom"
+  | "fps"
+  | "roulette"
+  | "emotes"
+  | "sensitivity"
+  | "picture"
+  | "hands"
 >;
 
 export function storedSetup({
@@ -79,11 +93,12 @@ export function storedSetup({
   custom,
   fps,
   roulette,
+  emotes,
   sensitivity,
   picture,
   hands,
 }: PlaySetup): StoredSetup {
-  return { flag, spray, crosshair, profile, custom, fps, roulette, sensitivity, picture, hands };
+  return { flag, spray, crosshair, profile, custom, fps, roulette, emotes, sensitivity, picture, hands };
 }
 
 /** A kept setup read back part by part (a part it can't read gets its default), with `name`. */
@@ -104,6 +119,7 @@ export function parseSetup(raw: unknown, name: string): PlaySetup {
     custom,
     fps: kept.fps ?? fallback.fps,
     roulette: kept.roulette ?? fallback.roulette,
+    emotes: kept.emotes ?? fallback.emotes,
     sensitivity: kept.sensitivity ?? fallback.sensitivity,
     picture: kept.picture ?? fallback.picture,
     hands: kept.hands ?? fallback.hands,

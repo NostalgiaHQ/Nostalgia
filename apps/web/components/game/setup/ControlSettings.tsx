@@ -66,6 +66,13 @@ export function ControlSettings({
           />
         </Setting>
       )}
+      <Setting label="Emoticons in chat" hint="Shows :) as a picture. Off shows it as typed">
+        <Switch
+          label="Emoticons in chat"
+          on={setup.emotes}
+          onChange={(emotes) => setSetup((s) => ({ ...s, emotes }))}
+        />
+      </Setting>
     </div>
   );
 }

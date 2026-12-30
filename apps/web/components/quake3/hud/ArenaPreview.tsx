@@ -77,7 +77,15 @@ export function ArenaPreview({ mode, initial }: { mode: PreviewMode; initial: st
         {ready && (
           <>
             <AdminMenu link={link} paused={menu} ask={ask} typing={chatting} onOpen={nothing} onResume={nothing} />
-            <ArenaHud link={link} paused={false} weaponList corner={false} onTyping={onTyping} onResume={nothing} />
+            <ArenaHud
+              link={link}
+              paused={false}
+              weaponList
+              emoticons
+              corner={false}
+              onTyping={onTyping}
+              onResume={nothing}
+            />
           </>
         )}
       </div>

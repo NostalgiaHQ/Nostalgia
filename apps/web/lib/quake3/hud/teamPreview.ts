@@ -108,7 +108,7 @@ export function previewTeam(moment: TeamMoment, now: number): HudState {
       return snap(kill(kill(start, MOD.rocket, 5, 2), MOD.railgun, 0, 4), { move: 3, health: -20 });
     case "say": {
       const said = withCommand(start, 'tchat "\u0019(Daemia^7\u0019) (Rocket Launcher Room)\u0019: ^5quad in 20"', now);
-      return withCommand(said, 'tchat "\u0019(Krusade^7\u0019) (Red Armor)\u0019: ^5on my way"', now);
+      return withCommand(said, 'tchat "\u0019(Krusade^7\u0019) (Red Armor)\u0019: ^5on my way ;)"', now);
     }
     case "full": {
       const people = [...PEOPLE, ...MORE];
