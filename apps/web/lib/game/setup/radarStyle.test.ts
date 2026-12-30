@@ -10,14 +10,20 @@ describe("the radar's size and shape", () => {
     expect(parseSetup(JSON.parse(JSON.stringify(storedSetup(setup))), "Rook").radar).toEqual(mine);
   });
 
-  it("stay as the radar always was for a new player, and for a setup kept before there was a choice", () => {
-    expect(defaultSetup("Rook").radar).toEqual({ size: "large", shape: "rectangular" });
+  it("are medium and round for a new player, and for a setup kept before there was a choice", () => {
+    expect(defaultSetup("Rook").radar).toEqual({ size: "medium", shape: "round" });
     const { radar: _, ...before } = storedSetup(defaultSetup("Rook"));
     expect(parseSetup(before, "Rook").radar).toEqual(DEFAULT_RADAR_STYLE);
   });
 
+  it("stay large and rectangular for a player who kept them so", () => {
+    const large: RadarStyle = { size: "large", shape: "rectangular" };
+    const setup = { ...defaultSetup("Rook"), radar: large };
+    expect(parseSetup(JSON.parse(JSON.stringify(storedSetup(setup))), "Rook").radar).toEqual(large);
+  });
+
   it("fall back alone when what was kept can't be read", () => {
-    const kept = { ...storedSetup(defaultSetup("Rook")), fps: true, radar: { size: "huge", shape: "round" } };
+    const kept = { ...storedSetup(defaultSetup("Rook")), fps: true, radar: { size: "huge", shape: "rectangular" } };
     const setup = parseSetup(kept, "Rook");
     expect(setup.radar).toEqual(DEFAULT_RADAR_STYLE);
     expect(setup.fps).toBe(true);
@@ -31,7 +37,7 @@ describe("the radar's size and shape", () => {
   });
 
   it("are summed up in a few words", () => {
-    expect(radarStyleSummary(DEFAULT_RADAR_STYLE)).toBe("Large, rectangular");
+    expect(radarStyleSummary(DEFAULT_RADAR_STYLE)).toBe("Medium, round");
     expect(radarStyleSummary(mine)).toBe("Small, round");
   });
 });
