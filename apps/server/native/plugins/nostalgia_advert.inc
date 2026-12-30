@@ -103,6 +103,15 @@ stock ad_origin(const Float:spot[AD_FIELDS], Float:origin[3])
 		origin[i] = spot[i] + facing[i] * AD_OFFSET
 }
 
+// The angles a spot's sprite entity has. The engine draws a flat (oriented) sprite for someone looking the way it points, and
+// not at all from its other side, so the entity points into the wall: the way a player in front of the picture looks.
+stock ad_sprite_angles(const Float:spot[AD_FIELDS], Float:angles[3])
+{
+	angles[0] = -spot[AD_PITCH]
+	angles[1] = spot[AD_YAW] < 180.0 ? spot[AD_YAW] + 180.0 : spot[AD_YAW] - 180.0
+	angles[2] = -spot[AD_ROLL]
+}
+
 // ---- Placement editor ----
 
 // The picture's right and up along the wall, as a viewer in front of it sees them (roll is not used: the editor makes
@@ -240,7 +249,7 @@ stock ad_copy(const Float:from[AD_FIELDS], Float:to[AD_FIELDS])
 		to[i] = from[i]
 }
 
-// Makes a spot's entity: the sprite at the wall point (AD_OFFSET in front of it), facing out, drawn to fit the frame.
+// Makes a spot's entity: the sprite at the wall point (AD_OFFSET in front of it), seen from in front, drawn to fit the frame.
 stock ad_spawn(target, const Float:spot[AD_FIELDS], const sprite[], pixelWidth, pixelHeight)
 {
 	new ent = engfunc(EngFunc_CreateNamedEntity, target)
@@ -248,9 +257,7 @@ stock ad_spawn(target, const Float:spot[AD_FIELDS], const sprite[], pixelWidth, 
 		return 0
 	new Float:origin[3], Float:angles[3]
 	ad_origin(spot, origin)
-	angles[0] = spot[AD_PITCH]
-	angles[1] = spot[AD_YAW]
-	angles[2] = spot[AD_ROLL]
+	ad_sprite_angles(spot, angles)
 	set_pev(ent, pev_classname, "nostalgia_advert")
 	engfunc(EngFunc_SetModel, ent, sprite)
 	engfunc(EngFunc_SetOrigin, ent, origin)
@@ -258,6 +265,8 @@ stock ad_spawn(target, const Float:spot[AD_FIELDS], const sprite[], pixelWidth, 
 	set_pev(ent, pev_movetype, MOVETYPE_NONE)
 	set_pev(ent, pev_solid, SOLID_NOT)
 	set_pev(ent, pev_rendermode, kRenderNormal)
+	// Fully solid: the engine lights a sprite with see-through parts like the place it hangs in only above half.
+	set_pev(ent, pev_renderamt, 255.0)
 	set_pev(ent, pev_scale, ad_scale(spot[AD_WIDTH], spot[AD_HEIGHT], pixelWidth, pixelHeight))
 	set_pev(ent, pev_frame, 0.0)
 	return ent

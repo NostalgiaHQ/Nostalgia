@@ -15,9 +15,11 @@ public plugin_init()
 	check_expect("advert reads sections and the sprite size")
 	check_expect("advert fits the picture in its frame")
 	check_expect("advert hangs the picture in front of the wall")
+	check_expect("advert shows the picture to players in front of it")
 	check_expect("advert plugin runs")
 	check_expect("advert makes an entity for each spot of the map")
-	check_expect("advert entities show the sprite at the spot's angles")
+	check_expect("advert entities show the sprite at the spots, to players in front")
+	check_expect("advert entities are solid, so the engine lights them like their surroundings")
 	check_expect("advert entities fit the sprite in the frame")
 }
 
@@ -37,6 +39,17 @@ bool:read_size(&width, &height)
 	}
 	fclose(file)
 	return found
+}
+
+// Whether entity angles point straight against the way a spot's picture faces, by the engine's own reading of them.
+bool:faces_away(const Float:spot[AD_FIELDS], const Float:angles[3])
+{
+	new Float:facing[3], Float:forward_[3], Float:along
+	ad_facing(spot, facing)
+	angle_vector(angles, ANGLEVECTOR_FORWARD, forward_)
+	for (new i = 0; i < 3; i++)
+		along += facing[i] * forward_[i]
+	return along < -0.999
 }
 
 public plugin_cfg()
@@ -85,6 +98,17 @@ public plugin_cfg()
 	if (floatabs(facing[2] - 1.0) < 0.001 && floatabs(origin[2] - 301.0) < 0.001) hung |= 4
 	check_int("advert hangs the picture in front of the wall", hung, 7)
 
+	// The engine shows a flat sprite only to someone looking the way its angles point, so they point against the way the
+	// picture faces.
+	new const faces[][] = {"0 0 0 0 0 0 256 128", "0 0 0 0 90 0 256 128", "0 0 0 0 270 0 256 128", "0 0 0 -30 -45 0 256 128"}
+	new Float:angles[3], seen = 0
+	for (new i = 0; i < sizeof faces; i++) {
+		ad_parse_spot(faces[i], spot)
+		ad_sprite_angles(spot, angles)
+		if (faces_away(spot, angles)) seen |= 1 << i
+	}
+	check_int("advert shows the picture to players in front of it", seen, 15)
+
 	new plugin = is_plugin_loaded("nostalgia_advert.amxx", true), status[16], unused[2]
 	if (plugin < 0) {
 		check_fail("advert plugin runs", "nostalgia_advert.amxx isn't loaded")
@@ -100,21 +124,25 @@ public plugin_cfg()
 		ents[count++] = ent
 	check_int("advert makes an entity for each spot of the map", count, 2)
 	if (count != 2) {
-		check_fail("advert entities show the sprite at the spot's angles", "%d entities", count)
+		check_fail("advert entities show the sprite at the spots, to players in front", "%d entities", count)
+		check_fail("advert entities are solid, so the engine lights them like their surroundings", "%d entities", count)
 		check_fail("advert entities fit the sprite in the frame", "%d entities", count)
 		return
 	}
 
-	new Float:angles[3], model[64], shown = 0
+	new model[64], shown = 0
 	pev(ents[0], pev_model, model, charsmax(model))
 	new bool:sprite = !strncmp(model, "sprites/nostalgia_ad_", 21)
 	pev(ents[0], pev_origin, origin)
 	pev(ents[0], pev_angles, angles)
-	if (sprite && pev(ents[0], pev_rendermode) == kRenderNormal && floatabs(origin[0] - 100.0) < 0.01 && floatabs(origin[1] - 201.0) < 0.01 && floatabs(origin[2] - 300.0) < 0.01 && angles[1] == 90.0) shown |= 1
+	new Float:solid
+	pev(ents[0], pev_renderamt, solid)
+	check_int("advert entities are solid, so the engine lights them like their surroundings", floatround(solid), 255)
+	if (sprite && pev(ents[0], pev_rendermode) == kRenderNormal && floatabs(origin[0] - 100.0) < 0.01 && floatabs(origin[1] - 201.0) < 0.01 && floatabs(origin[2] - 300.0) < 0.01 && angles[1] == 270.0) shown |= 1
 	pev(ents[1], pev_origin, origin)
 	pev(ents[1], pev_angles, angles)
-	if (floatabs(origin[0] + 51.0) < 0.01 && floatabs(origin[1] - 20.0) < 0.01 && floatabs(origin[2] - 64.5) < 0.01 && angles[1] == 180.0) shown |= 2
-	check_int("advert entities show the sprite at the spot's angles", shown, 3)
+	if (floatabs(origin[0] + 51.0) < 0.01 && floatabs(origin[1] - 20.0) < 0.01 && floatabs(origin[2] - 64.5) < 0.01 && angles[1] == 0.0) shown |= 2
+	check_int("advert entities show the sprite at the spots, to players in front", shown, 3)
 
 	new Float:first, Float:second, Float:one, Float:other
 	pev(ents[0], pev_scale, first)
