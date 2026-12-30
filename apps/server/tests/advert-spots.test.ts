@@ -14,6 +14,7 @@ import {
   SpotsError
 } from '../src/shared/advert-spots.ts'
 import { ALL_MAPS } from '../src/games/cs16/maps.ts'
+import { ALL_MAPS as DOD_MAPS } from '../src/games/dod/maps.ts'
 import { ALL_MAPS as HALF_LIFE_MAPS } from '../src/games/hldm/maps.ts'
 import { ALL_MAPS as QUAKE3_MAPS, DEMO_MAPS } from '../src/games/quake3/maps.ts'
 
@@ -151,7 +152,8 @@ const FILES = [
     without: QUAKE3_MAPS.filter(map => !DEMO_MAPS.includes(map)),
     unlit: [],
     three: ['q3dm1', 'q3dm7', 'q3tourney2']
-  }
+  },
+  { file: 'dod.ini', maps: DOD_MAPS, without: [], unlit: [], three: [] }
 ] as const satisfies {
   file: string
   maps: readonly string[]

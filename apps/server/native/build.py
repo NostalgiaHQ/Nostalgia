@@ -20,6 +20,7 @@ import gamedata
 import halflife
 import jk_botti
 import library_gamedata
+import yapb
 import zombie
 
 
@@ -173,8 +174,8 @@ def compile_native():
     build('pawncc' + TARGET.executable, compiler, pawn + ['-Iamxx/compiler/libpc300'], TARGET.program)
 
 
-# The plugins that run on Half-Life Deathmatch, each compiled for it with HALFLIFE defined: those Counter-Strike has
-# too, and Half-Life's own.
+# The plugins every GoldSrc game has, compiled for each: for Half-Life Deathmatch with HALFLIFE defined and for Day of
+# Defeat with DAYOFDEFEAT (plugins/nostalgia_game.inc). Then Half-Life's own.
 SHARED_PLUGINS = ['nostalgia_admin', 'nostalgia_advert', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
 HALFLIFE_ONLY = ['nostalgia_ctf', 'nostalgia_instagib', 'nostalgia_lastman']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
@@ -203,9 +204,25 @@ def compile_halflife():
     build(bots, jk_botti.sources(HERE / 'jk_botti_query.cpp', flags), flags, TARGET.shared)
     shutil.move(bots, folder / bots)
     jk_botti.install(folder / 'jk_botti')
-    # Counter-Strike's own builds of these keep the same names at the top of the bundle.
-    for plugin in HALFLIFE_PLUGINS:
-        compile_plugin(HERE / 'plugins' / (plugin + '.sma'), defines=['HALFLIFE=1'])
+    compile_for('HALFLIFE', HALFLIFE_PLUGINS, folder)
+
+
+def compile_dayofdefeat():
+    """Day of Defeat's game library, its bots and its plugins."""
+    folder = OUTPUT / 'dayofdefeat'
+    compile_game(dayofdefeat.LIBRARY, folder)
+    bots = 'yapb' + TARGET.library
+    build(bots, yapb.sources(TARGET.flags), TARGET.flags + yapb.flags(platform.machine()),
+          TARGET.shared + yapb.link(platform.system()))
+    shutil.move(bots, folder / bots)
+    yapb.install(folder / 'yapb')
+    compile_for('DAYOFDEFEAT', SHARED_PLUGINS, folder)
+
+
+def compile_for(game, plugins, folder):
+    """A game's builds of these plugins, in its folder: Counter-Strike's keep the same names at the bundle's top."""
+    for plugin in plugins:
+        compile_plugin(HERE / 'plugins' / (plugin + '.sma'), defines=[game + '=1'])
         shutil.move(plugin + '.amxx', folder / (plugin + '.amxx'))
 
 
@@ -253,7 +270,7 @@ def main():
         compile_plugin(Path('amxx/plugins/cstrike/csstats.sma'))
         OUTPUT.mkdir(parents=True, exist_ok=True)
         compile_halflife()
-        compile_game(dayofdefeat.LIBRARY, OUTPUT / 'dayofdefeat')
+        compile_dayofdefeat()
         for source in sorted((HERE / 'plugins').glob('*.sma')):
             if source.stem not in HALFLIFE_ONLY:
                 compile_plugin(source)
@@ -261,7 +278,7 @@ def main():
         shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
         shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
         (OUTPUT / 'adverts').mkdir(parents=True, exist_ok=True)
-        for spots in ('spots.ini', 'halflife.ini', 'quake3.ini'):
+        for spots in ('spots.ini', 'halflife.ini', 'quake3.ini', 'dod.ini'):
             shutil.copy2(HERE / 'adverts' / spots, OUTPUT / 'adverts' / spots)
         shutil.copy('amxx/plugins/lang/statsx.txt', OUTPUT)
         shutil.copy('war3ft/data/lang/war3FT.txt', OUTPUT)
@@ -308,6 +325,9 @@ def main():
             'halflife_instagib': [],
             'halflife_lastman': [],
             'halflife_ctf': [],
+            # A Day of Defeat server, which has its own too.
+            'dayofdefeat': [],
+            'dayofdefeat_plugins': [HERE / 'plugins'],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],
@@ -333,13 +353,18 @@ def main():
         shutil.copy('hlsdk-portable/LICENSE', OUTPUT / 'licenses/hlsdk-portable.txt')
         shutil.copy('regamedll-dod/LICENSE', OUTPUT / 'licenses/regamedll-dod.txt')
         shutil.copy('jk_botti/jk_botti_license.txt', OUTPUT / 'licenses/jk_botti.txt')
+        shutil.copy('yapb/UNLICENSE', OUTPUT / 'licenses/yapb-dod.txt')
+        for licence in ('GPL', 'MIT', 'SDK'):  # Its headers' own.
+            shutil.copy(f'yapb/ext/linkage/LICENSE-{licence}.txt', OUTPUT / f'licenses/yapb-dod-{licence}.txt')
+        shutil.copy('yapb/ext/ystl/ext/printf/LICENSE', OUTPUT / 'licenses/yapb-dod-printf.txt')
+        shutil.copy('yapb/maps/LICENSE', OUTPUT / 'licenses/yapb-dod-maps.txt')
         shutil.copy(HERE / 'ctf/LICENSE.txt', OUTPUT / 'licenses/agmodx.txt')
         shutil.copytree(HERE, OUTPUT / 'source', dirs_exist_ok=True)
         # Keep the modified sources with these local builds, including AMTL.
         # A relative path: GNU tar on Windows reads the drive letter in an absolute one as a host name.
         run('tar', '-czf', os.path.relpath(OUTPUT / 'source/native-sources.tar.gz'),
             '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable',
-            'regamedll-dod', 'jk_botti')
+            'regamedll-dod', 'jk_botti', 'yapb')
 
 
 if __name__ == '__main__':

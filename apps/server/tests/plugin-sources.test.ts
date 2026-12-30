@@ -24,7 +24,7 @@ const python = (code: string, ...args: string[]) =>
   spawnSync(pythonCommand(), ['-B', '-c', code, ...args], { cwd: NATIVE, encoding: 'utf8' })
 
 test('every source is pinned by its revision and SHA-256', () => {
-  assert.match(pins.release, /^plugin-sources-\d{4}-\d\d-\d\d$/)
+  assert.match(pins.release, /^plugin-sources-\d{4}-\d\d-\d\d(\.\d+)?$/)
   for (const { folder, revision, sha256 } of pins.sources) {
     assert.match(revision, /^[0-9a-f]{40}$/, folder)
     assert.match(sha256, /^[0-9a-f]{64}$/, folder)

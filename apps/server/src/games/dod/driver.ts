@@ -1,13 +1,15 @@
 // Day of Defeat in the main process: Counter-Strike's engine, Xash3D, with the game's own library (library.ts), on
 // Valve's game files, which need a folder of their own.
 import { install, installed, outdated, updateEngine } from '../../main/runtime.ts'
+import { pictureOf } from '../../shared/advert-picture.ts'
 import type { GameDriver } from '../driver.ts'
 import { logTo, readLog, say } from '../goldsrc/chat.ts'
+import { tellLocalAdmin } from '../goldsrc/plugin-run.ts'
 import { query, queryPlayers } from '../goldsrc/query.ts'
 import { defaults, validate } from './config.ts'
 import { control } from './control.ts'
 import { hasGameData } from './game-folder.ts'
-import { plan, writeConfig } from './launch.ts'
+import { plan, refreshConfig } from './launch.ts'
 import * as run from './run.ts'
 import type { DodSettings } from './settings.ts'
 import { downloadGame, NO_STEAM } from './steam.ts'
@@ -22,8 +24,9 @@ export const dodDriver: GameDriver<DodSettings, run.DodNotes> = {
   control,
   defaults,
   validate,
-  refresh: writeConfig,
-  plan: (data, root, bundle) => plan(data, root, bundle),
+  refresh: refreshConfig,
+  pictures: settings => [pictureOf(settings.amxx.options)],
+  plan: (data, root, bundle, _pack, pictures) => plan(data, root, bundle, pictures),
   query: port => query(port, 'dod'),
   players: queryPlayers,
   hasData: hasGameData,
@@ -36,5 +39,6 @@ export const dodDriver: GameDriver<DodSettings, run.DodNotes> = {
   commands: run.commands,
   mapChanged: run.mapChanged,
   online: run.online,
+  answered: tellLocalAdmin,
   rotate: (current, due, _pack, tools) => run.rotate(current, due, tools)
 }

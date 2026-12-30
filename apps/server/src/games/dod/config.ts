@@ -1,12 +1,12 @@
 // A Day of Defeat server's settings: a new server's, and the check of those from disk or a page.
 import type { GameMode } from '../../shared/modes.ts'
-import { defaultBots } from '../bots.ts'
-import type { PluginSettings } from '../goldsrc/settings.ts'
+import { defaultBots, validateBots } from '../bots.ts'
 import { commonSettings } from '../settings.ts'
 import { dod } from './game.ts'
 import { ALL_MAPS, fitMaps, startingMaps } from './maps.ts'
 import { dodMode, isDodMode } from './modes.ts'
 import { ROLES, SWITCHES } from './options.ts'
+import { validateAmxx } from './plugins.ts'
 import type { DodRole, DodRules, DodSettings } from './settings.ts'
 
 /** The longest time limit, in minutes, and the most players a class can be limited to. */
@@ -48,13 +48,6 @@ export function validateRules(data: unknown): DodRules {
   return rules
 }
 
-/** The bundle has no plugins and no bots for the game: whatever a page or a file asks for, they are off. */
-const withoutPlugins = (): PluginSettings & Pick<DodSettings, 'bots'> => ({
-  amxx: { enabled: false, plugins: [], options: {} },
-  localAdmin: false,
-  bots: { ...defaultBots(), enabled: false }
-})
-
 /** A new server's settings, running `mode`. */
 export const defaults = (mode: GameMode = 'dodobj'): DodSettings => ({
   game: dod.id,
@@ -69,18 +62,25 @@ export const defaults = (mode: GameMode = 'dodobj'): DodSettings => ({
   rotate: false,
   mode: dodMode(mode),
   rules: defaultRules(),
-  ...withoutPlugins()
+  bots: defaultBots(),
+  amxx: validateAmxx(),
+  localAdmin: true
 })
 
 /** Checks settings from disk or a page (untrusted) and returns a clean copy, with a map and rotation the game offers. */
 export function validate(data: Record<string, unknown>): DodSettings {
   const common = commonSettings(data, ALL_MAPS)
   if (!isDodMode(data.mode)) throw Error("Choose one of Day of Defeat's modes.")
+  // Off unless saved on, as Counter-Strike's: an update must not make admins of players on this computer.
+  const localAdmin = data.localAdmin ?? false
+  if (typeof localAdmin !== 'boolean') throw Error('Invalid admin setting.')
   return fitMaps({
     game: dod.id,
     ...common,
     mode: data.mode,
     rules: validateRules(data.rules),
-    ...withoutPlugins()
+    bots: validateBots(data.bots, common.slots),
+    amxx: validateAmxx(data.amxx),
+    localAdmin
   })
 }

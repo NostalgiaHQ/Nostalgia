@@ -307,6 +307,28 @@ test("Day of Defeat's Windows library exports the function the engine starts it 
   assert.deepEqual(libraryFlags('halflife', false).link, [])
 })
 
+// Bots with an allocator of their own shared it with the whole server, which then crashed as it stopped.
+test("Day of Defeat's bots export only what the server looks for, and need nothing downloaded", () => {
+  const link = (system: string): string =>
+    python('import yapb; print(*yapb.link(sys.argv[2]), sep="\\n", end="")', [system])
+  const [mac, linux] = [link('Darwin'), link('Linux')]
+  for (const name of ['Meta_Query', 'Meta_Attach', 'Meta_Detach', 'GiveFnptrsToDll'])
+    assert.ok(mac.includes(`-Wl,-exported_symbol,_${name}`), name)
+  assert.ok(!/_Zn[wa]|_Zd[la]/.test(mac), 'no operator new or delete')
+  assert.match(linux, /--version-script=.*version\.lds/)
+  const flags = (machine: string): string => python('import yapb; print(*yapb.flags(sys.argv[2]), end="")', [machine])
+  assert.match(flags('x86_64'), /-msse3/)
+  assert.doesNotMatch(flags('arm64'), /-msse/)
+})
+
+// AMX Mod X refuses a message Metamod has not seen the game register, so a plugin can't register its own.
+test("Day of Defeat's library registers the message our web HUD reads, by the name the plugins send it with", () => {
+  const added = addedTo('regamedll-dod.patch', 'dlls/player.cpp').join('\n')
+  const name = /REG_USER_MSG\( "(\w+)", 3 \)/.exec(added)?.[1]
+  const plugins = fs.readFileSync(new URL('../native/plugins/nostalgia_hud.inc', import.meta.url), 'utf8')
+  assert.ok(name && plugins.includes(`get_user_msgid("${name}")`))
+})
+
 // The program that measures offsets was compiled without the build's flags for the system, so on Windows it lacked
 // the switch for Visual Studio's C++ library, which then refused the runner's clang.
 test('gamedata compiles its measuring program with the flags the build passes', () => {

@@ -1,4 +1,5 @@
-// What a Day of Defeat server has beyond the settings every game's server has: its mode and the game's rules.
+// What a Day of Defeat server has beyond the settings every game's server has: its mode, the game's
+// rules, its bots, and its plugins and admins.
 // Pages import it, so it holds types only; config.ts checks them.
 import type { CommonSettings } from '../../shared/types.ts'
 import type { PluginSettings, PluginView } from '../goldsrc/settings.ts'
@@ -25,10 +26,7 @@ export type DodRules = {
   classes: Record<DodRole, number>
 }
 
-/**
- * A Day of Defeat server's settings. `listed` also puts it on Xash3D's master servers. The bundle has no plugins and no
- * bots for the game, so those stay off (config.ts).
- */
+/** A Day of Defeat server's settings. `listed` also puts it on Xash3D's master servers. */
 export type DodSettings = CommonSettings &
   PluginSettings & {
     game: 'dod'

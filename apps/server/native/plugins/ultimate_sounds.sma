@@ -38,10 +38,12 @@
 *   user-supplied and mirrored audio and English messages. See licenses/GPLv2.txt.
 *   Half-Life Deathmatch gets a build of its own (HALFLIFE, native/build.py): the crowbar
 *   for the knife, headshots from where the last bullet hit, and none of the rounds' sounds,
-*   as it has no rounds.
+*   as it has no rounds. So does Day of Defeat (DAYOFDEFEAT), whose weapons come as numbers:
+*   any blade, spade or rifle butt for the knife.
 ********************************************************************************/
 #include <amxmodx>
-#if defined HALFLIFE
+#include "nostalgia_game.inc"
+#if !defined COUNTER_STRIKE
 #include <fakemeta>
 #endif
 
@@ -60,7 +62,7 @@ new const AUTHOR[]  = "Dizzy / Bmann_420"
 //Pcvars
 
 new streak_mode, knife_mode, hs_mode
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 new lastman_mode
 #endif
 
@@ -70,7 +72,7 @@ new kills[33] = {0,...};
 
 new deaths[33] = {0,...};
 
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 new alone_ann = 0
 #endif
 
@@ -114,7 +116,7 @@ new knifemessages[KNIFEMESSAGES][] =
     "KNIFE_MSG_5"
 }
 
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 new messagesnohp[MESSAGESNOHP][] =
 {
     "NOHP_MSG_1",
@@ -143,6 +145,9 @@ public plugin_init()
 #if defined HALFLIFE
     register_event("DeathMsg","hs","a","1>0")
     register_event("DeathMsg","knife_kill","a","1>0","3=crowbar")
+#elseif defined DAYOFDEFEAT
+    register_event("DeathMsg","hs","a","1>0")
+    register_event("DeathMsg","knife_kill","a","1>0")
 #else
     register_logevent("prepare", 2, "1=Round_Start")
     register_event("DeathMsg","hs","a","3=1")
@@ -150,7 +155,7 @@ public plugin_init()
 #endif
     register_event("ResetHUD", "reset_hud", "b");
     register_event("DeathMsg", "death_event", "a", "1>0");
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
     register_event("DeathMsg","death_msg","a")
     register_event("SendAudio","roundend_msg","a","2=%!MRAD_terwin","2=%!MRAD_ctwin","2=%!MRAD_rounddraw")
     register_event("TextMsg","roundend_msg","a","2&#Game_C","2&#Game_w")
@@ -192,6 +197,12 @@ public death_event(id)
         new weapon[16];
         read_data(3, weapon, charsmax(weapon));
         if (equal(weapon, "teammate")) {
+            kills[victim] = 0;
+            return PLUGIN_CONTINUE;
+        }
+#endif
+#if defined DAYOFDEFEAT
+        if (teammates(killer, victim)) {
             kills[victim] = 0;
             return PLUGIN_CONTINUE;
         }
@@ -253,8 +264,32 @@ public client_connect(id)
     }
 }
 
+#if defined DAYOFDEFEAT
+// The numbers DeathMsg has for blows: the American, German and paratrooper's knives, the spade, the Kar's bayonet, the
+// British knife, the Garand's and the K43's butts, and the Enfield's bayonet.
+new const BLADES[] = { 1, 2, 35, 19, 37, 40, 42, 43 }
+// And for what bursts, whose victim keeps the place an earlier bullet hit: the grenades and the rockets. 0 is the map's.
+new const BLASTS[] = { 0, 13, 14, 15, 16, 29, 30, 31, 32, 36 }
+
+bool:among(const numbers[], count, number)
+{
+    for (new i = 0; i < count; i++)
+        if (numbers[i] == number) return true
+    return false
+}
+
+// A teammate's death is no kill to be proud of, and the message doesn't tell it apart.
+bool:teammates(killer, victim)
+{
+    return killer != victim && pev(killer, pev_team) == pev(victim, pev_team)
+}
+#endif
+
 public knife_kill()
 {
+#if defined DAYOFDEFEAT
+    if (!among(BLADES, sizeof(BLADES), read_data(3)) || teammates(read_data(1), read_data(2))) return
+#endif
     new knifemode[4]
     get_pcvar_string(knife_mode, knifemode, charsmax(knifemode))
     new knifemode_bit = read_flags(knifemode)
@@ -277,7 +312,7 @@ public knife_kill()
 }
 
 
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 public roundend_msg(id)
 {
     alone_ann = 0
@@ -366,9 +401,20 @@ bool:head_shot()
 }
 #endif
 
+#if defined DAYOFDEFEAT
+// Whether the kill was a bullet to the head, which the game's message doesn't say either.
+bool:head_shot()
+{
+    new killer = read_data(1), victim = read_data(2), weapon = read_data(3)
+    if (killer == victim || teammates(killer, victim)) return false
+    if (among(BLADES, sizeof(BLADES), weapon) || among(BLASTS, sizeof(BLASTS), weapon)) return false
+    return get_ent_data(victim, "CBaseMonster", "m_LastHitGroup") == HIT_HEAD
+}
+#endif
+
 public hs()
 {
-#if defined HALFLIFE
+#if !defined COUNTER_STRIKE
     if (!head_shot()) return
 #endif
     new hsmode[4]
@@ -390,7 +436,7 @@ public hs()
     }
 }
 
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
 public prepare()
 {
     play_all("nostalgia/prepare")
@@ -399,7 +445,7 @@ public prepare()
 
 public plugin_precache()
 {
-#if !defined HALFLIFE
+#if defined COUNTER_STRIKE
     precache_sound("nostalgia/prepare.wav")
     precache_sound("nostalgia/maytheforce9.wav")
     precache_sound("nostalgia/oneandonly9.wav")

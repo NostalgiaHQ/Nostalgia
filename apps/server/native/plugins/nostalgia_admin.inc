@@ -10,7 +10,7 @@
 #define OA_ADMIN     2
 #define OA_OWNER     3
 
-// StatusValue slot that tells a player's web HUD their role, after the vote kick's 42 and 43.
+// The slot (nostalgia_hud.inc) that tells a player's web HUD their role, after the vote kick's 42 and 43.
 #define OA_SLOT 44
 // Public scoreboard shields after Zombie Plague's 57..61. Each short describes sixteen player slots.
 #define OA_BADGES 62

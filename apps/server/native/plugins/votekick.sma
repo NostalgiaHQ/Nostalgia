@@ -7,14 +7,17 @@
 //   - it passes with 60% of the voters and at least 2 yes: the player is kicked and kept out for 5 minutes.
 // Players are told apart by their browser's secret, else Xash3D's ID, else their name (vk_key), never their address:
 // web players all come from one, the host's bridge or the site's relay.
-// Waits and kicks outlive a map change in data/votekick.ini. Each player's state goes to them as StatusValue slots
+// Waits and kicks outlive a map change in data/votekick.ini. Each player's state goes to them as nostalgia_hud.inc's slots
 // (VK_SLOT_STATE), which only the web HUD reads.
 //
 // Half-Life Deathmatch gets a build of its own (HALFLIFE, native/build.py). Its dead come back at once and its free for
 // all has no teams, so there anyone in the game may start one, and the whole server votes, in both modes.
+// So does Day of Defeat (DAYOFDEFEAT). Its teams vote as Counter-Strike's do, but its dead are back within seconds, so
+// the living may start one too.
 #include <amxmodx>
 #include <amxmisc>
 #include "nostalgia_chat.inc"
+#include "nostalgia_hud.inc"
 #include "votekick.inc"
 
 #define TASK_END 51300
@@ -30,13 +33,17 @@
 	#define PLACE "server"
 	#define YOUR_PLACE "the server"
 #else
+#if defined DAYOFDEFEAT
+	#define HELP "- asks your team to vote a teammate off"
+#else
 	#define HELP "- while dead, asks your team to vote a teammate off"
+#endif
 	#define VOTED_YOU_OFF "Your team voted you off."
 	#define PLACE "team"
 	#define YOUR_PLACE "your team"
 #endif
 
-new g_MsgStatusValue
+new g_HudMessage
 // The state and value each player was last sent; a state of -1 for none yet.
 new g_SentState[MAX_PLAYERS + 1] = { -1, ... }
 new g_SentValue[MAX_PLAYERS + 1]
@@ -72,7 +79,7 @@ public plugin_init()
 	register_clcmd("votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)
 	register_clcmd("say /votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)
 	register_clcmd("say_team /votekick", "cmd_votekick", ADMIN_ALL, HELP, 0)
-	g_MsgStatusValue = get_user_msgid("StatusValue")
+	g_HudMessage = nostalgia_hud_message()
 #if defined HALFLIFE
 	g_CountsKills = is_plugin_loaded("Last Man Standing") >= 0 || is_plugin_loaded("Capture the Flag") >= 0
 	register_event("DeathMsg", "counts_kill", "a")
@@ -199,7 +206,12 @@ state_of(id, &value)
 #if defined HALFLIFE
 	new bool:mayAsk = true, bool:alive = false
 #else
-	new bool:mayAsk = team == 1 || team == 2, bool:alive = bool:is_user_alive(id)
+	new bool:mayAsk = team == 1 || team == 2
+#if defined DAYOFDEFEAT
+	new bool:alive = false
+#else
+	new bool:alive = bool:is_user_alive(id)
+#endif
 #endif
 	return vk_state(mayAsk, alive, kills_of(id), wait, g_Running, humans, targets, value)
 }
@@ -374,7 +386,7 @@ public send_states()
 
 send_slot(id, slot, value)
 {
-	message_begin(MSG_ONE, g_MsgStatusValue, _, id)
+	message_begin(MSG_ONE, g_HudMessage, _, id)
 	write_byte(slot)
 	write_short(value)
 	message_end()

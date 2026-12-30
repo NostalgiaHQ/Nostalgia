@@ -1,10 +1,18 @@
 // Day of Defeat's rules as its Rules section shows them, and the console variables each one is. Pure, so pages may
 // import it.
+import type { TeamInfo } from '../game.ts'
 import type { DodRole, DodRules } from './settings.ts'
 
 type Named<T> = { [Key in keyof DodRules]: DodRules[Key] extends T ? Key : never }[keyof DodRules]
 /** The rules that are on or off. */
 export type DodSwitch = Named<boolean>
+
+/** Where an admin can move players. The British play as the Allies. The ids are the admin plugin's (cmd_team). */
+export const TEAMS: readonly TeamInfo[] = [
+  { id: 'Allies', name: 'Allies' },
+  { id: 'Axis', name: 'Axis' },
+  { id: 'SPEC', name: 'Spectators' }
+]
 
 /** The minutes the time limit walks through. 0 is no limit. */
 export const MINUTE_STEPS: readonly number[] = [0, 10, 15, 20, 25, 30, 45, 60]
