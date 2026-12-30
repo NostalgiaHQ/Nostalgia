@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { causeOf, itemOf, ownDeath, placeName, plainText, withWhat } from "./names";
 import { type HudState, ownHud, rivalOf, wantsScores, withCommand, withConfig, withDeath, withSnap } from "./match";
 import { ARENA_MOMENTS, type ArenaMoment, match, numbers, type Numbers, previewArena, SCORES } from "./preview";
-import { CONFIG, readChat, readPlayer, readScores, words } from "./servertext";
+import { CONFIG, isWritten, readChat, readPlayer, readScores, words } from "./servertext";
 import { readSnap } from "./snap";
 
 const NOW = 1_000_000;
@@ -142,6 +142,12 @@ describe("the server's lines", () => {
     expect(readChat("^1Sar^7ge^7\u0019: ^2gg: ^3all")).toEqual({ name: "Sarge", text: "gg: all" });
     expect(readChat("\u0019[Visor^7\u0019]\u0019: ^6psst")).toEqual({ name: "Visor", text: "psst" });
     expect(readChat("Visor: hello")).toEqual({ name: null, text: "Visor: hello" });
+  });
+
+  it("tell what players and the host write from the game's own lines", () => {
+    expect(isWritten(readChat("Visor^7\u0019: gg :)"))).toBe(true);
+    expect(isWritten(readChat("console: welcome :)"))).toBe(true);
+    expect(isWritten(readChat("Visor entered the game"))).toBe(false);
   });
 
   it("give the scores, and stop where the server cut them", () => {

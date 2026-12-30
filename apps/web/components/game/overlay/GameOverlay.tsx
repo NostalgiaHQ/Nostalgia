@@ -31,7 +31,7 @@ import { useMatch } from "@/lib/game/match/useMatch";
 import { buyUnderRaceMenu, firstFocus, moveFocus, war3RaceMenu } from "@/lib/game/match/war3Races";
 import { SHOP_COMMANDS, SHOP_KEYS, shopFor, shopPageOf, war3ShopMenu } from "@/lib/game/match/war3Shop";
 import { zombieShop } from "@/lib/game/match/zombieShop";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import { AdminBar } from "./AdminBar";
 import type { FpsToggle } from "./FpsCounter";
 import { Hud } from "./Hud";

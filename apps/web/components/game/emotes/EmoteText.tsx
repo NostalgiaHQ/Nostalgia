@@ -1,4 +1,4 @@
-import { type EmoteMode, emoteParts } from "@/lib/shared/emotes";
+import { type EmoteMode, emoteParts } from "@nostalgia/theme/src/emotes/codes";
 import { Emote } from "./Emote";
 
 /** What a player said, its emoticons as pictures of `emotes`' set; as it was typed for one who has them off (null). */

@@ -50,7 +50,7 @@ import { EndWindow } from "./EndWindow";
 import { LoadingBackdrop, LoadingView } from "./LoadingView";
 import { radarOf } from "./mapArt";
 import { SuitLive } from "./halflife/SuitLive";
-import { emoteModeOf } from "@/lib/shared/emotes";
+import { emoteModeOf } from "@nostalgia/theme/src/emotes/codes";
 import { SuitOverlay } from "./halflife/SuitOverlay";
 import { GameOverlay } from "./overlay/GameOverlay";
 import { PlayStart } from "./setup/PlayStart";

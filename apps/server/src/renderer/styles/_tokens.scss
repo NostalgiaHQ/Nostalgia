@@ -7,6 +7,13 @@
   --owner: #fbbf24;
   --admin: #8fc7ff;
   --moderator: #4ade9b;
+  // The teams, on messages only a team could read.
+  --team-blue: #8fc7ff;
+  --team-orange: #ffb27a;
+  --team-red: #ff9a94;
+  // What a tab has new.
+  --count: #fbbf24;
+  --count-ink: #1b1206;
   // The second climb on a plugin's chart (panels/plugins.ts).
   --war3: #c0a6ff;
   // Dark on white in every theme: phones read no other.
@@ -18,5 +25,8 @@
   --owner: #8a5200;
   --admin: #1c5f9e;
   --moderator: #0f7a4c;
+  --team-blue: #1c5f9e;
+  --team-orange: #93480a;
+  --team-red: #a92f28;
   --war3: #6b46c1;
 }

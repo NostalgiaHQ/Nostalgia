@@ -3,11 +3,11 @@
 // Chat and radio lines at the top of the HUD's bottom-left stack (design/hud-chat-war3.html, option A), in place of
 // the game's own chat, which sat under the stack: the last few, each for eight seconds, names in team colours, radio,
 // team and dead lines tagged. Under them, while the player types (Y, U), our chat box, in place of the game's faint
-// "say:" line at the top of the screen; the recent lines stay up while it's open. Emoticons in what players say show as
+// "say:" line at the top of the screen; the recent lines stay up while it's open. Emoticons in what players and the host say show as
 // the mode's pictures (components/game/emotes).
 import { useEffect, useState } from "react";
-import { type ChatLine, type ChatSpan, type ChatTag, nextStale, shownLines } from "@/lib/game/match/chat";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import { type ChatLine, type ChatSpan, type ChatTag, isWritten, nextStale, shownLines } from "@/lib/game/match/chat";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import type { TeamName } from "@/lib/game/match/messages";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
@@ -33,8 +33,7 @@ function toneClass(tone: ChatSpan["tone"], team: TeamName | null): string | unde
 }
 
 function Line({ line, emotes }: { line: ChatLine; emotes: EmoteMode | null }) {
-  // Radio calls, the server and plugins mean what they write.
-  const said = line.name !== "" && !line.tags.includes("radio");
+  const said = isWritten(line);
   const kind = line.tags.includes("radio") ? css.chatRadio : line.name ? undefined : css.chatServer;
   return (
     <p className={`${css.chatLine} ${kind ?? ""}`}>

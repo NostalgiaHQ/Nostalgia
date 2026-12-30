@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { SAY_MAX_BYTES } from "./chatBox";
-import { emoteHints, moveMark, ROW_SIZE, rowAt, withEmote } from "./emoteRow";
-import { emotesOf } from "./emotes";
+import { emoteHints, moveMark, ROW_SIZE, rowAt, withEmote } from "./row.ts";
+import { emotesOf } from "./codes.ts";
 
+const MOST = 40;
+const fits = (text: string) => text.length <= MOST;
 const hints = (text: string, caret = text.length) => emoteHints(text, caret, "classic");
 
 describe("the row of emoticons", () => {
@@ -26,14 +27,14 @@ describe("the row of emoticons", () => {
 
   it("puts the code in place of what was typed, with one space after it and the caret there", () => {
     const put = (text: string, caret: number, name: "bomb" | "grin") =>
-      withEmote(text, caret, hints(text, caret)!, name);
+      withEmote(text, caret, hints(text, caret)!, name, fits);
     expect(put("gg :", 4, "grin")).toEqual({ text: "gg :D ", caret: 6 });
     expect(put("go :b now", 5, "bomb")).toEqual({ text: "go :bomb: now", caret: 10 });
   });
 
   it("leaves a line with no room for the code as it was", () => {
-    const text = `${"a".repeat(SAY_MAX_BYTES - 2)} :`;
-    expect(withEmote(text, text.length, hints(text)!, "bomb")).toEqual({ text, caret: text.length });
+    const text = `${"a".repeat(MOST - 2)} :`;
+    expect(withEmote(text, text.length, hints(text)!, "bomb", fits)).toEqual({ text, caret: text.length });
   });
 
   it("moves the marker round, and shows the part of the row it is in", () => {

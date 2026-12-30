@@ -87,6 +87,26 @@ export type LogLevel = 'info' | 'error' | 'success' | 'output' | 'input'
 
 export type LogEntry = { time: number; level: LogLevel; message: string }
 
+/** The team a message went to: one of the games' teams, or the writer's own where the game doesn't name it. */
+export type ChatTeam = Exclude<Team, 'FREE'> | 'own'
+
+/**
+ * A message in the game's chat. `name` is empty for the server's own. `team` is there when only that team could read it,
+ * and `mark` says what kept its writer out of the match.
+ */
+export type ChatMessage = {
+  id: number
+  time: number
+  from: 'player' | 'server'
+  name: string
+  text: string
+  team?: ChatTeam
+  mark?: 'dead' | 'watching'
+}
+
+/** The most characters of a message a host sends. The games show no longer ones. */
+export const CHAT_LENGTH = 120
+
 /**
  * A player, as the server's query answers. With the admin plugin running, also their user ID (for the admin
  * commands), their role and whether they are a bot.
@@ -163,6 +183,8 @@ export type CommonSnapshot = {
   address: string
   state: ServerState
   logs: LogEntry[]
+  /** What was said on the map the server is on, or was last on. */
+  chat: ChatMessage[]
   hasTray: boolean
   gameData: GameData
   mapPack: MapPackStatus
@@ -277,6 +299,8 @@ export type NostalgiaApi = {
   start(): Promise<void>
   stop(): Promise<void>
   command(text: string): Promise<void>
+  /** Says something to everyone in the game, as the server. */
+  say(text: string): Promise<void>
   changeMap(map: string): Promise<void>
   admins(): Promise<AdminView>
   adminAction(action: AdminAction): Promise<AdminResult>
@@ -297,6 +321,8 @@ export type NostalgiaApi = {
   seenUpdates(): Promise<Updates>
   onState(callback: (state: ServerState) => void): void
   onLog(callback: (entry: LogEntry) => void): void
+  /** A new message, or null as a new map starts, which clears the chat. */
+  onChat(callback: (message: ChatMessage | null) => void): void
   onRefresh(callback: (snapshot: Snapshot) => void): void
   /** A download's progress, then null when it ends. */
   onProgress(callback: (progress: Progress | null) => void): void
@@ -314,6 +340,7 @@ export const channels = [
   'start',
   'stop',
   'command',
+  'say',
   'changeMap',
   'admins',
   'adminAction',

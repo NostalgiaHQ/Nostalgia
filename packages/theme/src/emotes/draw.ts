@@ -1,5 +1,5 @@
 // How the chat's pictures are drawn (design/chat-emotes.html, B Characters): paths in a 32 by 32 box, in dark ink on flat
-// colours. Emote.tsx draws each one twice, first all in white and thicker, for the sticker's edge. Data, not elements, so
+// colours. art.ts lays each one down twice, first all in white and thicker, for the sticker's edge. Data, not elements, so
 // the edge and the tests can read it.
 
 /** The outline, the eyes and the mouths. */

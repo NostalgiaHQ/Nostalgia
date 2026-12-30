@@ -163,6 +163,21 @@ export function textMsgLine(message: TextMsg, context: ChatContext): ChatDraft |
   return spans.length ? { sender: 0, name: "", team: null, tags: [], spans } : null;
 }
 
+/** What a message the host sends from Nostalgia Server's page starts with (srv_say in nostalgia_admin.sma). */
+const HOST = "[Server] ";
+
+/**
+ * Whether someone wrote the line, a player or the host, so that emoticons in it are meant as such. Radio calls, the game
+ * and plugins mean what they write.
+ */
+export function isWritten({ name, tags, spans }: ChatDraft): boolean {
+  if (name) return !tags.includes("radio");
+  return spans
+    .map(({ text }) => text)
+    .join("")
+    .startsWith(HOST);
+}
+
 /** Lines kept: the HUD shows the last few while they are fresh (CHAT_SHOWN, CHAT_SHOW_MS). */
 export const CHAT_KEPT = 8;
 export const CHAT_SHOWN = 5;

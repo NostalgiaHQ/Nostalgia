@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeOf, EMOTE_MODES, emoteModeOf, emoteParts, emotesOf, MOOD_NAMES, MOODS, NAMED } from "./emotes";
+import { codeOf, EMOTE_MODES, emoteModeOf, emoteParts, emotesOf, MOOD_NAMES, MOODS, NAMED } from "./codes.ts";
 
 /** The line with each picture as <name>. */
 const read = (text: string, mode: Parameters<typeof emoteParts>[1] = "classic") =>
@@ -50,6 +50,9 @@ describe("emoticons in a line", () => {
 
   it("still takes sunglasses after a closed bracket", () => {
     expect(read("(long) B)")).toBe("(long) <cool>");
+    // The sad face's bracket isn't one.
+    expect(read("we lost :( still B)")).toBe("we lost <sad> still <cool>");
+    expect(read("(plan A :) or B)")).toBe("(plan A <smile> or B)");
   });
 });
 

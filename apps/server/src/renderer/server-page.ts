@@ -9,6 +9,7 @@ import { initNav, showSections } from './nav.ts'
 import { notify } from './notify.ts'
 import * as admins from './panels/admins.ts'
 import * as appearance from './panels/appearance.ts'
+import * as chat from './panels/chat.ts'
 import * as terminal from './panels/console.ts'
 import * as hero from './panels/hero.ts'
 import * as players from './panels/players.ts'
@@ -50,9 +51,10 @@ export function startServer(snapshot: Snapshot, strips: readonly [HTMLElement, (
   plugins.init()
   admins.init()
   terminal.init(snapshot.logs)
+  chat.init(snapshot.chat)
   changeMode.init()
   appearance.init()
-  for (const panel of [hero, players, rotation, plugins, settings, admins, terminal, changeMode, setup])
+  for (const panel of [hero, players, rotation, plugins, settings, admins, chat, terminal, changeMode, setup])
     store.subscribe(panel.render)
   told = snapshot.state.error
   store.subscribe(({ state: { error } }) => {
@@ -62,11 +64,13 @@ export function startServer(snapshot: Snapshot, strips: readonly [HTMLElement, (
   store.apply(snapshot)
   setup.init(data)
   api.onLog(terminal.append)
+  api.onChat(chat.append)
   api.onState(store.setState)
   api.onProgress(store.setProgress)
   api.onRefresh(next => {
     store.apply(next)
     terminal.reset(next.logs)
+    chat.reset(next.chat)
   })
   keepTime()
 }
@@ -78,6 +82,7 @@ export function replaceServer(snapshot: Snapshot): void {
   showGame(snapshot)
   store.apply(snapshot)
   terminal.reset(snapshot.logs)
+  chat.open(snapshot.chat)
   void hero.findPlayPage()
 }
 

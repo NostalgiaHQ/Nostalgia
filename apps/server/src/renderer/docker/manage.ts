@@ -1,4 +1,4 @@
-// The Docker page's Manage window: every section of the server on the stage. The stage shows three of them live beside
+// The Docker page's Manage window: every section of the server on the stage. The stage shows four of them live beside
 // the server's name. There is one copy of the sections (#sections), and it moves to where it's being used.
 import { modeOf, type Section } from '../../shared/games.ts'
 import { $ } from '../dom.ts'
@@ -8,7 +8,7 @@ import { tile } from '../wall.ts'
 import { closable, openWindow } from '../windows.ts'
 
 /** The sections the stage shows. */
-export const LIVE: readonly Section[] = ['roster', 'terminal', 'rotation']
+export const LIVE: readonly Section[] = ['roster', 'chat', 'terminal', 'rotation']
 
 const dialog = () => $<HTMLDialogElement>('#manageWindow')
 /** The section the stage goes back to as the window closes. */

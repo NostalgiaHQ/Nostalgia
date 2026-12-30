@@ -1,6 +1,6 @@
 "use client";
 
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import css from "../overlay/HudPreview.module.scss";
 
 type Props = {

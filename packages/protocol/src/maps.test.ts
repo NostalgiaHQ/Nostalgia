@@ -10,7 +10,7 @@ import {
   PACK_MAPS,
   STOCK_MAPS,
 } from "./maps";
-import { GAME_MODES } from "./registry";
+import { GAME_MODES } from "./modes";
 
 const pictures: MapPictureManifest = {
   de_dust2: { thumb: "de_dust2.thumb.webp", backdrop: "de_dust2.backdrop.webp" },

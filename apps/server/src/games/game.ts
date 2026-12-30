@@ -5,7 +5,7 @@ import type { GameMode } from '../shared/modes.ts'
 import type { CommonSettings, Team } from '../shared/types.ts'
 
 /** The parts of a server its page can show, by the ids of their panels. */
-export type Section = 'terminal' | 'roster' | 'rotation' | 'rules' | 'bots' | 'plugins' | 'admins' | 'general'
+export type Section = 'terminal' | 'roster' | 'chat' | 'rotation' | 'rules' | 'bots' | 'plugins' | 'admins' | 'general'
 
 /** Full-screen pictures, by file name in src/assets/art. */
 export type Picture =

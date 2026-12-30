@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { GameMod } from "./content";
+import { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes";
 
 // The server registry at frag16.com: a public Nostalgia Server registers when it comes online and unregisters when it
 // stops. The registry checks that the server answers from the internet before it lists it, and checks again every
@@ -34,12 +35,7 @@ export const LISTED_GAMES = ["cs16", "quake3", "hldm"] as const;
 export const ListedGame = z.enum(LISTED_GAMES);
 export type ListedGame = z.infer<typeof ListedGame>;
 
-/**
- * Counter-Strike's game modes, by the ids a server's status reply names them with: classic, Zombie Plague, and
- * Warcraft 3 Frozen Throne. Servers since 0.1.0 send these, so an id is never renamed or reused; a new mode is added at
- * the end.
- */
-export const GAME_MODES = ["classic", "zombie", "war3", "csdm", "gungame"] as const;
+/** A Counter-Strike server's mode. */
 export const GameMode = z.enum(GAME_MODES);
 export type GameMode = z.infer<typeof GameMode>;
 
@@ -49,13 +45,11 @@ export const UNKNOWN_MODE = "unknown";
 export const ListedMode = z.enum([...GAME_MODES, UNKNOWN_MODE]);
 export type ListedMode = z.infer<typeof ListedMode>;
 
-/** Quake III Arena's modes, as GAME_MODES are Counter-Strike's: free for all, team deathmatch, tournament and flags. */
-export const QUAKE3_MODES = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] as const;
+/** Quake III Arena's, as ListedMode is Counter-Strike's. */
 export const ListedQuake3Mode = z.enum([...QUAKE3_MODES, UNKNOWN_MODE]);
 export type ListedQuake3Mode = z.infer<typeof ListedQuake3Mode>;
 
-/** Half-Life's modes: deathmatch, deathmatch in teams, Instagib, Last Man Standing and Capture the Flag. */
-export const HLDM_MODES = ["hlffa", "hltdm", "hlinstagib", "hllms", "hlctf"] as const;
+/** Half-Life's. */
 export const ListedHldmMode = z.enum([...HLDM_MODES, UNKNOWN_MODE]);
 export type ListedHldmMode = z.infer<typeof ListedHldmMode>;
 

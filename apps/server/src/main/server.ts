@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import path from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
+import { CHAT_LENGTH, type ChatMessage } from '../shared/types.ts'
 import type { LogEntry, LogLevel, ServerState, ServerStatus, Settings } from '../shared/types.ts'
 import {
   checkPort,
@@ -15,8 +16,10 @@ import {
   xrconArgs,
   xrconLink
 } from './console.ts'
+import { hideCodes, plainText } from '../games/chat.ts'
 import type { GameDriver, GameRun, Launch, RunTools } from '../games/driver.ts'
 import { validDownloadUrl } from './downloads.ts'
+import { type GameLog, openLog } from './game-log.ts'
 import { driverOf } from './games.ts'
 import type { GameId } from '../shared/games.ts'
 
@@ -28,6 +31,8 @@ export type Run = GameRun<Settings> & {
   child?: ChildProcessWithoutNullStreams
   /** The server's console: commands go in through it. */
   link?: ConsoleLink
+  /** The engine's log, for a game whose chat is read there. */
+  gameLog?: GameLog
   /** On Windows, the engine's log file being followed for its output. */
   tail?: { stop(): Promise<void> }
   closed?: Promise<void>
@@ -40,6 +45,9 @@ export type Run = GameRun<Settings> & {
   /** Where players' games download files from, as last set. */
   downloadUrl?: string
 }
+
+/** The most messages of a map the chat keeps. */
+const CHAT_KEPT = 300
 
 export function schedule(
   { rotate, pool }: Pick<Settings, 'rotate' | 'pool'>,
@@ -60,6 +68,9 @@ export function schedule(
 export class Server extends EventEmitter {
   state: ServerState = { status: 'Offline' }
   logs: LogEntry[] = []
+  /** What was said on this map. It is kept here only. */
+  chat: ChatMessage[] = []
+  private lastMessage = 0
   run: Run | null = null
   private readonly launcher: (settings: Settings) => Launch
   /** Nostalgia's map pack, where this build has it. */
@@ -95,18 +106,49 @@ export class Server extends EventEmitter {
     this.emit('log', line)
   }
 
+  /** A line that may be of the chat: the console's, or the engine's log's for a game that has its chat there. */
+  heardChat(run: Run, line: string): void {
+    const news = this.driver(run).chat.heard(run, line)
+    if (!news) return
+    if (news === 'map') return this.clearChat()
+    const message: ChatMessage = { id: ++this.lastMessage, time: Date.now(), ...news, text: hideCodes(news.text) }
+    this.chat.push(message)
+    if (this.chat.length > CHAT_KEPT) this.chat.shift()
+    this.emit('chat', message)
+  }
+
+  private clearChat(): void {
+    if (!this.chat.length) return
+    this.chat = []
+    this.emit('chat', null)
+  }
+
+  /** Says something to everyone in the game. The chat shows it once the game has said it. */
+  say(value: unknown): void {
+    if (typeof value !== 'string') throw Error('Expected a message.')
+    const text = plainText(value)
+    if (!text) throw Error('Type a message first.')
+    if (text.length > CHAT_LENGTH) throw Error(`Keep the message to ${CHAT_LENGTH} characters.`)
+    const link = this.run?.link
+    if (this.state.status !== 'Online' || !this.run || !link)
+      throw Error('Start the server before you write to its players.')
+    link.send(this.driver(this.run).chat.say(this.run, text))
+  }
+
   async start(settings: Settings): Promise<void> {
     if (this.run) throw Error('A server is already active.')
     const run: Run = { settings, notes: undefined }
     this.run = run
     this.update('Starting')
+    this.clearChat()
     try {
       const launch = this.launcher(settings)
       run.notes = this.driver(run).begin(launch)
       run.root = launch.options.cwd
       await checkPort(settings.port, settings.lan)
       const xrcon = launch.console === 'xrcon' ? await freePort() : 0
-      if (this.run !== run) return
+      if (this.driver(run).chat.logTo) run.gameLog = await openLog(settings.port, line => this.heardChat(run, line))
+      if (this.run !== run) return run.gameLog?.close()
       let args = launch.args
       const log = path.join(launch.options.cwd, logFile)
       if (xrcon) {
@@ -141,6 +183,7 @@ export class Server extends EventEmitter {
           clearInterval(run.timer)
           clearTimeout(run.fallback)
           run.link?.close()
+          run.gameLog?.close()
           // The last lines the engine logged come before the stop or failure they explain.
           await run.tail?.stop()
           this.run = null
@@ -156,6 +199,7 @@ export class Server extends EventEmitter {
       run.deadline = Date.now() + 30000
       run.timer = setInterval(() => this.poll(run, settings.port), 2000)
     } catch (error) {
+      run.gameLog?.close()
       if (this.run === run) {
         this.run = null
         this.fail(error instanceof Error ? error.message : String(error))
@@ -166,8 +210,10 @@ export class Server extends EventEmitter {
   /** One line of the game server's console output. */
   heard(run: Run, text: string): void {
     text = stripVTControlCharacters(text).replace(/^\[\d\d:\d\d:\d\d\] /, '')
-    if (this.driver(run).heard(run, text) === true) return
-    if (text.trim()) this.log(text, 'output')
+    const driver = this.driver(run)
+    if (driver.heard(run, text) === true) return
+    if (!driver.chat.logTo) this.heardChat(run, text)
+    if (text.trim()) this.log(hideCodes(text), 'output')
   }
 
   fail(message: string): void {
@@ -252,6 +298,8 @@ export class Server extends EventEmitter {
       return
     }
     if (this.state.status !== 'Online') this.log('Server is responding. Ready for players.', 'success')
+    // The engine keeps the address on every map until it stops.
+    if (!run.since && run.gameLog && driver.chat.logTo) run.link?.send(driver.chat.logTo(run.gameLog.port))
     run.since ||= Date.now()
     run.deadline = Date.now() + 10000
     if (run.map !== info.map) {

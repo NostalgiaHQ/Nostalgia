@@ -255,6 +255,7 @@ export function createController(host: Host) {
       address: address(),
       state: server.state,
       logs: server.logs,
+      chat: server.chat,
       hasTray: host.hasTray,
       gameData: {
         found: driver.hasData(settings.folder),
@@ -398,6 +399,7 @@ export function createController(host: Host) {
     stop: () => server.stop(),
     changeMap: map => server.changeMap(String(map)),
     command: text => server.command(text),
+    say: text => server.say(text),
     checkUpdates: () => updates.check(),
     seenUpdates: () => updates.seen(),
     clear: () => {

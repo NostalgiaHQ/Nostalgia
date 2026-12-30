@@ -1,6 +1,6 @@
 // Who shows the moods in each mode. Every head leaves the same place free for the eyes and the mouth.
-import type { EmoteMode } from "@/lib/shared/emotes";
-import { box, circle, flat, INK, inked, line, oval, type Drawing } from "./draw";
+import type { EmoteMode } from "./codes.ts";
+import { box, circle, flat, INK, inked, line, oval, type Drawing } from "./draw.ts";
 
 export const HEAD_ART: Readonly<Record<EmoteMode, Drawing>> = {
   classic: [

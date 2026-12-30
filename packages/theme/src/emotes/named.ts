@@ -1,6 +1,6 @@
-// The named pictures (`:bomb:`), each in one mode or more (lib/shared/emotes NAMED).
-import type { NamedEmote } from "@/lib/shared/emotes";
-import { box, circle, cord, flat, INK, inked, line, type Drawing } from "./draw";
+// The named pictures (`:bomb:`), each in one mode or more (codes.ts, NAMED).
+import type { NamedEmote } from "./codes.ts";
+import { box, circle, cord, flat, INK, inked, line, type Drawing } from "./draw.ts";
 
 export const NAMED_ART: Readonly<Record<NamedEmote, Drawing>> = {
   bomb: [

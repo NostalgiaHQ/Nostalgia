@@ -3,6 +3,7 @@
 // which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
+import type { ChatNotes } from './chat.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
 import type { AdminDesk } from './admins.ts'
 import { checkData, type Quake3Launch } from './launch.ts'
@@ -11,14 +12,15 @@ import { announceThenChange, type Announced, type Due } from '../rotation.ts'
 import type { Edition, Limits, Quake3Settings } from './settings.ts'
 
 /** What Quake III Arena remembers about a running server. */
-export type Quake3Notes = Announced & {
-  /** The files it started with. The full game may arrive in its folder meanwhile: it plays that from its next start. */
-  edition: Edition | null
-  /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
-  seen: Map<string, number>
-  /** Who its admins are and what they do. */
-  desk?: AdminDesk
-}
+export type Quake3Notes = Announced &
+  ChatNotes & {
+    /** The files it started with. The full game may arrive in its folder meanwhile: it plays that from its next start. */
+    edition: Edition | null
+    /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
+    seen: Map<string, number>
+    /** Who its admins are and what they do. */
+    desk?: AdminDesk
+  }
 
 export type Quake3Run = GameRun<Quake3Settings, Quake3Notes>
 
@@ -30,7 +32,7 @@ function editionOf({ args }: Pick<Launch, 'args'>): Edition | null {
 
 export function begin(launch: Pick<Quake3Launch, 'args' | 'desk'>): Quake3Notes {
   launch.desk?.start()
-  return { edition: editionOf(launch), seen: new Map(), desk: launch.desk }
+  return { edition: editionOf(launch), seen: new Map(), clients: new Map(), desk: launch.desk }
 }
 
 /** The edition a server plays: while it runs, the one it started with, and otherwise the one `folder` holds. */

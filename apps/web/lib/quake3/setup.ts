@@ -48,7 +48,7 @@ export const Quake3Setup = z.object({
   hud: z.boolean(),
   /** Every weapon and its ammunition, always at the left of our HUD. */
   weaponList: z.boolean(),
-  /** Emoticons in our HUD's chat show as pictures (lib/shared/emotes). */
+  /** Emoticons in our HUD's chat show as pictures (packages/theme/src/emotes). */
   emotes: z.boolean(),
 });
 export type Quake3Setup = z.infer<typeof Quake3Setup>;

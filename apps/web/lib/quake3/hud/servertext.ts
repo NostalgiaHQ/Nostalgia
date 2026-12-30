@@ -124,6 +124,8 @@ export type Said = { name: string | null; text: string; team?: true; place?: str
 /** Who speaks to their team, "(name) (place)", or to one player, "[name]". The name itself may have brackets in it. */
 // oxlint-disable-next-line no-control-regex -- the game marks the parts with character 25
 const PRIVATELY = /^\u0019([([])(.*?)\u0019[)\]](?: \((.*)\))?$/;
+/** Whether someone wrote the line, a player or the host, whose lines the game puts under "console". */
+export const isWritten = ({ name, text }: Said): boolean => name !== null || text.startsWith("console: ");
 /** The game marks the end of the name with character 25 and a colon, so nobody can say a line in another's name. */
 export function readChat(text: string): Said {
   const end = text.indexOf("\u0019: ");

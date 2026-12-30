@@ -10,7 +10,7 @@ export type FleetCall = { name: (typeof fleetChannels)[number] | 'uploadPart'; a
 export type DesktopUpload = UploadPart & { game: GameId }
 
 /** The news a server's page hears. */
-export const serverTopics = ['state', 'log', 'progress', 'refresh'] as const
+export const serverTopics = ['state', 'log', 'chat', 'progress', 'refresh'] as const
 export type ServerTopic = (typeof serverTopics)[number]
 export type ServerNews = { id: number; topic: ServerTopic; data: unknown }
 export type FleetNewsItem =

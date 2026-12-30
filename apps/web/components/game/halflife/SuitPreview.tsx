@@ -11,7 +11,7 @@ import { previewSuit, SUIT_MOMENTS, SUIT_PLAYERS, type SuitMoment } from "@/lib/
 import { initialSuit } from "@/lib/game/halflife/state";
 import { MatchStore, Store } from "@/lib/game/match/store";
 import { blobUrl, picturesFrom } from "@/lib/game/model/pictures";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import { EmoteChoice } from "../emotes/EmoteChoice";
 import css from "../overlay/HudPreview.module.scss";
 import { SuitOverlay } from "./SuitOverlay";

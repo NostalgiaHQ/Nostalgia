@@ -1,7 +1,7 @@
 // The row of pictures over the chat box while a player types a ":" (design/chat-emotes.html, the row): what it offers,
-// which one is marked, and the line with the marked one put in. Pure: useChatBox keeps the line and asks these.
-import { fitSay } from "./chatBox";
-import { codeOf, type EmoteMode, type EmoteName, emotesOf } from "./emotes";
+// which one is marked, and the line with the marked one put in. Pure: whoever has the chat box keeps the line and asks
+// these.
+import { codeOf, type EmoteMode, type EmoteName, emotesOf } from "./codes.ts";
 
 /** Pictures the row shows at once. The marker takes it along to the rest. */
 export const ROW_SIZE = 6;
@@ -33,14 +33,18 @@ export function rowAt(found: readonly EmoteName[], mark: number): { start: numbe
   return { start, shown: found.slice(start, start + ROW_SIZE) };
 }
 
-/** The line with `name`'s code in place of what was typed for it, and a space after; as it was when that's too long. */
+/**
+ * The line with `name`'s code in place of what was typed for it, and a space after; as it was when that doesn't fit the
+ * game's chat.
+ */
 export function withEmote(
   text: string,
   caret: number,
   { from }: EmoteHints,
   name: EmoteName,
+  fits: (text: string) => boolean,
 ): { text: string; caret: number } {
   const start = `${text.slice(0, from)}${codeOf(name)} `;
   const next = start + text.slice(caret).replace(/^ /, "");
-  return fitSay(next) === next ? { text: next, caret: start.length } : { text, caret };
+  return fits(next) ? { text: next, caret: start.length } : { text, caret };
 }
