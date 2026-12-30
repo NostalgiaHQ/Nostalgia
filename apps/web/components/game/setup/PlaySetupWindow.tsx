@@ -8,6 +8,7 @@ import { type Dispatch, type SetStateAction, useId, useRef, useState } from "rea
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem, type PlaySetup } from "@/lib/game/setup/setup";
+import { suitCrosshairSummary } from "@/lib/game/setup/suitCrosshair";
 import type { GameServerInfo } from "../GameScreen";
 import { backdropOf } from "../mapArt";
 import { ControlSettings } from "./ControlSettings";
@@ -18,6 +19,7 @@ import shared from "./PlaySetup.module.scss";
 import { type OtherGame, type Place, SetupMenu } from "./SetupMenu";
 import { type AdminField, SetupProfile } from "./SetupProfile";
 import css from "./SetupWindow.module.scss";
+import { SuitCrosshairPicker } from "./SuitCrosshairPicker";
 import { SprayPicker, spraySummary } from "./SprayPicker";
 
 type Props = {
@@ -69,6 +71,8 @@ export function PlaySetupWindow({
   useModal(dialog, play);
 
   const problem = nameProblem(setup.name) ? "Check name" : admin?.problem ? "Check admin password" : undefined;
+  // A profile's settings outside a game are for both of the games these sections are about.
+  const both = !server;
   const map = server && backdropOf(server.map, pictures);
   // A shortcut leaves the panel that contained the focused button. Move focus into the new one.
   const open = (next: Place) => {
@@ -104,7 +108,6 @@ export function PlaySetupWindow({
         </h1>
         <div className={css.middle}>
           <SetupMenu
-            mod={mod}
             profile={profile}
             name={setup.name}
             section={section}
@@ -125,7 +128,11 @@ export function PlaySetupWindow({
                 </button>
               )}
               {section === "Spray" && <small>{spraySummary(setup.spray)}</small>}
-              {section === "Crosshair" && <small>{crosshairSummary(setup.crosshair)}</small>}
+              {section === "Crosshair" && !both && (
+                <small>
+                  {mod === "valve" ? suitCrosshairSummary(setup.suitCrosshair) : crosshairSummary(setup.crosshair)}
+                </small>
+              )}
               {section === "Display" && <small>Graphics preset</small>}
               {section === "Effects" && <PresetLink profile={setup.profile} onDisplay={() => open("Display")} />}
             </header>
@@ -152,10 +159,18 @@ export function PlaySetupWindow({
                 }}
               />
             )}
-            {section === "Crosshair" && (
+            {section === "Crosshair" && both && <h3 className={css.group}>Counter-Strike 1.6</h3>}
+            {section === "Crosshair" && (both || mod === "cstrike") && (
               <CrosshairPicker
                 crosshair={setup.crosshair}
                 onChange={(crosshair) => setSetup((s) => ({ ...s, crosshair }))}
+              />
+            )}
+            {section === "Crosshair" && both && <h3 className={css.group}>Half-Life</h3>}
+            {section === "Crosshair" && (both || mod === "valve") && (
+              <SuitCrosshairPicker
+                crosshair={setup.suitCrosshair}
+                onChange={(suitCrosshair) => setSetup((s) => ({ ...s, suitCrosshair }))}
               />
             )}
             {section === "Controls" && <ControlSettings mod={mod} setup={setup} setSetup={setSetup} />}

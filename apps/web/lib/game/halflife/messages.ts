@@ -23,6 +23,8 @@ export const decodeSuit = {
   }),
   /** `state` is 0 for a weapon that isn't in hand; clip is -1 for one without a clip. No weapon at all is id 0 or -1. */
   CurWeapon: (r: MessageReader) => ({ state: r.byte(), id: r.char(), clip: r.char() }),
+  /** The view's width in degrees; 0 is the usual. A weapon's zoom narrows it. */
+  SetFOV: (r: MessageReader) => ({ fov: r.byte() }),
   AmmoX: (r: MessageReader) => ({ type: r.byte(), count: r.byte() }),
   AmmoPickup: (r: MessageReader) => ({ type: r.byte(), count: r.byte() }),
   WeapPickup: (r: MessageReader) => ({ id: r.byte() }),

@@ -12,6 +12,8 @@ import { initialSuit } from "@/lib/game/halflife/state";
 import { MatchStore, Store } from "@/lib/game/match/store";
 import { blobUrl, picturesFrom } from "@/lib/game/model/pictures";
 import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
+import { DEFAULT_SUIT_CROSSHAIR } from "@/lib/game/setup/suitCrosshair";
+import { SuitCrosshairRows } from "../setup/SuitCrosshairPicker";
 import { EmoteChoice } from "../emotes/EmoteChoice";
 import css from "../overlay/HudPreview.module.scss";
 import { SuitOverlay } from "./SuitOverlay";
@@ -20,6 +22,7 @@ export function SuitPreview({ initial, content }: { initial: SuitMoment; content
   const [moment, setMoment] = useState(initial);
   const [ready, setReady] = useState(false);
   const [emotes, setEmotes] = useState<EmoteMode | null>("hlffa");
+  const [crosshair, setCrosshair] = useState(DEFAULT_SUIT_CROSSHAIR);
   const link = useMemo((): SuitLink => {
     const read = async (path: string) => {
       const response = await fetch(`${content}/content/files/${path}`);
@@ -60,6 +63,7 @@ export function SuitPreview({ initial, content }: { initial: SuitMoment; content
           </button>
         ))}
       </div>
+      <SuitCrosshairRows crosshair={crosshair} onChange={setCrosshair} />
       <EmoteChoice modes={HLDM_MODES} emotes={emotes} onEmotes={setEmotes} />
       <div className={css.stage}>
         {ready && (
@@ -74,6 +78,7 @@ export function SuitPreview({ initial, content }: { initial: SuitMoment; content
             fps={false}
             onFps={() => {}}
             emotes={emotes}
+            crosshair={crosshair}
           />
         )}
       </div>

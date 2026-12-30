@@ -2,8 +2,8 @@
 
 // Our screens over a running Half-Life, in the hazard suit's amber (design/half-life-hud.html, option C): the dials,
 // weapon strip, clock, kill feed and chat, the scoreboard (Tab), plugin menus, and the admin command bar and vote kick
-// Counter-Strike has (lib/game/match). The game itself still draws the crosshair, where a hit came from, what hurts,
-// and the server's own texts. Which keys are ours is in lib/game/halflife/keys.
+// Counter-Strike has (lib/game/match). The game itself still draws where a hit came from, what hurts, and the server's
+// own texts. Which keys are ours is in lib/game/halflife/keys.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlayerSource } from "@/lib/game/engine/players";
 import type { SuitLink } from "@/lib/game/halflife/attach";
@@ -17,6 +17,7 @@ import { holdScoreButton } from "@/lib/game/match/scoreButton";
 import { closeMenu } from "@/lib/game/match/state";
 import type { Store } from "@/lib/game/match/store";
 import { useMatch, useStore } from "@/lib/game/match/useMatch";
+import type { SuitCrosshair } from "@/lib/game/setup/suitCrosshair";
 import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import { AdminBar } from "../overlay/AdminBar";
 import { AdminHintCard } from "../overlay/AdminHint";
@@ -33,6 +34,7 @@ import { useHudSize } from "../overlay/useHudSize";
 import { useMe } from "../overlay/useMe";
 import { VoteKick } from "../overlay/VoteKick";
 import { CannonRing } from "./SuitCannon";
+import { SuitAim, useOwnCrosshair } from "./SuitAim";
 import { SuitBoard, SuitClock } from "./SuitBoard";
 import { Ammunition, Vitals } from "./SuitDials";
 import { Carrying, FlagLine, FlagSays } from "./SuitFlags";
@@ -57,6 +59,7 @@ type Props = {
   onFps: (on: boolean) => void;
   /** Whose pictures the chat's emoticons show as; null for a player who has them off. */
   emotes: EmoteMode | null;
+  crosshair: SuitCrosshair;
   /** The page's pictures folder, for the next map's. */
   pictures?: string;
 };
@@ -84,10 +87,11 @@ function Watching({ suit, players }: { suit: Store<Suit>; players: PlayerSource 
 }
 
 export function SuitOverlay(props: Props) {
-  const { link, serverName, map, paused, onPause, adminAsk, onResume, fps, onFps, emotes, pictures } = props;
+  const { link, serverName, map, paused, onPause, adminAsk, onResume, fps, onFps, emotes, crosshair, pictures } = props;
   const { store, suit } = link;
   const me = useMe(link);
   useLook(link);
+  useOwnCrosshair(link.command);
   const root = useRef<HTMLDivElement>(null);
   useHudSize(root);
 
@@ -217,6 +221,7 @@ export function SuitOverlay(props: Props) {
             <StatusLine store={store} players={link.players} />
             {alive && <Vitals store={store} suit={suit} />}
           </div>
+          {alive && !scores && <SuitAim suit={suit} settings={crosshair} />}
           {alive && !scores && <CannonRing suit={suit} />}
           {alive && !scores && <Carrying suit={suit} me={me} />}
           {alive && <WeaponStrip suit={suit} pictures={link} />}

@@ -14,12 +14,14 @@ import {
   type MenuItem,
   menuItems,
   type MenuNote,
-  pictureFocus,
+  type MenuPanel,
+  panelFocus,
 } from "@/lib/game/gameMenu";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
 import {
   CheckIcon,
+  CrosshairIcon,
   ExitFullscreenIcon,
   FullscreenIcon,
   LeaveIcon,
@@ -30,7 +32,10 @@ import {
   ShieldIcon,
 } from "../Icons";
 import { BRIGHTNESS, GAMMA, type Picture, showBrightness, showGamma, snap } from "@/lib/game/setup/picture";
+import type { SuitCrosshair } from "@/lib/game/setup/suitCrosshair";
+import { choiceIndex } from "./setup/choiceKeys";
 import { Slider } from "./setup/controls";
+import { SuitCrosshairRows } from "./setup/SuitCrosshairPicker";
 import css from "./GameMenu.module.scss";
 
 /** What a client adds to the menu. */
@@ -65,8 +70,11 @@ type Props = {
   /** The picture as set now; the Picture item is offered with `onPicture`, which changes it in the running game. */
   picture?: Picture;
   onPicture?: (picture: Picture) => void;
+  /** Half-Life's crosshair as set now; the Crosshair item is offered with `onCrosshair`, as the Picture item is. */
+  crosshair?: SuitCrosshair;
+  onCrosshair?: (crosshair: SuitCrosshair) => void;
   /**
-   * Set to a function that goes back from the Picture panel to the tiles and returns true, or returns false when the
+   * Set to a function that goes back from a panel to the tiles and returns true, or returns false when the
    * tiles are showing: the game screen asks it first on Esc.
    */
   back?: MutableRefObject<(() => boolean) | null>;
@@ -76,6 +84,22 @@ type Copy = "idle" | "copied" | "failed";
 const COPY_SHOWN_MS = 2000;
 
 const noStore = () => () => {};
+
+/** What focus stops at: of a radio group only the choice, whose arrow keys move it. */
+const CONTROLS = 'button:not([tabindex="-1"]), a[href], input';
+
+/** Moves the choice of the radio group in focus for its keys. The menu keeps every key from the page, the group's too. */
+function chooseRadio(e: KeyboardEvent): boolean {
+  const group = document.activeElement?.closest('[role="radiogroup"]');
+  if (!group || e.key === "ArrowUp" || e.key === "ArrowDown") return false;
+  const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')];
+  const to = choiceIndex(e.key, radios.indexOf(document.activeElement as HTMLElement), radios.length);
+  if (to === undefined) return false;
+  e.preventDefault();
+  radios[to]?.click();
+  radios[to]?.focus();
+  return true;
+}
 
 /** Whether the admin command bar is ours, without a match to ask. */
 function useAdmin(store: MatchStore | undefined): boolean {
@@ -161,19 +185,22 @@ export function GameMenu({
   live,
   picture,
   onPicture,
+  crosshair,
+  onCrosshair,
   back,
 }: Props) {
   const root = useRef<HTMLElement>(null);
   /** What the menu showed before, for where focus goes. */
-  const showed = useRef<"tiles" | "panel" | null>(null);
+  const showed = useRef<"tiles" | MenuPanel | null>(null);
   const admin = useAdmin(store);
   const [copy, setCopy] = useState<Copy>("idle");
-  const [panel, setPanel] = useState(false);
+  const [panel, setPanel] = useState<MenuPanel | null>(null);
   const panelOpen = useRef(panel);
   panelOpen.current = panel;
   const items = menuItems({
     fullscreen,
     picture: !!picture && !!onPicture,
+    crosshair: !!crosshair && !!onCrosshair,
     admin,
     invite: !!extras.invite,
     quit: !!extras.quit,
@@ -185,7 +212,7 @@ export function GameMenu({
     if (!back) return;
     back.current = () => {
       if (!panelOpen.current) return false;
-      setPanel(false);
+      setPanel(null);
       return true;
     };
     return () => {
@@ -194,10 +221,15 @@ export function GameMenu({
   }, [back]);
 
   useEffect(() => {
-    const now = panel ? "panel" : "tiles";
+    const now = panel ?? "tiles";
     const to = focusOn(showed.current, now);
     showed.current = now;
-    const at = { resume: "[data-resume]", slider: 'input[type="range"]', picture: "[data-picture]" }[to];
+    const at = {
+      resume: "[data-resume]",
+      control: 'input[type="range"], [role="radio"][aria-checked="true"]',
+      picture: '[data-tile="picture"]',
+      crosshair: '[data-tile="crosshair"]',
+    }[to];
     root.current?.querySelector<HTMLElement>(at)?.focus({ preventScroll: true });
   }, [panel]);
 
@@ -212,10 +244,11 @@ export function GameMenu({
         if (!e.repeat) pick.current("admin");
         return;
       }
-      const all = [...(root.current?.querySelectorAll<HTMLElement>("button, a[href], input") ?? [])];
+      if (chooseRadio(e)) return;
+      const all = [...(root.current?.querySelectorAll<HTMLElement>(CONTROLS) ?? [])];
       const at = all.indexOf(document.activeElement as HTMLElement);
       const to = panelOpen.current
-        ? pictureFocus(e.key, e.shiftKey, at, all.length)
+        ? panelFocus(e.key, e.shiftKey, at, all.length)
         : menuFocus(e.key, e.shiftKey, at, all.length);
       if (to === null) return;
       e.preventDefault();
@@ -259,6 +292,7 @@ export function GameMenu({
         keys: note === "holdToLeave" ? "Hold Esc" : fullscreenKeys,
       },
       picture: { icon: <PictureIcon />, label: "Picture", title: "Brightness and gamma" },
+      crosshair: { icon: <CrosshairIcon />, label: "Crosshair", title: "Its shape, colour and size" },
       admin: { icon: <ShieldIcon />, label: "Admin menu", title: "The admin command bar", keys: "F2" },
       invite: {
         icon: copy === "copied" ? <CheckIcon /> : <LinkIcon />,
@@ -274,18 +308,11 @@ export function GameMenu({
         ? () => void invite()
         : item === "quit"
           ? () => extras.quit?.run()
-          : item === "picture"
-            ? () => setPanel(true)
+          : item === "picture" || item === "crosshair"
+            ? () => setPanel(item)
             : () => onPick(item);
     return (
-      <button
-        key={item}
-        type="button"
-        className={css.tile}
-        title={title}
-        onClick={press}
-        data-picture={item === "picture" ? "" : undefined}
-      >
+      <button key={item} type="button" className={css.tile} title={title} onClick={press} data-tile={item}>
         {icon}
         <span>{label}</span>
         {keys && <kbd>{keys}</kbd>}
@@ -293,7 +320,22 @@ export function GameMenu({
     );
   };
 
-  if (panel && picture && onPicture)
+  if (panel === "crosshair" && crosshair && onCrosshair)
+    return (
+      <div className={`glass ${css.cover} ${css.clear} ${css.beside}`}>
+        <section ref={root} className={css.panel} role="dialog" aria-modal="true" aria-label="Crosshair">
+          <h2>Crosshair</h2>
+          <SuitCrosshairRows crosshair={crosshair} onChange={onCrosshair} inPanel />
+          <small>It changes in the game as you pick, and is saved for your next one.</small>
+          <button type="button" className={css.tile} onClick={() => setPanel(null)}>
+            <span>Back</span>
+            <kbd>Esc</kbd>
+          </button>
+        </section>
+      </div>
+    );
+
+  if (panel === "picture" && picture && onPicture)
     return (
       <div className={`glass ${css.cover} ${css.clear}`}>
         <section ref={root} className={css.panel} role="dialog" aria-modal="true" aria-label="Picture">
@@ -319,7 +361,7 @@ export function GameMenu({
             />
           </div>
           <small>Saved for your next game. Some of the change may only show fully on the next map.</small>
-          <button type="button" className={css.tile} onClick={() => setPanel(false)}>
+          <button type="button" className={css.tile} onClick={() => setPanel(null)}>
             <span>Back</span>
             <kbd>Esc</kbd>
           </button>

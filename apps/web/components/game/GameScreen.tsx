@@ -34,10 +34,11 @@ import {
   setPicture,
 } from "@/lib/game/session";
 import { joinSetupFor, sprayPng, type LogoSource } from "@/lib/game/setup/join";
-import { keepFps, keepPicture, type ProfileBook } from "@/lib/game/setup/profileBook";
+import { keepFps, keepPicture, keepSuitCrosshair, type ProfileBook } from "@/lib/game/setup/profileBook";
 import { joinPassword } from "@/lib/game/setup/profiles";
 import { DEFAULT_PICTURE, type Picture } from "@/lib/game/setup/picture";
 import type { PlaySetup } from "@/lib/game/setup/setup";
+import { DEFAULT_SUIT_CROSSHAIR, type SuitCrosshair } from "@/lib/game/setup/suitCrosshair";
 import type { SlotCount, WaitStatus } from "@/lib/game/slotWait";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { openTransport, type BridgeTarget } from "@/lib/game/transport/open";
@@ -199,6 +200,8 @@ export function GameScreen({
   const [fps, setFps] = useState(false);
   const [roulette, setRoulette] = useState(true);
   const [emotes, setEmotes] = useState(true);
+  // Half-Life's crosshair, from the profile's setup at join; the menu's Crosshair panel changes it live.
+  const [suitCrosshair, setSuitCrosshair] = useState<SuitCrosshair>(DEFAULT_SUIT_CROSSHAIR);
   // The player profile playing, which keeps the FPS counter's switch.
   const chosen = useRef<string | undefined>(undefined);
   // Where a match that ends goes back to: read then, long after the join started.
@@ -345,6 +348,7 @@ export function GameScreen({
     setFps(picked.fps);
     setRoulette(picked.roulette);
     setEmotes(picked.emotes);
+    setSuitCrosshair(picked.suitCrosshair);
     setGuns(readGuns(pageStorage(), profile));
     setReady(
       joinSetupFor(picked, {
@@ -484,7 +488,7 @@ export function GameScreen({
     };
   }, [phase.kind]);
 
-  // Esc: in the Picture panel it goes back to the menu's tiles; otherwise it opens or closes the menu.
+  // Esc: in one of the menu's panels it goes back to the menu's tiles; otherwise it opens or closes the menu.
   const toggleMenu = () => {
     if (menuBack.current?.()) return;
     setPaused((p) => !p);
@@ -493,6 +497,11 @@ export function GameScreen({
     setPictureNow(next);
     if (engine.current) setPicture(engine.current, next);
     if (setup && chosen.current !== undefined) keepPicture(setup.book, chosen.current, next);
+  };
+
+  const onSuitCrosshair = (next: SuitCrosshair) => {
+    setSuitCrosshair(next);
+    if (setup && chosen.current !== undefined) keepSuitCrosshair(setup.book, chosen.current, next);
   };
 
   const resume = useCallback(() => {
@@ -580,6 +589,7 @@ export function GameScreen({
             fps={fps}
             onFps={onFps}
             emotes={emotes ? emoteModeOf(server.mode) : null}
+            crosshair={suitCrosshair}
             pictures={pictures}
           />
         )}
@@ -631,6 +641,8 @@ export function GameScreen({
             live={suit && <SuitLive link={suit} />}
             picture={picture}
             onPicture={onPicture}
+            crosshair={suit && suitCrosshair}
+            onCrosshair={onSuitCrosshair}
             back={menuBack}
           />
         )}

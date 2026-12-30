@@ -121,7 +121,8 @@ in the player profile, read back with Zod part by part.
   A picture of the player's own is drawn whole into the same 128 by 128 square. The engine sends only sprays of
   512 bytes to 256 KB (`HPAK_ENTRY_MIN_SIZE`, `HPAK_ENTRY_MAX_SIZE`); the join leaves out one outside them.
 - **Crosshair:** cs16-client's `cl_crosshair_color`, `cl_crosshair_size`, `cl_crosshair_translucent` and
-  `cl_dynamiccrosshair`.
+  `cl_dynamiccrosshair`. Half-Life's is ours (`setup/suitCrosshair.ts`; see [Half-Life's HUD](#half-lifes-hud)), and the
+  game client's launcher, whose profiles play both games, shows both.
 - **Mouse, brightness and frame rate** (`setup/picture.ts`): cs16-client's `sensitivity` (0.5 to 10, Half-Life's 3 to
   start), the engine's `gamma` (1.8 to 3, 3 to start; higher is brighter, and it lifts the dark and middle tones) and `brightness` (0 to 1, 1 to start; by Half-Life's formula a value above 1 gives the same light as 1, so older saved values above 1 read back as 1; the engine's source wasn't checked; it rebuilds the lightmaps once, so it lights the world's
   shadows and not the HUD, and costs nothing per frame), and the frame rate: with the screen (`gl_vsync 1`) or unlimited (see Frame
@@ -635,6 +636,12 @@ bar, vote kick and the map change card. Its state is its own (`state.ts`), as is
   carried, what the server hides, the time left. A client without our functions keeps Half-Life's own HUD.
 - **The clock and the frags to win** need the server to put `mp_timelimit` and `mp_fraglimit` in its info. Xash3D doesn't do
   that itself, so Nostalgia Server does (`ruleCvars`); on other servers the HUD shows neither.
+- **The crosshair** (`crosshair.ts`, `SuitAim.tsx`; `design/half-life-crosshair.html`, option C) is drawn by the page. The
+  game's own are pictures 24 pixels wide, mostly loose dots, with no settings, and the crowbar and what is thrown have none.
+  Ours has each weapon's shape in solid lines, or one shape for all, with a colour, a size, a dark edge and see-through. It
+  follows the weapon in hand (CurWeapon) and its zoom (SetFOV), and shows while the player is alive. The HUD turns the
+  game's off (`crosshair 0`) as it starts; every join turns it back on first, for a client without our functions. The Esc
+  menu's **Crosshair** changes it in the running game.
 - **Instagib's ring** round the crosshair (`cannon.ts`, `SuitCannon.tsx`) closes as the tau cannon gets ready. The mode's
   plugin sends how long that takes (StatusValue slot 139), and the client says what is left (`native/cannon.cpp`). A shot
   shows at once, from the player's own prediction; the server's answer corrects it.

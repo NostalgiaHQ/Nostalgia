@@ -34,6 +34,8 @@ export type Suit = {
   ammo: Readonly<Record<number, number>>;
   /** The weapon in hand, 0 for none. */
   active: number;
+  /** The view's width in degrees, as a zoomed weapon narrows it; 0 is the usual. */
+  fov: number;
   light: { on: boolean; battery: number };
   /** How long the tau cannon takes after a shot, in milliseconds, in a mode of ours that sets it; 0 in the others. */
   reload: number;
@@ -56,6 +58,7 @@ export const initialSuit = (): Suit => ({
   clips: {},
   ammo: {},
   active: 0,
+  fov: 0,
   light: { on: false, battery: 100 },
   reload: 0,
   cannon: null,
@@ -101,6 +104,8 @@ export function applySuit(suit: Suit, message: SuitMessage, now: number): Suit {
       if (active === suit.active && suit.clips[id] === clip) return suit;
       return { ...suit, active, clips: suit.clips[id] === clip ? suit.clips : { ...suit.clips, [id]: clip } };
     }
+    case "SetFOV":
+      return suit.fov === message.data.fov ? suit : { ...suit, fov: message.data.fov };
     case "AmmoX": {
       const { type, count } = message.data;
       return suit.ammo[type] === count ? suit : { ...suit, ammo: { ...suit.ammo, [type]: count } };

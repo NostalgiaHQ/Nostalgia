@@ -80,6 +80,12 @@ export const PictureIcon = (p: P) => (
     <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
   </svg>
 );
+export const CrosshairIcon = (p: P) => (
+  <svg {...base} strokeWidth={2} strokeLinecap="round" {...p}>
+    <circle cx="12" cy="12" r="7" />
+    <path d="M12 2v6M12 16v6M2 12h6M16 12h6" />
+  </svg>
+);
 export const SearchIcon = (p: P) => (
   <svg {...base} strokeWidth={2} strokeLinecap="round" {...p}>
     <circle cx="11" cy="11" r="6" />

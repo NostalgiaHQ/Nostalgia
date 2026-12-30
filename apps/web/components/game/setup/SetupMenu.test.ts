@@ -23,14 +23,9 @@ const menu = (html: string) =>
   [...html.matchAll(/<h3>([^<]*)<\/h3>|<\/svg>([^<]+)<\/button>/g)].map((m) => (m[1] ? `# ${m[1]}` : m[2]));
 
 describe("the setup window's sections", () => {
-  it("are Counter-Strike's alone on the play page, with no heading", () => {
+  it("are one game's alone on the play page, with no heading", () => {
     const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, section: "Profile" }));
     expect(menu(html)).toEqual(["Profile", "Spray", "Crosshair", "Controls", "Display", "Effects"]);
-  });
-
-  it("leave out the crosshair for Half-Life, whose crosshairs are pictures", () => {
-    const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, mod: "valve", section: "Profile" }));
-    expect(menu(html)).toEqual(["Profile", "Spray", "Controls", "Display", "Effects"]);
   });
 
   it("come under each game's name where a profile plays two", () => {

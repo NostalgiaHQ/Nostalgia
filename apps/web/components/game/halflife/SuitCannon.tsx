@@ -1,7 +1,7 @@
 "use client";
 
 // The ring round the crosshair that closes as the tau cannon gets ready again (design/half-life-instagib.html, H3). The
-// game's own crosshair stays under it.
+// crosshair (SuitAim.tsx) stays under it.
 import { useState } from "react";
 import { type Cooldown, timesCannon } from "@/lib/game/halflife/cannon";
 import { HIDE } from "@/lib/game/halflife/client";
