@@ -83,9 +83,9 @@ describe("how the team is doing", () => {
 
 describe("the score", () => {
   it("says who leads and who won", () => {
-    expect(leadOf({ first: 24, second: 32 })).toBe("Blue leads by 8");
-    expect(leadOf({ first: 5, second: 4 })).toBe("Red leads by 1");
-    expect(leadOf({ first: 12, second: 12 })).toBe("Level at 12");
+    expect(leadOf({ first: 24, second: 32, rules: null })).toBe("Blue leads by 8");
+    expect(leadOf({ first: 5, second: 4, rules: null })).toBe("Red leads by 1");
+    expect(leadOf({ first: 12, second: 12, rules: null })).toBe("Level at 12");
     expect([winnerOf({ first: 43, second: 50 }), winnerOf({ first: 7, second: 7 })]).toEqual(["blue", null]);
   });
 

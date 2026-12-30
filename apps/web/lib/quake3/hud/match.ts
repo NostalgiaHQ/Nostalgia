@@ -1,6 +1,7 @@
 // The match as the HUD shows it, from what the engine tells the page: each snapshot of the game, its deaths, the
 // match's settings and the server's lines. Pure, so it is unit tested: every change gives a new state, and a part that
 // didn't change stays the same object, so that only what shows it draws again. Times called `at` are the page's clock.
+import { bothHome, type FlagNews, flagNews, type Flags, flagsIn, isFlagGame, wantsTaker, withTaker } from "./flags";
 import {
   type Cause,
   causeOf,
@@ -8,6 +9,7 @@ import {
   holdableOf,
   type Item,
   itemOf,
+  type Medal,
   plainText,
   type Powerup,
   POWERUPS,
@@ -32,6 +34,10 @@ import {
   type Rules,
   type Said,
   scoreIn,
+  type Side,
+  SIDE_NAMES,
+  SIDES,
+  otherSide,
   words,
 } from "./servertext";
 import { EVENT, MOVE, type Snap } from "./snap";
@@ -47,8 +53,8 @@ export const RESPAWN_MS = 1700;
 const FEED_LINES = 5;
 const CHAT_LINES = 6;
 
-export type Medal = "excellent" | "impressive" | "humiliation";
-const MEDALS: readonly Medal[] = ["humiliation", "excellent", "impressive"];
+/** The rarest first: a card has room for one. */
+const MEDALS: readonly Medal[] = ["capture", "humiliation", "excellent", "impressive", "assist", "defence"];
 
 export type Kill = { id: number; at: number; killer: number | null; victim: number; cause: Cause };
 export type Carried = { weapon: Weapon; ammo: number };
@@ -101,7 +107,7 @@ export type HudState = {
   kills: readonly Kill[];
   card: Card | null;
   /** The player's last death, until they are back. */
-  death: { at: number; killer: number | null; cause: Cause; own: boolean } | null;
+  death: { at: number; killer: number | null; cause: Cause; own: boolean; lost: Side | null } | null;
   pickup: { id: number; at: number; item: Item; count: number } | null;
   notice: { id: number; at: number; text: string } | null;
   chat: readonly Line[];
@@ -115,6 +121,7 @@ export type HudState = {
   returning: readonly Return[];
   /** The player's team, or that of the one they follow, as the server last told it. */
   mates: ReadonlyMap<number, Mate>;
+  flags: Flags;
   /** Kept for the next change. */
   config: ReadonlyMap<number, string>;
   snap: Snap | null;
@@ -156,6 +163,7 @@ export const initialHud = (): HudState => ({
   story: [],
   returning: [],
   mates: new Map(),
+  flags: bothHome,
   config: new Map(),
   snap: null,
   frag: null,
@@ -186,6 +194,8 @@ export function withConfig(state: HudState, index: number, text: string): HudSta
       return { ...next, first: scoreIn(text) };
     case CONFIG.second:
       return { ...next, second: scoreIn(text) };
+    case CONFIG.flags:
+      return { ...next, flags: keep(state.flags, flagsIn(text, state.flags, state.snap?.time ?? null)) };
     case CONFIG.voteEnds:
     case CONFIG.vote:
     case CONFIG.voteYes:
@@ -227,8 +237,10 @@ export function withDeath(state: HudState, means: number, victim: number, by: nu
   if (state.rules?.type === GAME.duel && state.warmup === null && state.played !== null) {
     next.story = [...state.story, { id: kill.id, at: now, seconds: state.played, killer, victim, cause }];
   }
-  if (victim === state.self) next.death = { at: now, killer, cause, own: by === victim };
-  else if (killer === state.self) next.frag = { victim };
+  if (victim === state.self) {
+    // The last snapshot is from before the death, when they still had it.
+    next.death = { at: now, killer, cause, own: by === victim, lost: state.snap?.flag ?? null };
+  } else if (killer === state.self) next.frag = { victim };
   return next;
 }
 
@@ -339,6 +351,10 @@ export function withCommand(state: HudState, line: string, now: number): HudStat
       const said = plainText(text);
       if (said.startsWith("May not switch teams"))
         return withNotice(state, "You can change sides every 5 seconds", now);
+      if (isFlagGame(state.rules)) {
+        const news = flagNews(said, state.players);
+        if (news) return withFlagNews(state, news, now);
+      }
       return / (disconnected|timed out|was kicked)$/i.test(said)
         ? withLine(state, { name: null, text: said }, now)
         : state;
@@ -346,7 +362,7 @@ export function withCommand(state: HudState, line: string, now: number): HudStat
     case "cp":
       return withNotice(state, plainText(text.replaceAll("\n", " ")), now);
     case "scores":
-      return { ...state, rows: readScores(args), stale: false };
+      return withScores(state, readScores(args));
     case "map_restart":
       // The same map from the start: the settings stay, and what happened goes.
       return {
@@ -367,6 +383,20 @@ export function withCommand(state: HudState, line: string, now: number): HudStat
     default:
       return state;
   }
+}
+
+function withFlagNews(state: HudState, { what, flag, by, name }: FlagNews, now: number): HudState {
+  if (what === "got") return { ...state, flags: withTaker(state.flags, flag, by) };
+  // The player's own has the medal's card.
+  return by === state.self ? state : withNotice(state, `${name} scored for ${SIDE_NAMES[otherSide(flag)]}`, now);
+}
+
+function withScores(state: HudState, rows: readonly Row[]): HudState {
+  const flags = SIDES.reduce((known, side) => {
+    const row = rows.find((one) => one.flag === side);
+    return row && known[side].at === "taken" ? withTaker(known, side, row.client) : known;
+  }, state.flags);
+  return { ...state, rows, stale: false, flags: keep(state.flags, flags) };
 }
 
 function withNotice(state: HudState, text: string, now: number): HudState {
@@ -392,13 +422,14 @@ export function rivalOf({ first, second, place, tied, self, phase, rows, players
 
 /**
  * True when the list of players has to be asked for: the server only says the best scores, not whose they are, and in a
- * duel only the list has the order of those who wait.
+ * duel only the list has the order of those who wait. With flags it says who took one before the player came.
  */
-export const wantsScores = (state: HudState): boolean =>
-  state.live &&
-  !isTeamGame(state.rules) &&
-  (state.rules?.type === GAME.duel ? state.stale : rivalOf(state)?.client === null);
+export function wantsScores(state: HudState): boolean {
+  if (!state.live) return false;
+  if (isTeamGame(state.rules)) return wantsTaker(state);
+  return state.rules?.type === GAME.duel ? state.stale : rivalOf(state)?.client === null;
+}
 
-const OURS: readonly number[] = [GAME.freeForAll, GAME.duel, GAME.team];
-/** Whether the mode has a HUD of ours: Capture the Flag keeps the game's own. */
+const OURS: readonly number[] = Object.values(GAME);
+/** Whether the mode has a HUD of ours: every mode a server of ours can run. */
 export const ownHud = ({ live, rules }: HudState): boolean => live && rules !== null && OURS.includes(rules.type);

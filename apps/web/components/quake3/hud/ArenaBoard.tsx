@@ -2,7 +2,7 @@
 // every kill since.
 import { useStore } from "@/lib/shared/useStore";
 import type { HudLink } from "@/lib/quake3/hud/link";
-import type { Medal } from "@/lib/quake3/hud/match";
+import type { Medal } from "@/lib/quake3/hud/names";
 import css from "./Arena.module.scss";
 import { Face } from "./Face";
 import { MedalIcon } from "./icons";

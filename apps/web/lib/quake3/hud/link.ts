@@ -4,7 +4,7 @@ import { Store } from "../../shared/store";
 import { type HudState, initialHud, ownHud, wantsScores, withCommand, withConfig, withDeath, withSnap } from "./match";
 import { openPortraits, type PackFile, pictureUrl, type Portraits } from "./portraits";
 import { isTeamGame } from "./servertext";
-import { EVENT, readSnap } from "./snap";
+import { EVENT, readSnap, type Snap } from "./snap";
 
 /** What our build of ioquake3 tells the page for a HUD. An older one never calls these, and the game keeps its own. */
 export type HudHooks = {
@@ -35,6 +35,10 @@ export const NAMES_MS = 3000;
 export const FLOOD_MS = 1050;
 const ASK = "cmd score";
 const ENTER = "cmd team auto";
+/** What the menu says to change sides, or to watch. */
+const CHOICE = "cmd team ";
+/** How many times the page asks for a team. A server that is full, or has too many on both sides, keeps them watching. */
+const ENTER_TRIES = 5;
 
 export const HUD_COMMANDS = {
   // The team overlay isn't drawn then either, but only with it on does the server tell how the team is doing.
@@ -47,6 +51,8 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
   let ours = false;
   let open = false;
   let entered = false;
+  let tries = 0;
+  let tried = -Infinity;
   let asked = -Infinity;
   let faces: Portraits = async () => null;
 
@@ -62,12 +68,16 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
 
   /**
    * With teams, a server that puts nobody on one leaves them all watching. The player goes to the smaller team when they
-   * join, and never again: later, watching is what they chose.
+   * join, and never again: later, watching is what they chose. The server passes over what comes right after the game's
+   * own commands at the join, so the page asks until they play.
    */
-  function enter(watches: boolean): void {
+  function enter({ spectating, following }: Snap, now: number): void {
     if (entered) return;
-    entered = true;
-    if (watches && isTeamGame(store.get().rules)) run(ENTER);
+    entered = !(spectating || following) || !isTeamGame(store.get().rules) || tries === ENTER_TRIES;
+    if (entered || now - tried < FLOOD_MS) return;
+    tries++;
+    tried = now;
+    run(ENTER);
   }
 
   function ask(now: number): void {
@@ -81,6 +91,7 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
     store,
     portraits: (head) => faces(head),
     say(command) {
+      if (command.startsWith(CHOICE)) entered = true;
       const wait = asked + FLOOD_MS - Date.now();
       if (wait > 0) setTimeout(() => run(command), wait);
       else run(command);
@@ -100,7 +111,7 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
         const now = Date.now();
         store.update((state) => withSnap(state, snap, now));
         choose();
-        enter(snap.spectating);
+        enter(snap, now);
         ask(now);
       },
       onEvent(event, parm, other, other2) {

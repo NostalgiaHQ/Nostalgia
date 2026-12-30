@@ -1,12 +1,23 @@
 // What Team Deathmatch's HUD has of its own (design/quake3-team-hud.html, B Faces by the score): both teams' faces on
 // either side of the score. The player's team is on the left, each with their health and what they hold, and one in
-// trouble has their place on the map under them. A fragged player's face is grey for a moment.
+// trouble has their place on the map under them. A fragged player's face is grey for a moment. Capture the Flag has it too,
+// with its flags (FlagHud.tsx).
 import { type CSSProperties, useState } from "react";
 import { POWERUP_NAMES, WEAPON_NAMES } from "@/lib/quake3/hud/names";
 import { SIDE_NAMES } from "@/lib/quake3/hud/servertext";
-import { conditionOf, deathsIn, DOWN_MS, leadOf, type Member, type Team, troubles } from "@/lib/quake3/hud/team";
+import {
+  conditionOf,
+  deathsIn,
+  DOWN_MS,
+  goalOf,
+  leadOf,
+  type Member,
+  type Team,
+  troubles,
+} from "@/lib/quake3/hud/team";
 import { useWake } from "../../game/overlay/useWake";
 import { Face } from "./Face";
+import { FlagLines } from "./FlagHud";
 import { Icon } from "./icons";
 import { clockText, type Part, useHud, useTeams } from "./read";
 import css from "./Team.module.scss";
@@ -25,6 +36,7 @@ export function TeamTop(part: Part) {
       <Faces link={part.link} team={left} own={own !== null} down={down} />
       <Score link={part.link} left={left} right={right} />
       <Faces link={part.link} team={right} own={false} down={down} />
+      <FlagLines link={part.link} />
       {hurt.length > 0 && <p className={css.trouble}>{hurt.slice(0, 2).join(" · ")}</p>}
     </div>
   );
@@ -74,7 +86,7 @@ function Shape({ name, shape }: Member) {
 
 function Score({ left, right, ...part }: Part & { left: Team; right: Team }) {
   const clock = useHud(part, (s) => s.clock);
-  const frags = useHud(part, (s) => s.rules?.frags ?? 0);
+  const goal = useHud(part, goalOf);
   const timed = useHud(part, (s) => (s.rules?.minutes ?? 0) > 0);
   const warm = useHud(part, (s) => s.warmup !== null);
   return (
@@ -84,7 +96,7 @@ function Score({ left, right, ...part }: Part & { left: Team; right: Team }) {
       </b>
       <div role="timer" aria-label={timed ? "Time left" : "Time played"}>
         <b>{warm ? "Warm-up" : clock === null ? "–:––" : clockText(clock)}</b>
-        {!warm && <small>{frags > 0 ? `first to ${frags}` : timed ? "left" : "played"}</small>}
+        {!warm && <small>{goal > 0 ? `first to ${goal}` : timed ? "left" : "played"}</small>}
       </div>
       <b data-side={right.side} aria-label={`${SIDE_NAMES[right.side]}: ${right.score}`}>
         {right.score}

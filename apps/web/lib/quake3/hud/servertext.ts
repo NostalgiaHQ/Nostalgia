@@ -1,6 +1,6 @@
 // What the server's lines say, as the engine passes them to the page: the match's settings ("config strings"), and
 // commands for the game's code, such as chat and the scores. Pure, so it is unit tested.
-import { plainText, type Powerup, POWERUPS, type Weapon, weaponOf } from "./names";
+import { FLAG_POWERUP, type Medal, plainText, type Powerup, POWERUPS, type Weapon, weaponOf } from "./names";
 
 /** Config strings the HUD reads (bg_public.h, CS_*). -1 is the engine's own: a new map, so everything before is old. */
 export const CONFIG = {
@@ -14,6 +14,8 @@ export const CONFIG = {
   voteYes: 10,
   voteNo: 11,
   started: 21,
+  /** Where both flags are, in Capture the Flag. */
+  flags: 23,
   players: 544,
   /** The names of the map's places, by number. */
   places: 608,
@@ -56,6 +58,8 @@ export type Rules = {
   /** g_gametype. */
   type: number;
   frags: number;
+  /** Flag captures, which end a Capture the Flag instead of frags. */
+  captures: number;
   minutes: number;
   map: string;
   server: string;
@@ -65,6 +69,7 @@ export function readRules(text: string): Rules {
   return {
     type: number(read.get("g_gametype")),
     frags: number(read.get("fraglimit")),
+    captures: number(read.get("capturelimit")),
     minutes: number(read.get("timelimit")),
     map: read.get("mapname") ?? "",
     server: plainText(read.get("sv_hostname") ?? ""),
@@ -129,7 +134,9 @@ export type Row = {
   ping: number;
   minutes: number;
   accuracy: number;
-  medals: { impressive: number; excellent: number; humiliation: number };
+  medals: Readonly<Record<Medal, number>>;
+  /** The flag they have. */
+  flag: Side | null;
 };
 const ROW = 14;
 /** The answer to `score`: every player, the best first. */
@@ -146,7 +153,15 @@ export function readScores(args: readonly string[]): Row[] {
       ping: at[2]!,
       minutes: at[3]!,
       accuracy: at[6]!,
-      medals: { impressive: at[7]!, excellent: at[8]!, humiliation: at[9]! },
+      medals: {
+        impressive: at[7]!,
+        excellent: at[8]!,
+        humiliation: at[9]!,
+        defence: at[10]!,
+        assist: at[11]!,
+        capture: at[13]!,
+      },
+      flag: SIDES.find((_, i) => at[5]! & (1 << (FLAG_POWERUP + i))) ?? null,
     });
   }
   return rows;

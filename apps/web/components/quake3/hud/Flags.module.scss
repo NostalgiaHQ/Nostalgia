@@ -1,0 +1,74 @@
+// Capture the Flag's own parts of the HUD (design/quake3-ctf-hud.html, B In words). A flag has its team's colour.
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+.lines li,
+.held {
+  @each $side, $colour in $fills {
+    &[data-flag="#{$side}"] {
+      --flag: #{$colour};
+    }
+  }
+}
+
+// In the grid of the teams' row (Team.module.scss), under the score.
+.lines {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: hud(3);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: hud(8);
+    padding: hud(4) hud(13) hud(4) hud(9);
+    border-inline-start: hud(4) solid var(--flag);
+    background: rgb(8 9 12 / 66%);
+    font-size: hud(16);
+  }
+
+  svg {
+    inline-size: hud(20);
+    block-size: hud(20);
+    color: var(--flag);
+  }
+
+  b {
+    font-weight: 800;
+  }
+}
+
+.held {
+  display: grid;
+  justify-items: center;
+  gap: hud(8);
+
+  p {
+    padding: hud(4) hud(13);
+    background: rgb(8 9 12 / 60%);
+    font-size: hud(17);
+    white-space: nowrap;
+  }
+
+  svg {
+    inline-size: hud(46);
+    block-size: hud(46);
+    color: var(--flag);
+    filter: drop-shadow(0 0 hud(2) #000);
+  }
+
+  // Red over a red map would be lost without an edge.
+  path {
+    stroke: #fff;
+    stroke-width: 1.3;
+    paint-order: stroke;
+  }
+}
+
+@container (max-width: 560px) {
+  .lines li,
+  .held p {
+    font-size: hud(14);
+  }
+}

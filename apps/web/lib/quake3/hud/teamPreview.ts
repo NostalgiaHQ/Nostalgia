@@ -22,7 +22,7 @@ export const isTeamMoment = (value: unknown): value is TeamMoment =>
   typeof value === "string" && Object.hasOwn(TEAM_MOMENTS, value);
 
 /** 6:42 before the end of a match of 15 minutes. */
-const TIME = 15 * 60_000 - 402_000;
+export const TEAM_TIME = 15 * 60_000 - 402_000;
 const MOD = { rocket: 6, plasma: 8, railgun: 10, lightning: 11 };
 const PLACES = ["", "Red Armor", "Quad", "Upper Hallway", "Rocket Launcher Room"];
 const RED = 1;
@@ -85,13 +85,13 @@ export function teamMatch(now: number, { red = 24, blue = 31, people = PEOPLE, s
   let state = config.reduce((made, [index, text]) => withConfig(made, index, text), initialHud());
   state = withCommand(state, `scores ${SCORES.length} ${red} ${blue} ${SCORES.join(" ")}`, now);
   state = withCommand(state, team(...WELL), now);
-  return withSnap(state, readSnap(numbers({ time: TIME, team: BLUE, ...snap }))!, now);
+  return withSnap(state, readSnap(numbers({ time: TEAM_TIME, team: BLUE, ...snap }))!, now);
 }
 
 export function previewTeam(moment: TeamMoment, now: number): HudState {
   const start = teamMatch(now);
   const snap = (state: HudState, given: Numbers) =>
-    withSnap(state, readSnap(numbers({ time: TIME + 25, team: BLUE, ...given }))!, now);
+    withSnap(state, readSnap(numbers({ time: TEAM_TIME + 25, team: BLUE, ...given }))!, now);
   const kill = (state: HudState, means: number, victim: number, by: number) => withDeath(state, means, victim, by, now);
   switch (moment) {
     case "play":

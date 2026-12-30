@@ -2,7 +2,7 @@
 // side, how the player's teammates are doing, and which team leads. Pure, so it is unit tested.
 import type { HudState, Kill } from "./match";
 import { plainText, type Powerup, type Weapon } from "./names";
-import { CONFIG, otherSide, type Side, SIDE_NAMES, SIDES } from "./servertext";
+import { CONFIG, GAME, otherSide, type Side, SIDE_NAMES, SIDES } from "./servertext";
 
 /** Below this much health a teammate is in trouble, and the HUD says where. */
 const TROUBLE = 35;
@@ -29,6 +29,10 @@ export const ownSide = (state: HudState): Side | null => state.players.get(viewe
 
 const placeOf = (config: HudState["config"], place: number): string =>
   place > 0 ? plainText(config.get(CONFIG.places + place) ?? "") : "";
+
+/** Where the player's teammate is, by name; "" when it isn't known. */
+export const mateAt = ({ mates, config }: Pick<HudState, "mates" | "config">, client: number): string =>
+  placeOf(config, mates.get(client)?.place ?? 0);
 
 /** The player's own team is on the left, without the player: the rest of the picture is about them. */
 export function teamsOf(state: HudState): Teams {
@@ -81,11 +85,17 @@ export function troubles({ left, own }: Teams): string[] {
 export const deathsIn = (kills: readonly Kill[]): Map<number, number> =>
   new Map(kills.map(({ victim, at }) => [victim, at]));
 
-/** How the match stands, for the card of a frag. */
-export function leadOf(state: Pick<HudState, "first" | "second">): string {
+/** What ends the match: frags, or captures in Capture the Flag; 0 without a limit. */
+export const goalOf = ({ rules }: Pick<HudState, "rules">): number =>
+  (rules?.type === GAME.flags ? rules.captures : rules?.frags) ?? 0;
+
+/** How the match stands, for the card of a frag. A few captures are told as a score, and many frags as a lead. */
+export function leadOf(state: Pick<HudState, "first" | "second" | "rules">): string {
   const [red, blue] = SIDES.map((side) => scoreOf(state, side)) as [number, number];
   if (red === blue) return `Level at ${red}`;
-  return `${SIDE_NAMES[red > blue ? "red" : "blue"]} leads by ${Math.abs(red - blue)}`;
+  const leads = `${SIDE_NAMES[red > blue ? "red" : "blue"]} leads`;
+  if (state.rules?.type === GAME.flags) return `${leads} ${Math.max(red, blue)} to ${Math.min(red, blue)}`;
+  return `${leads} by ${Math.abs(red - blue)}`;
 }
 
 /** Who won, or null for a tie. */

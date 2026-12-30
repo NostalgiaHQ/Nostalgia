@@ -1,7 +1,7 @@
 // Tournament's scoreboard: the two of them side by side, the whole match line with every frag's weapon, and who is next.
 import type { ReactNode } from "react";
 import { queueOf } from "@/lib/quake3/hud/duel";
-import type { Medal } from "@/lib/quake3/hud/match";
+import type { Medal } from "@/lib/quake3/hud/names";
 import type { Row } from "@/lib/quake3/hud/servertext";
 import css from "./Duel.module.scss";
 import { MatchLine } from "./DuelHud";

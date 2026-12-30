@@ -2,7 +2,8 @@
 
 // Our HUD over Quake III Arena's Free for All (design/quake3-hud.html: B Arena, kills as icons, the frag's card under
 // the crosshair), Tournament (design/quake3-duel-hud.html: B2 On the edge, in DuelHud.tsx) and Team Deathmatch
-// (design/quake3-team-hud.html: B Faces by the score, in TeamHud.tsx), in place of the game's own. Health, weapon and
+// (design/quake3-team-hud.html: B Faces by the score, in TeamHud.tsx), which Capture the Flag builds on
+// (design/quake3-ctf-hud.html: B In words, in FlagHud.tsx), in place of the game's own. Health, weapon and
 // armour are together at the bottom, every weapon at the left, the race with the best other player at the top. It reads the match from the session (lib/quake3/hud) and only
 // what changed draws again. Tab holds the scoreboard open and T says something.
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
@@ -19,6 +20,7 @@ import { ArenaBoard } from "./ArenaBoard";
 import { DuelBoard } from "./DuelBoard";
 import { Countdown, COUNTDOWN_S, DuelStanding, DuelTop, DuelWatching, NoOpponent, Returning } from "./DuelHud";
 import { Face } from "./Face";
+import { HeldFlag } from "./FlagHud";
 import { Icon, MEDAL_NAMES, MedalIcon } from "./icons";
 import { TeamBoard } from "./TeamBoard";
 import { TeamStanding, TeamTop, TeamWatching } from "./TeamHud";
@@ -127,6 +129,7 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
           <div className={css.low}>
             <Pickup link={link} />
             <Carries link={link} />
+            <HeldFlag link={link} />
             <Deck link={link} />
           </div>
         </>
@@ -137,6 +140,7 @@ export function ArenaHud({ link, paused, weaponList, corner, onTyping, onResume 
           {follows && weaponList && <Rack link={link} />}
           <div className={css.low}>
             {duel ? <DuelWatching link={link} /> : <TeamWatching link={link} />}
+            {follows && <HeldFlag link={link} />}
             {follows && <Deck link={link} />}
           </div>
         </>
@@ -353,7 +357,7 @@ function Card({ children, ...part }: Part & { children: ReactNode }) {
     <div key={card.id} className={css.card} role="status">
       {card.medal ? <MedalIcon medal={card.medal} /> : <Icon name="skull" />}
       <p>
-        <b>{card.victim ?? medal}</b>
+        <b>{card.victim ?? (card.medal === "capture" ? "You scored!" : medal)}</b>
         <span>
           {card.victim && medal && `${medal}! `}
           {children ?? standing}
@@ -385,9 +389,10 @@ function Death(part: Part) {
             ownDeath(death?.cause ?? "skull", death?.own ?? false)
           )}
         </b>
-        {death && how && (
+        {death && (how || death.lost) && (
           <p>
-            <Icon name={death.cause} /> {how}
+            {how && <Icon name={death.cause} />}
+            {[how, death.lost && `You lost the ${death.lost} flag`].filter(Boolean).join(". ")}
           </p>
         )}
       </div>

@@ -1,6 +1,9 @@
 // The numbers our build of ioquake3 gives the page with each snapshot from the server (code/client/cl_web.c there).
 // Pure, so it is unit tested.
 
+import { FLAG_POWERUP, type Medal } from "./names";
+import { type Side, SIDES } from "./servertext";
+
 /** The layout this page reads. Another engine's numbers are left alone, and the game keeps its own HUD. */
 export const SNAP_VERSION = 1;
 const HEADER = 16;
@@ -43,7 +46,9 @@ export type Snap = {
   /** From 1. */
   place: number;
   tied: boolean;
-  medals: { impressive: number; excellent: number; humiliation: number };
+  medals: Readonly<Record<Medal, number>>;
+  /** The flag they have, in Capture the Flag. */
+  flag: Side | null;
   /** When each power-up runs out on the server's clock, by its number; 0 without it. */
   powerups: readonly number[];
   /** Shots left by weapon number; -1 where they never run out. */
@@ -82,7 +87,15 @@ export function readSnap(values: Int32Array): Snap | null {
     score: kept[0]!,
     place: (kept[2]! & ~TIED) + 1,
     tied: (kept[2]! & TIED) !== 0,
-    medals: { impressive: kept[9]!, excellent: kept[10]!, humiliation: kept[13]! },
+    medals: {
+      impressive: kept[9]!,
+      excellent: kept[10]!,
+      defence: kept[11]!,
+      assist: kept[12]!,
+      humiliation: kept[13]!,
+      capture: kept[14]!,
+    },
+    flag: SIDES.find((_, i) => powerups[FLAG_POWERUP + i]! > 0) ?? null,
     powerups,
     ammo,
   };

@@ -154,7 +154,8 @@ describe("the server's lines", () => {
       ping: 24,
       minutes: 9,
       accuracy: 41,
-      medals: { impressive: 1, excellent: 2, humiliation: 0 },
+      medals: { impressive: 1, excellent: 2, humiliation: 0, defence: 0, assist: 0, capture: 0 },
+      flag: null,
     });
     expect(readScores(args.slice(0, 20))).toHaveLength(1);
   });
@@ -212,9 +213,9 @@ describe("the clock", () => {
   });
 });
 
-it("is for Free for All only", () => {
+it("is for the modes a server of ours can run, not the mission pack's", () => {
   expect(ownHud(match(NOW))).toBe(true);
-  expect(ownHud(withConfig(match(NOW), CONFIG.rules, "\\g_gametype\\4"))).toBe(false);
+  expect(ownHud(withConfig(match(NOW), CONFIG.rules, "\\g_gametype\\5"))).toBe(false);
 });
 
 it.each(Object.keys(ARENA_MOMENTS) as ArenaMoment[])("previews %s", (moment) => {

@@ -3,11 +3,6 @@
 @use "../../game/overlay/kit" as *;
 @use "parts" as *;
 
-$fills: (
-  "red": #ff4a38,
-  "blue": #3f9bff,
-);
-
 .said {
   position: absolute;
   inline-size: 1px;
@@ -268,6 +263,15 @@ $fills: (
 
   // Medals and accuracy leave the room to the names.
   .board :is(th, td):is(:nth-child(3), :nth-child(4)) {
+    display: none;
+  }
+
+  // Captures are what a Capture the Flag is won with, so they stay.
+  .board[data-flags] :is(th, td):nth-child(3) {
+    display: table-cell;
+  }
+
+  .board[data-flags] :is(th, td):nth-child(5) {
     display: none;
   }
 }

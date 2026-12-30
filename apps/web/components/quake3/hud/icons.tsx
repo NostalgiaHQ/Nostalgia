@@ -1,10 +1,9 @@
 // The HUD's own drawings, in the colours Quake III Arena gives its weapons (Arena.module.scss, by `data-kind`): weapons,
 // what else kills, items and medals.
-import type { Medal } from "@/lib/quake3/hud/match";
-import type { Cause, ItemKind } from "@/lib/quake3/hud/names";
+import type { Cause, ItemKind, Medal } from "@/lib/quake3/hud/names";
 import css from "./Arena.module.scss";
 
-export type IconName = Cause | ItemKind;
+export type IconName = Cause | ItemKind | "flag" | "assist";
 
 const SHAPES: Readonly<Record<IconName, string>> = {
   gauntlet:
@@ -36,6 +35,8 @@ const SHAPES: Readonly<Record<IconName, string>> = {
   regeneration: "M12 2h8v10h10v8H20v10h-8V20H2v-8h10zm2.5 2.5v10h-10v3h10v10h3v-10h10v-3h-10v-10z",
   flight: "M16 3l5 9 10-3-7 10 2 10-10-6-10 6 2-10L1 9l10 3z",
   teleporter: "M16 1a15 15 0 1 1 0 30 15 15 0 0 1 0-30zm0 4a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3 6 8h-4v8h-4v-8h-4z",
+  flag: "M5 2h3v28H5zM9.5 4q5.5-3 10.5 0t10 0v13q-5 3-10 0t-10.5 0z",
+  assist: "M1 16 12 6v6h8V6l11 10-11 10v-6h-8v6z",
   medkit: "M10 6V2h12v4h8v22H2V6zm3 0h6V5h-6zm0 5v4H9v5h4v4h6v-4h4v-5h-4v-4z",
 };
 
@@ -59,11 +60,17 @@ export const MEDAL_NAMES: Readonly<Record<Medal, string>> = {
   excellent: "Excellent",
   impressive: "Impressive",
   humiliation: "Humiliation",
+  capture: "Capture",
+  assist: "Assist",
+  defence: "Defence",
 };
 const MEDAL_SHAPES: Readonly<Record<Medal, IconName>> = {
   excellent: "skull",
   impressive: "railgun",
   humiliation: "gauntlet",
+  capture: "flag",
+  assist: "assist",
+  defence: "armour",
 };
 const LEAVES = [40, 65, 90, 115, 140].flatMap((angle) => [180 + angle, 180 - angle]);
 

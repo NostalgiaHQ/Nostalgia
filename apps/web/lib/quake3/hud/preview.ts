@@ -35,7 +35,11 @@ export type Numbers = {
   impressive?: number;
   excellent?: number;
   humiliation?: number;
+  captures?: number;
+  defence?: number;
   quad?: number;
+  redFlag?: boolean;
+  blueFlag?: boolean;
   ammo?: Readonly<Record<number, number>>;
   /** Items picked up since the start, of which the engine tells the last two. */
   pickups?: readonly number[];
@@ -55,7 +59,12 @@ export function numbers(given: Numbers = {}): Int32Array {
   values.set([given.score ?? 12, 0, given.rank ?? 1, given.team ?? 0], 32);
   values.set([given.impressive ?? 1, given.excellent ?? 2], 41);
   values[45] = given.humiliation ?? 0;
+  values[43] = given.defence ?? 0;
+  values[46] = given.captures ?? 0;
   values[49] = given.quad ?? 0;
+  // One who has a flag has it without end.
+  values[55] = given.redFlag ? 0x7fffffff : 0;
+  values[56] = given.blueFlag ? 0x7fffffff : 0;
   for (const [id, shots] of Object.entries({ 1: -1, 2: 88, 3: 12, 5: 18, 7: 9, ...given.ammo }))
     values[64 + Number(id)] = shots;
   return values;
