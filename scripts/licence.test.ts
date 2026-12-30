@@ -20,13 +20,14 @@ describe("the licence", () => {
     expect(JSON.parse(read(file)).license).toBe("AGPL-3.0-only");
   });
 
-  it.each(["AGENTS.md", "README.md", ".github/copilot-instructions.md"])(
-    "comes with the request to agents in %s",
-    (file) => {
-      expect(read(file)).toContain("AGPL-3.0-only");
-      expect(read(file).replace(/\s+/g, " ")).toMatch(/not to (carry|copy)|don't copy/);
-    },
-  );
+  it("is named in the README", () => {
+    expect(read("README.md")).toContain("AGPL-3.0-only");
+  });
+
+  it.each(["AGENTS.md", ".github/copilot-instructions.md"])("comes with the request to agents in %s", (file) => {
+    expect(read(file)).toContain("AGPL-3.0-only");
+    expect(read(file).replace(/\s+/g, " ")).toMatch(/not to (carry|copy)|don't copy/);
+  });
 
   it("reaches the agents that read a file of their own", () => {
     for (const file of ["CLAUDE.md", "GEMINI.md"]) expect(read(file)).toContain("@AGENTS.md");
