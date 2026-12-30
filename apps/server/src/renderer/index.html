@@ -42,6 +42,7 @@
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 21h16"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+    <symbol id="i-down-small" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 4-8 8 8 8"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V6m-6 6 6-6 6 6M4 3h16"/></symbol>
     <symbol id="i-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13"/><path d="M15 5V3H3v12h2M14.5 11.5v6M11.5 14.5h6"/></symbol>
@@ -55,7 +56,8 @@
   <div class="page">
     <header class="titlebar">
       <!-- shared:brand -->
-      <span class="logo"><span class="festive-host" id="brandMark"><img src="mark.svg" width="26" height="26" alt=""></span><span class="brand">Nostalgia <span>Server</span></span></span>
+      <span class="logo"><span class="festive-host" id="brandMark"><img src="mark.svg" width="26" height="26" alt=""></span><button class="brand" type="button" popovertarget="siteMenu" title="Nostalgia on the web">Nostalgia <span>Server</span><svg><use href="#i-down-small"/></svg></button></span>
+      <nav class="menu site-menu" id="siteMenu" popover aria-label="Nostalgia on the web"></nav>
       <!-- /shared:brand -->
       <button class="round" id="bell" type="button" aria-haspopup="dialog" aria-label="Updates and what's new"><svg><use href="#i-bell"/></svg></button>
       <button class="round" id="openApp" type="button" aria-haspopup="dialog" aria-label="App settings" title="App settings"><svg><use href="#i-sliders"/></svg></button>

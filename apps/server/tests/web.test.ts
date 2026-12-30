@@ -365,6 +365,11 @@ for (const target of ['docker', 'desktop'] as const)
       assert.match(page, /name="viewport" content="width=device-width/)
       assert.match(page, /<link rel="icon"/)
     }
+    // The name in the title bar opens the menu to the website, which site-menu.ts fills.
+    assert.match(
+      page,
+      /<button class="brand"[^>]* popovertarget="siteMenu"[\s\S]*<nav class="menu site-menu" id="siteMenu" popover/
+    )
     const ids = [...page.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id!)
     assert.deepEqual(
       ids.filter((id, at) => ids.indexOf(id) !== at),

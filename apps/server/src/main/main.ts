@@ -3,7 +3,8 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, type IpcMainInvokeEvent, shell } from 'electron'
-import { repositoryLink } from '../../../../packages/protocol/src/releases.ts'
+import { REPOSITORY, repositoryLink } from '../../../../packages/protocol/src/releases.ts'
+import { websiteLink } from '../../../../packages/protocol/src/website.ts'
 import { type DesktopUpload, type FleetCall, type ServerCall, serverTopics } from '../shared/desktop.ts'
 import { GAMES } from '../shared/games.ts'
 import { channels, fleetChannels } from '../shared/types.ts'
@@ -182,9 +183,9 @@ async function open() {
     }
   })
   // The window opens no windows of its own. What's new links to Nostalgia's releases, pull requests and installers on
-  // GitHub: those, and nothing else, open in the browser.
+  // GitHub, and the logo's menu to the website and the repository: those, and nothing else, open in the browser.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    const link = repositoryLink(url)
+    const link = url === REPOSITORY ? url : (repositoryLink(url) ?? websiteLink(url))
     if (link) void shell.openExternal(link)
     return { action: 'deny' }
   })

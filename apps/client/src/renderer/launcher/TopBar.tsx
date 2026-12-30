@@ -1,10 +1,12 @@
-// The launcher's top bar: Nostalgia's name, who's playing, and the way to updates, the game files and the settings.
+// The launcher's top bar: Nostalgia's name with its menu to the website, who's playing, and the way to updates, the game
+// files and the settings.
 import { LogoIcon } from "@/components/Icons";
 import { ProfileAvatar } from "@/components/game/setup/ProfileAvatar";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import type { ClientUpdates } from "../../shared/api";
-import { FolderIcon, SlidersIcon } from "./Icons";
+import { ChevronIcon, FolderIcon, SlidersIcon } from "./Icons";
 import css from "./Launcher.module.scss";
+import { SiteMenu } from "./SiteMenu";
 import { VersionButton } from "./Updates";
 
 type Props = {
@@ -19,10 +21,12 @@ type Props = {
 export function TopBar({ version, updates, onUpdates, onFiles, me }: Props) {
   return (
     <header className={css.top}>
-      <span className={css.brand}>
+      <button type="button" className={css.brand} popoverTarget="site-menu" title="Nostalgia on the web">
         <LogoIcon />
         Nostalgia
-      </span>
+        <ChevronIcon />
+      </button>
+      <SiteMenu id="site-menu" />
       {updates ? <VersionButton view={updates} onOpen={onUpdates} /> : <span className={css.version}>{version}</span>}
       {me && (
         <button type="button" className={css.me} title="Switch profile" onClick={me.onSwitch}>
