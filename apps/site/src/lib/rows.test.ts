@@ -56,7 +56,7 @@ describe("a row of the Servers page", () => {
   it("marks a server with a password, and has its button ask for it", () => {
     const locked = row({ locked: true });
     expect(locked).toContain("Password</span>");
-    expect(locked).toMatch(/password<\/span><span class="sr-only"> on Friday Night/);
+    expect(locked).toMatch(/Enter password<span class="sr-only"> on Friday Night/);
     expect(locked).not.toContain(">Play<");
     expect(row()).not.toMatch(/password/i);
     const playing = panel([server({ locked: true })], "all");

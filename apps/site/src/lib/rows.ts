@@ -42,7 +42,7 @@ export const LOCK: Html = markup`<svg class="srv-lock" viewBox="0 0 24 24" aria-
 
 /** What the button to a server says: one with a password asks for it first. */
 export const playWords = ({ locked }: Pick<Server, "locked">): Html =>
-  locked ? markup`${LOCK}<span><span class="srv-enter">Enter </span>password</span>` : markup`Play`;
+  locked ? markup`${LOCK}Enter password` : markup`Play`;
 
 function playLink(server: Server, className: string): Html {
   return markup`<a class="${className}" href="${webLink(server.address, server.game)}" rel="nofollow">${playWords(server)}<span class="sr-only"> on ${server.name}</span></a>`;

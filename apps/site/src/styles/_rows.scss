@@ -96,7 +96,6 @@ button.srv-country {
   stroke-width: 2;
 }
 
-// On a phone the button says it alone.
 .srv-locked {
   display: inline-flex;
   align-items: center;
@@ -108,10 +107,6 @@ button.srv-country {
   color: var(--text);
   font-size: 12.5px;
   font-weight: 600;
-
-  @include narrow {
-    display: none;
-  }
 }
 
 .srv-map {
@@ -256,6 +251,7 @@ button.srv-country {
 // The same width with the menu's arrow or without, so the columns of the games' tables line up.
 .button.srv-button {
   min-width: 88px;
+  white-space: nowrap;
 
   svg {
     width: 11px;
@@ -332,22 +328,18 @@ button.srv-country {
     grid-area: players;
   }
 
+  // "Enter password" is wider than the map above it, and has room on its left.
   .srv-play {
     grid-area: play;
+    justify-self: end;
+    width: max-content;
+    min-width: 100%;
   }
 
   .button.srv-button {
     width: 100%;
     padding-inline: 8px;
     text-transform: none;
-  }
-
-  .srv-enter {
-    display: none;
-
-    & + * {
-      text-transform: capitalize;
-    }
   }
 }
 
