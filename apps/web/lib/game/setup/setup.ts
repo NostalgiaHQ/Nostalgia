@@ -10,13 +10,17 @@ import { CUSTOM_START, Graphics, graphicsCommands, PROFILE_NAMES, PROFILES, type
 import { DEFAULT_HANDS, Hands, handsCommands } from "./hands";
 import { DEFAULT_PICTURE, mouseCommands, Picture, pictureCommands, SENSITIVITY, Sensitivity } from "./picture";
 import { DEFAULT_SPRAY, Spray } from "./spray";
+import { DEFAULT_SUIT_CROSSHAIR, SuitCrosshair } from "./suitCrosshair";
 
 export type PlaySetup = {
   name: string;
   /** Public scoreboard flag. Automatic country lookup by default. */
   flag: string;
   spray: Spray;
+  /** Counter-Strike's. */
   crosshair: Crosshair;
+  /** Half-Life's (suitCrosshair.ts). */
+  suitCrosshair: SuitCrosshair;
   profile: Profile;
   /** The settings in use: a profile's, or the player's own. */
   graphics: Graphics;
@@ -42,6 +46,7 @@ export function defaultSetup(name: string): PlaySetup {
     flag: "auto",
     spray: DEFAULT_SPRAY,
     crosshair: DEFAULT_CROSSHAIR,
+    suitCrosshair: DEFAULT_SUIT_CROSSHAIR,
     profile: "recommended",
     graphics: { ...PROFILES.recommended },
     custom: { ...CUSTOM_START },
@@ -59,6 +64,7 @@ const Stored = z.object({
   flag: FlagChoice.optional().catch(undefined),
   spray: Spray.optional().catch(undefined),
   crosshair: Crosshair.optional().catch(undefined),
+  suitCrosshair: SuitCrosshair.optional().catch(undefined),
   profile: z.enum(PROFILE_NAMES).optional().catch(undefined),
   custom: Graphics.optional().catch(undefined),
   fps: z.boolean().optional().catch(undefined),
@@ -75,6 +81,7 @@ export type StoredSetup = Pick<
   | "flag"
   | "spray"
   | "crosshair"
+  | "suitCrosshair"
   | "profile"
   | "custom"
   | "fps"
@@ -89,6 +96,7 @@ export function storedSetup({
   flag,
   spray,
   crosshair,
+  suitCrosshair,
   profile,
   custom,
   fps,
@@ -98,7 +106,7 @@ export function storedSetup({
   picture,
   hands,
 }: PlaySetup): StoredSetup {
-  return { flag, spray, crosshair, profile, custom, fps, roulette, emotes, sensitivity, picture, hands };
+  return { flag, spray, crosshair, suitCrosshair, profile, custom, fps, roulette, emotes, sensitivity, picture, hands };
 }
 
 /** A kept setup read back part by part (a part it can't read gets its default), with `name`. */
@@ -114,6 +122,7 @@ export function parseSetup(raw: unknown, name: string): PlaySetup {
     flag: kept.flag ?? fallback.flag,
     spray: kept.spray ?? fallback.spray,
     crosshair: kept.crosshair ?? fallback.crosshair,
+    suitCrosshair: kept.suitCrosshair ?? fallback.suitCrosshair,
     profile,
     graphics: profile === "custom" ? { ...custom } : { ...PROFILES[profile] },
     custom,
@@ -177,8 +186,8 @@ export function nameProblem(name: string): string | undefined {
 export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: GameMod = "cstrike"): string[] {
   const cstrike = mod === "cstrike";
   return [
-    // Half-Life's crosshairs are pictures, one for each weapon.
-    ...(cstrike ? crosshairCommands(setup.crosshair) : []),
+    // Our HUD draws Half-Life's and turns the game's own off as it starts; the engine keeps that between visits.
+    ...(cstrike ? crosshairCommands(setup.crosshair) : ["crosshair 1"]),
     ...graphicsCommands(setup.graphics, mod),
     ...pictureCommands(setup.picture),
     ...mouseCommands(setup.sensitivity),

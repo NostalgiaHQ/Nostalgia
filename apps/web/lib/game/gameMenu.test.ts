@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SPEC } from "./engine/spectator";
-import { escapeIn, focusOn, leftBy, matchLine, menuFocus, menuItems, menuNote, pictureFocus } from "./gameMenu";
+import { escapeIn, focusOn, leftBy, matchLine, menuFocus, menuItems, menuNote, panelFocus } from "./gameMenu";
 import { initialState } from "./match/state";
 
 describe("the Esc menu's items", () => {
-  const plain = { fullscreen: false, picture: false, admin: false, invite: false, quit: false };
+  const plain = { fullscreen: false, picture: false, crosshair: false, admin: false, invite: false, quit: false };
 
   it("always has Resume first and Leave server", () => {
     expect(menuItems(plain)).toEqual(["resume", "fullscreen", "leave"]);
@@ -19,15 +19,9 @@ describe("the Esc menu's items", () => {
   });
 
   it("adds the admin bar for admins, the invite link where the client has one, and Quit in the app, in order", () => {
-    expect(menuItems({ fullscreen: false, picture: true, admin: true, invite: true, quit: true })).toEqual([
-      "resume",
-      "fullscreen",
-      "picture",
-      "admin",
-      "invite",
-      "leave",
-      "quit",
-    ]);
+    expect(
+      menuItems({ fullscreen: false, picture: true, crosshair: false, admin: true, invite: true, quit: true }),
+    ).toEqual(["resume", "fullscreen", "picture", "admin", "invite", "leave", "quit"]);
     expect(menuItems({ ...plain, invite: true })).toEqual(["resume", "fullscreen", "invite", "leave"]);
   });
 });
@@ -121,7 +115,7 @@ describe("the Esc menu's live line", () => {
 });
 
 describe("the Picture item", () => {
-  const plain = { fullscreen: false, picture: false, admin: false, invite: false, quit: false };
+  const plain = { fullscreen: false, picture: false, crosshair: false, admin: false, invite: false, quit: false };
   it("comes after full screen and before the admin bar, only when the game runs", () => {
     expect(menuItems({ ...plain, picture: true })).toEqual(["resume", "fullscreen", "picture", "leave"]);
     expect(menuItems({ ...plain, picture: true, admin: true })).toEqual([
@@ -134,18 +128,26 @@ describe("the Picture item", () => {
   });
 });
 
-describe("keys in the Picture panel", () => {
+describe("the Crosshair item", () => {
+  it("comes after the picture, in a game whose crosshair our HUD draws", () => {
+    const now = { fullscreen: null, picture: true, crosshair: true, admin: true, invite: false, quit: false };
+    expect(menuItems(now)).toEqual(["resume", "picture", "crosshair", "admin", "leave"]);
+    expect(menuItems({ ...now, crosshair: false })).not.toContain("crosshair");
+  });
+});
+
+describe("keys in a panel", () => {
   it("moves between the controls with Up, Down and Tab, round the ends", () => {
-    expect(pictureFocus("ArrowDown", false, 0, 3)).toBe(1);
-    expect(pictureFocus("ArrowDown", false, 2, 3)).toBe(0);
-    expect(pictureFocus("ArrowUp", false, 0, 3)).toBe(2);
-    expect(pictureFocus("Tab", false, 2, 3)).toBe(0);
-    expect(pictureFocus("Tab", true, 0, 3)).toBe(2);
+    expect(panelFocus("ArrowDown", false, 0, 3)).toBe(1);
+    expect(panelFocus("ArrowDown", false, 2, 3)).toBe(0);
+    expect(panelFocus("ArrowUp", false, 0, 3)).toBe(2);
+    expect(panelFocus("Tab", false, 2, 3)).toBe(0);
+    expect(panelFocus("Tab", true, 0, 3)).toBe(2);
   });
 
-  it("leaves the horizontal arrows, Home, End and Page keys to the slider", () => {
+  it("leaves the horizontal arrows, Home, End and Page keys to the control", () => {
     for (const key of ["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"])
-      expect(pictureFocus(key, false, 0, 3)).toBeNull();
+      expect(panelFocus(key, false, 0, 3)).toBeNull();
   });
 
   it("has Esc go back to the tiles, and close the menu from them", () => {
@@ -159,8 +161,10 @@ describe("what takes focus", () => {
     expect(focusOn(null, "tiles")).toBe("resume");
   });
 
-  it("is the first slider in the Picture panel, and the Picture tile on the way back", () => {
-    expect(focusOn("tiles", "panel")).toBe("slider");
-    expect(focusOn("panel", "tiles")).toBe("picture");
+  it("is a panel's first control, and the panel's own tile on the way back", () => {
+    expect(focusOn("tiles", "picture")).toBe("control");
+    expect(focusOn("picture", "tiles")).toBe("picture");
+    expect(focusOn("tiles", "crosshair")).toBe("control");
+    expect(focusOn("crosshair", "tiles")).toBe("crosshair");
   });
 });

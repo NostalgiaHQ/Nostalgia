@@ -3,8 +3,10 @@ import { type Dispatch, type SetStateAction, useId, useState } from "react";
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayPassword } from "@/lib/game/setup/playPassword";
 import { nameProblem, type PlaySetup } from "@/lib/game/setup/setup";
+import { suitCrosshairSummary } from "@/lib/game/setup/suitCrosshair";
 import { CountryPicker } from "./CountryPicker";
 import { CrosshairPreview, crosshairSummary } from "./CrosshairPicker";
+import { SuitCrosshairPreview } from "./SuitCrosshairPicker";
 import { SprayWall, spraySummary } from "./SprayPicker";
 import css from "./SetupWindow.module.scss";
 import shared from "./PlaySetup.module.scss";
@@ -126,15 +128,19 @@ export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBa
             <small>{spraySummary(setup.spray)}</small>
           </span>
         </button>
-        {mod === "cstrike" && (
-          <button type="button" onClick={() => onSection("Crosshair")}>
+        <button type="button" onClick={() => onSection("Crosshair")}>
+          {mod === "valve" ? (
+            <SuitCrosshairPreview crosshair={setup.suitCrosshair} one />
+          ) : (
             <CrosshairPreview crosshair={setup.crosshair} />
-            <span>
-              <b>Crosshair</b>
-              <small>{crosshairSummary(setup.crosshair)}</small>
-            </span>
-          </button>
-        )}
+          )}
+          <span>
+            <b>Crosshair</b>
+            <small>
+              {mod === "valve" ? suitCrosshairSummary(setup.suitCrosshair) : crosshairSummary(setup.crosshair)}
+            </small>
+          </span>
+        </button>
       </div>
     </>
   );

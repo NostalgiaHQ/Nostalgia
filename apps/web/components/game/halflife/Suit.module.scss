@@ -159,6 +159,16 @@ $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
     --suit: #{$low};
   }
 
+  // ---- The crosshair ----
+  .crosshair {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: calc(var(--aim-size) * #{hud(1)});
+    block-size: calc(var(--aim-size) * #{hud(1)});
+    transform: translate(-50%, -50%);
+  }
+
   // ---- The tau cannon's wait, round the crosshair ----
   .aim {
     position: absolute;

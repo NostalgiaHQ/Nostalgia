@@ -333,6 +333,17 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
   }
 }
 
+// A row's choices go under its name.
+@mixin stacked {
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  .pick,
+  .swatches {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+}
+
 // The crosshair over a bit of scene.
 .aim {
   position: relative;
@@ -351,6 +362,17 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
   }
 }
 
+// Half-Life's crosshairs, at the size they have in a game on a laptop's screen.
+.suitAim {
+  grid-auto-flow: column;
+  justify-content: space-evenly;
+
+  svg {
+    inline-size: calc(var(--aim-size) * 1px);
+    block-size: calc(var(--aim-size) * 1px);
+  }
+}
+
 .rows {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -366,14 +388,17 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
   }
 
   @media (max-width: 500px) {
-    grid-template-columns: minmax(0, 1fr) auto;
-
-    .pick,
-    .swatches {
-      grid-column: 1 / -1;
-      justify-self: stretch;
-    }
+    @include stacked;
   }
+}
+
+// In a narrow panel with a frame of its own (the Esc menu's).
+.rowsIn {
+  gap: 10px 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  @include stacked;
 }
 
 // Graphics: the presets, then a row per setting.

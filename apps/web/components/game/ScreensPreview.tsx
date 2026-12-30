@@ -3,7 +3,7 @@
 // The screens around a match without a game running, for the dev pages (app/dev/screens): who's playing, the settings,
 // loading, a map change, the Esc menu over a picture of a match, a full server and a failed join. They render only in
 // the browser, where the player profiles are; this page's are its own, and gone with it.
-import type { GoldSrcMode } from "@nostalgia/protocol";
+import { type GoldSrcMode, modOf } from "@nostalgia/protocol";
 import { useEffect, useState } from "react";
 import { DEV_MAPS } from "@/lib/game/devMaps";
 import { previewState } from "@/lib/game/match/preview";
@@ -17,6 +17,7 @@ import scene from "../../../site/src/assets/shots/game/classic-bomb-planted.webp
 import { EndWindow } from "./EndWindow";
 import { FullServerWindow } from "./FullServerWindow";
 import { GameMenu } from "./GameMenu";
+import { DEFAULT_SUIT_CROSSHAIR } from "@/lib/game/setup/suitCrosshair";
 import type { GameServerInfo } from "./GameScreen";
 import css from "./GameScreen.module.scss";
 import { LoadingBackdrop, LoadingView } from "./LoadingView";
@@ -45,6 +46,7 @@ export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; 
   const screen = isScreen(asked) ? asked : "before";
   const [client, setClient] = useState<{ book: ProfileBook; store: MatchStore } | null>(null);
   const [picture, setPicture] = useState(DEFAULT_PICTURE);
+  const [crosshair, setCrosshair] = useState(DEFAULT_SUIT_CROSSHAIR);
   useEffect(() => {
     const store = new MatchStore();
     store.update(() => previewState("countdown", Date.now()));
@@ -80,6 +82,8 @@ export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; 
             store={client.store}
             picture={picture}
             onPicture={setPicture}
+            crosshair={modOf(mode) === "valve" ? crosshair : undefined}
+            onCrosshair={setCrosshair}
           />
         </>
       ) : screen === "loading" || screen === "change" ? (

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Half-Life's crosshair</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--fill:rgb(255 255 255 / 8%);--amber:#ffb62e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-top:52px}
+h3{font-size:16px;font-weight:600;color:var(--ink)}
+p,figcaption{color:var(--soft);max-width:72ch}h1+p,h2+p{margin-top:8px}
+figure{margin:0}figcaption{margin-top:10px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 20px;margin-top:18px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 20px;margin-top:18px}
+
+/* The game. One designed pixel is 1/1280 of its width, as in the real HUD. */
+.game{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.game>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game>svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--box) * 100cqw / 1280);height:calc(var(--box) * 100cqw / 1280)}
+.near{overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.near .game{border-radius:0;box-shadow:none;transform:scale(3.4)}
+svg{overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.shapes div{display:grid;justify-items:center;gap:2px;padding:10px 2px 8px;border-radius:12px;background:#55585a;font-size:12px;line-height:1.3;text-align:center}
+.shapes svg{width:44px;height:44px}
+
+.try{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:20px;margin-top:18px;align-items:start}
+@media (max-width:860px){.try{grid-template-columns:1fr}}
+.panel{padding:20px;border-radius:20px;background:rgb(255 255 255 / 7%);box-shadow:inset 0 0 0 1px var(--line);display:grid;gap:16px}
+.row{display:grid;gap:8px}.row>span{font-size:14px;color:var(--soft)}
+.flat{grid-template-columns:1fr auto;align-items:center}
+.set{display:flex;flex-wrap:wrap;gap:6px;border:0;margin:0;padding:0}
+button{font:500 14px/1 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid transparent;border-radius:12px;min-height:40px;padding:0 13px;cursor:pointer}
+button:hover{background:rgb(255 255 255 / 15%)}button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button[aria-pressed=true]{background:#fafafa;color:#101114}
+button.dot{width:40px;padding:0;border-radius:50%;background:var(--c);border:3px solid #17181c}
+button.dot[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 2px #fafafa}
+button.switch{width:52px;min-height:30px;padding:3px;border-radius:99px;display:flex}
+button.switch::before{content:"";width:22px;height:22px;border-radius:50%;background:#fafafa;transition:translate .15s}
+button.switch[aria-checked=true]{background:#38a169}button.switch[aria-checked=true]::before{translate:22px}
+.weapons{margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>A crosshair you can see in Half-Life</h1>
+<p>Half-Life has crosshairs, one for each weapon, and our client draws them. They are pictures from 1998, 24 pixels wide, and most are a few loose dots, so on today’s screens they disappear. The crowbar and everything you throw have none. The game has no setting for colour, size or shape, so ours would be drawn by our own HUD.</p>
+<p><b>Picked on 30 December 2026: C, starting in amber.</b> As built, a zoomed crossbow or .357 has the game’s scope marks redrawn in the same solid lines.</p>
+
+<h2>Now</h2>
+<div class="pair">
+  <figure><div class="game"><img src="half-life-hud/game.jpg" alt="Crossfire with the Glock in hand; its crosshair is four faint specks in the middle"></div><figcaption>A real match with the Glock. The crosshair is in the exact middle.</figcaption></figure>
+  <figure><div class="near"><div class="game"><img src="half-life-hud/game.jpg" alt="The same picture, over three times closer: four orange specks on a grey wall"></div></div><figcaption>The same picture, over three times closer.</figcaption></figure>
+</div>
+
+<h2>Three options</h2>
+<p>Each has a colour, a size, a dark edge that keeps it visible on bright walls, and see-through on or off. They differ in the shape. The pictures show the middle of the screen, about as large as on a laptop.</p>
+<div class="three" id="options"></div>
+
+<h2>Try it</h2>
+<p>These are option C’s settings, which hold A and B too. Pick a weapon under the picture; the gun in the picture stays the Glock.</p>
+<div class="try">
+  <div><div class="game" id="stage"><img src="half-life-crosshair/scene.jpg" alt="Crossfire, with the chosen crosshair in the middle"></div>
+  <div class="set weapons" id="weapons" role="group" aria-label="Weapon"></div></div>
+  <div class="panel" id="panel"></div>
+</div>
+<p style="margin-top:18px">In every option: Instagib keeps its ring round the crosshair, the crosshair goes away while you are dead or watching, and zooming with the crossbow or the .357 keeps the game’s own scope marks. It would be in the settings before you join and in the Esc menu, saved with your profile.</p>
+</main>
+<script>
+// Distances are in the pixels of Half-Life's own 24-pixel pictures, from the middle. A dot is a line of no length.
+const dot=(x,y)=>`M${x} ${y}h0`
+const four=(r)=>dot(0,-r)+dot(0,r)+dot(-r,0)+dot(r,0)
+const ticks=(a,b)=>`M0 ${-a}V${-b}M0 ${a}V${b}M${-a} 0H${-b}M${a} 0H${b}`
+const ring=(r)=>`M${-r} 0a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`
+const arcs=(r,gap)=>[0,90,180,270].map(q=>{const p=a=>{const t=a*Math.PI/180;return `${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`};return `M${p(q+gap)}A${r} ${r} 0 0 1 ${p(q+90-gap)}`}).join('')
+const slants=(a,b)=>[[1,1],[1,-1],[-1,1],[-1,-1]].map(([x,y])=>`M${a*x} ${a*y}L${b*x} ${b*y}`).join('')
+const WEAPONS={
+  Glock:ticks(3.5,6.5), '.357 Magnum':four(3), MP5:dot(0,0)+ticks(8,10), Shotgun:ring(4.5),
+  Crossbow:dot(0,0)+dot(0,-3.5)+dot(0,3.5)+`M-10 0h2M10 0h-2`, RPG:four(3)+`M-2 -10h4M-2 10h4M-10 -2v4M10 -2v4`,
+  'Tau cannon':dot(0,0)+arcs(9.5,14), 'Gluon gun':ring(10), 'Hive hand':slants(4,7), 'Crowbar, grenades':dot(0,0)}
+const SHAPES={Weapon:null,Cross:ticks(3.5,8.5),'Cross and dot':ticks(4,8.5)+dot(0,0),Dot:dot(0,0),Circle:ring(6)+dot(0,0)}
+const COLOURS={Amber:'#ffb62e',Green:'#32fa32','Light blue':'#32fafa',White:'#ffffff',Yellow:'#fafa32',Red:'#fa3232'}
+const SIZES={Small:1.35,Medium:1.9,Large:2.6}
+const now={shape:'Weapon',weapon:'Glock',colour:'Amber',size:'Medium',edge:true,through:false,bare:true}
+function svg(set){
+  if(set.weapon==='Crowbar, grenades'&&!set.bare)return''
+  const d=SHAPES[set.shape]??WEAPONS[set.weapon],lone=d===dot(0,0),w=lone?2.6:1.35
+  return `<svg viewBox="-12 -12 24 24" style="--box:${24*SIZES[set.size]}" opacity="${set.through?.6:1}" aria-hidden="true">${set.edge?`<path d="${d}" stroke="#000" stroke-opacity=".8" stroke-width="${w+1.1}"/>`:''}<path d="${d}" stroke="${COLOURS[set.colour]}" stroke-width="${w}"/></svg>`
+}
+const base={...now}
+const tile=(name,set)=>`<div>${svg({...base,...set})}${name}</div>`
+document.getElementById('options').innerHTML=[
+  ['A · Each weapon’s own shape','Half-Life’s shapes, redrawn larger and solid. You can tell the weapon from the crosshair, and the crowbar and grenades get a dot.',{weapon:'MP5'},
+    [['Glock',{}],['Shotgun',{weapon:'Shotgun'}],['Tau',{weapon:'Tau cannon'}],['RPG',{weapon:'RPG'}]]],
+  ['B · One shape for everything','You pick a cross, a dot or a circle, and every weapon has it, as in most newer shooters. Steady, but Half-Life’s own shapes are gone.',{shape:'Cross',colour:'Green'},
+    ['Cross','Cross and dot','Dot','Circle'].map(s=>[s,{shape:s,colour:'Green'}])],
+  ['C · Both, by weapon to start with (recommended)','Starts as A. Whoever wants one steady shape picks it in the settings. One more row of buttons, and nobody loses anything.',{weapon:'Shotgun'},
+    [['By weapon',{weapon:'Tau cannon'}],['Cross',{shape:'Cross'}],['Dot',{shape:'Dot',colour:'Light blue'}],['Circle',{shape:'Circle',colour:'White'}]]],
+].map(([t,text,set,tiles])=>`<figure><div class="near"><div class="game"><img src="half-life-crosshair/scene.jpg" alt="">${svg({...base,...set})}</div></div><div class="shapes">${tiles.map(([n,s])=>tile(n,s)).join('')}</div><figcaption><h3>${t}</h3>${text}</figcaption></figure>`).join('')
+
+const stage=document.getElementById('stage'),scene=stage.innerHTML,panel=document.getElementById('panel'),weapons=document.getElementById('weapons')
+const pick=(key,values,label=v=>v)=>values.map(v=>`<button data-key="${key}" data-value="${v}" aria-pressed="${now[key]===v}">${label(v)}</button>`).join('')
+const flip=(key,label)=>`<div class="row flat"><span>${label}</span><button class="switch" role="switch" data-flip="${key}" aria-checked="${now[key]}" aria-label="${label}"></button></div>`
+function draw(){
+  const was=document.activeElement?.dataset??{},again=was.key?`[data-key="${was.key}"][data-value="${was.value}"]`:was.flip?`[data-flip="${was.flip}"]`:null
+  stage.innerHTML=scene+svg(now)
+  weapons.innerHTML=pick('weapon',Object.keys(WEAPONS))
+  panel.innerHTML=`<div class="row"><span>Shape</span><div class="set" role="group" aria-label="Shape">${pick('shape',Object.keys(SHAPES),v=>v==='Weapon'?'By weapon':v)}</div></div>
+  <div class="row"><span>Colour</span><div class="set" role="group" aria-label="Colour">${Object.entries(COLOURS).map(([n,c])=>`<button class="dot" style="--c:${c}" data-key="colour" data-value="${n}" aria-pressed="${now.colour===n}" aria-label="${n}" title="${n}"></button>`).join('')}</div></div>
+  <div class="row"><span>Size</span><div class="set" role="group" aria-label="Size">${pick('size',Object.keys(SIZES))}</div></div>
+  ${flip('edge','Dark edge')}${flip('through','See-through')}${flip('bare','With the crowbar and grenades')}`
+  if(again)document.querySelector(again)?.focus()
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{key,value,flip}=b.dataset;if(key)now[key]=value;if(flip)now[flip]=!now[flip];draw()})
+draw()
+</script>
+</body>
+</html>

@@ -6,7 +6,16 @@ import { clockText } from "./match/clock";
 import type { MatchState } from "./match/state";
 
 /** An item of the menu, in the order it shows: Resume first and large, the rest as tiles. */
-export type MenuItem = "resume" | "fullscreen" | "exitFullscreen" | "picture" | "admin" | "invite" | "leave" | "quit";
+export type MenuItem =
+  | "resume"
+  | "fullscreen"
+  | "exitFullscreen"
+  | "picture"
+  | "crosshair"
+  | "admin"
+  | "invite"
+  | "leave"
+  | "quit";
 
 export type MenuContext = {
   /**
@@ -16,6 +25,8 @@ export type MenuContext = {
   fullscreen: boolean | null;
   /** The game is running, so brightness and gamma can change under the menu (the Picture panel). */
   picture: boolean;
+  /** The game is one whose crosshair our HUD draws, so it can change under the menu: Half-Life. */
+  crosshair: boolean;
   /** The player is an admin on a server with Nostalgia Server's admins: the admin command bar is theirs. */
   admin: boolean;
   /** The client has a link to the server to copy. */
@@ -24,11 +35,15 @@ export type MenuContext = {
   quit: boolean;
 };
 
+/** The panels a tile opens in the menu's place, over the running game. */
+export type MenuPanel = Extract<MenuItem, "picture" | "crosshair">;
+
 /** The menu's items for a client and moment. */
 export function menuItems(ctx: MenuContext): MenuItem[] {
   const items: MenuItem[] = ["resume"];
   if (ctx.fullscreen !== null) items.push(ctx.fullscreen ? "exitFullscreen" : "fullscreen");
   if (ctx.picture) items.push("picture");
+  if (ctx.crosshair) items.push("crosshair");
   if (ctx.admin) items.push("admin");
   if (ctx.invite) items.push("invite");
   items.push("leave");
@@ -87,11 +102,11 @@ export function menuFocus(key: string, shift: boolean, at: number, count: number
 }
 
 /**
- * Where focus goes among the Picture panel's `count` controls (two sliders, then Back) for a key, from the one at `at`.
- * Up, Down and Tab move; Left, Right, Home, End and the Page keys are the slider's own, so they return null and reach
+ * Where focus goes among a panel's `count` controls (the Picture's two sliders, then Back) for a key, from the one at `at`.
+ * Up, Down and Tab move; Left, Right, Home, End and the Page keys are the control's own, so they return null and reach
  * it. Unlike the tiles, the horizontal arrows never leave a slider.
  */
-export function pictureFocus(key: string, shift: boolean, at: number, count: number): number | null {
+export function panelFocus(key: string, shift: boolean, at: number, count: number): number | null {
   if (count === 0) return null;
   const next = () => (at + 1) % count;
   const back = () => (at <= 0 ? count - 1 : at - 1);
@@ -107,7 +122,7 @@ export function pictureFocus(key: string, shift: boolean, at: number, count: num
   }
 }
 
-/** What Esc does: with the Picture panel open it goes back to the tiles; otherwise it opens or closes the menu. */
+/** What Esc does: with a panel open it goes back to the tiles; otherwise it opens or closes the menu. */
 export const escapeIn = (panelOpen: boolean): "back" | "toggle" => (panelOpen ? "back" : "toggle");
 
 /** The live line above the menu: the match goes on under it. */
@@ -133,10 +148,13 @@ export function matchLine(state: Pick<MatchState, "hud" | "teams" | "spectator" 
 }
 
 /**
- * What takes focus as the menu shows its tiles or its Picture panel: Resume as it opens, so Enter goes back to the game;
- * the panel's first slider; and the Picture tile on the way back from the panel. `before` is what showed until now.
+ * What takes focus as the menu shows its tiles or a panel: Resume as it opens, so Enter goes back to the game; the
+ * panel's first control; and the panel's tile on the way back from it. `before` is what showed until now.
  */
-export function focusOn(before: "tiles" | "panel" | null, now: "tiles" | "panel"): "resume" | "slider" | "picture" {
-  if (now === "panel") return "slider";
-  return before === "panel" ? "picture" : "resume";
+export function focusOn(
+  before: "tiles" | MenuPanel | null,
+  now: "tiles" | MenuPanel,
+): "resume" | "control" | MenuPanel {
+  if (now !== "tiles") return "control";
+  return before === null || before === "tiles" ? "resume" : before;
 }

@@ -101,6 +101,8 @@ Docker and the desktop app run Half-Life servers beside the others, on the same 
 the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable).
 
 - **Deathmatch**, **Team Deathmatch**, **Instagib**, **Last Man Standing** and **Capture the Flag**, with the map rotation and the frag and time limits on the control page.
+- **A crosshair you can see**: each weapon's own shape in solid lines, or one cross, dot or circle for them all, in a colour
+  and size of the player's choice, set before joining or in the Esc menu.
 - **Instagib** is one hit from the tau cannon. It never runs dry and is ready again after a second, which a ring round the
   crosshair counts; a charged shot is a jump, blasts and falls hurt no one, and the map holds nothing to take.
 - **Last Man Standing** is short rounds of one life. Everyone starts with every weapon and full armour, the dead watch, and
