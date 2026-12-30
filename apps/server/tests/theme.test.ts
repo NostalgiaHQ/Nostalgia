@@ -98,6 +98,14 @@ test('dark and light have the symbols for a background, on the page and on a pho
   }
 })
 
+test("the sign-in page names its photo's author only with the photo", async () => {
+  const sass = await import('sass')
+  const options = { loadPaths: [path.join(ROOT, 'apps/server/node_modules')] }
+  const { css } = sass.compile(path.join(ROOT, 'apps/server/src/renderer/styles/app.scss'), options)
+  // `login` is the class of the page's root, which is where the theme is too.
+  assert.match(css, /(^|\n)\.login:not\(\[data-theme="?dynamic"?\]\) \.credit \{\s*display: none;/)
+})
+
 test('a disabled primary button looks disabled, as every other button does', async () => {
   const sass = await import('sass')
   const css = sass.compile(path.join(ROOT, 'apps/server/src/renderer/styles/app.scss'), {

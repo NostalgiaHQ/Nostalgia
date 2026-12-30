@@ -143,10 +143,11 @@
     inset: auto 18px 12px auto;
     color: var(--text-2);
     font-size: 12px;
+  }
 
-    html:not([data-theme='dynamic']) & {
-      display: none;
-    }
+  // Only the dynamic theme shows the photo.
+  &:not([data-theme='dynamic']) .credit {
+    display: none;
   }
 }
 
