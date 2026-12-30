@@ -50,6 +50,9 @@ describe("emoticons in a line", () => {
 
   it("still takes sunglasses after a closed bracket", () => {
     expect(read("(long) B)")).toBe("(long) <cool>");
+    // The sad face's bracket isn't one.
+    expect(read("we lost :( still B)")).toBe("we lost <sad> still <cool>");
+    expect(read("(plan A :) or B)")).toBe("(plan A <smile> or B)");
   });
 });
 

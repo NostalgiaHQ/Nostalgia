@@ -94,8 +94,12 @@ export function emoteParts(text: string, mode: EmoteMode): EmotePart[] {
       if (run) parts.push(run);
       for (const [code] of found.matchAll(each)) parts.push({ name: codes.get(code)!, code });
       run = rest;
-    } else run += word;
-    before += word;
+      // A face's bracket opens and closes nothing.
+      before += rest;
+    } else {
+      run += word;
+      before += word;
+    }
   }
   if (run) parts.push(run);
   return parts;
