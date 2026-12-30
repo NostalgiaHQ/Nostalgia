@@ -8,7 +8,7 @@ import { defaults } from '../src/main/config.ts'
 import { validate } from './cs16.ts'
 import { stdioLink } from '../src/main/console.ts'
 import { writeConfig } from '../src/games/cs16/launch.ts'
-import { JOINS_PER_ADDRESS } from '../src/games/goldsrc/launch.ts'
+import { commonConfig, JOINS_PER_ADDRESS } from '../src/games/goldsrc/launch.ts'
 import { changes, ruleCvars, validateRules } from '../src/games/cs16/rules.ts'
 import { Server } from '../src/main/server.ts'
 import { notes } from '../src/games/cs16/run.ts'
@@ -166,6 +166,12 @@ test('players from one address all join, however many load at once', t => {
   writeConfig(root, { name: 'Joins', listed: true, joinPassword: '', rules: defaultRules() })
   const config = fs.readFileSync(path.join(root, 'cstrike/server.cfg'), 'utf8').split('\n')
   assert.ok(config.includes('sv_connect_max_per_ip 0'), 'a new map keeps it off')
+})
+
+test('a join that never finishes gets no address banned', () => {
+  // Xash3D FWGS bans it by default, and throws out everyone playing from it: all web players share one.
+  const config = commonConfig({ name: 'Joins', listed: true })
+  assert.ok(config.includes('sv_connect_timeout_ban 0'), 'for every GoldSrc game')
 })
 
 test('saving rules while the server runs sends the changes to its console', () => {

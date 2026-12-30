@@ -334,6 +334,9 @@ which brings the window back with the engine still up.
 - **Busy:** Xash3D FWGS turns away a join from an address that already has `sv_connect_max_per_ip` joins loading (3 by
   default). Every browser player comes through the host's bridge from 127.0.0.1, so Nostalgia Server turns the limit off (`JOINS_PER_ADDRESS` in `apps/server/src/games/cs16/launch.ts`).
   Other Xash3D servers may still be busy.
+- **Unfinished joins:** Xash3D FWGS drops a join that is still loading after 60 s, then by default bans its address for 2
+  minutes and drops everyone playing from it (`sv_connect_timeout_ban`). Nostalgia Server turns that off too, or one
+  closed tab would throw out every browser player.
 
 ### When a match ends
 
