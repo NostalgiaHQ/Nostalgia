@@ -18,7 +18,7 @@ export const quake3 = {
   name: 'Quake III Arena',
   port: 27960,
   slots: 8,
-  sections: ['roster', 'chat', 'terminal', 'rotation', 'rules', 'admins', 'general'],
+  sections: ['roster', 'chat', 'terminal', 'rotation', 'rules', 'bots', 'admins', 'general'],
   publicList: null,
   files: {
     own: 'a folder that holds baseq3 (the full game) or demoq3 (the demo)',

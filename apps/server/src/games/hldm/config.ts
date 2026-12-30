@@ -1,6 +1,6 @@
 // A Half-Life Deathmatch server's settings: a new server's, and the check of those from disk or a page.
 import type { GameMode } from '../../shared/modes.ts'
-import { defaultBots, validateBots } from '../goldsrc/bots.ts'
+import { defaultBots, validateBots } from '../bots.ts'
 import { commonSettings } from '../settings.ts'
 import { hldm } from './game.ts'
 import { ALL_MAPS, fitMaps, startingMaps } from './maps.ts'

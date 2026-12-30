@@ -87,6 +87,8 @@ Docker and the desktop app run Quake III Arena servers beside the Counter-Strike
 
 - **Free for All**, **Team Deathmatch**, **Tournament** (one on one, the winner stays) and **Capture the Flag**, with
   the map rotation and the frag, time and capture limits on the control page.
+- **Bots that make room**: the game's own, set up as [Counter-Strike's](#bots-and-game-rules) are, on the demo's maps too.
+  They keep the teams even, and chat only to organise their own team. In Tournament one waits as your opponent until a second person joins.
 - **The free demo** with one button: 47 MB from a public copy of id Software's server, with four maps.
 - **The full game**, if you own it: from Steam, signed in with a QR code or a name and password that are never saved, or
   your own `pak0.pk3`. Each file is checked against the one id released, and id's free patch is added when it is missing.

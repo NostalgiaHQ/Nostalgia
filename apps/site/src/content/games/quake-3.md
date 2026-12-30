@@ -39,7 +39,8 @@ Take the other team's flag and bring it home while yours is still there. Its map
 1. Start Nostalgia Game Server [with Docker](/host/#docker) or [as a desktop app](/downloads/).
 2. Choose **Add a server** and a Quake III Arena mode.
 3. Choose **Download the demo**: free, about 47 MB, four maps, among them `q3dm17`.
-4. Press **Start**, then **Play**, or find the server on [the server list](/servers/) once it is listed.
+4. Turn on **Bots** if you want someone to play against until people come.
+5. Press **Start**, then **Play**, or find the server on [the server list](/servers/) once it is listed.
 
 If you own the game, bring the full version with its 30 maps from Steam or from your own copy.
 [Host Quake III Arena](/docs/quake3/) has every step.

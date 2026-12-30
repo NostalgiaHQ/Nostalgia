@@ -1,6 +1,8 @@
 // A Quake III Arena server's settings: a new server's, and the check of those from disk or a page.
 import type { GameMode } from '../../shared/modes.ts'
+import { validateBots } from '../bots.ts'
 import { commonSettings } from '../settings.ts'
+import { startingBots } from './bots.ts'
 import { quake3 } from './game.ts'
 import { ALL_MAPS, fitMaps, startingMaps } from './maps.ts'
 import { isQuake3Mode, type Quake3Mode, quake3Mode } from './modes.ts'
@@ -60,7 +62,8 @@ export function defaults(mode: GameMode = 'q3ffa'): Quake3Settings {
     rotate: false,
     mode: own,
     limits: defaultLimits(own),
-    playerFiles: 'server'
+    playerFiles: 'server',
+    bots: startingBots(own)
   }
 }
 
@@ -76,6 +79,7 @@ export function validate(data: Record<string, unknown>): Quake3Settings {
     ...common,
     mode: data.mode,
     limits: validateLimits(data.limits, data.mode),
-    playerFiles: validatePlayerFiles(data.playerFiles)
+    playerFiles: validatePlayerFiles(data.playerFiles),
+    bots: data.bots === undefined ? startingBots(data.mode) : validateBots(data.bots, common.slots)
   })
 }

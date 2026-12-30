@@ -2,8 +2,8 @@
 // (tests/renderer.test.ts).
 import { type Applies, setByMode } from '../games/cs16/options.ts'
 import type { Rules } from '../games/cs16/settings.ts'
-import { botCount, fillLimit } from '../games/goldsrc/bots.ts'
-import type { BotSettings } from '../games/goldsrc/settings.ts'
+import { botCount, fillLimit } from '../games/bots.ts'
+import type { BotSettings } from '../games/bots.ts'
 import type { ServerState, ServerStatus } from '../shared/types.ts'
 import { plural } from './format.ts'
 import { busyReason, isActive } from './view.ts'

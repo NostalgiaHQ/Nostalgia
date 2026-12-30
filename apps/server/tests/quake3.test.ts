@@ -443,6 +443,7 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
     capturelimit: '5',
     // Without it, the team modes leave everyone watching: the browser has no Quake menu to pick a side in.
     g_teamAutoJoin: '1',
+    bot_nochat: '1',
     sv_pure: '1',
     com_ansiColor: '1'
   })
@@ -741,4 +742,5 @@ test('the Rules section walks each limit through its values, in words', () => {
   assert.equal(limitUnused('captures', 'q3ctf'), undefined)
   assert.equal(limitUnused('frags', 'q3ctf'), undefined)
   assert.ok(quake3.sections.includes('rules'))
+  assert.ok(quake3.sections.includes('bots'))
 })

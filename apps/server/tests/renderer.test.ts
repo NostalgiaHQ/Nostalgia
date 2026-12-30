@@ -22,7 +22,7 @@ import {
   whenLabel
 } from '../src/renderer/settings-view.ts'
 import { defaultBots } from '../src/games/cs16/options.ts'
-import { fillLimit } from '../src/games/goldsrc/bots.ts'
+import { fillLimit } from '../src/games/bots.ts'
 import { mapsFor, STOCK_MAPS } from '../src/games/cs16/maps.ts'
 import {
   accessNote,

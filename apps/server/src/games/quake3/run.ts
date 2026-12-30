@@ -3,7 +3,7 @@
 // which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
-import type { ChatNotes } from './chat.ts'
+import { type BotNotes, fill } from './bots.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
 import type { AdminDesk } from './admins.ts'
 import { checkData, type Quake3Launch } from './launch.ts'
@@ -13,7 +13,7 @@ import type { Edition, Limits, Quake3Settings } from './settings.ts'
 
 /** What Quake III Arena remembers about a running server. */
 export type Quake3Notes = Announced &
-  ChatNotes & {
+  BotNotes & {
     /** The files it started with. The full game may arrive in its folder meanwhile: it plays that from its next start. */
     edition: Edition | null
     /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
@@ -48,13 +48,17 @@ const LIMIT_VARIABLES: Readonly<Record<keyof Limits, string>> = {
   captures: 'capturelimit'
 }
 
-/** The name and the limits reach a running server at once; its mode is read only as it starts. */
+/**
+ * The name and the limits reach a running server at once, and the bots as it next answers (online); its mode is read
+ * only as it starts.
+ */
 export function configure(run: Quake3Run, next: Quake3Settings, rotationChanged: boolean): string[] {
   const lines = run.settings.name === next.name ? [] : [`set sv_hostname "${next.name}"`]
   for (const key of Object.keys(LIMIT_VARIABLES) as (keyof Limits)[]) {
     if (run.settings.limits[key] !== next.limits[key]) lines.push(`set ${LIMIT_VARIABLES[key]} ${next.limits[key]}`)
   }
   if (rotationChanged) run.notes.announced = undefined
+  if (JSON.stringify(run.settings.bots) !== JSON.stringify(next.bots)) run.notes.asked = undefined
   return lines
 }
 
@@ -70,7 +74,10 @@ export function mapChanged(run: Quake3Run): void {
   run.notes.announced = undefined
 }
 
-/** The players with the time since each was first seen. Those who left are forgotten. */
+/**
+ * The players with the time since each was first seen. Those who left are forgotten. Bots come and go here, as the
+ * server has just answered: it isn't busy loading a map.
+ */
 export function online(run: Quake3Run, players: Player[] | undefined, now = Date.now()): Partial<ServerState> {
   const seen = new Map<string, number>()
   const roster = (players ?? []).map(player => {
@@ -79,6 +86,7 @@ export function online(run: Quake3Run, players: Player[] | undefined, now = Date
     return { ...player, seconds: Math.floor((now - since) / 1000) }
   })
   run.notes.seen = seen
+  if (players) for (const line of fill(run)) run.link?.send(line)
   const { desk } = run.notes
   if (!desk) return { roster }
   if (run.map) desk.on(run.map)

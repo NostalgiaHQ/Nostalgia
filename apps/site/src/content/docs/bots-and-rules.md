@@ -2,13 +2,13 @@
 title: Bots and game rules
 description: Bots that fill empty slots and make room for people, and the game rules you can change without config files.
 order: 5
-search: CS 1.6 and Half-Life server bots (YaPB, jk_botti) and game rules
+search: CS 1.6, Quake 3 and Half-Life server bots (YaPB, jk_botti) and game rules
 ---
 
 ## Bots
 
-Counter-Strike's bots are [YaPB](https://github.com/yapb/yapb), and Half-Life Deathmatch's are
-[jk_botti](https://github.com/Bots-United/jk_botti). They fill the server to the number you choose: with **Fill to 6** and 3
+Counter-Strike's bots are [YaPB](https://github.com/yapb/yapb), Quake III Arena's are the game's own, and Half-Life
+Deathmatch's are [jk_botti](https://github.com/Bots-United/jk_botti). They fill the server to the number you choose: with **Fill to 6** and 3
 people online, 3 bots play, and one leaves each time a person joins. One slot always stays free for the next person.
 An empty server has no bots: they come with the first person and leave with the last, unless **Play on an empty
 server** is on.
@@ -18,6 +18,10 @@ at once. The control page counts people and bots apart, for example `3 + 3 bots 
 
 Nostalgia's map pack brings a navigation graph for most of its maps. For a map without one, YaPB downloads one from its
 graph database, or makes its own the first time bots play it. Nothing is uploaded.
+
+Quake's bots play every map of the game and of the free demo. They join the smaller team, and a new skill applies to bots
+that join after the change. Tournament is one on one, so it has two bots at most: with **Fill to 2**, one waits as an
+opponent for whoever comes first and leaves when a second person joins.
 
 Half-Life's bots join the smaller team, and a new skill applies to bots that join after the change. They know the twelve
 classic maps. On the seven from the anniversary update they learn their way from the people who play.

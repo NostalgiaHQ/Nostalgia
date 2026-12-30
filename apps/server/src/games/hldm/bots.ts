@@ -3,9 +3,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { type Addons, inBundle } from '../goldsrc/amxx.ts'
-import { fillLimit, names, skills } from '../goldsrc/bots.ts'
+import { fillLimit, names, skills } from '../bots.ts'
 import { library, libraryNames, metamodPlatform } from '../goldsrc/libraries.ts'
-import type { BotSettings } from '../goldsrc/settings.ts'
+import type { BotSettings } from '../bots.ts'
 import { BUNDLE_FOLDER } from './library.ts'
 import { ALL_MAPS, ANNIVERSARY_MAPS } from './maps.ts'
 
