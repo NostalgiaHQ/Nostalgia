@@ -15,6 +15,7 @@ import { ownHud } from "@/lib/quake3/hud/match";
 import type { Session, SessionView } from "@/lib/quake3/session";
 import type { Quake3Setup } from "@/lib/quake3/setup";
 import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
+import { AdminMenu } from "./AdminMenu";
 import { GameMenu } from "./GameMenu";
 import { ArenaHud } from "./hud/ArenaHud";
 import { JoinCard } from "./JoinCard";
@@ -99,6 +100,14 @@ export function Quake3Screen(props: Quake3ScreenProps) {
   /** The HUD's chat box has the keyboard: Esc closes it, and is not a wish for the menu. */
   const typing = useRef(false);
   const onTyping = useCallback((open: boolean) => void (typing.current = open), []);
+  /** The admins' bar has it, or gave it back with the press that also frees the mouse. */
+  const [adminAsk, setAdminAsk] = useState(0);
+  const bar = useRef({ open: false, closed: -Infinity });
+  const onBar = useCallback((open: boolean) => {
+    if (bar.current.open === open) return;
+    bar.current = { open, closed: open ? -Infinity : performance.now() };
+  }, []);
+  const barHasKeys = useCallback(() => bar.current.open || performance.now() - bar.current.closed < ONE_PRESS_MS, []);
   const gameHasKeys = useRef(false);
   gameHasKeys.current = inGame;
   const menuSince = useRef(0);
@@ -143,7 +152,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
         return;
       }
       // The licence window closes itself on Esc, and the guard above keeps the key from the engine.
-      if (e.code !== "Escape" || reading || typing.current) return;
+      if (e.code !== "Escape" || reading || typing.current || bar.current.open) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.repeat || !playing || performance.now() - menuSince.current < ONE_PRESS_MS) return;
@@ -158,7 +167,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
   useEffect(() => {
     if (!inGame) return;
     const stopMouse = watchMouse(document, () => {
-      if (!typing.current) openMenu();
+      if (!typing.current && !barHasKeys()) openMenu();
     });
     const stopFullscreen = pageFullscreen().onLeave((ours) => {
       if (!ours) openMenu();
@@ -167,7 +176,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
       stopMouse();
       stopFullscreen();
     };
-  }, [inGame, openMenu]);
+  }, [inGame, openMenu, barHasKeys]);
 
   // Everything but the game is clicked.
   useEffect(() => {
@@ -290,6 +299,10 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           )}
         </div>
       )}
+      {/* Before the HUD, whose keys must come after the bar's. */}
+      {playing && hud && (
+        <AdminMenu link={hud} paused={menu} ask={adminAsk} typing={typing} onOpen={onBar} onResume={takeMouse} />
+      )}
       {playing && hud && ours && setup.hud && (
         <ArenaHud
           link={hud}
@@ -344,6 +357,10 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           onChange={change}
           onFullscreen={client ? undefined : () => void toggleFullscreen().then(resume)}
           quit={client?.quit}
+          onAdmin={() => {
+            resume();
+            setAdminAsk((n) => n + 1);
+          }}
           onResume={resume}
           onLeave={leave}
         />

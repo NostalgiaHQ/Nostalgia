@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import "./page.scss";
 import { Quake3Offline } from "@/components/quake3/Quake3Offline";
 import { Quake3Screen } from "@/components/quake3/Quake3Screen";
+import { adminKey } from "@/lib/game/adminKey";
 import { keepOnDevice } from "@/lib/game/content/store";
 import { openTransport } from "@/lib/game/transport/open";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
@@ -58,6 +59,7 @@ else {
         openSession({
           setup,
           box,
+          adminKey: adminKey(storage, location.pathname),
           transport: openTransport({ kind: "host", url: new URL("connect", location.href).href }),
           fetchEngine: (signal) => fetchEngine(location.href, signal),
           listPacks: (signal) => listPacks(get, signal),

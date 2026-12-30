@@ -398,7 +398,7 @@ describe("in-game overlay styles", () => {
     expect(rule(".overlay")).toMatch(/--hud-base:\s*var\(--hud-px\)/);
     for (const file of [
       "Overlay.module.scss",
-      "AdminBar.module.scss",
+      "CommandBar.module.scss",
       "AdminHint.module.scss",
       "ModeHud.module.scss",
       "Loadout.module.scss",

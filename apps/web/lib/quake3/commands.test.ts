@@ -58,6 +58,12 @@ describe("what the engine is told", () => {
     const commands = joinCommands(setup, RETINA);
     expect(commands[0]).toBe('set name "Bunny + Hop"');
     expect(commands.at(-1)).toBe("connect 192.0.2.1:27960");
+    expect(commands.join()).not.toContain("_oa");
+  });
+
+  it("tells the server which browser this is before it connects, where the server can only be told", () => {
+    const commands = joinCommands(setup, RETINA, "A".repeat(22));
+    expect(commands.indexOf(`setu _oa "${"A".repeat(22)}"`)).toBe(1);
   });
 
   it("starts on the server's folder of packs, with nothing a player typed among its arguments", () => {

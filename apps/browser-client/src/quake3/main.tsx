@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import "../../../play/src/quake3/page.scss";
 import { Quake3Offline } from "@/components/quake3/Quake3Offline";
 import { Quake3Screen } from "@/components/quake3/Quake3Screen";
+import { adminKey } from "@/lib/game/adminKey";
 import { keepOnDevice } from "@/lib/game/content/store";
 import { hostConnection } from "@/lib/game/transport/webTransport";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
@@ -59,6 +60,7 @@ async function show(place: Quake3Place): Promise<void> {
         openSession({
           setup,
           box,
+          adminKey: adminKey(storage, place.address),
           // Open from here to the game's end: the packs come over the connection the game then plays on.
           transport: host.open(),
           fetchEngine: (signal) => fetchEngine(location.href, signal),

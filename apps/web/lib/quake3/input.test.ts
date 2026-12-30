@@ -20,6 +20,23 @@ describe("the keyboard", () => {
   });
 });
 
+describe("the engine's console", () => {
+  it("never opens: its key doesn't reach the engine, whatever the keyboard's layout, also during the game", () => {
+    const target = new EventTarget() as unknown as Window;
+    guardKeys(target, () => false);
+    const engine = vi.fn();
+    target.addEventListener("keydown", engine);
+    const press = (code: string, key: string) =>
+      target.dispatchEvent(Object.assign(new Event("keydown"), { code, key }));
+    press("Backquote", "`");
+    press("Backquote", "§");
+    press("BracketRight", "~");
+    expect(engine).not.toHaveBeenCalled();
+    press("KeyW", "w");
+    expect(engine).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("the mouse", () => {
   function page() {
     const doc = Object.assign(new EventTarget(), {

@@ -166,7 +166,7 @@ export class Server extends EventEmitter {
   /** One line of the game server's console output. */
   heard(run: Run, text: string): void {
     text = stripVTControlCharacters(text).replace(/^\[\d\d:\d\d:\d\d\] /, '')
-    this.driver(run).heard(run, text)
+    if (this.driver(run).heard(run, text) === true) return
     if (text.trim()) this.log(text, 'output')
   }
 

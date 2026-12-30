@@ -285,8 +285,9 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
     assert.equal(site.server?.map, 'q3dm17')
     assert.deepEqual(site.game === 'quake3' && [site.where.folder, site.where.edition], [folder, 'demo'])
 
+    assert.deepEqual(controller.handlers.admins(undefined), { admins: [], invites: [], bans: [] })
     // Counter-Strike's own calls are refused, and so is a save that would make it another game's server.
-    assert.throws(() => controller.handlers.admins(undefined), /Quake III Arena servers have no admins/)
+    assert.throws(() => controller.handlers.localAdmin(true), /Quake III Arena servers have no localAdmin/)
     assert.throws(() => controller.handlers.save(defaults('classic')), /A server keeps its game/)
     await assert.rejects(
       Promise.resolve().then(() => controller.handlers.downloadGame(undefined)),

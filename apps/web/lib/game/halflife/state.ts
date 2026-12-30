@@ -1,7 +1,7 @@
 // What the suit's HUD shows beyond the match state both GoldSrc games share (lib/game/match/state): the weapons carried
 // and their ammunition, the flashlight, pickups and the teams, from the server's messages and the client's own numbers.
 // Pure, and each part is replaced only when it changes.
-import type { BarGame } from "../match/adminBar";
+import { type BarGame, COUNTER_STRIKE_BAR } from "../../shared/adminBar";
 import type { ChatDraft } from "../match/chat";
 import { chatSpans } from "../match/chat";
 import type { TeamName } from "../match/messages";
@@ -176,7 +176,9 @@ const theTeam = (id: string): string =>
  * between, by the names the server gives them.
  */
 export const suitBar = (teams: readonly string[]): BarGame => ({
+  ...COUNTER_STRIKE_BAR,
   rounds: false,
+  restart: { ...COUNTER_STRIKE_BAR.restart, detail: "Scores and the map timer start over" },
   teams: teams.slice(0, 2).map((id, i) => ({ id, side: i ? "CT" : "T", name: theTeam(id) })),
 });
 

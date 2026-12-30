@@ -5,7 +5,7 @@ import type { View } from "../engine/view";
 import { SPEC } from "../engine/spectator";
 import { parseAnnouncement } from "./announce";
 import { ADMIN_SLOT, BADGE_SLOT, type AdminLists, type Role } from "./admin";
-import { type Bar, CLOSED_BAR, openBar, withQuery } from "./adminBar";
+import { type Bar, CLOSED_BAR, openBar, withQuery } from "../../shared/adminBar";
 import { type ChatDraft } from "./chat";
 import type { ChatAudience } from "../../shared/chatBox";
 import { parseRoundStats, roundResult } from "./roundEnd";

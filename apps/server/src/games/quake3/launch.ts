@@ -1,6 +1,7 @@
 // How a Quake III Arena server starts: the check of its files, and ioquake3's command line.
 import path from 'node:path'
 import type { Launch } from '../driver.ts'
+import type { AdminDesk } from './admins.ts'
 import { validate } from './config.ts'
 import { installed, packCode, serverFile } from './engine.ts'
 import { BASE_GAME, editionIn, missingPacks, PACK } from './game-folder.ts'
@@ -73,8 +74,11 @@ export function startVariables(settings: Quake3Settings, root: string, base: str
   ]
 }
 
+/** A start with the desk that the server's admins are at (admins.ts). */
+export type Quake3Launch = Launch & { desk?: AdminDesk }
+
 /** Checks the settings, packs the game code where the server reads it and returns the command that starts it. */
-export function plan(data: unknown, root: string): Launch {
+export function plan(data: unknown, root: string, desk?: AdminDesk): Quake3Launch {
   const settings = validate((data ?? {}) as Record<string, unknown>)
   checkMaps(settings)
   const problem = modeProblem(settings)
@@ -84,10 +88,11 @@ export function plan(data: unknown, root: string): Launch {
   const base = BASE_GAME[editionIn(settings.folder) ?? 'full']
   // The demo's own game code doesn't fit ioquake3, and the full game's is older: the engine's goes first.
   packCode(root, path.join(root, HOME, base))
+  const relay: [string, string][] = desk ? [['nostalgia_relay', desk.secret]] : []
   const args = [
-    ...startVariables(settings, root, base).flatMap(([name, value]) => ['+set', name, value]),
+    ...[...startVariables(settings, root, base), ...relay].flatMap(([name, value]) => ['+set', name, value]),
     '+map',
     settings.map
   ]
-  return { file: serverFile(root), args, options: { cwd: root, env: { ...process.env } } }
+  return { file: serverFile(root), args, options: { cwd: root, env: { ...process.env } }, desk }
 }

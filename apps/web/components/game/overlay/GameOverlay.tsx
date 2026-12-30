@@ -22,7 +22,8 @@ import {
   QUICK_MS,
 } from "@/lib/game/match/csdm";
 import { grenadeCommand } from "@/lib/game/match/grenades";
-import { isConsoleKey, type KeyContext, pauseEsc, routeKey, routeMouse } from "@/lib/game/match/keys";
+import { isConsoleKey } from "@/lib/shared/keys";
+import { type KeyContext, pauseEsc, routeKey, routeMouse } from "@/lib/game/match/keys";
 import { holdScoreButton } from "@/lib/game/match/scoreButton";
 import { closeMenu, playing } from "@/lib/game/match/state";
 import { useCamera } from "@/lib/game/match/useCamera";

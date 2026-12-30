@@ -1,13 +1,22 @@
 // The admin command bar (F2, or ~ for admins; design/admin-menu.html, option C). One search box finds players, maps
 // and commands; a player or a map opens a level with its actions on letter keys, and a ban or a role one more with its
 // choices on digits. Esc clears the search, then goes up a level, then closes; F2 or ~ closes from anywhere. A player
-// without a role gets a box for an invite code instead. Pure: the bar's screen (components/game/overlay/AdminBar)
+// without a role gets a box for an invite code instead. Pure: the bar's screen (components/game/overlay/CommandBar)
 // draws what itemsOf gives and sends its keys to barKey.
-import type { PlayerInfo } from "../engine/players";
-import { type Admin, adminCommand, banLengths, type ListedMap, may, mayGrant, type Role, VOTE_MAPS } from "./admin";
+import {
+  adminCommand,
+  banLengths,
+  type ListedMap,
+  may,
+  mayGrant,
+  type Role,
+  VOTE_MAPS,
+} from "@nostalgia/protocol/admins";
+import type { PlayerInfo } from "../game/engine/players";
+import type { Admin } from "../game/match/admin";
+import type { TeamName } from "../game/match/messages";
+import type { Player } from "../game/match/state";
 import { digitOf } from "./keys";
-import type { TeamName } from "./messages";
-import type { Player } from "./state";
 
 export type BarPlayer = {
   index: number;
@@ -27,11 +36,36 @@ export type BarPlayer = {
 export type BarGame = {
   /** The game has rounds to restart. */
   rounds: boolean;
-  /** The teams a player can be moved to: what the plugin calls each, and what players do. */
-  teams: readonly { id: string; side: "T" | "CT"; name: string }[];
+  /** Admins can slap. */
+  slaps: boolean;
+  /** A vote is between several maps, picked here or played least lately, or a yes or no to one map. */
+  votes: "maps" | "map";
+  /** What starts the match over, in the game's words. */
+  restart: { label: string; detail: string };
+  /** What a player's score counts, one and more of them. */
+  score: readonly [string, string];
+  /**
+   * The teams a player can be moved to: what the server calls each, the side they then have in the bar's list, what
+   * players call it, and its key.
+   */
+  teams: readonly { id: string; side: "T" | "CT"; name: string; key?: string }[];
+  /** What each role the bar gives can do. */
+  roles: Readonly<Record<GivenRole, string>>;
 };
+/** The roles the bar offers to give, in order. */
+const GIVEN = ["moderator", "admin"] as const;
+type GivenRole = (typeof GIVEN)[number];
 export const COUNTER_STRIKE_BAR: BarGame = {
   rounds: true,
+  slaps: true,
+  votes: "maps",
+  restart: { label: "Restart the map", detail: "Scores, levels and the map timer start over" },
+  score: ["kill", "kills"],
+  roles: {
+    moderator: "Slaps, slays, moves, kicks and bans for up to a day; starts map votes",
+    admin:
+      "All that, bans for longer, changes the map, restarts rounds and the map, runs the bots and makes moderators",
+  },
   teams: [
     { id: "T", side: "T", name: "the terrorists" },
     { id: "CT", side: "CT", name: "the counter-terrorists" },
@@ -172,10 +206,10 @@ const TEAM_TEXT: Record<TeamName, string> = { T: "T", CT: "CT", SPECTATOR: "Spec
 const article = (role: Role) => (role === "admin" || role === "owner" ? "an" : "a");
 
 /** A player as the bar describes them: "CT · 12 kills · dead". */
-export function playerText(p: BarPlayer): string {
+export function playerText(p: BarPlayer, [one, more]: BarGame["score"] = COUNTER_STRIKE_BAR.score): string {
   const plays = p.squad !== undefined || p.team === "T" || p.team === "CT";
   const parts = [p.squad ?? TEAM_TEXT[p.team]].filter(Boolean);
-  if (plays) parts.push(`${p.frags} ${p.frags === 1 ? "kill" : "kills"}`);
+  if (plays) parts.push(`${p.frags} ${p.frags === 1 ? one : more}`);
   if (p.bot) parts.push("bot");
   else if (p.role !== "none") parts.push(p.role);
   if (p.dead && plays) parts.push("dead");
@@ -221,12 +255,11 @@ function commandsOf(view: BarView, picked: readonly string[]): Command[] {
   if (may(view.role, "newgame")) {
     add(["restart map", "map restart", "new game", "fresh", "reset"], {
       id: "newgame",
-      label: "Restart the map",
-      detail: view.game.rounds ? "Scores, levels and the map timer start over" : "Scores and the map timer start over",
+      ...view.game.restart,
       does: run(adminCommand.newGame()),
     });
   }
-  if (may(view.role, "vote")) {
+  if (may(view.role, "vote") && view.game.votes === "maps") {
     const rest = VOTE_MAPS - picked.length;
     const detail =
       picked.length === 0
@@ -283,7 +316,7 @@ function searchItems(bar: Bar, view: BarView): BarItem[] {
   const players = found(view.players.map((p) => ({ label: p.name, p }))).map(({ item: { p }, match }): BarItem => ({
     id: `player-${p.index}`,
     label: p.name,
-    detail: playerText(p),
+    detail: playerText(p, view.game.score),
     group: "players",
     team: p.team,
     match: match.range,
@@ -299,13 +332,6 @@ function searchItems(bar: Bar, view: BarView): BarItem[] {
   }));
   return [...commands, ...players, ...maps];
 }
-
-const ROLE_TEXT: Record<"moderator" | "admin", string> = {
-  moderator: "Slaps, slays, moves, kicks and bans for up to a day; starts map votes",
-  admin: "All that, bans for longer, changes the map, restarts rounds and the map, runs the bots and makes moderators",
-};
-/** The roles the bar offers to give, in order. */
-const GIVEN = ["moderator", "admin"] as const;
 
 function playerItems(view: BarView, p: BarPlayer): BarItem[] {
   if (p.userid === null) return [note("joining", "The server hasn't listed them yet: give it a second.")];
@@ -326,7 +352,7 @@ function playerItems(view: BarView, p: BarPlayer): BarItem[] {
   }
   const items: BarItem[] = [];
   const playing = p.team === "T" || p.team === "CT";
-  if (playing && !p.dead && may(actor, "slap"))
+  if (view.game.slaps && playing && !p.dead && may(actor, "slap"))
     items.push({
       id: "slap",
       key: "S",
@@ -337,11 +363,11 @@ function playerItems(view: BarView, p: BarPlayer): BarItem[] {
   if (playing && !p.dead && may(actor, "slay"))
     items.push({ id: "slay", key: "Y", label: "Slay", harsh: true, does: run(adminCommand.slay(userid)) });
   if (may(actor, "team")) {
-    for (const { id, side, name } of view.game.teams)
+    for (const { id, side, name, key } of view.game.teams)
       if (p.team !== side)
         items.push({
           id: `team-${side.toLowerCase()}`,
-          key: TEAM_KEYS[side],
+          key: key ?? TEAM_KEYS[side],
           label: `Move to ${name}`,
           team: side,
           does: run(adminCommand.team(userid, id)),
@@ -372,7 +398,7 @@ function playerItems(view: BarView, p: BarPlayer): BarItem[] {
         id: "grant",
         key: "A",
         label: `Make ${article(roles[0]!)} ${roles[0]}`,
-        detail: ROLE_TEXT[roles[0]!],
+        detail: view.game.roles[roles[0]!],
         does: run(adminCommand.grant(userid, roles[0]!)),
       });
     else if (roles.length > 1)
@@ -390,7 +416,16 @@ function mapItems(bar: Bar, view: BarView, name: string): BarItem[] {
   const items: BarItem[] = [];
   if (name !== view.map && may(view.role, "map"))
     items.push({ id: "change", key: "C", label: `Change to ${name} now`, does: run(adminCommand.map(name)) });
-  if (may(view.role, "vote")) {
+  if (may(view.role, "vote") && view.game.votes === "map") {
+    if (name !== view.map)
+      items.push({
+        id: "vote",
+        key: "V",
+        label: "Ask the players to vote for it",
+        detail: "Most of them have to say yes",
+        does: run(adminCommand.vote([name])),
+      });
+  } else if (may(view.role, "vote")) {
     if (bar.picked.includes(name))
       items.push({ id: "unpick", key: "V", label: "Take it off the next vote", does: { kind: "pick", map: name } });
     else if (bar.picked.length >= VOTE_MAPS) items.push(note("full", `The next vote has its ${VOTE_MAPS} maps.`));
@@ -446,7 +481,7 @@ export function itemsOf(bar: Bar, view: BarView): BarItem[] {
         id: `role-${role}`,
         key: String(i + 1),
         label: role === "admin" ? "Admin" : "Moderator",
-        detail: ROLE_TEXT[role],
+        detail: view.game.roles[role],
         does: run(adminCommand.grant(userid, role)),
       }));
     }
@@ -466,7 +501,7 @@ export function titleOf(bar: Bar, view: BarView): Title | null {
       return null;
     case "player": {
       const p = playerAt(view, level.index);
-      return p ? { label: p.name, detail: playerText(p), team: p.team } : { label: "Player" };
+      return p ? { label: p.name, detail: playerText(p, view.game.score), team: p.team } : { label: "Player" };
     }
     case "ban":
       return { label: `Ban ${playerAt(view, level.index)?.name ?? "player"}`, detail: "For how long?" };

@@ -46,9 +46,13 @@ export const resizeCommands = (size: Size): string[] => [
   "vid_restart",
 ];
 
-/** What the engine is told once it runs: who plays, how it looks, and where to join. */
-export const joinCommands = (setup: Quake3Setup, box: Box): string[] => [
+/**
+ * What the engine is told once it runs: who plays, how it looks, and where to join. `adminKey` is how the server knows
+ * this browser again (lib/game/adminKey.ts): only the server gets it, not its players.
+ */
+export const joinCommands = (setup: Quake3Setup, box: Box, adminKey?: string): string[] => [
   `set name "${setup.name}"`,
+  ...(adminKey ? [`setu _oa "${adminKey}"`] : []),
   ...viewCommands(setup, box),
   `connect ${SERVER_ADDRESS}`,
 ];

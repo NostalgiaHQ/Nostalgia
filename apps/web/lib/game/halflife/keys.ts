@@ -6,7 +6,8 @@
 //   G drops the flag we carry; it is the game's own otherwise
 //   1–0 pick in an open plugin menu · Esc closes it, or pauses when none is open · Shift+F or F8 the FPS counter
 import type { Role } from "../match/admin";
-import { digitOf, isFpsKey, type KeyResult } from "../match/keys";
+import { digitOf } from "../../shared/keys";
+import { isFpsKey, type KeyResult } from "../match/keys";
 import { keyAllowed } from "../match/menu";
 import type { Menu } from "../match/state";
 import { VOTE_KICK_COMMAND } from "../match/voteKick";

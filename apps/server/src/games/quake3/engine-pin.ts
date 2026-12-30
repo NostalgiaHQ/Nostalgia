@@ -20,24 +20,24 @@ export const QUAKE3_ENGINE_RELEASES = `https://github.com/${QUAKE3_ENGINE_REPOSI
 export const quake3BackupFolder = (release: string): string => `ioquake3-${release}`
 
 export const QUAKE3_ENGINE_PIN: Quake3EnginePin = {
-  release: 'engine-2026-12-29',
-  commit: '84fd8420f8281f14d3739618952c64ae99ff2299',
+  release: 'engine-2026-12-30.2',
+  commit: '7855b8afe6b6ef7612ad78ba6fa96873f3e35afb',
   files: {
     'ioq3ded-linux-x64.tar.gz': {
-      size: 744756,
-      sha256: '0e855ede4559f7a36e178e132def79c2cc54346cc2614bb28b3bd2de7b37262b'
+      size: 746218,
+      sha256: 'ade91c2257c7dc89698e60559d5598cae0594e91cc881c322f55938af807e1c7'
     },
     'ioq3ded-macos.tar.gz': {
-      size: 1014528,
-      sha256: 'cbb37f229de9fa3cfbdd4efdd50a8190131f729ef795e1e37c919721ccf60163'
+      size: 1016446,
+      sha256: 'e150d826080294482f9f0fad34fc17b7c8e68ca0938aad342e2307f25334b84a'
     },
     'ioq3ded-windows-x64.tar.gz': {
-      size: 703468,
-      sha256: '79640cf2c73baab03b895807d21913f575c90015bcd00a0d95aee380b9f08969'
+      size: 705102,
+      sha256: '067b56aa795609722595a005a9b78b2fe4d2c7e7deb04a971f00930f5d04b4aa'
     },
     'ioquake3-web.tar.gz': {
-      size: 983920,
-      sha256: '9652bf78f9ea9a39caeb5d187d86b4882fa2e1beee747c5ffb4b866ced5de710'
+      size: 983923,
+      sha256: 'e101dcfaf9f7da9f4f81001265aadb5a51af670ea4da08d17c7649ddf5efdd15'
     }
   }
 }

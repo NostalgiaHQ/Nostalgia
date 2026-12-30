@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PlayerInfo } from "../engine/players";
-import type { Admin, Role } from "./admin";
+import type { PlayerInfo } from "../game/engine/players";
+import type { Admin, Role } from "../game/match/admin";
 import {
   type Bar,
   barKey,
@@ -17,9 +17,10 @@ import {
   titleOf,
   withQuery,
 } from "./adminBar";
-import { isConsoleKey, type KeyContext, routeKey } from "./keys";
-import { DEFAULT_RULES } from "./buy";
-import type { Player } from "./state";
+import { type KeyContext, routeKey } from "../game/match/keys";
+import { isConsoleKey } from "./keys";
+import { DEFAULT_RULES } from "../game/match/buy";
+import type { Player } from "../game/match/state";
 
 const info = (index: number, name: string, me = false): PlayerInfo => ({
   index,
