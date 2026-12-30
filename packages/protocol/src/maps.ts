@@ -55,7 +55,7 @@ export const STOCK_MAPS = [
 ] as const;
 
 /**
- * The maps Nostalgia's map pack adds for every game mode (github.com/TautvydasDerzinskas/frag16-maps): community maps
+ * The maps Nostalgia's map pack adds for every game mode (github.com/NostalgiaHQ/nostalgia-maps): community maps
  * servers can play beside the stock ones. Nostalgia Server ships the pack in its desktop apps and its Docker image.
  */
 export const PACK_MAPS = [

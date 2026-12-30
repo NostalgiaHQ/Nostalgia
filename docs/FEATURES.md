@@ -151,7 +151,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
 ## Maps
 
 - The 25 stock maps, plus **Nostalgia's map pack**
-  ([frag16-maps](https://github.com/TautvydasDerzinskas/frag16-maps)): community maps such as `de_mirage`, `de_alps`
+  ([nostalgia-maps](https://github.com/NostalgiaHQ/nostalgia-maps)): community maps such as `de_mirage`, `de_alps`
   and `cs_rio`, and the game modes' own.
 - **Map rotation**: add, remove and reorder maps, with 1 to 180 minutes each.
 - **Fast map downloads**: a player missing a map gets it over HTTP from the server's game port in seconds, instead of

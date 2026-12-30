@@ -97,7 +97,7 @@ export type ServerFile = z.infer<typeof ServerFile>;
 
 export const ServerFiles = z.object({
   version: z.literal(1),
-  /** The SHA-256 of the map pack's archive the server runs (frag16-maps), or null without one. */
+  /** The SHA-256 of the map pack's archive the server runs (nostalgia-maps), or null without one. */
   pack: Sha256.nullable(),
   /** A file whose name the client can't write is left out, and the engine's own download fetches it if it's needed. */
   files: z

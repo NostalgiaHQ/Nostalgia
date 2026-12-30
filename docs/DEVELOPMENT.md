@@ -258,8 +258,8 @@ down so the radar's marks lead. Each map gets a JPEG of its colours (`<map>.rada
 `packages/protocol/src/radarPlacements.ts`, which the tool writes (keeping the maps it didn't draw).
 
 ```sh
-npm run map-radar -- "/path/to/Half-Life" --pack /path/to/frag16-maps     # every stock map and every map in the pack
-npm run map-radar -- "/path/to/Half-Life" --pack /path/to/frag16-maps --map de_dust2   # one map (repeat --map)
+npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps     # every stock map and every map in the pack
+npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps --map de_dust2   # one map (repeat --map)
 ```
 
 `--pack` is the folder holding the pack's `cstrike/`. The look is `RADAR_LOOK` in
@@ -397,7 +397,7 @@ folder on this computer (`ioq3ded` and `baseq3/vm/*.qvm`) to install from instea
 
 `apps/server/native/build.py` builds AMX Mod X, Metamod-P and War3FT from our own copies of their source code, so nothing
 breaks when an author deletes, renames or rewrites a repository. The copies are `plugin-sources-<date>` releases of
-[frag16-other-assets](https://github.com/TautvydasDerzinskas/frag16-other-assets/releases), and
+[nostalgia-other-assets](https://github.com/NostalgiaHQ/nostalgia-other-assets/releases), and
 `apps/server/native/sources.json` names each one's repository, revision and SHA-256. To move to newer code:
 
 1. On a new branch, change the `revision` in `sources.json`.

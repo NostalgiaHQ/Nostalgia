@@ -4,7 +4,7 @@
 // game folders: no game file is copied anywhere.
 //   npm run map-radar -- <game folder> [--pack <folder>]... [--out <folder>] [--map <name>]...
 // The game folder is the one with cstrike/ and valve/ in it, from a licensed copy of the game. --pack is Nostalgia's map
-// pack (github.com/TautvydasDerzinskas/frag16-maps, or the build/map-pack folder Nostalgia Server fetches it into): the
+// pack (github.com/NostalgiaHQ/nostalgia-maps, or the build/map-pack folder Nostalgia Server fetches it into): the
 // folder with cstrike/ in it.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

@@ -48,13 +48,13 @@ export const quake3EngineRelease = (tag: string): Release => ({
 })
 
 export const sourcesRelease = (tag: string): Release => ({
-  repository: 'TautvydasDerzinskas/frag16-other-assets',
+  repository: 'NostalgiaHQ/nostalgia-other-assets',
   tag,
   folder: tag
 })
 
 export const packRelease = (version: string): Release => ({
-  repository: 'TautvydasDerzinskas/frag16-maps',
+  repository: 'NostalgiaHQ/nostalgia-maps',
   tag: 'v' + version,
   folder: packFolder(version)
 })

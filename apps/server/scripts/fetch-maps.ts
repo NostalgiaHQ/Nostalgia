@@ -1,4 +1,4 @@
-// Fetches Nostalgia's map pack (github.com/TautvydasDerzinskas/frag16-maps): the release this build pins, checked by size
+// Fetches Nostalgia's map pack (github.com/NostalgiaHQ/nostalgia-maps): the release this build pins, checked by size
 // and SHA-256, unpacked into build/map-pack for the desktop apps (predist), or into the folder given, for the Docker
 // image. A folder that already holds the pinned pack is left as it is, so a build fetches it once.
 //   node scripts/fetch-maps.ts [folder]
