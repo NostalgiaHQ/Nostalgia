@@ -1,10 +1,18 @@
 import type { APIRoute } from "astro";
-import { iconPng } from "../build/icons";
+import { type Ground, iconPng, MASKABLE_MARK, TOUCH_MARK } from "../build/icons";
 
-export function getStaticPaths() {
-  const sizes = { "favicon-96x96": 96, "apple-touch-icon": 180, "icon-192x192": 192, "icon-512x512": 512 };
-  return Object.entries(sizes).map(([icon, size]) => ({ params: { icon }, props: { size } }));
-}
+type Icon = { size: number; ground?: Ground };
+/** The manifest's background. */
+const colour = "#09090b";
+const ICONS: Record<string, Icon> = {
+  "favicon-96x96": { size: 96 },
+  "apple-touch-icon": { size: 180, ground: { colour, mark: TOUCH_MARK } },
+  "icon-192x192": { size: 192 },
+  "icon-512x512": { size: 512 },
+  "icon-maskable-512x512": { size: 512, ground: { colour, mark: MASKABLE_MARK } },
+};
 
-export const GET: APIRoute<{ size: number }> = async ({ props }) =>
-  new Response(new Uint8Array(await iconPng(props.size)), { headers: { "Content-Type": "image/png" } });
+export const getStaticPaths = () => Object.entries(ICONS).map(([icon, props]) => ({ params: { icon }, props }));
+
+export const GET: APIRoute<Icon> = async ({ props: { size, ground } }) =>
+  new Response(new Uint8Array(await iconPng(size, { ground })), { headers: { "Content-Type": "image/png" } });

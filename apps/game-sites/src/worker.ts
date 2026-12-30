@@ -62,7 +62,7 @@ export default {
       case "redirect":
         return Response.redirect(to.to, 301);
       case "file":
-        return env.ASSETS.fetch(request);
+        return env.ASSETS.fetch(to.path ? new Request(new URL(to.path, url), request) : request);
     }
   },
 } satisfies ExportedHandler<Env>;

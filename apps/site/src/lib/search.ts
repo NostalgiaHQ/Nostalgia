@@ -1,5 +1,5 @@
-// What search engines read besides the text: the site, its publisher and its apps on the home page, and on every other
-// page its place in the site.
+// What search engines read besides the text: each page and its picture, the site, its publisher and its apps on the home
+// page, and on every other page its place in the site.
 import { CLIENT_DOWNLOADS, DOCKER, IMAGE, REPO, TABS } from "./site";
 
 export type Crumb = { name: string; href: string };
@@ -36,15 +36,28 @@ const apps = (home: string) =>
     ...app,
   }));
 
+export type PageData = { title: string; description: string; image: string };
+
 /** Google reads the site's name from the home page. Other pages describe their place in the site. */
-export function searchData(canonical: URL, name: string) {
+export function searchData(canonical: URL, name: string, { title, description, image }: PageData) {
   const home = new URL("/", canonical).href;
+  const page = {
+    "@type": "WebPage",
+    "@id": canonical.href,
+    url: canonical.href,
+    name: title,
+    description,
+    inLanguage: "en",
+    isPartOf: { "@id": `${home}#site` },
+    primaryImageOfPage: { "@type": "ImageObject", url: image },
+  };
   if (canonical.href === home) {
     return {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "WebSite",
+          "@id": `${home}#site`,
           name: "Nostalgia",
           alternateName: ["Nostalgia Game Server", "nostalgia-games-server.download"],
           url: home,
@@ -59,22 +72,28 @@ export function searchData(canonical: URL, name: string) {
           sameAs: [REPO],
         },
         ...apps(home),
+        page,
       ],
     };
   }
   return {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: trail(canonical, name).map((crumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: crumb.name,
-      item: new URL(crumb.href, home).href,
-    })),
+    "@graph": [
+      page,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: trail(canonical, name).map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: crumb.name,
+          item: new URL(crumb.href, home).href,
+        })),
+      },
+    ],
   };
 }
 
 /** Keep content from a guide's title inside the JSON-LD script even if it contains an HTML end tag. */
-export function jsonLd(data: ReturnType<typeof searchData>) {
+export function jsonLd(data: object) {
   return JSON.stringify(data).replaceAll("<", "\\u003c");
 }

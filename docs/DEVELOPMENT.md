@@ -214,6 +214,11 @@ dark, with every way out leading back to the site. The match and its HUD look th
 custom properties, which the windows read through `packages/theme/scss/glass/_shape.scss`, so without one they look as
 they always did. The invite link keeps `from`, so an invited friend sees the same page.
 
+Each site's name, icons, manifest, link picture and structured data come from `src/lib/identity.ts`, and the build makes the
+files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.png`. The Worker answers `/favicon.ico` and
+`/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
+a server leaves the app for the main site's play page.
+
 CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all three at `/cstrike/`, `/quake/` and
 `/halflife/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
@@ -224,6 +229,10 @@ The site's pages are an Astro site (`apps/site`) in Nostalgia Server's glass loo
 Home, Servers, Host a server, Games, Downloads and Docs. The guides are Markdown files in `apps/site/src/content/docs`,
 and the page of each game mode one in `apps/site/src/content/games`; `src/lib/games.ts` lists the tiles that lead to them.
 The pictures are the server app's own (`apps/server/src/assets/art`), and the build makes their smaller sizes.
+
+The site installs as an app (`public/site.webmanifest`; its install window's pictures are `src/pages/install`). Every page
+lets Google show a large picture (`max-image-preview:large`) and names it in its structured data (`src/lib/search.ts`) and
+link preview (`src/lib/share.ts`); the sitemap lists the game pages' pictures.
 
 It builds to static files that the registry Worker serves as assets. Most cost nothing. The Worker runs for `/api/*`, and
 for the pages that show servers (`/`, `/servers/` and `/games/*/`), which it writes the servers into, so that visitors and

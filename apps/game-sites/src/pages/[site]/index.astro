@@ -5,7 +5,10 @@
 import "../../styles/global.scss";
 import { GAME_SITES, siteUrl } from "@nostalgia/protocol/gameSites";
 import { WEBSITE } from "@nostalgia/protocol/website";
+import { jsonLd } from "@nostalgia/site/src/lib/search";
 import Mark from "../../components/Mark.astro";
+import { colourOf, description as descriptionOf, files, searchData, SHARE_SIZE, siteName, title as titleOf } from "../../lib/identity";
+import { ART } from "@nostalgia/site/src/art";
 import { COLUMNS } from "../../lib/rows";
 import { modesOf } from "../../lib/view";
 
@@ -15,9 +18,12 @@ export const getStaticPaths = () =>
 const { site } = Astro.props;
 const modes = modesOf(site);
 const others = Object.values(GAME_SITES).filter(({ id }) => id !== site.id);
-const title = `Play ${site.name} in your browser`;
-const description = `${site.name} servers you can join from a browser tab, for free. Nothing to install and no account.`;
-const share = new URL(`/art/${modes[0]!.art}.webp`, siteUrl(site));
+const title = titleOf(site);
+const description = descriptionOf(site);
+const own = files(site);
+const share = { url: new URL(own.share, siteUrl(site)), alt: ART[modes[0]!.art].alt };
+/** How to host a server, on the main site: every link about hosting goes straight there. */
+const HOST_GUIDE = `${WEBSITE}/host/`;
 const owner = site.id === "quake" ? "id Software" : "Valve";
 ---
 
@@ -29,13 +35,29 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={siteUrl(site)} />
-    <link rel="icon" href={`/${site.id}.svg`} type="image/svg+xml" />
+    {/* Without it, Google may show only a small picture of the page. */}
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href={own.search} type="image/png" sizes="96x96" />
+    <link rel="icon" href={own.svg} type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href={own.touch} sizes="180x180" />
+    <link rel="manifest" href={own.manifest} />
+    <meta name="apple-mobile-web-app-title" content={site.short} />
+    <meta name="theme-color" content={colourOf(site)} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName(site)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={siteUrl(site)} />
-    <meta property="og:image" content={share} />
+    <meta property="og:image" content={share.url} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(SHARE_SIZE.width)} />
+    <meta property="og:image:height" content={String(SHARE_SIZE.height)} />
+    <meta property="og:image:alt" content={share.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={share.url} />
+    <meta name="twitter:image:alt" content={share.alt} />
+    <script type="application/ld+json" is:inline set:html={jsonLd(searchData(site))}></script>
   </head>
   <body class={site.id} data-site={site.id} style={`--pic: url("/art/${modes[0]!.art}.webp")`}>
     <a class="skip" href="#servers">Skip to the servers</a>
@@ -43,7 +65,7 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
       <a class="id" href="/"><Mark id={site.id} />{site.host}</a>
       <a href="#modes">Modes</a>
       <a href="#how">How it works</a>
-      <a href="#host">Host your own</a>
+      <a href={HOST_GUIDE}>Host your own</a>
     </header>
     <main>
       <section class="hero">
@@ -69,7 +91,7 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
               <a href="#how">
                 How it works<small>What you need, and the first minute</small>
               </a>
-              <a href="#host">
+              <a href={HOST_GUIDE}>
                 Host your own<small>Free, on your own computer</small>
               </a>
               <a href="#other">
@@ -163,9 +185,9 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
           <b>More to play</b>
           {others.map((other) => <a href={siteUrl(other)}>{other.short} in your browser</a>)}
         </nav>
-        <nav aria-label="Nostalgia" id="host">
+        <nav aria-label="Nostalgia">
           <b>Nostalgia</b>
-          <a href={`${WEBSITE}/host/`}>Host a server</a>
+          <a href={HOST_GUIDE}>Host a server</a>
           <a href={`${WEBSITE}/downloads/`}>Download the game client</a>
           <a href={`${WEBSITE}/servers/`}>Every game's servers</a>
         </nav>
