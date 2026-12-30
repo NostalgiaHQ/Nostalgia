@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { installed } from '../../main/runtime.ts'
 import type { Launch } from '../driver.ts'
-import { commonConfig, engineProcess, serverArgs } from '../goldsrc/launch.ts'
+import { commonConfig, engineProcess, serverArgs, writeJoinPassword } from '../goldsrc/launch.ts'
 import { prepareLocalAdmin } from '../goldsrc/local-host.ts'
 import { prepare, writeAmxxConfig } from './amxx.ts'
 import { botsPrepared, writeBotConfig } from './bots.ts'
@@ -43,7 +43,8 @@ const teamList = (mode: HldmMode): string => `mp_teamlist "${(TEAM_IDS[mode] ?? 
  * it makes its teams from the list there is by then.
  */
 export function writeConfig(root: string, settings: HldmSettings): void {
-  const { mode, rules } = settings
+  const { mode, rules, joinPassword } = settings
+  writeJoinPassword(path.join(root, 'valve'), joinPassword)
   fs.writeFileSync(
     path.join(root, 'valve', 'server.cfg'),
     [

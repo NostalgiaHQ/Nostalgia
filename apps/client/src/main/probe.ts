@@ -14,6 +14,8 @@ export type Probe = {
   players: number;
   slots: number;
   bots: number;
+  /** It says players need a password. */
+  locked?: true;
 };
 
 export type ProbedPlayer = { name: string; score: number; seconds: number };

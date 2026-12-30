@@ -3,7 +3,7 @@
 // Every server field is host-supplied text: rows come from lib/rows.ts, which escapes it, and the rest uses textContent.
 import type { GameServerList, ListedGame, ListedGameServer } from "@nostalgia/protocol";
 import type { Html } from "../lib/html";
-import { mapTile, serverRow } from "../lib/rows";
+import { mapTile, playWords, serverRow } from "../lib/rows";
 import {
   ago,
   type Block,
@@ -98,13 +98,15 @@ function playCell(server: ListedGameServer, onClosed: () => void): HTMLTableCell
   menu.setAttribute("role", "menu");
   menu.setAttribute("aria-label", `Play on ${server.name}`);
 
-  const button = element("button", "button primary small srv-button");
+  const button = element("button", server.locked ? "button small srv-button" : "button primary small srv-button");
   button.type = "button";
   button.popoverTargetElement = menu;
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
-  button.setAttribute("aria-label", `Play on ${server.name}`);
-  button.append(symbol("play-go"), "Play", element("span", css.caret, "▾"));
+  button.setAttribute("aria-label", `${server.locked ? "Enter the password for" : "Play on"} ${server.name}`);
+  if (server.locked) button.innerHTML = String(playWords(server));
+  else button.append(symbol("play-go"), "Play");
+  button.append(element("span", css.caret, "▾"));
 
   const web = element("a", css.item);
   web.href = webLink(server.address, server.game);

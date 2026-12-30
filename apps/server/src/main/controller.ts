@@ -23,6 +23,7 @@ import type { createServices } from './services.ts'
 import { playServer } from '../web/play.ts'
 import { SKIES } from '../../../../packages/content/src/skies.ts'
 import { createGamePort } from './game-port.ts'
+import { createJoinCheck } from './join-check.ts'
 import { createPackStore, type PackStore } from './pack-store.ts'
 import { createRegistry, statusOf } from './registry.ts'
 import type { SiteState } from './site-content.ts'
@@ -153,11 +154,14 @@ export function createController(host: Host) {
     return createDownloads([own, ...(packFiles ? [packFiles] : [])])
   }
   const clientFiles = () => createClientFiles(served().own, () => served().pack)
+  /** Whether what a player typed is the password of the server as it runs. */
+  const joinCheck = createJoinCheck(() => running().joinPassword)
   let files = downloads(pack())
   let ownFiles = clientFiles()
   const routes = {
     status,
     file: (pathname: string) => files(pathname),
+    joinCheck,
     files: () => (status() ? ownFiles() : undefined)
   }
   const gamePort = createGamePort(routes)
@@ -182,7 +186,12 @@ export function createController(host: Host) {
       mod && { dir, mod, game: running().folder, server: own, pack: packFiles, skies: path.join(dir, SKIES) }
     const goldSrc =
       folders && game !== 'quake3'
-        ? (): SiteState => ({ game, folders, server: playServer({ state: server.state, settings: running() }) })
+        ? (): SiteState => ({
+            game,
+            folders,
+            server: playServer({ state: server.state, settings: running() }),
+            joinPassword: running().joinPassword
+          })
         : undefined
     const site = dir ? (control.site ?? goldSrc) : undefined
     const bind = lan ? '0.0.0.0' : '127.0.0.1'
@@ -313,6 +322,12 @@ export function createController(host: Host) {
     if (next.rotate) for (const entry of next.pool) control.checkMap(next, entry.map)
   }
 
+  /** Gives a running server the saved settings. The site's list hears at once that it has a password now, or none. */
+  function applyLive(wasLocked: boolean): void {
+    server.configure(settings)
+    if (wasLocked !== !!settings.joinPassword) void registry.refresh()
+  }
+
   /** Runs a download while nothing else runs, and logs a failure as well as returning it. */
   async function download(task: (root: string, log: Log, signal: AbortSignal) => Promise<void>): Promise<Snapshot> {
     requireIdle()
@@ -351,9 +366,10 @@ export function createController(host: Host) {
       control.check(next)
       if (next.folder !== settings.folder) throw Error('A server keeps its game files where its host has them.')
       if (next.folder) checkMaps(next)
+      const locked = !!settings.joinPassword
       settings = saveAndRefresh(file, root, next, !!server.run, pack())
       control.saved?.()
-      if (server.run) server.configure(settings)
+      if (server.run) applyLive(locked)
       else server.update('Offline')
       server.log('Server settings saved.', 'success')
       changed()
@@ -438,6 +454,7 @@ export function createController(host: Host) {
     settings: () => settings,
     /** Its place on the site's list while it's online and listed. */
     listing: () => registry.listing(),
+    joinCheck,
     /** It runs on older game files than its folder has now. */
     stale: () => control.stale?.() ?? false,
     installed: () => driver.runtime.installed(root),

@@ -8,7 +8,7 @@ import { downloadDemo } from './demo.ts'
 import { engine } from './engine.ts'
 import { hasGameData } from './game-folder.ts'
 import { createIntake } from './intake.ts'
-import { modeProblem, plan } from './launch.ts'
+import { modeProblem, plan, refreshConfig } from './launch.ts'
 import { query, queryPlayers } from './query.ts'
 import * as run from './run.ts'
 import type { Quake3Settings } from './settings.ts'
@@ -24,8 +24,7 @@ export const quake3Driver: GameDriver<Quake3Settings, run.Quake3Notes> = {
   problem: modeProblem,
   defaults,
   validate,
-  // The server reads no file of settings again: what a save changes reaches it through its console (run.configure).
-  refresh: () => {},
+  refresh: refreshConfig,
   plan: (data, root) => plan(data, root),
   query,
   players: queryPlayers,

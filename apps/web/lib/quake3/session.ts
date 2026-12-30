@@ -43,6 +43,8 @@ export type SessionDeps = {
   box: Box;
   /** This browser's secret for the server, by which it knows its admins again. */
   adminKey?: string;
+  /** The password of a server that has one. */
+  serverPassword?: string;
   transport: Transport;
   fetchEngine(signal: AbortSignal): Promise<EngineProgram>;
   listPacks(signal: AbortSignal): Promise<PackList>;
@@ -183,7 +185,7 @@ export function openSession(deps: SessionDeps): Session {
     signal.throwIfAborted();
     // What was changed or resized during the downloads counts too.
     drawn = pictureSize(setup, box);
-    commands.run(...joinCommands(setup, box, deps.adminKey));
+    commands.run(...joinCommands(setup, box, deps.adminKey, deps.serverPassword));
     running = true;
     watch();
     await deps.startEngine(program, drawn, { base, files }, hooks);

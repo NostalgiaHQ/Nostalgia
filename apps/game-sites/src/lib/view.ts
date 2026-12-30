@@ -73,10 +73,13 @@ export function sortedBy(view: View, by: SortKey): View {
   return { ...view, by, dir: by === "players" ? "descending" : "ascending" };
 }
 
-/** The server to have selected: the one chosen while it's shown, or the first with a free place. */
-export const selected = (list: readonly Server[], address?: string): Server | undefined =>
-  list.find((server) => server.address === address) ?? list.find((server) => !isFull(server)) ?? list[0];
+/** Anyone can join now: it has a free place, and no password. */
+const isOpen = (server: Server): boolean => !isFull(server) && !server.locked;
 
-/** Where Quick play goes: the fullest server with a free place. */
+/** The server to have selected: the one chosen while it's shown, or the first anyone can join. */
+export const selected = (list: readonly Server[], address?: string): Server | undefined =>
+  list.find((server) => server.address === address) ?? list.find(isOpen) ?? list[0];
+
+/** Where Quick play goes: the fullest server with a free place and no password. */
 export const quickest = (servers: readonly Server[]): Server | undefined =>
-  shown(servers, { ...FIRST_VIEW, free: true })[0];
+  shown(servers.filter(isOpen), FIRST_VIEW)[0];

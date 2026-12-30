@@ -57,6 +57,7 @@ test('the settings every server has are checked apart from its game, and come ba
     port: data.port,
     lan: false,
     listed: false,
+    joinPassword: '',
     folder: '',
     rotate: false,
     pool: [{ map: 'arena', minutes: 5 }]

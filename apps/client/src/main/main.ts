@@ -47,7 +47,7 @@ let win: BrowserWindow | undefined;
 /** The address of the last nostalgia:// link opened, until the window takes it. */
 let pendingLink: string | null = linkFrom(process.argv);
 
-const fetchOut = (url: string, init: { signal: AbortSignal }) => net.fetch(url, init);
+const fetchOut = (url: string, init: RequestInit & { signal: AbortSignal }) => net.fetch(url, init);
 
 function send(channel: string, ...args: unknown[]): void {
   if (win && !win.isDestroyed()) win.webContents.send(channel, ...args);
@@ -162,6 +162,7 @@ function wire(): void {
     pendingLink = null;
     return address;
   });
+  handle(INVOKE.gameCheckPassword, (address, password) => host.checkPassword(address, password));
   handle(INVOKE.gamePrepare, async (address) => {
     const { server, ...prepared } = await host.prepare(address, (progress) => send(EVENTS.prepare, progress));
     if (prepared.game !== "quake3") links.allow(server);

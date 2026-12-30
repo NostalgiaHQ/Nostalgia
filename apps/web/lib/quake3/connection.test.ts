@@ -1,3 +1,4 @@
+import { WRONG_PASSWORD } from "../game/serverPassword";
 import { describe, expect, it } from "vitest";
 import { endedBecause, joiningAt, reasonIn, refusalIn } from "./connection";
 
@@ -46,5 +47,11 @@ describe("why a game ended", () => {
     expect(refusalIn("Server is full")).toBe("The server is full.");
     expect(refusalIn("^3Server is full.")).toBe("The server is full.");
     expect(refusalIn("Bunny: Server is full")).toBeNull();
+  });
+
+  it("is the server's password, as it joins or on the next map", () => {
+    expect(refusalIn("Invalid password")).toBe(WRONG_PASSWORD);
+    expect(refusalIn("Bunny: Invalid password")).toBeNull();
+    expect(endedBecause("Server disconnected - Invalid password")).toBe(WRONG_PASSWORD);
   });
 });

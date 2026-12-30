@@ -158,17 +158,24 @@ export function listingView(
   return { text: listing.text, problem: listing.status === 'problem' }
 }
 
+/** What a new password does to the people who are playing, while there are any. */
+export function passwordNote({ status, players = 0 }: Pick<ServerState, 'status' | 'players'>): string | undefined {
+  if (status !== 'Online' || !players) return undefined
+  return 'Players who are on now may have to type it when the map changes.'
+}
+
 /** The note under the Network choice: what opening the server up means. */
 export function accessNote(
   access: string,
   port: number,
   { publicList }: Pick<Game, 'publicList'>,
-  services = 27023
+  services = 27023,
+  locked = false
 ): string | undefined {
   if (access === 'lan') return 'LAN opens the port on all IPv4 interfaces. Use it only on a network you trust.'
   if (access === 'internet') {
     return (
-      `Puts the server on Nostalgia's server list${publicList ? ` and ${publicList}` : ''}, and lets anyone join. Players on the internet ` +
+      `Puts the server on Nostalgia's server list${publicList ? ` and ${publicList}` : ''}, and lets anyone ${locked ? 'with the password ' : ''}join. Players on the internet ` +
       `need UDP port ${port} for gameplay and port ${services} on TCP and UDP for listings, downloads and web play.`
     )
   }

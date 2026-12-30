@@ -79,6 +79,18 @@ describe("a join, from the launcher to the game page", () => {
     });
   });
 
+  it("says the server has a password, by the list or the server itself, and never which", async () => {
+    const lockedBy = async (request: object, probe: object) => {
+      const session = memory();
+      const answer = { ...prepared, probe: { ...prepared.probe, ...probe } } as Prepared;
+      await prepareJoin(api(answer).api, session, { address: prepared.address, profile: "p1", ...request });
+      return readTicket(session, "cs16")?.locked;
+    };
+    expect(await lockedBy({ locked: true }, {})).toBe(true);
+    expect(await lockedBy({}, { locked: true })).toBe(true);
+    expect(await lockedBy({}, {})).toBeUndefined();
+  });
+
   it("leaves a Half-Life server's ticket for the page both games share", async () => {
     const session = memory();
     const { api: client } = api({ ...prepared, game: "hldm" } as Prepared);

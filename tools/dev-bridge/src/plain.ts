@@ -18,11 +18,11 @@ type PrepareBots = (root: string, settings: Pick<Settings, "bots">, metamod: boo
  */
 export function plainLaunch(
   server: PlainServer,
-  writeConfig: (root: string, config: Pick<Settings, "name" | "rules" | "listed">) => void,
+  writeConfig: (root: string, config: Pick<Settings, "name" | "rules" | "listed" | "joinPassword">) => void,
   prepareBots: PrepareBots,
 ): Launch {
-  // A development server is never listed on the master servers.
-  writeConfig(server.engine, { ...server, listed: false });
+  // A development server is never listed on the master servers, and lets anyone on this computer in.
+  writeConfig(server.engine, { ...server, listed: false, joinPassword: "" });
   const { file, env } = engineProcess(server.engine);
   return {
     file,

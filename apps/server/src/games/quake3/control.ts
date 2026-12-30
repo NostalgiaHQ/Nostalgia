@@ -78,7 +78,8 @@ export function control(host: ControlHost<Quake3Settings>): GameControl<Quake3Se
           state: host.server.state,
           settings: { ...running(), playerFiles },
           edition: edition()
-        })
+        }),
+        joinPassword: running().joinPassword
       }
     },
     incoming: next => next,

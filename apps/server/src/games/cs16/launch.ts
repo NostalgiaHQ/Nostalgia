@@ -11,7 +11,7 @@ import { gameFiles, isFile } from './game-folder.ts'
 import { extraMaps, installGraphs, packMap, placePack, removePack, runnable } from './map-pack.ts'
 import { ruleCvars } from './rules.ts'
 import { build, botsInstalled, installed } from '../../main/runtime.ts'
-import { commonConfig, engineProcess, serverArgs } from '../goldsrc/launch.ts'
+import { commonConfig, engineProcess, serverArgs, writeJoinPassword } from '../goldsrc/launch.ts'
 import { inPack, mapsFor } from './maps.ts'
 import { modeOf } from './modes.ts'
 
@@ -27,7 +27,11 @@ export function checkData(folder: string, map: string, pack: string | null = nul
   if (inPack(map) && !packMap(pack, map)) throw Error(`${map} is in Nostalgia's map pack, which this build lacks.`)
 }
 
-export function writeConfig(root: string, { name, rules, listed }: Pick<Settings, 'name' | 'rules' | 'listed'>): void {
+export function writeConfig(
+  root: string,
+  { name, rules, listed, joinPassword }: Pick<Settings, 'name' | 'rules' | 'listed' | 'joinPassword'>
+): void {
+  writeJoinPassword(path.join(root, 'cstrike'), joinPassword)
   // Xash executes server.cfg after command-line cvars. Shadow the stock file
   // in our writable overlay so a map change also keeps these settings.
   fs.writeFileSync(

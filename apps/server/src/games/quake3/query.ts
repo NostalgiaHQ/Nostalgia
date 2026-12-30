@@ -47,7 +47,8 @@ export function parseStatus(packet: Buffer): Status | undefined {
       map,
       players: players.length,
       slots,
-      bots: players.filter(player => player.bot).length
+      bots: players.filter(player => player.bot).length,
+      ...(values.get('g_needpass') === '1' ? { locked: true as const } : {})
     },
     players
   }

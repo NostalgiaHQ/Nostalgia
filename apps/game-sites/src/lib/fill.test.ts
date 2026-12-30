@@ -37,6 +37,14 @@ describe("the servers in the page", () => {
     expect(fill([server], "[data-bar]").content).toContain(link);
     expect(fill([server], "[data-quick]", { hidden: "" }).attributes).toEqual({ href: link.replace("&amp;", "&") });
   });
+  it("ask for the password of a server that has one, which Quick play passes by", () => {
+    const locked = { ...server, locked: true, players: 9, address: "203.0.113.9:27960" } as ListedGameServer;
+    expect(fill([locked], "[data-rows]").content).toMatch(/Enter password.*/);
+    expect(fill([locked], "[data-bar]").content).toContain("Enter password");
+    expect(fill([server], "[data-rows]").content).not.toMatch(/password/i);
+    expect(fill([locked], "[data-quick]", { hidden: "" }).attributes).toEqual({ hidden: "" });
+    expect(fill([locked, server], "[data-quick]", { hidden: "" }).attributes.href).toContain(server.address);
+  });
   it("can't bring HTML of their own", () => {
     for (const place of ["[data-rows]", "[data-bar]"])
       expect(fill([server], place).content).not.toContain("<img src=x");

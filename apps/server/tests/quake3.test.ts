@@ -1,6 +1,7 @@
 // Quake III Arena's module (src/games/quake3): its settings and maps, the files it runs on, ioquake3's command line, the
 // status query, and what it does for a server while it runs.
 import assert from 'node:assert/strict'
+import { PASSWORD_FILE } from '../src/games/password-file.ts'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import dgram from 'node:dgram'
@@ -450,7 +451,7 @@ test("the command line starts ioquake3 on the host's files, writing only to the 
   assert.deepEqual(launch.args.slice(-2), ['+map', 'q3dm17'])
   // The engine's game code goes where the server reads it before the demo's own, as a pack: a pure server's players
   // run only what its packs hold.
-  assert.deepEqual(fs.readdirSync(path.join(root, 'home', 'demoq3')), [CODE_PACK])
+  assert.deepEqual(fs.readdirSync(path.join(root, 'home', 'demoq3')).sort(), [PASSWORD_FILE, CODE_PACK].sort())
   assert.deepEqual(unzip(fs.readFileSync(path.join(root, 'home', 'demoq3', CODE_PACK))), {
     'vm/cgame.qvm': 'cgame.qvm',
     'vm/qagame.qvm': 'qagame.qvm',

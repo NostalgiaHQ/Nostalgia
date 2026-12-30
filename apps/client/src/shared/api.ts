@@ -1,13 +1,13 @@
 // What the preload (src/preload/preload.ts) gives the window as `window.nostalgia`, and the IPC channels behind it. The
 // window asks; the main process (src/main/main.ts) answers from the computer: game files, the site's list, UDP to
 // game servers. Nothing here lets the page reach any other file, address or program.
-import type { ListedGameServer } from "@nostalgia/protocol";
+import type { JoinCheck, ListedGameServer } from "@nostalgia/protocol";
 import type { GameFilesStatus } from "../main/game-files";
 import type { Probe, ProbedPlayer } from "../main/probe";
 import type { SyncProgress } from "../main/server-files";
 import type { ClientUpdates } from "./updates";
 
-export type { ClientUpdates, GameFilesStatus, ListedGameServer, Probe, ProbedPlayer, SyncProgress };
+export type { ClientUpdates, GameFilesStatus, JoinCheck, ListedGameServer, Probe, ProbedPlayer, SyncProgress };
 
 /** The site's list as the client last fetched it. */
 export type ServerListView = {
@@ -71,6 +71,8 @@ export type ClientApi = {
     onLink: Subscribe<[]>;
   };
   game: {
+    /** Asks the server's host whether `password` is the server's; null when it can't be asked. */
+    checkPassword(address: string, password: string): Promise<JoinCheck | null>;
     /** Gets the server at `address` ready to join, in its game's way. */
     prepare(address: string): Promise<Prepared>;
     onPrepare: Subscribe<[SyncProgress]>;
@@ -105,6 +107,7 @@ export const INVOKE = {
   serversProbe: "servers:probe",
   serversPlayers: "servers:players",
   linksTake: "links:take",
+  gameCheckPassword: "game:check-password",
   gamePrepare: "game:prepare",
   gameOpen: "game:open",
   updatesView: "updates:view",

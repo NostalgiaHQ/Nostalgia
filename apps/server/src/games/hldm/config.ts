@@ -52,6 +52,7 @@ export function defaults(mode: GameMode = 'hlffa'): HldmSettings {
     port: hldm.port,
     lan: false,
     listed: false,
+    joinPassword: '',
     folder: '',
     rotate: false,
     mode: own,

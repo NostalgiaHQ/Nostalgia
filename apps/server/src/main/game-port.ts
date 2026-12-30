@@ -1,7 +1,9 @@
 // Registry status, file lists and FastDL. A shared listener selects the game by its URL prefix.
 import fs from 'node:fs'
 import http from 'node:http'
+import { JOIN_CHECK_PATH } from '../../../../packages/protocol/src/joinPassword.ts'
 import { FILES_PATH, type ServerFiles } from './client-files.ts'
+import { answerJoinCheck, type PasswordCheck } from './join-check.ts'
 import { STATUS_PATH, type Status, statusResponse } from './registry.ts'
 
 export type GamePortHandlers = {
@@ -9,6 +11,8 @@ export type GamePortHandlers = {
   status: () => Status | undefined
   /** The file behind a download request's path (still URL-encoded), when it's one players may download. */
   file: (pathname: string) => string | undefined
+  /** Whether what a player typed is the server's password (join-check.ts), for Nostalgia's game client. */
+  joinCheck?: PasswordCheck
   /** The server's own files for players' games (client-files.ts), while it's online, for Nostalgia's game client. */
   files?: () => Promise<ServerFiles> | undefined
 }
@@ -55,6 +59,13 @@ function answer(
   if (url.pathname === STATUS_PATH) {
     const { code, body } = statusResponse(method, url, handlers.status())
     reply(response, code, body)
+    return
+  }
+  if (url.pathname === JOIN_CHECK_PATH && handlers.joinCheck) {
+    answerJoinCheck(request, handlers.joinCheck).then(
+      ({ code, body }) => reply(response, code, JSON.stringify(body)),
+      () => response.destroy()
+    )
     return
   }
   if (url.pathname === FILES_PATH) {

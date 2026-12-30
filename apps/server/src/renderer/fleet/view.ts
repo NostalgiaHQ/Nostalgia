@@ -8,11 +8,11 @@ import { isActive } from '../view.ts'
 
 export const isOnline = (server: Pick<FleetServer, 'status'>): boolean => server.status === 'Online'
 
-/** A server in the dock, in words: "Dust2 all day, online, 14 of 22 players". */
+/** A server in the dock, in words: "Dust2 all day, online, 14 of 22 players", and that it has a password. */
 export const dockLabel = (server: FleetServer): string =>
-  isOnline(server)
+  (isOnline(server)
     ? `${server.name}, online, ${server.players} of ${server.slots} players`
-    : `${server.name}, ${server.status.toLowerCase()}`
+    : `${server.name}, ${server.status.toLowerCase()}`) + (server.locked ? ', with a password' : '')
 
 /** The server `step` places on from this one, round the end, or undefined when there is no other. */
 export function neighbour(servers: readonly FleetServer[], id: number, step: number): number | undefined {

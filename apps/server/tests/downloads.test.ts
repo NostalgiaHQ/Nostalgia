@@ -33,6 +33,7 @@ test("a download's path is a game path in a folder a game client downloads to, w
 
   for (const refused of [
     '/server.cfg',
+    '/nostalgia_password.cfg',
     '/liblist.gam',
     '/motd.txt',
     '/mapcycle.txt',

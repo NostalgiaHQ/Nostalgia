@@ -3,15 +3,35 @@
 import type { PackSource, Quake3PlayServer } from '../games/quake3/play.ts'
 import { siteContent } from '../games/quake3/site.ts'
 import type { PlayContext, PlayServer } from '../web/play.ts'
-import { type Content, directContent } from './web-content.ts'
+import { joinCheckIn } from '../../../../packages/protocol/src/joinPassword.ts'
+import { createJoinCheck } from './join-check.ts'
+import { type Content, directContent, type Reply } from './web-content.ts'
 
-/** Where a server's answers come from now, and the server players can join, or null while there is none. */
-export type SiteState =
+/**
+ * Where a server's answers come from now, and the server players can join, or null while there is none. `joinPassword`
+ * is for the check alone, and is no part of what the page gets.
+ */
+export type SiteState = { joinPassword: string } & (
   | { game: 'cs16' | 'hldm'; folders: Omit<PlayContext, 'running'>; server: PlayServer | null }
   | { game: 'quake3'; where: PackSource; server: Quake3PlayServer | null }
+)
+
+/** `content`, which also answers whether a password is the server's. */
+function withJoinCheck(content: Content, password: () => string): Content {
+  const check = createJoinCheck(password)
+  return Object.assign(
+    async (path: string, search: string, address = ''): Promise<Reply> => {
+      const typed = joinCheckIn(path, search)
+      return typed === undefined ? content(path, search, address) : { kind: 'json', body: check(typed, address) }
+    },
+    { close: () => content.close() }
+  )
+}
 
 /** A server's answers. `read` says how things stand each time; the game never changes, and nor do its folders. */
-export function contentOf(read: () => SiteState): Content {
+export const contentOf = (read: () => SiteState): Content => withJoinCheck(gameContent(read), () => read().joinPassword)
+
+function gameContent(read: () => SiteState): Content {
   const first = read()
   if (first.game !== 'quake3') {
     const running = () => {

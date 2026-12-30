@@ -1,6 +1,7 @@
 // How a Quake III Arena server starts: the check of its files, and ioquake3's command line.
 import path from 'node:path'
 import type { Launch } from '../driver.ts'
+import { PASSWORD_FILE, writePassword } from '../password-file.ts'
 import type { AdminDesk } from './admins.ts'
 import { validate } from './config.ts'
 import { installed, packCode, serverFile } from './engine.ts'
@@ -76,6 +77,17 @@ export function startVariables(settings: Quake3Settings, root: string, base: str
   ]
 }
 
+/** The game folder the server writes to, in its own engine folder. */
+const ownFolder = (root: string, folder: string): string =>
+  path.join(root, HOME, BASE_GAME[editionIn(folder) ?? 'full'])
+
+/**
+ * Rewrites the file a running server reads its password from. The game asks everyone for it again on each new map, so
+ * players who are on without it leave then.
+ */
+export const refreshConfig = (root: string, { folder, joinPassword }: Quake3Settings): void =>
+  writePassword(ownFolder(root, folder), `set g_password "${joinPassword}"`)
+
 /** A start with the desk that the server's admins are at (admins.ts). */
 export type Quake3Launch = Launch & { desk?: AdminDesk }
 
@@ -89,10 +101,13 @@ export function plan(data: unknown, root: string, desk?: AdminDesk): Quake3Launc
   // checkMaps found one of them.
   const base = BASE_GAME[editionIn(settings.folder) ?? 'full']
   // The demo's own game code doesn't fit ioquake3, and the full game's is older: the engine's goes first.
-  packCode(root, path.join(root, HOME, base))
+  packCode(root, ownFolder(root, settings.folder))
+  refreshConfig(root, settings)
   const relay: [string, string][] = desk ? [['nostalgia_relay', desk.secret]] : []
   const args = [
     ...[...startVariables(settings, root, base), ...relay].flatMap(([name, value]) => ['+set', name, value]),
+    '+exec',
+    PASSWORD_FILE,
     '+map',
     settings.map
   ]

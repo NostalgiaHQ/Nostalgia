@@ -22,6 +22,8 @@ const ticketOf = <M extends z.ZodType>(mode: M) => ({
     mode: mode.optional(),
     region: z.string().max(100).nullable(),
   }),
+  /** Players need the server's password. What the player typed isn't here (serverPassword.ts). */
+  locked: z.boolean().optional(),
 });
 /** What the page of the games on Counter-Strike's engine needs besides. */
 const goldSrc = {
@@ -129,6 +131,8 @@ export type JoinRequest = {
   password?: string;
   /** What the site's list says about the server, when it's listed: its name, mode and country. */
   listed?: { name: string; country: string | null; mode: ListedGameServer["mode"] };
+  /** The list or the server says players need its password. */
+  locked?: boolean;
 };
 
 /**
@@ -145,6 +149,7 @@ export async function prepareJoin(
     const prepared = await api.game.prepare(request.address);
     const { address, probe } = prepared;
     const { listed, profile, password } = request;
+    const locked = request.locked || probe?.locked || undefined;
     const server = {
       name: probe?.name || listed?.name || address,
       map: probe?.map ?? "",
@@ -158,6 +163,7 @@ export async function prepareJoin(
         game: "quake3",
         address,
         profile,
+        locked,
         base: prepared.base,
         fingerprints: prepared.fingerprints,
         server: { ...server, mode: ListedQuake3Mode.safeParse(listed?.mode).data },
@@ -166,6 +172,7 @@ export async function prepareJoin(
       const ticket = {
         address,
         profile,
+        locked,
         password,
         listed: listed !== undefined,
         contentBase: prepared.contentBase,

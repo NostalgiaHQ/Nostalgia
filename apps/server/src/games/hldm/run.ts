@@ -13,6 +13,8 @@ import {
   pluginState,
   type ReadyLines
 } from '../goldsrc/plugin-run.ts'
+import { heardStatus, statusRoster, type StatusNotes } from '../goldsrc/status-roster.ts'
+import { READ_PASSWORD } from '../password-file.ts'
 import { announceThenChange, type Announced, type Due } from '../rotation.ts'
 import { botCommands } from './bots.ts'
 import { checkData, cycleFile } from './launch.ts'
@@ -23,7 +25,8 @@ import type { HldmSettings } from './settings.ts'
 
 /** What Half-Life Deathmatch remembers about a running server. */
 export type HldmNotes = Announced &
-  PluginNotes & {
+  PluginNotes &
+  StatusNotes & {
     /** The map the game was told to go to as a match ends. */
     after?: string
     /** The bots loaded with the server, so their settings reach it live. */
@@ -44,13 +47,14 @@ const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] Capture the Flag ready', 'nostalgia_ctf']
 ])
 
-export function heard(run: HldmRun, text: string): void {
+export function heard(run: HldmRun, text: string): boolean {
   heardPlugins(run, text, pluginReady)
   // An admin's new game gives the map its time again, so the next change isn't the one players were told of.
   if (text === NEW_GAME_LINE) run.notes.announced = undefined
+  return heardStatus(run, text)
 }
 
-/** The name, the rules and the bots reach a running server at once; its mode is read only as it starts. */
+/** The name, the password, the rules and the bots reach a running server at once; its mode is read only as it starts. */
 export function configure(run: HldmRun, next: HldmSettings, rotationChanged: boolean): string[] {
   // The slots are the running server's: it takes new ones as it starts.
   const { slots, mode } = run.settings
@@ -63,6 +67,7 @@ export function configure(run: HldmRun, next: HldmSettings, rotationChanged: boo
   if (rotationChanged) run.notes.announced = undefined
   return [
     ...(run.settings.name === next.name ? [] : [`hostname "${next.name}"`]),
+    ...(run.settings.joinPassword === next.joinPassword ? [] : [READ_PASSWORD]),
     ...lines(next).filter(line => !before.has(line))
   ]
 }
@@ -95,7 +100,7 @@ function goToAfter(run: HldmRun, map: string): void {
 /** A server without a rotation plays its map again when a match ends. */
 export function online(run: HldmRun, players: Player[] | undefined): Partial<ServerState> {
   if (!run.settings.rotate && run.map && ALL_MAPS.includes(run.map)) goToAfter(run, run.map)
-  return pluginState(run, players, 'valve', pluginReady)
+  return pluginState(run, players ?? statusRoster(run), 'valve', pluginReady)
 }
 
 /** Carries out the rotation. A match that ends at its limits before the map's time is up goes to the same next map. */

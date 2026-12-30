@@ -28,6 +28,8 @@ export type Quake3PlayServer = {
   edition: Edition
   /** Players bring their own copy of the full game's main pack. */
   ownFiles: boolean
+  /** Players need its password to join. The password itself never goes here: all of this is public. */
+  locked: boolean
 }
 
 /** A pack a player's game needs. `tag` is its SHA-256: a copy with the same one is the same pack, whichever server sent it. */
@@ -73,7 +75,8 @@ export function playServer({
     slots: state.slots || settings.slots,
     port: settings.port,
     edition,
-    ownFiles: ownOnly(settings.playerFiles, edition)
+    ownFiles: ownOnly(settings.playerFiles, edition),
+    locked: settings.joinPassword !== ''
   }
 }
 

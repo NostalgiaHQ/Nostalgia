@@ -17,9 +17,13 @@ const PlayServer = z.object({
   slots: z.number().int().positive(),
   amxx: z.boolean(),
   mode: ReportedMode.optional(),
+  /** Players need its password to join (lib/game/serverPassword). */
+  locked: z.boolean().default(false),
 });
 
-export type ServerLoad = { kind: "ready"; server: GameServerInfo } | { kind: "offline"; message: string };
+export type ServerLoad =
+  | { kind: "ready"; server: GameServerInfo; locked: boolean }
+  | { kind: "offline"; message: string };
 
 /** The one server this page joins, as GameScreen keys what it keeps per server (its admin secret). */
 export const SERVER_ID = "server";
@@ -39,7 +43,8 @@ export async function loadServer(get: (url: string) => Promise<Response>): Promi
   if (!parsed?.success)
     return { kind: "offline", message: `Nostalgia Server couldn't say which server to join (${res.status}).` };
   // One Nostalgia Server runs one server, and the browser keeps the admin secret per origin anyway.
-  return { kind: "ready", server: { id: SERVER_ID, region: "Nostalgia Server", ...parsed.data } };
+  const { locked, ...server } = parsed.data;
+  return { kind: "ready", locked, server: { id: SERVER_ID, region: "Nostalgia Server", ...server } };
 }
 
 /**

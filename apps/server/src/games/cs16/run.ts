@@ -9,6 +9,7 @@ import { mapsFor } from './maps.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
 import { botCvars } from './bots.ts'
 import { checkData } from './launch.ts'
+import { READ_PASSWORD } from '../password-file.ts'
 import {
   heardPlugins,
   listPlugins,
@@ -18,17 +19,19 @@ import {
   pluginState,
   type ReadyLines
 } from '../goldsrc/plugin-run.ts'
+import { heardStatus, statusRoster, type StatusNotes } from '../goldsrc/status-roster.ts'
 import { modeOf } from './modes.ts'
 import { changes, ruleCvars } from './rules.ts'
 import type { Cs16Settings } from './settings.ts'
 
 /** What Counter-Strike remembers about a running server. */
-export type Cs16Notes = PluginNotes & {
-  /** YaPB loaded with the server, so bot settings reach it live. */
-  bots?: boolean
-  /** The command already sent for this map, or null while the plugin is unavailable. */
-  rotation?: string | null
-}
+export type Cs16Notes = PluginNotes &
+  StatusNotes & {
+    /** YaPB loaded with the server, so bot settings reach it live. */
+    bots?: boolean
+    /** The command already sent for this map, or null while the plugin is unavailable. */
+    rotation?: string | null
+  }
 
 export type Cs16Run = GameRun<Cs16Settings, Cs16Notes>
 
@@ -47,14 +50,16 @@ const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] GunGame ready', 'nostalgia_gungame']
 ])
 
-export function heard(run: Cs16Run, text: string): void {
+export function heard(run: Cs16Run, text: string): boolean {
   const plugin = heardPlugins(run, text, pluginReady)
   // The map's clock started over, or the plugin did: the next answer sends it the deadline.
   if (text === NEW_GAME_LINE || plugin === 'nostalgia_mapchange') run.notes.rotation = undefined
+  return heardStatus(run, text)
 }
 
 export function configure(run: Cs16Run, next: Cs16Settings, rotationChanged: boolean): string[] {
   const lines = run.settings.name === next.name ? [] : [`hostname "${next.name}"`]
+  if (run.settings.joinPassword !== next.joinPassword) lines.push(READ_PASSWORD)
   // Each rule reaches the game when it next reads its variable: some at once, others at the next round.
   const cvars = ({ rules, amxx, bots }: Cs16Settings) => [
     ...ruleCvars(rules),
@@ -87,7 +92,7 @@ export function mapChanged(run: Cs16Run, tools: RunTools): void {
 }
 
 export const online = (run: Cs16Run, players: Player[] | undefined): Partial<ServerState> =>
-  pluginState(run, players, 'cstrike', pluginReady)
+  pluginState(run, players ?? statusRoster(run), 'cstrike', pluginReady)
 
 export function rotate(
   run: Cs16Run,

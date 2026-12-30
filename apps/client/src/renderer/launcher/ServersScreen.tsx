@@ -3,7 +3,7 @@
 // each server's ping and players asked of it over UDP. Arrows move, Enter or a double-click joins, Esc goes back to
 // Who's playing?.
 import { useEffect, useRef, useState } from "react";
-import { PinIcon, PlayIcon, SearchIcon } from "@/components/Icons";
+import { LockIcon, PinIcon, PlayIcon, SearchIcon } from "@/components/Icons";
 import { ago, count, GAMES } from "../../../../site/src/lib/servers";
 import type { ClientApi } from "../../shared/api";
 import { Backdrop } from "./Backdrop";
@@ -118,8 +118,8 @@ export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }
             </dl>
             <div className={css.acts}>
               <button type="button" className="btn primary lg" onClick={() => onJoin(current)}>
-                <PlayIcon />
-                Join
+                {current.locked ? <LockIcon /> : <PlayIcon />}
+                {current.locked ? "Enter password" : "Join"}
               </button>
               <button
                 type="button"
@@ -225,7 +225,9 @@ function Row({ row, picked, onPick, onJoin }: RowProps) {
         </span>
         <span className={css.words}>
           <b>{row.name}</b>
-          <small>{[modeName(row.mode), row.map, row.country].filter(Boolean).join(" · ")}</small>
+          <small>
+            {[modeName(row.mode), row.locked && "Password", row.map, row.country].filter(Boolean).join(" · ")}
+          </small>
         </span>
         <span className={css.numbers}>
           <b>

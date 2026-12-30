@@ -26,4 +26,6 @@ export const PlayServer = z.object({
   port: z.int().min(1024).max(65535),
   amxx: z.boolean(),
   mode: ReportedMode.optional(),
+  /** Players need its password to join. Servers from before there were any don't say. */
+  locked: z.boolean().default(false),
 });

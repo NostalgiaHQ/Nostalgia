@@ -10,6 +10,7 @@ describe("the play page's start", () => {
   it("joins the server Nostalgia Server names, as one server per origin", async () => {
     expect(await loadServer(answer(200, server))).toEqual({
       kind: "ready",
+      locked: false,
       server: {
         id: "server",
         region: "Nostalgia Server",
@@ -24,6 +25,10 @@ describe("the play page's start", () => {
 
   it("passes the live game mode to the loading screen", async () => {
     expect(await loadServer(answer(200, { ...server, mode: "war3" }))).toMatchObject({ server: { mode: "war3" } });
+  });
+
+  it("says whether players need a password", async () => {
+    expect(await loadServer(answer(200, { ...server, locked: true }))).toMatchObject({ locked: true });
   });
 
   it("says why there is nothing to join", async () => {

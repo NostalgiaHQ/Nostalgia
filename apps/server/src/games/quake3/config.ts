@@ -58,6 +58,7 @@ export function defaults(mode: GameMode = 'q3ffa'): Quake3Settings {
     port: quake3.port,
     lan: false,
     listed: false,
+    joinPassword: '',
     folder: '',
     rotate: false,
     mode: own,

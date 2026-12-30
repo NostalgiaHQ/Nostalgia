@@ -6,16 +6,17 @@ import { join } from "node:path";
 import { BASE_LISTS, type BuildFile, buildFiles } from "@nostalgia/content/node";
 import { PACK_FILES } from "../../../server/src/games/cs16/map-pack.ts";
 import { type GameMod, type ListedGameServer, servicePath } from "@nostalgia/protocol";
-import type { Prepared, ServerListView } from "../shared/api";
+import type { JoinCheck, Prepared, ServerListView } from "../shared/api";
 import { type Probe, type ProbedPlayer, probePlayers, probeServer } from "./probe";
 import { type ClientContent, createClientContent, type ServerContent } from "./content";
 import type { GameFiles } from "./game-files";
 import { formatAddress, type Lookup, parseAddress, resolveAddress, type ServerAddress } from "./link";
 import { type ClientPaths, serverFolder } from "./paths";
 import { type SyncProgress, syncServerFiles } from "./server-files";
+import { checkServerPassword } from "./server-password";
 import type { ServerListSource } from "./servers";
 
-type Fetch = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
+type Fetch = (url: string, init: RequestInit & { signal: AbortSignal }) => Promise<Response>;
 
 /** The content without a server, under app://nostalgia/content/local/: the game data and the map pack, which the
  * launcher's spray picker reads Half-Life's logos from. */
@@ -170,6 +171,14 @@ export function createClientHost(options: ClientHostOptions) {
       const server = address(text);
       const game = list.find(formatAddress(server))?.game;
       return (await limited(() => players(server.host, server.port, game))) ?? null;
+    },
+
+    /** Whether `password` is the server's, or null when its host can't be asked. */
+    async checkPassword(text: unknown, password: unknown): Promise<JoinCheck | null> {
+      if (typeof password !== "string" || password.length > 64) throw Error("That isn't a password.");
+      const server = await resolveAddress(address(text), lookup);
+      const listed = list.find(formatAddress(server));
+      return checkServerPassword(server, listed ? listed.servicePort : "discover", password, fetch);
     },
 
     /** The origins Quake III Arena's page may connect to, for its policy (scheme.ts). */

@@ -3,6 +3,7 @@
 import path from 'node:path'
 import { type ConsoleKind, consoleKind } from '../../main/console.ts'
 import { build } from '../../main/runtime.ts'
+import { READ_PASSWORD, writePassword } from '../password-file.ts'
 import type { CommonSettings } from '../../shared/types.ts'
 import type { Mod } from './query.ts'
 
@@ -23,16 +24,30 @@ export const networkCvars = (listed: boolean): string[] => [
  */
 export const JOINS_PER_ADDRESS = 0
 
+/**
+ * Whether a join that never finishes gets its address banned (Xash3D FWGS's sv_connect_timeout_ban, on by default):
+ * never. The engine drops such a join after a minute, then bans the address for two, which also throws out everyone
+ * playing from it. One web player closing the page while loading would take every other one along, and this app's own
+ * queries, from the same address, would go unanswered.
+ */
+export const BAN_UNFINISHED_JOINS = 0
+
+/** Gives the server in the game folder `folder` what players type to join; '' lets anyone in. */
+export const writeJoinPassword = (folder: string, joinPassword: string): void =>
+  writePassword(folder, `sv_password "${joinPassword}"`)
+
 /** The lines of server.cfg every GoldSrc game's server has. */
 export const commonConfig = ({ name, listed }: Pick<CommonSettings, 'name' | 'listed'>): string[] => [
   `hostname "${name}"`,
+  READ_PASSWORD,
   ...networkCvars(listed),
   'sv_cheats 0',
   'sv_aim 0',
   // Server browsers' queries, per address: they stop a server being used to flood someone else with replies, and
   // limit no player.
   'sv_query_rate_limit 4',
-  'sv_connect_max_per_ip ' + JOINS_PER_ADDRESS
+  'sv_connect_max_per_ip ' + JOINS_PER_ADDRESS,
+  'sv_connect_timeout_ban ' + BAN_UNFINISHED_JOINS
 ]
 
 /**

@@ -1,6 +1,7 @@
 // The settings every game's server has (CommonSettings), checked. Each game's own check (games/<id>/config.ts) calls
 // this with the maps it offers, then checks its own part. Main-process code: pages don't import it.
 import path from 'node:path'
+import { joinPasswordProblem } from '../../../../packages/protocol/src/joinPassword.ts'
 import type { CommonSettings, PoolEntry } from '../shared/types.ts'
 
 /**
@@ -31,6 +32,11 @@ export function commonSettings(
   // Profiles saved before listing existed aren't listed.
   const listed = data.listed ?? false
   if (typeof listed !== 'boolean' || (listed && !lan)) throw Error('Invalid network setting.')
+  // Profiles saved before servers had passwords have none.
+  const joinPassword = data.joinPassword ?? ''
+  if (typeof joinPassword !== 'string') throw Error('Invalid password.')
+  const problem = joinPassword && joinPasswordProblem(joinPassword)
+  if (problem) throw Error(problem)
   if (typeof folder !== 'string' || (folder && !path.isAbsolute(folder))) throw Error('Invalid game folder.')
   if (
     typeof rotate !== 'boolean' ||
@@ -54,5 +60,5 @@ export function commonSettings(
     }
     return { map: entry.map, minutes: entry.minutes }
   })
-  return { name: name.trim(), map, slots, port, lan, listed, folder, rotate, pool: rotation }
+  return { name: name.trim(), map, slots, port, lan, listed, joinPassword, folder, rotate, pool: rotation }
 }

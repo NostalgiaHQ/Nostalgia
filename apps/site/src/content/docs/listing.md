@@ -34,6 +34,18 @@ The control page shows how it went under the server's address: **On Nostalgia's 
 If your router's WAN address differs from your public IP, your provider uses carrier-grade NAT, and nothing from the
 internet can reach you; a small VPS works instead. The list takes IPv4 addresses, which every client can join.
 
+## Only for people you choose
+
+For a clan match or a game with friends, set **Manage › General › Password**. Players then type it to join, in the
+browser, in Nostalgia's client and in any other. You can set, change or remove it while the server runs. If you change it,
+players who are on may have to type the new one when the map changes.
+
+The server stays on the list, marked **Password**; **Who can join** still decides whether it is listed. The list gets the
+mark, never the password, and an invite link doesn't carry it either: give it to your players yourself.
+
+It keeps strangers from joining. It isn't encryption: the games send it as plain text, so don't use a password you have
+anywhere else.
+
 ## Finding a server
 
 [Servers](/servers/) lists the busiest servers first. Click **Server**, **Mode**, **Map** or **Players** to sort,
@@ -48,7 +60,8 @@ and Nostalgia's map pack, or the map's name for any other. The same picture fill
 
 ## What's public
 
-The list shows each server's name, map, player and bot counts, slots, game mode, address, country and Nostalgia version.
+The list shows each server's name, map, player and bot counts, slots, game mode, address, country and Nostalgia version,
+and whether it has a password.
 Nothing about the players on it.
 
 To stay off Nostalgia's server list but keep Xash3D's own server list, set `NOSTALGIA_REGISTRY=0`.

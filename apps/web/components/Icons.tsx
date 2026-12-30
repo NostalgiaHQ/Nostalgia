@@ -109,6 +109,12 @@ export const LockIcon = (p: P) => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 );
+export const EyeIcon = (p: P) => (
+  <svg {...base} strokeWidth={1.8} strokeLinejoin="round" {...p}>
+    <path d="M2 12Q12-4 22 12Q12 28 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
 export const UserIcon = (p: P) => (
   <svg {...base} strokeWidth={1.8} strokeLinecap="round" {...p}>
     <circle cx="12" cy="8" r="4" />

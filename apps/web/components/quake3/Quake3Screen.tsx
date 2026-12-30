@@ -13,9 +13,12 @@ import { guardKeys, watchMouse } from "@/lib/quake3/input";
 import type { OwnFile } from "@/lib/quake3/ownFile";
 import { ownHud } from "@/lib/quake3/hud/match";
 import type { Session, SessionView } from "@/lib/quake3/session";
+import { type PasswordDoor, WRONG_PASSWORD } from "@/lib/game/serverPassword";
 import type { Quake3Setup } from "@/lib/quake3/setup";
 import type { Brand } from "../game/Brand";
 import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
+import { PasswordForm } from "../join/PasswordForm";
+import { useServerPassword } from "../join/useServerPassword";
 import { AdminMenu } from "./AdminMenu";
 import { GameMenu } from "./GameMenu";
 import { ArenaHud } from "./hud/ArenaHud";
@@ -46,7 +49,9 @@ export type Quake3ScreenProps = {
   /** Keeps the setup for the next game. */
   keep: (setup: Quake3Setup) => void;
   /** Starts the game on `canvas`. Called once. */
-  open: (setup: Quake3Setup, box: Box, canvas: HTMLCanvasElement) => Session;
+  open: (setup: Quake3Setup, box: Box, canvas: HTMLCanvasElement, password?: string) => Session;
+  /** For a server with a password: asked for before anything of the game loads. */
+  password?: PasswordDoor;
   /** The server's map and players now, or null when it can't say. */
   look: () => Promise<{ map: string; players: number } | null>;
   invite: string;
@@ -80,6 +85,9 @@ const boxOf = (canvas: HTMLCanvasElement | null): Box => ({
 export function Quake3Screen(props: Quake3ScreenProps) {
   const { server, picture, own, licence, keep, open, look, invite, exit, brand, client } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
+  const door = props.password;
+  const { ask, submit } = useServerPassword(door);
+  const allowed = ask.kind === "open";
   const [setup, setSetup] = useState(props.setup);
   /** Where the player's own file is: in this browser, in the page while it is open, or not here yet. */
   const [ownAt, setOwnAt] = useState<"browser" | "page" | null>(own?.here ? "browser" : null);
@@ -210,16 +218,21 @@ export function Quake3Screen(props: Quake3ScreenProps) {
     if (session || !canvas.current) return;
     setSetup(chosen);
     keep(chosen);
-    setSession(open(chosen, boxOf(canvas.current), canvas.current));
+    setSession(open(chosen, boxOf(canvas.current), canvas.current, ask.kind === "open" ? ask.password : undefined));
   };
   // Joined from the launcher: nothing is left to ask, but for a file the player has to bring.
   const join = useRef(play);
   join.current = play;
-  const goes = client !== undefined && (!own || ownAt !== null);
+  const goes = client !== undefined && allowed && (!own || ownAt !== null);
   useEffect(() => {
     if (goes) join.current(setup);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, as the setup is when it may start
   }, [goes]);
+  // The game was refused over it, or the server got a new one: another try asks again.
+  const refused = view.step === "ended" && view.reason === WRONG_PASSWORD;
+  useEffect(() => {
+    if (refused) door?.forget();
+  }, [refused, door]);
   const leave = () => {
     void (session?.leave() ?? Promise.resolve()).then(() => window.location.assign(exit.href));
   };
@@ -272,7 +285,21 @@ export function Quake3Screen(props: Quake3ScreenProps) {
               </div>
             </dl>
           </div>
-          {!session && own && !ownAt ? (
+          {ask.kind === "asking" ? (
+            <section className={css.card} aria-label={`Join ${server.name}`}>
+              <PasswordForm
+                ask={ask}
+                onSubmit={submit}
+                back={
+                  <a className={css.button} href={exit.href}>
+                    Back
+                  </a>
+                }
+                join={`${css.main} ${css.enter}`}
+                button={css.button ?? ""}
+              />
+            </section>
+          ) : !allowed ? null : !session && own && !ownAt ? (
             <OwnFileCard
               file={own}
               onAdded={(kept) => setOwnAt(kept ? "browser" : "page")}

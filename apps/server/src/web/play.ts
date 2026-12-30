@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import type http from 'node:http'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import type { PasswordCheck } from '../main/join-check.ts'
 import type { LocalPlay } from '../../../../packages/protocol/src/webPlay.ts'
 import { modeOf } from '../shared/games.ts'
 import type { Mod } from '../games/goldsrc/query.ts'
@@ -20,6 +21,8 @@ export type PlayServer = {
   slots: number
   amxx: boolean
   port: number
+  /** Players need its password to join. The password itself never goes here: all of this is public. */
+  locked: boolean
 }
 
 /** What Nostalgia Server gives the play page's server side. */
@@ -46,6 +49,8 @@ export type PlayHost = {
   request(req: http.IncomingMessage, res: http.ServerResponse, pathname: string, query: URLSearchParams): void
   /** The page requests a fresh WebTransport ticket at join time. */
   connect?(origin: string): LocalPlay | undefined
+  /** Whether what a player at `address` typed is the server's password. */
+  joinCheck?: PasswordCheck
 }
 
 /** What host.cjs exports. */
@@ -69,6 +74,7 @@ export function playServer({ state, settings }: Pick<Snapshot, 'state' | 'settin
     players: state.players ?? 0,
     slots: state.slots || settings.slots,
     amxx: state.amxxLoaded ?? false,
-    port: settings.port
+    port: settings.port,
+    locked: settings.joinPassword !== ''
   }
 }

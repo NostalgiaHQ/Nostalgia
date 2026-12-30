@@ -6,6 +6,7 @@ import type { GameRun, Launch, RunTools } from '../driver.ts'
 import { type BotNotes, fill } from './bots.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
 import type { AdminDesk } from './admins.ts'
+import { READ_PASSWORD } from '../password-file.ts'
 import { checkData, type Quake3Launch } from './launch.ts'
 import { mapsFor } from './maps.ts'
 import { announceThenChange, type Announced, type Due } from '../rotation.ts'
@@ -49,11 +50,12 @@ const LIMIT_VARIABLES: Readonly<Record<keyof Limits, string>> = {
 }
 
 /**
- * The name and the limits reach a running server at once, and the bots as it next answers (online); its mode is read
- * only as it starts.
+ * The name, the password and the limits reach a running server at once, and the bots as it next answers (online); its
+ * mode is read only as it starts.
  */
 export function configure(run: Quake3Run, next: Quake3Settings, rotationChanged: boolean): string[] {
   const lines = run.settings.name === next.name ? [] : [`set sv_hostname "${next.name}"`]
+  if (run.settings.joinPassword !== next.joinPassword) lines.push(READ_PASSWORD)
   for (const key of Object.keys(LIMIT_VARIABLES) as (keyof Limits)[]) {
     if (run.settings.limits[key] !== next.limits[key]) lines.push(`set ${LIMIT_VARIABLES[key]} ${next.limits[key]}`)
   }

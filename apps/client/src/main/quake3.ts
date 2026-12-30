@@ -10,8 +10,8 @@ const NOTHING = Buffer.alloc(0);
 export async function probe(host: string, port: number, timeout?: number): Promise<Probe | undefined> {
   const answer = await exchange(host, port, STATUS_REQUEST, NOTHING, parseStatus, timeout);
   if (!answer) return undefined;
-  const { name, map, players, slots, bots = 0 } = answer.value.info;
-  return { game: "quake3", ping: answer.ping, name, map, players, slots, bots };
+  const { name, map, players, slots, bots = 0, locked } = answer.value.info;
+  return { game: "quake3", ping: answer.ping, name, map, players, slots, bots, ...(locked && { locked }) };
 }
 
 /** Who's on the server, with their scores; the game doesn't say how long they've played. */

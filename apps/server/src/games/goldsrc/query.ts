@@ -32,6 +32,8 @@ export function parseInfo(packet: Buffer, mod: Mod): ServerInfo | undefined {
   // Of the players, how many are bots: next in Source-style replies, as Xash3D sends. Legacy GoldSrc replies put it
   // at their end, after mod details.
   if (!legacy && packet.length > offset + 2) info.bots = packet[offset + 2]
+  // Then the server's kind and system, and whether it has a password.
+  if (!legacy && packet[offset + 5] === 1) info.locked = true
   return info
 }
 

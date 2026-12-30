@@ -18,6 +18,7 @@ import { quake3 } from "../../../../server/src/games/quake3/game.ts";
 import { ID_LICENCE } from "../../../../server/src/games/quake3/licence.ts";
 import { inviteLink, passLink, type Quake3Ticket, readTicket } from "../join";
 import { ART } from "../pictures";
+import { serverPasswordDoor } from "../serverPassword";
 import { keepQuake3, readQuake3 } from "./settings";
 
 const EXIT = { href: "index.html", label: "Back to servers" };
@@ -29,7 +30,7 @@ const PACKS = "https://packs.nostalgia.invalid";
 const api = window.nostalgia;
 const root = createRoot(document.getElementById("root")!);
 
-async function show({ address, base, fingerprints, profile, server: listed }: Quake3Ticket): Promise<void> {
+async function show({ address, base, fingerprints, profile, locked, server: listed }: Quake3Ticket): Promise<void> {
   document.title = `${listed.name} · Nostalgia`;
   document.documentElement.dataset.mode = listed.mode ?? "q3ffa";
   const place = { address, base, fingerprints, port: Number(address.split(":")[1]) };
@@ -53,9 +54,11 @@ async function show({ address, base, fingerprints, profile, server: listed }: Qu
       own={own}
       licence={ID_LICENCE}
       keep={(setup) => keepQuake3(localStorage, profile, setup)}
-      open={(setup, box, canvas) =>
+      password={locked || server.locked ? serverPasswordDoor(api, sessionStorage, address) : undefined}
+      open={(setup, box, canvas, serverPassword) =>
         openSession({
           setup,
+          serverPassword,
           box,
           // Open from here to the game's end: the packs come over the connection the game then plays on.
           transport: host.open(),

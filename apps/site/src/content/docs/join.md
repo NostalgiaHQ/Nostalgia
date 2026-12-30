@@ -35,6 +35,19 @@ Then connect:
 On the host's own network, use the host's local address instead, for example `connect 192.168.1.20:27015`. On the
 computer running the server, `connect 127.0.0.1:27015` works.
 
+## A server with a password
+
+A server marked **Password** lets in only people who know its password. Press **Enter password** and type it: capital
+letters count, and nothing downloads before it is right. If you don't have it, ask the server's host. The browser forgets
+it when you close the tab, and Nostalgia's client when you close the app.
+
+In another Xash3D client, type `password` and the server's password in the console before you connect:
+
+```
+password "the-password"
+connect 203.0.113.7:27015
+```
+
 ## In the browser
 
 On [Servers](/servers/), **Play › Play on web** opens the game in the tab and joins the server. The first time you join

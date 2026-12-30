@@ -42,6 +42,7 @@ import {
   type ProfileBook,
 } from "@/lib/game/setup/profileBook";
 import { joinPassword } from "@/lib/game/setup/profiles";
+import { type PasswordDoor, WRONG_PASSWORD } from "@/lib/game/serverPassword";
 import { DEFAULT_PICTURE, type Picture } from "@/lib/game/setup/picture";
 import type { PlaySetup } from "@/lib/game/setup/setup";
 import { DEFAULT_RADAR_STYLE, type RadarStyle } from "@/lib/game/setup/radarStyle";
@@ -51,6 +52,7 @@ import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { openTransport, type BridgeTarget } from "@/lib/game/transport/open";
 import { titleUntilSeen, waitTitle } from "@/lib/game/waitView";
 import { fullscreenKeys, useIsFullscreen } from "@/lib/game/fullscreenState";
+import { useServerPassword } from "../join/useServerPassword";
 import { type Brand, BrandContext } from "./Brand";
 import { CornerButtons } from "./CornerButtons";
 import { FullServerWindow } from "./FullServerWindow";
@@ -62,6 +64,7 @@ import { SuitLive } from "./halflife/SuitLive";
 import { emoteModeOf } from "@nostalgia/theme/src/emotes/codes";
 import { SuitOverlay } from "./halflife/SuitOverlay";
 import { GameOverlay } from "./overlay/GameOverlay";
+import { PasswordWindow } from "./PasswordWindow";
 import { PlayStart } from "./setup/PlayStart";
 import css from "./GameScreen.module.scss";
 
@@ -107,6 +110,8 @@ type Props = {
   /** Whose page this is, where it isn't Nostalgia's own. */
   brand?: Brand;
   setup?: GameSetup;
+  /** For a server with a password: asked for before anything of the game loads. */
+  password?: PasswordDoor;
   /** Reads the server's player count now, for waiting out a full server; without it, the wait tries on a backoff. */
   countPlayers?: (signal: AbortSignal) => Promise<SlotCount | null>;
   /** Where the page serves map pictures from (@nostalgia/protocol/maps and /radar), for loading and the radar; or none. */
@@ -165,6 +170,7 @@ export function GameScreen({
   exit,
   brand,
   setup,
+  password: door,
   countPlayers,
   pictures,
   store,
@@ -191,9 +197,13 @@ export function GameScreen({
   const [adminAsk, setAdminAsk] = useState(0);
   const pending = useRef<JoinStatus | undefined>(undefined);
   const frame = useRef(0);
+  // A server with a password is asked about it first: nothing below starts until it's right.
+  const { ask, submit } = useServerPassword(door);
+  const allowed = ask.kind === "open";
+  const serverPassword = allowed ? ask.password : undefined;
   // Who joins and how: known at once without the setup window, and on its Play with it. The join starts then.
   const [ready, setReady] = useState<Promise<JoinSetup> | undefined>(() =>
-    setup ? undefined : Promise.resolve({ name }),
+    setup || door ? undefined : Promise.resolve({ name }),
   );
   const [player, setPlayer] = useState(name);
   // Waiting out a full server: the join's clean-up for when it ends after all, the wait's Stop waiting, the chime for
@@ -304,6 +314,7 @@ export function GameScreen({
       // The engine left the match and shows its own console next. Our window covers the game at once, and the player
       // goes back to where they came from, which says why.
       onEnd: (message) => {
+        if (message === WRONG_PASSWORD) door?.forget();
         flushSync(() => setPhase({ kind: "ended", message }));
         exitTo.current.onEnded?.(message);
         if (!exitTo.current.stays) window.location.assign(exitTo.current.href);
@@ -344,10 +355,12 @@ export function GameScreen({
         // Full or busy: the engine and its link stay up for Keep trying.
         if (error instanceof ServerFull) return showFull(error);
         closeJoin.current();
-        setPhase({ kind: "failed", message: describe(error) });
+        const message = describe(error);
+        if (message === WRONG_PASSWORD) door?.forget();
+        setPhase({ kind: "failed", message });
       },
     );
-  }, [bridge, contentBase, mod, onMapChange, onStatus, ready, server.id, server.map, showFull, store, builds]);
+  }, [bridge, contentBase, door, mod, onMapChange, onStatus, ready, server.id, server.map, showFull, store, builds]);
 
   // The profile's admin secret and password join with it, in place of the browser's secret.
   const onPlay = (picked: PlaySetup, picture: string | null, admin: JoinAdmin, profile: string) => {
@@ -367,8 +380,8 @@ export function GameScreen({
         devicePixelRatio: () => window.devicePixelRatio,
         sprayPng: () => sprayPng(logoSource, picked, picture),
       }).then(
-        (joining) => ({ ...joining, admin }),
-        () => ({ name: picked.name, admin }),
+        (joining) => ({ ...joining, admin, serverPassword }),
+        () => ({ name: picked.name, admin, serverPassword }),
       ),
     );
   };
@@ -376,6 +389,8 @@ export function GameScreen({
   // Who's playing was picked before the screen opened: join as that profile, once, with its setup.
   const startAs = useRef(setup?.profile);
   useEffect(() => {
+    if (!allowed) return;
+    if (door && !setup) setReady(Promise.resolve({ name, serverPassword }));
     const as = startAs.current;
     startAs.current = undefined;
     if (!as || !setup) return;
@@ -390,8 +405,8 @@ export function GameScreen({
       { key: setup.book.adminKey(as.id), password: joinPassword(open.profile, as.password) },
       as.id,
     );
-    // oxlint-disable-next-line react/exhaustive-deps -- runs once, on the first render's canvas
-  }, []);
+    // oxlint-disable-next-line react/exhaustive-deps -- runs once, on the first render's canvas or once let in
+  }, [allowed]);
 
   const keepTrying = (refusal: ServerFull, count: SlotCount | null) => {
     const stop = new AbortController();
@@ -631,7 +646,12 @@ export function GameScreen({
             brand={brand}
           />
         )}
-        {phase.kind === "loading" && !ready && setup && !setup.profile && (
+        {phase.kind === "loading" && ask.kind === "asking" && (
+          <div className={`glass ${css.end}`}>
+            <PasswordWindow server={server} pictures={pictures} ask={ask} exit={exit} onSubmit={submit} />
+          </div>
+        )}
+        {phase.kind === "loading" && !ready && allowed && setup && !setup.profile && (
           <PlayStart
             server={server}
             pictures={pictures}

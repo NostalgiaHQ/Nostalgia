@@ -87,6 +87,28 @@ button.srv-country {
   }
 }
 
+.srv-lock {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.srv-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 4px;
+  padding: 1px 8px 1px 6px;
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  border-radius: 99px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 .srv-map {
   width: 22%;
   font-size: 14.5px;
@@ -229,10 +251,16 @@ button.srv-country {
 // The same width with the menu's arrow or without, so the columns of the games' tables line up.
 .button.srv-button {
   min-width: 88px;
+  white-space: nowrap;
 
   svg {
     width: 11px;
     height: 11px;
+  }
+
+  .srv-lock {
+    width: 13px;
+    height: 13px;
   }
 }
 
@@ -300,12 +328,18 @@ button.srv-country {
     grid-area: players;
   }
 
+  // "Enter password" is wider than the map above it, and has room on its left.
   .srv-play {
     grid-area: play;
+    justify-self: end;
+    width: max-content;
+    min-width: 100%;
   }
 
   .button.srv-button {
     width: 100%;
+    padding-inline: 8px;
+    text-transform: none;
   }
 }
 

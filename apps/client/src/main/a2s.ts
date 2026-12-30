@@ -25,8 +25,8 @@ const probeAs =
     };
     const answer = await exchange(host, port, INFO, Buffer.alloc(0), read, timeout);
     if (!answer) return undefined;
-    const { game, name, map, players, slots, bots = 0 } = answer.value;
-    return { game, ping: answer.ping, name, map, players, slots, bots };
+    const { game, name, map, players, slots, bots = 0, locked } = answer.value;
+    return { game, ping: answer.ping, name, map, players, slots, bots, ...(locked && { locked }) };
   };
 
 /** Who's on the server, with their scores and time in it; undefined when it doesn't answer in time. */

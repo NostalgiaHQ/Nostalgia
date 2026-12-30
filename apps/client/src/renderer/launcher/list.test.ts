@@ -65,6 +65,20 @@ describe("the Servers screen's list", () => {
     expect(rows[0]).toMatchObject({ map: "cs_office", slots: 10, mode: "unknown", country: null, listed: false });
   });
 
+  it("says which have a password, by the list or the server itself", () => {
+    const servers = [
+      listed("203.0.113.1:27015", "Listed", { locked: true }),
+      listed("203.0.113.2:27015", "New one"),
+      listed("203.0.113.3:27015", "Open"),
+    ];
+    const says = new Map([
+      ["203.0.113.2:27015", probe(5, { locked: true })],
+      ["198.51.100.9:27015", probe(5, { name: "Pinned", locked: true })],
+    ]);
+    const locked = serverRows(servers, says, ["198.51.100.9:27015"]).filter((r) => r.locked);
+    expect(locked.map((r) => r.name).sort()).toEqual(["Listed", "New one", "Pinned"]);
+  });
+
   it("shows every game, or the one picked", () => {
     const rows = serverRows(list, probes, []);
     const names = (filter: object) => filterRows(rows, { query: "", ...filter }).map((r) => r.name);

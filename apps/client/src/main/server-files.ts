@@ -62,7 +62,8 @@ async function holds(folder: string, file: ServerFile): Promise<boolean> {
   return !!stat?.isFile() && stat.size === file.size && (await hashFile(at).catch(() => "")) === file.sha256;
 }
 
-function downloadBase(address: ServerAddress, servicePort?: number) {
+/** Where the server's host answers over HTTP: its services port, or the game's own on older ones. */
+export function downloadBase(address: ServerAddress, servicePort?: number) {
   return servicePort
     ? `http://${address.host}:${servicePort}${servicePath(address.port).slice(0, -1)}`
     : `http://${formatAddress(address)}`;

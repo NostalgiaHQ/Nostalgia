@@ -26,7 +26,9 @@ export async function joinPlace(search: string, get: Get, local = false): Promis
   return { ...rest, country: entry.country, mode: entry.mode };
 }
 
-export type ServerLoad = { kind: "ready"; server: GameServerInfo } | { kind: "offline"; message: string };
+export type ServerLoad =
+  | { kind: "ready"; server: GameServerInfo; locked: boolean }
+  | { kind: "offline"; message: string };
 
 const UNREACHABLE = "The game server didn't answer. Try again in a minute.";
 
@@ -48,9 +50,10 @@ export async function loadServer(get: Get, place: JoinPlace, signal?: AbortSigna
   const parsed = PlayServer.safeParse(body);
   if (!parsed.success || parsed.data.port !== place.port)
     return { kind: "offline", message: "The game server sent an unexpected reply." };
-  const { name, map, players, slots, amxx, mode } = parsed.data;
+  const { name, map, players, slots, amxx, mode, locked } = parsed.data;
   return {
     kind: "ready",
+    locked,
     server: { id: place.address, name, map, players, slots, region: place.country, amxx, mode: mode ?? place.mode },
   };
 }

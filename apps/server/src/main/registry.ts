@@ -25,6 +25,8 @@ export type Status = Services & {
   bots: number
   slots: number
   mode: GameMode
+  /** Players need a password to join. */
+  locked?: true
   version: string
 } & GameStatus
 
@@ -53,6 +55,7 @@ export function statusOf(
     slots: state.slots || settings.slots,
     game: settings.game,
     mode: modeOf(settings),
+    ...(settings.joinPassword ? { locked: true as const } : {}),
     ...game,
     version: version.slice(0, 32)
   }

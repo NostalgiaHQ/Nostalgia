@@ -107,6 +107,19 @@ describe("servers table", () => {
     expect(await only()).toBeUndefined();
   });
 
+  it("says which servers have a password, as of the last check", async () => {
+    const db = memoryDb();
+    const only = async () => (await listVisible(db, T + 1))[0];
+    await upsert(db, registration);
+    expect(await only()).not.toHaveProperty("locked");
+    await db.batch([recordOk(db, "aaaaaaaaaa", { ...status, locked: true }, T + 1)]);
+    expect(await only()).toMatchObject({ locked: true });
+    await upsert(db, registration);
+    expect(await only()).not.toHaveProperty("locked");
+    await upsert(db, { ...registration, status: { ...status, locked: true } });
+    expect(await only()).toMatchObject({ locked: true });
+  });
+
   it("takes servers listed before there was a second game as Counter-Strike's", async () => {
     const db = memoryDb();
     await upsert(db, registration);
