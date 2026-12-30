@@ -13,7 +13,7 @@ import { GAME, isTeamGame, modeOf } from "@/lib/quake3/hud/servertext";
 import { ownSide } from "@/lib/quake3/hud/team";
 import { HOLDABLE_NAMES, ownDeath, placeName, POWERUP_NAMES, WEAPON_NAMES, withWhat } from "@/lib/quake3/hud/names";
 import { fitSay } from "@/lib/shared/chatBox";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import { EmoteRow } from "../../game/emotes/EmoteRow";
 import { EmoteText } from "../../game/emotes/EmoteText";
 import { type OpenChatBox, useChatBox } from "../../game/overlay/useChatBox";

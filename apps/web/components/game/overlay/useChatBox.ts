@@ -1,11 +1,13 @@
 "use client";
 
 // Our chat box's life over a running game (lib/shared/chatBox): Y or U opens it, it has the keyboard while open,
-// Enter says the line, and the Esc menu drops it. A ":" opens the row of emoticons over it (lib/shared/emoteRow).
+// Enter says the line, and the Esc menu drops it. A ":" opens the row of emoticons over it (packages/theme/src/emotes/row.ts).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type ChatAudience, chatBoxKey, sayCommand } from "@/lib/shared/chatBox";
-import { emoteHints, type EmoteHints, moveMark, withEmote } from "@/lib/shared/emoteRow";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import { type ChatAudience, chatBoxKey, fitSay, sayCommand } from "@/lib/shared/chatBox";
+import { emoteHints, type EmoteHints, moveMark, withEmote } from "@nostalgia/theme/src/emotes/row";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
+
+const fits = (text: string) => fitSay(text) === text;
 
 type Line = { text: string; caret: number };
 type Draft = Line & { audience: ChatAudience; mark: number };
@@ -69,7 +71,7 @@ export function useChatBox(
       }
       if (e.repeat) return true;
       if (hints && action === "pick") {
-        show({ ...box, ...withEmote(box.text, box.caret, hints, hints.found[box.mark]!), mark: 0 });
+        show({ ...box, ...withEmote(box.text, box.caret, hints, hints.found[box.mark]!, fits), mark: 0 });
         return true;
       }
       if (action === "switch") {

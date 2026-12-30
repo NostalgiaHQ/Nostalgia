@@ -40,7 +40,7 @@ export function sayCommand(text: string, audience: ChatAudience): string | null 
 export type ChatBoxAction = "send" | "close" | "switch" | "type" | "pick" | "next" | "back";
 
 /**
- * `row`: the emoticons' row is open (emoteRow.ts), which has Tab and the arrows. Enter still sends. `held`: Shift, Ctrl,
+ * `row`: the emoticons' row is open (packages/theme/src/emotes/row.ts), which has Tab and the arrows. Enter still sends. `held`: Shift, Ctrl,
  * Alt or Cmd is down, which leaves the arrows to the text (selecting it, or going to its start).
  */
 export function chatBoxKey(code: string, row = false, held = false): ChatBoxAction {

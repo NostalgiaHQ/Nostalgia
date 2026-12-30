@@ -1,7 +1,7 @@
 // The row of emoticons over the chat box (design/chat-emotes.html, the row). The box keeps the keyboard: Tab puts the
 // marked one in, and the arrows move the marker (useChatBox).
-import { rowAt } from "@/lib/shared/emoteRow";
-import { codeOf, type EmoteMode } from "@/lib/shared/emotes";
+import { rowAt } from "@nostalgia/theme/src/emotes/row";
+import { codeOf, type EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import type { EmoteRowState } from "../overlay/useChatBox";
 import { Emote } from "./Emote";
 import css from "./Emotes.module.scss";

@@ -17,7 +17,7 @@ import { holdScoreButton } from "@/lib/game/match/scoreButton";
 import { closeMenu } from "@/lib/game/match/state";
 import type { Store } from "@/lib/game/match/store";
 import { useMatch, useStore } from "@/lib/game/match/useMatch";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import { AdminBar } from "../overlay/AdminBar";
 import { AdminHintCard } from "../overlay/AdminHint";
 import { AnnounceFlash, Announcer } from "../overlay/Announcer";

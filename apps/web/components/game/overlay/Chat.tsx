@@ -7,7 +7,7 @@
 // the mode's pictures (components/game/emotes).
 import { useEffect, useState } from "react";
 import { type ChatLine, type ChatSpan, type ChatTag, nextStale, shownLines } from "@/lib/game/match/chat";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import type { TeamName } from "@/lib/game/match/messages";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";

@@ -15,7 +15,7 @@ import type { ViewSource } from "@/lib/game/engine/view";
 import { DEV_MAPS } from "@/lib/game/devMaps";
 import { blobUrl, picturesFrom } from "@/lib/game/model/pictures";
 import { type Bar, barKey, barView, CLOSED_BAR, openBar } from "@/lib/shared/adminBar";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import {
   MOMENTS,
   type Moment,

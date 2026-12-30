@@ -26,7 +26,7 @@ import { ItemIcon } from "./war3Icons";
 import { ActionSlots, alertContent, RaceFace, XpCut } from "./War3Hud";
 import { AdminHint } from "./AdminHint";
 import { AnnounceFlash, Announcer } from "./Announcer";
-import type { EmoteMode } from "@/lib/shared/emotes";
+import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import { Chat, type ChatBoxProps } from "./Chat";
 import { Clock } from "./Clock";
 import { FpsNote, FpsTag, type FpsToggle } from "./FpsCounter";

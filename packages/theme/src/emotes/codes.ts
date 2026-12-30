@@ -1,15 +1,10 @@
 // Emoticons in the chat (design/chat-emotes.html, B Characters): the texts that show as pictures, and each mode's own
 // set of them. A line stays plain text on its way, so players in other clients read what was typed. Pure; the pictures
-// are in components/game/emotes.
-import { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "@nostalgia/protocol";
+// are in art.ts. The games' chats and Nostalgia Server's page read the same line the same way with these.
+import type { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "../../../protocol/src/registry.ts";
 
-/** Every mode with a set: all of every game's. */
-export const EMOTE_MODES = [...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES] as const;
-export type EmoteMode = (typeof EMOTE_MODES)[number];
-
-/** The set of a server's mode. One we don't know has Classic's. */
-export const emoteModeOf = (mode: string | undefined): EmoteMode =>
-  EMOTE_MODES.find((known) => known === mode) ?? "classic";
+/** Every mode has a set: all of every game's. */
+export type EmoteMode = (typeof GAME_MODES | typeof QUAKE3_MODES | typeof HLDM_MODES)[number];
 
 /** The moods, which every mode has, by the ways to type them: the first is the one a pick from the row puts in. */
 export const MOODS = {
@@ -44,6 +39,12 @@ export const NAMED = {
   hllms: ["heart", "skull", "medkit", "last"],
   hlctf: ["flag", "capture", "satchel", "jump"],
 } as const satisfies Record<EmoteMode, readonly string[]>;
+export const EMOTE_MODES = Object.keys(NAMED) as EmoteMode[];
+
+/** The set of a server's mode. One we don't know has Classic's. */
+export const emoteModeOf = (mode: string | undefined): EmoteMode =>
+  EMOTE_MODES.find((known) => known === mode) ?? "classic";
+
 export type NamedEmote = (typeof NAMED)[EmoteMode][number];
 export type EmoteName = Mood | NamedEmote;
 

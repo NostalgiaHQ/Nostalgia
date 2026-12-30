@@ -1,6 +1,6 @@
 // The ten moods: two eyes and a mouth, the same on every mode's head.
-import type { Mood } from "@/lib/shared/emotes";
-import { flat, INK, inked, line, oval, type Drawing } from "./draw";
+import type { Mood } from "./codes.ts";
+import { flat, INK, inked, line, oval, type Drawing } from "./draw.ts";
 
 export const MOOD_ART: Readonly<Record<Mood, Drawing>> = {
   smile: [

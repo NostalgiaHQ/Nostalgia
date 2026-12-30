@@ -579,8 +579,8 @@ any server, because they read what the server already sends every client:
   key held as it opened is let go), every line kept stays up, and Tab switches between everyone and the team. Enter
   runs `say "…"` or `say_team "…"`, with double quotes made single and control characters dropped so the line
   stays one argument, cut to the game's 127 bytes; Esc drops it.
-- **Emoticons** (`lib/shared/emotes.ts`, `emoteRow.ts`, `components/game/emotes`; `design/chat-emotes.html`, B with the
-  row), in all three games' chats: `:)` or `:bomb:` in what a player says shows as a picture. Each of the fourteen modes
+- **Emoticons** (`packages/theme/src/emotes`, which Nostalgia Server's page shares, and `components/game/emotes`;
+  `design/chat-emotes.html`, B with the row), in all three games' chats: `:)` or `:bomb:` in what a player says shows as a picture. Each of the fourteen modes
   has its own character for the ten moods and four named pictures; a name of another mode stays text. The line itself is
   sent as typed, so other clients read `:)`. Only whole words turn into pictures, never part of an address, a path, a
   time or a score, and never the server's, a plugin's or a radio line. A `:` in the chat box opens a row of the mode's

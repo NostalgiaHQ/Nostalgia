@@ -26,7 +26,7 @@ export type PlaySetup = {
   fps: boolean;
   /** The radar's luck roulette between rounds (lib/game/match/radarTv): just for fun, so it can be turned off. */
   roulette: boolean;
-  /** Emoticons in the chat show as pictures (lib/shared/emotes). */
+  /** Emoticons in the chat show as pictures (packages/theme/src/emotes). */
   emotes: boolean;
   /** Mouse sensitivity (picture.ts). */
   sensitivity: number;
