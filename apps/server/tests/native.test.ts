@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
+import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { pythonCommand } from '../scripts/build-amxx.ts'
@@ -286,7 +287,8 @@ const libraryFlags = (game: 'halflife' | 'dayofdefeat', posix: boolean): { flags
 test('each game library is built with the switches of its own source', () => {
   const [half, dod] = [libraryFlags('halflife', true), libraryFlags('dayofdefeat', true)]
   assert.ok(half.flags.includes('-fno-rtti') && !dod.flags.includes('-fno-rtti'))
-  assert.ok(dod.flags.includes('-Iregamedll-dod/cl_dll'), 'dod_shared.h is there')
+  // Python writes a path the way of the system it runs on.
+  assert.ok(dod.flags.includes('-I' + path.join('regamedll-dod', 'cl_dll')), 'dod_shared.h is there')
   for (const { flags, link } of [half, dod]) {
     assert.ok(flags.includes('-DFIX_A') && !flags.includes('-DFIX_B') && !flags.includes('-DGAMEDIR'))
     assert.deepEqual(link, [])
