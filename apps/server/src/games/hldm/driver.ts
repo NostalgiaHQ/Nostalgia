@@ -9,6 +9,7 @@ import { control } from './control.ts'
 import { hasGameData } from './game-folder.ts'
 import { tellLocalAdmin } from '../goldsrc/plugin-run.ts'
 import { plan, refreshConfig } from './launch.ts'
+import { logTo, readLog, say } from '../goldsrc/chat.ts'
 import * as run from './run.ts'
 import type { HldmSettings } from './settings.ts'
 
@@ -28,6 +29,7 @@ export const hldmDriver: GameDriver<HldmSettings, run.HldmNotes> = {
   players: queryPlayers,
   hasData: hasGameData,
   begin: run.begin,
+  chat: { logTo, heard: (_run, line) => readLog(line), say },
   heard: run.heard,
   configure: run.configure,
   downloadFrom: url => `sv_downloadurl "${url}"`,

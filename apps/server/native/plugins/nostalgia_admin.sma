@@ -97,6 +97,7 @@ public plugin_init()
 	register_srvcmd("oa_remove", "srv_remove")
 	register_srvcmd("oa_password", "srv_password")
 	register_srvcmd("oa_local", "srv_local")
+	register_srvcmd("oa_say", "srv_say")
 	register_event("ResetHUD", "reset_hud", "b")
 	g_LocalCvar = register_cvar("nostalgia_local_admin", "0")
 	load_entries()
@@ -887,6 +888,20 @@ make_secret(secret[], len)
 	for (new i = 0; i < len; i++)
 		secret[i] = chars[random_num(0, sizeof(chars) - 2)]
 	secret[len] = 0
+}
+
+// oa_say "<text>": the host's chat message. The game's own `say` prints it as a line of the console, in no chat. The
+// log line is the engine's for it, which Nostalgia Server's Chat reads.
+public srv_say()
+{
+	new message[OA_SAY_LEN]
+	read_argv(1, message, charsmax(message))
+	trim(message)
+	if (!message[0])
+		return PLUGIN_HANDLED
+	nostalgia_chat(0, "^4[Server]^1 %s", message)
+	log_message("Server say: ^"%s^"", message)
+	return PLUGIN_HANDLED
 }
 
 // oa_invite <code> <role> <minutes>: Nostalgia Server made an invite code.

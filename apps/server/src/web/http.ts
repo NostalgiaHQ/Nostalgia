@@ -35,7 +35,7 @@ export type FleetBackend = {
  * how far up their shared files are (scripts/build.ts). */
 export const LIST_PAGE = 'list.html'
 export const SERVER_PAGE = 'index.html'
-const SERVER_TOPICS = ['state', 'log', 'progress', 'refresh']
+const SERVER_TOPICS = ['state', 'log', 'chat', 'progress', 'refresh']
 const FLEET_TOPICS = ['servers', 'refresh', 'progress']
 const SERVER_PATH = /^\/servers\/([1-9]\d{0,2})(\/.*)?$/
 

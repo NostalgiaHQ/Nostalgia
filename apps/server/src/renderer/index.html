@@ -19,6 +19,7 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></symbol>
     <symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v11h-9L6.5 20v-3.5H4z"/></symbol>
     <symbol id="i-prompt" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m8 0h6"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4m2.5 3.3A6.5 6.5 0 0 1 21.5 20"/></symbol>
     <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5zM9 3.5V18m6-12v14.5"/></symbol>
@@ -107,6 +108,17 @@
                 <span class="sp"></span>
                 <button class="btn sm" id="copyLogs" type="button" title="Copy logs"><svg><use href="#i-copy"/></svg>Copy</button>
                 <button class="btn sm" id="clear" type="button" title="Clear logs"><svg><use href="#i-trash"/></svg>Clear</button>
+              </div>
+            </section>
+
+            <section class="panel" id="chat" role="tabpanel" aria-label="Chat" hidden>
+              <div class="box chat">
+                <p class="empty" id="chatEmpty"></p>
+                <div class="lines" id="chatLines" role="log" tabindex="0" aria-label="Messages in the game"></div>
+                <form class="command" id="say">
+                  <input class="field" aria-label="Message to everyone in the game, as the server" autocomplete="off" placeholder="Write as the server">
+                  <button class="btn">Send</button>
+                </form>
               </div>
             </section>
 

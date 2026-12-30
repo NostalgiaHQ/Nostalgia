@@ -3,8 +3,8 @@ import type { PluginView } from '../games/goldsrc/settings.ts'
 import type { GameId } from '../shared/games.ts'
 import type { Progress, ServerState, Snapshot, Updates } from '../shared/types.ts'
 
-/** A snapshot without its log, which the console keeps: each game's own, so `game` still tells them apart. */
-type Shown<S> = S extends unknown ? Omit<S, 'logs'> : never
+/** A snapshot without its log and its chat, which their sections keep: each game's own, so `game` still tells them apart. */
+type Shown<S> = S extends unknown ? Omit<S, 'logs' | 'chat'> : never
 export type AppData = Shown<Snapshot>
 /** The page's data while it shows a server of one game. */
 export type GameData<Id extends GameId> = Extract<AppData, { game: Id }>
@@ -25,7 +25,7 @@ function emit(): void {
 
 /** Takes a full snapshot from the main process (start-up, saves, installs, refreshes). */
 export function apply(snapshot: Snapshot): void {
-  const { logs: _logs, ...rest } = snapshot
+  const { logs: _logs, chat: _chat, ...rest } = snapshot
   data = rest as AppData
   emit()
 }

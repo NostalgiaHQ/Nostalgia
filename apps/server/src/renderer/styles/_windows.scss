@@ -156,6 +156,10 @@
     font-weight: 500;
     transition: background-color 0.15s;
 
+    .count {
+      margin-inline-start: auto;
+    }
+
     &:hover {
       background: var(--row-hover);
     }

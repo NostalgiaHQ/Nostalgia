@@ -30,3 +30,11 @@ export const inMode = <T extends Pick<Cs16Settings, 'amxx'>>(settings: T, mode: 
   ...settings,
   amxx: { ...settings.amxx, plugins: withMode(settings.amxx.plugins, mode) }
 })
+
+/** In a free for all the game takes a team message to everyone. */
+export function freeForAll({ amxx }: Pick<Cs16Settings, 'amxx'>): boolean {
+  if (!amxx.enabled) return false
+  const plugin = ['nostalgia_csdm', 'nostalgia_gungame'].find(id => amxx.plugins.includes(id))
+  // It is what these modes start with.
+  return !!plugin && (amxx.options[plugin]?.mode ?? 'ffa') === 'ffa'
+}

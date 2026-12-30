@@ -37,6 +37,7 @@ One page for everything, in Docker (a web page on port 8080) and in the desktop 
 - **The server**, over its game mode's picture: start and stop; the map, changed live for everyone; players, uptime
   and the next map; and **Change mode**, from pictures of the modes.
 - **Players**: who's on, their score and role; give a role, move to a team, kick or ban from each player's menu.
+- **Chat**: what players write in the game, and a field to answer them all as the server.
 - **Console**: the live console, with any server command.
 - **Maps**: the map rotation, in order, with minutes for each map, and an **Auto-rotate** switch.
 - **Rules** and **Bots**: each change says when it applies.

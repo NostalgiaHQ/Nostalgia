@@ -37,7 +37,13 @@ export function connect(id: number): Promise<Snapshot> {
   target.point(id)
   const news = (topic: NewsTopic) => (data: unknown) => target.news(id, topic, data)
   stream = openStream(`${serverPage(id)}api/events`, {
-    topics: { state: news('state'), log: news('log'), progress: news('progress'), refresh: news('refresh') },
+    topics: {
+      state: news('state'),
+      log: news('log'),
+      chat: news('chat'),
+      progress: news('progress'),
+      refresh: news('refresh')
+    },
     again: () => void call<Snapshot>('snapshot').then(news('refresh'), () => undefined)
   })
   return call<Snapshot>('snapshot')

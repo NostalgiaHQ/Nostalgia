@@ -8,6 +8,7 @@ import { sectionStep } from './settings-view.ts'
 /** Each section's name and icon. Its panel has the section's id. */
 export const SECTIONS: Readonly<Record<Section, { name: string; icon: string }>> = {
   roster: { name: 'Players', icon: 'i-people' },
+  chat: { name: 'Chat', icon: 'i-chat' },
   terminal: { name: 'Console', icon: 'i-prompt' },
   rotation: { name: 'Maps', icon: 'i-map' },
   rules: { name: 'Rules', icon: 'i-flag' },
@@ -25,6 +26,8 @@ const listeners = new Set<(section: Section) => void>()
 let strips: readonly [HTMLElement, (readonly Section[])?][] = []
 let all: readonly Section[] = []
 let selected: Section = 'roster'
+/** What is new in a section, as its tabs show it. */
+const counts = new Map<Section, number>()
 
 const isSection = (value: string | undefined): value is Section => all.includes(value as Section)
 const tabs = (strip: ParentNode = document) =>
@@ -64,6 +67,22 @@ export function focusTab(): void {
     ?.focus()
 }
 
+/** Shows how much is new in a section on its tabs, or nothing for 0. */
+export function setCount(section: Section, count: number): void {
+  if ((counts.get(section) ?? 0) === count) return
+  counts.set(section, count)
+  for (const tab of tabs()) if (tab.dataset.section === section) showCount(tab)
+}
+
+function showCount(tab: HTMLButtonElement): void {
+  tab.querySelector('.count')?.remove()
+  const count = counts.get(tab.dataset.section as Section)
+  if (!count) return
+  const badge = element('span', count > 99 ? '99+' : String(count), 'count')
+  badge.append(element('span', ' unread', 'sr-only'))
+  tab.append(badge)
+}
+
 /** Puts a tab for each of these sections in a strip. */
 function fill(strip: HTMLElement, sections: readonly Section[]): void {
   strip.replaceChildren(
@@ -77,6 +96,7 @@ function fill(strip: HTMLElement, sections: readonly Section[]): void {
       const pic = element('span', undefined, 'pic')
       pic.append(icon(iconId))
       tab.append(pic, element('span', name, 'label'))
+      showCount(tab)
       tab.addEventListener('click', () => select(section))
       return tab
     })

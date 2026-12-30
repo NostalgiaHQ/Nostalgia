@@ -33,6 +33,7 @@ function testbed(
     query: async () => answer.info,
     players: async () => [{ name: 'Ann', score: 1, seconds: 5 }],
     begin: () => ({ heard: [] }),
+    chat: { heard: () => undefined, say: (_run, text) => `tell ${text}` },
     heard: (run, line) => {
       run.notes.heard.push(line)
     },

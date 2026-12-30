@@ -13,7 +13,7 @@ export const hldm = {
   name: 'Half-Life Deathmatch',
   port: 27015,
   slots: 16,
-  sections: ['roster', 'terminal', 'rotation', 'rules', 'bots', 'plugins', 'admins', 'general'],
+  sections: ['roster', 'chat', 'terminal', 'rotation', 'rules', 'bots', 'plugins', 'admins', 'general'],
   publicList: "Xash3D's master servers",
   files: {
     own: 'a folder that holds valve',

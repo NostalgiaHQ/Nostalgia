@@ -6,9 +6,11 @@ import { defaults, validate } from './config.ts'
 import { pictureOf } from '../../shared/advert-picture.ts'
 import { control, modeProblem } from './control.ts'
 import { hasGameData } from './game-folder.ts'
+import { freeForAll } from './modes.ts'
 import { plan, refreshConfig } from './launch.ts'
 import { query, queryPlayers } from '../goldsrc/query.ts'
 import { tellLocalAdmin } from '../goldsrc/plugin-run.ts'
+import { logTo, readLog, say } from '../goldsrc/chat.ts'
 import * as run from './run.ts'
 import type { Cs16Settings } from './settings.ts'
 import { downloadGame, NO_STEAM } from './steam.ts'
@@ -31,6 +33,7 @@ export const cs16Driver: GameDriver<Cs16Settings, run.Cs16Notes> = {
   players: queryPlayers,
   hasData: hasGameData,
   begin: run.begin,
+  chat: { logTo, heard: (current, line) => readLog(line, freeForAll(current.settings)), say },
   heard: run.heard,
   configure: run.configure,
   downloadFrom: run.downloadFrom,

@@ -504,7 +504,15 @@
 
   button {
     @include picture-button;
+    position: relative;
     width: 78px;
+  }
+
+  .count {
+    position: absolute;
+    inset-block-start: -2px;
+    inset-inline-start: calc(50% + 9px);
+    margin: 0;
   }
 
   [aria-selected='true'] {

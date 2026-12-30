@@ -28,6 +28,9 @@ stock oa_badge_bit(id, role)
 #define OA_VOTE_TIME 20
 #define OA_VOTE_MAPS 5
 
+// A chat message of the host's. Its bytes at the most (SAY_BYTES in src/games/goldsrc/chat.ts), and the null.
+#define OA_SAY_LEN 161
+
 // What an admin can do. Each needs a role (oa_needs).
 enum {
 	OA_SLAP, OA_SLAY, OA_TEAM, OA_KICK, OA_BAN, OA_VOTE, OA_MAP, OA_RESTART, OA_BOTS, OA_GRANT, OA_REVOKE, OA_LIST, OA_NEWGAME

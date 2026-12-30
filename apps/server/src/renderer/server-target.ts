@@ -1,6 +1,6 @@
 // The one server a page shows of the several its host runs: the calls about it, and its news. The Docker page
 // (web-api.ts) and the desktop app's (desktop/api.ts) each point it at the server the host picks.
-import type { LogEntry, NostalgiaApi, Progress, ServerState, Snapshot } from '../shared/types.ts'
+import type { ChatMessage, LogEntry, NostalgiaApi, Progress, ServerState, Snapshot } from '../shared/types.ts'
 
 /** The page moved on to another server before this call was answered. It has nothing to tell the host. */
 export class Superseded extends Error {
@@ -12,6 +12,7 @@ export class Superseded extends Error {
 type News = {
   state: ServerState
   log: LogEntry
+  chat: ChatMessage | null
   refresh: Snapshot
   progress: Progress | null
 }
@@ -21,6 +22,7 @@ export function createTarget() {
   const listeners: { [Topic in NewsTopic]: ((data: News[Topic]) => void)[] } = {
     state: [],
     log: [],
+    chat: [],
     refresh: [],
     progress: []
   }
@@ -57,8 +59,9 @@ export function createTarget() {
     listening: {
       onState: hear('state'),
       onLog: hear('log'),
+      onChat: hear('chat'),
       onRefresh: hear('refresh'),
       onProgress: hear('progress')
-    } satisfies Pick<NostalgiaApi, 'onState' | 'onLog' | 'onRefresh' | 'onProgress'>
+    } satisfies Pick<NostalgiaApi, 'onState' | 'onLog' | 'onChat' | 'onRefresh' | 'onProgress'>
   }
 }

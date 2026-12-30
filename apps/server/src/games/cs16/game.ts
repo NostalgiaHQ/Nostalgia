@@ -18,7 +18,7 @@ export const cs16 = {
   name: 'Counter-Strike 1.6',
   port: 27015,
   slots: 22,
-  sections: ['roster', 'terminal', 'rotation', 'rules', 'bots', 'plugins', 'admins', 'general'],
+  sections: ['roster', 'chat', 'terminal', 'rotation', 'rules', 'bots', 'plugins', 'admins', 'general'],
   publicList: "Xash3D's master servers",
   files: {
     own: 'a folder that holds valve and cstrike',

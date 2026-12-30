@@ -8,6 +8,7 @@ import type { GameStatus } from '../main/registry.ts'
 import type { Server } from '../main/server.ts'
 import type { SteamDownload } from '../main/steam-download.ts'
 import type { SiteState } from '../main/site-content.ts'
+import type { GameChat } from './chat.ts'
 import type { GameView } from '../shared/games.ts'
 import type { Mod } from './goldsrc/query.ts'
 import type { GameMode } from '../shared/modes.ts'
@@ -217,6 +218,8 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
 
   /** The game's notes on a server that starts with `launch`. */
   begin(launch: Launch): N
+  /** Its chat, which the server's page shows and answers. */
+  chat: GameChat<S, N>
   /** One line the server's console printed, without colours or its time. True keeps a line for the driver out of the log. */
   heard(run: GameRun<S, N>, line: string): boolean | void
   /**

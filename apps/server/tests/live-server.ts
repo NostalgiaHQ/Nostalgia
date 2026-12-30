@@ -63,6 +63,15 @@ async function stop(server: Server, mod: Mod): Promise<void> {
   assert.equal(await query(PORT, mod), undefined)
 }
 
+/** The host's message goes out as one line, whatever it holds, and comes back over the engine's log. */
+async function checkChat(server: Server): Promise<void> {
+  server.say('Hi; echo SPLIT // "all" of you')
+  await until("the host's message in the chat", 10, () =>
+    server.chat.some(({ from, text }) => from === 'server' && text === "Hi; echo SPLIT // 'all' of you")
+  )
+  assert.ok(!server.logs.some(({ message }) => message.trim() === 'SPLIT'), 'nothing in a message runs as a command')
+}
+
 /** Never leaves a server behind, whatever failed. */
 async function kill(server: Server): Promise<void> {
   const child = server.run?.child
@@ -96,6 +105,8 @@ async function checkHalfLife(root: string): Promise<void> {
       () => server.state.status === 'Online' && query(PORT, 'valve')
     )
     assert.equal(online.map, 'crossfire')
+    // Without the plugins the engine's own `say` takes it, which can't have a semicolon.
+    if (BUNDLE) await checkChat(server)
     const library = libraryName()
     if (BUNDLE && library) {
       assert.deepEqual(
@@ -172,6 +183,7 @@ async function main(): Promise<void> {
     if (BUNDLE) {
       await until('AMX Mod X to load', 30, () => server.state.amxxLoaded)
       console.log('AMX Mod X loaded.')
+      await checkChat(server)
     }
 
     // Fill to 4 on an empty server that doesn't wait for a person: 4 bots.
