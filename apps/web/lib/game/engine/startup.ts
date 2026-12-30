@@ -1,4 +1,5 @@
 // The console commands that start a join once the engine is running. Pure, so the order and settings are testable.
+import { REPAINT_COMMAND } from "@nostalgia/content";
 import type { GameMod } from "@nostalgia/protocol";
 import { passwordProblem } from "../setup/profiles";
 
@@ -139,6 +140,8 @@ export function joinCommands({
     // The radio menus (Z, X, V) as the text menus they are. With this on, cs16-client swaps them for touch-screen
     // buttons, which a desktop never shows, so the radio keys opened nothing.
     ...(cstrike ? ["_extended_menus 0"] : []),
+    // Plain wall where a map's maker painted an advertisement (packages/content, repaint.ts).
+    ...(cstrike ? [REPAINT_COMMAND] : []),
     ...(hasGameConfig ? [] : cstrike ? CSTRIKE_CONTROLS : HALFLIFE_CONTROLS),
     ...KEY_BINDS.filter(({ command }) => cstrike || !command.startsWith("radio")).map(
       ({ key, command }) => `bind ${key} ${command}`,

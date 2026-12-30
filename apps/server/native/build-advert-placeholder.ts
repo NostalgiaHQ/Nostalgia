@@ -1,64 +1,47 @@
-// Builds Nostalgia's own advertisement, which shows until a host uploads a picture: a poster with the rainbow arch, the
-// name and the website's address, over the seventies stripes (design/browser-sites.html).
+// Builds the advertisement's own picture (advert-poster.ts) into sprites/. Needs Google Chrome, which draws it.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { WEBSITE_HOST } from '../../../packages/protocol/src/website.ts'
+import { chromium } from 'playwright-core'
 import { quantize } from '../src/shared/quantize.ts'
 import { spriteTypes, writeSprite } from '../src/shared/sprite.ts'
-import { type Color, createCanvas, drawArch, drawText, fillRect } from './pixel-font.ts'
+import { paintPoster, POSTER, posterInput, posterText } from './advert-poster.ts'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
-
-/** The placeholder's size. 256x128 is what every engine takes; 512x256 is the same picture at twice the pixels. */
-export type PlaceholderSize = 256 | 512
-
-const palette = {
-  ground: [36, 26, 46],
-  red: [238, 69, 64],
-  orange: [255, 138, 52],
-  yellow: [255, 208, 70],
-  cream: [255, 240, 207]
-} as const satisfies Record<string, Color>
-
-export const TAGLINE = 'HOST AND PLAY FREE'
-
-/** The website's address on three lines, each wide enough to read across a map: broken after a hyphen and before the dot. */
-export function addressLines(host: string = WEBSITE_HOST): string[] {
-  const dot = host.lastIndexOf('.')
-  const [first = '', ...rest] = host.slice(0, dot).split('-')
-  return [...(rest.length > 0 ? [`${first}-`, rest.join('-')] : [first]), host.slice(dot)].map(line => line.toUpperCase())
+const FONTS = {
+  stencil: 'big-shoulders-stencil-latin-800-normal.woff2',
+  label: 'chakra-petch-latin-700-normal.woff2'
 }
 
-export function drawPlaceholder(size: PlaceholderSize = 256) {
-  const s = size / 256
-  const canvas = createCanvas(size, size / 2, palette.ground)
-  drawArch(canvas, 6 * s, 14 * s, 80 * s)
-  drawText(canvas, 'NOSTALGIA', 92 * s, 10 * s, 3 * s, palette.cream)
-  drawText(canvas, TAGLINE, 92 * s, 37 * s, s, palette.yellow)
-  addressLines().forEach((line, row) => drawText(canvas, line, 92 * s, (51 + row * 17) * s, 2 * s, palette.cream))
-  const stripes = [palette.red, palette.orange, palette.yellow]
-  stripes.forEach((color, row) => fillRect(canvas, 0, (104 + row * 8) * s, size, 8 * s, color))
-  return canvas
+export async function drawPoster(): Promise<Uint8Array> {
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-gpu'] })
+  try {
+    const page = await browser.newPage()
+    const fonts = Object.entries(FONTS).map(([name, file]) => ({
+      name,
+      data: fs.readFileSync(path.join(ROOT, '../../../packages/theme/fonts', file)).toString('base64')
+    }))
+    await page.evaluate(async list => {
+      for (const { name, data } of list) {
+        document.fonts.add(await new FontFace(name, `url(data:font/woff2;base64,${data})`).load())
+      }
+    }, fonts)
+    return Uint8Array.from(await page.evaluate(paintPoster, posterInput()))
+  } finally {
+    await browser.close()
+  }
 }
 
-export function createAdvertPlaceholder(size: PlaceholderSize = 256): Uint8Array {
-  const picture = drawPlaceholder(size)
-  const { palette: colors, indices } = quantize(picture)
-  return writeSprite({
-    width: picture.width,
-    height: picture.height,
-    frames: [indices],
-    palette: colors,
-    type: spriteTypes.oriented,
-    format: 'normal'
-  })
-}
-
-export const placeholderFile = path.join(ROOT, 'sprites', 'nostalgia_advert.spr')
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  fs.mkdirSync(path.dirname(placeholderFile), { recursive: true })
-  fs.writeFileSync(placeholderFile, createAdvertPlaceholder())
-  console.log(`Wrote ${placeholderFile}`)
-}
+const { palette, indices, transparent } = quantize({ ...POSTER, data: await drawPoster() })
+const sprite = writeSprite({
+  ...POSTER,
+  frames: [indices],
+  palette,
+  type: spriteTypes.oriented,
+  // See-through where the paint is gone. The engine also lights such a sprite like the place it hangs in.
+  format: transparent ? 'alphatest' : 'normal'
+})
+const folder = path.join(ROOT, 'sprites')
+fs.writeFileSync(path.join(folder, 'nostalgia_advert.spr'), sprite)
+fs.writeFileSync(path.join(folder, 'nostalgia_advert.json'), JSON.stringify({ text: posterText() }, null, 2) + '\n')
+console.log(`Wrote ${path.join(folder, 'nostalgia_advert.spr')}`)

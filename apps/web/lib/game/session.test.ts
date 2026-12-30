@@ -1,3 +1,4 @@
+import { repaints } from "@nostalgia/content";
 import { ContentManifest, engineModules } from "@nostalgia/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BootOptions } from "./engine/boot";
@@ -68,6 +69,10 @@ vi.mock("./engine/net", () => ({
   GameNet: function GameNet(sender: { sendto: (packet: { data: Int8Array }) => void }) {
     fake.sendto = sender.sendto;
   },
+}));
+vi.mock("@nostalgia/content", async (original) => ({
+  ...(await original<typeof import("@nostalgia/content")>()),
+  repaints: vi.fn(() => []),
 }));
 vi.mock("./content/store", () => ({
   openStore: vi.fn(async () => ({ hashes: async () => new Set(), get: async () => undefined, put: async () => {} })),
@@ -292,6 +297,22 @@ describe("joining a full server", () => {
     // Only the map's own file: the shared ones are in the engine already.
     expect(fake.downloaded).toEqual(["cstrike/maps/de_inferno.bsp"]);
     expect(fake.files.has("/rodir/cstrike/maps/de_inferno.bsp")).toBe(true);
+  });
+
+  it("puts the walls back that go with a WAD, on joining and at a map change", async () => {
+    const wall = { path: "cstrike/materials/common/banner.tga", data: new Uint8Array(1) };
+    vi.mocked(repaints).mockImplementation((path) => (path.endsWith(".bsp") ? [wall] : []));
+    fake.answers = (n) => (n === 1 ? [REFUSED] : IN);
+    const full = await refused();
+    expect(fake.files.delete(`/rodir/${wall.path}`)).toBe(true);
+    await full.keepTrying({
+      look: async () => count(10, "de_inferno"),
+      signal: new AbortController().signal,
+      onWait: () => {},
+      onJoining: () => {},
+    });
+    expect(fake.files.has(`/rodir/${wall.path}`)).toBe(true);
+    vi.mocked(repaints).mockReset().mockReturnValue([]);
   });
 
   it("ends the join on any other refusal, in the server's words, and stops the engine", async () => {

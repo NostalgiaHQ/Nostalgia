@@ -1,4 +1,5 @@
 // A Counter-Strike 1.6 server's settings: a new server's, and the check of those from disk or a page.
+import { ADVERT_PLUGIN } from '../../shared/advert-picture.ts'
 import { validateAmxx } from './amxx.ts'
 import { extraMaps } from './map-pack.ts'
 import { defaultBots, defaultRules } from './options.ts'
@@ -11,10 +12,14 @@ import { withMode } from './modes.ts'
 import { validateRules } from './rules.ts'
 import type { Cs16Settings } from './settings.ts'
 
+/** The optional plugins a new server starts with. Saved servers keep the plugins their hosts chose. */
+const STARTS_WITH: readonly string[] = [ADVERT_PLUGIN]
+
 /** A new server's settings, running `mode` on the first of the maps it offers. */
 export function defaults(mode: GameMode = 'classic'): Cs16Settings {
   const plain = validateAmxx()
-  const amxx = validateAmxx({ ...plain, plugins: withMode(plain.plugins, mode) })
+  const plugins = plain.enabled ? [...plain.plugins, ...STARTS_WITH] : plain.plugins
+  const amxx = validateAmxx({ ...plain, plugins: withMode(plugins, mode) })
   return {
     game: cs16.id,
     name: 'My CS 1.6 Server',

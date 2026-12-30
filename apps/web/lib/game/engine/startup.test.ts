@@ -25,6 +25,11 @@ describe("join commands", () => {
     expect(before).toContain(`rate ${RATE}`);
   });
 
+  it("has the engine take the walls we put back, in Counter-Strike, before it loads a map", () => {
+    expect(joinCommands(at).slice(0, -1)).toContain("host_allow_materials 1");
+    expect(joinCommands({ ...at, mod: "valve" })).not.toContain("host_allow_materials 1");
+  });
+
   it("closes the native loading console in the first game frame", () => {
     const commands = joinCommands(at);
     expect(commands.slice(0, -1)).toContain("scr_conspeed 10000000");

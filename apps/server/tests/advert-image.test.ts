@@ -1,18 +1,12 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import path from 'node:path'
 import test from 'node:test'
-import {
-  addressLines,
-  createAdvertPlaceholder,
-  drawPlaceholder,
-  placeholderFile,
-  TAGLINE
-} from '../native/build-advert-placeholder.ts'
-import { glyphs, markColor } from '../native/pixel-font.ts'
+import { addressLines, POSTER, posterText } from '../native/advert-poster.ts'
 import { WEBSITE_HOST } from '../../../packages/protocol/src/website.ts'
 import { AdvertImageError, checkImage, fitImage, fitSize, imageToSprite } from '../src/shared/advert-image.ts'
-import { quantize, type Rgba } from '../src/shared/quantize.ts'
-import { readSprite, spriteTypes, writeSprite } from '../src/shared/sprite.ts'
+import { quantize, type Rgba, TRANSPARENT_INDEX } from '../src/shared/quantize.ts'
+import { readSprite, spriteFormats, spriteTypes, writeSprite } from '../src/shared/sprite.ts'
 
 function picture(
   width: number,
@@ -120,51 +114,38 @@ test('input checks reject a wrong byte count, zero or too large sizes and non-in
   assert.throws(() => imageToSprite({ width: 2, height: 2, data: new Uint8Array(3) }), AdvertImageError)
 })
 
-test('the placeholder is a valid single-frame sprite wider than it is tall', () => {
-  const sprite = readSprite(createAdvertPlaceholder())
+const placeholder = path.join(import.meta.dirname, '..', 'native', 'sprites', 'nostalgia_advert')
+
+test("the bundled poster is a flat sprite of the poster's size, see-through where its paint is gone", () => {
+  const sprite = readSprite(new Uint8Array(fs.readFileSync(placeholder + '.spr')))
   assert.equal(sprite.frames.length, 1)
-  assert.equal(sprite.width, 256)
-  assert.equal(sprite.height, 128)
+  assert.deepEqual({ width: sprite.width, height: sprite.height }, POSTER)
   assert.equal(sprite.type, spriteTypes.oriented)
-  assert.equal(sprite.format, 0)
-  assert.equal(readSprite(createAdvertPlaceholder(512)).width, 512)
+  // The engine lights only such a sprite like the place it hangs in.
+  assert.equal(sprite.format, spriteFormats.alphatest)
+  const gone = sprite.frames[0]!.filter(index => index === TRANSPARENT_INDEX).length / sprite.frames[0]!.length
+  assert.ok(gone > 0.005 && gone < 0.1, `${gone} of it is see-through`)
 })
 
-test("the bundled placeholder is what the build draws, with the website's address", () => {
-  assert.deepEqual(new Uint8Array(fs.readFileSync(placeholderFile)), createAdvertPlaceholder())
+test('the bundled poster is quiet: a dark plate, and nothing bright or strongly coloured', () => {
+  const { palette, frames } = readSprite(new Uint8Array(fs.readFileSync(placeholder + '.spr')))
+  const colors = [...frames[0]!]
+    .filter(index => index !== TRANSPARENT_INDEX)
+    .map(index => [...palette.subarray(index * 3, index * 3 + 3)])
+  // The first poster's were 255 and 203.
+  assert.ok(colors.every(color => Math.max(...color) < 235))
+  assert.ok(colors.every(color => Math.max(...color) - Math.min(...color) < 110))
+  assert.ok(colors.filter(color => Math.max(...color) < 80).length > colors.length / 2)
 })
 
-test("the placeholder's address is the whole of the website's, on lines that fit beside the arch", () => {
-  assert.equal(addressLines().join('').toLowerCase(), WEBSITE_HOST)
-  assert.deepEqual(addressLines('browser-cstrike.win'), ['BROWSER-', 'CSTRIKE', '.WIN'])
-  assert.deepEqual(addressLines('example.org'), ['EXAMPLE', '.ORG'])
-  // From x 92 at two pixels a dot, on a picture 256 wide.
-  for (const line of addressLines()) assert.ok(92 + line.length * 12 - 2 <= 256, line)
+test("the bundled poster has today's words: build it again when they change", () => {
+  // npm run build:advert-placeholder draws the sprite and writes this file.
+  assert.deepEqual(JSON.parse(fs.readFileSync(placeholder + '.json', 'utf8')), { text: posterText() })
 })
 
-test('the poster has the arch, and the stripes along its foot', () => {
-  const canvas = drawPlaceholder()
-  const at = (x: number, y: number) => [
-    ...canvas.data.subarray((y * canvas.width + x) * 4, (y * canvas.width + x) * 4 + 3)
-  ]
-  assert.deepEqual(
-    [at(5, 106), at(5, 114), at(5, 122)],
-    [
-      [238, 69, 64],
-      [255, 138, 52],
-      [255, 208, 70]
-    ]
-  )
-  assert.deepEqual(at(46, 60), [34, 184, 167], "the joystick's ball")
-  assert.deepEqual(markColor(13, 100), [238, 69, 64], 'the outer stripe')
-  assert.equal(markColor(2, 2), undefined)
-})
-
-test('the pixel font has every character the placeholder uses and well-formed glyphs', () => {
-  const text = new Set(['NOSTALGIA', TAGLINE, ...addressLines()].join(''))
-  for (const character of text) assert.ok(glyphs[character], `missing glyph ${JSON.stringify(character)}`)
-  for (const rows of Object.values(glyphs)) {
-    assert.equal(rows.length, 7)
-    assert.ok(rows.every(row => row >= 0 && row < 32))
-  }
+test("the poster's address is the whole of the website's, on short lines", () => {
+  assert.equal(addressLines().join(''), WEBSITE_HOST)
+  assert.deepEqual(addressLines('browser-cstrike.win'), ['browser-', 'cstrike', '.win'])
+  assert.deepEqual(addressLines('example.org'), ['example', '.org'])
+  for (const line of addressLines()) assert.ok(line.length <= 13, line)
 })

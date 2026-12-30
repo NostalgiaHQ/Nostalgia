@@ -399,9 +399,11 @@ const defaultOptions = {
 test('new and existing profiles enforce required plugins and only known plugin IDs are accepted', () => {
   const { amxx, ...old } = defaults()
   const expected = supported ? ['ultimate_sounds', 'statsx', 'votekick', 'nadedrop', 'nostalgia_admin'] : []
-  assert.deepEqual(amxx, { enabled: supported, plugins: expected, options: defaultOptions })
-  assert.deepEqual(validate(old).amxx, amxx)
-  assert.deepEqual(validate({ ...old, amxx: { enabled: false, plugins: [] } }).amxx, amxx)
+  const saved = { enabled: supported, plugins: expected, options: defaultOptions }
+  assert.deepEqual(amxx, { ...saved, plugins: supported ? [...expected, 'nostalgia_advert'] : [] })
+  // A server saved before has only what its host chose: no optional plugin comes with an update.
+  assert.deepEqual(validate(old).amxx, saved)
+  assert.deepEqual(validate({ ...old, amxx: { enabled: false, plugins: [] } }).amxx, saved)
   assert.deepEqual(validate({ ...old, amxx: { enabled: true, plugins: ['zombie_plague'] } }).amxx.plugins, [
     'ultimate_sounds',
     'statsx',
@@ -1305,13 +1307,15 @@ test('a listed server listens on every interface, and profiles from before listi
   assert.throws(() => validate({ ...old, lan: true, listed: 'yes' }), /network/)
 })
 
-test('the advertisement is off until chosen, and then installs its sprite by hash and the spots of the maps', t => {
+test('the advertisement is on for a new server, in every mode, and installs its sprite by hash and the spots of the maps', t => {
   const plugin = catalog.find(p => p.id === 'nostalgia_advert')
   assert.ok(plugin)
   assert.equal(plugin.name, 'Advertisement')
   assert.equal(plugin.required ?? false, false)
   assert.equal(plugin.tier, undefined)
-  assert.equal(defaults().amxx.plugins.includes('nostalgia_advert'), false)
+  for (const mode of ['classic', 'zombie', 'gungame'] as const) {
+    assert.equal(defaults(mode).amxx.plugins.includes('nostalgia_advert'), supported, mode)
+  }
 
   const bundle = fakeBundle(t)
   const sprites = (root: string) => fs.readdirSync(path.join(root, 'cstrike/sprites'))

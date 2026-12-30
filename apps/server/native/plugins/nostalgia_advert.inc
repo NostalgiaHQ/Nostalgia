@@ -6,13 +6,14 @@
 //   [de_dust2]
 //   -1024 512 128.5  0 90 0  256 128
 //
-// A spot line is `x y z  pitch yaw roll  width height`, the same as in native/adverts/spots.ini.
+// A spot line is `x y z  pitch yaw roll  width height [light]`, the same as in native/adverts/spots.ini.
 #if defined _nostalgia_advert_included
 	#endinput
 #endif
 #define _nostalgia_advert_included
 
-// The fields of a spot: the centre of its frame on the wall, the angles it faces out along, and its size in game units.
+// The fields of a spot: the centre of its frame on the wall, the angles it faces out along, its size in game units, and how
+// bright its picture is drawn, 1 to 255, or AD_LIT for the engine to light it.
 #define AD_X 0
 #define AD_Y 1
 #define AD_Z 2
@@ -21,7 +22,11 @@
 #define AD_ROLL 5
 #define AD_WIDTH 6
 #define AD_HEIGHT 7
-#define AD_FIELDS 8
+#define AD_LIGHT 8
+#define AD_FIELDS 9
+
+// A spot without a light: the engine lights its picture like the floor under it.
+#define AD_LIT -1.0
 
 // How far in front of the wall a picture hangs, in game units: enough that it never flickers with the wall.
 #define AD_OFFSET 1.0
@@ -36,17 +41,21 @@
 // Reads a spot line. False for anything else: a section, a setting, or numbers that can't be placed.
 stock bool:ad_parse_spot(const line[], Float:spot[AD_FIELDS])
 {
-	// A ninth word is read too, so a line with more than the eight numbers is refused, not cut short.
+	// A word too many is read too, so a line with more numbers than a spot has is refused, not cut short.
 	new word[AD_FIELDS + 1][24]
-	if (parse(line, word[0], 23, word[1], 23, word[2], 23, word[3], 23, word[4], 23, word[5], 23, word[6], 23, word[7], 23, word[8], 23) != AD_FIELDS)
+	new count = parse(line, word[0], 23, word[1], 23, word[2], 23, word[3], 23, word[4], 23, word[5], 23, word[6], 23, word[7], 23, word[8], 23, word[9], 23)
+	if (count != AD_FIELDS && count != AD_LIGHT)
 		return false
-	for (new i = 0; i < AD_FIELDS; i++) {
+	spot[AD_LIGHT] = AD_LIT
+	for (new i = 0; i < count; i++) {
 		// Only plain numbers: str_to_float reads a word that starts with a letter as 0.
 		new c = word[i][0]
 		if (!(c == '-' || c == '+' || c == '.' || (c >= '0' && c <= '9')))
 			return false
 		spot[i] = str_to_float(word[i])
 	}
+	if (count == AD_FIELDS && !(spot[AD_LIGHT] >= 1.0 && spot[AD_LIGHT] <= 255.0))
+		return false
 	return spot[AD_WIDTH] >= 1.0 && spot[AD_WIDTH] <= float(AD_MAX_SIZE) && spot[AD_HEIGHT] >= 1.0 && spot[AD_HEIGHT] <= float(AD_MAX_SIZE)
 }
 
@@ -103,6 +112,15 @@ stock ad_origin(const Float:spot[AD_FIELDS], Float:origin[3])
 		origin[i] = spot[i] + facing[i] * AD_OFFSET
 }
 
+// The angles a spot's sprite entity has. The engine draws a flat (oriented) sprite for someone looking the way it points, and
+// not at all from its other side, so the entity points into the wall: the way a player in front of the picture looks.
+stock ad_sprite_angles(const Float:spot[AD_FIELDS], Float:angles[3])
+{
+	angles[0] = -spot[AD_PITCH]
+	angles[1] = spot[AD_YAW] < 180.0 ? spot[AD_YAW] + 180.0 : spot[AD_YAW] - 180.0
+	angles[2] = -spot[AD_ROLL]
+}
+
 // ---- Placement editor ----
 
 // The picture's right and up along the wall, as a viewer in front of it sees them (roll is not used: the editor makes
@@ -149,6 +167,7 @@ stock ad_new_spot(const Float:point[3], const Float:normal[3], Float:spot[AD_FIE
 	spot[AD_ROLL] = 0.0
 	spot[AD_WIDTH] = AD_NEW_WIDTH
 	spot[AD_HEIGHT] = AD_NEW_HEIGHT
+	spot[AD_LIGHT] = AD_LIT
 }
 
 // Moves a spot along its wall, `right` and `up` game units as a viewer in front of it sees them.
@@ -231,7 +250,9 @@ stock bool:ad_may_edit(flags)
 // A spot as its line in the files, two decimals.
 stock ad_spot_text(const Float:spot[AD_FIELDS], line[], len)
 {
-	formatex(line, len, "%.2f %.2f %.2f  %.2f %.2f %.2f  %.2f %.2f", spot[AD_X], spot[AD_Y], spot[AD_Z], spot[AD_PITCH], spot[AD_YAW], spot[AD_ROLL], spot[AD_WIDTH], spot[AD_HEIGHT])
+	new end = formatex(line, len, "%.2f %.2f %.2f  %.2f %.2f %.2f  %.2f %.2f", spot[AD_X], spot[AD_Y], spot[AD_Z], spot[AD_PITCH], spot[AD_YAW], spot[AD_ROLL], spot[AD_WIDTH], spot[AD_HEIGHT])
+	if (spot[AD_LIGHT] != AD_LIT)
+		formatex(line[end], len - end, "  %.2f", spot[AD_LIGHT])
 }
 
 stock ad_copy(const Float:from[AD_FIELDS], Float:to[AD_FIELDS])
@@ -240,7 +261,7 @@ stock ad_copy(const Float:from[AD_FIELDS], Float:to[AD_FIELDS])
 		to[i] = from[i]
 }
 
-// Makes a spot's entity: the sprite at the wall point (AD_OFFSET in front of it), facing out, drawn to fit the frame.
+// Makes a spot's entity: the sprite at the wall point (AD_OFFSET in front of it), seen from in front, drawn to fit the frame.
 stock ad_spawn(target, const Float:spot[AD_FIELDS], const sprite[], pixelWidth, pixelHeight)
 {
 	new ent = engfunc(EngFunc_CreateNamedEntity, target)
@@ -248,16 +269,25 @@ stock ad_spawn(target, const Float:spot[AD_FIELDS], const sprite[], pixelWidth, 
 		return 0
 	new Float:origin[3], Float:angles[3]
 	ad_origin(spot, origin)
-	angles[0] = spot[AD_PITCH]
-	angles[1] = spot[AD_YAW]
-	angles[2] = spot[AD_ROLL]
+	ad_sprite_angles(spot, angles)
 	set_pev(ent, pev_classname, "nostalgia_advert")
 	engfunc(EngFunc_SetModel, ent, sprite)
 	engfunc(EngFunc_SetOrigin, ent, origin)
 	set_pev(ent, pev_angles, angles)
 	set_pev(ent, pev_movetype, MOVETYPE_NONE)
 	set_pev(ent, pev_solid, SOLID_NOT)
-	set_pev(ent, pev_rendermode, kRenderNormal)
+	set_pev(ent, pev_renderamt, 255.0)
+	// Drawn normally, the engine lights a sprite with see-through parts like the floor under it, without the brightening
+	// walls get: nearly black where the wall is in plain sight. In colour it doesn't light it, but multiplies it by the
+	// colour, so a spot that says how bright its wall is gets just that.
+	if (spot[AD_LIGHT] == AD_LIT) {
+		set_pev(ent, pev_rendermode, kRenderNormal)
+	} else {
+		new Float:light[3]
+		light[0] = light[1] = light[2] = spot[AD_LIGHT]
+		set_pev(ent, pev_rendermode, kRenderTransColor)
+		set_pev(ent, pev_rendercolor, light)
+	}
 	set_pev(ent, pev_scale, ad_scale(spot[AD_WIDTH], spot[AD_HEIGHT], pixelWidth, pixelHeight))
 	set_pev(ent, pev_frame, 0.0)
 	return ent
