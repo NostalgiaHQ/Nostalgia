@@ -1,6 +1,7 @@
 // The graphics settings of the play setup (design/play-setup.html, option A): the Recommended, Performance and Best
 // graphics profiles, the resolution the engine draws at, and the console commands for the rest. Pure, so it is unit tested.
 import type { GameMod } from "@nostalgia/protocol";
+import { GAME_CLIENTS } from "../gameClients";
 import { z } from "zod";
 
 /** Heights the engine can draw at; "native" is every pixel the screen has. */
@@ -153,8 +154,8 @@ export function bloodCommand(blood: Blood): string {
  * Resolution and anti-aliasing are set when it starts instead (engine/display).
  */
 export function graphicsCommands(g: Graphics, mod: GameMod = "cstrike"): string[] {
-  // The rest are cs16-client's, and the blood choice is for our servers' plugin: Half-Life's client has none of them.
-  if (mod === "valve")
+  // The rest are cs16-client's, and the blood choice is for our servers' plugin for it.
+  if (!GAME_CLIENTS[mod].effects)
     return [
       `gl_msaa ${flag(g.antialias)}`,
       `gl_anisotropy ${g.anisotropy}`,

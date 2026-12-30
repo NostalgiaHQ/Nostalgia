@@ -19,10 +19,10 @@ import * as sass from "sass";
 import sharp from "sharp";
 import {
   ALL_BUILD_FILES,
-  BASE_LISTS,
+  BUILD_LICENSES,
   buildSkies,
   fetchClients,
-  HALFLIFE_LICENSE,
+  GAME_CONTENT,
   SKIES,
   skySources,
 } from "@nostalgia/content/node";
@@ -126,7 +126,7 @@ await Promise.all(
 await copyQuake3Engine(repo, ui);
 await buildSkies(skySources(repo), join(dist, SKIES), sharp);
 const data = join(repo, "packages", "content", "data");
-for (const list of Object.values(BASE_LISTS)) copyFileSync(join(data, list), join(dist, list));
+for (const { baseList } of Object.values(GAME_CONTENT)) copyFileSync(join(data, baseList), join(dist, baseList));
 
 // The engine's and the games' client files, in the folders the main process reads them from (src/main/host.ts).
 const from = {
@@ -138,5 +138,6 @@ for (const file of ALL_BUILD_FILES) {
   mkdirSync(dirname(target), { recursive: true });
   copyFileSync(join(from[file.from], file.path), target);
 }
-copyFileSync(join(data, HALFLIFE_LICENSE), join(dist, "halflife", "LICENSE"));
+for (const [build, license] of Object.entries(BUILD_LICENSES))
+  copyFileSync(join(data, license), join(dist, build, "LICENSE"));
 console.log(`game client built in ${dist}`);

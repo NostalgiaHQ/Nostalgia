@@ -1,12 +1,11 @@
 import type { GameMod } from "@nostalgia/protocol";
 import { type Dispatch, type SetStateAction, useId, useState } from "react";
+import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayPassword } from "@/lib/game/setup/playPassword";
 import { nameProblem, type PlaySetup } from "@/lib/game/setup/setup";
-import { suitCrosshairSummary } from "@/lib/game/setup/suitCrosshair";
 import { CountryPicker } from "./CountryPicker";
-import { CrosshairPreview, crosshairSummary } from "./CrosshairPicker";
-import { SuitCrosshairPreview } from "./SuitCrosshairPicker";
+import { CROSSHAIRS } from "./crosshairs";
 import { SprayWall, spraySummary } from "./SprayPicker";
 import css from "./SetupWindow.module.scss";
 import shared from "./PlaySetup.module.scss";
@@ -74,6 +73,7 @@ type Props = {
 
 export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBase, picture, onSection }: Props) {
   const id = useId();
+  const { flags, crosshair } = GAME_CLIENTS[mod];
   const problem = nameProblem(setup.name);
   const hint =
     problem ?? (nameTaken ? "Another profile has this name. The server would rename one of you." : undefined);
@@ -96,7 +96,7 @@ export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBa
             <small aria-hidden="true">{setup.name.length}/24</small>
           </span>
         </label>
-        {mod === "cstrike" && (
+        {flags && (
           <CountryPicker
             value={setup.flag}
             describedBy={id + "-flag"}
@@ -109,7 +109,7 @@ export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBa
           {hint}
         </p>
       )}
-      {mod === "cstrike" && (
+      {flags && (
         <p id={id + "-flag"}>
           {setup.flag === "auto"
             ? "Nostalgia estimates your country from your connection and shows its flag to other players."
@@ -129,16 +129,10 @@ export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBa
           </span>
         </button>
         <button type="button" onClick={() => onSection("Crosshair")}>
-          {mod === "valve" ? (
-            <SuitCrosshairPreview crosshair={setup.suitCrosshair} one />
-          ) : (
-            <CrosshairPreview crosshair={setup.crosshair} />
-          )}
+          {CROSSHAIRS[crosshair].preview(setup)}
           <span>
             <b>Crosshair</b>
-            <small>
-              {mod === "valve" ? suitCrosshairSummary(setup.suitCrosshair) : crosshairSummary(setup.crosshair)}
-            </small>
+            <small>{CROSSHAIRS[crosshair].summary(setup)}</small>
           </span>
         </button>
       </div>

@@ -4,16 +4,16 @@
 // resets a choice. The desktop launcher reuses these panels with Done/Cancel and its own profile editor.
 import { modOf } from "@nostalgia/protocol";
 import Link from "next/link";
-import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
+import { type Dispatch, Fragment, type SetStateAction, useId, useRef, useState } from "react";
+import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem, type PlaySetup } from "@/lib/game/setup/setup";
 import { radarStyleSummary } from "@/lib/game/setup/radarStyle";
-import { suitCrosshairSummary } from "@/lib/game/setup/suitCrosshair";
 import type { GameServerInfo } from "../GameScreen";
 import { backdropOf } from "../mapArt";
 import { ControlSettings } from "./ControlSettings";
-import { CrosshairPicker, crosshairSummary } from "./CrosshairPicker";
+import { CROSSHAIRS } from "./crosshairs";
 import { EffectsSettings, GraphicsSettings, PresetLink } from "./GraphicsSettings";
 import { reopen, useModal } from "./modal";
 import shared from "./PlaySetup.module.scss";
@@ -21,7 +21,6 @@ import { type OtherGame, type Place, SetupMenu } from "./SetupMenu";
 import { type AdminField, SetupProfile } from "./SetupProfile";
 import css from "./SetupWindow.module.scss";
 import { RadarPicker } from "./RadarPicker";
-import { SuitCrosshairPicker } from "./SuitCrosshairPicker";
 import { SprayPicker, spraySummary } from "./SprayPicker";
 
 type Props = {
@@ -65,6 +64,7 @@ export function PlaySetupWindow({
   other,
 }: Props) {
   const mod = modOf(server?.mode);
+  const client = GAME_CLIENTS[mod];
   const dialog = useRef<HTMLDialogElement>(null);
   const play = useRef<HTMLButtonElement>(null);
   const pane = useRef<HTMLElement>(null);
@@ -73,8 +73,9 @@ export function PlaySetupWindow({
   useModal(dialog, play);
 
   const problem = nameProblem(setup.name) ? "Check name" : admin?.problem ? "Check admin password" : undefined;
-  // A profile's settings outside a game are for both of the games these sections are about.
-  const both = !server;
+  // A profile's settings outside a game are for every game these sections are about.
+  const every = !server;
+  const crosshairs = every ? Object.values(CROSSHAIRS) : [CROSSHAIRS[client.crosshair]];
   const map = server && backdropOf(server.map, pictures);
   // A shortcut leaves the panel that contained the focused button. Move focus into the new one.
   const open = (next: Place) => {
@@ -117,7 +118,7 @@ export function PlaySetupWindow({
             onEdit={onEdit}
             onSwitch={onSwitch}
             other={other}
-            radar={both || mod === "cstrike"}
+            radar={every || client.radar}
           />
           <section className={css.pane} key={section} ref={pane} tabIndex={-1} aria-labelledby={id + "-section"}>
             <header>
@@ -131,11 +132,7 @@ export function PlaySetupWindow({
                 </button>
               )}
               {section === "Spray" && <small>{spraySummary(setup.spray)}</small>}
-              {section === "Crosshair" && !both && (
-                <small>
-                  {mod === "valve" ? suitCrosshairSummary(setup.suitCrosshair) : crosshairSummary(setup.crosshair)}
-                </small>
-              )}
+              {section === "Crosshair" && !every && <small>{CROSSHAIRS[client.crosshair].summary(setup)}</small>}
               {section === "Radar" && <small>{radarStyleSummary(setup.radar)}</small>}
               {section === "Display" && <small>Graphics preset</small>}
               {section === "Effects" && <PresetLink profile={setup.profile} onDisplay={() => open("Display")} />}
@@ -163,21 +160,14 @@ export function PlaySetupWindow({
                 }}
               />
             )}
-            {section === "Crosshair" && both && <h3 className={css.group}>Counter-Strike 1.6</h3>}
-            {section === "Crosshair" && (both || mod === "cstrike") && (
-              <CrosshairPicker
-                crosshair={setup.crosshair}
-                onChange={(crosshair) => setSetup((s) => ({ ...s, crosshair }))}
-              />
-            )}
-            {section === "Crosshair" && both && <h3 className={css.group}>Half-Life</h3>}
-            {section === "Crosshair" && (both || mod === "valve") && (
-              <SuitCrosshairPicker
-                crosshair={setup.suitCrosshair}
-                onChange={(suitCrosshair) => setSetup((s) => ({ ...s, suitCrosshair }))}
-              />
-            )}
-            {section === "Radar" && both && <h3 className={css.group}>Counter-Strike 1.6</h3>}
+            {section === "Crosshair" &&
+              crosshairs.map(({ title, picker }) => (
+                <Fragment key={title}>
+                  {every && <h3 className={css.group}>{title}</h3>}
+                  {picker(setup, setSetup)}
+                </Fragment>
+              ))}
+            {section === "Radar" && every && <h3 className={css.group}>Counter-Strike 1.6</h3>}
             {section === "Radar" && (
               <RadarPicker
                 radar={setup.radar}

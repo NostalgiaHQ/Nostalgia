@@ -3,8 +3,14 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { type BuildFile, fetchClients, GAME_BUILDS, HALFLIFE_LICENSE } from "@nostalgia/content/node";
-import type { ContentFile, EngineModule, EngineModuleName, GameMod } from "@nostalgia/protocol";
+import { BUILD_LICENSES, type BuildFile, fetchClients, GAME_BUILDS } from "@nostalgia/content/node";
+import {
+  type ContentFile,
+  type EngineModule,
+  type EngineModuleName,
+  type GameMod,
+  gameMods,
+} from "@nostalgia/protocol";
 
 export const app = resolve(import.meta.dirname, "..");
 export const repo = resolve(app, "../..");
@@ -44,9 +50,11 @@ export async function publishBuildFiles(out: string): Promise<Record<GameMod, Pu
       path,
       ...put(file, join(out, mod, "files", path)),
     }));
+    for (const { from: build } of Object.values(modules)) {
+      const license = BUILD_LICENSES[build];
+      if (license) copyFileSync(join(repo, "packages", "content", "data", license), join(out, mod, "LICENSE.txt"));
+    }
     return { engine, files };
   };
-  const published = { cstrike: publish("cstrike"), valve: publish("valve") };
-  copyFileSync(join(repo, "packages", "content", "data", HALFLIFE_LICENSE), join(out, "valve", "LICENSE.txt"));
-  return published;
+  return Object.fromEntries(gameMods.map((mod) => [mod, publish(mod)])) as Record<GameMod, Published>;
 }

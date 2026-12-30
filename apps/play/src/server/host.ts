@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
 import { join, resolve, sep } from "node:path";
 import {
-  BASE_LISTS,
   buildFiles,
   contentReply,
   createContentHost,
+  GAME_CONTENT,
   parseFileList,
   pluginPrecache,
   sendContent,
@@ -75,7 +75,7 @@ export function createPlayHost(context: PlayContext): PlayHost {
       },
       mod,
     ),
-    base: parseFileList(readFileSync(join(dir, BASE_LISTS[mod]), "utf8")),
+    base: parseFileList(readFileSync(join(dir, GAME_CONTENT[mod].baseList), "utf8")),
     // None of Half-Life's plugins needs a file the game doesn't already send.
     precache: () => (mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });

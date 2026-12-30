@@ -2,14 +2,12 @@
 // Xash3D answers): its name, map and players. The packets are read by Nostalgia Server's own parsers
 // (apps/server/src/games/goldsrc/query.ts).
 import { type Mod, parseInfo, parsePlayers } from "../../../server/src/games/goldsrc/query.ts";
+import { gameMods, MODS } from "@nostalgia/protocol";
 import { exchange } from "./exchange";
 import type { Probe, ProbedPlayer } from "./probe";
 
 const INFO = Buffer.from("\xff\xff\xff\xffTSource Engine Query\0", "latin1");
 const PLAYERS = Buffer.from("ffffffff55", "hex");
-
-/** The game each folder a server says it runs is. */
-const GAMES = { cstrike: "cs16", valve: "hldm" } as const satisfies Record<Mod, Probe["game"]>;
 
 /** Asks for a server of the games in `mods`, in one packet: the answer names the folder it runs. */
 const probeAs =
@@ -19,7 +17,7 @@ const probeAs =
     const read = (packet: Buffer) => {
       for (const mod of mods) {
         const info = parseInfo(packet, mod);
-        if (info) return { ...info, game: GAMES[mod] };
+        if (info) return { ...info, game: MODS[mod].game };
       }
       return undefined;
     };
@@ -37,5 +35,5 @@ async function probePlayers(host: string, port: number, timeout?: number): Promi
 
 export const cs16 = { probe: probeAs("cstrike"), probePlayers };
 export const hldm = { probe: probeAs("valve"), probePlayers };
-/** Either game, for a server nobody lists. */
-export const goldSrc = { probe: probeAs("cstrike", "valve"), probePlayers };
+/** Any of them, for a server nobody lists. */
+export const goldSrc = { probe: probeAs(...gameMods), probePlayers };

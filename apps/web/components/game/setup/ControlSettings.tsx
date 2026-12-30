@@ -1,5 +1,6 @@
 import type { GameMod } from "@nostalgia/protocol";
 import type { Dispatch, SetStateAction } from "react";
+import { GAME_CLIENTS } from "@/lib/game/gameClients";
 import { BOB, type Hands, showBob } from "@/lib/game/setup/hands";
 import { SENSITIVITY, showSensitivity, snap } from "@/lib/game/setup/picture";
 import type { PlaySetup } from "@/lib/game/setup/setup";
@@ -15,7 +16,7 @@ export function ControlSettings({
   setup: PlaySetup;
   setSetup: Dispatch<SetStateAction<PlaySetup>>;
 }) {
-  const cstrike = mod === "cstrike";
+  const { leftHand, fpsCounter, roulette } = GAME_CLIENTS[mod];
   const setHands = <K extends keyof Hands>(key: K, value: Hands[K]) =>
     setSetup((s) => ({ ...s, hands: { ...s.hands, [key]: value } }));
 
@@ -36,7 +37,7 @@ export function ControlSettings({
       <Setting label="Show weapons in hands">
         <Switch label="Show weapons in hands" on={setup.hands.show} onChange={(v) => setHands("show", v)} />
       </Setting>
-      {cstrike && (
+      {leftHand && (
         <Setting label="Right hand mode" hint="Off holds the weapon in the left hand">
           <Switch label="Right hand mode" on={setup.hands.right} onChange={(v) => setHands("right", v)} />
         </Setting>
@@ -54,10 +55,10 @@ export function ControlSettings({
       </Setting>
 
       <div className={css.group}>In game</div>
-      <Setting label="FPS counter" hint={cstrike ? "Shift + F or F8 in game" : undefined}>
+      <Setting label="FPS counter" hint={fpsCounter ? "Shift + F or F8 in game" : undefined}>
         <Switch label="FPS counter in game" on={setup.fps} onChange={(fps) => setSetup((s) => ({ ...s, fps }))} />
       </Setting>
-      {cstrike && (
+      {roulette && (
         <Setting label="Luck roulette between rounds">
           <Switch
             label="Luck roulette between rounds"

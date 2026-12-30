@@ -6,7 +6,7 @@ import { grenadeCommand, grenadesCarried } from "./grenades";
 import { digitOf } from "../../shared/keys";
 import { type KeyContext, pauseEsc, routeKey } from "./keys";
 import { gameMenu, keyAllowed, nativeMenu, parseTextMenu, radioMenu, withMenuWords } from "./menu";
-import { KEY_BINDS } from "../engine/startup";
+import { GAME_STARTS } from "../engine/startup";
 import { RADIO_TABS, radioCalls } from "./radio";
 import { decode, MessageReader } from "./messages";
 import { pingText, scoreRows } from "./scoreboard";
@@ -296,7 +296,7 @@ describe("match state", () => {
     const bound = new Map<string, string>([
       ["z", "radio1"],
       ["x", "radio2"],
-      ...KEY_BINDS.map((b) => [b.key, b.command] as [string, string]),
+      ...GAME_STARTS.cstrike.binds.map((b) => [b.key, b.command] as [string, string]),
     ]);
     for (const tab of RADIO_TABS) expect(bound.get(tab.key.toLowerCase())).toBe(tab.command);
   });

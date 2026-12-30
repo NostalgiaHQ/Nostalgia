@@ -3,7 +3,7 @@
 // process (transport.ts), and the game files come from this computer (store.ts), the engine's own downloads too
 // (downloads.ts). The window plays it full screen, and keeps it so (src/main/main.ts): its Esc menu has no way out of
 // full screen, but Quit; leaving goes back to the launcher, in its window.
-import { modOf } from "@nostalgia/protocol";
+import { modeIn, modOf } from "@nostalgia/protocol";
 import { createRoot } from "react-dom/client";
 import "@/app/globals.scss";
 import { GameScreen } from "@/components/game/GameScreen";
@@ -34,7 +34,7 @@ else {
   const { address, contentBase, profile, password, server } = ticket;
   document.title = `${server.name} · Nostalgia`;
   // A server that names no mode is one of its game's all the same: the mode says which game the engine runs.
-  const mode = ticket.game === "hldm" && modOf(server.mode) !== "valve" ? "hlffa" : server.mode;
+  const mode = modeIn(ticket.game, server.mode);
   // The engine's own downloads come from this computer (downloads.ts). Its class stands in for the browser's: SOCKFS
   // asks only for what DownloadSocket has.
   installDownloads(contentReader(window.fetch.bind(window), contentBase), modOf(mode));

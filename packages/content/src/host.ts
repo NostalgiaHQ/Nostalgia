@@ -11,16 +11,17 @@ import {
   type EngineModuleName,
   type GameMod,
   GamePath,
-  screenImages,
+  MODS,
 } from "@nostalgia/protocol";
 import { entityResources, externalTextures, readEntities, readMapInfo } from "./bsp";
+import { GAME_CONTENT } from "./games";
 import { indexFiles, resolve as resolveFile, resolvePrecache, selectMapFiles, type FileIndex } from "./select";
 import { trimWad } from "./wad";
 
 export type ContentSources = {
   /** The game the server runs: Counter-Strike unless given. */
   mod?: GameMod;
-  /** A trusted folder holding valve/ and cstrike/: Valve's game data. Read only. */
+  /** A trusted folder holding valve/ and the other games' folders: Valve's game data. Read only. */
   game: string;
   /**
    * Trusted folders laid out as cstrike/ that the game server reads above Valve's game data, each above the ones after
@@ -57,8 +58,6 @@ export type ContentHost<M = ContentManifest> = {
 const CLIENT_DIRS = ["sound", "models", "sprites", "gfx", "maps", "overviews", "resource"];
 /** File types a client loads; the engine's own temporary files (.ztmp) and anything else stay out. */
 const CLIENT_TYPES = /\.(wav|mp3|mdl|spr|tga|bmp|wad|bsp|res|txt)$/i;
-/** Half-Life's story, which no deathmatch server changes to: its chapters, its tutorial and its demo. */
-const STORY_MAP = /^(c\d+a\d|t0a0|hldemo)/i;
 const MAP_NAME = /^[A-Za-z0-9_\-.]{1,32}$/;
 /** Trimmed WADs are kept in memory until clients have fetched them: a few MB per map, the newest up to this much. */
 const TRIMMED_BYTES = 64 * 1024 * 1024;
@@ -104,6 +103,8 @@ export function createGameContent(
   },
 ) {
   const { mod = "cstrike", game, server, extras = {}, pack, allow } = sources;
+  const { neverNext, screens } = GAME_CONTENT[mod];
+  const { folders } = MODS[mod];
   const packs: readonly string[] = typeof pack === "string" ? [pack] : (pack ?? []);
   const hashes = new Map<string, { key: string; sha256: string }>();
   const trimmed = new Map<string, Uint8Array>();
@@ -127,7 +128,7 @@ export function createGameContent(
   // finds them first.
   function reindex(): FileIndex {
     const files: { path: string; size: number; extra?: boolean }[] = [];
-    for (const dir of mod === "valve" ? ["valve"] : ["valve", "cstrike"]) walk(game, join(game, dir), files);
+    for (const dir of folders.toReversed()) walk(game, join(game, dir), files);
     packFiles = new Map();
     for (const folder of packs.toReversed()) {
       const added: { path: string; size: number }[] = [];
@@ -192,15 +193,16 @@ export function createGameContent(
   }
 
   /**
-   * What `own` and every other deathmatch map take together. A Half-Life server has no plugin to tell the page of a map
-   * change ahead, so its engine loads the next map from the files already there: each texture WAD is trimmed to what all
-   * the maps use, one 15 MB set that also stays the same from map to map.
+   * What `own` and every other map the server can change to take together, all but those named `never`. Where no plugin
+   * tells the page of a map change ahead, the engine loads the next map from the files already there: each texture WAD is
+   * trimmed to what all the maps use, for Half-Life one 15 MB set that also stays the same from map to map.
    */
-  function withOtherMaps(idx: FileIndex, own: MapNeeds): MapNeeds {
+  function withOtherMaps(idx: FileIndex, own: MapNeeds, never: RegExp): MapNeeds {
     const all = [own];
+    const maps = `${mod}/maps/`;
     for (const [key, { path }] of idx.files) {
-      const name = /^valve\/maps\/([^/]+)\.bsp$/.exec(key)?.[1];
-      if (!name || STORY_MAP.test(name)) continue;
+      const name = key.startsWith(maps) ? /^([^/]+)\.bsp$/.exec(key.slice(maps.length))?.[1] : undefined;
+      if (!name || never.test(name)) continue;
       const file = real(path);
       const { size, mtimeMs } = statSync(file);
       const stamp = `${size}:${mtimeMs}`;
@@ -237,15 +239,14 @@ export function createGameContent(
       idx,
       {
         map,
-        ...(mod === "valve" ? withOtherMaps(idx, needsOf(bsp)) : needsOf(bsp)),
+        ...(neverNext ? withOtherMaps(idx, needsOf(bsp), neverNext) : needsOf(bsp)),
         hostages: classes.has("hostage_entity"),
         vip: classes.has("func_vip_safetyzone"),
         resFile: lines(resolveFile(idx, `maps/${map}.res`)),
         detailFile: lines(resolveFile(idx, `maps/${map}_detail.txt`)),
         overviewFile: lines(resolveFile(idx, `overviews/${map}.txt`)),
       },
-      // The in-game screens the images are for are Counter-Strike's.
-      mod === "cstrike" ? [...sources.base, ...screenImages] : sources.base,
+      [...sources.base, ...screens],
     );
 
     const precache = resolvePrecache(idx, sources.precache());

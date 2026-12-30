@@ -1,23 +1,17 @@
 import { z } from "zod";
+import { gameMods } from "./gameMods";
 
 /** A map's name, as a server sends it: letters, digits, `_`, `-` and `.`, at most 32. */
 export const MapName = z.string().regex(/^[A-Za-z0-9_\-.]{1,32}$/);
 
 /**
- * The game folders a server can run (the engine's `-game`): Counter-Strike's, which reads Half-Life's under its own, and
- * Half-Life's alone.
- */
-export const gameMods = ["cstrike", "valve"] as const;
-export type GameMod = (typeof gameMods)[number];
-
-/**
- * A game file path under the engine's read-only root: `valve/...` or `cstrike/...`, forward slashes, no `..`,
+ * A game file path under the engine's read-only root: `valve/...` or another game's folder, forward slashes, no `..`,
  * no empty or hidden segments. The browser writes files only to paths that pass this check.
  */
 export const GamePath = z
   .string()
   .max(160)
-  .regex(/^(valve|cstrike)(\/[A-Za-z0-9_\-+!()][A-Za-z0-9_\-+!(). ]*)+$/)
+  .regex(new RegExp(`^(${gameMods.join("|")})(/[A-Za-z0-9_\\-+!()][A-Za-z0-9_\\-+!(). ]*)+$`))
   .refine((p) => !p.split("/").some((part) => part === "." || part === ".."), "path escapes the game folder");
 
 export const Sha256 = z.string().regex(/^[0-9a-f]{64}$/);

@@ -5,6 +5,7 @@
 import { checkPlayerName, type GameMod } from "@nostalgia/protocol";
 import { z } from "zod";
 import { FlagChoice } from "../country";
+import { GAME_CLIENTS } from "../gameClients";
 import { Crosshair, crosshairCommands, DEFAULT_CROSSHAIR } from "./crosshair";
 import { CUSTOM_START, Graphics, graphicsCommands, PROFILE_NAMES, PROFILES, type Profile } from "./graphics";
 import { DEFAULT_HANDS, Hands, handsCommands } from "./hands";
@@ -206,16 +207,16 @@ export function nameProblem(name: string): string | undefined {
  * the HUD has its own counter.
  */
 export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: GameMod = "cstrike"): string[] {
-  const cstrike = mod === "cstrike";
+  const { crosshair, fpsCounter } = GAME_CLIENTS[mod];
   return [
-    // Our HUD draws Half-Life's and turns the game's own off as it starts; the engine keeps that between visits.
-    ...(cstrike ? crosshairCommands(setup.crosshair) : ["crosshair 1"]),
+    // Our HUD draws the suit's and turns the game's own off as it starts; the engine keeps that between visits.
+    ...(crosshair === "crosshair" ? crosshairCommands(setup.crosshair) : ["crosshair 1"]),
     ...graphicsCommands(setup.graphics, mod),
     ...pictureCommands(setup.picture),
     ...mouseCommands(setup.sensitivity),
     ...handsCommands(setup.hands, mod),
-    // The page's own counter is part of the screens it draws over Counter-Strike. Half-Life has the engine's.
-    `cl_showfps ${!cstrike && setup.fps ? 1 : 0}`,
+    // The page's own counter is part of the screens it draws over the game. Without one, the engine's shows.
+    `cl_showfps ${!fpsCounter && setup.fps ? 1 : 0}`,
     ...(sprayFile ? ["cl_logoext png"] : []),
   ];
 }

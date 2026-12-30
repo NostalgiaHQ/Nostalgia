@@ -25,7 +25,7 @@ export type ClientData = {
   skies?: string;
   engine: Record<EngineModuleName, string>;
   extras: Record<string, string>;
-  /** The file with the game files any match opens (packages/content BASE_LISTS). */
+  /** The file with the game files any match opens (packages/content GAME_CONTENT). */
   baseList: string;
 };
 

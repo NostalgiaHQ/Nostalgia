@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { GameMod } from "./content";
 import { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes";
 
 // The server registry at the site: a public Nostalgia Server registers when it comes online and unregisters when it
@@ -55,9 +54,6 @@ export type ListedHldmMode = z.infer<typeof ListedHldmMode>;
 
 /** A mode of a game the Xash3D engine runs, Counter-Strike's or Half-Life's: one play page plays both. */
 export type GoldSrcMode = ListedMode | ListedHldmMode;
-/** The game folder a server of `mode` runs, for the engine and its content. */
-export const modOf = (mode: string | undefined): GameMod =>
-  HLDM_MODES.some((known) => known === mode) ? "valve" : "cstrike";
 
 /** Which of Quake III Arena's files a server runs on: the free demo's, or the full game's. */
 export const Edition = z.enum(["demo", "full"]);

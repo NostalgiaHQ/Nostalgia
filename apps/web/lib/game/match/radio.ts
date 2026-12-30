@@ -28,7 +28,7 @@ export type RadioIcon =
 export const RADIO_TABS: readonly { menu: RadioMenu; key: string; label: string; command: string }[] = [
   { menu: "A", key: "Z", label: "Standard", command: "radio1" },
   { menu: "B", key: "X", label: "Group", command: "radio2" },
-  // On V, where the join binds it: C crouches (KEY_BINDS in engine/startup.ts).
+  // On V, where the join binds it: C crouches (GAME_STARTS in engine/startup.ts).
   { menu: "C", key: "V", label: "Report", command: "radio3" },
 ];
 

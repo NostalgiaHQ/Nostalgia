@@ -2,6 +2,7 @@
 // speed against looks, so a graphics preset leaves them as they are. Each is one of the game's own settings, set at
 // every join. Pure, so it is unit tested.
 import type { GameMod } from "@nostalgia/protocol";
+import { GAME_CLIENTS } from "../gameClients";
 import { z } from "zod";
 import { type Range, snap, stepped } from "./picture";
 
@@ -36,8 +37,7 @@ export const showBob = (value: number) => {
 export function handsCommands(h: Hands, mod: GameMod = "cstrike"): string[] {
   return [
     `r_drawviewmodel ${flag(h.show)}`,
-    // Half-Life's weapons are in the right hand, always.
-    ...(mod === "cstrike" ? [`cl_righthand ${flag(h.right)}`] : []),
+    ...(GAME_CLIENTS[mod].leftHand ? [`cl_righthand ${flag(h.right)}`] : []),
     `cl_bob ${Number((GAME_BOB * snap(BOB, h.bob)).toFixed(6))}`,
   ];
 }
