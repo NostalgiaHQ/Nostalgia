@@ -1,6 +1,6 @@
 // Keeps our own copies of the code native/build.py builds AMX Mod X and its plugins from, so a repository its owner
 // deletes, renames or rewrites can't stop our builds. native/sources.json names each one's repository and revision. To
-// move one, change its revision there, then:
+// move one, change its revision there, then (a day's second release is 2027-01-20.2):
 //   npm run pin:sources -- 2027-01-20             needs gh and Wrangler, signed in, and git
 //   npm run pin:sources -- 2027-01-20 --dry-run   makes the archives, and publishes and writes nothing
 // This archives every source at its revision, puts the archives on a new release of nostalgia-other-assets and writes their
@@ -73,7 +73,8 @@ Each keeps its authors' copyright and licence notices.
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { 'dry-run': { type: 'boolean' } } })
   const [date] = positionals
-  if (!date || !/^\d{4}-\d\d-\d\d$/.test(date)) throw Error('Usage: npm run pin:sources -- <yyyy-mm-dd> [--dry-run]')
+  if (!date || !/^\d{4}-\d\d-\d\d(\.\d+)?$/.test(date))
+    throw Error('Usage: npm run pin:sources -- <yyyy-mm-dd>[.<n>] [--dry-run]')
   const release = 'plugin-sources-' + date
   const { sources } = JSON.parse(fs.readFileSync(PINS_FILE, 'utf8')) as SourcePins
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-sources-'))
