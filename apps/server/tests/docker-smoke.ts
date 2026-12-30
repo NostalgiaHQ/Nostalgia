@@ -184,7 +184,7 @@ async function container(name: string, data: string, env: string[], checks: () =
     '127.0.0.1:27023:27023/udp',
     '-v',
     `${data}:/data`,
-    // A test container never goes on frag16.com's list.
+    // A test container never goes on the site's list.
     ...['NOSTALGIA_REGISTRY=0', ...env].flatMap(value => ['-e', value]),
     image!
   )

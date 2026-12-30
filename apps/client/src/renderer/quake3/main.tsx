@@ -1,6 +1,6 @@
 // Quake III Arena's page (quake3.html): the web app's screen for the game, joining the server the launcher got ready as the
 // profile picked there (join.ts's ticket). The server's host sends the game's files and carries its packets over one
-// direct connection, as on frag16.com's page (apps/browser-client/src/quake3), and the files stay on this computer. The
+// direct connection, as on the site's page (apps/browser-client/src/quake3), and the files stay on this computer. The
 // window plays it full screen (src/main/main.ts); leaving goes back to the launcher.
 import { createRoot } from "react-dom/client";
 import "../../../../play/src/quake3/page.scss";

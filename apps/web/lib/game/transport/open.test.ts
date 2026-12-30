@@ -3,7 +3,7 @@ import { openTransport } from "./open";
 
 const ticket = "1800000000000." + "b".repeat(64);
 const endpoint = { gamePort: 27016, servicePort: 28000, fingerprints: ["a".repeat(64)], ticket };
-const target = { kind: "host", url: "https://frag16.mylan:3210/servers/2/play/connect" } as const;
+const target = { kind: "host", url: "https://nostalgia.mylan:3210/servers/2/play/connect" } as const;
 afterEach(() => vi.unstubAllGlobals());
 
 describe("game transports", () => {
@@ -13,7 +13,7 @@ describe("game transports", () => {
   });
 
   it.each([
-    [target.url, "frag16.mylan"],
+    [target.url, "nostalgia.mylan"],
     ["http://localhost:3210/servers/2/play/connect", "127.0.0.1"],
   ])("pins the shared UDP listener from %s at join time without requesting file streams", async (url, host) => {
     const get = vi.fn(async () => Response.json({ ...endpoint, host: "evil.example" }));
@@ -79,7 +79,7 @@ describe("game transports", () => {
       },
     );
     const link = openTransport(target);
-    await expect(link.ready).rejects.toThrow("UDP port 28000 is open on frag16.mylan");
+    await expect(link.ready).rejects.toThrow("UDP port 28000 is open on nostalgia.mylan");
     expect(socket).not.toHaveBeenCalled();
   });
 

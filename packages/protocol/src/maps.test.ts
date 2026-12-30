@@ -33,8 +33,8 @@ describe("map pictures", () => {
   it("puts the file under whichever folder the app serves pictures from", () => {
     expect(mapPicture("de_dust2", "thumb", "/maps/", pictures)?.src).toBe("/maps/de_dust2.thumb.webp");
     expect(mapPicture("de_dust2", "thumb", "/play/maps", pictures)?.src).toBe("/play/maps/de_dust2.thumb.webp");
-    expect(mapPicture("de_dust2", "thumb", "https://frag16.com/maps", pictures)?.src).toBe(
-      "https://frag16.com/maps/de_dust2.thumb.webp",
+    expect(mapPicture("de_dust2", "thumb", "https://nostalgia-games-server.download/maps", pictures)?.src).toBe(
+      "https://nostalgia-games-server.download/maps/de_dust2.thumb.webp",
     );
   });
 

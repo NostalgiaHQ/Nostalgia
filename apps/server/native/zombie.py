@@ -7,7 +7,7 @@ import zipfile
 import downloads
 
 # The 5.0.8 release as the AMXX.pl mirror published it, which now asks for a login to download it. Nostalgia's
-# frag16-other-assets repository holds the same archives. They have no publisher signature, so each is pinned by its hash.
+# nostalgia-other-assets repository holds the same archives. They have no publisher signature, so each is pinned by its hash.
 RELEASE = downloads.RELEASES + 'zombie-plague-5.0.8/'
 ARCHIVES = {
     'zp508.zip': (RELEASE + 'zp508.zip', '2483b6eb9ac73c3a4e6a7cca6aa02c4530d5091d4a0ca269ffb1516b75fee842'),

@@ -57,7 +57,14 @@ async function checkListener() {
   let sites: PlaySites = [
     { gamePort: 27015, site: { game: 'cs16', folders: { dir, mod: 'cstrike', game: dir, server: dir }, server: null } }
   ]
-  const listener = await desktopPlay(dir, 0, '127.0.0.1', 'https://frag16.com', () => sites, await identity(Date.now()))
+  const listener = await desktopPlay(
+    dir,
+    0,
+    '127.0.0.1',
+    'https://nostalgia-games-server.download',
+    () => sites,
+    await identity(Date.now())
+  )
   try {
     assert.ok(listener.alive)
     // Servers of either game come and go while it runs.

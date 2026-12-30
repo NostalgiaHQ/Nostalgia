@@ -1,4 +1,4 @@
-// Hangs the frag16.com picture on walls: one sprite entity at every spot stored for the map. Nostalgia Server writes
+// Hangs the Nostalgia picture on walls: one sprite entity at every spot stored for the map. Nostalgia Server writes
 // configs/nostalgia_advert.ini (the sprite, its size and every map's spots, see nostalgia_advert.inc) because a plugin
 // precaches before amxx.cfg runs, so it can't read console variables. Clients take the sprite from the server's game
 // files like any other, so web and desktop players see it too.

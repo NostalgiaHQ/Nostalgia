@@ -11,7 +11,8 @@
     "./quake3Files": "./src/quake3Files.ts",
     "./radar": "./src/radar.ts",
     "./releases": "./src/releases.ts",
-    "./githubReleases": "./src/githubReleases.ts"
+    "./githubReleases": "./src/githubReleases.ts",
+    "./website": "./src/website.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

@@ -20,6 +20,16 @@ export const GridIcon = (p: P) => (
     <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
   </svg>
 );
+export const ChevronIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="m7 10 5 5 5-5" />
+  </svg>
+);
+export const OutsideIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />
+  </svg>
+);
 export const FolderIcon = (p: P) => (
   <svg {...base} {...p}>
     <path d="M3.5 6.5a2 2 0 0 1 2-2h3.6l2 2.5h7.4a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />

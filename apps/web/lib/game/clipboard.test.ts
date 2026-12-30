@@ -33,8 +33,10 @@ describe("copying a link", () => {
   it("uses the Clipboard API where the page has it", async () => {
     const written: string[] = [];
     const page = host({ writeText: async (text) => void written.push(text) });
-    await expect(copyText("https://frag16.com/play/?server=1.2.3.4:27015", page.host)).resolves.toBe(true);
-    expect(written).toEqual(["https://frag16.com/play/?server=1.2.3.4:27015"]);
+    await expect(
+      copyText("https://nostalgia-games-server.download/play/?server=1.2.3.4:27015", page.host),
+    ).resolves.toBe(true);
+    expect(written).toEqual(["https://nostalgia-games-server.download/play/?server=1.2.3.4:27015"]);
     expect(page.copied).toEqual([]);
   });
 

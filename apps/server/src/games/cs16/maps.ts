@@ -1,5 +1,5 @@
 // The maps a Counter-Strike 1.6 server offers in each game mode: the stock maps and Nostalgia's map pack, where Zombie Plague's zm_ maps and
-// GunGame's gg_ maps show only on servers running that mode, and first there. The lists are frag16.com's
+// GunGame's gg_ maps show only on servers running that mode, and first there. The lists are the site's
 // (packages/protocol/src/maps.ts), which also has each map's picture. Shared by the main process, which checks
 // settings and launches the server, and the renderer, which lists the maps.
 import { ALL_PACK_MAPS, MODE_MAPS, mapsForMode } from '../../../../../packages/protocol/src/maps.ts'

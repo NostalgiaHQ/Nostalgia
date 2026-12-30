@@ -32,7 +32,7 @@ const registry = (fingerprints?: string[], target = address, game = "cs16") =>
 
 it("resolves invites only through the site list and loads the live state from the selected host", async () => {
   const list = registry(pins);
-  const link = inviteLink("https://frag16.com/play/", address);
+  const link = inviteLink("https://nostalgia-games-server.download/play/", address);
   const place = await joinPlace(new URL(link).search + "&socket=wss://elsewhere.test", list);
   expect(list).toHaveBeenCalledWith("/api/servers?games=all", expect.anything());
   expect(place).toMatchObject({ address, fingerprints: pins, base: "https://85.12.34.56:27023/servers/27015/" });

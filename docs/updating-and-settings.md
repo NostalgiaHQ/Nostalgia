@@ -27,8 +27,8 @@ updated port mappings and the same data volume.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `NOSTALGIA_LISTED` | listed | `0` keeps every server off frag16.com's list and Xash3D's master servers |
-| `NOSTALGIA_REGISTRY` | frag16.com | `0` keeps a listed server off frag16.com's list only |
+| `NOSTALGIA_LISTED` | listed | `0` keeps every server off Nostalgia's server list and Xash3D's master servers |
+| `NOSTALGIA_REGISTRY` | Nostalgia's list | `0` keeps a listed server off Nostalgia's server list only |
 | `NOSTALGIA_GAME_DATA` | unset | `steam` downloads missing game data at start, for hosts that never open the page |
 | `NOSTALGIA_WEB_PORT` | `8080` | The control page's TCP port inside the container |
 

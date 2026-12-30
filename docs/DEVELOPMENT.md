@@ -10,12 +10,12 @@ for changing the code are in [AGENTS.md](../AGENTS.md).
 | Path | What it is |
 | --- | --- |
 | `apps/server` | Nostalgia Game Server: the Electron desktop app that runs CS 1.6 dedicated servers with AMX Mod X, and the Docker image with its web page. Own `package.json` and lockfile; not an npm workspace yet. See [apps/server/README.md](../apps/server/README.md). |
-| `apps/client` | Nostalgia's game client: an Electron app that plays on frag16.com's servers with the web client's screens: Counter-Strike and Half-Life over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
+| `apps/client` | Nostalgia's game client: an Electron app that plays on Nostalgia's servers with the web client's screens: Counter-Strike and Half-Life over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
 | `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
-| `apps/registry` | frag16.com's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too, with the servers written into its pages. |
-| `apps/site` | frag16.com's pages: an Astro site built to static files (home, servers, host guide, game modes, downloads, docs). |
+| `apps/registry` | Nostalgia's server list: a Cloudflare Worker with D1 that listed servers register with, and that checks them every few minutes. It serves the site too, with the servers written into its pages. |
+| `apps/site` | The site's pages: an Astro site built to static files (home, servers, host guide, game modes, downloads, docs). |
 | `packages/protocol` | Zod schemas and constants shared by everything: the registry's routes and payloads, the content manifest, player names. |
 | `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), the glass look (`scss/glass`), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Nostalgia Server and the site. |
 | `tools/dev-content`, `tools/dev-bridge` | Development-only file server, game server launcher and WebTransport-to-UDP bridge for the web client. |
@@ -156,7 +156,7 @@ none), and skips a release that has none. Renaming a release on GitHub gives it 
 
 ## The server list
 
-frag16.com's server list is a Cloudflare Worker (`apps/registry`) with a D1 database; its routes and payloads are in
+Nostalgia's server list is a Cloudflare Worker (`apps/registry`) with a D1 database; its routes and payloads are in
 `packages/protocol/src/registry.ts`.
 
 1. A listed server (General > Who can join > **Internet, listed publicly**, or the Docker image unless
@@ -178,7 +178,7 @@ run the Worker in workerd and let it check private addresses:
 
 ```sh
 cd apps/registry
-npx wrangler d1 migrations apply frag16 --local
+npx wrangler d1 migrations apply nostalgia --local
 npm run dev -- --var ALLOW_PRIVATE:1                     # builds the site, then http://127.0.0.1:8787
 curl "http://127.0.0.1:8787/__scheduled?cron=*+*+*+*+*"   # runs the checks once
 ```
@@ -190,10 +190,10 @@ site and deploys it with the Worker (the `site` job in `.github/workflows/ci.yml
 deploy, so a migration may only add tables and columns. The job needs two repository settings:
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
-  Account > D1 > Edit added, limited to the account and the frag16.com zone;
+  Account > D1 > Edit added, limited to the account and the nostalgia-games-server.download zone;
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
-To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds frag16.com; its database id
+To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
 and route are in `apps/registry/wrangler.jsonc`. Run `npm run migrate -w @nostalgia/registry` when there's a new
 migration, then `npm run deploy -w @nostalgia/registry`, which builds the site first. It all fits Cloudflare's free plan, up to
 about 100 listed servers: each check writes two rows (the row and its index) against D1's 100,000 a day, and a run
@@ -201,7 +201,7 @@ checks 40 servers a minute.
 
 ## The site
 
-frag16.com's pages are an Astro site (`apps/site`) in Nostalgia Server's glass look (`design/site-glass.html`, option A):
+The site's pages are an Astro site (`apps/site`) in Nostalgia Server's glass look (`design/site-glass.html`, option A):
 Home, Servers, Host a server, Games, Downloads and Docs. The guides are Markdown files in `apps/site/src/content/docs`,
 and the page of each game mode one in `apps/site/src/content/games`; `src/lib/games.ts` lists the tiles that lead to them.
 The pictures are the server app's own (`apps/server/src/assets/art`), and the build makes their smaller sizes.
@@ -258,8 +258,8 @@ down so the radar's marks lead. Each map gets a JPEG of its colours (`<map>.rada
 `packages/protocol/src/radarPlacements.ts`, which the tool writes (keeping the maps it didn't draw).
 
 ```sh
-npm run map-radar -- "/path/to/Half-Life" --pack /path/to/frag16-maps     # every stock map and every map in the pack
-npm run map-radar -- "/path/to/Half-Life" --pack /path/to/frag16-maps --map de_dust2   # one map (repeat --map)
+npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps     # every stock map and every map in the pack
+npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps --map de_dust2   # one map (repeat --map)
 ```
 
 `--pack` is the folder holding the pack's `cstrike/`. The look is `RADAR_LOOK` in
@@ -269,7 +269,7 @@ before committing it, and commit them on their own, apart from code.
 
 ## The README's pictures
 
-The README shows the site's own screenshots (`apps/site/src/assets/shots`), so it and frag16.com show the same screens.
+The README shows the site's own screenshots (`apps/site/src/assets/shots`), so both show the same screens.
 `tools/readme-art` makes everything else from them with sharp: a slideshow for each section (Docker's control page,
 the server app and the game client) as an animated WebP, in which a pip fills under each picture and the next one wipes
 in; a thumbnail of each picture, which the README links to the screenshot itself; the
@@ -294,7 +294,7 @@ The tab icons and both app icons are SVG files, and `mark.test.ts` fails when on
 
 ## The festive logo
 
-On festive days the mark in Nostalgia Server's title bar and frag16.com's header dresses up for the day, and so do the
+On festive days the mark in Nostalgia Server's title bar and the site's header dresses up for the day, and so do the
 tab icons (the arch takes the day's colours, and the joystick in it becomes the day's own thing). The 23
 days and their rules are in `packages/theme/src/festive/days.ts`: a holiday beats a minor day, then the shorter span
 wins, and Easter, the equinoxes and solstices are worked out while the lunar days come from tables that run to 2030
@@ -397,7 +397,7 @@ folder on this computer (`ioq3ded` and `baseq3/vm/*.qvm`) to install from instea
 
 `apps/server/native/build.py` builds AMX Mod X, Metamod-P and War3FT from our own copies of their source code, so nothing
 breaks when an author deletes, renames or rewrites a repository. The copies are `plugin-sources-<date>` releases of
-[frag16-other-assets](https://github.com/TautvydasDerzinskas/frag16-other-assets/releases), and
+[nostalgia-other-assets](https://github.com/NostalgiaHQ/nostalgia-other-assets/releases), and
 `apps/server/native/sources.json` names each one's repository, revision and SHA-256. To move to newer code:
 
 1. On a new branch, change the `revision` in `sources.json`.
@@ -412,7 +412,7 @@ Keep the older `plugin-sources-` releases: older commits build from them.
 ## The backup of our downloads
 
 The engine builds, the map pack, the plugins' source code and Zombie Plague's archives are on GitHub releases, with a
-second copy at `downloads.frag16.com`, the Cloudflare R2 bucket `frag16-downloads`. When GitHub gives an error, can't be
+second copy at `downloads.nostalgia-games-server.download`, the Cloudflare R2 bucket `nostalgia-downloads`. When GitHub gives an error, can't be
 reached or has another file than the pinned one, the app's engine install and update, the map pack's build step and
 `native/build.py` take the file from there. The pinned size and SHA-256 apply to both. **Re-fetch maps** in Settings
 uses GitHub only, since only GitHub says which map pack is the latest.
@@ -424,4 +424,4 @@ deleted, and released versions can count on them.
 `npm run backup --prefix apps/server` copies what the current pins need and the bucket lacks, and `-- --dry-run` only
 lists it. The pin scripts copy their own release. Run it by hand after pinning a new map pack in `pack-archive.ts`, or
 when an upload failed. It needs `gh` signed in, and `npx wrangler login` (in `apps/registry`) to the account that holds
-frag16.com. CI never uploads, so it has no key for the bucket.
+nostalgia-games-server.download. CI never uploads, so it has no key for the bucket.

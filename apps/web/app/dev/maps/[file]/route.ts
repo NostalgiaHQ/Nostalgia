@@ -5,7 +5,7 @@ import { devMapFileType } from "@/lib/game/devMaps";
 // next dev runs in apps/web.
 const FOLDER = join(process.cwd(), "..", "site", "public", "maps");
 
-/** Development only: a map picture for the dev pages (lib/game/devMaps), from frag16.com's folder. */
+/** Development only: a map picture for the dev pages (lib/game/devMaps), from the site's folder. */
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }): Promise<Response> {
   if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
   const { file } = await params;

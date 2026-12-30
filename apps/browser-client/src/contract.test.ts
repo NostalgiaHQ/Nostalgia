@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatServerAddress, parseServerAddress } from "./contract";
 
 describe("a server's address", () => {
-  it("is an IPv4 address and a port, as frag16.com's list gives it", () => {
+  it("is an IPv4 address and a port, as Nostalgia's server list gives it", () => {
     expect(parseServerAddress("203.0.113.24:27015")).toEqual({ host: "203.0.113.24", port: 27015 });
     expect(formatServerAddress({ host: "1.2.3.4", port: 1 })).toBe("1.2.3.4:1");
   });

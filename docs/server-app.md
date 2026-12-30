@@ -22,7 +22,7 @@ To keep servers running on a home server or VPS, [host with Docker](../README.md
 
 ## Install it
 
-Download it for your system above, from [frag16.com](https://frag16.com/downloads/), or from the
+Download it for your system above, from [nostalgia-games-server.download](https://nostalgia-games-server.download/downloads/), or from the
 [releases page](https://github.com/NostalgiaHQ/Nostalgia/releases/latest). The installers aren't signed, so
 the first time:
 
@@ -75,11 +75,11 @@ what each one does.
 - **This computer only**: players on this computer.
 - **Local network (LAN)**: players on your network, at this computer's local address. Use it on a network you trust.
 - **Internet, listed publicly**: anyone. While it's online the server is on
-  [frag16.com's server list](https://frag16.com/servers/) and in Xash3D's internet server list, once frag16.com can
+  [Nostalgia's server list](https://nostalgia-games-server.download/servers/) and in Xash3D's internet server list, once the site can
   reach it. Forward each server's UDP port (27015 for the first, 27960 for the first Quake one) and **TCP and UDP
   27023**, which they share, to this computer and allow them through the computer's firewall. The line under the address says whether it's listed, or what to fix.
 
-Players on frag16.com press **Play** on your server to play it in their browser or in
+Players on the site press **Play** on your server to play it in their browser or in
 [Nostalgia's game client](client-app.md). With another [Xash3D FWGS client](https://github.com/FWGS/cs16-client#installation),
 they type `connect <address>:27015` in its console: `127.0.0.1` on this computer, its local address on your network,
 or your public address from the internet.
@@ -107,5 +107,5 @@ the servers of that game and choose **App settings › Game files › Update eng
 ## More
 
 - [Features](FEATURES.md): everything Nostalgia Server does.
-- [frag16.com's docs](https://frag16.com/docs/): plugins and game modes, bots and rules, admins, and getting listed.
+- [The site's docs](https://nostalgia-games-server.download/docs/): plugins and game modes, bots and rules, admins, and getting listed.
 - [apps/server/README.md](../apps/server/README.md): how it works, in detail.

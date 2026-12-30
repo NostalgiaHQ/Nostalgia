@@ -41,7 +41,7 @@ function ask(port: number, text: string): Promise<string> {
   })
 }
 
-/** The game port's listener on loopback, which the fake registry checks the way frag16.com does. */
+/** The game port's listener on loopback, which the fake registry checks the way the site does. */
 const listen = (port: number) => listenOnGamePort(port, { status: () => status, file: () => undefined }, '127.0.0.1')
 
 /** A free TCP port on loopback. */
@@ -55,7 +55,7 @@ async function freePort(): Promise<number> {
 
 type Seen = { method: string; url: string; body: string; authorization?: string }
 
-/** A stand-in for frag16.com's registry: it answers with `reply`, after checking the server back when asked to. */
+/** A stand-in for the site's registry: it answers with `reply`, after checking the server back when asked to. */
 async function fakeRegistry(reply: (seen: Seen) => Promise<[number, unknown]> | [number, unknown]) {
   const seen: Seen[] = []
   const server = http.createServer((request, response) => {
@@ -84,9 +84,9 @@ function logger() {
   return { lines, log: (message: string, level?: LogLevel) => lines.push([message, level]) }
 }
 
-test('NOSTALGIA_REGISTRY: frag16.com unless set, and 0 or empty keeps the server off that list', () => {
+test('NOSTALGIA_REGISTRY: the site unless set, and 0 or empty keeps the server off that list', () => {
   assert.equal(registryUrl(undefined), DEFAULT_REGISTRY)
-  assert.equal(DEFAULT_REGISTRY, 'https://frag16.com/api/servers')
+  assert.equal(DEFAULT_REGISTRY, 'https://nostalgia-games-server.download/api/servers')
   assert.equal(registryUrl('0'), undefined)
   assert.equal(registryUrl(''), undefined)
   assert.equal(registryUrl('http://127.0.0.1:8787/api/servers'), 'http://127.0.0.1:8787/api/servers')
@@ -115,7 +115,7 @@ test('the status names the game mode from the plugins, and only exists while the
   )
 })
 
-test('every game mode plugin names the mode it reports, by an id frag16.com knows', () => {
+test('every game mode plugin names the mode it reports, by an id the site knows', () => {
   const modePlugins = catalog.filter(plugin => plugin.tier === 1).map(plugin => plugin.id)
   assert.deepEqual(Object.keys(MODE_PLUGINS).toSorted(), modePlugins.toSorted())
   for (const id of modePlugins) {
@@ -156,8 +156,8 @@ test('a listed server registers when online, shows it, and unregisters with its 
   const list = createRegistry({ url: registry.url, log, changed: () => changes++ })
   try {
     await list.online(port)
-    assert.deepEqual(list.listing(), { status: 'listed', text: 'Listed on frag16.com' })
-    assert.deepEqual(lines, [['Listed on frag16.com/servers.', 'success']])
+    assert.deepEqual(list.listing(), { status: 'listed', text: "On Nostalgia's server list" })
+    assert.deepEqual(lines, [["This server is on Nostalgia's server list.", 'success']])
     assert.deepEqual(JSON.parse(registry.seen[0]?.body ?? ''), { port })
     assert.equal(list.address(), '203.0.113.7', 'the address players reach it at, from the reply')
     assert.ok(changes >= 2, 'the window hears of checking and of the result')
@@ -225,8 +225,8 @@ test('a registry that is down is tried again later, without an error in the cons
   const list = createRegistry({ url: down, log })
   try {
     await list.online(port)
-    assert.deepEqual(list.listing(), { status: 'problem', text: "Can't reach frag16.com right now" })
-    assert.deepEqual(lines, [["Couldn't reach frag16.com to list this server. Trying again.", 'info']])
+    assert.deepEqual(list.listing(), { status: 'problem', text: "Can't reach Nostalgia's server list right now" })
+    assert.deepEqual(lines, [["Couldn't reach Nostalgia's server list to add this server. Trying again.", 'info']])
   } finally {
     await list.offline()
   }
@@ -252,9 +252,11 @@ test("a game port another program holds is reported once, and the server isn't r
     await list.blocked(port)
     assert.deepEqual(list.listing(), {
       status: 'problem',
-      text: `TCP port ${port} is in use, so frag16.com can't check this server.`
+      text: `TCP port ${port} is in use, so Nostalgia's server list can't check this server.`
     })
-    assert.deepEqual(lines, [[`TCP port ${port} is in use, so frag16.com can't check this server.`, 'error']])
+    assert.deepEqual(lines, [
+      [`TCP port ${port} is in use, so Nostalgia's server list can't check this server.`, 'error']
+    ])
     await list.offline()
     assert.equal(list.listing(), undefined)
     assert.equal(registry.seen.length, 0)

@@ -11,8 +11,8 @@
 //                    /opt/depotdownloader/DepotDownloader, where the image has it)
 //   NOSTALGIA_GAME_DATA set to steam to download Counter-Strike's missing game data at start, for hosts that never open
 //                    the page
-//   NOSTALGIA_LISTED    set to 0 to keep the server off Xash3D's master servers and frag16.com's list (listed by default)
-//   NOSTALGIA_REGISTRY  frag16.com's server list, which a listed server registers with; 0 keeps it off that list only
+//   NOSTALGIA_LISTED    set to 0 to keep the server off Xash3D's master servers and the site's list (listed by default)
+//   NOSTALGIA_REGISTRY  the site's server list, which a listed server registers with; 0 keeps it off that list only
 //   NOSTALGIA_ADDRESS   the address players reach this host at (an IP address or a name), for their map downloads
 //   NOSTALGIA_VERSION   the image's version, which the list and the version check use (set when the image is built)
 import fs from 'node:fs'

@@ -4,7 +4,7 @@
 # releases Nostalgia Server when the commits call for a new version (.releaserc.json): the desktop apps on a GitHub release
 # and the image, under one version, the image as latest too. Nostalgia's game client (apps/client) goes on the same
 # release, with the same version, for Windows, macOS and Linux. Without a new version nothing is published. On main it
-# also deploys frag16.com once the checks pass.
+# also deploys the site once the checks pass.
 name: CI
 
 on:
@@ -61,24 +61,24 @@ jobs:
         with:
           path: .cache/vendor
           key: cs16-client-${{ hashFiles('packages/content/src/client.ts') }}
-      # frag16.com's pages: a build catches what the type check can't see in .astro files. It builds the web play page
+      # The site's pages: a build catches what the type check can't see in .astro files. It builds the web play page
       # into them too.
       - run: npm run build -w @nostalgia/site
         env:
           ASTRO_TELEMETRY_DISABLED: 1
 
-  # frag16.com, the registry Worker and the site it serves, is what main holds: every run on main deploys it once the
+  # The site, the registry Worker and the site it serves, is what main holds: every run on main deploys it once the
   # checks pass, so no change is missed when a newer push takes a waiting run's place. Unchanged files aren't uploaded
   # again. Running the workflow on main deploys it by hand.
   site:
-    name: Deploy frag16.com
+    name: Deploy the site
     needs: checks
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
-      name: frag16.com
-      url: https://frag16.com
+      name: nostalgia-games-server.download
+      url: https://nostalgia-games-server.download
     env:
       WRANGLER_SEND_METRICS: false
       ASTRO_TELEMETRY_DISABLED: 1

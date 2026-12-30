@@ -1,7 +1,7 @@
 # Features
 
-Everything Nostalgia does, in more detail. The [README](../README.md#features) picks out the highlights; frag16.com's
-[docs](https://frag16.com/docs/) cover hosting and playing step by step.
+Everything Nostalgia does, in more detail. The [README](../README.md#features) picks out the highlights; the site's
+[docs](https://nostalgia-games-server.download/docs/) cover hosting and playing step by step.
 
 - [A real Counter-Strike 1.6 server](#a-real-counter-strike-16-server)
 - [The control page](#the-control-page)
@@ -63,7 +63,7 @@ how see-through the panels are.
 ## Game modes
 
 One switch each, and one at a time: turning one on turns the others off. A listed server's mode shows on
-[frag16.com's list](https://frag16.com/servers/), which can show one mode at a time.
+[Nostalgia's server list](https://nostalgia-games-server.download/servers/), which can show one mode at a time.
 
 - **Zombie Plague 5.0.8**: zombies turn the humans they hit into zombies, with zombie and human classes, ammo packs and
   extra items (<kbd>M</kbd>). **All seven** modes (mostly infection, now and then multiple infection, swarm, nemesis,
@@ -93,7 +93,7 @@ Docker and the desktop app run Quake III Arena servers beside the Counter-Strike
 - **In the browser** or in Nostalgia's game client, with nothing to install. With the full game you choose whether the server sends players its files or
   they bring their own copy.
 
-[How to host it](https://frag16.com/docs/quake3/), step by step.
+[How to host it](https://nostalgia-games-server.download/docs/quake3/), step by step.
 
 ## Half-Life Deathmatch
 
@@ -131,7 +131,7 @@ the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-porta
 | High ping kicker | Off | Warns players above a ping limit (150, 200 or 300 ms), and kicks them after 30 seconds |
 
 Each switch saves at once and applies at the next start. The plugin list is in
-[frag16.com's docs](https://frag16.com/docs/plugins/), and how they're built in
+[the site's docs](https://nostalgia-games-server.download/docs/plugins/), and how they're built in
 [apps/server/README.md](../apps/server/README.md#amx-mod-x).
 
 ## Bots and game rules
@@ -151,13 +151,13 @@ Each switch saves at once and applies at the next start. The plugin list is in
 ## Maps
 
 - The 25 stock maps, plus **Nostalgia's map pack**
-  ([frag16-maps](https://github.com/TautvydasDerzinskas/frag16-maps)): community maps such as `de_mirage`, `de_alps`
+  ([nostalgia-maps](https://github.com/NostalgiaHQ/nostalgia-maps)): community maps such as `de_mirage`, `de_alps`
   and `cs_rio`, and the game modes' own.
 - **Map rotation**: add, remove and reorder maps, with 1 to 180 minutes each.
 - **Fast map downloads**: a player missing a map gets it over HTTP from the server's game port in seconds, instead of
   the engine's own transfer at about 35 KB/s.
 - 18 sharper skies of our own, for players in the browser and in our game client. A server's own sky still wins.
-- Our own pictures of every stock and map pack map, on frag16.com's list and the loading screen.
+- Our own pictures of every stock and map pack map, on Nostalgia's server list and the loading screen.
 
 ## Admins without Steam
 
@@ -175,16 +175,16 @@ Each switch saves at once and applies at the next start. The plugin list is in
 ## Play in the browser
 
 - **Play** on the control page opens the game in a browser tab and joins the server, with nothing to install.
-- On [frag16.com's list](https://frag16.com/servers/), **Play › Play on web** connects directly to hosts
+- On [Nostalgia's server list](https://nostalgia-games-server.download/servers/), **Play › Play on web** connects directly to hosts
   with web play ready. Each listed host sets up WebTransport and rotates its own certificate automatically.
 - The first join downloads the game's files (100 to 150 MB); the browser keeps them for next time.
 - A profile for each player on the computer: name, avatar, spray, crosshair, mouse and graphics presets
   (Recommended, Performance, Best graphics or your own).
-- On frag16.com, the Esc menu's **Copy invite link** gives a link that joins the same server.
+- On the site, the Esc menu's **Copy invite link** gives a link that joins the same server.
 
 ## Nostalgia's game client
 
-A desktop app for Windows, macOS and Linux that plays every server on frag16.com, Counter-Strike 1.6, Quake III
+A desktop app for Windows, macOS and Linux that plays every server on Nostalgia's server list, Counter-Strike 1.6, Quake III
 Arena and Half-Life ([guide](client-app.md)):
 
 - **Counter-Strike's and Half-Life's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
@@ -194,7 +194,7 @@ Arena and Half-Life ([guide](client-app.md)):
   graphics and admin password, and settings of their own for Quake III Arena.
 - **Servers**: every game in one list with each server's ping and players, a search, a filter by game or mode, and pins
   that keep a server at the top.
-- **nostalgia:// links**: **Play › Play on downloaded client** on frag16.com opens the server in the client.
+- **nostalgia:// links**: **Play › Play on downloaded client** on the site opens the server in the client.
 - Each Counter-Strike server's own sounds, models and maps are fetched before the join, so the game loads everything from your
   computer.
 
@@ -220,11 +220,11 @@ screens over the game, on any server:
 
 - **This computer only**, **your network** (LAN), or **the internet**: the desktop app has a switch for it; Docker
   publishes the ports you choose.
-- A server that players can reach from the internet is listed on [frag16.com](https://frag16.com/servers/) and in
-  Xash3D's own internet server list. frag16.com checks it over TCP before listing it, again every 3 minutes, and drops
+- A server that players can reach from the internet is listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/) and in
+  Xash3D's own internet server list. The site checks it over TCP before listing it, again every 3 minutes, and drops
   it when it stops.
 - The control page says whether it's listed, or what to fix (the port to forward, another program on it).
-- `NOSTALGIA_LISTED=0` keeps a Docker server off both lists, and `NOSTALGIA_REGISTRY=0` off frag16.com's only.
+- `NOSTALGIA_LISTED=0` keeps a Docker server off both lists, and `NOSTALGIA_REGISTRY=0` off Nostalgia's only.
 - No limits by address: browser players share the host’s local bridge, so many can play from one address.
 
 ## Updates
@@ -237,6 +237,6 @@ screens over the game, on any server:
 
 ## Free, no account, and offline
 
-- Free to host and to play, with no account anywhere: not on frag16.com, not in the apps, not with Steam.
+- Free to host and to play, with no account anywhere: not on the site, not in the apps, not with Steam.
 - Everything a server needs is in its container or the app: it keeps running on a LAN or offline.
-- frag16.com's list shows each server's name, map, players and address, and nothing about the players on it.
+- Nostalgia's server list shows each server's name, map, players and address, and nothing about the players on it.

@@ -47,7 +47,7 @@ window, and with the title behind the window a join ends in. Nothing on this scr
 under it.
 
 The framed picture is the map's `backdrop` (1280 × 800) from the manifest in `@nostalgia/protocol/maps`: our own renders
-of the 25 stock maps (`tools/map-pictures`, see docs/DEVELOPMENT.md), the same files as frag16.com's server list. It
+of the 25 stock maps (`tools/map-pictures`, see docs/DEVELOPMENT.md), the same files as Nostalgia's server list. It
 fades in over 0.4 s once it has loaded, only where `prefers-reduced-motion` allows it; one the page has shown already
 appears at once (`mapArt.ts`). A map without a picture, or one that fails to load, has no frame. Beside the server's
 name stands what kind of map its prefix says it is (`@nostalgia/protocol/mapKind`: "Bomb defusal" for `de_`).
@@ -138,7 +138,7 @@ in the player profile, read back with Zod part by part.
 
 ## Nostalgia's game client (`apps/client`)
 
-A desktop app for playing on frag16.com's servers, decided on 2026-12-14: **Electron with our WebAssembly engine**, not
+A desktop app for playing on Nostalgia's servers, decided on 2026-12-14: **Electron with our WebAssembly engine**, not
 native Xash3D, so every Nostalgia overlay (HUD, scoreboard, menus, radar) comes along unchanged. What follows is
 Counter-Strike's part unless it says otherwise. `apps/client/README.md`
 has how it's built and run.
@@ -169,7 +169,7 @@ has how it's built and run.
   `apps/server/src/main/client-files.ts`); the client fetches what changed before each join, checked by size and
   SHA-256, and drops what the server no longer has. A server without the list leaves the engine's own downloads to
   fill the gaps.
-- **Server list:** frag16.com's `GET /api/servers?games=all`, at most every 30 seconds (Cloudflare counts each fetch against the
+- **Server list:** the site's `GET /api/servers?games=all`, at most every 30 seconds (Cloudflare counts each fetch against the
   Worker's daily requests), with Refresh no sooner than 10 seconds after the last fetch. Ping and players come from
   the servers themselves over UDP (A2S_INFO and A2S_PLAYER, or Quake III Arena's getstatus), which a browser can't send.
 - **Links:** `nostalgia://<address>:<port>` opens the client on that server, which joins only when the player presses
@@ -203,9 +203,9 @@ has how it's built and run.
   a Developer ID signature on macOS. The release code (versions, GitHub's answer, what was seen) is Nostalgia Server's,
   shared in `packages/protocol` (`releases.ts`, `githubReleases.ts`, `changelog.ts`).
 
-## Web play on frag16.com (`apps/browser-client`)
+## Web play on the site (`apps/browser-client`)
 
-The page at `frag16.com/play/?server=<ip>:<port>` gets the services port and certificate fingerprints from
+The page at `nostalgia-games-server.download/play/?server=<ip>:<port>` gets the services port and certificate fingerprints from
 the site's server list. The game screen, engine builds and extra packs come from the site. Status, game data
 and gameplay travel directly to the host over WebTransport. Each browser gets its own loopback UDP socket.
 See [web play](../apps/browser-client/README.md) for rollout, limits and certificate rotation.
@@ -291,7 +291,7 @@ server. Nostalgia Server serves the same manifest for both browser clients.
    dependencies to reach none, since the engine keeps loading its libraries after `init()` resolves: `main()` run
    before then corrupts its memory ("memory access out of bounds", then "table index is out of bounds"). With every
    file already on the device, `main()` follows the boot at once.
-5. `connect` goes through the transport (`transport/`, WebTransport on both frag16.com and Docker).
+5. `connect` goes through the transport (`transport/`, WebTransport on both the site and Docker).
    `engine/console.ts` reads the engine's log for the loading screen: `BUILD … SERVER` (connected),
    `Setting up renderer` (map loading), `client connected at` (in the match), and files it fetched itself. It also
    reads a server turning the join down (`Server was reject the connection: …`, Xash3D FWGS's wording) as `full`,
@@ -411,7 +411,7 @@ any server, because they read what the server already sends every client:
   `CHudScoreboard::GetAllPlayersInfo` (found with the engine's exported `dlsym`).
 - **Scoreboard icons** (`design/hud-scoreboard.html`, B) use the engine's `*bot` and public `f16cc` userinfo keys.
   A robot takes the place of a flag. The searchable country picker filters by name, code, capital and region.
-  Automatic country lookup (`GET /api/country` on frag16.com at join) is the default; Hidden skips lookup and shows a
+  Automatic country lookup (`GET /api/country` on the site at join) is the default; Hidden skips lookup and shows a
   neutral striped placeholder. A manually chosen country also skips lookup. Only the two-letter code goes into userinfo.
   The admin plugin sends
   shields for admins and owners as two 16-bit masks in StatusValue slots 62 and 63. Slot 44 remains the local role.
@@ -494,7 +494,7 @@ any server, because they read what the server already sends every client:
   4 brings out the first grenade carried and each further press the next. Y and U open our chat box (below), and
   never reach the game. Shift+F and F8 turn the FPS counter on or off. The game's console never opens: its key (`, ~) never reaches the game. Every join also binds C to crouch and V to the report radio
   menu (`engine/startup.ts`). Ctrl+W would close the tab. When the game files omit `cstrike/config.cfg`, as on
-  frag16.com, the client sets movement, action, number and scroll wheel bindings before applying player settings.
+  the site, the client sets movement, action, number and scroll wheel bindings before applying player settings.
   The public host keeps its local configuration files private.
 - **Esc in full screen** (`lib/game/fullscreen.ts`): a browser leaves full screen on Esc before the page hears it, so
   Esc closing the admin bar or a menu, or opening the Esc menu, dropped the player out of full screen. Entering full
@@ -508,7 +508,7 @@ any server, because they read what the server already sends every client:
   game, HUD included, goes under darkened, blurred glass, with a live line (the round's clock, the score, your health:
   the match goes on), the server and map, a big Resume, and the rest as tiles: Full screen (Exit full screen while in
   it), Admin menu for admins, Copy invite link, Leave server, and Quit Nostalgia in the desktop app. Each client passes
-  its own extras through `GameScreen`'s `menu` prop: the invite link (frag16.com's `/play/?server=…` from web play and
+  its own extras through `GameScreen`'s `menu` prop: the invite link (the site's `/play/?server=…` from web play and
   the app, the play page's own address from Nostalgia Server) and, in the app, Quit. Focus starts on Resume and stays
   in the menu, arrows and Tab move it, and keys other than Esc and F2 don't reach the game while it's open. Full
   screen puts the game back in full screen and takes the mouse in one click, as browsers won't enter full screen on

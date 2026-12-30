@@ -188,7 +188,7 @@ export type CommonSnapshot = {
   hasTray: boolean
   gameData: GameData
   mapPack: MapPackStatus
-  /** The server's place on frag16.com's list while it's online and listed; absent otherwise. */
+  /** The server's place on the site's list while it's online and listed; absent otherwise. */
   listing?: Listing
   updates: Updates
 }
@@ -226,7 +226,7 @@ export type Updates = {
   unread: number
 }
 
-/** Where a listed server stands with frag16.com: being checked, on the list, or kept off it and why. */
+/** Where a listed server stands with the site: being checked, on the list, or kept off it and why. */
 export type Listing = { status: 'checking' | 'listed' | 'problem'; text: string }
 
 /** A game's own files: whether the game folder holds them, whether this host can download them (Counter-Strike's from
@@ -385,7 +385,7 @@ export type FleetServer = {
   bots: number
   /** Why it failed, when it did. */
   error?: string
-  /** On frag16.com's list now. */
+  /** On the site's list now. */
   listed: boolean
   /** Its engine and the game data are in place, so it can start. */
   ready: boolean

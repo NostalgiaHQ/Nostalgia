@@ -26,7 +26,7 @@ describe("drawnSize", () => {
   const drawn = (width: number) => ({ firstElementChild: { getBoundingClientRect: () => ({ width }) } });
 
   it("is the plain mark's size as the page drew it, so the festive one takes its place exactly", () => {
-    // frag16.com's theme draws inline icons at 1em: its 30 px logo is 19 px in the 19 px wordmark.
+    // The site's theme draws inline icons at 1em: its 30 px logo is 19 px in the 19 px wordmark.
     expect(drawnSize(drawn(19), 30)).toBe(19);
     expect(drawnSize(drawn(23.99999), 24)).toBe(24);
   });

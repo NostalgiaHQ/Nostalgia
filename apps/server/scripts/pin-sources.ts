@@ -3,7 +3,7 @@
 // move one, change its revision there, then:
 //   npm run pin:sources -- 2027-01-20             needs gh and Wrangler, signed in, and git
 //   npm run pin:sources -- 2027-01-20 --dry-run   makes the archives, and publishes and writes nothing
-// This archives every source at its revision, puts the archives on a new release of frag16-other-assets and writes their
+// This archives every source at its revision, puts the archives on a new release of nostalgia-other-assets and writes their
 // SHA-256 to native/sources.json, then copies the release to the backup. Never delete the older releases:
 // older commits of Nostalgia build from them.
 import { execFileSync } from 'node:child_process'
@@ -34,7 +34,7 @@ export interface SourcePins {
 }
 
 export const PINS_FILE = path.join(import.meta.dirname, '../native/sources.json')
-const REPOSITORY = 'TautvydasDerzinskas/frag16-other-assets'
+const REPOSITORY = 'NostalgiaHQ/nostalgia-other-assets'
 
 /** The name of a source's archive, which native/build.py's archive_name() gives too. */
 export const archiveName = ({ project, revision }: Source): string =>

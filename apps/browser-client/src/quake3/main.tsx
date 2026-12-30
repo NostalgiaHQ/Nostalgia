@@ -1,4 +1,4 @@
-// The site's page for playing a Quake III Arena server: the web client's Quake III Arena screen. The site supplies the
+// the site's page for playing a Quake III Arena server: the web client's Quake III Arena screen. The site supplies the
 // page and the engine; the server's own host supplies the game's files and carries its packets, over one direct
 // connection. scripts/page.ts bundles it, apart from Counter-Strike's page.
 import { createRoot } from "react-dom/client";

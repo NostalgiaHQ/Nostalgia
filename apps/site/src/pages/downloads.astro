@@ -16,7 +16,7 @@ import { CLIENT_APPS, DOCKER, RELEASES, SERVER_APPS } from "../lib/site";
 import type { System } from "../lib/system";
 import css from "../styles/download-page.module.scss";
 
-const INSTALL = "curl -fsSL https://frag16.com/install.sh | sh";
+const INSTALL = "curl -fsSL https://nostalgia-games-server.download/install.sh | sh";
 
 // What's different about installing on each system, as the Host page and the client's doc say it.
 const first: Record<System, string> = {
@@ -142,7 +142,7 @@ const systems = SERVER_APPS.map((serverApp) => ({
             <article class={css.app}>
               <AppWindow os={os} title="Nostalgia" src={clientShot.src} alt={clientShot.alt} />
               <h4>Nostalgia game client</h4>
-              <p>Plays every server on frag16.com's list, with Nostalgia's HUD, scoreboard and menus.</p>
+              <p>Plays every server on Nostalgia's server list, with our own HUD, scoreboard and menus.</p>
               <a class="button primary" href={clientApp.href}>
                 ⤓ Download the client <small>{clientApp.detail}</small>
               </a>

@@ -1,4 +1,5 @@
-// A 5x7 bitmap font, small pixel icons and the Reticle 16 mark, drawn into RGBA pictures. Used to build sprites.
+// A 5x7 bitmap font and Nostalgia's mark, drawn into RGBA pictures. Used to build sprites.
+import { BALL, MARK_COLORS, SHAFT, SHINE, STRIPES, STRIPE_WIDTH } from '../../../packages/theme/src/mark.ts'
 import type { Rgba } from '../src/shared/quantize.ts'
 
 export const GLYPH_WIDTH = 5
@@ -52,18 +53,6 @@ export const glyphs: Record<string, readonly number[]> = {
   ' ': [0, 0, 0, 0, 0, 0, 0]
 }
 
-/** 7x7 icons, `#` being a lit pixel. */
-export const icons = {
-  crosshair: ['...#...', '...#...', '.......', '##.#.##', '.......', '...#...', '...#...'],
-  respawn: ['.#####.', '#.....#', '#...###', '#....#.', '#.....#', '#.....#', '.#####.'],
-  ladder: ['#.....#', '#.....#', '#######', '#.....#', '#######', '#.....#', '#.....#'],
-  skull: ['.#####.', '#######', '##.#.##', '#######', '.#####.', '.#.#.#.', '.#####.'],
-  crown: ['#..#..#', '##.#.##', '#######', '#######', '#######', '.#####.', '.......'],
-  star: ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '##...##']
-} as const satisfies Record<string, readonly string[]>
-export type IconName = keyof typeof icons
-export const ICON_SIZE = 7
-
 export type Color = readonly [number, number, number]
 
 export function createCanvas(width: number, height: number, fill: Color): Rgba {
@@ -103,21 +92,41 @@ export function drawText(canvas: Rgba, text: string, x: number, y: number, scale
   }
 }
 
-export function drawIcon(canvas: Rgba, name: IconName, x: number, y: number, scale: number, color: Color): void {
-  icons[name].forEach((row, r) => {
-    for (let c = 0; c < row.length; c++) if (row[c] === '#') fillRect(canvas, x + c * scale, y + r * scale, scale, scale, color)
-  })
-}
-
-/** The Reticle 16 mark: a ring with four ticks and a centre dot, `radius` pixels (of `scale` size) across. */
-export function drawMark(canvas: Rgba, cx: number, cy: number, radius: number, scale: number, color: Color): void {
-  for (let py = -radius; py <= radius; py++) {
-    for (let px = -radius; px <= radius; px++) {
-      const distance = Math.hypot(px, py)
-      const ring = Math.abs(distance - radius) < 0.75
-      const tick = (Math.abs(px) <= 0.5 || Math.abs(py) <= 0.5) && distance > radius * 0.35 && distance < radius * 1.25
-      if (ring || tick) fillRect(canvas, cx + px * scale, cy + py * scale, scale, scale, color)
+/** Nostalgia's mark (packages/theme/src/mark.ts), whose 128 box is drawn `size` pixels wide, its edges smoothed. */
+export function drawArch(canvas: Rgba, left: number, top: number, size: number): void {
+  const SAMPLES = 4
+  const unit = MARK_BOX / size
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      const at = (Math.round(top + py) * canvas.width + Math.round(left + px)) * 4
+      const under: Color = [canvas.data[at]!, canvas.data[at + 1]!, canvas.data[at + 2]!]
+      const sum = [0, 0, 0]
+      for (let sample = 0; sample < SAMPLES * SAMPLES; sample++) {
+        const x = (px + ((sample % SAMPLES) + 0.5) / SAMPLES) * unit
+        const y = (py + (Math.floor(sample / SAMPLES) + 0.5) / SAMPLES) * unit
+        const color = markColor(x, y) ?? under
+        for (let channel = 0; channel < 3; channel++) sum[channel]! += color[channel]!
+      }
+      canvas.data.set([...sum.map(total => Math.round(total / (SAMPLES * SAMPLES))), 255], at)
     }
   }
-  fillRect(canvas, cx, cy, scale, scale, color)
+}
+
+const MARK_BOX = 128
+/** Where the arch's curve turns into its straight legs, and its middle; the legs end at the mark's foot. */
+const ARCH = { x: 64, y: 60, foot: 118 }
+const rgb = (hex: string): Color => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)) as unknown as Color
+const stripes = STRIPES.map(({ d, color }) => ({ radius: Number(/A(\d+)/.exec(d)?.[1]), color: rgb(color) }))
+const [teal, cream] = [rgb(MARK_COLORS.teal), rgb(MARK_COLORS.cream)]
+
+/** The mark's colour at a point of its 128 box, or undefined where it's clear. */
+export function markColor(x: number, y: number): Color | undefined {
+  const within = (circle: { cx: number; cy: number; r: number }) => Math.hypot(x - circle.cx, y - circle.cy) <= circle.r
+  if (within(SHINE)) return cream
+  if (within(BALL)) return teal
+  if (y > ARCH.foot) return undefined
+  if (Math.abs(x - ARCH.x) <= SHAFT.width / 2 && y >= BALL.cy) return cream
+  const from = y <= ARCH.y ? Math.hypot(x - ARCH.x, y - ARCH.y) : Math.abs(x - ARCH.x)
+  // Each stripe is a little wider than its step, and the inner one is drawn over the outer.
+  return stripes.findLast(({ radius }) => Math.abs(from - radius) <= STRIPE_WIDTH / 2)?.color
 }

@@ -4,6 +4,12 @@ import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 
 export const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
 export const RELEASES = `${REPO}/releases`;
+/** Where Nostalgia is listed, and that directory's badge for a dark and a light page. */
+export const SELF_HOSTED_CLUB = {
+  page: "https://self-hosted.club/apps/nostalgia",
+  dark: "https://self-hosted.club/badge/dark.svg",
+  light: "https://self-hosted.club/badge/light.svg",
+} as const;
 export const SPONSOR = "https://github.com/sponsors/TautvydasDerzinskas";
 export const COFFEE = "https://buymeacoffee.com/TautvydasDerzinskas";
 export const IMAGE = "ghcr.io/nostalgiahq/nostalgia-game-server";

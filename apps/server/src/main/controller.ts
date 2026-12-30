@@ -52,7 +52,7 @@ export type Host = {
   folder?: (game: GameId) => string
   /** Called whenever what the host shows about the server outside the window may have changed. */
   changed?: () => void
-  /** frag16.com's server list, which a listed server registers with; undefined keeps it off that list. */
+  /** The site's server list, which a listed server registers with; undefined keeps it off that list. */
   registry?: string
   directDir?: string
   services?: ReturnType<typeof createServices>
@@ -132,7 +132,7 @@ export function createController(host: Host) {
   const changed = () => {
     if (!closing) host.changed?.()
   }
-  // A listed server goes on frag16.com's list while it's online. The window hears how that went with the snapshot.
+  // A listed server goes on the site's list while it's online. The window hears how that went with the snapshot.
   const registry = createRegistry({
     url: host.registry,
     log: server.log.bind(server),
@@ -174,7 +174,7 @@ export function createController(host: Host) {
   async function serve({ port, lan, listed }: Settings): Promise<void> {
     serving = port
     const { own, packFiles } = served()
-    // Only a listed server has anything for frag16.com's play page.
+    // Only a listed server has anything for the site's play page.
     const dir = listed && host.registry ? host.directDir : undefined
     const { game } = settings
     const { mod } = driver
@@ -436,7 +436,7 @@ export function createController(host: Host) {
     snapshot,
     address,
     settings: () => settings,
-    /** Its place on frag16.com's list while it's online and listed. */
+    /** Its place on the site's list while it's online and listed. */
     listing: () => registry.listing(),
     /** It runs on older game files than its folder has now. */
     stale: () => control.stale?.() ?? false,

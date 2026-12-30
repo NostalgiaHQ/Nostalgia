@@ -1,4 +1,4 @@
-// The server list's rows as HTML. frag16.com's Worker writes them into the pages it serves (apps/registry/src/pages.ts),
+// The server list's rows as HTML. The site's Worker writes them into the pages it serves (apps/registry/src/pages.ts),
 // so the servers are there before any script runs and for search engines, and the browser draws its own from the same
 // text. Their styles have plain names (styles/_rows.scss), because the Worker can't know a CSS Module's.
 import type { ListedGameServer } from "@nostalgia/protocol";

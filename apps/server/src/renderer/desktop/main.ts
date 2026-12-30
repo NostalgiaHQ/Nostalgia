@@ -12,6 +12,7 @@ import { notify } from '../notify.ts'
 import * as setup from '../panels/setup.ts'
 import * as updates from '../panels/updates.ts'
 import { replaceServer, startServer } from '../server-page.ts'
+import { fillSiteMenu } from '../site-menu.ts'
 import { needsSetup, current as shown } from '../store.ts'
 import { pagedWindow } from '../windows.ts'
 import { callApp, connect, listen } from './api.ts'
@@ -50,6 +51,7 @@ function initHide(hasTray: boolean): void {
 }
 
 async function start(): Promise<void> {
+  fillSiteMenu()
   callApp()
   const fleet = await fleetApi().servers()
   const id = lastServer(fleet.servers)

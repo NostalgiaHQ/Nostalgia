@@ -44,10 +44,7 @@ function fixture(t: TestContext) {
   let downloads = 0
   const fetcher: typeof fetch = async url => {
     if (String(url).endsWith('/releases/latest')) return Response.json(metadata)
-    assert.equal(
-      String(url),
-      'https://github.com/TautvydasDerzinskas/frag16-maps/releases/download/v9.0.0/' + asset.name
-    )
+    assert.equal(String(url), 'https://github.com/NostalgiaHQ/nostalgia-maps/releases/download/v9.0.0/' + asset.name)
     downloads++
     return new Response(bytes)
   }

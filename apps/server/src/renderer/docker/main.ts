@@ -5,6 +5,7 @@ import { $, errorMessage } from '../dom.ts'
 import { notify } from '../notify.ts'
 import * as updates from '../panels/updates.ts'
 import { replaceServer, startServer } from '../server-page.ts'
+import { fillSiteMenu } from '../site-menu.ts'
 import { type AppData, current, subscribe } from '../store.ts'
 import { pageTitle } from '../view.ts'
 import { connect, serverPage } from '../web-api.ts'
@@ -44,6 +45,7 @@ function follow({ fleet, selected }: store.ListData): void {
 }
 
 async function start(): Promise<void> {
+  fillSiteMenu()
   callContainer()
   const fleet = await fleetApi().servers()
   const id = chosen(fleet.servers, location.pathname)

@@ -113,7 +113,7 @@ for (const [, , html] of pages) copyFileSync(join(app, "src", "renderer", html),
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(ui, PICTURES));
 const art = join(repo, "apps", "server", "src", "assets", "art");
 cpSync(art, join(ui, ART), { recursive: true });
-// Cut as frag16.com's are (apps/site/src/pages/art).
+// Cut as the site's are (apps/site/src/pages/art).
 mkdirSync(join(ui, ART, "small"));
 await Promise.all(
   ART_NAMES.map((name) =>

@@ -13,7 +13,7 @@ let dir: string;
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("the play page's map pictures", () => {
-  it("copies every picture the manifests name, the radar's and War3FT's race portraits too, from frag16.com's folder", () => {
+  it("copies every picture the manifests name, the radar's and War3FT's race portraits too, from the site's folder", () => {
     dir = mkdtempSync(join(tmpdir(), "play-pictures-"));
     const count = copyMapPictures(site, join(dir, "maps"));
     expect(count).toBe(

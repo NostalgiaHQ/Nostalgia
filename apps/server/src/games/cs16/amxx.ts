@@ -301,14 +301,14 @@ export const catalog: Plugin[] = [
     id: advertId,
     name: 'Advertisement',
     description:
-      'Hangs the frag16.com picture on walls at spots chosen for each map, for every player to see. Turn it off to remove the pictures.',
+      'Hangs the Nostalgia picture on walls at spots chosen for each map, for every player to see. Turn it off to remove the pictures.',
     modules: ['fakemeta'],
     options: [
       {
         id: ADVERT_PICTURE_SETTING,
         kind: 'picture',
         name: 'Picture',
-        description: 'The picture the ads show: the frag16.com placeholder, or one you upload.',
+        description: "The picture the ads show: Nostalgia's own, or one you upload.",
         default: '',
         choices: []
       }

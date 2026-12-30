@@ -58,7 +58,7 @@ describe("nostalgia:// links", () => {
   });
 
   it("know a host name from a word", () => {
-    expect(validHost("frag16.com")).toBe(true);
+    expect(validHost("nostalgia-games-server.download")).toBe(true);
     expect(validHost("a.b.c.example")).toBe(true);
     expect(validHost("10.0.0.1")).toBe(true);
     expect(validHost("1.2.3")).toBe(false);
@@ -87,7 +87,7 @@ describe("nostalgia:// links", () => {
   });
 });
 
-describe("frag16.com's Play on downloaded client", () => {
+describe("the site's Play on downloaded client", () => {
   it("opens the server the list names, its address and port read back as they were", () => {
     for (const address of ["203.0.113.7:27015", "play.example.com:27016"]) {
       const server = parseLink(clientLink(address));

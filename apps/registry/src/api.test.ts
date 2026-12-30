@@ -35,7 +35,7 @@ function setup(answer: Answer | "refuse" | "hang" = nostalgia, extra: Partial<De
 }
 
 const post = (body: unknown, ip = "203.0.113.7", country?: string): Request => {
-  const request = new Request("https://frag16.com/api/servers", {
+  const request = new Request("https://nostalgia-games-server.download/api/servers", {
     method: "POST",
     headers: { "cf-connecting-ip": ip, "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -47,7 +47,7 @@ const post = (body: unknown, ip = "203.0.113.7", country?: string): Request => {
 it("returns only the current visitor's country without caching it", async () => {
   const { deps } = setup();
   for (const country of ["LT", "XX", "T1", null]) {
-    const request = new Request("https://frag16.com/api/country");
+    const request = new Request("https://nostalgia-games-server.download/api/country");
     Object.defineProperty(request, "cf", { value: { country } });
     const response = await handle(request, deps);
     expect(response.headers.get("cache-control")).toContain("no-store");
@@ -76,7 +76,9 @@ describe("POST /api/servers", () => {
     ] as const) {
       const { deps } = setup((request) => httpJson({ ...modeless, nonce: nonceOf(request), mode }));
       expect((await handle(post({ port }), deps)).status).toBe(201);
-      const list = ServerList.parse(await (await handle(new Request("https://frag16.com/api/servers"), deps)).json());
+      const list = ServerList.parse(
+        await (await handle(new Request("https://nostalgia-games-server.download/api/servers"), deps)).json(),
+      );
       expect(list.servers.map((server) => server.mode)).toEqual(["unknown"]);
     }
   });
@@ -130,7 +132,7 @@ describe("DELETE /api/servers/{id}", () => {
     expect(second.id).toBe(first.id);
     const del = (token: string) =>
       handle(
-        new Request(`https://frag16.com/api/servers/${first.id}`, {
+        new Request(`https://nostalgia-games-server.download/api/servers/${first.id}`, {
           method: "DELETE",
           headers: { authorization: `Bearer ${token}` },
         }),
@@ -146,7 +148,7 @@ describe("GET /api/servers", () => {
   it("serves the visible servers, cacheable for half a minute", async () => {
     const { deps } = setup();
     await handle(post({ port: 27015 }, "203.0.113.7", "DE"), deps);
-    const response = await handle(new Request("https://frag16.com/api/servers"), deps);
+    const response = await handle(new Request("https://nostalgia-games-server.download/api/servers"), deps);
     expect(response.headers.get("cache-control")).toBe("public, max-age=30");
     const list = ServerList.parse(await response.json());
     expect(list.generatedAt).toBe(T);
@@ -165,7 +167,7 @@ describe("GET /api/servers", () => {
     });
     for (const port of [27015, 27960]) expect((await handle(post({ port }), deps)).status).toBe(201);
     const get = async (query: string) =>
-      (await handle(new Request(`https://frag16.com/api/servers${query}`), deps)).json();
+      (await handle(new Request(`https://nostalgia-games-server.download/api/servers${query}`), deps)).json();
     // What a released desktop client asks, and checks.
     expect(ServerList.parse(await get("")).servers.map((server) => server.name)).toEqual(["Nostalgia Classic"]);
     const all = GameServerList.parse(await get("?games=all")).servers;
@@ -181,7 +183,7 @@ describe("GET /api/servers", () => {
     );
     expect((await handle(post({ port: 27015 }), deps)).status).toBe(201);
     const get = async (query: string) =>
-      (await handle(new Request(`https://frag16.com/api/servers${query}`), deps)).json();
+      (await handle(new Request(`https://nostalgia-games-server.download/api/servers${query}`), deps)).json();
     expect(ServerList.parse(await get("")).servers).toEqual([]);
     expect(GameServerList.parse(await get("?games=all")).servers).toEqual([
       expect.objectContaining({ name: "Black Mesa", game: "hldm", mode: "hltdm", map: "crossfire" }),
@@ -189,16 +191,20 @@ describe("GET /api/servers", () => {
   });
 
   it("caches the two lists apart, and no others", () => {
-    const address = (query: string) => listAddress(new URL(`https://frag16.com/api/servers${query}`));
-    expect(address("")).toBe("https://frag16.com/api/servers");
-    expect(address("?games=all")).toBe("https://frag16.com/api/servers?games=all");
-    expect(address("?bust=1")).toBe("https://frag16.com/api/servers");
+    const address = (query: string) =>
+      listAddress(new URL(`https://nostalgia-games-server.download/api/servers${query}`));
+    expect(address("")).toBe("https://nostalgia-games-server.download/api/servers");
+    expect(address("?games=all")).toBe("https://nostalgia-games-server.download/api/servers?games=all");
+    expect(address("?bust=1")).toBe("https://nostalgia-games-server.download/api/servers");
   });
 
   it("answers other paths and methods plainly", async () => {
     const { deps } = setup();
-    expect((await handle(new Request("https://frag16.com/api/nope"), deps)).status).toBe(404);
-    expect((await handle(new Request("https://frag16.com/api/servers", { method: "PUT" }), deps)).status).toBe(405);
+    expect((await handle(new Request("https://nostalgia-games-server.download/api/nope"), deps)).status).toBe(404);
+    expect(
+      (await handle(new Request("https://nostalgia-games-server.download/api/servers", { method: "PUT" }), deps))
+        .status,
+    ).toBe(405);
   });
 });
 

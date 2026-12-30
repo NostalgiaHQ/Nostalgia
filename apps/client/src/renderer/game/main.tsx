@@ -40,7 +40,7 @@ else {
   const book = openProfileBook({
     local: storage("localStorage") ?? memoryStorage(),
     session: session ?? memoryStorage(),
-    // A profile's admin secret is its own on each server, as on frag16.com.
+    // A profile's admin secret is its own on each server, as on the site.
     server: address,
     watch: (onChange) => {
       const onStorage = (e: StorageEvent) => {

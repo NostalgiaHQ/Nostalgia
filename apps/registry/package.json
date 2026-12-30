@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "npm run build -w @nostalgia/site && wrangler dev --test-scheduled",
     "deploy": "npm run build -w @nostalgia/site && wrangler deploy",
-    "migrate": "wrangler d1 migrations apply frag16 --remote",
+    "migrate": "wrangler d1 migrations apply nostalgia --remote",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {

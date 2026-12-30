@@ -61,4 +61,4 @@ game you choose how, under **Manage › General › Players' game files**:
 | It is the demo's pak0.pk3. | Choose the full game's file, about 479 MB. |
 | Nostalgia Server can't write to … | The folder is mounted read only. Mount it so that the container can write, or put the files there yourself. |
 
-Quake III Arena servers can be [listed on frag16.com](/docs/listing/) like any other, and need the same ports.
+Quake III Arena servers can be [on Nostalgia's server list](/docs/listing/) like any other, and need the same ports.

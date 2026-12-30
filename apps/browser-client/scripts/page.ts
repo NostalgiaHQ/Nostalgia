@@ -1,4 +1,4 @@
-// Builds the web play pages into the folder given, which frag16.com serves as /play/ (apps/site's build puts it in its
+// Builds the web play pages into the folder given, which the site serves as /play/ (apps/site's build puts it in its
 // dist/play). Counter-Strike's is the folder's own page:
 //   index.html     the page, with its content security policy
 //   play.js/.css   the page's script (src/page/main.tsx) and styles, with the bundled packages' licences in *.LEGAL.txt

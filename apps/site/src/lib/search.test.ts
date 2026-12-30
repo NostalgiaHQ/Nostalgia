@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { jsonLd, searchData } from "./search";
 
-const home = new URL("https://frag16.com/");
+const home = new URL("https://nostalgia-games-server.download/");
 
 describe("search metadata", () => {
   it("identifies the site, gives its publisher a crawlable logo and offers both apps for free on the homepage", () => {
     const data = searchData(home, "Home") as { "@graph": Record<string, unknown>[] };
     const [site, publisher, ...apps] = data["@graph"];
     expect(site).toMatchObject({ "@type": "WebSite", name: "Nostalgia", url: home.href });
-    expect(publisher).toMatchObject({ "@type": "Organization", logo: "https://frag16.com/icon-512x512.png" });
+    expect(publisher).toMatchObject({
+      "@type": "Organization",
+      logo: "https://nostalgia-games-server.download/icon-512x512.png",
+    });
     expect(site!.publisher).toEqual({ "@id": publisher!["@id"] });
     expect(apps.map((app) => app.name)).toEqual(["Nostalgia Game Server", "Nostalgia game client"]);
     for (const app of apps)

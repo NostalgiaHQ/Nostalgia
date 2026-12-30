@@ -1,5 +1,5 @@
 // What a game server says about itself over UDP, and how long the answer took, which the list shows as its ping. The
-// browser can't send UDP, which is why frag16.com's list shows no ping; the client can. Each game is asked in its own
+// browser can't send UDP, which is why the site's list shows no ping; the client can. Each game is asked in its own
 // words (a2s.ts, quake3.ts).
 import type { ListedGame } from "@nostalgia/protocol";
 import { cs16, goldSrc, hldm } from "./a2s";
@@ -32,7 +32,7 @@ async function first<T>(asked: Promise<T | undefined>[]): Promise<T | undefined>
   return Promise.any(answered).catch(() => undefined);
 }
 
-/** Asks the server as `game`. A server whose game isn't known (one frag16.com doesn't list) is asked as each. */
+/** Asks the server as `game`. A server whose game isn't known (one the site doesn't list) is asked as each. */
 export const probeServer = (host: string, port: number, game?: ListedGame, timeout?: number) =>
   game ? GAMES[game].probe(host, port, timeout) : first(WAYS.map(({ probe }) => probe(host, port, timeout)));
 

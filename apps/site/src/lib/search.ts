@@ -46,7 +46,7 @@ export function searchData(canonical: URL, name: string) {
         {
           "@type": "WebSite",
           name: "Nostalgia",
-          alternateName: ["Nostalgia Game Server", "frag16.com"],
+          alternateName: ["Nostalgia Game Server", "nostalgia-games-server.download"],
           url: home,
           publisher: { "@id": `${home}#publisher` },
         },

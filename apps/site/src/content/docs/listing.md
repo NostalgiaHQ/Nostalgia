@@ -1,6 +1,6 @@
 ---
-title: Get listed on frag16.com
-description: How a server joins the list on Servers, what frag16.com checks, and what each message on the control page means.
+title: Get on Nostalgia's server list
+description: How a server joins the list on Servers, what the list checks, and what each message on the control page means.
 order: 3
 search: How to list your CS 1.6 server publicly
 ---
@@ -14,12 +14,12 @@ Nothing to sign up for.
    lists by default; `NOSTALGIA_LISTED=0` turns it off.
 2. **The server registers when it comes online.** It sends the game port, shared services port and browser
    certificate fingerprints. The registry takes the host's IPv4 address from the connection.
-3. **frag16.com checks it.** It asks for the game's status on TCP 27023 by default. Allow UDP on the same
+3. **The list checks it.** It asks for the game's status on TCP 27023 by default. Allow UDP on the same
    number for browsers and UDP on each game port for native players. A successful status check only verifies TCP.
-4. **It stays checked.** frag16.com checks every listed server every 3 minutes. After two failed checks a server leaves
+4. **It stays checked.** The list checks every listed server every 3 minutes. After two failed checks a server leaves
    the list; when it stops, the server takes itself off straight away.
 
-The control page shows how it went under the server's address: **Listed on frag16.com**, or what to fix.
+The control page shows how it went under the server's address: **On Nostalgia's server list**, or what to fix.
 
 ## What the messages mean
 
@@ -27,12 +27,12 @@ The control page shows how it went under the server's address: **Listed on frag1
 | --- | --- |
 | Not reachable from the internet at … | Forward TCP and UDP 27023 at the router and allow both through the firewall. Publish both in Docker. |
 | Port … answered, but not as a Nostalgia Server. | Another program is on that TCP port, or the router forwards it to another computer. |
-| TCP port … is in use, so frag16.com can't check this server. | Another program on this computer uses the TCP port. Close it, or change `NOSTALGIA_SERVICES_PORT` and forward the new port. Until then, players' games download a map's files from the server slowly. |
-| Can't reach frag16.com right now | This computer couldn't reach frag16.com. The server tries again by itself. |
+| TCP port … is in use, so Nostalgia's server list can't check this server. | Another program on this computer uses the TCP port. Close it, or change `NOSTALGIA_SERVICES_PORT` and forward the new port. Until then, players' games download a map's files from the server slowly. |
+| Can't reach Nostalgia's server list right now | This computer couldn't reach nostalgia-games-server.download. The server tries again by itself. |
 | One address can list 8 servers. | Stop listing one of the others first. |
 
 If your router's WAN address differs from your public IP, your provider uses carrier-grade NAT, and nothing from the
-internet can reach you; a small VPS works instead. frag16.com lists IPv4 addresses, which every client can join.
+internet can reach you; a small VPS works instead. The list takes IPv4 addresses, which every client can join.
 
 ## Finding a server
 
@@ -51,4 +51,4 @@ and Nostalgia's map pack, or the map's name for any other. The same picture fill
 The list shows each server's name, map, player and bot counts, slots, game mode, address, country and Nostalgia version.
 Nothing about the players on it.
 
-To stay off frag16.com but keep Xash3D's own server list, set `NOSTALGIA_REGISTRY=0`.
+To stay off Nostalgia's server list but keep Xash3D's own server list, set `NOSTALGIA_REGISTRY=0`.

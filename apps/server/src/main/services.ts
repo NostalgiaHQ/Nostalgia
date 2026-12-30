@@ -1,3 +1,4 @@
+import { WEBSITE } from '../../../../packages/protocol/src/website.ts'
 import { localAccess } from './local-play.ts'
 import type { LocalPlay } from '../../../../packages/protocol/src/webPlay.ts'
 import { desktopPlay } from './desktop-play.ts'
@@ -25,9 +26,7 @@ type Served = Game & { site?: () => SiteState }
  */
 export function createServices(port: number, registry?: string, desktop?: string) {
   const origin =
-    registry && /^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(registry)
-      ? new URL(registry).origin
-      : 'https://frag16.com'
+    registry && /^http:\/\/(127\.0\.0\.1|localhost):\d+\//.test(registry) ? new URL(registry).origin : WEBSITE
   const routes = new Map<number, GamePortHandlers>()
   /** Servers only this computer reaches: the shared listener may take connections from everywhere for another. */
   const own = new Set<number>()

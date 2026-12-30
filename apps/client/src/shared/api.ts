@@ -1,5 +1,5 @@
 // What the preload (src/preload/preload.ts) gives the window as `window.nostalgia`, and the IPC channels behind it. The
-// window asks; the main process (src/main/main.ts) answers from the computer: game files, frag16.com's list, UDP to
+// window asks; the main process (src/main/main.ts) answers from the computer: game files, the site's list, UDP to
 // game servers. Nothing here lets the page reach any other file, address or program.
 import type { ListedGameServer } from "@nostalgia/protocol";
 import type { GameFilesStatus } from "../main/game-files";
@@ -9,10 +9,10 @@ import type { ClientUpdates } from "./updates";
 
 export type { ClientUpdates, GameFilesStatus, ListedGameServer, Probe, ProbedPlayer, SyncProgress };
 
-/** frag16.com's list as the client last fetched it. */
+/** The site's list as the client last fetched it. */
 export type ServerListView = {
   servers: ListedGameServer[];
-  /** When frag16.com made the list, or 0 before any fetch worked. */
+  /** When the site made the list, or 0 before any fetch worked. */
   generatedAt: number;
   /** Why the last fetch failed, while the list shown is an older one (or none). */
   error?: string;

@@ -106,7 +106,7 @@ describe("a join, from the launcher to the game page", () => {
       fingerprints: quake.fingerprints,
       server: { name: "Railguns", mode: "q3duel", region: "LT" },
     });
-    expect(inviteLink(ticket!)).toBe("https://frag16.com/play/quake3/?server=198.51.100.7:27960");
+    expect(inviteLink(ticket!)).toBe("https://nostalgia-games-server.download/play/quake3/?server=198.51.100.7:27960");
     session.setItem(JOIN_KEY, JSON.stringify({ ...ticket, base: "https://evil.test/servers/27960/" }));
     expect(readTicket(session, "quake3")).toBeUndefined();
   });
@@ -176,13 +176,13 @@ describe("a link handed back from a match", () => {
 });
 
 describe("the Esc menu's invite link", () => {
-  it("is frag16.com's web play for a listed server, which anyone can open in a browser", () => {
+  it("is the site's web play for a listed server, which anyone can open in a browser", () => {
     expect(inviteLink({ game: "cs16", address: "198.51.100.7:27016", listed: true })).toBe(
-      "https://frag16.com/play/?server=198.51.100.7:27016",
+      "https://nostalgia-games-server.download/play/?server=198.51.100.7:27016",
     );
   });
 
-  it("is a nostalgia:// link this app opens for a server frag16.com doesn't list, or a ticket from before", () => {
+  it("is a nostalgia:// link this app opens for a server the list doesn't list, or a ticket from before", () => {
     for (const listed of [false, undefined]) {
       const link = inviteLink({ game: "cs16", address: "198.51.100.7:27016", listed });
       expect(link).toBe("nostalgia://198.51.100.7:27016");

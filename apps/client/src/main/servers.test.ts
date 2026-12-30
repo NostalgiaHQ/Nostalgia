@@ -26,7 +26,7 @@ function setup(responses: (() => Response | Promise<Response>)[]) {
 
 const ok = () => new Response(JSON.stringify({ servers: [listed], generatedAt: 5 }));
 
-describe("frag16.com's server list", () => {
+describe("Nostalgia's server list", () => {
   it("is fetched once for everyone asking within 30 seconds", async () => {
     const { list, fetch, tick } = setup([ok, ok]);
     const [a, b] = await Promise.all([list.get(), list.get()]);
@@ -61,9 +61,9 @@ describe("frag16.com's server list", () => {
     ]);
     await list.get();
     tick(LIST_FRESH_MS);
-    expect(await list.get()).toEqual({ servers: [listed], generatedAt: 5, error: "frag16.com answered 503." });
+    expect(await list.get()).toEqual({ servers: [listed], generatedAt: 5, error: "The server list answered 503." });
     tick(LIST_FRESH_MS);
-    expect((await list.get()).error).toBe("Couldn't reach frag16.com.");
+    expect((await list.get()).error).toBe("Couldn't reach the server list.");
     expect(list.find("203.0.113.24:27015")?.name).toBe("Dust2 only");
   });
 
@@ -75,11 +75,14 @@ describe("frag16.com's server list", () => {
     ];
     const { list, fetch } = setup([() => Response.json({ servers: [listed, ...later, quake], generatedAt: 5 })]);
     expect((await list.get()).servers).toEqual([listed, quake]);
-    expect(fetch).toHaveBeenCalledWith("https://frag16.com/api/servers?games=all", expect.anything());
+    expect(fetch).toHaveBeenCalledWith(
+      "https://nostalgia-games-server.download/api/servers?games=all",
+      expect.anything(),
+    );
   });
 
   it("refuses a list that isn't one", async () => {
     const { list } = setup([() => new Response(JSON.stringify({ servers: [{ address: 1 }] }))]);
-    expect(await list.get()).toEqual({ servers: [], generatedAt: 0, error: "Couldn't reach frag16.com." });
+    expect(await list.get()).toEqual({ servers: [], generatedAt: 0, error: "Couldn't reach the server list." });
   });
 });

@@ -1,4 +1,4 @@
-// Nostalgia's map pack on a server (github.com/TautvydasDerzinskas/frag16-maps): community maps beside the stock ones, with
+// Nostalgia's map pack on a server (github.com/NostalgiaHQ/nostalgia-maps): community maps beside the stock ones, with
 // the files they need (textures, models, sounds, skies) and YaPB's graph for each. The desktop apps and the Docker image
 // ship it as a folder (scripts/fetch-maps.ts), laid out as:
 //   cstrike/   the maps and their files, as in the game folder

@@ -142,9 +142,9 @@ test("a server installs the host's own sprite in place of the placeholder", t =>
 })
 
 test('the picture setting reads as a summary badge and a one-line description', () => {
-  assert.equal(pictureSummary('', 12), 'frag16.com placeholder, 12 maps with spots')
+  assert.equal(pictureSummary('', 12), 'Nostalgia picture, 12 maps with spots')
   assert.equal(pictureSummary('a'.repeat(64), 1), 'Custom picture, 1 map with spots')
-  assert.equal(pictureSummary('', 0), 'frag16.com placeholder, 0 maps with spots')
+  assert.equal(pictureSummary('', 0), 'Nostalgia picture, 0 maps with spots')
   assert.equal(pictureSummary('a'.repeat(64), undefined), 'Custom picture')
   assert.equal(
     pictureMeta({ hash: 'x', width: 256, height: 128, transparent: false, colors: 41, bytes: 12 * 1024, pixels: '' }),

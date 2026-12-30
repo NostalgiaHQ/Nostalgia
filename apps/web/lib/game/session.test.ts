@@ -150,7 +150,7 @@ describe("keyboard defaults at join", () => {
     fake.answers = () => IN;
     const opts = options({ name: "Viper", commands: ["bind w +back"] });
     const { engine, ...game } = ContentManifest.parse(manifest(opts.map));
-    opts.builds = { base: "https://frag16.com/play/build/", engine, files: [] };
+    opts.builds = { base: "https://nostalgia-games-server.download/play/build/", engine, files: [] };
     opts.transport.fetchContent = async () => Response.json(game);
     await joinServer(opts);
     expect(fake.downloaded).not.toContain("cstrike/config.cfg");

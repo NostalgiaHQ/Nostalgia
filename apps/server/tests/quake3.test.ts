@@ -335,7 +335,7 @@ test(
     )
     assert.deepEqual(requests, [
       `https://github.com/NostalgiaHQ/Nostalgia-ioquake3/releases/download/engine-test/${engineBuild}`,
-      `https://downloads.frag16.com/ioquake3-engine-test/${engineBuild}`
+      `https://downloads.nostalgia-games-server.download/ioquake3-engine-test/${engineBuild}`
     ])
     assert.equal(fs.readFileSync(path.join(root, SERVER), 'utf8'), 'server')
     assert.equal(fs.readFileSync(path.join(root, RELEASE_FILE), 'utf8'), 'engine-old\n')

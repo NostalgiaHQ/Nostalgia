@@ -35,7 +35,7 @@ describe("app://nostalgia", () => {
       ui,
       content: () => undefined,
       fetchCountry: async (url, init) => {
-        expect(url).toBe("https://frag16.com/api/country");
+        expect(url).toBe("https://nostalgia-games-server.download/api/country");
         expect(init.credentials).toBe("omit");
         return Response.json({ country: "LT", extra: "discard" });
       },
@@ -102,6 +102,6 @@ describe("a game's page", () => {
     expect(isGamePage("app://nostalgia/quake3.html")).toBe(true);
     expect(isGamePage(`${APP_ORIGIN}/index.html`)).toBe(false);
     expect(isGamePage("app://nostalgia/game.html.evil")).toBe(false);
-    expect(isGamePage("https://frag16.com/game.html")).toBe(false);
+    expect(isGamePage("https://nostalgia-games-server.download/game.html")).toBe(false);
   });
 });

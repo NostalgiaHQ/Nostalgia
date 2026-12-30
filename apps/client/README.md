@@ -1,6 +1,6 @@
 # Nostalgia game client
 
-A desktop app (Electron) for playing on the servers in frag16.com's list, Counter-Strike 1.6, Quake III Arena and
+A desktop app (Electron) for playing on the servers in Nostalgia's server list, Counter-Strike 1.6, Quake III Arena and
 Half-Life Deathmatch. Counter-Strike and Half-Life share an engine and a page, Quake III Arena has its own, each with the web app's screen for it (`apps/web`
 `components/game` and `components/quake3`). Counter-Strike's and Half-Life's datagrams go straight to the server over UDP from the main
 process, so it joins any server in the list across the internet. Quake III Arena's go over WebTransport from the page to
@@ -31,7 +31,7 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
 - **Quake III Arena's files.** Nothing to install: the server's host sends the packs its maps need over the connection
   the game then plays on, and Chromium's Cache Storage keeps them (`src/renderer/quake3/main.tsx`). A host that may not
   send the full game asks for the player's own `pak0.pk3`.
-- **Servers.** frag16.com's list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
+- **Servers.** Nostalgia's server list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
   each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/quake3.ts`), as a
   game's server browser does.
 - **Joining Counter-Strike and Half-Life.** Before a join it fetches the server's own files (sounds, models, maps of its plugins) from a Nostalgia
@@ -45,12 +45,12 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
   the join asks for the list again so they're current. Only `quake3.html` may connect anywhere, and only to hosts a join
   got ready (`src/main/scheme.ts`, `pagePolicy`). A Nostalgia Server takes the app's origin, `app://nostalgia`, beside the
   site's (`packages/protocol/src/webPlay.ts`).
-- **nostalgia:// links.** frag16.com's **Play on downloaded client** opens `nostalgia://<address>:<port>`. The link opens the app on
+- **nostalgia:// links.** The site's **Play on downloaded client** opens `nostalgia://<address>:<port>`. The link opens the app on
   that server; the player still presses Join.
 - **Profiles.** The player profiles the play page has, kept in the app: each holds its name, spray, crosshair, mouse,
   graphics and admin password, and its Quake III Arena settings (`src/renderer/quake3/settings.ts`). **Who's playing?** shows them as tiles: pick yours, then Next. A new profile opens in
   its settings, to set it up before it plays.
-- **Pins.** A server's pin keeps it at the top of the list, even when frag16.com no longer lists it.
+- **Pins.** A server's pin keeps it at the top of the list, even when it leaves the list.
 
 ## Layout
 

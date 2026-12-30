@@ -1,4 +1,4 @@
-// nostalgia:// links: frag16.com's server list opens a server in the game client with `nostalgia://<address>:<port>`. The
+// nostalgia:// links: the site's server list opens a server in the game client with `nostalgia://<address>:<port>`. The
 // system hands the link over as text (macOS in an event, Windows and Linux as an argument), so it is read strictly:
 // an IPv4 address or a host name, and a port, nothing else. It never reaches the engine as text: the client resolves
 // it to an IPv4 address and the game's datagrams go there.

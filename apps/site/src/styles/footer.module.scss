@@ -57,7 +57,22 @@
   }
 }
 
-.fine {
+// The fine print, and the badge of the directory that lists Nostalgia beside it.
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
   margin-top: 36px;
   font-size: 13.5px;
+
+  p {
+    flex: 1 1 340px;
+    max-width: 78ch;
+  }
+
+  img {
+    display: block;
+  }
 }

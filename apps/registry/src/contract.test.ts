@@ -116,7 +116,7 @@ describe("server app and registry", () => {
     cleanups.push(app.offline);
 
     await app.online(port);
-    expect(app.listing()).toEqual({ status: "listed", text: "Listed on frag16.com" });
+    expect(app.listing()).toEqual({ status: "listed", text: "On Nostalgia's server list" });
     expect(app.address()).toBe("127.0.0.1");
     const listed = ServerList.parse(await (await fetch(`${worker.base}/api/servers`)).json());
     expect(listed.servers).toEqual([

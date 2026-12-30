@@ -64,7 +64,7 @@ export function describeSprite(bytes: Uint8Array, hash = ''): AdvertPictureInfo 
 
 /** The advertisement plugin's settings in a few words, for its row and its cog: "Custom picture, 12 maps with spots". */
 export function pictureSummary(hash: string, maps: number | undefined): string {
-  const picture = hash ? 'Custom picture' : 'frag16.com placeholder'
+  const picture = hash ? 'Custom picture' : 'Nostalgia picture'
   if (maps === undefined) return picture
   return `${picture}, ${maps} ${maps === 1 ? 'map' : 'maps'} with spots`
 }

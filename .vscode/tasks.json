@@ -20,7 +20,7 @@
       "label": "Prepare the local server list",
       "detail": "Brings the Worker's local database up to date.",
       "type": "shell",
-      "command": "npx wrangler d1 migrations apply frag16 --local",
+      "command": "npx wrangler d1 migrations apply nostalgia --local",
       // Without a question to answer.
       "options": { "cwd": "${workspaceFolder}/apps/registry", "env": { "CI": "1" } },
       "problemMatcher": []

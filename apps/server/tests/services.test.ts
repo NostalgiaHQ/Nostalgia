@@ -107,7 +107,7 @@ test('local tickets expire and only grant datagrams to the matching game and ori
     [27016, { local: other, sessions: new Set() }]
   ])
   const origin = 'https://game.lan'
-  const site = 'https://frag16.com'
+  const site = 'https://nostalgia-games-server.download'
   const now = Date.now()
   const ticket = local.issue(origin, now)!
   assert.ok(ticket)
@@ -126,7 +126,7 @@ test('local tickets expire and only grant datagrams to the matching game and ori
 })
 
 test('a listed game takes the site and the game client without a ticket, and nobody else', () => {
-  const site = 'https://frag16.com'
+  const site = 'https://nostalgia-games-server.download'
   const content = Object.assign(async () => ({ kind: 'missing' as const }), { close: async () => {} })
   const games = new Map<number, Game>([
     [27960, { content, sessions: new Set() }],

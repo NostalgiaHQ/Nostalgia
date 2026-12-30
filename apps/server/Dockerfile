@@ -27,6 +27,7 @@ COPY --from=amxx-build /nostalgia/build/amxx-linux-x64 /
 # The engine, CS server module and YaPB src/main/engine-pin.ts pins, stamped for the volume.
 FROM node:24-bookworm-slim AS engine-download
 WORKDIR /repo/apps/server
+COPY packages/protocol/src/releases.ts packages/protocol/src/website.ts /repo/packages/protocol/src/
 COPY apps/server/package.json ./
 COPY apps/server/scripts scripts
 COPY apps/server/src src
@@ -38,6 +39,7 @@ COPY --from=engine-download /engine /
 # The build of ioquake3 src/games/quake3/engine-pin.ts pins, stamped for the volume.
 FROM node:24-bookworm-slim AS quake3-engine-download
 WORKDIR /repo/apps/server
+COPY packages/protocol/src/releases.ts packages/protocol/src/website.ts /repo/packages/protocol/src/
 COPY apps/server/package.json ./
 COPY apps/server/scripts scripts
 COPY apps/server/src src
@@ -49,7 +51,8 @@ COPY --from=quake3-engine-download /quake3-engine /
 # Nostalgia's map pack: the release scripts/fetch-maps.ts pins, checked by its SHA-256.
 FROM node:24-bookworm-slim AS maps-download
 WORKDIR /repo/apps/server
-COPY packages/protocol/src/maps.ts /repo/packages/protocol/src/maps.ts
+COPY packages/protocol/src/maps.ts packages/protocol/src/releases.ts packages/protocol/src/webPlay.ts packages/protocol/src/website.ts \
+  /repo/packages/protocol/src/
 COPY apps/server/package.json ./
 COPY apps/server/scripts scripts
 COPY apps/server/src src
@@ -153,7 +156,7 @@ RUN mkdir /data && chown node:node /data
 USER node
 # It has to start as the user that runs it. What it keeps in its home isn't wanted in the image.
 RUN mkdir /tmp/tool && HOME=/tmp/tool XDG_DATA_HOME=/tmp/tool /opt/depotdownloader/DepotDownloader --version && rm -r /tmp/tool
-# The release's version, which frag16.com's server list shows; CI passes it when it publishes the image.
+# The release's version, which the site's server list shows; CI passes it when it publishes the image.
 ARG VERSION=dev
 ENV NOSTALGIA_VERSION=$VERSION \
     NOSTALGIA_DATA=/data \

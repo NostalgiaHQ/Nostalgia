@@ -1,12 +1,12 @@
-"""Downloads from frag16-other-assets, our copies of other people's files, each pinned by its SHA-256."""
+"""Downloads from nostalgia-other-assets, our copies of other people's files, each pinned by its SHA-256."""
 import hashlib
 import http.client
 from pathlib import Path
 import urllib.request
 
-RELEASES = 'https://github.com/TautvydasDerzinskas/frag16-other-assets/releases/download/'
+RELEASES = 'https://github.com/NostalgiaHQ/nostalgia-other-assets/releases/download/'
 # The second copy of those releases, for when GitHub fails. scripts/backup.ts fills it.
-BACKUP = 'https://downloads.frag16.com/'
+BACKUP = 'https://downloads.nostalgia-games-server.download/'
 
 
 def sha256(data):

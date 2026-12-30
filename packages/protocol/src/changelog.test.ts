@@ -35,7 +35,7 @@ test("each section, with or without a scope or a pull request", () => {
     "",
     "### Features",
     "",
-    `* list self-hosted servers on frag16.com ([#16](${REPO}/issues/16)) ([86ecd56](${REPO}/commit/86ecd56263912273f8e7edfefea9e2bfa32d5bca))`,
+    `* list self-hosted servers on nostalgia.example ([#16](${REPO}/issues/16)) ([86ecd56](${REPO}/commit/86ecd56263912273f8e7edfefea9e2bfa32d5bca))`,
     "",
     "### Bug Fixes",
     "",
@@ -58,7 +58,7 @@ test("each section, with or without a scope or a pull request", () => {
       text: "settings move to the data folder's nostalgia directory; move them before updating",
       url: null,
     },
-    { kind: "feature", scope: null, text: "list self-hosted servers on frag16.com", url: `${REPO}/issues/16` },
+    { kind: "feature", scope: null, text: "list self-hosted servers on nostalgia.example", url: `${REPO}/issues/16` },
     {
       kind: "fix",
       scope: "server",

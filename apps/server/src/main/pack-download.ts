@@ -1,17 +1,18 @@
-// The server only downloads official, stable frag16-maps releases. Build the asset URL here, never from IPC or JSON.
+// The server only downloads official, stable nostalgia-maps releases. Build the asset URL here, never from IPC or JSON.
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { pipeline } from 'node:stream/promises'
 import { releaseVersion } from '../../../../packages/protocol/src/releases.ts'
 import { checkDigest, MAP_PACK, type PackRelease } from './pack-archive.ts'
 
-const REPO = 'TautvydasDerzinskas/frag16-maps'
+const REPO = 'NostalgiaHQ/nostalgia-maps'
 
 export function packRelease(input: unknown): PackRelease {
   const { tag_name, assets, draft, prerelease } = (input ?? {}) as Record<string, unknown>
   const version = typeof tag_name === 'string' && releaseVersion(tag_name)
   if (!version || tag_name !== 'v' + version || draft || prerelease || !Array.isArray(assets))
     throw Error('Could not read the latest map pack release.')
+  // The archives keep the name they had before the repository's: released servers look for it too.
   const name = `frag16-maps-${version}.tar.gz`
   for (const asset of assets as unknown[]) {
     const item = (asset ?? {}) as Record<string, unknown>

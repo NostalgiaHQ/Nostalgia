@@ -117,7 +117,7 @@ test('players download from the address they reach the server at', () => {
   assert.equal(downloadUrl(listed, addresses), 'http://203.0.113.7:27016/')
   assert.equal(downloadUrl(listed, { ...addresses, host: 'games.example.com' }), 'http://games.example.com:27016/')
   assert.equal(downloadUrl(lan, { ...addresses, host: '10.0.0.5' }), 'http://10.0.0.5:27016/')
-  // Until frag16.com says where it lists the server, or without a network, the engine sends the files itself.
+  // Until the site says where it lists the server, or without a network, the engine sends the files itself.
   assert.equal(downloadUrl(listed, { lan: '192.168.1.20' }), '')
   assert.equal(downloadUrl(lan, {}), '')
 })

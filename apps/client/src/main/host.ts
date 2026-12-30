@@ -1,4 +1,4 @@
-// What the window asks of the main process (src/shared/api.ts), answered from this computer: frag16.com's list, each
+// What the window asks of the main process (src/shared/api.ts), answered from this computer: the site's list, each
 // server's ping and players, and a join made ready: a Counter-Strike or Half-Life server's own files fetched and its content served
 // to the game, or a Quake III Arena server's direct connection found for its page to use.
 // Electron stays out of it: main.ts gives it Electron's fetch and folders, and wires its answers to IPC.
@@ -119,7 +119,7 @@ export function createClientHost(options: ClientHostOptions) {
   }
 
   /**
-   * Quake III Arena: the page plays over the direct connection its host gives frag16.com's list, and gets the game's
+   * Quake III Arena: the page plays over the direct connection its host gives the site's list, and gets the game's
    * files over it too, so only a listed server can be joined.
    */
   function prepareQuake3(
@@ -128,7 +128,9 @@ export function createClientHost(options: ClientHostOptions) {
     answer: Probe | null,
   ): Prepared & { server: ServerAddress } {
     if (!listed)
-      throw Error("frag16.com doesn't list this Quake III Arena server right now, so Nostalgia can't join it.");
+      throw Error(
+        "Nostalgia's server list doesn't have this Quake III Arena server right now, so Nostalgia can't join it.",
+      );
     const { servicePort, fingerprints } = listed;
     if (!servicePort || !fingerprints?.length)
       throw Error("This server takes no players from Nostalgia right now. Choose another server.");

@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import {
+  addressLines,
   createAdvertPlaceholder,
   drawPlaceholder,
   placeholderFile,
-  placeholderModes
+  TAGLINE
 } from '../native/build-advert-placeholder.ts'
-import { glyphs, icons } from '../native/pixel-font.ts'
-import { catalog } from '../src/games/cs16/amxx.ts'
+import { glyphs, markColor } from '../native/pixel-font.ts'
+import { WEBSITE_HOST } from '../../../packages/protocol/src/website.ts'
 import { AdvertImageError, checkImage, fitImage, fitSize, imageToSprite } from '../src/shared/advert-image.ts'
 import { quantize, type Rgba } from '../src/shared/quantize.ts'
 import { readSprite, spriteTypes, writeSprite } from '../src/shared/sprite.ts'
@@ -126,59 +127,44 @@ test('the placeholder is a valid single-frame sprite wider than it is tall', () 
   assert.equal(sprite.height, 128)
   assert.equal(sprite.type, spriteTypes.oriented)
   assert.equal(sprite.format, 0)
-  assert.equal(readSprite(createAdvertPlaceholder(undefined, 512)).width, 512)
+  assert.equal(readSprite(createAdvertPlaceholder(512)).width, 512)
 })
 
-test('the bundled placeholder is up to date with the catalogue', () => {
+test("the bundled placeholder is what the build draws, with the website's address", () => {
   assert.deepEqual(new Uint8Array(fs.readFileSync(placeholderFile)), createAdvertPlaceholder())
 })
 
-test('the placeholder lists Classic and every game mode of the catalogue', () => {
-  const modes = placeholderModes()
-  const gameModes = catalog.filter(plugin => plugin.tier === 1)
-  assert.ok(gameModes.length >= 4)
+test("the placeholder's address is the whole of the website's, on lines that fit beside the arch", () => {
+  assert.equal(addressLines().join('').toLowerCase(), WEBSITE_HOST)
+  assert.deepEqual(addressLines('browser-cstrike.win'), ['BROWSER-', 'CSTRIKE', '.WIN'])
+  assert.deepEqual(addressLines('example.org'), ['EXAMPLE', '.ORG'])
+  // From x 92 at two pixels a dot, on a picture 256 wide.
+  for (const line of addressLines()) assert.ok(92 + line.length * 12 - 2 <= 256, line)
+})
+
+test('the poster has the arch, and the stripes along its foot', () => {
+  const canvas = drawPlaceholder()
+  const at = (x: number, y: number) => [
+    ...canvas.data.subarray((y * canvas.width + x) * 4, (y * canvas.width + x) * 4 + 3)
+  ]
   assert.deepEqual(
-    modes.map(mode => mode.id),
-    ['classic', ...gameModes.map(plugin => plugin.id)]
+    [at(5, 106), at(5, 114), at(5, 122)],
+    [
+      [238, 69, 64],
+      [255, 138, 52],
+      [255, 208, 70]
+    ]
   )
-  assert.ok(
-    modes.every(mode => !mode.label.startsWith('NOSTALGIA_')),
-    'known modes have short labels'
-  )
+  assert.deepEqual(at(46, 60), [34, 184, 167], "the joystick's ball")
+  assert.deepEqual(markColor(13, 100), [238, 69, 64], 'the outer stripe')
+  assert.equal(markColor(2, 2), undefined)
 })
 
-test('a mode added to the catalogue adds a badge to the placeholder', () => {
-  const extra = [...catalog, { id: 'newmode', name: 'New Mode', tier: 1, description: '' }]
-  const before = placeholderModes(catalog)
-  const after = placeholderModes(extra)
-  assert.equal(after.length, before.length + 1)
-  assert.equal(after.at(-1)?.label, 'NEW MODE')
-  assert.notDeepEqual(drawPlaceholder(after).data, drawPlaceholder(before).data)
-  assert.equal(readSprite(createAdvertPlaceholder(after)).width, 256)
-})
-
-test('each mode draws its own tile', () => {
-  const canvas = drawPlaceholder(placeholderModes())
-  const modes = placeholderModes()
-  const tile = canvas.width / modes.length
-  modes.forEach((mode, index) => {
-    const at = (Math.floor(index * tile + tile / 2) + 44 * canvas.width) * 4
-    assert.deepEqual([...canvas.data.subarray(at, at + 3)], [...mode.color])
-  })
-})
-
-test('the pixel font has every character the placeholder uses and well-formed glyphs and icons', () => {
-  const text = new Set(
-    [...placeholderModes().map(mode => mode.label), 'FRAG16.COM', 'FREE CS 1.6 SERVERS · PLAY IN YOUR BROWSER'].join('')
-  )
+test('the pixel font has every character the placeholder uses and well-formed glyphs', () => {
+  const text = new Set(['NOSTALGIA', TAGLINE, ...addressLines()].join(''))
   for (const character of text) assert.ok(glyphs[character], `missing glyph ${JSON.stringify(character)}`)
   for (const rows of Object.values(glyphs)) {
     assert.equal(rows.length, 7)
     assert.ok(rows.every(row => row >= 0 && row < 32))
   }
-  for (const rows of Object.values(icons)) {
-    assert.equal(rows.length, 7)
-    assert.ok(rows.every(row => row.length === 7))
-  }
-  for (const mode of placeholderModes()) assert.ok(mode.icon in icons)
 })

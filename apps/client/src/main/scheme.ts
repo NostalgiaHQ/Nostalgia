@@ -8,6 +8,7 @@ import { Readable } from "node:stream";
 import type { ContentReply } from "@nostalgia/content/node";
 import { CLIENT_ORIGIN, COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
 import type { ServerContent } from "./content";
+import { WEBSITE } from "@nostalgia/protocol/website";
 
 export const APP_ORIGIN = CLIENT_ORIGIN;
 export const [APP_SCHEME, APP_HOST] = CLIENT_ORIGIN.split("://") as [string, string];
@@ -37,7 +38,7 @@ const TYPES: Record<string, string> = {
 /**
  * The pages' policy. The engine evaluates the JavaScript its WebAssembly side modules carry (Emscripten's EM_ASM), so
  * scripts need 'unsafe-eval'; they still come from this origin alone. A page reaches nothing outside it but the hosts in
- * `reach`: frag16.com and Counter-Strike's servers are the main process's to reach, and Quake III Arena's page connects
+ * `reach`: the site and Counter-Strike's servers are the main process's to reach, and Quake III Arena's page connects
  * to the hosts of the servers got ready for it (host.ts), no other.
  */
 export const pagePolicy = (reach: readonly string[] = []): string =>
@@ -125,7 +126,7 @@ export function createAppScheme({
     // Keep the renderer local. Only this fixed URL can be queried, without cookies or game data.
     if (url.pathname === COUNTRY_PATH && fetchCountry) {
       try {
-        const reply = await fetchCountry(`https://frag16.com${COUNTRY_PATH}`, {
+        const reply = await fetchCountry(`${WEBSITE}${COUNTRY_PATH}`, {
           credentials: "omit",
           redirect: "error",
           signal: AbortSignal.timeout(1500),

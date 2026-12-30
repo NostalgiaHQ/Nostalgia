@@ -5,7 +5,7 @@ order: 2
 search: CS 1.6, Quake 3 and Half-Life game client for Windows, macOS and Linux
 ---
 
-Nostalgia's game client plays every server listed on frag16.com: Counter-Strike 1.6 and Half-Life Deathmatch, each with
+The game client plays every server on Nostalgia's server list: Counter-Strike 1.6 and Half-Life Deathmatch, each with
 Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows, macOS and Linux: free, with no
 account.
 
@@ -43,7 +43,7 @@ Each player on the computer has a profile for every game: a name, an avatar, a s
 settings for each game, and an admin password for Counter-Strike servers whose host made them an admin. Pick yours and press **Next**, or <kbd>Enter</kbd>. The
 pencil edits a profile's settings, and **Add profile** makes another.
 
-Under **Scoreboard flag**, choose **Automatic** to let frag16.com estimate your country when you join, search for a
+Under **Scoreboard flag**, choose **Automatic** to let Nostalgia estimate your country when you join, search for a
 country by name or code, or narrow the list by region. Automatic is the default. Other players see the flag next to your
 name; **Hidden** skips the lookup and shows a neutral placeholder on the scoreboard. Choosing a country manually also
 skips the lookup.
@@ -53,13 +53,13 @@ or owner on servers that share badges.
 
 ## Servers
 
-The list is frag16.com's, with all three games in it and each server's ping and players asked from the server itself. The
+The list is Nostalgia's, with all three games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
-the dock below. **Pin** keeps a server at the top of the list, even when frag16.com no longer lists it. Press **Join**,
+the dock below. **Pin** keeps a server at the top of the list, even when it leaves the list. Press **Join**,
 or <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and
 maps), so the game loads everything from your computer.
 
-## Open a server from frag16.com
+## Open a server from the site
 
 On [Servers](/servers/), **Play › Play on downloaded client** opens a `nostalgia://` link with the server's address and
 port, `nostalgia://203.0.113.7:27015` for example. Your browser may ask first whether to open Nostalgia. The client opens on

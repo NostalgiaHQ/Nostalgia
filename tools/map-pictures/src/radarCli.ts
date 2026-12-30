@@ -1,10 +1,10 @@
 // Renders the radar pictures of the stock maps and Nostalgia's map pack (or only the maps named) from local game folders,
-// into the folder frag16.com serves the map pictures from (the play page's build copies them from there too), and
+// into the folder the site serves the map pictures from (the play page's build copies them from there too), and
 // writes where each lies into @nostalgia/protocol/radar's manifest, keeping the maps it didn't render. It only reads the
 // game folders: no game file is copied anywhere.
 //   npm run map-radar -- <game folder> [--pack <folder>]... [--out <folder>] [--map <name>]...
 // The game folder is the one with cstrike/ and valve/ in it, from a licensed copy of the game. --pack is Nostalgia's map
-// pack (github.com/TautvydasDerzinskas/frag16-maps, or the build/map-pack folder Nostalgia Server fetches it into): the
+// pack (github.com/NostalgiaHQ/nostalgia-maps, or the build/map-pack folder Nostalgia Server fetches it into): the
 // folder with cstrike/ in it.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

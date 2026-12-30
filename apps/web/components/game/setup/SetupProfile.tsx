@@ -110,7 +110,7 @@ export function SetupProfile({ mod, setup, setSetup, nameTaken, admin, contentBa
       {mod === "cstrike" && (
         <p id={id + "-flag"}>
           {setup.flag === "auto"
-            ? "Frag16.com estimates your country from your connection and shows its flag to other players."
+            ? "Nostalgia estimates your country from your connection and shows its flag to other players."
             : setup.flag === "hidden"
               ? "No flag or country lookup. Pick a country to show its flag to other players."
               : "Other players see the flag you chose, wherever you play."}
