@@ -1,7 +1,11 @@
 // design/docker-admin-lock.html, B. The browser only gets the prompt and eight images.
+import { symbolMask } from '../../../../packages/theme/src/emotes/pattern.ts'
 import { admin, Cooldown } from './admin-api.ts'
 import { $, element, errorMessage } from './dom.ts'
 import { passwordField } from './password.ts'
+
+// Behind the dark and light themes: every game's symbols, for this page is about none of them.
+document.documentElement.style.setProperty('--symbols', symbolMask())
 
 const password = passwordField('adminPassword', 'Admin password')
 $('#password').append(password.field)

@@ -39,13 +39,12 @@
     }
   }
 
-  // Dark and Light are plain.
+  // Dark and Light have the mode's symbols for a picture.
   html:not([data-theme='dynamic']) & {
-    background: var(--bg);
+    @include symbols;
 
-    img,
-    &::after {
-      display: none;
+    @include phone {
+      @include symbols-phone;
     }
   }
 }

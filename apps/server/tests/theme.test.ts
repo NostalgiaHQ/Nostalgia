@@ -77,6 +77,27 @@ test('every game mode has its accent in both themes', async () => {
   }
 })
 
+test('dark and light have the symbols for a background, on the page and on a phone', async () => {
+  const sass = await import('sass')
+  const options = { loadPaths: [path.join(ROOT, 'apps/server/node_modules')] }
+  const { css } = sass.compile(path.join(ROOT, 'apps/server/src/renderer/styles/app.scss'), options)
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector, body }))
+  const plain = (part: string) =>
+    rules
+      .filter(({ selector }) => selector?.includes('html:not([data-theme=dynamic]) .wall' + part))
+      .map(({ body }) => body)
+      .join('')
+  assert.match(plain('::before'), /mask: var\(--symbols\)/)
+  assert.match(plain('::after'), /var\(--symbols-shade\).*var\(--symbols-shade-phone\)/s)
+  for (const theme of ['dark', 'light']) {
+    const tokens = rules.filter(({ selector }) => selector?.trim() === `[data-theme=${theme}]`).map(({ body }) => body)
+    const shades = tokens.join('').match(/--symbols-shade[a-z-]*: .*/g) ?? []
+    assert.equal(shades.length, 2, theme)
+    // Sass leaves a custom property as it is written, a variable's name included.
+    for (const shade of shades) assert.doesNotMatch(shade, /\$/)
+  }
+})
+
 test('a disabled primary button looks disabled, as every other button does', async () => {
   const sass = await import('sass')
   const css = sass.compile(path.join(ROOT, 'apps/server/src/renderer/styles/app.scss'), {

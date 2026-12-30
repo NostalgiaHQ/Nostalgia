@@ -46,8 +46,8 @@ One page for everything, in Docker (a web page on port 8080) and in the desktop 
   match among people you choose: only those who type it can join, in any of the three games.
 - **Play**: the game in a browser tab, after choosing a name, spray, crosshair and graphics.
 
-It fits a phone as well as a desktop. Under **Appearance** you choose the mode's picture, plain dark or plain light, and
-how see-through the panels are.
+It fits a phone as well as a desktop. Under **Appearance** you choose the mode's picture, or dark or light with a
+pattern of the mode's own symbols, and how see-through the panels are.
 
 ## Several servers in one container
 

@@ -4,8 +4,22 @@
 // scene. Loading this file writes the properties: `@use '@nostalgia/theme/scss/glass/tokens';`
 @use "palette";
 
+// What fades the symbols behind the dark and light themes (`symbols` in _mixins.scss) into a page of colour `$page`: under
+// the bar at the top, and from the corner with the server's name, or on a phone from under the page's top. Then a glow of
+// the accent across from it.
+@mixin symbols-shades($page, $glow) {
+  $bar: linear-gradient(rgb($page, 80%) 40px, transparent 96px);
+  $light: radial-gradient(120% 110% at 85% 0%, color-mix(in oklab, var(--accent) $glow, transparent), transparent 70%);
+
+  --symbols-shade: #{$bar}, radial-gradient(75% 85% at 0% 85%, #{rgb($page, 90%)} 35%, transparent), #{$light};
+  --symbols-shade-phone: #{$bar}, linear-gradient(transparent 12%, #{rgb($page, 88%)} 30%), #{$light};
+}
+
 :root {
   @include palette.look;
+
+  // The page's script sets the mode's (packages/theme/src/emotes/pattern.ts). Until then there is nothing to see.
+  --symbols: linear-gradient(transparent, transparent);
 }
 
 [data-glass="clear"] {
@@ -23,11 +37,18 @@
   --glass: #131316;
   --window: #18181b;
   --words: none;
+  --symbols-strength: 0.26;
+  @include symbols-shades(#09090b, 16%);
 }
 
 [data-theme="light"] {
   color-scheme: light;
   @include palette.light;
+
+  // Darker than on a plain page, to be as easy to read over the symbols.
+  --good: #0b5e3a;
+  --symbols-strength: 0.3;
+  @include symbols-shades(#f6f6f8, 14%);
 }
 
 [data-theme="light"][data-glass="solid"] {

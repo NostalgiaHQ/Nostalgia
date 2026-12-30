@@ -14,6 +14,8 @@ import { listPacks, loadPacks, openPackStore } from "@/lib/quake3/packs";
 import { loadServer } from "@/lib/quake3/server";
 import { openSession } from "@/lib/quake3/session";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
+import { emoteModeOf } from "@nostalgia/theme/src/emotes/codes";
+import { symbolMask } from "@nostalgia/theme/src/emotes/pattern";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
 import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
 import { backTo, inviteLink } from "../page/back";
@@ -53,6 +55,8 @@ else {
   const mode = quake3.modes.find(({ id }) => id === server.mode);
   // On the root, beside the theme: the light theme has darker accents for each mode.
   document.documentElement.dataset.mode = server.mode;
+  // What the dark and light themes have behind the page.
+  document.documentElement.style.setProperty("--symbols", symbolMask(emoteModeOf(server.mode)));
   document.title = `${server.name} · Nostalgia Server`;
   const storage = pageStorage();
   const store = openPackStore(typeof caches === "undefined" ? undefined : caches);

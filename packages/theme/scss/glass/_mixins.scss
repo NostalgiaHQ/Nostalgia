@@ -7,3 +7,33 @@
   border: 1px solid var(--line);
   box-shadow: var(--lift);
 }
+
+/// The page behind the dark and light themes, for the element that holds the picture in the dynamic one: the mode's
+/// symbols (`--symbols`, from packages/theme/src/emotes/pattern.ts) in its accent, faded where the page's words are.
+@mixin symbols {
+  background: var(--bg);
+
+  img {
+    display: none;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    mask: var(--symbols) 0 0 / 400px;
+    opacity: var(--symbols-strength);
+  }
+
+  &::after {
+    background: var(--symbols-shade);
+  }
+}
+
+/// The same on a phone, where the words are under the open top of the page.
+@mixin symbols-phone {
+  &::after {
+    background: var(--symbols-shade-phone);
+  }
+}
