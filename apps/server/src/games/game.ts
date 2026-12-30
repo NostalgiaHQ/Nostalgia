@@ -94,7 +94,7 @@ export type Game<Id extends string = string, S extends CommonSettings = CommonSe
   publicList: string | null
   files: GameFiles
   modes: readonly ModeInfo[]
-  /** Where an admin can move the players of a server running `mode`, for a game with an admin plugin. */
+  /** Where an admin can move the players of a server running `mode`, for a game with admins. */
   teams?(mode: GameMode): readonly TeamInfo[]
   /** `maps` (those a server running `mode` offers) in the groups the map selectors show, each map in one. */
   mapGroups(maps: readonly string[], mode: GameMode): MapGroup[]

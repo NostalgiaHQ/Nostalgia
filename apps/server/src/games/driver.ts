@@ -217,8 +217,8 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
 
   /** The game's notes on a server that starts with `launch`. */
   begin(launch: Launch): N
-  /** One line the server's console printed, without colours or its time. */
-  heard(run: GameRun<S, N>, line: string): void
+  /** One line the server's console printed, without colours or its time. True keeps a line for the driver out of the log. */
+  heard(run: GameRun<S, N>, line: string): boolean | void
   /**
    * The lines that take the server from the settings it runs with to `next`, saved while it runs. `rotationChanged`
    * says its rotation is among what changed: the map's time then starts over.

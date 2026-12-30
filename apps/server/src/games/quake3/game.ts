@@ -3,7 +3,7 @@ import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import type { Game, ModeInfo, Picture } from '../game.ts'
 import { ID_LICENCE } from './licence.ts'
 import { mapGroups } from './maps.ts'
-import { type Quake3Mode, quake3Mode } from './modes.ts'
+import { type Quake3Mode, quake3Mode, teamsFor } from './modes.ts'
 import type { Quake3Settings } from './settings.ts'
 
 const mode = (id: Quake3Mode, text: string, picture: Picture | null): ModeInfo => ({
@@ -18,7 +18,7 @@ export const quake3 = {
   name: 'Quake III Arena',
   port: 27960,
   slots: 8,
-  sections: ['roster', 'terminal', 'rotation', 'rules', 'general'],
+  sections: ['roster', 'terminal', 'rotation', 'rules', 'admins', 'general'],
   publicList: null,
   files: {
     own: 'a folder that holds baseq3 (the full game) or demoq3 (the demo)',
@@ -57,6 +57,7 @@ export const quake3 = {
     mode('q3duel', 'One on one, winner stays', 'q3duel'),
     mode('q3ctf', 'Bring their flag home', 'q3ctf')
   ],
+  teams: mode => teamsFor(quake3Mode(mode)),
   mapGroups: (maps: readonly string[]) => mapGroups(maps),
   modeOf: (settings: Quake3Settings) => settings.mode,
   // The main process fits the maps to the mode as it checks the settings (config.ts).

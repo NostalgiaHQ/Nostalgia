@@ -1,5 +1,5 @@
 // The in-game screens' shared look (design/ingame-ui.html): dark glass over the game, and keys as the game names them.
-// Each screen's module uses it: Overlay.module.scss, AdminBar.module.scss, ModeHud.module.scss.
+// Each screen's module uses it: Overlay.module.scss, CommandBar.module.scss, ModeHud.module.scss.
 
 // One designed pixel of the in-game screens, which grow with the game picture (design/hud-scale-alive.html, way 3):
 // `hud(13)` is 13 of them. The overlay sets --hud-size from its own size (lib/game/hudSize.ts) and --hud-px, one pixel

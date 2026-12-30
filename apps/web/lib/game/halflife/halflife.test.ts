@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerInfo } from "../engine/players";
 import type { Admin } from "../match/admin";
-import { barView, CLOSED_BAR, itemsOf, openBar, playerText } from "../match/adminBar";
+import { barView, CLOSED_BAR, itemsOf, openBar, playerText } from "../../shared/adminBar";
 import { NO_WORDS } from "../match/lexicon";
 import { MessageReader } from "../match/messages";
 import type { Menu } from "../match/state";

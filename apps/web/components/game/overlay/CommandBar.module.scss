@@ -171,6 +171,15 @@
     color: $gold;
   }
 
+  // A player's team.
+  .t {
+    color: var(--team-t);
+  }
+
+  .ct {
+    color: var(--team-ct);
+  }
+
   .items {
     display: grid;
     gap: hud(1);

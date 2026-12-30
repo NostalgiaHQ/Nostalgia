@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./admins": "./src/admins.ts",
     "./maps": "./src/maps.ts",
     "./mapKind": "./src/mapKind.ts",
     "./quake3Files": "./src/quake3Files.ts",

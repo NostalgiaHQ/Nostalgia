@@ -8,6 +8,7 @@ import type { HudLink } from "@/lib/quake3/hud/link";
 import type { Quake3Setup } from "@/lib/quake3/setup";
 import { useModal } from "../game/setup/modal";
 import { ChevIcon, FullscreenIcon, LeaveIcon, LinkIcon, PictureIcon, PlayIcon, PowerIcon } from "../Icons";
+import { AdminRow } from "./AdminMenu";
 import css from "./Quake3.module.scss";
 import { SetupRows } from "./SetupRows";
 import { SideRow, Sides } from "./Sides";
@@ -26,13 +27,15 @@ type Props = {
   /** Left out where the window is full screen by itself. */
   onFullscreen?: () => void;
   quit?: { run: () => void; keys?: string };
+  /** Opens the admins' bar over the game. */
+  onAdmin: () => void;
   onResume: () => void;
   onLeave: () => void;
 };
 
 export function GameMenu(props: Props) {
   const { server, map, fps, ping, setup, box, invite, link, onChange } = props;
-  const { onFullscreen, quit, onResume, onLeave } = props;
+  const { onFullscreen, quit, onAdmin, onResume, onLeave } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const resume = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState<"menu" | "settings" | "sides">("menu");
@@ -85,6 +88,7 @@ export function GameMenu(props: Props) {
           </button>
           <div className={css.list}>
             {link && <SideRow link={link} onOpen={() => setView("sides")} />}
+            {link && <AdminRow link={link} onOpen={onAdmin} />}
             <button type="button" onClick={() => setView("settings")}>
               <PictureIcon />
               Settings<small>Picture, mouse, HUD</small>

@@ -2,17 +2,21 @@
 // window and takes the mouse with pointer lock. Platform code with the window and the document passed in, so it is unit
 // tested.
 
+import { isConsoleKey } from "../shared/keys";
+
 type KeyTarget = Pick<Window, "addEventListener" | "removeEventListener">;
 
 /**
  * Keeps key presses from the engine while `held` says the page has the keyboard. It listens on the window as the
  * engine does, so it must be there before the engine starts: the page's own controls have had the key by then, and the
  * engine, which would also take Tab and Enter from them, never gets it. Key ups still reach the engine, so a key held
- * down as a menu opened is let go. Returns the way to stop.
+ * down as a menu opened is let go. The key of the engine's console never gets there at all, so it stays closed. Returns
+ * the way to stop.
  */
 export function guardKeys(target: KeyTarget, held: () => boolean): () => void {
   const guard = (event: Event) => {
-    if (held()) event.stopImmediatePropagation();
+    const { code, key } = event as KeyboardEvent;
+    if (held() || isConsoleKey(code, key)) event.stopImmediatePropagation();
   };
   target.addEventListener("keydown", guard);
   target.addEventListener("keypress", guard);

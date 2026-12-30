@@ -529,7 +529,7 @@ any server, because they read what the server already sends every client:
   slots 42 and 43. While dead, a button above the spectator bar runs `votekick` (or K) once the server says it's
   ready, and otherwise says why not: kills still needed, a wait counting down, a vote already on, a team too small.
   The vote itself is the plugin's menu, 1 yes or 2 no.
-- **Admin command bar** (`match/admin.ts`, `match/adminBar.ts`, `overlay/AdminBar.tsx`; `design/admin-menu.html`,
+- **Admin command bar** (`match/admin.ts`, `lib/shared/adminBar.ts`, `overlay/CommandBar.tsx`; `design/admin-menu.html`,
   option C): on servers with Nostalgia Server's admin plugin, F2 opens one search box at the top of the screen, and so does the
   console key (`, ~) for admins (for anyone else it does nothing); the Esc menu's
   Admin menu tile opens it too. While a moderator, admin or owner is dead or spectating, a card bottom right names
@@ -543,7 +543,7 @@ any server, because they read what the server already sends every client:
   reach the game, so a key held as it opened is let go. The plugin sends each player's role as StatusValue slot 44,
   and the bar asks for its lists with `oa_list`, whose answer comes back as console lines starting `[oa] ` (each
   under AMX Mod X's 125-byte console limit) that never reach the console. The bar offers only what the role allows,
-  by the rules in `nostalgia_admin.inc`, and the plugin still decides. A player without a role gets a box for an
+  by the rules in `packages/protocol/src/admins.ts` (the plugin's are in `nostalgia_admin.inc`), and the plugin still decides. A player without a role gets a box for an
   invite code instead (`admin CODE`). The server knows an admin again by a secret this browser keeps per server
   (`lib/game/adminKey.ts`) and sends as userinfo `_oa` when joining; the plugin keeps only its hash.
 - **War3FT's XP** (`match/war3.ts` parseWar3Award, xpScenes; `overlay/War3Hud.tsx` XpCut; `design/hud-feed-notices.html`,
@@ -665,8 +665,8 @@ match state.
 - **Team Deathmatch** (`design/quake3-team-hud.html`, B Faces by the score; `team.ts`, `TeamHud.tsx`, `TeamBoard.tsx`): both
   teams' faces beside the score, the player's own team on the left with everyone's health and weapon.
   - **How the team is doing** comes once a second (`tinfo`), only while `cg_drawTeamOverlay` is 1, so our HUD turns it on.
-    It never tells how long a teammate's power-up lasts. The names of the map's places are config strings, which engine
-    releases up to `engine-2026-12-29` keep from the page: with those, one in trouble has only their name.
+    It never tells how long a teammate's power-up lasts. The names of the map's places are config strings; on a map
+    that has none, one in trouble has only their name.
   - **A fragged player's face is grey for two seconds**, as the server doesn't say when they are back.
   - **Sides:** a server that puts nobody on a team leaves them watching, so the page asks for the smaller team
     (`cmd team auto`) at the join, again until they play, as the server passes over what comes right after the game's own
@@ -676,6 +676,15 @@ match state.
   - **Where the flags are** is config string 23. **Who has one** is only in the line the server prints when it is taken, and in
     the `scores` list, which the page asks for when a flag was taken before the player joined.
   - **A dropped flag counts down 30 seconds** from when the page heard of it. One dropped before the join has no count.
+- **Admins** (`lib/quake3/hud/admin.ts`, `components/quake3/AdminMenu.tsx`): Counter-Strike's command bar and keys. ~ opens it
+  for admins and does nothing for anyone else; F2 opens it too, or the box for an invite code. While Quake's own vote is on,
+  F2 votes no, as in the game. The key never reaches the engine and neither does Shift+Esc, so Quake's console stays closed.
+  - **Nostalgia Server decides**, not the game (`apps/server/src/games/quake3/admins.ts`): the roles, invite codes and bans are
+    in its `admins.ini`. Our build of the game's code only passes things on (`code/game/g_relay.c` in the fork): who
+    joins and what they ask goes to the server's console on lines that begin with a secret made at each start, and the answers come
+    back as `oa "[oa] …"`, the same lines the plugin sends in Counter-Strike.
+  - **A map vote** is Quake's own yes or no, on one map.
+  - **A player who is dropped while loading** never hears why, so the server waits until a second after they are in.
 - **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match, `?mode=duel` those of a duel,
   `?mode=team` those of a team match and `?mode=flags` those of a Capture the Flag.
 

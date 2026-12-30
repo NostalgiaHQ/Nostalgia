@@ -1,6 +1,7 @@
 // The match as the HUD shows it, from what the engine tells the page: each snapshot of the game, its deaths, the
 // match's settings and the server's lines. Pure, so it is unit tested: every change gives a new state, and a part that
 // didn't change stays the same object, so that only what shows it draws again. Times called `at` are the page's clock.
+import { type AdminSeen, NO_ADMIN, withAdminLine } from "./admin";
 import { bothHome, type FlagNews, flagNews, type Flags, flagsIn, isFlagGame, wantsTaker, withTaker } from "./flags";
 import {
   type Cause,
@@ -122,6 +123,8 @@ export type HudState = {
   /** The player's team, or that of the one they follow, as the server last told it. */
   mates: ReadonlyMap<number, Mate>;
   flags: Flags;
+  /** The player's role among the server's admins, and what their command bar lists. */
+  admin: AdminSeen;
   /** Kept for the next change. */
   config: ReadonlyMap<number, string>;
   snap: Snap | null;
@@ -164,6 +167,7 @@ export const initialHud = (): HudState => ({
   returning: [],
   mates: new Map(),
   flags: bothHome,
+  admin: NO_ADMIN,
   config: new Map(),
   snap: null,
   frag: null,
@@ -174,8 +178,8 @@ export const initialHud = (): HudState => ({
 const keep = <T>(before: T, now: T): T => (JSON.stringify(before) === JSON.stringify(now) ? before : now);
 
 export function withConfig(state: HudState, index: number, text: string): HudState {
-  // The chat goes on over a change of map.
-  if (index === CONFIG.reset) return { ...initialHud(), chat: state.chat, ids: state.ids };
+  // The chat goes on over a change of map, and so does a role.
+  if (index === CONFIG.reset) return { ...initialHud(), chat: state.chat, admin: state.admin, ids: state.ids };
   const config = new Map(state.config).set(index, text);
   const next = { ...state, config };
   if (index >= CONFIG.players && index < CONFIG.players + MAX_PLAYERS) {
@@ -334,6 +338,8 @@ function playedAt(config: ReadonlyMap<number, string>, time: number): number | n
 const clockOf = (rules: Rules | null, played: number | null): number | null =>
   rules && played !== null ? (rules.minutes ? Math.max(0, rules.minutes * 60 - played) : played) : null;
 
+const SERVER_SAYS = "server: ";
+
 export function withCommand(state: HudState, line: string, now: number): HudState {
   const [command, ...args] = words(line);
   const text = args[0] ?? "";
@@ -355,10 +361,16 @@ export function withCommand(state: HudState, line: string, now: number): HudStat
         const news = flagNews(said, state.players);
         if (news) return withFlagNews(state, news, now);
       }
-      return / (disconnected|timed out|was kicked)$/i.test(said)
+      // What the server itself says: the next map, or what an admin did.
+      if (said.startsWith(SERVER_SAYS)) {
+        return withLine(state, { name: null, text: said.slice(SERVER_SAYS.length) }, now);
+      }
+      return / (disconnected|timed out|was (kicked|banned).*)$/i.test(said)
         ? withLine(state, { name: null, text: said }, now)
         : state;
     }
+    case "oa":
+      return { ...state, admin: withAdminLine(state.admin, text) };
     case "cp":
       return withNotice(state, plainText(text.replaceAll("\n", " ")), now);
     case "scores":

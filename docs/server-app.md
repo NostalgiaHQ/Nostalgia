@@ -59,13 +59,13 @@ the app.
 
 The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock opens its
 sections: **Players**, **Console**, **Maps** (the rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin
-and game mode), **Admins** and **General**. Quake servers have no bots, plugins or admins to set. **Change mode**
+and game mode), **Admins** and **General**. Quake servers have no bots or plugins to set. **Change mode**
 switches to another mode of the same game. The [features](FEATURES.md) cover what each one does.
 
 - The map changes live for everyone; the startup map, players, network and port change while the server is stopped.
 - Game rules and bots apply without a restart. Plugins and game modes apply at the next start.
 - To make yourself the owner, open **Admins**, choose **Owner** and **Create invite code**, then type
-  `/admin` and the code in the game's chat within 10 minutes. Admins open their menu with <kbd>F2</kbd>.
+  `/admin` and the code in the game's chat within 10 minutes. Admins open their menu with <kbd>~</kbd> or <kbd>F2</kbd>.
 
 ## Who can join
 

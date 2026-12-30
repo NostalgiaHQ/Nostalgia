@@ -29,6 +29,11 @@ describe("why a game ended", () => {
 
   it("is said as a sentence", () => {
     expect(endedBecause("Server disconnected - was kicked")).toBe("You were kicked from the server.");
+    expect(endedBecause("Server disconnected - was kicked by Mod")).toBe("You were kicked by Mod.");
+    expect(endedBecause("Server disconnected - was banned by Mod for a day")).toBe("You were banned by Mod for a day.");
+    expect(endedBecause("Server disconnected - is banned, 3 h left")).toBe(
+      "You are banned from this server, 3 h left.",
+    );
     expect(endedBecause("")).toBe("The game left the server.");
     expect(endedBecause("Server connection timed out.")).toBe("The server stopped answering.");
     expect(endedBecause("Server disconnected - userinfo string length exceeded")).toBe(

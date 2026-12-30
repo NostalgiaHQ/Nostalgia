@@ -16,6 +16,7 @@
 //   H is the race key (Shadow Hunter's Serpent Ward, Undead's levitation); middle click is the ultimate (routeMouse).
 //   In its race menu, ← → (or ↑ ↓) open another race in the film strip and Enter picks it
 //   In its race menu, B does nothing: the game's buy menu would take the race menu's place and leave no race picked
+import { digitOf } from "../../shared/keys";
 import type { Role } from "./admin";
 import { AMMO_KEYS, AMMO_SHORTCUTS, type BuyRules, type BuyTeam, findGroup, findItem } from "./buy";
 import type { ChatAudience } from "../../shared/chatBox";
@@ -86,20 +87,6 @@ const CLOSED = { open: false, first: null };
 
 /** Keys besides digits that CSDM's loadout screen answers. */
 const SCREEN_KEYS = new Set(["Escape", "KeyB", "Enter", "NumpadEnter", "Backspace"]);
-
-/**
- * The key that opens the game's console: the one left of 1 on most keyboards, or whichever types ` or ~ in this
- * layout, as the engine may read either. The screen passes it to routeKey and barKey as "Backquote".
- */
-export const isConsoleKey = (code: string, key: string): boolean => code === "Backquote" || key === "`" || key === "~";
-
-/** 1–9 and 0 (as 10) from KeyboardEvent.code, so it works on any keyboard layout. */
-export function digitOf(code: string): number | null {
-  const m = code.match(/^(?:Digit|Numpad)(\d)$/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return n === 0 ? 10 : n;
-}
 
 /**
  * Esc as the Esc menu has it, while it shows or where nothing of ours is open: a press opens or closes the menu, and
