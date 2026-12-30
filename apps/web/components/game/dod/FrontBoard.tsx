@@ -16,9 +16,9 @@ import css from "./Front.module.scss";
 
 function useBoard(link: FrontLink) {
   const { players } = link;
-  const [info, setInfo] = useState<readonly PlayerInfo[]>(() => players?.read() ?? []);
+  const [info, setInfo] = useState<readonly PlayerInfo[]>(() => players?.read({ flags: true }) ?? []);
   useEffect(() => {
-    const timer = setInterval(() => setInfo(players?.read() ?? []), 1000);
+    const timer = setInterval(() => setInfo(players?.read({ flags: true }) ?? []), 1000);
     return () => clearInterval(timer);
   }, [players]);
   const state = useMatch(link.store, (s) => s);

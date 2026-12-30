@@ -175,9 +175,11 @@ def compile_native():
 
 
 # The plugins every GoldSrc game has, compiled for each: for Half-Life Deathmatch with HALFLIFE defined and for Day of
-# Defeat with DAYOFDEFEAT (plugins/nostalgia_game.inc). Then Half-Life's own.
+# Defeat with DAYOFDEFEAT (plugins/nostalgia_game.inc). Then what one of the two has alone.
 SHARED_PLUGINS = ['nostalgia_admin', 'nostalgia_advert', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
 HALFLIFE_ONLY = ['nostalgia_ctf', 'nostalgia_instagib', 'nostalgia_lastman']
+# jk_botti marks its own bots as bots; YaPB leaves that to this plugin, on Day of Defeat as on Counter-Strike.
+DAYOFDEFEAT_ONLY = ['nostalgia_bots']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
 
@@ -216,7 +218,7 @@ def compile_dayofdefeat():
           TARGET.shared + yapb.link(platform.system()))
     shutil.move(bots, folder / bots)
     yapb.install(folder / 'yapb')
-    compile_for('DAYOFDEFEAT', SHARED_PLUGINS, folder)
+    compile_for('DAYOFDEFEAT', SHARED_PLUGINS + DAYOFDEFEAT_ONLY, folder)
 
 
 def compile_for(game, plugins, folder):

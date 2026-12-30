@@ -48,7 +48,7 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     hud: "front",
     crosshair: null,
     radar: false,
-    flags: false,
+    flags: true,
     leftHand: false,
     effects: false,
     fpsCounter: false,

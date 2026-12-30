@@ -159,7 +159,15 @@ test(
     assert.deepEqual(read('amxmodx/configs/modules.ini'), ['engine', 'fakemeta', 'fun', 'hamsandwich'])
     const gamedata = 'common.games/virtual.games/dod/offsets-common.txt'
     assert.deepEqual(read(`amxmodx/data/gamedata/${gamedata}`), [`dayofdefeat/gamedata/${gamedata}`])
-    const chosen = ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'nostalgia_advert', 'ping_kicker']
+    // The bots' marks come first, on every server.
+    const chosen = [
+      'nostalgia_bots',
+      'ultimate_sounds',
+      'votekick',
+      'nostalgia_admin',
+      'nostalgia_advert',
+      'ping_kicker'
+    ]
     assert.deepEqual(
       read('amxmodx/configs/plugins.ini'),
       chosen.map(id => id + '.amxx')

@@ -235,11 +235,14 @@ export function FrontOverlay(props: Props) {
             </div>
           )}
           <div className={`${overlay.corner} ${css.corner}`}>
-            <Chat
-              store={store}
-              box={chat.chat && { ...chat.chat, team: sideName(team), onText: chat.type }}
-              emotes={emotes}
-            />
+            {/* A menu covers most of each line, so only a box the player opened shows beside one. */}
+            {(!clicked || chat.chat) && (
+              <Chat
+                store={store}
+                box={chat.chat && { ...chat.chat, team: sideName(team), onText: chat.type }}
+                emotes={emotes}
+              />
+            )}
             {alive && !clicked && <FrontVitals link={link} />}
           </div>
           {alive && !pane && !scoped && !mapOpen && <FrontAim link={link} />}
