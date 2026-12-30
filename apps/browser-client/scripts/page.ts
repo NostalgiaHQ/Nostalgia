@@ -35,7 +35,7 @@ const bundle = (page: Page, folder: string, define: Record<string, string> = {})
   external: ["/fonts/*", "/maps/*", "/play/*"],
   target: ["chrome120", "firefox120", "safari17"],
   minify: true,
-  // A public page: no source map, which would publish the code as written (LICENSE).
+  // No source map: it would outweigh the page, and the source is on GitHub.
   sourcemap: false,
   legalComments: "linked",
   // React's automatic runtime, as tsconfig.json says, for the files a plugin swaps in too (link.tsx).

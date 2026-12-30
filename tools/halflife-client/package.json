@@ -2,6 +2,7 @@
   "name": "@nostalgia/halflife-client",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Builds Half-Life's client for the browser (WebAssembly) from FWGS's hlsdk-portable, with what our own HUD asks it for.",
   "scripts": {

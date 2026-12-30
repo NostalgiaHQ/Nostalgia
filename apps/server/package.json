@@ -3,7 +3,7 @@
   "productName": "Nostalgia Game Server",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Nostalgia Game Server: Counter-Strike 1.6 (Xash3D FWGS, AMX Mod X) and Quake III Arena servers on your own machine",
   "author": "Nostalgia",
