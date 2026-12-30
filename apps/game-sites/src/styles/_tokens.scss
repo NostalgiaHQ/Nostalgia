@@ -1,0 +1,56 @@
+// Each look's values. The sites have one mode, dark, as the games' menus do.
+:root {
+  color-scheme: dark;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.cstrike {
+  --a: #e8b64c;
+  --on-a: #1d1a10;
+  --bg: #15170f;
+  --text: #f3f0e2;
+  --muted: #c3c8b4;
+  --line: #565f45;
+  --head: "Big Shoulders Stencil", "Arial Narrow", sans-serif;
+  --head-weight: 800;
+  --head-spacing: 0;
+  --win: #4c5844;
+  --well: #3e4637;
+  --selected: #958831;
+  --list-font: 14.5px/1.35 verdana, tahoma, sans-serif;
+  // The raised and sunken edges of the game's own windows.
+  --raised: #8c9284 #292c21 #292c21 #8c9284;
+  --sunken: #292c21 #8c9284 #8c9284 #292c21;
+}
+
+.quake {
+  --a: #ff5a2c;
+  --on-a: #1c0502;
+  --bg: #120605;
+  --text: #fbe9dd;
+  --muted: #d6ad9c;
+  --line: #7e3320;
+  --head: "Grenze Gotisch", georgia, serif;
+  --head-weight: 800;
+  --head-spacing: 0;
+  --win: rgb(16 5 3 / 90%);
+  --well: transparent;
+  --selected: linear-gradient(90deg, #c22a0b, #7c1705);
+  --list-font: 16px/1.35 var(--ui);
+}
+
+.halflife {
+  --a: #ff9d1c;
+  --on-a: #1d1000;
+  --bg: #14110d;
+  --text: #fdf1df;
+  --muted: #d3c0a4;
+  --line: #6d4d1f;
+  --head: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --head-weight: 700;
+  --head-spacing: -0.025em;
+  --win: rgb(20 15 9 / 74%);
+  --well: transparent;
+  --selected: rgb(255 157 28 / 24%);
+  --list-font: 16px/1.35 var(--ui);
+}

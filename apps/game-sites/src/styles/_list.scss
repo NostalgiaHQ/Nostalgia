@@ -1,0 +1,441 @@
+// The window with the servers. The list scrolls inside it, so the first screen stays whole with a hundred of them; on a
+// phone the page scrolls instead, with the chosen server at the bottom of the screen.
+@mixin arrow($size: 5px, $length: 9px) {
+  border: $size solid transparent;
+  border-inline-start: $length solid;
+  border-inline-end: 0;
+  content: "";
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--win);
+  font: var(--list-font);
+}
+
+// What shows with no servers, with one (no tabs, no search) and with a list.
+.shell[data-servers="none"] {
+  align-self: start;
+
+  > :not(.nil, .cap) {
+    display: none;
+  }
+}
+
+.shell:not([data-servers="none"]) > .nil {
+  display: none;
+}
+
+.shell[data-servers="one"] {
+  align-self: start;
+
+  .tabs,
+  .tools {
+    display: none;
+  }
+}
+
+.cap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  span {
+    margin-inline-start: auto;
+  }
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+
+  small {
+    margin-inline-start: 6px;
+    font: 500 13px/1 var(--ui);
+    opacity: 0.75;
+  }
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-block: 10px;
+
+  input[type="search"] {
+    flex: 1 1 210px;
+    height: 44px;
+    padding-inline: 13px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: rgb(0 0 0 / 28%);
+    font-size: 16px;
+    appearance: none;
+
+    &::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--a);
+  }
+}
+
+.well {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--well);
+  scrollbar-color: var(--line) transparent;
+
+  &:has(> .nil:not([hidden])) table {
+    display: none;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  font-weight: 500;
+  text-align: start;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 40px;
+    padding-inline: 12px;
+    white-space: nowrap;
+
+    &::after {
+      border: 5px solid transparent;
+      border-bottom-color: currentcolor;
+      content: "";
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+
+    &:hover::after {
+      opacity: 0.5;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  &[aria-sort] button {
+    color: var(--a);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &[aria-sort="descending"] button::after {
+    transform: translateY(3px) rotate(180deg);
+  }
+
+  &.players button {
+    justify-content: flex-end;
+  }
+}
+
+td {
+  height: 42px;
+  padding: 0 12px;
+
+  &.name {
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &.mode,
+  &.country {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  &.players {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  &.play {
+    width: 1%;
+    padding-inline-end: 8px;
+    text-align: center;
+  }
+}
+
+tbody tr {
+  cursor: default;
+
+  &:hover {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &.full {
+    color: var(--muted);
+  }
+
+  &[aria-selected="true"] {
+    background: var(--selected);
+    color: #fff;
+
+    td {
+      color: inherit;
+    }
+  }
+}
+
+.row-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding-inline: 13px;
+  border: 1px solid var(--line);
+  font-weight: 700;
+
+  &::before {
+    @include arrow;
+  }
+
+  &:hover,
+  [aria-selected="true"] & {
+    border-color: var(--a);
+    background: var(--a);
+    color: var(--on-a);
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 12px;
+
+  img {
+    flex: none;
+    width: 96px;
+    height: 58px;
+    object-fit: cover;
+  }
+}
+
+.chosen {
+  flex: 1;
+
+  b,
+  span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  b {
+    font: var(--head-weight) 24px/1.15 var(--head);
+  }
+
+  span {
+    color: var(--muted);
+  }
+}
+
+.go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding-inline: 34px;
+  background: var(--a);
+  color: var(--on-a);
+  font: var(--head-weight) 27px/1 var(--head);
+  white-space: nowrap;
+
+  &:not(.is-full)::before {
+    @include arrow(8px, 13px);
+  }
+
+  &:not(.is-full):hover {
+    filter: brightness(1.12);
+  }
+
+  &.is-full {
+    opacity: 0.6;
+  }
+}
+
+.plain {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 18px;
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 25%);
+
+  &:hover {
+    filter: brightness(1.3);
+  }
+}
+
+.nil {
+  max-width: 600px;
+  padding: 34px 24px;
+
+  h2 {
+    margin-bottom: 10px;
+    font-size: 34px;
+  }
+
+  p {
+    margin-bottom: 18px;
+    color: var(--muted);
+  }
+}
+
+.hud {
+  display: flex;
+  flex: none;
+  gap: 26px;
+  color: var(--a);
+  font: 700 46px/0.85 var(--head);
+  font-variant-numeric: tabular-nums;
+
+  small {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font: 400 13.5px/1.3 var(--ui);
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+  th.country,
+  td.country,
+  .hud {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .tabs {
+    flex-wrap: nowrap;
+    justify-content: start;
+    margin-inline: -10px;
+    padding-inline: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    button {
+      flex: none;
+      min-height: 44px;
+    }
+  }
+
+  .well {
+    overflow: visible;
+  }
+
+  :is(th, td):is(.mode, .country, .play),
+  .hud,
+  .bar .plain {
+    display: none;
+  }
+
+  th button {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  td {
+    height: 56px;
+    padding-inline: 8px;
+
+    // The name wraps in what the map and the players leave.
+    &.name {
+      width: 100%;
+      max-width: 0;
+      line-height: 1.2;
+      white-space: normal;
+    }
+
+    &.map {
+      max-width: 34vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    gap: 12px;
+    margin-inline: -10px;
+    padding: 10px;
+
+    img {
+      width: 64px;
+      height: 48px;
+    }
+  }
+
+  .chosen {
+    b,
+    span {
+      white-space: nowrap;
+    }
+
+    b {
+      font-size: 19px;
+    }
+  }
+
+  .go {
+    min-height: 52px;
+    padding-inline: 24px;
+    font-size: 24px;
+  }
+}

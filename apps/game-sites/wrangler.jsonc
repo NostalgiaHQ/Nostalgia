@@ -1,0 +1,23 @@
+// The three games' sites, one Worker for all: it serves the page of the domain it is asked at, with that game's servers
+// written into it. CI deploys it from main, after the main site (docs/DEVELOPMENT.md, "The games' own sites").
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nostalgia-game-sites",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // The main site's Worker, which holds the server list.
+  "services": [{ "binding": "REGISTRY", "service": "nostalgia" }],
+  // Only the front pages and the list run the Worker, and count towards the free plan's requests.
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/api/*", "/cstrike/*", "/quake/*", "/halflife/*", "/robots.txt", "/sitemap.xml"],
+    "not_found_handling": "404-page",
+  },
+  "routes": [
+    { "pattern": "browser-cstrike.win", "custom_domain": true },
+    { "pattern": "browser-quake.win", "custom_domain": true },
+    { "pattern": "browser-halflife.win", "custom_domain": true },
+  ],
+  "observability": { "enabled": true },
+}

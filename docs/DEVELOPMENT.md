@@ -190,7 +190,8 @@ site and deploys it with the Worker (the `site` job in `.github/workflows/ci.yml
 deploy, so a migration may only add tables and columns. The job needs two repository settings:
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
-  Account > D1 > Edit added, limited to the account and the nostalgia-games-server.download zone;
+  Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
+  the three games' sites;
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
@@ -198,6 +199,18 @@ and route are in `apps/registry/wrangler.jsonc`. Run `npm run migrate -w @nostal
 migration, then `npm run deploy -w @nostalgia/registry`, which builds the site first. It all fits Cloudflare's free plan, up to
 about 100 listed servers: each check writes two rows (the row and its index) against D1's 100,000 a day, and a run
 checks 40 servers a minute.
+
+## The games' own sites
+
+browser-cstrike.win, browser-quake.win and browser-halflife.win (`apps/game-sites`, `design/browser-sites.html`) each list
+one game's servers in that game's own kind of menu, and open them on the main site's play page. One Astro build makes a
+folder for each, and one Worker, `nostalgia-game-sites`, serves the folder of the domain it's asked at with the servers
+written in. It reads the list from the main site's Worker over a service binding, so it has no database, and shows only
+servers a browser can join. The sites are named once, in `packages/protocol/src/gameSites.ts`. The links they make end in
+`&from=<site>`.
+
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all three at `/cstrike/`, `/quake/` and
+`/halflife/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL Open Font Licence.
 
 ## The site
 

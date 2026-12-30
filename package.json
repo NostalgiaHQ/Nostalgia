@@ -12,6 +12,7 @@
     "apps/browser-client",
     "apps/registry",
     "apps/site",
+    "apps/game-sites",
     "packages/*",
     "tools/*"
   ],
