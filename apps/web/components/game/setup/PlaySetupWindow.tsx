@@ -8,6 +8,7 @@ import { type Dispatch, type SetStateAction, useId, useRef, useState } from "rea
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem, type PlaySetup } from "@/lib/game/setup/setup";
+import { radarStyleSummary } from "@/lib/game/setup/radarStyle";
 import { suitCrosshairSummary } from "@/lib/game/setup/suitCrosshair";
 import type { GameServerInfo } from "../GameScreen";
 import { backdropOf } from "../mapArt";
@@ -19,6 +20,7 @@ import shared from "./PlaySetup.module.scss";
 import { type OtherGame, type Place, SetupMenu } from "./SetupMenu";
 import { type AdminField, SetupProfile } from "./SetupProfile";
 import css from "./SetupWindow.module.scss";
+import { RadarPicker } from "./RadarPicker";
 import { SuitCrosshairPicker } from "./SuitCrosshairPicker";
 import { SprayPicker, spraySummary } from "./SprayPicker";
 
@@ -115,6 +117,7 @@ export function PlaySetupWindow({
             onEdit={onEdit}
             onSwitch={onSwitch}
             other={other}
+            radar={both || mod === "cstrike"}
           />
           <section className={css.pane} key={section} ref={pane} tabIndex={-1} aria-labelledby={id + "-section"}>
             <header>
@@ -133,6 +136,7 @@ export function PlaySetupWindow({
                   {mod === "valve" ? suitCrosshairSummary(setup.suitCrosshair) : crosshairSummary(setup.crosshair)}
                 </small>
               )}
+              {section === "Radar" && <small>{radarStyleSummary(setup.radar)}</small>}
               {section === "Display" && <small>Graphics preset</small>}
               {section === "Effects" && <PresetLink profile={setup.profile} onDisplay={() => open("Display")} />}
             </header>
@@ -171,6 +175,15 @@ export function PlaySetupWindow({
               <SuitCrosshairPicker
                 crosshair={setup.suitCrosshair}
                 onChange={(suitCrosshair) => setSetup((s) => ({ ...s, suitCrosshair }))}
+              />
+            )}
+            {section === "Radar" && both && <h3 className={css.group}>Counter-Strike 1.6</h3>}
+            {section === "Radar" && (
+              <RadarPicker
+                radar={setup.radar}
+                pictures={pictures}
+                fps={setup.fps}
+                onChange={(radar) => setSetup((s) => ({ ...s, radar }))}
               />
             )}
             {section === "Controls" && <ControlSettings mod={mod} setup={setup} setSetup={setSetup} />}

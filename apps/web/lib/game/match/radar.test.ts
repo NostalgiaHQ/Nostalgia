@@ -14,6 +14,7 @@ import {
   radarMapView,
   radarNorth,
   radarOffset,
+  radarRim,
   radarScale,
   radarSpot,
   withBlast,
@@ -98,6 +99,42 @@ describe("radar spots", () => {
     expect(spot.edge).toBe(true);
     expect(spot.x).toBeCloseTo(1);
     expect(spot.y).toBeCloseTo(-0.5);
+  });
+
+  it("keeps a teammate too far for a round radar on its circle, in the direction they are", () => {
+    const circle = { shape: "round", reach: 1 } as const;
+    const far = radarSpot(north, at(RADAR_RANGE * 3, RADAR_RANGE * 3), circle);
+    expect(far.edge).toBe(true);
+    expect(far.x).toBeCloseTo(Math.SQRT1_2);
+    expect(far.y).toBeCloseTo(-Math.SQRT1_2);
+    // In a square's corner: within a rectangular radar's reach, but past the circle.
+    const corner = at(RADAR_RANGE * 0.9, RADAR_RANGE * 0.9);
+    expect(radarSpot(north, corner).edge).toBe(false);
+    const held = radarSpot(north, corner, circle);
+    expect(held.edge).toBe(true);
+    expect(Math.hypot(held.x, held.y)).toBeCloseTo(1);
+    // Nearer, both shapes put them in the same place.
+    const near = at(RADAR_RANGE * 0.5, RADAR_RANGE * 0.3);
+    expect(radarSpot(north, near, circle)).toEqual(radarSpot(north, near));
+  });
+
+  it("stops a round radar's marks inside its compass ring, at the scale a rectangular one has", () => {
+    for (const side of [140, 112, 84, 70]) {
+      const ring = 10;
+      const rim = radarRim("round", side, ring);
+      const { reach } = radarScale(side);
+      const far = radarSpot(north, at(0, RADAR_RANGE * 5), rim);
+      expect(far.edge).toBe(true);
+      // A mark's dot and its white ring reach 3.5 pixels from its middle.
+      expect(Math.abs(far.y) * reach + 3.5, `${side}`).toBeLessThan(side / 2 - ring);
+      const near = at(RADAR_RANGE * 0.3, RADAR_RANGE * 0.2);
+      expect(radarSpot(north, near, rim)).toEqual(radarSpot(north, near));
+    }
+  });
+
+  it("reaches RADAR_RANGE to a rectangular radar's sides at every size", () => {
+    expect(radarRim("rectangular", 84, 0)).toEqual(radarRim("rectangular", 140, 0));
+    expect(radarSpot(north, at(RADAR_RANGE, 0), radarRim("rectangular", 84, 0)).edge).toBe(false);
   });
 
   it("tells a teammate on another floor", () => {
@@ -267,6 +304,14 @@ describe("the radar's survey grid", () => {
     expect(north(0)).toEqual({ x: expect.closeTo(-reach), y: expect.closeTo(0) });
     expect(north(270)).toEqual({ x: expect.closeTo(0), y: expect.closeTo(reach) });
     expect(north(45)).toEqual({ x: expect.closeTo(-reach), y: expect.closeTo(-reach) });
+  });
+
+  it("keeps north on a round radar's circle, never in the corners it doesn't have", () => {
+    const inset = 10;
+    for (const yaw of [0, 45, 90, 200]) {
+      const n = radarNorth({ x: 0, y: 0, z: 0, yaw }, RADAR_SIDE, inset, "round");
+      expect(Math.hypot(n.x, n.y), `${yaw}`).toBeCloseTo(RADAR_SIDE / 2 - inset);
+    }
   });
 });
 

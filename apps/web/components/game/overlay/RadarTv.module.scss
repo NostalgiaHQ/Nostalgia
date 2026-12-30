@@ -173,6 +173,44 @@ $reel-later: 0.45s;
     }
   }
 
+  // On a circle the server's line runs across its foot, where there's still width, and the scenes sit in its middle.
+  .set[data-shape="round"] {
+    .ticker {
+      inset-inline: 22%;
+      inset-block-end: 8%;
+      border: 0;
+      background: none;
+    }
+
+    .scene {
+      padding: tv(14) tv(18) tv(22);
+    }
+  }
+
+  // On the smallest one the words would be too small to read: they keep a readable size, on two lines where they must,
+  // and the server's line gives them its room.
+  .set[data-size="small"] {
+    .ticker {
+      display: none;
+    }
+
+    .scene {
+      gap: tv(5);
+      padding: tv(8);
+    }
+
+    .small {
+      max-inline-size: 11em;
+      font-size: max(hud(6.5), tv(9));
+      line-height: 1.1;
+      letter-spacing: 0.06em;
+    }
+
+    .stamp {
+      font-size: max(hud(7.5), tv(13));
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     // Switched on like an old TV: a bright line that opens up.
     .screen {

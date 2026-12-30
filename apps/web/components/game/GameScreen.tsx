@@ -34,10 +34,17 @@ import {
   setPicture,
 } from "@/lib/game/session";
 import { joinSetupFor, sprayPng, type LogoSource } from "@/lib/game/setup/join";
-import { keepFps, keepPicture, keepSuitCrosshair, type ProfileBook } from "@/lib/game/setup/profileBook";
+import {
+  keepFps,
+  keepPicture,
+  keepRadarStyle,
+  keepSuitCrosshair,
+  type ProfileBook,
+} from "@/lib/game/setup/profileBook";
 import { joinPassword } from "@/lib/game/setup/profiles";
 import { DEFAULT_PICTURE, type Picture } from "@/lib/game/setup/picture";
 import type { PlaySetup } from "@/lib/game/setup/setup";
+import { DEFAULT_RADAR_STYLE, type RadarStyle } from "@/lib/game/setup/radarStyle";
 import { DEFAULT_SUIT_CROSSHAIR, type SuitCrosshair } from "@/lib/game/setup/suitCrosshair";
 import type { SlotCount, WaitStatus } from "@/lib/game/slotWait";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
@@ -200,6 +207,8 @@ export function GameScreen({
   const [fps, setFps] = useState(false);
   const [roulette, setRoulette] = useState(true);
   const [emotes, setEmotes] = useState(true);
+  // Counter-Strike's radar, from the profile's setup at join; the menu's Radar panel changes it live.
+  const [radarStyle, setRadarStyle] = useState<RadarStyle>(DEFAULT_RADAR_STYLE);
   // Half-Life's crosshair, from the profile's setup at join; the menu's Crosshair panel changes it live.
   const [suitCrosshair, setSuitCrosshair] = useState<SuitCrosshair>(DEFAULT_SUIT_CROSSHAIR);
   // The player profile playing, which keeps the FPS counter's switch.
@@ -347,6 +356,7 @@ export function GameScreen({
     setPlayer(picked.name);
     setFps(picked.fps);
     setRoulette(picked.roulette);
+    setRadarStyle(picked.radar);
     setEmotes(picked.emotes);
     setSuitCrosshair(picked.suitCrosshair);
     setGuns(readGuns(pageStorage(), profile));
@@ -504,6 +514,11 @@ export function GameScreen({
     if (setup && chosen.current !== undefined) keepSuitCrosshair(setup.book, chosen.current, next);
   };
 
+  const onRadarStyle = (next: RadarStyle) => {
+    setRadarStyle(next);
+    if (setup && chosen.current !== undefined) keepRadarStyle(setup.book, chosen.current, next);
+  };
+
   const resume = useCallback(() => {
     setPaused(false);
     canvas.current?.focus();
@@ -570,6 +585,7 @@ export function GameScreen({
             onResume={backToGame}
             fps={fps}
             roulette={roulette}
+            radarStyle={radarStyle}
             emotes={emotes ? emoteModeOf(server.mode) : null}
             onFps={onFps}
             guns={guns}
@@ -643,6 +659,8 @@ export function GameScreen({
             onPicture={onPicture}
             crosshair={suit && suitCrosshair}
             onCrosshair={onSuitCrosshair}
+            radar={match && radarStyle}
+            onRadar={onRadarStyle}
             back={menuBack}
           />
         )}

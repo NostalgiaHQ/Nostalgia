@@ -209,7 +209,7 @@ screens over the game, on any server:
 
 - A broadcast-style HUD: health, armour, money, the round clock and the score.
 - A **radar** that turns with you, over a picture of the map from above, with the bomb, its carrier and your
-  teammates.
+  teammates. Large, medium or small, rectangular or round with a compass ring: pick it in the settings or the Esc menu.
 - The **bomb**: planting and defusing as its keypad, and a sticker when it's too late.
 - The **scoreboard**, team and skin picker, **buy screen** and plugin menus.
 - The kill feed, radio, kill streaks, round results and chat.

@@ -8,6 +8,7 @@ const paths = {
   Profile: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21V19Q4 14 12 14T20 19V21Z",
   Spray: "M4 10Q9 5 14 10V22H4Z M7 7V4H11V7 M15 5H16M19 3H20M19 7H20M4 13H14M4 19H14",
   Crosshair: "M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M1 12H7M17 12H23M12 1V7M12 17V23",
+  Radar: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 12L17.5 6.5 M12 7.5a4.5 4.5 0 1 0 4.5 4.5 M8 16H8.1",
   Controls: "M5 10Q5 2 12 2T19 10V14Q19 22 12 22T5 14Z M12 2V10M5 10H19",
   Display: "M2 3H22V18H2Z M8 21H16 M12 18V21M6 7H10M6 10H8",
   Effects: "M10 3Q10 12 2 13Q10 14 10 22Q11 14 18 13Q11 12 10 3Z M18 2V8M15 5H21M20 17V21M18 19H22",
@@ -34,10 +35,13 @@ type Props = {
   other?: OtherGame;
   onSwitch?: () => void;
   onEdit: () => void;
+  /** The profile plays Counter-Strike here: the radar is its own. */
+  radar: boolean;
 };
 
-export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, other }: Props) {
-  const places: readonly Place[] = other ? [...SECTIONS, "other"] : SECTIONS;
+export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, other, radar }: Props) {
+  const own = SECTIONS.filter((s) => s !== "Radar" || radar);
+  const places: readonly Place[] = other ? [...own, "other"] : own;
   return (
     <div className={css.rail}>
       <button type="button" className={css.person} onClick={onSwitch ?? onEdit}>

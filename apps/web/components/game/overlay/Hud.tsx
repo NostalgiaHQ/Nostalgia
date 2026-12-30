@@ -34,6 +34,7 @@ import { FuseEdge } from "./FuseEdge";
 import { Keypad } from "./Keypad";
 import { Vitals, Ammunition } from "./Vitals";
 import { Inventory } from "./Inventory";
+import { DEFAULT_RADAR_STYLE, type RadarStyle } from "@/lib/game/setup/radarStyle";
 import { Radar } from "./Radar";
 import { RadarTv, type TvSetup, useRadarTv } from "./RadarTv";
 import { RoundEnd } from "./RoundEnd";
@@ -342,6 +343,7 @@ function RadarCorner({
   view,
   picture,
   tv,
+  look,
 }: {
   store: MatchStore;
   me: number | null;
@@ -349,10 +351,11 @@ function RadarCorner({
   view: ViewSource;
   picture: RadarPicture | undefined;
   tv: TvSetup | undefined;
+  look: RadarStyle;
 }) {
   const show = useRadarTv(store, me, tv);
-  if (show && tv) return <RadarTv show={show} setup={tv} />;
-  return alive ? <Radar store={store} me={me} view={view} picture={picture} map={tv?.map} /> : null;
+  if (show && tv) return <RadarTv show={show} setup={tv} look={look} />;
+  return alive ? <Radar store={store} me={me} view={view} picture={picture} map={tv?.map} look={look} /> : null;
 }
 
 type HudProps = {
@@ -373,6 +376,8 @@ type HudProps = {
   view?: ViewSource;
   /** The map seen from above, under the radar's marks. */
   radar?: RadarPicture;
+  /** The radar's size and shape, the play setup's. The size is the overlay's to set (useRadarScale). */
+  radarStyle?: RadarStyle;
   /** The server and map, and the player's roulette setting, for the radar's TV between rounds; without them, no TV. */
   tv?: TvSetup;
   /** The engine's frames, counted for the FPS counter. */
@@ -400,6 +405,7 @@ export function Hud({
   adminOpen = false,
   view,
   radar,
+  radarStyle = DEFAULT_RADAR_STYLE,
   tv,
   frames,
   fps,
@@ -435,7 +441,9 @@ export function Hud({
       </div>
       {/* The radar while alive (its TV between rounds), and the FPS counter under it (in its place without one). */}
       <div className={css.topLeft}>
-        {view && <RadarCorner store={store} me={me} alive={alive} view={view} picture={radar} tv={tv} />}
+        {view && (
+          <RadarCorner store={store} me={me} alive={alive} view={view} picture={radar} tv={tv} look={radarStyle} />
+        )}
         {fps && frames && <FpsTag frames={frames} />}
       </div>
       {zombie && <ZombieBanner store={store} me={me} players={players} pictures={pictures} />}

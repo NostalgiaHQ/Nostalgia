@@ -1,6 +1,6 @@
 // What a player chooses before joining (design/play-setup.html, option A): name, spray, crosshair, mouse
 // sensitivity, the weapon in their hands, a graphics profile and the settings under it, brightness and the frame rate
-// (design/picture-settings.html, option A), the FPS counter, the radar's luck roulette and the chat's emoticons. Kept in the browser
+// (design/picture-settings.html, option A), the FPS counter, the radar's size and shape, its luck roulette and the chat's emoticons. Kept in the browser
 // between visits, read back with Zod, and turned into the console commands a join runs. Pure, so it is unit tested.
 import { checkPlayerName, type GameMod } from "@nostalgia/protocol";
 import { z } from "zod";
@@ -9,6 +9,7 @@ import { Crosshair, crosshairCommands, DEFAULT_CROSSHAIR } from "./crosshair";
 import { CUSTOM_START, Graphics, graphicsCommands, PROFILE_NAMES, PROFILES, type Profile } from "./graphics";
 import { DEFAULT_HANDS, Hands, handsCommands } from "./hands";
 import { DEFAULT_PICTURE, mouseCommands, Picture, pictureCommands, SENSITIVITY, Sensitivity } from "./picture";
+import { DEFAULT_RADAR_STYLE, RadarStyle } from "./radarStyle";
 import { DEFAULT_SPRAY, Spray } from "./spray";
 import { DEFAULT_SUIT_CROSSHAIR, SuitCrosshair } from "./suitCrosshair";
 
@@ -21,6 +22,8 @@ export type PlaySetup = {
   crosshair: Crosshair;
   /** Half-Life's (suitCrosshair.ts). */
   suitCrosshair: SuitCrosshair;
+  /** Counter-Strike's radar: its size and shape (radarStyle.ts). */
+  radar: RadarStyle;
   profile: Profile;
   /** The settings in use: a profile's, or the player's own. */
   graphics: Graphics;
@@ -47,6 +50,7 @@ export function defaultSetup(name: string): PlaySetup {
     spray: DEFAULT_SPRAY,
     crosshair: DEFAULT_CROSSHAIR,
     suitCrosshair: DEFAULT_SUIT_CROSSHAIR,
+    radar: DEFAULT_RADAR_STYLE,
     profile: "recommended",
     graphics: { ...PROFILES.recommended },
     custom: { ...CUSTOM_START },
@@ -65,6 +69,7 @@ const Stored = z.object({
   spray: Spray.optional().catch(undefined),
   crosshair: Crosshair.optional().catch(undefined),
   suitCrosshair: SuitCrosshair.optional().catch(undefined),
+  radar: RadarStyle.optional().catch(undefined),
   profile: z.enum(PROFILE_NAMES).optional().catch(undefined),
   custom: Graphics.optional().catch(undefined),
   fps: z.boolean().optional().catch(undefined),
@@ -82,6 +87,7 @@ export type StoredSetup = Pick<
   | "spray"
   | "crosshair"
   | "suitCrosshair"
+  | "radar"
   | "profile"
   | "custom"
   | "fps"
@@ -97,6 +103,7 @@ export function storedSetup({
   spray,
   crosshair,
   suitCrosshair,
+  radar,
   profile,
   custom,
   fps,
@@ -106,7 +113,21 @@ export function storedSetup({
   picture,
   hands,
 }: PlaySetup): StoredSetup {
-  return { flag, spray, crosshair, suitCrosshair, profile, custom, fps, roulette, emotes, sensitivity, picture, hands };
+  return {
+    flag,
+    spray,
+    crosshair,
+    suitCrosshair,
+    radar,
+    profile,
+    custom,
+    fps,
+    roulette,
+    emotes,
+    sensitivity,
+    picture,
+    hands,
+  };
 }
 
 /** A kept setup read back part by part (a part it can't read gets its default), with `name`. */
@@ -123,6 +144,7 @@ export function parseSetup(raw: unknown, name: string): PlaySetup {
     spray: kept.spray ?? fallback.spray,
     crosshair: kept.crosshair ?? fallback.crosshair,
     suitCrosshair: kept.suitCrosshair ?? fallback.suitCrosshair,
+    radar: kept.radar ?? fallback.radar,
     profile,
     graphics: profile === "custom" ? { ...custom } : { ...PROFILES[profile] },
     custom,

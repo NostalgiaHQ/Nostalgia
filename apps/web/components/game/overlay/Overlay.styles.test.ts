@@ -6,6 +6,7 @@ import { ROUND_END_MS } from "../../../lib/game/match/roundEnd";
 import { CHAT_SHOW_MS } from "../../../lib/game/match/chat";
 import { NOTICE_SHOW_MS } from "../../../lib/game/match/notices";
 import { RADAR_DRIPS, RADAR_GLITTER, RADAR_MOTES, RADAR_SIDE } from "../../../lib/game/match/radar";
+import { RADAR_SIZES } from "../../../lib/game/setup/radarStyle";
 
 describe("in-game overlay styles", () => {
   const root = join(import.meta.dirname, "../../../../..");
@@ -25,6 +26,8 @@ describe("in-game overlay styles", () => {
     selector: selector!.trim(),
     body: body!,
   }));
+  /** The radar's side: its size at Large, at the share the player's size draws (useRadarScale). */
+  const radarSide = `calc(min(${RADAR_SIDE}px, 30cqh) * var(--radar-scale, 1))`;
   const rule = (selector: string) =>
     [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([, s]) => s?.trim() === selector)?.[2] ?? "";
 
@@ -199,12 +202,42 @@ describe("in-game overlay styles", () => {
 
   it("draws the radar at the size its maths is for, smaller on a short picture, its map fading in only with motion", () => {
     for (const side of ["inline-size", "block-size"]) {
-      expect(rule(".radar"), side).toMatch(new RegExp(`${side}:\\s*min\\(${RADAR_SIDE}px,\\s*30cqh\\)`));
+      expect(rule(".radar"), side).toContain(`${side}: ${radarSide};`);
     }
     expect(rule(".radarMap")).toMatch(/opacity:\s*0/);
     expect(rule(".radarMap")).not.toMatch(/transition/);
     const motion = css.match(/@media \(prefers-reduced-motion: no-preference\)\s*\{([\s\S]*?)\n  \}\n/)?.[1] ?? "";
     expect(motion).toMatch(/\.radarMap\s*\{\s*transition:\s*opacity/);
+  });
+
+  it("puts what sits by the radar at its size: the next map's notice, plugin menus and War3FT's skills", () => {
+    const freed = `min(${RADAR_SIDE}px, 30cqh) * (1 - var(--radar-scale, 1))`;
+    const notice = rules.find((r) => r.selector === ".band:has(~ .topLeft > :first-child) .nextMap")?.body;
+    expect(notice).toContain(`margin-inline-start: calc(${radarSide.slice(5, -1)} + 16px)`);
+    expect(notice).toContain(`max-inline-size: calc(100% - ${radarSide.slice(5, -1)} - 20px)`);
+    expect(rule(".menu")).toContain(`inset-block-start: calc(22cqh - ${freed})`);
+    // Beside the radar on a short picture, under it on a narrow one.
+    const war3 = atSizeOne(compiled("War3.module.scss"));
+    expect(war3).toContain(`--skills-start: calc(min(160px, 30cqh + 18px) - calc(${freed}))`);
+    expect(war3).toMatch(/inset-inline-start: var\(--skills-start\)/);
+    expect(war3).toContain(`min(162px - calc(${freed}), 50cqh - 214px)`);
+  });
+
+  it("lines the FPS counter up with the radar: in the middle under a round one, no wider than a small one", () => {
+    expect(rule(".topLeft")).toContain("justify-items: start");
+    expect(rule(".topLeft:has(> .radar[data-shape=round])")).toContain("justify-items: center");
+    expect(rule(".topLeft:has(> .radar[data-size=small]) .fps")).toMatch(/gap: 4px;\s*padding-inline: 6px/);
+  });
+
+  it("makes a round radar a circle, with what's written on it inside its ring at every size", () => {
+    expect(rule(".radar[data-shape=round]")).toContain("border-radius: 50%");
+    const ring = Number(rule(".radarRing").match(/border: (\d+)px solid/)?.[1]);
+    expect(ring).toBeGreaterThan(0);
+    const smallest = RADAR_SIDE * Math.min(...RADAR_SIZES.map((s) => s.scale));
+    const from = (selector: string, edge: string) =>
+      Number(rule(selector).match(new RegExp(`${edge}: (\\d+)%`))?.[1]) / 100;
+    expect(from("[data-shape=round] > .radarPlant", "inset-block-start") * smallest).toBeGreaterThan(ring);
+    expect(from("[data-shape=round] > .radarName", "inset-block-end") * smallest).toBeGreaterThan(ring);
   });
 
   it("moves the radar's extras only for players who allow motion: the bomb zone's pulse, the blast's bloom and jolt", () => {

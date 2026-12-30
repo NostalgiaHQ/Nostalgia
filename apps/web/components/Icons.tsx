@@ -86,6 +86,12 @@ export const CrosshairIcon = (p: P) => (
     <path d="M12 2v6M12 16v6M2 12h6M16 12h6" />
   </svg>
 );
+export const RadarIcon = (p: P) => (
+  <svg {...base} strokeWidth={2} strokeLinecap="round" {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 12l5.5-5.5M12 7.5a4.5 4.5 0 1 0 4.5 4.5M8 16h.1" />
+  </svg>
+);
 export const SearchIcon = (p: P) => (
   <svg {...base} strokeWidth={2} strokeLinecap="round" {...p}>
     <circle cx="11" cy="11" r="6" />

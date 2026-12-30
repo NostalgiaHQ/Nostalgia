@@ -373,6 +373,28 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
   }
 }
 
+// The radar as the match draws it, in the scene's corner, with room under Large for the FPS counter.
+.radarDrawer > :first-child {
+  block-size: 200px;
+}
+
+.radarScene {
+  background-position: 12% 30%;
+}
+
+// On a phone on its side the rows go beside the radar, so it's in view as they change it.
+@media (min-width: 501px) and (max-height: 510px) {
+  .radarDrawer {
+    grid-template-columns: minmax(170px, 1fr) minmax(0, 1.35fr);
+
+    .rows {
+      align-content: start;
+      gap: 10px 12px;
+      @include stacked;
+    }
+  }
+}
+
 .rows {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -393,11 +415,15 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
 }
 
 // In a narrow panel with a frame of its own (the Esc menu's).
-.rowsIn {
+.rowsIn,
+.rowsInLine {
   gap: 10px 12px;
   padding: 0;
   border: 0;
   background: none;
+}
+
+.rowsIn {
   @include stacked;
 }
 

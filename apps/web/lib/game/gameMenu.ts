@@ -12,6 +12,7 @@ export type MenuItem =
   | "exitFullscreen"
   | "picture"
   | "crosshair"
+  | "radar"
   | "admin"
   | "invite"
   | "leave"
@@ -27,6 +28,8 @@ export type MenuContext = {
   picture: boolean;
   /** The game is one whose crosshair our HUD draws, so it can change under the menu: Half-Life. */
   crosshair: boolean;
+  /** The game is one with our radar, so its size and shape can change under the menu: Counter-Strike. */
+  radar: boolean;
   /** The player is an admin on a server with Nostalgia Server's admins: the admin command bar is theirs. */
   admin: boolean;
   /** The client has a link to the server to copy. */
@@ -36,7 +39,7 @@ export type MenuContext = {
 };
 
 /** The panels a tile opens in the menu's place, over the running game. */
-export type MenuPanel = Extract<MenuItem, "picture" | "crosshair">;
+export type MenuPanel = Extract<MenuItem, "picture" | "crosshair" | "radar">;
 
 /** The menu's items for a client and moment. */
 export function menuItems(ctx: MenuContext): MenuItem[] {
@@ -44,6 +47,7 @@ export function menuItems(ctx: MenuContext): MenuItem[] {
   if (ctx.fullscreen !== null) items.push(ctx.fullscreen ? "exitFullscreen" : "fullscreen");
   if (ctx.picture) items.push("picture");
   if (ctx.crosshair) items.push("crosshair");
+  if (ctx.radar) items.push("radar");
   if (ctx.admin) items.push("admin");
   if (ctx.invite) items.push("invite");
   items.push("leave");
