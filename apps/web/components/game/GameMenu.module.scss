@@ -1,6 +1,7 @@
 // The Esc menu (design/play-glass.html, option B): over the darkened, blurred game, a window of glass with a live line,
 // the server, a big Resume and the rest as tiles.
 @use "@nostalgia/theme/scss" as theme;
+@use "@nostalgia/theme/scss/glass/shape";
 
 $phone: "(max-width: 700px)";
 
@@ -54,8 +55,8 @@ $phone: "(max-width: 700px)";
   inline-size: min(620px, 100%);
   margin: auto;
   padding: 26px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
+  @include shape.frame;
+  border-radius: shape.round(24px);
   background: var(--window);
   box-shadow: var(--deep);
   text-align: center;
@@ -107,9 +108,7 @@ $phone: "(max-width: 700px)";
   font: inherit;
 
   b {
-    font-size: 34px;
-    font-weight: 650;
-    letter-spacing: -0.03em;
+    @include shape.heading(34px, 650, -0.03em);
     line-height: 1.2;
     @include theme.ellipsis;
   }
@@ -121,7 +120,7 @@ $phone: "(max-width: 700px)";
 
   @media #{$phone} {
     b {
-      font-size: 27px;
+      font-size: calc(27px * var(--head-scale, 1));
     }
   }
 }
@@ -134,12 +133,12 @@ $phone: "(max-width: 700px)";
   inline-size: 100%;
   min-block-size: 62px;
   padding: 0 20px;
-  border: 0;
-  border-radius: 14px;
+  border: var(--go-border, 0);
+  border-color: var(--raised, transparent);
+  border-radius: shape.round(14px);
   background: var(--fill);
   color: var(--on-fill);
-  font-size: 19px;
-  font-weight: 600;
+  @include shape.go(19px);
   cursor: pointer;
 
   svg {
@@ -180,8 +179,8 @@ $phone: "(max-width: 700px)";
   gap: 8px;
   min-block-size: 98px;
   padding: 17px 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
+  @include shape.raised;
+  border-radius: shape.round(15px);
   background: var(--row);
   font-weight: 500;
   cursor: pointer;
@@ -255,15 +254,14 @@ $phone: "(max-width: 700px)";
   inline-size: min(440px, 100%);
   margin-inline: auto;
   padding: 18px 22px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
+  @include shape.frame;
+  border-radius: shape.round(22px);
   background: color-mix(in srgb, var(--solid) 92%, transparent);
   box-shadow: var(--deep);
 
   h2 {
     margin: 0;
-    font-size: 17px;
-    font-weight: 600;
+    @include shape.heading(17px, 600);
   }
 
   .row {
@@ -285,7 +283,7 @@ $phone: "(max-width: 700px)";
     align-content: center;
     min-block-size: 44px;
     padding: 0 12px;
-    border-radius: 12px;
+    border-radius: shape.round(12px);
   }
 
   @media (hover: none) {

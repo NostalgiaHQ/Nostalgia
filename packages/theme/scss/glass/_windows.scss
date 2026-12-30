@@ -2,11 +2,12 @@
 // `.win`, `.btn`, `.field`, `.chk` and the rest. No output of its own: a page wholly in glass includes `controls`, and
 // one with another look around its windows (the play page, whose HUD keeps the Retro Panel) includes `scope`.
 @use "palette";
+@use "shape";
 
 @mixin controls {
   kbd {
     padding: 4px 6px;
-    border-radius: 5px;
+    border-radius: shape.round(5px);
     background: color-mix(in srgb, currentcolor 15%, transparent);
     font: 500 11px/1 var(--ui);
     white-space: nowrap;
@@ -21,8 +22,8 @@
     block-size: auto;
     min-block-size: 38px;
     padding: 0 16px;
-    border: 1px solid var(--line);
-    border-radius: 11px;
+    @include shape.raised;
+    border-radius: shape.round(11px);
     background: var(--field);
     color: var(--text);
     font-weight: 500;
@@ -36,7 +37,7 @@
 
     &:active:not(:disabled) {
       padding-block: 0;
-      border-color: var(--line);
+      border-color: var(--sunken, var(--line));
     }
 
     &:disabled {
@@ -45,10 +46,10 @@
     }
 
     &.primary {
-      border-color: var(--fill);
+      @include shape.go(1em);
+      border-color: var(--raised, var(--fill));
       background: var(--fill);
       color: var(--on-fill);
-      font-weight: 600;
 
       &:hover:not(:disabled) {
         background: var(--fill);
@@ -65,8 +66,8 @@
   .win {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--line);
-    border-radius: 22px;
+    @include shape.frame;
+    border-radius: shape.round(22px);
     background: var(--window);
     backdrop-filter: var(--blur);
     box-shadow: var(--deep);
@@ -84,8 +85,7 @@
     border-block-end: 1px solid var(--line);
     background: none;
     color: var(--text);
-    font-size: 16px;
-    font-weight: 600;
+    @include shape.heading(16px, 600);
     white-space: nowrap;
 
     svg {
@@ -101,12 +101,17 @@
     padding: 18px 20px 20px;
   }
 
+  // Long names of the way back: the buttons take two lines before they leave the window.
+  .form .row {
+    flex-wrap: wrap;
+  }
+
   .field {
     min-inline-size: 0;
     block-size: 38px;
     padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    @include shape.sunken;
+    border-radius: shape.round(10px);
     background: var(--field);
 
     &.wide {
@@ -161,7 +166,7 @@
     .note {
       padding: 11px 14px;
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: shape.round(12px);
       background: var(--row);
 
       &.err {

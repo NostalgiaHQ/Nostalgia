@@ -1,6 +1,7 @@
 // Player profiles in the play setup (design/play-profiles.html, flow B and password field P2, in the glass look): the
 // avatar, the Who's playing? picker and the profile editor. The windows themselves are PlaySetup.module.scss's.
 @use "@nostalgia/theme/scss" as theme;
+@use "@nostalgia/theme/scss/glass/shape";
 
 // Initials, or one of Nostalgia's sprays, on the profile's colour (set inline, from AVATAR_COLOURS).
 .avatar {
@@ -10,7 +11,7 @@
   inline-size: var(--size);
   block-size: var(--size);
   overflow: hidden;
-  border-radius: 28%;
+  border-radius: shape.round(28%);
   background: var(--avatar);
   color: var(--on-accent);
   font-size: calc(var(--size) * 0.4);
@@ -71,8 +72,8 @@
   align-content: start;
   gap: 8px;
   padding: 18px 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
+  @include shape.raised;
+  border-radius: shape.round(15px);
   background: var(--row);
   text-align: center;
   cursor: pointer;
@@ -96,7 +97,7 @@
 
 .tag {
   padding: 1px 7px;
-  border-radius: 6px;
+  border-radius: shape.round(6px);
   background: color-mix(in srgb, var(--accent) 24%, transparent);
   color: var(--text);
   font-weight: 500;
@@ -113,7 +114,7 @@
   place-items: center;
   inline-size: 64px;
   block-size: 64px;
-  border-radius: 28%;
+  border-radius: shape.round(28%);
   background: var(--row);
   font-size: 30px;
   font-weight: 300;
@@ -129,7 +130,7 @@
   block-size: 32px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: shape.round(10px);
   background: none;
   color: var(--text-2);
   cursor: pointer;
@@ -169,7 +170,7 @@
   aspect-ratio: 1;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: shape.round(11px);
   background: var(--row);
   color: var(--text-2);
   font-weight: 600;

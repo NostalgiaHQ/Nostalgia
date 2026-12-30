@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { useId, useRef } from "react";
 import { MAX_PROFILES, type PlayerProfile } from "@/lib/game/setup/profiles";
-import { LogoIcon } from "../../Icons";
+import { WindowMark } from "../Brand";
 import type { GameServerInfo } from "../GameScreen";
 import { reopen, useModal } from "./modal";
 import css from "./PlaySetup.module.scss";
@@ -39,7 +39,7 @@ export function ProfilePicker({ server, profiles, last, exitHref, onPick, onEdit
     >
       <div className={`win ${css.window}`}>
         <div className="win-title">
-          <LogoIcon />
+          <WindowMark />
           <span id={`${id}-title`}>Who&apos;s playing?</span>
           <span className={css.where}>
             {server.name} · {server.map}

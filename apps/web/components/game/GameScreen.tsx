@@ -43,6 +43,7 @@ import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
 import { openTransport, type BridgeTarget } from "@/lib/game/transport/open";
 import { titleUntilSeen, waitTitle } from "@/lib/game/waitView";
 import { fullscreenKeys, useIsFullscreen } from "@/lib/game/fullscreenState";
+import { type Brand, BrandContext } from "./Brand";
 import { CornerButtons } from "./CornerButtons";
 import { FullServerWindow } from "./FullServerWindow";
 import { GameMenu, type GameMenuExtras, type MenuPick } from "./GameMenu";
@@ -75,6 +76,8 @@ export type GameExit = {
   label: string;
   /** Hears why a match ended, as the screen goes back to `href` on its own: for that page to say so. */
   onEnded?: (reason: string) => void;
+  /** That page can't say why (it's another site): the end window stays, with the way back in it. */
+  stays?: boolean;
 };
 
 /**
@@ -93,6 +96,8 @@ type Props = {
   logoSource?: LogoSource;
   bridge: BridgeTarget;
   exit: GameExit;
+  /** Whose page this is, where it isn't Nostalgia's own. */
+  brand?: Brand;
   setup?: GameSetup;
   /** Reads the server's player count now, for waiting out a full server; without it, the wait tries on a backoff. */
   countPlayers?: (signal: AbortSignal) => Promise<SlotCount | null>;
@@ -150,6 +155,7 @@ export function GameScreen({
   logoSource = contentBase,
   bridge,
   exit,
+  brand,
   setup,
   countPlayers,
   pictures,
@@ -288,7 +294,7 @@ export function GameScreen({
       onEnd: (message) => {
         flushSync(() => setPhase({ kind: "ended", message }));
         exitTo.current.onEnded?.(message);
-        window.location.assign(exitTo.current.href);
+        if (!exitTo.current.stays) window.location.assign(exitTo.current.href);
       },
       look: look.current,
       onMapChange: (step, target) => {
@@ -534,131 +540,137 @@ export function GameScreen({
   };
 
   return (
-    <div className={css.game} data-phase={phase.kind} data-mode={server.mode}>
-      <canvas
-        ref={canvas}
-        id="canvas"
-        tabIndex={0}
-        aria-label={`${mod === "valve" ? "Half-Life" : "Counter-Strike"} on ${server.name}`}
-        onContextMenu={(e) => e.preventDefault()}
-      />
-      {phase.kind === "playing" && match && (
-        <GameOverlay
-          link={match}
-          serverName={server.name}
-          map={map}
-          radar={radarOf(map, pictures)}
-          paused={paused}
-          onPause={toggleMenu}
-          adminAsk={adminAsk}
-          onResume={backToGame}
-          fps={fps}
-          roulette={roulette}
-          emotes={emotes ? emoteModeOf(server.mode) : null}
-          onFps={onFps}
-          guns={guns}
-          onGuns={onGuns}
-          portraits={pictures}
+    <BrandContext value={brand}>
+      <div className={css.game} data-phase={phase.kind} data-mode={server.mode}>
+        <canvas
+          ref={canvas}
+          id="canvas"
+          tabIndex={0}
+          aria-label={`${mod === "valve" ? "Half-Life" : "Counter-Strike"} on ${server.name}`}
+          onContextMenu={(e) => e.preventDefault()}
         />
-      )}
-      {phase.kind === "playing" && suit && (
-        <SuitOverlay
-          link={suit}
-          serverName={server.name}
-          map={map}
-          paused={paused}
-          onPause={toggleMenu}
-          adminAsk={adminAsk}
-          onResume={backToGame}
-          fps={fps}
-          onFps={onFps}
-          emotes={emotes ? emoteModeOf(server.mode) : null}
-          pictures={pictures}
-        />
-      )}
-      {(phase.kind === "loading" || phase.kind === "full" || phase.kind === "waiting") && (
-        <LoadingView
-          server={server}
-          status={ready ? status : null}
-          name={player}
-          map={map}
-          leave={{ kind: "cancel", href: exit.href }}
-          pictures={pictures}
-        />
-      )}
-      {phase.kind === "changing" && (
-        <LoadingView
-          server={server}
-          status={status}
-          name={player}
-          map={phase.map}
-          leave={{ kind: "leave", onLeave: leave }}
-          pictures={pictures}
-        />
-      )}
-      {phase.kind === "loading" && !ready && setup && !setup.profile && (
-        <PlayStart
-          server={server}
-          pictures={pictures}
-          book={setup.book}
-          contentBase={logoSource}
-          exitHref={exit.href}
-          onPlay={onPlay}
-        />
-      )}
-      {phase.kind === "playing" && paused && (
-        <GameMenu
-          server={server.name}
-          map={map}
-          fullscreen={keptFullscreen || !document.fullscreenEnabled ? null : isFullscreen}
-          note={
-            keptFullscreen ? null : menuNote({ fullscreen: isFullscreen, locksEsc: pageFullscreen().locksEsc, left })
-          }
-          extras={menu}
-          leaveTo={exit.label}
-          fullscreenKeys={fullscreenKeys()}
-          onPick={onMenu}
-          store={(match ?? suit)?.store}
-          live={suit && <SuitLive link={suit} />}
-          picture={picture}
-          onPicture={onPicture}
-          back={menuBack}
-        />
-      )}
-      {!keptFullscreen && (phase.kind === "loading" || phase.kind === "playing" || phase.kind === "changing") && (
-        <CornerButtons
-          onEnter={onFullscreen}
-          onMenu={phase.kind === "playing" ? () => setPaused(true) : undefined}
-          hidden={paused}
-        />
-      )}
-      {(phase.kind === "full" || phase.kind === "waiting") && (
-        <div className={`glass ${css.end}`}>
-          <FullServerWindow
+        {phase.kind === "playing" && match && (
+          <GameOverlay
+            link={match}
+            serverName={server.name}
+            map={map}
+            radar={radarOf(map, pictures)}
+            paused={paused}
+            onPause={toggleMenu}
+            adminAsk={adminAsk}
+            onResume={backToGame}
+            fps={fps}
+            roulette={roulette}
+            emotes={emotes ? emoteModeOf(server.mode) : null}
+            onFps={onFps}
+            guns={guns}
+            onGuns={onGuns}
+            portraits={pictures}
+          />
+        )}
+        {phase.kind === "playing" && suit && (
+          <SuitOverlay
+            link={suit}
+            serverName={server.name}
+            map={map}
+            paused={paused}
+            onPause={toggleMenu}
+            adminAsk={adminAsk}
+            onResume={backToGame}
+            fps={fps}
+            onFps={onFps}
+            emotes={emotes ? emoteModeOf(server.mode) : null}
+            pictures={pictures}
+          />
+        )}
+        {(phase.kind === "loading" || phase.kind === "full" || phase.kind === "waiting") && (
+          <LoadingView
             server={server}
-            why={phase.refusal.why}
-            count={phase.count}
-            wait={phase.kind === "waiting" ? phase.status : undefined}
-            waited={phase.kind === "full" ? phase.waited : undefined}
-            exit={exit}
-            onKeepTrying={() => keepTrying(phase.refusal, phase.count)}
-            onStop={stopWaiting}
+            status={ready ? status : null}
+            name={player}
+            map={map}
+            leave={{ kind: "cancel", href: exit.href }}
+            pictures={pictures}
+            brand={brand}
           />
-        </div>
-      )}
-      {/* The game's last picture would show through the window's shade: the engine's console, after a drop. */}
-      {(phase.kind === "failed" || phase.kind === "ended") && <LoadingBackdrop server={server} pictures={pictures} />}
-      {(phase.kind === "failed" || phase.kind === "ended") && (
-        <div className={`glass ${css.end}`}>
-          <EndWindow
-            kind={phase.kind}
+        )}
+        {phase.kind === "changing" && (
+          <LoadingView
+            server={server}
+            status={status}
+            name={player}
+            map={phase.map}
+            leave={{ kind: "leave", onLeave: leave }}
+            pictures={pictures}
+            brand={brand}
+          />
+        )}
+        {phase.kind === "loading" && !ready && setup && !setup.profile && (
+          <PlayStart
+            server={server}
+            pictures={pictures}
+            book={setup.book}
+            contentBase={logoSource}
+            exitHref={exit.href}
+            onPlay={onPlay}
+          />
+        )}
+        {phase.kind === "playing" && paused && (
+          <GameMenu
             server={server.name}
-            message={phase.message}
-            exit={exit}
-            onAgain={() => window.location.reload()}
+            map={map}
+            fullscreen={keptFullscreen || !document.fullscreenEnabled ? null : isFullscreen}
+            note={
+              keptFullscreen ? null : menuNote({ fullscreen: isFullscreen, locksEsc: pageFullscreen().locksEsc, left })
+            }
+            extras={menu}
+            leaveTo={exit.label}
+            fullscreenKeys={fullscreenKeys()}
+            onPick={onMenu}
+            store={(match ?? suit)?.store}
+            live={suit && <SuitLive link={suit} />}
+            picture={picture}
+            onPicture={onPicture}
+            back={menuBack}
           />
-        </div>
-      )}
-    </div>
+        )}
+        {!keptFullscreen && (phase.kind === "loading" || phase.kind === "playing" || phase.kind === "changing") && (
+          <CornerButtons
+            onEnter={onFullscreen}
+            onMenu={phase.kind === "playing" ? () => setPaused(true) : undefined}
+            hidden={paused}
+          />
+        )}
+        {(phase.kind === "full" || phase.kind === "waiting") && (
+          <div className={`glass ${css.end}`}>
+            <FullServerWindow
+              server={server}
+              why={phase.refusal.why}
+              count={phase.count}
+              wait={phase.kind === "waiting" ? phase.status : undefined}
+              waited={phase.kind === "full" ? phase.waited : undefined}
+              exit={exit}
+              onKeepTrying={() => keepTrying(phase.refusal, phase.count)}
+              onStop={stopWaiting}
+            />
+          </div>
+        )}
+        {/* The game's last picture would show through the window's shade: the engine's console, after a drop. */}
+        {(phase.kind === "failed" || phase.kind === "ended") && (
+          <LoadingBackdrop server={server} pictures={pictures} brand={brand} />
+        )}
+        {(phase.kind === "failed" || phase.kind === "ended") && (
+          <div className={`glass ${css.end}`}>
+            <EndWindow
+              kind={phase.kind}
+              server={server.name}
+              message={phase.message}
+              exit={exit}
+              onAgain={() => window.location.reload()}
+            />
+          </div>
+        )}
+      </div>
+    </BrandContext>
   );
 }

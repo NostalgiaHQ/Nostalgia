@@ -1,0 +1,17 @@
+@use "@nostalgia/theme/scss/glass/shape";
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text);
+  @include shape.heading(17px, 600);
+  line-height: 1;
+  text-shadow: var(--words);
+
+  svg {
+    flex: none;
+    inline-size: 30px;
+    block-size: 30px;
+  }
+}

@@ -7,7 +7,7 @@ import { type CSSProperties, useEffect, useId, useState } from "react";
 import type { Refusal } from "@/lib/game/session";
 import { type SlotCount, WAIT_POLICY, type WaitStatus } from "@/lib/game/slotWait";
 import { refusalNote, waitClock } from "@/lib/game/waitView";
-import { LogoIcon } from "../Icons";
+import { WindowMark } from "./Brand";
 import type { GameExit, GameServerInfo } from "./GameScreen";
 import css from "./FullServer.module.scss";
 
@@ -88,7 +88,7 @@ export function FullServerWindow({ server, why, count, wait, waited, exit, onKee
   return (
     <section className={`win ${css.window}`} role="dialog" aria-labelledby={title}>
       <div className="win-title">
-        <LogoIcon />
+        <WindowMark />
         <span id={title}>{heading}</span>
       </div>
       <div className="win-body">

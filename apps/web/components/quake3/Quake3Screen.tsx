@@ -14,6 +14,7 @@ import type { OwnFile } from "@/lib/quake3/ownFile";
 import { ownHud } from "@/lib/quake3/hud/match";
 import type { Session, SessionView } from "@/lib/quake3/session";
 import type { Quake3Setup } from "@/lib/quake3/setup";
+import type { Brand } from "../game/Brand";
 import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
 import { AdminMenu } from "./AdminMenu";
 import { GameMenu } from "./GameMenu";
@@ -50,6 +51,8 @@ export type Quake3ScreenProps = {
   look: () => Promise<{ map: string; players: number } | null>;
   invite: string;
   exit: { href: string; label: string };
+  /** Whose page this is, where it isn't Nostalgia's own. */
+  brand?: Brand;
   /** What the game client does its own way: the player has chosen and pressed Join before this page opens. */
   client?: Quake3Client;
 };
@@ -75,7 +78,7 @@ const boxOf = (canvas: HTMLCanvasElement | null): Box => ({
 });
 
 export function Quake3Screen(props: Quake3ScreenProps) {
-  const { server, picture, own, licence, keep, open, look, invite, exit, client } = props;
+  const { server, picture, own, licence, keep, open, look, invite, exit, brand, client } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [setup, setSetup] = useState(props.setup);
   /** Where the player's own file is: in this browser, in the page while it is open, or not here yet. */
@@ -230,16 +233,22 @@ export function Quake3Screen(props: Quake3ScreenProps) {
           <div className={css.wall}>{picture && <img src={picture} alt="" />}</div>
           <header className={css.top}>
             <span className={css.brand}>
-              <LogoIcon />
-              Nostalgia
+              {brand?.mark ?? <LogoIcon />}
+              {brand?.name ?? "Nostalgia"}
             </span>
             <nav className={css.links}>
               <button type="button" className={css.link} onClick={() => setReading(true)}>
                 Licence
               </button>
               {!session && (
-                <a className={css.link} href={exit.href}>
-                  {exit.label}
+                <a className={css.link} href={exit.href} aria-label={exit.label}>
+                  {brand ? (
+                    <>
+                      Back<span className={css.wide}>&nbsp;to {brand.name}</span>
+                    </>
+                  ) : (
+                    exit.label
+                  )}
                 </a>
               )}
             </nav>

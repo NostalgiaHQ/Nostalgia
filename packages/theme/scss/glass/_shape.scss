@@ -1,0 +1,65 @@
+// The glass look's shapes, with no output of their own. A costume (`costumes`) changes them through custom properties;
+// without one, each keeps the value given here.
+
+/// A rounded corner, which a costume with square ones turns off. Circles stay `50%`.
+@function round($radius) {
+  @return calc(#{$radius} * var(--round, 1));
+}
+
+/// A window's or card's edge.
+@mixin frame {
+  border: 1px solid var(--line);
+  border-width: var(--frame, 1px);
+  border-color: var(--raised, var(--line));
+}
+
+/// The edge of something to press, and of something to type in.
+@mixin raised {
+  border: 1px solid var(--line);
+  border-color: var(--raised, var(--line));
+}
+
+@mixin sunken {
+  border: 1px solid var(--line);
+  border-color: var(--sunken, var(--line));
+}
+
+/// A heading: the costume's own lettering, or the page's with this size, weight and spacing.
+@mixin heading($size, $weight, $spacing: 0) {
+  font-family: var(--head, inherit);
+  font-size: calc(#{$size} * var(--head-scale, 1));
+  font-weight: var(--head-weight, #{$weight});
+  letter-spacing: var(--head-spacing, #{$spacing});
+}
+
+/// The button that starts the game or goes back to it. A cut shape hides an outline around it, so the costume's focus
+/// ring goes inside.
+@mixin go($size, $weight: 600) {
+  @include heading($size, $weight);
+
+  clip-path: var(--go-shape, none);
+
+  &:focus-visible {
+    outline-color: var(--go-focus, var(--text));
+    outline-offset: var(--go-focus-offset, 2px);
+  }
+}
+
+/// A progress bar and, in it, how far it is.
+@mixin bar($size) {
+  box-sizing: border-box;
+  block-size: var(--meter, #{$size});
+  padding: var(--meter-padding, 0);
+  border: var(--meter-border, 0);
+  border-color: var(--sunken, var(--line));
+  border-radius: round(99px);
+  background: var(--meter-off, var(--off));
+  overflow: hidden;
+}
+
+@mixin bar-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: round(99px);
+  background: var(--meter-fill, var(--accent));
+}
