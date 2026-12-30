@@ -116,10 +116,10 @@ export type GameControl<S extends CommonSettings = CommonSettings> = {
   view(): GameView
   /** The server runs on older game files than its folder has now, and takes those at its next start. */
   stale?(): boolean
-  /** What the game adds to the status frag16.com's list shows. */
+  /** What the game adds to the status the site's list shows. */
   status?(): GameStatus
   /**
-   * What frag16.com's play page may know of this server while it is listed, as it is now. A GoldSrc game (`mod`) has
+   * What the site's play page may know of this server while it is listed, as it is now. A GoldSrc game (`mod`) has
    * none of its own: the controller answers for it (main/controller.ts).
    */
   site?(): SiteState

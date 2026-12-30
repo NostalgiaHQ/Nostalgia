@@ -1,8 +1,8 @@
-// The Servers screen's news: frag16.com's list, and what each server on it and each pinned one says when asked over UDP.
+// The Servers screen's news: the site's list, and what each server on it and each pinned one says when asked over UDP.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClientApi, Probe, ServerListView } from "../../shared/api";
 
-/** How often the list is fetched again while the screen is open: frag16.com counts every fetch. */
+/** How often the list is fetched again while the screen is open: the site counts every fetch. */
 const LIST_EVERY_MS = 120_000;
 /** How often each server is asked again for its ping and players: UDP to the servers themselves, free. */
 const PROBE_EVERY_MS = 20_000;

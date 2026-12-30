@@ -1,4 +1,4 @@
-// The frag16.com Worker: the registry's API under /api/, and the site's pages that show servers, with the servers written
+// The site's Worker: the registry's API under /api/, and the site's pages that show servers, with the servers written
 // into them. Cloudflare serves the site's other files (apps/site) without it.
 // Cron runs the heartbeat every minute.
 import { connect } from "cloudflare:sockets";

@@ -1,7 +1,7 @@
-// Fills the second copy of our downloads (src/main/backup.ts): the R2 bucket frag16-downloads, public at
-// downloads.frag16.com. It copies the releases this checkout pins from GitHub, each file checked by the SHA-256 GitHub
+// Fills the second copy of our downloads (src/main/backup.ts): the R2 bucket nostalgia-downloads, public at
+// downloads.nostalgia-games-server.download. It copies the releases this checkout pins from GitHub, each file checked by the SHA-256 GitHub
 // gives, and leaves out what the bucket already has:
-//   npm run backup                needs gh, signed in, and Wrangler, signed in to the account that holds frag16.com
+//   npm run backup                needs gh, signed in, and Wrangler, signed in to the account that holds the site
 //   npm run backup -- --dry-run   lists what is missing, and uploads nothing
 // pin:engine and pin:sources run this for their new release. Run it by hand after pinning a new map pack, or when an
 // upload failed. The bucket is locked, so nothing in it can be changed or deleted.
@@ -17,7 +17,7 @@ import { MAP_PACK } from '../src/main/pack-archive.ts'
 import { isEntry } from './entry.ts'
 import { pinned } from './pinned.ts'
 
-const BUCKET = 'frag16-downloads'
+const BUCKET = 'nostalgia-downloads'
 /** Zombie Plague's archives, which native/zombie.py downloads. */
 const ZOMBIE_PLAGUE = 'zombie-plague-5.0.8'
 /** Our build of Half-Life's client, which packages/content/src/client.ts pins. */

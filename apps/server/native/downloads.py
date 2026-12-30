@@ -6,7 +6,7 @@ import urllib.request
 
 RELEASES = 'https://github.com/TautvydasDerzinskas/frag16-other-assets/releases/download/'
 # The second copy of those releases, for when GitHub fails. scripts/backup.ts fills it.
-BACKUP = 'https://downloads.frag16.com/'
+BACKUP = 'https://downloads.nostalgia-games-server.download/'
 
 
 def sha256(data):

@@ -1,10 +1,11 @@
-// frag16.com's server list, as the client shows it: GET /api/servers?games=all, every game's servers, which every fetch counts as one Worker request
+// The site's server list, as the client shows it: GET /api/servers?games=all, every game's servers, which every fetch counts as one Worker request
 // on Cloudflare's free plan (100,000 a day). So the client asks at most once every 30 seconds, as long as Cloudflare
 // keeps the list anyway, and a Refresh sooner than 10 seconds after the last fetch answers from the one it has.
 import { ALL_GAMES_QUERY, type ListedGameServer, readGameServers, REGISTRY_PATH } from "@nostalgia/protocol";
+import { WEBSITE } from "@nostalgia/protocol/website";
 
-export const LIST_URL = `https://frag16.com${REGISTRY_PATH}${ALL_GAMES_QUERY}`;
-/** How long a fetched list answers before the next fetch, in milliseconds: frag16.com caches it as long. */
+export const LIST_URL = `${WEBSITE}${REGISTRY_PATH}${ALL_GAMES_QUERY}`;
+/** How long a fetched list answers before the next fetch, in milliseconds: the site caches it as long. */
 export const LIST_FRESH_MS = 30_000;
 /** How soon after a fetch a Refresh may fetch again, in milliseconds. */
 export const REFRESH_MIN_MS = 10_000;
@@ -12,7 +13,7 @@ const TIMEOUT_MS = 8000;
 
 export type ListResult = {
   servers: ListedGameServer[];
-  /** When frag16.com made the list, or 0 before any fetch worked. */
+  /** When the site made the list, or 0 before any fetch worked. */
   generatedAt: number;
   /** Why the last fetch failed, while the list shown is an older one (or none). */
   error?: string;
@@ -39,17 +40,17 @@ export function createServerList({
         signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: { accept: "application/json" },
       });
-      if (!response.ok) throw Error(`frag16.com answered ${response.status}.`);
+      if (!response.ok) throw Error(`The server list answered ${response.status}.`);
       const result = readGameServers(await response.json());
       last = { at: now(), result };
       return result;
     } catch (error) {
       const message =
         error instanceof Error && error.name === "TimeoutError"
-          ? "frag16.com didn't answer."
-          : error instanceof Error && error.message.startsWith("frag16.com")
+          ? "The server list didn't answer."
+          : error instanceof Error && error.message.startsWith("The server list")
             ? error.message
-            : "Couldn't reach frag16.com.";
+            : "Couldn't reach the server list.";
       // A failed fetch waits as long as a good one before the next try.
       last = { at: now(), result: { ...kept, error: message } };
       return last.result;

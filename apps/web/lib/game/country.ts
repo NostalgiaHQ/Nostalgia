@@ -1,6 +1,7 @@
 import { COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
 import flags from "flag-icons/country.json";
 import { z } from "zod";
+import { WEBSITE } from "@nostalgia/protocol/website";
 
 /** Public Xash userinfo, unlike the private _oa and _pw. Only ever a display preference. */
 export const COUNTRY_KEY = "f16cc";
@@ -43,7 +44,7 @@ export function filterCountryOptions(query: string, region: CountryRegion) {
 
 /** The desktop renderer asks its own app scheme. Web players can also join from a self-hosted origin. */
 export async function detectCountry(): Promise<string | null> {
-  const url = location.protocol === "app:" ? COUNTRY_PATH : `https://frag16.com${COUNTRY_PATH}`;
+  const url = location.protocol === "app:" ? COUNTRY_PATH : `${WEBSITE}${COUNTRY_PATH}`;
   const reply = await fetch(url, {
     credentials: "omit",
     referrerPolicy: "no-referrer",

@@ -1,6 +1,6 @@
 // What the README shows: its three screenshot sections (Docker's control page, Nostalgia Server's desktop app and Nostalgia's
 // game client), each a slideshow with a thumbnail of every picture beside it, and the three cards under Installation.
-// The pictures are the site's own (apps/site/src/assets/shots), so the README and frag16.com show the same screens.
+// The pictures are the site's own (apps/site/src/assets/shots), so the README and the site show the same screens.
 
 /** Where the site keeps its screenshots, from the repository's root. */
 export const SHOTS = "apps/site/src/assets/shots";
@@ -125,7 +125,7 @@ export const SECTIONS: Section[] = [
   {
     id: "client",
     heading: "Game client",
-    alt: "Nostalgia's game client: profiles, a profile's settings and frag16.com's servers, then Counter-Strike's modes, Quake III Arena and Half-Life Deathmatch",
+    alt: "Nostalgia's game client: profiles, a profile's settings and Nostalgia's servers, then Counter-Strike's modes, Quake III Arena and Half-Life Deathmatch",
     stage: 16 / 10,
     thumb: 16 / 10,
     columns: 2,
@@ -282,7 +282,7 @@ export const CARDS: Card[] = [
     href: "docs/client-app.md",
     kicker: "Windows · macOS · Linux",
     title: "Nostalgia game client",
-    alt: "Nostalgia's game client for Windows, macOS and Linux: play any server on frag16.com. Downloads and guide",
+    alt: "Nostalgia's game client for Windows, macOS and Linux: play any server on Nostalgia's server list. Downloads and guide",
     ...INSTALL,
     shot: "game/classic-mega-kill.webp",
     focus: { x: 0.05, y: 0, width: 0.9 },

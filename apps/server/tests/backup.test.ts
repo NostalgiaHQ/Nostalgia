@@ -20,7 +20,7 @@ import { downloadFirst } from '../src/main/backup.ts'
 import { MAP_PACK } from '../src/main/pack-archive.ts'
 import { build, install } from '../src/main/runtime.ts'
 
-const urls = ['https://github.com/a/file', 'https://downloads.frag16.com/a/file']
+const urls = ['https://github.com/a/file', 'https://downloads.nostalgia-games-server.download/a/file']
 const check = (data: Buffer) => {
   if (String(data) !== 'right') throw Error('wrong file')
 }
@@ -63,7 +63,7 @@ test('the backup is checked too, and the error says why each address failed', as
   )
   await assert.rejects(
     downloadFirst('file', urls, check),
-    /Cannot download file \(github\.com: HTTP 503; downloads\.frag16\.com: wrong file\)/
+    /Cannot download file \(github\.com: HTTP 503; downloads\.nostalgia-games-server\.download: wrong file\)/
   )
 })
 
@@ -84,13 +84,13 @@ test('the engine and the map pack each have their place in the backup', async t 
   await assert.rejects(fetchPack(path.join(folder, 'pack')))
   assert.deepEqual(requests, [
     MAP_PACK.url,
-    `https://downloads.frag16.com/map-pack-${MAP_PACK.version}/${path.posix.basename(MAP_PACK.url)}`
+    `https://downloads.nostalgia-games-server.download/map-pack-${MAP_PACK.version}/${path.posix.basename(MAP_PACK.url)}`
   ])
   if (!build) return
   const [engine] = build
   const pin = { release: 'engine-test', engine: '', client: '', files: { [engine]: { size: 1, sha256: '' } } }
   await assert.rejects(install(path.join(folder, 'engine'), () => {}, undefined, pin))
-  assert.equal(requests[3], `https://downloads.frag16.com/engine-test/${engine}`)
+  assert.equal(requests[3], `https://downloads.nostalgia-games-server.download/engine-test/${engine}`)
 })
 
 /** A release of these files on GitHub, and a bucket that keeps what is uploaded. */
@@ -103,7 +103,7 @@ function copies(files: Record<string, string>, bucket: Record<string, string> = 
         size: text.length,
         sha256: createHash('sha256').update(text).digest('hex')
       })),
-    stored: async url => bucket[url.replace('https://downloads.frag16.com/', '')]?.length ?? null,
+    stored: async url => bucket[url.replace('https://downloads.nostalgia-games-server.download/', '')]?.length ?? null,
     download: (_, name, folder) => fs.writeFileSync(path.join(folder, name), files[name]!),
     upload: (key, file) => {
       uploads.push(key)

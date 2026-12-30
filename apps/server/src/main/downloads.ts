@@ -84,7 +84,7 @@ export function createDownloads(roots: readonly string[]): (pathname: string) =>
 
 /**
  * Where players' games download from (sv_downloadurl), or '' to leave it to the engine: 127.0.0.1 for a server only
- * this computer reaches; otherwise the address the host names, or a listed server's public address once frag16.com
+ * this computer reaches; otherwise the address the host names, or a listed server's public address once the site
  * has told it, or a LAN server's address on the network.
  */
 export function downloadUrl(

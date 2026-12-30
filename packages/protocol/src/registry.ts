@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { GameMod } from "./content";
 import { GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes";
 
-// The server registry at frag16.com: a public Nostalgia Server registers when it comes online and unregisters when it
+// The server registry at the site: a public Nostalgia Server registers when it comes online and unregisters when it
 // stops. The registry checks that the server answers from the internet before it lists it, and checks again every
 // few minutes. Workers can't send UDP, so the check is an HTTP request to the server's status reply over TCP.
 

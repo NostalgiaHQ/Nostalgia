@@ -5,6 +5,7 @@
 import { type ListedGameServer, ListedHldmMode, ListedMode, ListedQuake3Mode } from "@nostalgia/protocol";
 import { z } from "zod";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
+import { WEBSITE } from "@nostalgia/protocol/website";
 
 export const JOIN_KEY = "nostalgia.client.join";
 export const LEFT_KEY = "nostalgia.client.left";
@@ -27,7 +28,7 @@ const goldSrc = {
   contentBase: z.string().regex(/^content\/[\w.-]+\/$/),
   /** The profile's password, for a profile that asks for it each time. */
   password: z.string().max(200).optional(),
-  /** frag16.com lists the server, so its web play opens it too (the Esc menu's invite link). */
+  /** The site lists the server, so its web play opens it too (the Esc menu's invite link). */
   listed: z.boolean().optional(),
 };
 const Cs16Ticket = z.object({ game: z.literal("cs16"), ...ticketOf(ListedMode), ...goldSrc });
@@ -126,7 +127,7 @@ export type JoinRequest = {
   address: string;
   profile: string;
   password?: string;
-  /** What frag16.com's list says about the server, when it's listed: its name, mode and country. */
+  /** What the site's list says about the server, when it's listed: its name, mode and country. */
   listed?: { name: string; country: string | null; mode: ListedGameServer["mode"] };
 };
 
@@ -185,11 +186,11 @@ export async function prepareJoin(
   }
 }
 
-/** frag16.com's web play, which opens any server frag16.com lists: `?server=<ip>:<port>`. */
-export const WEB_PLAY = "https://frag16.com/play/";
+/** The site's web play, which opens any server the site lists: `?server=<ip>:<port>`. */
+export const WEB_PLAY = `${WEBSITE}/play/`;
 
 /**
- * The link the Esc menu's Copy invite link copies: frag16.com's web play for a server frag16.com lists, which anyone
+ * The link the Esc menu's Copy invite link copies: the site's web play for a server the site lists, which anyone
  * can open in a browser; otherwise a nostalgia:// link, which opens the server in this app.
  */
 export function inviteLink(

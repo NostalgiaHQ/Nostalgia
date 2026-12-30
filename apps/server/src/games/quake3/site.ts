@@ -1,4 +1,4 @@
-// What frag16.com's play page gets from a listed Quake III Arena server, over its direct connection (main/direct.ts):
+// What the site's play page gets from a listed Quake III Arena server, over its direct connection (main/direct.ts):
 // the server as the page shows it, the packs a player's game needs, and those packs. The page and the engine are the
 // site's own.
 import type { Content, Reply } from '../../main/web-content.ts'

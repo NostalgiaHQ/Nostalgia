@@ -153,7 +153,7 @@ RUN mkdir /data && chown node:node /data
 USER node
 # It has to start as the user that runs it. What it keeps in its home isn't wanted in the image.
 RUN mkdir /tmp/tool && HOME=/tmp/tool XDG_DATA_HOME=/tmp/tool /opt/depotdownloader/DepotDownloader --version && rm -r /tmp/tool
-# The release's version, which frag16.com's server list shows; CI passes it when it publishes the image.
+# The release's version, which the site's server list shows; CI passes it when it publishes the image.
 ARG VERSION=dev
 ENV NOSTALGIA_VERSION=$VERSION \
     NOSTALGIA_DATA=/data \

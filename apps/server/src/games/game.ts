@@ -90,7 +90,7 @@ export type Game<Id extends string = string, S extends CommonSettings = CommonSe
   /** A new server's players unless the host chooses. */
   slots: number
   sections: readonly Section[]
-  /** The public list a listed server's engine puts it on beside frag16.com, as the pages name it, or null for none. */
+  /** The public list a listed server's engine puts it on beside the site, as the pages name it, or null for none. */
   publicList: string | null
   files: GameFiles
   modes: readonly ModeInfo[]

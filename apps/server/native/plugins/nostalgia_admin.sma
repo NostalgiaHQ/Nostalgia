@@ -253,7 +253,7 @@ ban_of(id)
 }
 
 // How a ban knows the player again: their browser's secret, else their Xash3D ID, else their name. Never their
-// address: web players all come from one, the host's bridge or frag16.com's relay, and a household or a school shares
+// address: web players all come from one, the host's bridge or the site's relay, and a household or a school shares
 // one too, so a ban by address would keep them all out.
 who(id, &match, value[HASH_LEN])
 {

@@ -79,8 +79,10 @@ describe("content download", () => {
 
   it("fetches a file of the page's own build from its base, not the content host", async () => {
     const data = bytes("engine bytes");
-    const built = await item("cstrike/extras.pk3", data, { base: "https://frag16.com/play/build" });
-    serve({ "https://frag16.com/play/build/f/cstrike/extras.pk3": data });
+    const built = await item("cstrike/extras.pk3", data, {
+      base: "https://nostalgia-games-server.download/play/build",
+    });
+    serve({ "https://nostalgia-games-server.download/play/build/f/cstrike/extras.pk3": data });
     const onItem = vi.fn();
     await run([built], memoryStore(), onItem);
     expect(onItem).toHaveBeenCalledWith(built, data);

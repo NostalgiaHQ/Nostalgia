@@ -1,4 +1,4 @@
-# Browser play on frag16.com
+# Browser play on the site
 
 `apps/site` builds this client into `/play/`. The site serves the engine, client modules and bundled packs.
 Invite links carry only the game address. The page looks up the matching IPv4 address and game port on

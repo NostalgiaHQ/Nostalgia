@@ -5,7 +5,7 @@ import { FILES_PATH, type ServerFiles } from './client-files.ts'
 import { STATUS_PATH, type Status, statusResponse } from './registry.ts'
 
 export type GamePortHandlers = {
-  /** The status frag16.com's check reads, while the server is online. */
+  /** The status the site's check reads, while the server is online. */
   status: () => Status | undefined
   /** The file behind a download request's path (still URL-encoded), when it's one players may download. */
   file: (pathname: string) => string | undefined

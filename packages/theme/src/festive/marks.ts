@@ -1,6 +1,6 @@
 // Nostalgia's mark on festive days, the way design/festive-logo.html's option B dressed the first one: the arch takes
 // the day's colours, and the joystick in its doorway becomes the day's own thing on the same shaft. SVG text in the
-// mark's 128 box, for Nostalgia Server's title bar, frag16.com's header and both tab icons.
+// mark's 128 box, for Nostalgia Server's title bar, the site's header and both tab icons.
 //
 // No ids, so a page can show a mark twice (the header and its card), and no styles, which Nostalgia Server's page policy
 // would block in an inline SVG: the flames' flicker and April Fools' turn are in scss/_festive.scss. Drawings stay

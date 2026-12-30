@@ -82,7 +82,7 @@ const sections = [
             Run the install script on the machine. It checks for Docker and its Compose plugin, writes the
             <code>compose.yaml</code> below into <code>./nostalgia</code> and starts it (<a href="/install.sh">read it</a>):
           </p>
-          <pre><code>curl -fsSL https://frag16.com/install.sh | sh</code></pre>
+          <pre><code>curl -fsSL https://nostalgia-games-server.download/install.sh | sh</code></pre>
           <p>Or by hand: save this as <code>compose.yaml</code> and run <code>docker compose up -d</code>:</p>
           <pre><code>{compose}</code></pre>
           <details class={css.more}>
@@ -242,8 +242,8 @@ const sections = [
           <table>
             <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
             <tbody>
-              <tr><td><code>NOSTALGIA_LISTED</code></td><td>listed</td><td><code>0</code> keeps every server off frag16.com and Xash3D's master servers</td></tr>
-              <tr><td><code>NOSTALGIA_REGISTRY</code></td><td>frag16.com</td><td><code>0</code> keeps a listed server off frag16.com only</td></tr>
+              <tr><td><code>NOSTALGIA_LISTED</code></td><td>listed</td><td><code>0</code> keeps every server off Nostalgia's server list and Xash3D's master servers</td></tr>
+              <tr><td><code>NOSTALGIA_REGISTRY</code></td><td>Nostalgia's list</td><td><code>0</code> keeps a listed server off Nostalgia's server list only</td></tr>
               <tr><td><code>NOSTALGIA_GAME_DATA</code></td><td>unset</td><td><code>steam</code> downloads missing game data at start</td></tr>
               <tr><td><code>NOSTALGIA_WEB_PORT</code></td><td><code>8080</code></td><td>The control page's port inside the container</td></tr>
             </tbody>

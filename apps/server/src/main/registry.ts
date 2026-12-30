@@ -1,13 +1,14 @@
-// The server list at frag16.com: a listed server registers when it comes online and unregisters when it stops. The
+// The server list on Nostalgia's website: a listed server registers when it comes online and unregisters when it stops. The
 // registry checks it from outside first, and every few minutes after, by asking for its status on the shared TCP port.
 // game-port.ts answers while the server runs. packages/protocol/src/registry.ts defines the public contract.
 import http from 'node:http'
 import https from 'node:https'
+import { WEBSITE } from '../../../../packages/protocol/src/website.ts'
 import { type GameId, modeOf } from '../shared/games.ts'
 import type { GameMode } from '../shared/modes.ts'
 import type { Listing, LogLevel, ServerState, Settings } from '../shared/types.ts'
 
-export const DEFAULT_REGISTRY = 'https://frag16.com/api/servers'
+export const DEFAULT_REGISTRY = `${WEBSITE}/api/servers`
 export const STATUS_PATH = '/nostalgia/status'
 /** How long to wait before trying again after the registry couldn't be reached, in turn, in minutes. */
 export const RETRY_MINUTES = [1, 2, 5, 10]
@@ -30,7 +31,7 @@ export type Status = Services & {
 /** What a game adds to the status: Quake III Arena, whose files the server runs on. */
 export type GameStatus = { edition?: 'demo' | 'full' }
 
-/** The registry's address from NOSTALGIA_REGISTRY: unset is frag16.com's, `0` or empty turns listing there off. */
+/** The registry's address from NOSTALGIA_REGISTRY: unset is the site's, `0` or empty turns listing there off. */
 export function registryUrl(value: string | undefined): string | undefined {
   if (value === undefined) return DEFAULT_REGISTRY
   return value === '' || value === '0' ? undefined : value
@@ -183,7 +184,7 @@ export function createRegistry(host: RegistryHost) {
         const newlyListed = !run.registration || run.problem
         run.registration = { id: body.id, token: body.token }
         if (active !== run) return
-        if (newlyListed) host.log('Listed on frag16.com/servers.', 'success')
+        if (newlyListed) host.log("This server is on Nostalgia's server list.", 'success')
         const address = typeof body.address === 'string' && IPV4.test(body.address) ? body.address : undefined
         if (address !== run.address) {
           run.address = address
@@ -191,7 +192,7 @@ export function createRegistry(host: RegistryHost) {
         }
         run.attempt = 0
         run.problem = undefined
-        set({ status: 'listed', text: 'Listed on frag16.com' })
+        set({ status: 'listed', text: "On Nostalgia's server list" })
         later(run, (typeof body.interval === 'number' ? body.interval : 1800) / 60)
         return
       }
@@ -205,13 +206,13 @@ export function createRegistry(host: RegistryHost) {
         throw Error(message)
       } else {
         // Refused for good (an IPv6-only network, too many servers on one address): until the next start.
-        problem(run, `frag16.com refused the listing: ${message}`)
+        problem(run, `Nostalgia's server list refused this server: ${message}`)
         set({ status: 'problem', text: message })
       }
     } catch {
       if (active !== run) return
-      problem(run, "Couldn't reach frag16.com to list this server. Trying again.", 'info')
-      set({ status: 'problem', text: "Can't reach frag16.com right now" })
+      problem(run, "Couldn't reach Nostalgia's server list to add this server. Trying again.", 'info')
+      set({ status: 'problem', text: "Can't reach Nostalgia's server list right now" })
       later(run, RETRY_MINUTES[Math.min(run.attempt++, RETRY_MINUTES.length - 1)] ?? 10)
     }
   }
@@ -239,7 +240,7 @@ export function createRegistry(host: RegistryHost) {
     await offline()
     const run: Active = { port, services, attempt: 0 }
     active = run
-    set({ status: 'checking', text: 'Checking with frag16.com…' })
+    set({ status: 'checking', text: "Checking with Nostalgia's server list…" })
     await register(run)
   }
 
@@ -249,7 +250,7 @@ export function createRegistry(host: RegistryHost) {
     await offline()
     const run: Active = { port, attempt: 0 }
     active = run
-    const text = `TCP port ${port} is in use, so frag16.com can't check this server.`
+    const text = `TCP port ${port} is in use, so Nostalgia's server list can't check this server.`
     problem(run, text)
     set({ status: 'problem', text })
   }
@@ -261,7 +262,7 @@ export function createRegistry(host: RegistryHost) {
     },
     offline,
     blocked,
-    /** The public address frag16.com lists the server at, once it has. */
+    /** The public address the site lists the server at, once it has. */
     address: () => active?.address,
     /** What the window shows under Network while the server is listed. */
     listing: () => listing

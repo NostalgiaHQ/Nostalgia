@@ -67,7 +67,7 @@ describe("join plan", () => {
 
   it("takes the engine and its packs from the page's own build, in place of the content host's", () => {
     const builds = {
-      base: "https://frag16.com/play/build/",
+      base: "https://nostalgia-games-server.download/play/build/",
       engine: Object.fromEntries(engineModules.map((n, i) => [n, { size: 20 + i, sha256: h(String(i + 1)) }])) as never,
       files: [{ path: "cstrike/extras.pk3", size: 90, sha256: h("9") }],
     };

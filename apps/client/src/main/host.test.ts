@@ -60,7 +60,7 @@ function setup(overrides: Partial<ClientHostOptions> = {}) {
 }
 
 describe("the client host", () => {
-  it("gives frag16.com's list with when Refresh may fetch again", async () => {
+  it("gives Nostalgia's server list with when Refresh may fetch again", async () => {
     const { host } = setup();
     expect(await host.list(false)).toEqual({ servers: [], generatedAt: 1, refreshAt: 12_345 });
     expect((await host.list(true)).generatedAt).toBe(2);
@@ -216,7 +216,7 @@ describe("a Quake III Arena server", () => {
   });
 
   it("can't be joined when nobody lists it, or when it takes no connections from pages", async () => {
-    await expect(setup(listing()).host.prepare("203.0.113.9:27960")).rejects.toThrow("doesn't list this Quake III");
+    await expect(setup(listing()).host.prepare("203.0.113.9:27960")).rejects.toThrow("doesn't have this Quake III");
     const closed = { ...listed, fingerprints: undefined };
     await expect(setup(listing(closed)).host.prepare("203.0.113.9:27960")).rejects.toThrow("takes no players");
   });

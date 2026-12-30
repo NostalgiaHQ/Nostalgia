@@ -80,7 +80,7 @@ stock vk_outcome(yes, no, voters, bool:over)
 
 // Who a player is across reconnects, for their wait and a kick: the SHA-256 of the secret their browser keeps for this
 // server (`secret`, empty for none; the admin plugin knows web players by the same hash), else their ID, else their
-// name, in lower case. Never their address: web players all come from one, the host's bridge or frag16.com's relay, and
+// name, in lower case. Never their address: web players all come from one, the host's bridge or the site's relay, and
 // a household or a school shares one too.
 stock vk_key(const secret[], const authid[], const name[], key[], len)
 {

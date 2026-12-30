@@ -1,3 +1,3 @@
 // Where the play page serves the map pictures (@nostalgia/protocol/maps) from, beside the page: scripts/build.ts copies
-// them there from frag16.com's folder (apps/site/public/maps).
+// them there from the site's folder (apps/site/public/maps).
 export const PICTURES = "maps";

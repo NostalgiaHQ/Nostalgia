@@ -1,7 +1,7 @@
 /**
  * The page's content security policy: its own files, and the game host's WebTransport endpoint. The engine
  * runs the JavaScript its WebAssembly side modules carry (Emscripten's EM_ASM), so scripts need 'unsafe-eval'; they
- * still come from frag16.com alone.
+ * still come from the site alone.
  */
 export function pagePolicy(): string {
   return [

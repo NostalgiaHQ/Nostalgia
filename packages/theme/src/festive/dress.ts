@@ -1,4 +1,4 @@
-// Dresses Nostalgia's mark for the reader's festive day, in Nostalgia Server's title bar and frag16.com's header: the day's
+// Dresses Nostalgia's mark for the reader's festive day, in Nostalgia Server's title bar and the site's header: the day's
 // mark (marks.ts) in place of the plain one, at the same size so nothing moves; the card that names the day
 // (about.ts), opened by pointing at the mark, by keyboard focus, or by pressing and holding it on a touch screen; and
 // the tab icon. It looks again after each local midnight and when the page is shown again (watch.ts). The card's look

@@ -1,5 +1,5 @@
 // The dev pages' map pictures (the loading screen's and the radar's) and War3FT's race portraits: app/dev/maps serves
-// them from frag16.com's folder, apps/site/public/maps, as Nostalgia Server's play page serves its copies (apps/play
+// them from the site's folder, apps/site/public/maps, as Nostalgia Server's play page serves its copies (apps/play
 // scripts/pictures.ts).
 
 /** Where the dev pages serve the map pictures from. */

@@ -30,7 +30,7 @@ export type Plan = { items: Item[]; bytes: Record<Exclude<Stage, "connect">, { t
 /**
  * The engine modules and the packs that ship with them, from the page's own build instead of the content host. The
  * page's script runs the engine, so the two must come from one build, whichever host serves the game's files: the web
- * play page on frag16.com serves its own, and a server's host may run another release. `base` holds them laid out as
+ * play page on the site serves its own, and a server's host may run another release. `base` holds them laid out as
  * the content protocol's engine/ and files/, so each URL is the one the content host would give, under `base`.
  */
 export type Builds = {

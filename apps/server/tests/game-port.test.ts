@@ -20,7 +20,7 @@ const status: Status = {
 }
 const NONCE = 'abcdefghijklmnopqrstuvwx'
 
-/** One raw HTTP exchange with a TCP port, as frag16.com's check makes it. */
+/** One raw HTTP exchange with a TCP port, as the site's check makes it. */
 function ask(port: number, text: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const socket = net.connect(port, '127.0.0.1')
@@ -70,7 +70,7 @@ const handlers = (): GamePortHandlers => ({
   file: pathname => (pathname === '/maps/de_test.bsp' ? map : undefined)
 })
 
-test("the game port answers frag16.com's status check, and closes the connection", async () => {
+test("the game port answers the site's status check, and closes the connection", async () => {
   const port = await freePort()
   const server = await listenOnGamePort(port, handlers(), '127.0.0.1')
   try {

@@ -1,5 +1,5 @@
 // Renders the pictures of every map the manifest lists (@nostalgia/protocol/maps) from a local game folder, into the
-// folder frag16.com serves them from (the play page's build copies them from there too). It only reads the game
+// folder the site serves them from (the play page's build copies them from there too). It only reads the game
 // folder: no game file is copied anywhere.
 //   npm run map-pictures -- <game folder> [--pack <folder>] [--out <folder>] [--map <name>]...
 // The game folder is the one with cstrike/ and valve/ in it, from a licensed copy of the game. --pack is Nostalgia's map

@@ -212,7 +212,7 @@ async function openWindow(): Promise<void> {
   const contents = win.webContents;
   win.once("ready-to-show", () => win?.show());
   // The window moves between its own pages (the launcher, then the game page for each join); anything else opens in
-  // the browser when it's frag16.com's, or not at all.
+  // the browser when it's the site's, or not at all.
   contents.on("will-navigate", (event, url) => {
     if (url.startsWith(APP_ORIGIN + "/")) return;
     event.preventDefault();

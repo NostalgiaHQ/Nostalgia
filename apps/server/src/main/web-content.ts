@@ -10,7 +10,7 @@ export type Reply =
   | { kind: 'bytes'; data: Uint8Array }
   | { kind: 'missing' }
 
-/** What frag16.com's play page gets from one server: the answer to a path (still URL-encoded) and its query. */
+/** What the site's play page gets from one server: the answer to a path (still URL-encoded) and its query. */
 export type Content = ((path: string, search: string) => Promise<Reply>) & { close(): Promise<void> }
 
 /** Counter-Strike's answers. */

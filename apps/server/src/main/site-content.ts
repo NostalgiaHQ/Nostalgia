@@ -1,4 +1,4 @@
-// What a server tells frag16.com's play page of itself, as plain data, and each game's answers made from it. The Docker
+// What a server tells the site's play page of itself, as plain data, and each game's answers made from it. The Docker
 // image answers in its own process; the desktop app sends the data to its listener's (desktop-play.ts).
 import type { PackSource, Quake3PlayServer } from '../games/quake3/play.ts'
 import { siteContent } from '../games/quake3/site.ts'

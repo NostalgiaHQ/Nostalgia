@@ -54,7 +54,7 @@ export function startVariables(settings: Quake3Settings, root: string, base: str
     ['fs_basepath', folder],
     ['fs_homepath', path.join(root, HOME)],
     ['com_basegame', base],
-    // Never 2, which announces it on ioquake3's public list, also for a listed server: that is for frag16.com only.
+    // Never 2, which announces it on ioquake3's public list, also for a listed server: that is for the site only.
     ['dedicated', '1'],
     ['net_ip', lan ? '0.0.0.0' : '127.0.0.1'],
     ['net_port', String(port)],

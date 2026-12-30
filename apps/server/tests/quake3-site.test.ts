@@ -1,4 +1,4 @@
-// What frag16.com's play page gets from a listed Quake III Arena server over its direct connection.
+// What the site's play page gets from a listed Quake III Arena server over its direct connection.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'

@@ -149,7 +149,7 @@ export const networkOf = (access: string): Network => ({
   listed: access === 'internet'
 })
 
-/** The line under Network about frag16.com's list, while a listed server is online. */
+/** The line under Network about the site's list, while a listed server is online. */
 export function listingView(
   listing: Listing | undefined,
   state: ServerState
@@ -168,7 +168,7 @@ export function accessNote(
   if (access === 'lan') return 'LAN opens the port on all IPv4 interfaces. Use it only on a network you trust.'
   if (access === 'internet') {
     return (
-      `Lists the server on frag16.com${publicList ? ` and ${publicList}` : ''}, and lets anyone join. Players on the internet ` +
+      `Puts the server on Nostalgia's server list${publicList ? ` and ${publicList}` : ''}, and lets anyone join. Players on the internet ` +
       `need UDP port ${port} for gameplay and port ${services} on TCP and UDP for listings, downloads and web play.`
     )
   }

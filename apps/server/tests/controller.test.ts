@@ -160,7 +160,7 @@ async function freePort(): Promise<number> {
   return port
 }
 
-/** A stand-in for frag16.com's registry that lists every server and notes each request's method. */
+/** A stand-in for the site's registry that lists every server and notes each request's method. */
 async function fakeRegistry() {
   const methods: string[] = []
   const server = http.createServer((request, response) => {
@@ -190,7 +190,7 @@ async function until(condition: () => boolean): Promise<void> {
 
 const online = { name: 'Nostalgia Classic', map: 'de_dust2', players: 0, bots: 0, slots: 16 }
 
-test('only a server set to be listed goes on frag16.com, while it is online', async () => {
+test('only a server set to be listed goes on the site, while it is online', async () => {
   const registry = await fakeRegistry()
   const unlisted = host({ registry: registry.url })
   fs.writeFileSync(unlisted.file, JSON.stringify({ ...defaults(), lan: true, listed: false, port: await freePort() }))
@@ -211,7 +211,11 @@ test('only a server set to be listed goes on frag16.com, while it is online', as
     controller.server.update('Online', online)
     await until(() => controller.snapshot().listing?.status === 'listed')
     assert.deepEqual(registry.methods, ['POST'])
-    assert.deepEqual(refreshed.at(-1), { status: 'listed', text: 'Listed on frag16.com' }, 'the window hears of it')
+    assert.deepEqual(
+      refreshed.at(-1),
+      { status: 'listed', text: "On Nostalgia's server list" },
+      'the window hears of it'
+    )
 
     controller.server.update('Offline')
     await until(() => registry.methods.length === 2)
@@ -278,7 +282,7 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
       servicePort: 27023,
       fingerprints: undefined
     })
-    // What frag16.com's play page gets: the game's own answers, not Counter-Strike's folders.
+    // What the site's play page gets: the game's own answers, not Counter-Strike's folders.
     const { play } = attached[0] as { play: () => SiteState }
     const site = play()
     assert.equal(site.game, 'quake3')
@@ -332,7 +336,7 @@ test("an online server gives players' games its maps' files on its game port, at
   try {
     controller.server.update('Online', online)
     await until(() => sent.length > 0)
-    assert.deepEqual(sent, [`sv_downloadurl "http://203.0.113.7:${port}/"`], 'once frag16.com says the address')
+    assert.deepEqual(sent, [`sv_downloadurl "http://203.0.113.7:${port}/"`], 'once the site says the address')
     assert.deepEqual(registry.methods, ['POST'])
     assert.equal(await (await fetch(`http://127.0.0.1:${port}/maps/csgo_mirage.bsp`)).text(), 'mirage')
     assert.equal((await fetch(`http://127.0.0.1:${port}/server.cfg`)).status, 404)
@@ -354,7 +358,7 @@ test("a game port another program holds is reported, and the server isn't listed
     await until(() => controller.snapshot().listing?.status === 'problem')
     const messages = controller.server.logs.map(entry => entry.message)
     assert.ok(messages.includes(`TCP port ${port} is in use, so players' games download maps from the server slowly.`))
-    assert.ok(messages.includes(`TCP port ${port} is in use, so frag16.com can't check this server.`))
+    assert.ok(messages.includes(`TCP port ${port} is in use, so Nostalgia's server list can't check this server.`))
     assert.deepEqual(registry.methods, [])
     assert.deepEqual(sent, [], 'the engine sends the files itself')
   } finally {

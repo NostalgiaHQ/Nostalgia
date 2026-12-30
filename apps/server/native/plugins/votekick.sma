@@ -6,7 +6,7 @@
 //   - the team's other humans vote for 30 seconds with 1 (yes) or 2 (no), the starter counting as yes;
 //   - it passes with 60% of the voters and at least 2 yes: the player is kicked and kept out for 5 minutes.
 // Players are told apart by their browser's secret, else Xash3D's ID, else their name (vk_key), never their address:
-// web players all come from one, the host's bridge or frag16.com's relay.
+// web players all come from one, the host's bridge or the site's relay.
 // Waits and kicks outlive a map change in data/votekick.ini. Each player's state goes to them as StatusValue slots
 // (VK_SLOT_STATE), which only the web HUD reads.
 //

@@ -1,5 +1,5 @@
 // The festive days Nostalgia's logo dresses up for: the days of Thingport's seasonal logo, by the same rules. A date is
-// read on the reader's own calendar, in their own time zone, so frag16.com (static files) decides it in the browser,
+// read on the reader's own calendar, in their own time zone, so the site (static files) decides it in the browser,
 // at run time, and never at build time. Pure: no clock, no DOM; the caller passes the date.
 
 /** In calendar order. */

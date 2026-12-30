@@ -24,7 +24,8 @@ const entry = {
   fingerprints: pins,
 };
 const list = (...servers: object[]) => vi.fn(async () => Response.json({ servers, generatedAt: 1 }));
-const search = (server = address) => new URL(inviteLink("https://frag16.com/play/quake3/", server)).search;
+const search = (server = address) =>
+  new URL(inviteLink("https://nostalgia-games-server.download/play/quake3/", server)).search;
 
 it("finds an invite's server on the list of every game, and asks its host over the direct connection", async () => {
   const get = list({ ...entry, address: "85.12.34.56:27015", game: "cs16", mode: "zombie", edition: undefined }, entry);

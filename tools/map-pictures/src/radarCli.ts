@@ -1,5 +1,5 @@
 // Renders the radar pictures of the stock maps and Nostalgia's map pack (or only the maps named) from local game folders,
-// into the folder frag16.com serves the map pictures from (the play page's build copies them from there too), and
+// into the folder the site serves the map pictures from (the play page's build copies them from there too), and
 // writes where each lies into @nostalgia/protocol/radar's manifest, keeping the maps it didn't render. It only reads the
 // game folders: no game file is copied anywhere.
 //   npm run map-radar -- <game folder> [--pack <folder>]... [--out <folder>] [--map <name>]...

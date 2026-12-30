@@ -1,5 +1,5 @@
-// The Servers screen's list: frag16.com's servers of every game with what each says now over UDP (its name, map, players and ping),
-// and the pinned ones on top, those frag16.com doesn't list now included. Pinned first, then by ping: servers that
+// The Servers screen's list: the site's servers of every game with what each says now over UDP (its name, map, players and ping),
+// and the pinned ones on top, those the site doesn't list now included. Pinned first, then by ping: servers that
 // answered before those that didn't or haven't yet, then most people, then by name.
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 import { GAMES, MODES } from "../../../../site/src/lib/servers";
@@ -20,7 +20,7 @@ export type ServerRow = {
   /** The round trip of its answer, in milliseconds; null when it didn't answer, undefined before it was asked. */
   ping: number | null | undefined;
   pinned: boolean;
-  /** frag16.com lists it now. */
+  /** The site lists it now. */
   listed: boolean;
 };
 

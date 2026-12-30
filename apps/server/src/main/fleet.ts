@@ -33,7 +33,7 @@ import type { FullGameIntake, GameDriver, Log } from '../games/driver.ts'
 import { steamAccount, steamCode, type SteamDownload } from './steam-download.ts'
 import { createUpdates } from './updates.ts'
 
-/** The most servers one host runs: as many as frag16.com lists from one address. */
+/** The most servers one host runs: as many as the site lists from one address. */
 export const MAX_SERVERS = 8
 /** The list of servers, by id, in the order the page shows them, and which of them are running. */
 export const LIST_FILE = 'servers.json'

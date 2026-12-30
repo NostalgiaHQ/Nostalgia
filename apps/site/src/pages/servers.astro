@@ -1,5 +1,5 @@
 ---
-// The internet servers that frag16.com checks, like the game's own server browser, in a block for each game
+// The internet servers that the site checks, like the game's own server browser, in a block for each game
 // (design/site-games.html, C). The Worker writes the servers into the page (apps/registry/src/pages.ts); the page's script then takes
 // over from /api/servers and keeps them fresh.
 // Each row ends with Play (design/site-play-downloads.html, 1A).
@@ -154,7 +154,7 @@ const headings: Record<SortKey, string> = { name: "Server", mode: "Mode", map: "
       <div class="panel-body prose">
         <p>
           In Nostalgia Game Server choose <b>General › Who can join › Internet, listed publicly</b> (Docker lists by
-          default), and forward the game port on UDP and <b>27023 on TCP and UDP</b>. It shows up here once frag16.com reaches it.
+          default), and forward the game port on UDP and <b>27023 on TCP and UDP</b>. It shows up here once the list's check reaches it.
           <a href="/docs/listing/">How listing works</a>.
         </p>
       </div>

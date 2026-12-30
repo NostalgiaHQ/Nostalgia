@@ -1,10 +1,10 @@
 #!/bin/sh
-# Nostalgia Game Server, quick install:   curl -fsSL https://frag16.com/install.sh | sh
+# Nostalgia Game Server, quick install:   curl -fsSL https://nostalgia-games-server.download/install.sh | sh
 #
-# Installs into ./nostalgia, or pass a directory: curl -fsSL https://frag16.com/install.sh | sh -s -- ~/nostalgia
-# The control page on another port than 8080:  curl -fsSL https://frag16.com/install.sh | NOSTALGIA_PORT=8081 sh
+# Installs into ./nostalgia, or pass a directory: curl -fsSL https://nostalgia-games-server.download/install.sh | sh -s -- ~/nostalgia
+# The control page on another port than 8080:  curl -fsSL https://nostalgia-games-server.download/install.sh | NOSTALGIA_PORT=8081 sh
 #
-# Writes the compose.yaml from https://frag16.com/host/#docker into that directory and starts it with Docker Compose:
+# Writes the compose.yaml from https://nostalgia-games-server.download/host/#docker into that directory and starts it with Docker Compose:
 # one container with up to 8 game servers, the control page and the browser play page. Nothing else changes.
 set -eu
 
@@ -82,8 +82,8 @@ EOF
 
   printf '\nNostalgia Server is running. Open the control page at http://localhost:%s/\n' "$port"
   printf '%s\n' "(or this machine's address from another device). On the first run it offers to download the game data."
-  printf 'Keep port %s private: anyone who can open it controls your servers. https://frag16.com/host/#private\n' "$port"
-  printf '%s\n' "To list a server on frag16.com, forward UDP 27015 and both TCP and UDP 27023. https://frag16.com/host/#public"
+  printf 'Keep port %s private: anyone who can open it controls your servers. https://nostalgia-games-server.download/host/#private\n' "$port"
+  printf '%s\n' "To put a server on Nostalgia's server list, forward UDP 27015 and both TCP and UDP 27023. https://nostalgia-games-server.download/host/#public"
   printf 'Installed in: %s\n' "$PWD"
   printf '%s\n' "Update later with: docker compose pull && docker compose up -d (in that directory)"
   printf '%s\n' "Logs: docker compose logs -f"

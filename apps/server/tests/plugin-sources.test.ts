@@ -45,7 +45,7 @@ test('the build fetches code only from our copies', () => {
     for (const [url] of code.matchAll(/https?:\/\/[^'"\s]+/g))
       assert.match(
         url,
-        /^https:\/\/(github\.com\/TautvydasDerzinskas|downloads\.frag16\.com)\//,
+        /^https:\/\/(github\.com\/TautvydasDerzinskas|downloads\.nostalgia-games-server\.download)\//,
         `${name} fetches ${url}`
       )
   }

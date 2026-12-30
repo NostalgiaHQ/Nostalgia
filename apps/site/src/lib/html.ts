@@ -1,4 +1,4 @@
-// HTML as text, for the parts of a page that both the browser and frag16.com's Worker write. Server names and maps come
+// HTML as text, for the parts of a page that both the browser and the site's Worker write. Server names and maps come
 // from whoever hosts them, so everything put into `markup` is escaped, unless it is HTML that `markup` made.
 const made = Symbol("html");
 

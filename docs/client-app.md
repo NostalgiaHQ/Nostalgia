@@ -1,6 +1,6 @@
 # Nostalgia game client
 
-Nostalgia's game client plays every server listed on [frag16.com](https://frag16.com/servers/): Counter-Strike 1.6 and
+Nostalgia's game client plays every server listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/): Counter-Strike 1.6 and
 Half-Life Deathmatch, each with Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows,
 macOS and Linux: free, with no account, and it reaches each server directly.
 
@@ -10,7 +10,7 @@ macOS and Linux: free, with no account, and it reaches each server directly.
   <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-linux-x64.AppImage"><img src="assets/readme/download-client-linux.png" width="196" alt="Download Nostalgia's game client for Linux (x64 AppImage)"></a>
 </p>
 
-Rather not install anything? On [frag16.com's list](https://frag16.com/servers/), **Play › Play on web** plays a server
+Rather not install anything? On [Nostalgia's server list](https://nostalgia-games-server.download/servers/), **Play › Play on web** plays a server
 in the browser.
 
 <table>
@@ -23,7 +23,7 @@ in the browser.
 
 ## Install it
 
-Download it for your system above, from [frag16.com](https://frag16.com/downloads/), or from the
+Download it for your system above, from [nostalgia-games-server.download](https://nostalgia-games-server.download/downloads/), or from the
 [releases page](https://github.com/NostalgiaHQ/Nostalgia/releases/latest), where it comes with each release of
 Nostalgia Server. The installers aren't signed, so the first time:
 
@@ -57,16 +57,16 @@ pencil edits a profile, and **Add profile** makes another.
 
 ## Servers
 
-The list is frag16.com's, with all three games in it and each server's ping and players asked from the server itself. The
+The list is Nostalgia's, with all three games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
-the dock below. **Pin** keeps a server at the top, even when frag16.com no longer lists it. Press **Join**, or
+the dock below. **Pin** keeps a server at the top, even when it leaves the list. Press **Join**, or
 <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and
 maps), so the game loads everything from your computer. The game opens in full screen, and **Leave server** in its Esc
 menu brings the list back.
 
-## Open a server from frag16.com
+## Open a server from the site
 
-On [frag16.com's list](https://frag16.com/servers/), **Play › Play on downloaded client** opens a `nostalgia://` link with
+On [Nostalgia's server list](https://nostalgia-games-server.download/servers/), **Play › Play on downloaded client** opens a `nostalgia://` link with
 the server's address and port, `nostalgia://203.0.113.7:27015` for example. Your browser may ask first whether to open
 Nostalgia. The client opens on **Who's playing?** with the server named, and **Next** joins it. A link that comes during a
 match asks before it leaves the match.
@@ -91,5 +91,5 @@ them, and your profiles with them.
 ## More
 
 - [Features](FEATURES.md#nostalgias-game-client): what the client and Nostalgia's HUD do.
-- [frag16.com's docs](https://frag16.com/docs/client/): the same guide on the site, and how to join a server.
+- [The site's docs](https://nostalgia-games-server.download/docs/client/): the same guide on the site, and how to join a server.
 - [apps/client/README.md](../apps/client/README.md): how it works, in detail.
