@@ -238,7 +238,7 @@ test('AMX Mod X runtime checks pass in a headless server', { skip, timeout: TIME
     ).filter(Boolean)
     fs.writeFileSync(
       config,
-      [...head, '[de_dust2]', '100 200 300 0 90 0 256 128', '-50 20 64.5 0 180 0 128 128', ''].join('\n')
+      [...head, '[de_dust2]', '100 200 300 0 90 0 256 128', '-50 20 64.5 0 180 0 128 128 181', ''].join('\n')
     )
     const suffix = libraryNames()?.moduleSuffix ?? '_amxx.dylib'
     const modules = fs.readdirSync(BUNDLE).filter(file => file.endsWith(suffix))

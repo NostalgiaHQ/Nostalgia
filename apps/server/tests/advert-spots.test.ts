@@ -46,7 +46,9 @@ test('a spot line reads its eight numbers', () => {
 test('lines that are not spots are rejected, with the line in the message', () => {
   for (const line of [
     '1 2 3 0 90 0 256',
-    '1 2 3 0 90 0 256 128 1',
+    '1 2 3 0 90 0 256 128 1 1',
+    '1 2 3 0 90 0 256 128 0',
+    '1 2 3 0 90 0 256 128 256',
     '1 2 3 0 90 0 0 128',
     '1 2 3 0 90 0 256 4097',
     '1 2 3 0 400 0 256 128',
@@ -60,6 +62,14 @@ test('lines that are not spots are rejected, with the line in the message', () =
   assert.throws(() => parseSpots('1 2 3 0 90 0 256 128'), /Line 1: a spot comes before any \[map\]/)
   assert.throws(() => parseSpots('[de_dust2]\n1 2 3 0 90 0 256'), /Line 2: a spot has 8 numbers/)
   assert.throws(() => parseSpots('[../etc]\n'), /not a map name/)
+})
+
+test('a ninth number is how bright the picture is, and is written back only where there is one', () => {
+  const [lit, plain] = ['1 2 3 0 90 0 256 128 181', '1 2 3 0 90 0 256 128']
+  assert.equal(parseSpot(lit).light, 181)
+  assert.equal('light' in parseSpot(plain), false)
+  assert.equal(spotLine(parseSpot(lit)), lit)
+  assert.equal(spotLine(parseSpot(plain)), plain)
 })
 
 test('sections are read in lower case, comments and blank lines are skipped, and a repeated section is joined', () => {
@@ -139,6 +149,12 @@ test('the checked-in spots stand upright, have the shape of the poster, and are 
     }
     const [a, b] = spots
     if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 700, `${map}: two spots side by side`)
+  }
+})
+
+test('the checked-in spots say how bright their wall is, but for the two on de_dust2, which the engine lights well', () => {
+  for (const [map, spots] of checkedIn()) {
+    for (const { light } of spots) assert.equal(light === undefined, map === 'de_dust2', map)
   }
 })
 

@@ -54,11 +54,12 @@ image (the same server with a web page, published to GHCR by CI).
 
 #### Placing advertisements
 
-The advertisement plugin hangs its picture at the spots in `apps/server/native/adverts/spots.ini`: one on a map, two on a
-large one. `tools/map-pictures/src/adverts` works out good ones from a map file (`choose()`): plain upright walls over
+The advertisement plugin hangs its picture at the spots in `apps/server/native/adverts/spots.ini`: one on a map, two on
+a large one. `tools/map-pictures/src/adverts` works out good ones from a map file (`choose()`): plain upright walls over
 everyone's reach, seen from many of the places players get to, over a door or in the middle of a wall where it can. It
-can't tell a window or a sign painted into a wall's texture, so look at each one (`look()` draws it from a player's eyes)
-before it goes in the file. `apps/server/tests/advert-spots.test.ts` names the maps that have none.
+can't tell a window or a sign painted into a wall's texture, so look at each one (`look()` draws it from a player's
+eyes) before it goes in the file, and give it its wall's light (`wallLight()`) as the ninth number.
+`apps/server/tests/advert-spots.test.ts` names the maps that have none.
 
 You can also place them in the game, with a development-only editor (`nostalgia_advert_editor.sma`), which is never in
 the plugin catalog: it loads only when the server starts with `NOSTALGIA_ADVERT_EDITOR=1`, and then it also turns the

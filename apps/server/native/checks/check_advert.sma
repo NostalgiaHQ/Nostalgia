@@ -11,6 +11,7 @@ public plugin_init()
 {
 	register_plugin("Check: advertisement", "1.0", "Nostalgia Server")
 	check_expect("advert reads a spot line")
+	check_expect("advert reads and writes a spot's light")
 	check_expect("advert rejects lines that are not spots")
 	check_expect("advert reads sections and the sprite size")
 	check_expect("advert fits the picture in its frame")
@@ -19,7 +20,7 @@ public plugin_init()
 	check_expect("advert plugin runs")
 	check_expect("advert makes an entity for each spot of the map")
 	check_expect("advert entities show the sprite at the spots, to players in front")
-	check_expect("advert entities are solid, so the engine lights them like their surroundings")
+	check_expect("advert entities are lit by the engine, or as bright as their spot says")
 	check_expect("advert entities fit the sprite in the frame")
 }
 
@@ -59,14 +60,26 @@ public plugin_cfg()
 	new bool:read = ad_parse_spot("-1024 512 128.5  0 90 0  256 128", spot)
 	check_int("advert reads a spot line", read && spot[AD_X] == -1024.0 && spot[AD_Y] == 512.0 && spot[AD_Z] == 128.5 && spot[AD_YAW] == 90.0 && spot[AD_WIDTH] == 256.0 && spot[AD_HEIGHT] == 128.0, true)
 
+	// A ninth number is the light, and the editor writes it back.
+	new line[128], lit = 0
+	if (read && spot[AD_LIGHT] == AD_LIT) lit |= 1
+	ad_spot_text(spot, line, charsmax(line))
+	if (ad_parse_spot(line, spot) && spot[AD_LIGHT] == AD_LIT) lit |= 2
+	if (ad_parse_spot("-1024 512 128.5  0 90 0  256 128  181", spot) && spot[AD_LIGHT] == 181.0) lit |= 4
+	ad_spot_text(spot, line, charsmax(line))
+	if (ad_parse_spot(line, spot) && spot[AD_LIGHT] == 181.0 && spot[AD_HEIGHT] == 128.0) lit |= 8
+	check_int("advert reads and writes a spot's light", lit, 15)
+
 	new bad = 0
 	if (ad_parse_spot("1 2 3 0 90 0 256", spot)) bad |= 1
-	if (ad_parse_spot("1 2 3 0 90 0 256 128 5", spot)) bad |= 2
+	if (ad_parse_spot("1 2 3 0 90 0 256 128 200 5", spot)) bad |= 2
 	if (ad_parse_spot("1 2 3 0 90 0 256 0", spot)) bad |= 4
 	if (ad_parse_spot("1 2 3 0 90 0 256 5000", spot)) bad |= 8
 	if (ad_parse_spot("a 2 3 0 90 0 256 128", spot)) bad |= 16
 	if (ad_parse_spot("[de_dust2]", spot)) bad |= 32
 	if (ad_parse_spot("sprite sprites/nostalgia_ad_00000000.spr", spot)) bad |= 64
+	if (ad_parse_spot("1 2 3 0 90 0 256 128 0", spot)) bad |= 128
+	if (ad_parse_spot("1 2 3 0 90 0 256 128 256", spot)) bad |= 256
 	check_int("advert rejects lines that are not spots", bad, 0)
 
 	new width, height, sizes = 0
@@ -125,7 +138,7 @@ public plugin_cfg()
 	check_int("advert makes an entity for each spot of the map", count, 2)
 	if (count != 2) {
 		check_fail("advert entities show the sprite at the spots, to players in front", "%d entities", count)
-		check_fail("advert entities are solid, so the engine lights them like their surroundings", "%d entities", count)
+		check_fail("advert entities are lit by the engine, or as bright as their spot says", "%d entities", count)
 		check_fail("advert entities fit the sprite in the frame", "%d entities", count)
 		return
 	}
@@ -135,9 +148,14 @@ public plugin_cfg()
 	new bool:sprite = !strncmp(model, "sprites/nostalgia_ad_", 21)
 	pev(ents[0], pev_origin, origin)
 	pev(ents[0], pev_angles, angles)
-	new Float:solid
+	// The first spot has no light, so the engine lights it; the second says 181.
+	new Float:solid, Float:color[3], bright = 0
 	pev(ents[0], pev_renderamt, solid)
-	check_int("advert entities are solid, so the engine lights them like their surroundings", floatround(solid), 255)
+	if (solid == 255.0 && pev(ents[0], pev_rendermode) == kRenderNormal) bright |= 1
+	pev(ents[1], pev_renderamt, solid)
+	pev(ents[1], pev_rendercolor, color)
+	if (solid == 255.0 && pev(ents[1], pev_rendermode) == kRenderTransColor && color[0] == 181.0 && color[1] == 181.0 && color[2] == 181.0) bright |= 2
+	check_int("advert entities are lit by the engine, or as bright as their spot says", bright, 3)
 	if (sprite && pev(ents[0], pev_rendermode) == kRenderNormal && floatabs(origin[0] - 100.0) < 0.01 && floatabs(origin[1] - 201.0) < 0.01 && floatabs(origin[2] - 300.0) < 0.01 && angles[1] == 270.0) shown |= 1
 	pev(ents[1], pev_origin, origin)
 	pev(ents[1], pev_angles, angles)

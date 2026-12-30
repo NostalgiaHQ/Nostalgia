@@ -5,7 +5,8 @@
 //   -1024 512 128.5  0 90 0  256 128
 //
 // A line is `x y z  pitch yaw roll  width height`: the centre of the frame on the wall, the angles it faces out
-// along, and its size in game units.
+// along, and its size in game units. A ninth number says how bright the picture is drawn, 1 to 255: as bright as the wall
+// it hangs on. Without it the engine lights the picture like the floor under it, which is often far darker.
 
 export type Spot = {
   x: number
@@ -16,6 +17,7 @@ export type Spot = {
   roll: number
   width: number
   height: number
+  light?: number
 }
 
 export type SpotsByMap = Map<string, Spot[]>
@@ -26,6 +28,7 @@ export const spotFields = ['x', 'y', 'z', 'pitch', 'yaw', 'roll', 'width', 'heig
 export const MAX_COORDINATE = 32768
 export const MAX_SIZE = 4096
 export const MIN_SIZE = 1
+export const MAX_LIGHT = 255
 
 const MAP_NAME = /^[A-Za-z0-9_-]{1,63}$/
 const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)$/
@@ -49,17 +52,21 @@ export function spotProblem(spot: Spot): string | null {
   for (const field of ['width', 'height'] as const) {
     if (spot[field] < MIN_SIZE || spot[field] > MAX_SIZE) return `${field} must be from ${MIN_SIZE} to ${MAX_SIZE}`
   }
+  if (spot.light !== undefined && !(spot.light >= 1 && spot.light <= MAX_LIGHT))
+    return `light must be from 1 to ${MAX_LIGHT}`
   return null
 }
 
 /** One spot line's spot, or an error naming the problem. Throws {@link SpotsError}. */
 export function parseSpot(line: string): Spot {
   const words = line.trim().split(/\s+/)
-  if (words.length !== spotFields.length) {
-    throw new SpotsError(`a spot has ${spotFields.length} numbers (${spotFields.join(' ')}), not ${words.length}`)
+  if (words.length !== spotFields.length && words.length !== spotFields.length + 1) {
+    throw new SpotsError(
+      `a spot has ${spotFields.length} numbers (${spotFields.join(' ')}), and may have its light, not ${words.length}`
+    )
   }
   if (words.some(word => !NUMBER.test(word))) throw new SpotsError('a spot holds only plain numbers')
-  const [x, y, z, pitch, yaw, roll, width, height] = words.map(Number) as [
+  const [x, y, z, pitch, yaw, roll, width, height, light] = words.map(Number) as [
     number,
     number,
     number,
@@ -67,9 +74,10 @@ export function parseSpot(line: string): Spot {
     number,
     number,
     number,
-    number
+    number,
+    number?
   ]
-  const spot = { x, y, z, pitch, yaw, roll, width, height }
+  const spot: Spot = { x, y, z, pitch, yaw, roll, width, height, ...(light === undefined ? {} : { light }) }
   const problem = spotProblem(spot)
   if (problem) throw new SpotsError(problem)
   return spot
@@ -105,7 +113,8 @@ export function parseSpots(text: string): SpotsByMap {
 /** A number as short as it can be while reading back to the same value at two decimals. */
 const format = (value: number): string => String(Math.round(value * 100) / 100 + 0)
 
-export const spotLine = (spot: Spot): string => spotFields.map(field => format(spot[field])).join(' ')
+export const spotLine = (spot: Spot): string =>
+  [...spotFields.map(field => spot[field]), ...(spot.light === undefined ? [] : [spot.light])].map(format).join(' ')
 
 /** Spots in a fixed order: by position, so a file written twice from the same spots is the same file. */
 export function sortSpots(spots: readonly Spot[]): Spot[] {
