@@ -11,7 +11,7 @@ import { channels, fleetChannels } from '../shared/types.ts'
 import * as amxx from '../games/goldsrc/amxx.ts'
 import type { Controller } from './controller.ts'
 import { createFleet, type FleetInstance } from './fleet.ts'
-import { createGameFolders } from './game-folders.ts'
+import { CHOSEN_GAMES, createGameFolders } from './game-folders.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'
 import { PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createServices, servicesPort } from './services.ts'
@@ -127,7 +127,7 @@ function configure() {
     data,
     folder: folders.of,
     choose: {
-      games: ['cs16', 'hldm'],
+      games: CHOSEN_GAMES,
       ask: async game => {
         const { filePaths } = await dialog.showOpenDialog(win, {
           title: `Choose ${GAMES[game].files.own}`,

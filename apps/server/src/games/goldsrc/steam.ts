@@ -3,6 +3,7 @@
 // never into the image.
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process'
 import fs from 'node:fs'
+import path from 'node:path'
 import type { LogLevel, Progress } from '../../shared/types.ts'
 import { readLines } from '../../main/console.ts'
 import type { Mod } from './query.ts'
@@ -91,6 +92,16 @@ function run(
   })
 }
 
+/**
+ * The mods SteamCMD's own record in `folder` names. It keeps one set for app 90 in a folder, so asking for another mod
+ * there could take the first one's files away.
+ */
+export function steamMods(folder: string): string[] {
+  const file = path.join(folder, 'steamapps', 'appmanifest_90.acf')
+  if (!fs.existsSync(file)) return []
+  return [...fs.readFileSync(file, 'utf8').matchAll(/"mod"\s+"([^"]+)"/g)].map(match => match[1] ?? '')
+}
+
 /** What a host without SteamCMD is told when asked to download the game data. */
 export const noSteam = ({ holds }: SteamGame): string =>
   `This Nostalgia Server cannot download game data. Choose a folder that holds ${holds}.`
@@ -110,6 +121,11 @@ export async function steamDownload(
   attempts = 5
 ): Promise<void> {
   if (!folder) throw Error('Choose a game folder first.')
+  const other = steamMods(folder).find(mod => mod !== game.mod)
+  if (other)
+    throw Error(
+      `${folder} holds a Steam download of another game (${other}). Give ${game.name} a folder of its own, so that neither loses its files.`
+    )
   fs.mkdirSync(folder, { recursive: true })
   log(`Downloading ${game.brings} from Steam into ${folder} (${game.size}).`)
   for (let attempt = 1; attempt <= attempts; attempt++) {

@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { downloadGame } from '../src/games/cs16/steam.ts'
-import { steamArgs, steamProgress } from '../src/games/goldsrc/steam.ts'
+import { steamArgs, steamMods, steamProgress } from '../src/games/goldsrc/steam.ts'
 import type { Progress } from '../src/shared/types.ts'
 
 /**
@@ -144,4 +144,29 @@ test('stopping a download ends SteamCMD and runs it no more', async t => {
   await assert.rejects(download, /Game data download stopped/)
   assert.equal(steam.runs(), 1)
   assert.equal(progress.at(-1), null)
+})
+
+test("a download leaves a folder alone that holds another game's from Steam", async t => {
+  const steam = fakeSteam(t, 1)
+  // As SteamCMD writes it, cut to the parts around the mod.
+  const record = (mod: string) =>
+    `"AppState"\n{\n\t"appid"\t\t"90"\n\t"UserConfig"\n\t{\n\t\t"mod"\t\t"${mod}"\n\t}\n\t"MountedConfig"\n\t{\n\t\t"mod"\t\t"${mod}"\n\t}\n}\n`
+  const file = path.join(steam.folder, 'steamapps', 'appmanifest_90.acf')
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const download = () =>
+    downloadGame(
+      steam.command,
+      steam.folder,
+      () => {},
+      new AbortController().signal,
+      () => {}
+    )
+  assert.deepEqual(steamMods(steam.folder), [])
+  fs.writeFileSync(file, record('dod'))
+  await assert.rejects(download(), /holds a Steam download of another game \(dod\)/)
+  assert.throws(() => steam.runs(), /ENOENT/, 'SteamCMD never ran')
+  // Its own unfinished download carries on.
+  fs.writeFileSync(file, record('cstrike'))
+  await download()
+  assert.equal(steam.runs(), 1)
 })

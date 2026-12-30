@@ -23,24 +23,22 @@ import { createFleet, serverPaths } from '../main/fleet.ts'
 import { SKIES } from '../../../../packages/content/src/skies.ts'
 import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubReleases.ts'
 import { hasGameData } from '../games/cs16/game-folder.ts'
-import { filesOf, type GameId } from '../shared/games.ts'
+import type { GameId } from '../shared/games.ts'
 import { PACK_FILES, PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createQuake3Play, playServer as quake3PlayServer } from '../games/quake3/play.ts'
 import { editionPlayed } from '../games/quake3/run.ts'
+import { volumeFolder } from '../main/game-folders.ts'
 import { driverOf } from '../main/games.ts'
 import { createServices, servicesPort } from '../main/services.ts'
 import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
 import { createWebServer } from './http.ts'
-import { loadPlay, type PlayHost, playServer } from './play.ts'
+import { loadPlay, playFolders, type PlayHost, playServer } from './play.ts'
 import { imageEngine, seedEngine } from './seed.ts'
 
 const data = process.env.NOSTALGIA_DATA ?? '/data'
 const admin = createAdminLock(data)
-/** Counter-Strike's files are where a volume from before Nostalgia Server ran other games has them. */
-const game = path.join(data, 'game')
-/** Each game's own files in the volume: a folder named after any other game, unless it reads Counter-Strike's. */
-const folder = (id: GameId): string => (filesOf(id) === 'cs16' ? game : path.join(data, id))
+const folder = (id: GameId): string => volumeFolder(data, id)
 const seed = process.env.NOSTALGIA_ENGINE ?? '/opt/nostalgia-game-server/engine-v1'
 const quake3Seed = process.env.NOSTALGIA_QUAKE3_SEED ?? '/opt/nostalgia-game-server/quake3-engine-v1'
 const port = Number(process.env.NOSTALGIA_WEB_PORT ?? 8080)
@@ -94,15 +92,16 @@ const fleet = createFleet({
 })
 
 /** A GoldSrc game's play page: the game client apps/play builds, where the image has it. */
-function goldSrcPlay(id: number, controller: Controller, folder: string | null): PlayHost | undefined {
-  const mod = driverOf(controller.settings().game).mod ?? 'cstrike'
+function goldSrcPlay(id: number, controller: Controller, pack: string | null): PlayHost | undefined {
+  const { game, folder } = controller.settings()
   return loadPlay({
-    dir: path.join(__dirname, 'play'),
-    mod,
-    game,
-    server: path.join(serverPaths(data, id).root, mod),
-    // The map pack is Counter-Strike's.
-    ...(folder && mod === 'cstrike' ? { pack: path.join(folder, PACK_FILES) } : {}),
+    ...playFolders({
+      dir: path.join(__dirname, 'play'),
+      mod: driverOf(game).mod ?? 'cstrike',
+      folder,
+      root: serverPaths(data, id).root,
+      packFiles: pack && path.join(pack, PACK_FILES)
+    }),
     skies: path.join(__dirname, 'direct', SKIES),
     running: () => playServer(controller.snapshot())
   })
@@ -169,7 +168,7 @@ server.listen(port, () =>
 )
 // The servers that were running when the container stopped start again, before a download that would hold them back.
 void fleet.resume()
-if (process.env.NOSTALGIA_GAME_DATA === 'steam' && !hasGameData(game)) {
+if (process.env.NOSTALGIA_GAME_DATA === 'steam' && !hasGameData(folder('cs16'))) {
   // A failed download is in the log already; the page offers it again.
   void Promise.resolve(fleet.handlers.downloadGame({ game: 'cs16' })).catch(() => {})
 }

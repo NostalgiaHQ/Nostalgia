@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { filesOf } from '../src/shared/games.ts'
+import { volumeFolder } from '../src/main/game-folders.ts'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -426,7 +426,7 @@ test("Half-Life's files come with Counter-Strike's: one download, which the serv
   let downloads = 0
   const instance = createFleet({
     data,
-    folder: id => (filesOf(id) === 'cs16' ? game : path.join(data, id)),
+    folder: id => volumeFolder(data, id),
     webPort: 8080,
     steam: ['steamcmd'],
     host: { bundle: null, hasTray: false },
