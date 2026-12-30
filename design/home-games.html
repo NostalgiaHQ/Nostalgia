@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · the home page's three games</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17181c;color:#fafafa;font:16px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:clamp(20px,4vw,48px) 20px 80px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:620;margin:0}
+main>p,.opt>p{color:#c9c9d1;max-width:72ch;margin:10px 0 0}
+.opt{margin-top:64px;scroll-margin-top:72px}.opt>h2{font-size:26px;font-weight:620;letter-spacing:-.01em;margin:0}
+.bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;margin-top:18px;background:#17181c}
+.bar a,.bar button{font:500 15px/40px var(--ui);padding:0 15px;border:0;border-radius:12px;background:#ffffff17;color:#fafafa;cursor:pointer;text-decoration:none}
+.bar :is(a,button):hover{background:#ffffff2b}.bar button[aria-pressed=true]{background:#fafafa;color:#17181c}.bar .sp{margin-left:auto}
+.bar :focus-visible{outline:2px solid #ffd046;outline-offset:2px}
+
+/* The site's page around the section, in its own light and dark colours. */
+.page{--bg:#ebebed;--text:#18181b;--muted:#55555e;--sheet:#fff;--line:#00000017;--hover:#0000000d;--cs:#8a5c00;--q3:#b8321a;--hl:#9c5f00;container-type:inline-size;margin:22px auto 0;background:var(--bg);color:var(--text);border-radius:16px;overflow:hidden;color-scheme:light}
+.dark .page{--bg:#131316;--text:#fafafa;--muted:#b4b4bd;--sheet:#1e1e22;--line:#ffffff1c;--hover:#ffffff12;--cs:#e8b64c;--q3:#ff8a66;--hl:#ffa81f;color-scheme:dark;box-shadow:0 0 0 1px #ffffff1f}
+.phone .page{width:390px}
+.in{padding:44px 50px 52px}
+.in h2{margin:0;font-size:36px;line-height:1.12;letter-spacing:-.03em;font-weight:660}
+.lead{margin:10px 0 0;max-width:42em;color:var(--muted);font-size:17.5px}
+.page a{color:inherit;text-decoration:none}.page :is(a,button):focus-visible{outline:3px solid var(--c,#8a5c00);outline-offset:3px}
+.page img,.page svg{display:block}.mark{width:44px;height:44px;flex:none}
+.cs16{--c:var(--cs)}.quake3{--c:var(--q3)}.hldm{--c:var(--hl)}
+ul{list-style:none;margin:0;padding:0}
+.more{color:var(--c)!important;font-weight:600;font-size:15.5px}.more:hover{text-decoration:underline}
+
+/* A: a row for each game, its name beside its modes. */
+.a-row{display:grid;grid-template-columns:212px minmax(0,1fr);gap:28px;padding:26px 0;border-top:1px solid var(--line)}
+.a-row:first-of-type{margin-top:28px}.a-row:last-child{padding-bottom:0}
+.a-game{display:grid;align-content:start;gap:8px}.a-game h3{margin:6px 0 0;font-size:25px;line-height:1.12;letter-spacing:-.02em;font-weight:660}
+.a-game p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.45}
+.a-modes{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.a-modes a{position:relative;display:flex;align-items:end;height:264px;border-radius:16px;overflow:hidden;color:#fff;background:#111;isolation:isolate}
+.a-modes img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--at,50%);transition:scale .5s}
+.a-modes a:hover img{scale:1.05}.a-modes a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 22%,#000000b8 62%,#000000e6)}
+.a-modes span{display:grid;gap:3px;padding:14px;font-size:13.5px;line-height:1.36;color:#e6e6ea}.a-modes b{font-size:17px;line-height:1.2;color:#fff;font-weight:640}
+
+/* B: three cards side by side, the modes as a list under the game's picture. */
+.b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.b-card{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--sheet);box-shadow:0 0 0 1px var(--line)}
+.b-top{position:relative;height:232px;flex:none;color:#fff;background:#111;isolation:isolate}
+.b-top img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;transition:opacity .35s}.b-top img.on{opacity:1}
+.b-top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 30%,#000000d9)}
+.b-top div{position:absolute;inset:auto 20px 18px;display:flex;gap:14px;align-items:center}.b-top h3{margin:0;font-size:25px;line-height:1.1;letter-spacing:-.02em;font-weight:660}.b-top small{display:block;margin-top:3px;font-size:15px;color:#e6e6ea}
+.b-list{flex:1;display:grid;grid-auto-rows:1fr;padding:8px}
+.b-list a{min-height:70px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;align-items:center;height:100%;padding:9px 12px;border-radius:14px}
+.b-list a:is(:hover,:focus-visible){background:var(--hover)}.b-list a:focus-visible{outline-offset:-3px}
+.b-list img{width:52px;height:52px;border-radius:12px;object-fit:cover;object-position:var(--at,50%)}.b-list span{display:grid;gap:1px;color:var(--muted);font-size:14.5px;line-height:1.36}.b-list b{color:var(--text);font-size:16.5px;font-weight:640}
+.b-card>.more{margin:0 20px;padding:15px 0 17px;border-top:1px solid var(--line)}
+
+/* C: one game at a time, chosen above a large picture. */
+.c-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px}
+.c-tabs button{display:flex;align-items:center;gap:14px;padding:12px 16px;border:0;border-radius:18px;background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.c-tabs button:hover{background:var(--hover)}.c-tabs [aria-selected=true]{background:var(--sheet);box-shadow:inset 0 0 0 2px var(--c)}
+.c-tabs b{display:block;font-size:18.5px;line-height:1.2;font-weight:650;letter-spacing:-.01em}.c-tabs small{font-size:14.5px;color:var(--muted)}
+.c-stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;height:520px;margin-top:14px;padding:26px;border-radius:24px;overflow:hidden;color:#fff;background:#111;isolation:isolate}
+.c-stage>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 30%}.c-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 20%,#000000a6 58%,#000000e0)}
+.c-say small{font-size:15.5px;color:#e6e6ea}.c-say h3{margin:2px 0 4px;font-size:38px;line-height:1.08;letter-spacing:-.025em;font-weight:660}.c-say p{margin:0;font-size:17px;max-width:44em;color:#f0f0f3}
+.c-say a{display:inline-block;margin-top:14px;padding:0 18px;border-radius:14px;background:#fff;color:#18181b;font-weight:600;line-height:42px;font-size:15.5px}
+.c-modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.c-modes button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;width:100%;height:100%;padding:8px;border:0;border-radius:16px;background:#1b1b1fd9;box-shadow:inset 0 0 0 1px #ffffff26;color:#fff;font:600 15px/1.2 var(--ui);text-align:left;cursor:pointer}
+.c-modes button:hover{background:#34343bd9}.c-modes [aria-pressed=true]{background:#fff;color:#18181b}.c-modes img{width:48px;height:48px;border-radius:11px;object-fit:cover}
+
+@container (max-width:900px){
+.in{padding:30px 18px 34px}.in h2{font-size:29px}.lead{font-size:16.5px}
+.a-row{grid-template-columns:minmax(0,1fr);gap:16px}.a-game{grid-template-columns:44px minmax(0,1fr);gap:4px 14px;align-items:center}.a-game h3{margin:0;font-size:23px}.a-game :is(p,.more){grid-column:1/-1}
+.a-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.a-modes a{height:206px}.a-modes li:last-child:nth-child(odd){grid-column:1/-1}.a-modes li:last-child:nth-child(odd) a{height:160px}
+.b{grid-template-columns:minmax(0,1fr)}.b-top{height:176px}
+.c-tabs{gap:8px}.c-tabs button{flex-direction:column;gap:6px;padding:12px 6px;text-align:center}.c-tabs b{font-size:14.5px}.c-tabs small{font-size:13px}.c-tabs .mark{width:34px;height:34px}
+.c-stage{height:auto;padding:200px 14px 14px}.c-stage::before{background:linear-gradient(transparent 12%,#000000b8 34%,#000000e0)}.c-say h3{font-size:29px}.c-modes{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+@media (prefers-reduced-motion:reduce){.page *{transition:none!important}.a-modes a:hover img{scale:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Which modes belong to which game?</h1>
+<p>Three ways to lay out the home page's section with the games and their modes. Today it is one grid of 14 pictures: Counter-Strike isn't named on any of them, and Deathmatch, Team Deathmatch and Capture the Flag each appear twice. All three designs keep a link to every mode, and drop the game's name from each mode's text, as the game is named above it.</p>
+<nav class="bar" aria-label="Options"><a href="#a">A: Rows</a><a href="#b">B: Three cards</a><a href="#c">C: One at a time</a>
+<button class="sp" data-w="desk" aria-pressed="true">Desktop</button><button data-w="phone" aria-pressed="false">Phone</button><button data-look>Light or dark</button></nav>
+<section class="opt" id="a"><h2>A: A row for each game (recommended)</h2><p>The game's name stands beside its modes, and every mode keeps its picture. All of it is visible without a click, and it is the closest to today's page.</p><div class="page"><div class="in" data-o="a"></div></div></section>
+<section class="opt" id="b"><h2>B: Three cards (chosen, on the home and Servers pages)</h2><p>The games stand side by side with their modes as a list, so they are easy to compare. The modes' pictures are small, until you point at one and it shows at the top of the card.</p><div class="page"><div class="in" data-o="b"></div></div></section>
+<section class="opt" id="c"><h2>C: One game at a time</h2><p>The largest picture and the shortest section on a computer. Visitors only see Counter-Strike's modes until they click another game.</p><div class="page"><div class="in" data-o="c"></div></div></section>
+</main>
+<script type="module">
+const mark={cs16:'<rect x="1" y="1" width="30" height="30" rx="3" fill="#e8b64c"/><g fill="none" stroke="#1d1a10" stroke-width="2.6"><circle cx="16" cy="16" r="7.5"/><path d="M16 4.5v7M16 20.5v7M4.5 16h7M20.5 16h7"/></g>',quake3:'<path d="M28 4c-7-1-12 1-16 6l-2 3-5 1-3 5 6 0 5 5 0 6 5-3 1-5 3-2c5-4 7-9 6-16z" fill="#ff5a2c"/><circle cx="20.5" cy="11.5" r="2.8" fill="#1c0502"/><path d="M8 22c-3 0-5 3-5 7 4 0 7-2 7-5z" fill="#ffc24a"/>',hldm:'<path d="M5 1h22l4 4v22l-4 4H5l-4-4V5z" fill="#ff9d1c"/><path d="M8 26 20.5 9.5c1.6-2.2 4.6-1.2 4.2 1.4l-.4 2.6M8 26l-1.4-2.6M8 26l2.9.3" fill="none" stroke="#1d1000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'};
+const L='https://nostalgia-games-server.download/games/';
+const games=[
+{id:'cs16',name:'Counter-Strike 1.6',short:'Counter-Strike',say:'Rounds, bombs and hostages, or something else entirely.',modes:[['classic','Classic','Bomb and hostage maps by the original rules, with bots to fill the teams.','classic/','42%'],['zombie','Zombie Plague','One player starts infected. The rest hold out for as long as they can.','zombie-plague/','78%'],['war3','Warcraft 3','Pick one of eight races, earn XP and unlock skills and an ultimate.','warcraft-3/','36%'],['csdm','Deathmatch','No rounds, no bomb. Choose your guns and respawn in a second.','deathmatch/','9%'],['gungame','GunGame','Climb a ladder of 23 weapons. A knife kill on the last level wins.','gungame/','24%']]},
+{id:'quake3',name:'Quake III Arena',short:'Quake III',say:'Fast arena fights. Start on the free demo.',modes:[['q3ffa','Free for All','Everyone against everyone.','quake-3/#free-for-all','50%'],['q3tdm','Team Deathmatch','Red against blue.','quake-3/#team-deathmatch','50%'],['q3duel','Tournament','One against one. The winner stays on.','quake-3/#tournament','50%'],['q3ctf','Capture the Flag','Two teams and two flags.','quake-3/#capture-the-flag','50%']]},
+{id:'hldm',name:'Half-Life Deathmatch',short:'Half-Life',say:'Crossfire, Stalkyard and the rest, with all the weapons.',modes:[['hlffa','Deathmatch','Everyone for themselves, on Crossfire and the rest.','half-life/#deathmatch','50%'],['hltdm','Team Deathmatch','Soldiers against scientists.','half-life/#team-deathmatch','50%'],['hlinstagib','Instagib','One gun: a single hit from the tau cannon kills.','half-life/#instagib','50%'],['hllms','Last Man Standing','Short rounds: every weapon, one life, and the last one alive wins.','half-life/#last-man-standing','50%'],['hlctf','Capture the Flag','Steal their flag and bring it to your own.','half-life/#capture-the-flag','50%']]}];
+const svg=id=>`<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">${mark[id]}</svg>`,pic=(a,x='')=>`<img src="../apps/server/src/assets/art/${a}.webp" alt="" ${x}>`;
+const head='<h2>Three games, fourteen modes</h2><p class="lead">Each mode comes ready to run, with its maps, models and sounds. See how it plays, how to host it and who\'s on now.</p>';
+const servers='https://nostalgia-games-server.download/servers/',$=o=>document.querySelector(`[data-o=${o}]`);
+$('a').innerHTML=head+games.map(g=>`<section class="a-row ${g.id}"><div class="a-game">${svg(g.id)}<h3>${g.name}</h3><p>${g.say}</p><a class="more" href="${servers}">${g.short} servers</a></div><ul class="a-modes" style="--n:${g.modes.length}">${g.modes.map(([a,n,t,h,at])=>`<li><a href="${L+h}">${pic(a,`style="--at:${at}"`)}<span><b>${n}</b>${t}</span></a></li>`).join('')}</ul></section>`).join('');
+$('b').innerHTML=head+`<div class="b">${games.map(g=>`<section class="b-card ${g.id}"><div class="b-top">${g.modes.map(([a],i)=>pic(a,`data-p="${a}" class="${i?'':'on'}"`)).join('')}<div>${svg(g.id)}<h3>${g.name}<small>${g.modes.length} modes</small></h3></div></div><ul class="b-list">${g.modes.map(([a,n,t,h,at])=>`<li><a href="${L+h}" data-m="${a}">${pic(a,`style="--at:${at}"`)}<span><b>${n}</b>${t}</span></a></li>`).join('')}</ul><a class="more" href="${servers}">${g.short} servers</a></section>`).join('')}</div>`;
+for(const card of document.querySelectorAll('.b-card')){const show=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m)for(const i of card.querySelectorAll('[data-p]'))i.classList.toggle('on',i.dataset.p===m)};card.addEventListener('pointerover',show);card.addEventListener('focusin',show)}
+let G=0,M=0;
+function c(focus){const g=games[G],[a,n,t,h]=g.modes[M];$('c').innerHTML=head+`<div class="c-tabs" role="tablist" aria-label="Games">${games.map((x,i)=>`<button role="tab" class="${x.id}" data-g="${i}" aria-selected="${i===G}">${svg(x.id)}<span><b>${x.short}</b><small>${x.modes.length} modes</small></span></button>`).join('')}</div><div class="c-stage ${g.id}">${pic(a)}<div class="c-say"><small>${g.name}</small><h3>${n}</h3><p>${t}</p><a href="${L+h}">How ${n} plays</a></div><ul class="c-modes">${g.modes.map(([a,n],i)=>`<li><button data-i="${i}" aria-pressed="${i===M}">${pic(a)}${n}</button></li>`).join('')}</ul></div>`;if(focus)$('c').querySelector(focus)?.focus()}
+c();$('c').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){G=+b.dataset.g;M=0;c(`[data-g="${G}"]`)}else{M=+b.dataset.i;c(`[data-i="${M}"]`)}});
+for(const b of document.querySelectorAll('[data-w]'))b.onclick=()=>{document.body.classList.toggle('phone',b.dataset.w==='phone');for(const x of document.querySelectorAll('[data-w]'))x.setAttribute('aria-pressed',x===b)};
+document.querySelector('[data-look]').onclick=()=>document.body.classList.toggle('dark');
+{const only=location.search.match(/only=(\w)/)?.[1];if(only)for(const s of document.querySelectorAll('.opt'))s.hidden=s.id!==only}
+if(location.search.includes('phone'))document.querySelector('[data-w=phone]').click();if(location.search.includes('dark'))document.body.classList.add('dark');
+</script>
+</body>
+</html>

@@ -22,7 +22,9 @@ const { entry } = Astro.props;
 const { name, heading, title, description, lead, playing, art, shots } = entry.data;
 const { Content } = await render(entry);
 const page = `/games/${entry.id}/`;
-const others = MODE_TILES.filter(({ href }) => !href.startsWith(page));
+const others = MODE_TILES.filter(({ href }) => !href.startsWith(page)).slice(0, 4);
+// They are Counter-Strike's, the only game with a page for each mode: a way on from its own pages, another game elsewhere.
+const othersTitle = isGame(playing) ? `Play ${GAMES.cs16.name} too` : `Other ways to play ${GAMES.cs16.name}`;
 const all = isGame(playing) ? `/servers/#${GAMES[playing].anchor}` : `/servers/?mode=${playing}`;
 ---
 
@@ -62,7 +64,7 @@ const all = isGame(playing) ? `/servers/#${GAMES[playing].anchor}` : `/servers/?
   </div>
 
   <section class="wrap section" aria-labelledby="others">
-    <h2 id="others">Other ways to play</h2>
-    <ModeTiles tiles={others.slice(0, 4)} />
+    <h2 id="others">{othersTitle}</h2>
+    <ModeTiles tiles={others} />
   </section>
 </Site>
