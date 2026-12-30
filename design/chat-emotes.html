@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Emoticons in the game chat</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<!-- Three ways to draw the chat's emoticons, each with a set for all fourteen modes, in each game's own chat at its real size, and two
+     shapes for the suggestions that open while a player types. All art here is our own. #A-zombie-row opens a view: the look, the
+     mode, and the suggestions' shape. -->
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--fill:rgb(255 255 255 / 8%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1400px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,16px) 64px}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-top:40px}
+main>p{color:var(--soft);max-width:78ch;margin-top:8px}
+button{font:500 14px/1.2 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 15px;cursor:pointer}
+button:hover{background:rgb(255 255 255 / 16%)}button[aria-pressed=true]{background:var(--ink);color:#141416;border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;margin:20px 0 14px}
+.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.set>span{font-size:14px;color:var(--soft);margin-right:4px}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.looks button{display:block;padding:0;border-radius:14px;overflow:hidden;text-align:left}
+.looks button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.looks b{display:block;padding:12px 16px 0;font-size:16px;font-weight:600}.looks small{display:block;padding:3px 16px 14px;font-size:14px;line-height:1.4;opacity:.8}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:16px;background:#1c1e1a}
+.strip .e{width:100%;height:auto;aspect-ratio:1;margin:0;display:block}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px;margin-top:14px}
+.notes ul{list-style:none;color:var(--soft)}.notes li{padding:5px 0 5px 22px;position:relative}.notes li::before{content:"+";position:absolute;left:2px;color:#8fe0a5;font-weight:700}.notes .con li::before{content:"–";color:#ffb08a}
+.rec{margin-top:22px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--fill)}.rec p{color:var(--soft);max-width:100ch;margin-top:4px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;margin-top:12px}
+.card{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#16181a}
+.card h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.card div{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px}.card div+div{grid-template-columns:repeat(4,1fr);margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.card span{display:grid;justify-items:center;gap:4px;font:12px/1.2 ui-monospace,Menlo,monospace;color:var(--soft);overflow-wrap:anywhere;text-align:center}
+.card .e{width:36px;height:36px;margin:0}
+@media(max-width:760px){.notes,.looks{grid-template-columns:minmax(0,1fr)}}
+
+/* A picture. In the chat it is a little taller than the letters and doesn't move the lines apart. */
+.e{display:inline-block;width:1.55em;height:1.55em;vertical-align:-.36em;margin:-.2em .08em;overflow:visible}
+img.e{image-rendering:pixelated}
+
+/* The game. --u is one designed pixel: 1/1280 of the picture's width. */
+.game{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border-radius:clamp(8px,1.2vw,16px);box-shadow:0 0 0 1px var(--line)}
+.game>*{--u:calc(100cqw / 1280)}
+.game>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game.near{aspect-ratio:1280/520}.game.near>*{--u:calc(100cqw / 640)}.game.near>img{height:auto;width:200%;max-width:none;inset:auto auto 0 0}
+.talk{position:absolute;left:calc(20 * var(--u));bottom:calc(20 * var(--u));color:#fff;text-shadow:0 calc(1 * var(--u)) calc(2 * var(--u)) #000c}
+/* Counter-Strike's and Half-Life's chat (overlay/Chat.tsx). */
+.gold{left:calc(14 * var(--u));bottom:calc(14 * var(--u));display:grid;gap:calc(3 * var(--u));justify-items:start;width:calc(460 * var(--u));font:calc(13 * var(--u))/1.4 Tahoma,Verdana,"Segoe UI",sans-serif;--accent:#c4b550;--one:#e0a35f;--two:#8fb6e0;text-shadow:0 calc(1 * var(--u)) 0 #000}
+.gold.valve{--accent:#ffb62e;--one:#ffb62e;--two:#8fd8ff}
+.gold p{padding:calc(2 * var(--u)) calc(12 * var(--u)) calc(2 * var(--u)) calc(7 * var(--u));border-left:calc(2 * var(--u)) solid rgb(255 255 255 / 25%);background:linear-gradient(90deg,rgb(20 22 18 / 78%) 60%,rgb(20 22 18 / 0%));color:#f2f4ee}
+.gold b{margin-right:calc(6 * var(--u))}.gold .one b{color:var(--one)}.gold .two b{color:var(--two)}
+.tag{display:inline-block;margin-right:calc(6 * var(--u));padding:0 calc(4 * var(--u));border-radius:calc(3 * var(--u));font:bold calc(9 * var(--u))/calc(14 * var(--u)) Verdana,sans-serif;letter-spacing:.08em;text-transform:uppercase;vertical-align:calc(1 * var(--u));text-shadow:none;background:rgb(255 255 255 / 16%)}
+.box{position:relative;display:flex;align-items:center;gap:calc(6 * var(--u));width:100%}
+.gold .box{padding:calc(2 * var(--u)) calc(12 * var(--u)) calc(2 * var(--u)) calc(7 * var(--u));border-left:calc(2 * var(--u)) solid var(--accent);background:linear-gradient(90deg,rgb(20 22 18 / 92%) 70%,rgb(20 22 18 / 55%));box-shadow:inset 0 0 0 calc(1 * var(--u)) rgb(255 255 255 / 16%)}
+.box .tag{margin:0;background:rgb(242 244 238 / 90%);color:#1e2119}.box>i{font-style:normal;flex:1}.box>i::after{content:"";display:inline-block;width:calc(1 * var(--u));height:1.1em;vertical-align:-.18em;background:var(--accent)}
+.box small{font-size:calc(11 * var(--u));color:rgb(242 244 238 / 62%);white-space:nowrap}
+kbd{font:700 calc(10 * var(--u))/1 Tahoma,sans-serif;padding:calc(1 * var(--u)) calc(4 * var(--u));border:calc(1 * var(--u)) solid rgb(255 255 255 / 35%);border-radius:calc(3 * var(--u));text-shadow:none}
+/* Quake 3's (hud/ArenaHud.tsx). */
+.id{display:grid;gap:calc(6 * var(--u));width:calc(300 * var(--u));font:500 calc(14 * var(--u))/1.35 "Avenir Next","Segoe UI",system-ui,sans-serif;--accent:#ffc31f}
+.id b{margin-right:calc(6 * var(--u));color:#ffd76a;font-weight:600}.id .one b{color:#ff6a55}.id .two b{color:#6fb6ff}
+.id .box{padding:calc(7 * var(--u)) calc(10 * var(--u));border:calc(1 * var(--u)) solid var(--accent);background:rgb(8 9 12 / 88%)}.id .box :is(.tag,small){display:none}
+/* The suggestions over the box. */
+.sug{display:flex;gap:calc(3 * var(--u));align-items:stretch;padding:calc(4 * var(--u));background:rgb(12 13 15 / 92%);box-shadow:inset 0 0 0 calc(1 * var(--u)) rgb(255 255 255 / 16%);max-width:100%;width:max-content;text-shadow:none}
+.gold .sug{border-radius:calc(4 * var(--u))}
+.sug>span{display:flex;align-items:center;gap:calc(6 * var(--u));padding:calc(4 * var(--u)) calc(6 * var(--u));border-radius:calc(3 * var(--u));color:#d9dad4;font-size:calc(12 * var(--u));white-space:nowrap}.id .sug>span{border-radius:0}
+.sug .e{width:calc(24 * var(--u));height:calc(24 * var(--u));margin:0}
+.sug>.on{background:rgb(255 255 255 / 18%);color:#fff;box-shadow:inset 0 0 0 calc(1 * var(--u)) var(--accent)}
+.row>span:not(.on) em{display:none}.sug em{font-style:normal}
+.list{flex-direction:column;gap:0;width:calc(220 * var(--u))}.list .e{width:calc(20 * var(--u));height:calc(20 * var(--u))}.list>span{padding-block:calc(2 * var(--u))}
+.list>.on::after{content:"Tab";margin-left:auto;font-size:calc(10 * var(--u));opacity:.75}
+</style>
+</head>
+<body>
+<main>
+<h1>Emoticons in the game chat</h1>
+<p>A player types <code>:)</code> or <code>:bomb:</code> and everyone on our page sees a picture. Other game clients still see the text. Each mode has its own set: ten moods, and four named pictures that fit the mode.</p>
+<div class="looks" id="looks"></div>
+<div class="notes"><ul id="pro"></ul><ul class="con" id="con"></ul></div>
+
+<h2>In the match</h2>
+<div class="bar" id="modes"></div>
+<div class="bar"><div class="set"><span>Suggestions while typing</span><button data-p="row">Row</button><button data-p="list">List</button></div><div class="set"><span>View</span><button data-v="near">Close up</button><button data-v="full">Whole screen, real size</button></div></div>
+<div id="big"></div>
+<p>Suggestions open at a <code>:</code> and narrow as the player types on. Tab puts the marked one in, ↑ and ↓ choose another, and Enter still sends the line.</p>
+
+<div class="rec"><h3>Picked on 30 December 2026: B, with the row</h3><p>Each mode knows its own four named pictures only. The suggestion had been A with the row: the faces keep the same eyes and mouths everywhere, so the mood reads at a glance in a fight, and what they wear tells you the mode. The row covers the least of the game.</p></div>
+
+<h2>Every set</h2>
+<p id="sheetname"></p>
+<div id="sheet"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s)
+const INK = '#1d1a17'
+const MOODS = [['smile', ':)'], ['grin', ':D'], ['wink', ';)'], ['tongue', ':P'], ['laugh', 'xD'], ['sad', ':('], ['cry', ":'("], ['wow', ':O'], ['angry', '>:('], ['cool', 'B)']]
+
+// ---------- Moods for A and B: two eyes and a mouth, round (16, 18) ----------
+const P = (d, more = '') => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${more}/>`
+const eyes = `<ellipse cx="11.300" cy="16" rx="1.700" ry="2.300" fill="${INK}"/><ellipse cx="20.700" cy="16" rx="1.700" ry="2.300" fill="${INK}"/>`
+const open = `<path d="M9 20.500h14c0 4.500-3 7-7 7s-7-2.500-7-7z" fill="#7a1f1c" stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"/><path d="M10 21.200h12v2H10.300z" fill="#fff"/><path d="M12.200 25.600c2-1.500 5.600-1.500 7.600 0-1 .9-2.300 1.300-3.800 1.300s-2.800-.4-3.800-1.300z" fill="#ff7b72"/>`
+const smile = P('M10 21.500c2.500 4 9.500 4 12 0'), frown = P('M10.500 25c2.300-3.500 8.700-3.500 11 0')
+const FACE = {
+  smile: eyes + smile,
+  grin: eyes + open,
+  wink: `<ellipse cx="11.300" cy="16" rx="1.700" ry="2.300" fill="${INK}"/>` + P('M18.300 16.800c1.300-1.700 3.500-1.700 4.800 0') + smile,
+  tongue: eyes + `<path d="M14.500 23v3.300c0 3.300 5.500 3.300 5.500 0V22.600z" fill="#ff7b72" stroke="${INK}" stroke-width="1.300"/>` + P('M10 21.500c2.500 2.500 9.500 2.500 12 0'),
+  laugh: P('M9 13.800l3.800 2.200L9 18.200M23 13.800L19.200 16l3.800 2.200') + open,
+  sad: eyes + frown,
+  cry: eyes + frown + '<path d="M11 19c-2.600 3.500-2.400 6 0 6s2.600-2.500 0-6z" fill="#5cc0ff" stroke="#1d5f8f" stroke-width=".8"/>',
+  wow: eyes + `<ellipse cx="16" cy="24" rx="2.700" ry="3.300" fill="#7a1f1c" stroke="${INK}" stroke-width="1.500"/>`,
+  angry: eyes + P('M8.300 12.300l5 2.300M23.700 12.300l-5 2.300') + frown,
+  cool: `<path d="M6 13.500h20v2.200c0 5-8 5-8.700.3h-2.600c-.7 4.700-8.700 4.700-8.700-.3z" fill="#17181b"/><path d="M8.500 15h3M19.500 15h3" stroke="#fff" stroke-width="1.200" stroke-linecap="round" opacity=".7"/>` + smile,
+}
+
+// ---------- The modes: A's skin and what it wears (under, over), B's head, C's hat ----------
+const S = `stroke="${INK}" stroke-width="1.400" stroke-linejoin="round"`
+const M = {
+  classic: { game: 'cs', name: 'Classic', named: ['bomb', 'defuse', 'headshot', 'flash'], skin: '#ffcf40',
+    over: `<path d="M2.500 14C2.500 5 8 1.500 16 1.500S29.500 5 29.500 14c-4-2-9-2.600-13.500-2.600S6.500 12 2.500 14z" fill="#6f7a45" ${S}/><path d="M7 7c2-2.400 5-3.300 8-3.300" stroke="#a5b070" stroke-width="1.500" fill="none" stroke-linecap="round"/><path d="M20 4l3 2-2 2.500-3-1.500z" fill="#4c5530"/>`,
+    head: `<path d="M4 17C4 7 9 2 16 2s12 5 12 15-5 14-12 14S4 27 4 17z" fill="#36404f" ${S}/><path d="M7.500 12.500h17c1 0 1.500 1 1.500 2.500 0 3-3 5-10 5S6 18 6 15c0-1.500.5-2.500 1.500-2.500z" fill="#efc095"/><ellipse cx="16" cy="24" rx="8" ry="5" fill="#efc095"/><path d="M10 5c2-1.200 4-1.500 6-1.500" stroke="#66748a" stroke-width="1.500" fill="none" stroke-linecap="round"/>` },
+  zombie: { game: 'cs', name: 'Zombie Plague', named: ['brains', 'bite', 'nemesis', 'cure'], skin: '#93c44e',
+    over: `<path d="M8 8c-1-5 5-7 8-5 3-2 8 0 7 5-3 1.500-5-.5-7 1-3-1.500-5 .5-8-1z" fill="#f08a9c" ${S}/><path d="M12 4.500c1.500 0 2 1.500 1 2.500M19.500 4c-1.500.5-1.500 2 0 2.800M16 3v5" stroke="#b34a62" stroke-width="1" fill="none"/><path d="M23.500 19.500l4 3M24 22.500l1.800-2.500M26 24l1.800-2.500" stroke="#3c5a1c" stroke-width="1.100" stroke-linecap="round"/><circle cx="6.500" cy="21.500" r="1.300" fill="#6a9630"/>`,
+    head: `<path d="M5 20C3 12 5 8 9 6l14-1c5 3 6 9 4 15 0 3-1 5-3 6l-1 4-4-1.500-3 2-3-2-4 1-1-4c-2-1-3-3-3-5.500z" fill="#86b34a" ${S}/><path d="M8.500 8C7 3 12 .8 15.500 2.500 19 .5 24.500 2 23.500 7.500c-2.500 2-5 .3-7.500 1.700C13 7.500 11 9.800 8.500 8z" fill="#f08a9c" ${S}/><path d="M12 4c1.500 0 2 1.600 1 2.600M20 4c-1.700.4-1.700 2 0 2.700M16 3v5" stroke="#b34a62" stroke-width="1" fill="none"/><circle cx="11.300" cy="16" r="4" fill="#d9e6b0"/><circle cx="20.700" cy="16" r="3.300" fill="#e9d25a"/><path d="M25 21l2.500 1.500M24 23.500l2.500 1.500" stroke="#3c5a1c" stroke-width="1.200"/>` },
+  war3: { game: 'cs', name: 'Warcraft 3', named: ['magic', 'potion', 'sword', 'frost'], skin: '#8eb4f2',
+    over: `<path d="M7 10C1 9 0 4 1.500 0c1.500 3.500 4 4.500 8 5zM25 10c6-1 7-6 5.500-10-1.500 3.500-4 4.500-8 5z" fill="#f3e6c8" ${S}/><path d="M5 12.500C6 5.500 10 3 16 3s10 2.500 11 9.500c-3-1.200-7-1.700-11-1.700S8 11.300 5 12.500z" fill="#8a93a3" ${S}/><path d="M16 3l2.500 4.500L16 12l-2.500-4.500z" fill="#e9b93c" ${S}/>`,
+    head: `<path d="M5 14L0 9.500l1.500 8L5 20zM27 14l5-4.500-1.500 8L27 20z" fill="#5f9b7c" ${S}/><path d="M6 10c2-4 6-5 10-5s8 1 10 5c1.500 4 2.500 9 1.500 14-2 5-6.500 7-11.500 7s-9.500-2-11.500-7c-1-5 0-10 1.500-14z" fill="#6fb08e" ${S}/><path d="M13 6c-1-3 1-6 5-5.500-1 1.500 0 3.500 1 5.500z" fill="#2b2320" ${S}/><path d="M7 26.500l.5-6 3 4.500zM25 26.500l-.5-6-3 4.500z" fill="#fff6dc" stroke="${INK}" stroke-width="1"/><path d="M8 11.500l6 1.500M24 11.500L18 13" stroke="#3f7559" stroke-width="1.800" stroke-linecap="round"/>` },
+  csdm: { game: 'cs', name: 'Deathmatch', named: ['respawn', 'ammo', 'knife', 'headshot'], skin: '#ffb648',
+    over: `<path d="M26 11.500l5.500 2.500-1.500 1 1.500 3.500-6-3.500z" fill="#a82318" ${S}/><path d="M3.800 12.500C5 6 10 3.300 16 3.300S27 6 28.200 12.500c-4-1.800-8-2.300-12.200-2.300s-8.200.5-12.200 2.300z" fill="#d8392b" ${S}/><path d="M10 7.500h.1M15 6h.1M20.500 7h.1M13 9h.1M18 9h.1" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/>`,
+    head: `<path d="M5 11L3 4l5 2 1-5 5 3.500L18 0l2 4.500L26 2l-1 5 5 0-4 5z" fill="#2c2f36" ${S}/><path d="M5 14c0-6 5-8 11-8s11 2 11 8v6c0 7-5 11-11 11S5 27 5 20z" fill="#e8ad7c" ${S}/><path d="M26 10l5.500 3-2 .8L31 18l-5-4z" fill="#a82318" ${S}/><path d="M4.500 13V9c7-2.500 16-2.500 23 0v4c-7-2-16-2-23 0z" fill="#d8392b" ${S}/><path d="M7 24c0 4 4 7 9 7s9-3 9-7" stroke="#a87548" stroke-width="1.500" fill="none" stroke-dasharray="1 1.600"/>` },
+  gungame: { game: 'cs', name: 'GunGame', named: ['levelup', 'knife', 'crown', 'steal'], skin: '#ffd95a',
+    over: `<path d="M5.500 12L3.500 2.500l6.500 4L16 0l6 6.500 6.500-4L26.500 12c-6.500-2-14.500-2-21 0z" fill="#ffb21c" ${S}/><circle cx="16" cy="7.500" r="1.800" fill="#e23c3c"/><circle cx="9.500" cy="8.700" r="1.200" fill="#4aa8ff"/><circle cx="22.500" cy="8.700" r="1.200" fill="#4aa8ff"/>`,
+    head: `<path d="M8 9c1-5 4-8.500 8-8.500S23 4 24 9z" fill="#c9683a" ${S}/><path d="M6 10c0-1 .8-1.500 2-1.500h16c1.200 0 2 .5 2 1.500v17H6z" fill="#e9b93c" ${S}/><path d="M4.500 27.500h23V31h-23z" fill="#c4932a" ${S}/><path d="M8 11.500v14" stroke="#fff0b8" stroke-width="1.600" stroke-linecap="round"/>` },
+  q3ffa: { game: 'q3', name: 'Free for All', named: ['rocket', 'rail', 'quad', 'gib'], skin: '#f0824a',
+    over: `<path d="M4 12.500L5 5l4 2.500L11 1l4 4 1-5 1 5 4-4 2 6.500L27 5l1 7.500c-4-1.600-8-2-12-2s-8 .4-12 2z" fill="#9aa1ab" ${S}/><circle cx="8" cy="9.500" r="1" fill="${INK}"/><circle cx="16" cy="8" r="1" fill="${INK}"/><circle cx="24" cy="9.500" r="1" fill="${INK}"/><path d="M4.500 21.500l3 1M4.500 24l3-.3" stroke="#8c3a14" stroke-width="1.200" stroke-linecap="round"/>`,
+    head: `<path d="M7 10C1 9 .5 4 2 0c1.500 3 4 4 8 5zM25 10c6-1 6.500-6 5-10-1.500 3-4 4-8 5z" fill="#a3342a" ${S}/><path d="M4 15C4 7 9 3.500 16 3.500S28 7 28 15c0 4-1.500 6-3.500 7v5l-3 3.500h-11l-3-3.500v-5C5.500 21 4 19 4 15z" fill="#eadfc2" ${S}/><circle cx="11.300" cy="16" r="3.800" fill="#ff8a3c"/><circle cx="20.700" cy="16" r="3.800" fill="#ff8a3c"/><path d="M15 5l1.500 3-1.500 2" stroke="#a08f66" stroke-width="1.200" fill="none"/>` },
+  q3tdm: { game: 'q3', name: 'Team Deathmatch', named: ['rocket', 'armor', 'quad', 'cover'], skin: '#7ab8ff',
+    over: `<path d="M4 15C4 6 9 2.500 16 2.500S28 6 28 15" fill="none" stroke="${INK}" stroke-width="4.200"/><path d="M4 15C4 6 9 2.500 16 2.500S28 6 28 15" fill="none" stroke="#e8ebf0" stroke-width="1.800"/><rect x=".8" y="13" width="5" height="9" rx="2.200" fill="#e5483a" ${S}/><rect x="26.200" y="13" width="5" height="9" rx="2.200" fill="#e5483a" ${S}/><path d="M3.500 22c0 5 3 7.500 7.500 8" stroke="${INK}" stroke-width="1.500" fill="none"/><circle cx="11.500" cy="29.800" r="1.700" fill="${INK}"/>`,
+    head: `<path d="M16 5V2" stroke="${INK}" stroke-width="2"/><circle cx="16" cy="2" r="1.800" fill="#ff5a45" ${S}/><path d="M1.500 14h4v8h-4zM26.500 14h4v8h-4z" fill="#5f6b7c" ${S}/><rect x="4.500" y="5" width="23" height="26" rx="4" fill="#5b8fd6" ${S}/><rect x="7" y="11" width="18" height="17.500" rx="2.500" fill="#cfe5ff"/><path d="M8 8h6" stroke="#a9ccf5" stroke-width="1.600" stroke-linecap="round"/>` },
+  q3duel: { game: 'q3', name: 'Tournament', named: ['gg', 'rail', 'mega', 'clock'], skin: '#c99cf5',
+    over: `<path d="M9.500 6C8 1.500 11 0 16 0s8 1.500 6.500 6z" fill="#e5483a" ${S}/><path d="M12.500 1v4M16 .5v4.500M19.500 1v4" stroke="#8f1f16" stroke-width="1"/><path d="M3.500 14C3.500 7 8 4 16 4s12.500 3 12.500 10l-4-2.200-6-1L16 13l-2.500-2.200-6 1z" fill="#d6a53a" ${S}/><path d="M8 8.500c1.500-1.500 3.500-2 5.500-2.200" stroke="#ffe7a3" stroke-width="1.500" fill="none" stroke-linecap="round"/>`,
+    head: `<path d="M8 6C5 1 10-.5 16 0c6-.5 11 1 8 6z" fill="#e5483a" ${S}/><path d="M12 1v4M16 .5V5M20 1v4" stroke="#8f1f16" stroke-width="1"/><path d="M4 15C4 7 8 4 16 4s12 3 12 11v13l-6 3H10l-6-3z" fill="#c9983a" ${S}/><path d="M7 13l7.500-.5L16 15l1.500-2.500L25 13v15H7z" fill="#e9c3a0"/><path d="M8 8.500c1.500-1.500 3.500-2 5.500-2.200" stroke="#ffe7a3" stroke-width="1.500" fill="none" stroke-linecap="round"/>` },
+  q3ctf: { game: 'q3', name: 'Capture the Flag', named: ['flag', 'capture', 'rocket', 'defend'], skin: '#ffd04d',
+    over: `<path d="M22 11V0" stroke="${INK}" stroke-width="2.600" stroke-linecap="round"/><path d="M21.500.8C17 3 13-1.500 7 1.500v8c6-3 10 1.500 14.500-.7z" fill="#3f86ee" ${S}/><path d="M9.500 3.800c3-1 5.500.6 8.500.8" stroke="#a9ccff" stroke-width="1.300" fill="none" stroke-linecap="round"/><path d="M18.500 11.500c2-1.500 5-1.500 7 0" stroke="${INK}" stroke-width="1.600" fill="none"/>`,
+    head: `<path d="M5 15c0-7 5-10 11-10s11 3 11 10v5c0 7-5 11-11 11S5 27 5 20z" fill="#f2c79c" ${S}/><path d="M4 11C4 4 9 1 16 1s12 3 12 10z" fill="#2f6fd1" ${S}/><path d="M3 9.500h26V13H3z" fill="#e8eefc" ${S}/><path d="M5 13.500h22v3c0 4-7 4.500-11 2-4 2.500-11 2-11-2z" fill="#4a5160"/><circle cx="11.300" cy="16" r="2.900" fill="#fff"/><circle cx="20.700" cy="16" r="2.900" fill="#fff"/>` },
+  hlffa: { game: 'hl', name: 'Deathmatch', named: ['crowbar', 'zap', 'medkit', 'alien'], skin: '#ffd48a',
+    under: `<circle cx="16" cy="17.500" r="15.200" fill="#f08a1c" ${S}/>`,
+    over: `<path d="M12.500 5V1.500h7V5z" fill="#5c6068" ${S}/><circle cx="16" cy="3.300" r="1.300" fill="#fff6c8"/><path d="M4.500 26c2 3.500 6 6 11.500 6s9.500-2.500 11.500-6c-3 2.500-7 3.500-11.500 3.500S7.500 28.500 4.500 26z" fill="#5c6068" ${S}/>`,
+    head: `<path d="M3 15C3 6 8 1.500 16 1.500S29 6 29 15v9c0 5-5 7-13 7S3 29 3 24z" fill="#f08a1c" ${S}/><path d="M6 15c0-5 4-7.500 10-7.500S26 10 26 15v7c0 5-4 7-10 7S6 27 6 22z" fill="#f4cda2" ${S}/><path d="M8.500 12c1-1.800 3-2.700 5-3" stroke="#fff" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M13 5.500V2h6v3.500z" fill="#4b4f57"/><circle cx="16" cy="3.700" r="1.300" fill="#fff6c8"/><path d="M1.500 16h3v7h-3zM27.500 16h3v7h-3z" fill="#4b4f57" ${S}/>` },
+  hltdm: { game: 'hl', name: 'Team Deathmatch', named: ['crowbar', 'medkit', 'battery', 'cover'], skin: '#9fdcff',
+    over: `<path d="M1 12.800c3-1.800 5-2.300 5-3.800C7 4 11 1.800 16 1.800S25 4 26 9c0 1.500 2 2 5 3.800-9-2.300-21-2.300-30 0z" fill="#ffb62e" ${S}/><path d="M13 2.300h6l.7 8.200h-7.400z" fill="#ffd98a" stroke="${INK}" stroke-width="1"/>`,
+    head: `<path d="M4 17c-4-1-4.500-7-1-9 0-3 3-5 6-3.500zM28 17c4-1 4.500-7 1-9 0-3-3-5-6-3.500z" fill="#dfe3e8" ${S}/><path d="M5 14C5 6 9 2 16 2s11 4 11 12v6c0 7-5 11-11 11S5 27 5 20z" fill="#f2c79c" ${S}/><path d="M11 5c1.500-1 3-1.300 5-1.300" stroke="#fff" stroke-width="1.500" fill="none" stroke-linecap="round"/><circle cx="11.300" cy="16" r="4" fill="#e6f7ff" stroke="${INK}" stroke-width="1.300"/><circle cx="20.700" cy="16" r="4" fill="#e6f7ff" stroke="${INK}" stroke-width="1.300"/><path d="M15.300 16h1.400" stroke="${INK}" stroke-width="1.300"/>` },
+  hlinstagib: { game: 'hl', name: 'Instagib', named: ['beam', 'zap', 'gib', 'charge'], skin: '#c7f04a',
+    over: `<path d="M3.700 12.500C5 8.500 6 7 7 6h18c1 1 2 2.500 3.300 6.500z" fill="#4a3b2c" ${S}/><circle cx="10.500" cy="8" r="4.600" fill="#6b7078" ${S}/><circle cx="21.500" cy="8" r="4.600" fill="#6b7078" ${S}/><circle cx="10.500" cy="8" r="2.700" fill="#5ff0ff"/><circle cx="21.500" cy="8" r="2.700" fill="#5ff0ff"/><path d="M9.500 7l1-1M20.500 7l1-1" stroke="#fff" stroke-width="1.200" stroke-linecap="round"/>`,
+    head: `<path d="M16 1C6 1 1 7 2 14c.8 6 6 10 8 14 1.500 3 3.500 3.500 6 3.500s4.500-.5 6-3.500c2-4 7.200-8 8-14C31 7 26 1 16 1z" fill="#b4e34a" ${S}/><path d="M7 8c2-3 5-4 8-4.200" stroke="#eaffb0" stroke-width="1.700" fill="none" stroke-linecap="round"/><ellipse cx="11" cy="16" rx="4.300" ry="3.600" fill="#eaffd0" transform="rotate(20 11 16)"/><ellipse cx="21" cy="16" rx="4.300" ry="3.600" fill="#eaffd0" transform="rotate(-20 21 16)"/>` },
+  hllms: { game: 'hl', name: 'Last Man Standing', named: ['heart', 'skull', 'medkit', 'last'], skin: '#f2b98a',
+    over: `<path d="M3.500 13C5 6 9 3.300 16 3.300S27 6 28.500 13L27 9.500 5 13z" fill="#f7f3e8"/><path d="M3.300 13.500C4.500 6.500 9 3.300 16 3.300S27.500 6.500 28.700 13.500c-8-3.300-17-3.300-25.400 0z" fill="#f7f3e8" ${S}/><path d="M5 10.500L24 5M9 11.300l17.500-3.800" stroke="#b9b09a" stroke-width="1" fill="none"/><circle cx="21.500" cy="7.800" r="2.200" fill="#d8392b"/><path d="M22 20.500l4 3.500M26 20.500l-4 3.500" stroke="#e8dcc0" stroke-width="2.200" stroke-linecap="round"/>`,
+    head: `<path d="M11 6C9 2 5 0 1.500 1.500M21 6c2-4 6-6 9.500-4.500" stroke="${INK}" stroke-width="1.700" fill="none" stroke-linecap="round"/><path d="M3 20L0 19M3 24l-2.500 2M29 20l3-1M29 24l2.500 2" stroke="${INK}" stroke-width="1.700" stroke-linecap="round"/><path d="M3.500 18C3.500 9 8 4 16 4s12.500 5 12.500 14S23 31 16 31 3.500 27 3.500 18z" fill="#a65a2c" ${S}/><path d="M7 11c2-3.500 5-5 9-5s7 1.500 9 5c-6-1.500-12-1.500-18 0z" fill="#6f3617"/><circle cx="11.300" cy="16" r="3.500" fill="#ffe9c4"/><circle cx="20.700" cy="16" r="3.500" fill="#ffe9c4"/>` },
+  hlctf: { game: 'hl', name: 'Capture the Flag', named: ['flag', 'capture', 'satchel', 'jump'], skin: '#ffc25a',
+    over: `<path d="M4 12C4 5 9 2 16 2s12 3 12 10z" fill="#3d8fd1" ${S}/><path d="M3 12c8-3 18-3 28 1.500-1 1.800-3 2-5 1.500-7-2-14-2-22 0z" fill="#2a6a9e" ${S}/><path d="M14 4.500v6M14 4.500l5.500 1.800L14 8.200" stroke="#fff" fill="#fff" stroke-width="1.200" stroke-linejoin="round"/>`,
+    head: `<circle cx="9" cy="7" r="5.500" fill="#4fb065" ${S}/><circle cx="23" cy="7" r="5.500" fill="#4fb065" ${S}/><path d="M1.500 19C1.500 10 7 7 16 7s14.500 3 14.500 12S24 30.500 16 30.500 1.500 28 1.500 19z" fill="#5cc274" ${S}/><path d="M5 24.500c3 3.500 7 4.500 11 4.500s8-1 11-4.500" stroke="#c9f0b4" stroke-width="2" fill="none"/><circle cx="11.300" cy="16" r="3.300" fill="#f4ffd9"/><circle cx="20.700" cy="16" r="3.300" fill="#f4ffd9"/><circle cx="9" cy="6" r="1.500" fill="#9fe0a8"/><circle cx="23" cy="6" r="1.500" fill="#9fe0a8"/>` },
+}
+
+// ---------- The named pictures ----------
+const L = (d, c, w = 3) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.600}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+const F = (d, c, more = '') => `<path d="${d}" fill="${c}" ${S} ${more}/>`
+const FLAG = 'M9 4c6-3 10 3 18 0v13c-8 3-12-3-18 0z', SHIELD = 'M16 2l12 4v9c0 8-5 12.500-12 15C9 27.500 4 23 4 15V6z', SKULL = 'M4 13C4 6 9 2 16 2s12 4 12 11c0 5-2 7-5 8v6c0 2-1 3-3 3h-8c-2 0-3-1-3-3v-6c-3-1-5-3-5-8z'
+const sockets = c => `<circle cx="11" cy="14" r="3.400" fill="${c}"/><circle cx="21" cy="14" r="3.400" fill="${c}"/><path d="M16 18l-1.800 3.500h3.600z" fill="${INK}"/><path d="M13 25v4M16 25v4M19 25v4" stroke="${INK}" stroke-width="1.300"/>`
+const BOLT = 'M19 1L6 18h8l-3 13 15-19h-9z', HEART = 'M16 29C6 22 2 17 2 11c0-5 4-7.500 7.500-7.500 3 0 5 1.500 6.500 4 1.500-2.500 3.500-4 6.500-4C26 3.500 30 6 30 11c0 6-4 11-14 18z'
+const G = {
+  bomb: F('M3 13h20v15H3z', '#5d6b3a') + F('M6 16h10v5H6z', '#1d2a1a') + '<path d="M7.500 18.500h7" stroke="#ff4b3a" stroke-width="2" stroke-dasharray="2 1"/>' + F('M18.500 16h2.500v2.500h-2.500zM18.500 21h2.500v2.500h-2.500z', '#e2c14a') + L('M20 13c0-6 4-7 6-7', '#e5483a', 1.600) + F('M27 0l1.300 3.500L32 4l-3 2.500.8 3.500-3-2-3 1.500 1-3.500L22 3.500l3.700-.3z', '#ffd23f'),
+  defuse: L('M12 3c0 7 8 10 8 15', '#aeb6c0', 3.400) + L('M20 3c0 7-8 10-8 15', '#d5dbe2', 3.400) + L('M20 18c2 3 3 7 2 11', '#3f86ee', 4) + L('M12 18c-2 3-3 7-2 11', '#3f86ee', 4) + `<circle cx="16" cy="13.500" r="1.800" fill="${INK}"/>`,
+  headshot: F(SKULL, '#f3ead2') + sockets(INK) + '<circle cx="21" cy="14" r="7" fill="none" stroke="#ff3b28" stroke-width="2.400"/><path d="M21 4v6M21 18v6M11 14h6M25 14h6" stroke="#ff3b28" stroke-width="2.400" stroke-linecap="round"/>',
+  flash: F('M16 0l3 9 8-5-4 8 9 3-9 3 5 8-8-4-4 10-3-10-9 5 5-9-9-3 9-3-5-8 9 5z', '#fff7c2') + '<circle cx="16" cy="15.500" r="5" fill="#fff"/>',
+  brains: F('M4 18c-4-3-2-8 1-9 0-5 6-7 9-5 3-3 9-1 9 2 5 0 8 5 6 9 2 4-1 8-5 8-1 4-7 5-9 2-4 3-10 0-11-7z', '#f08a9c') + '<path d="M16 5v20M9 10c3 0 3 4 1 5M8 20c1-2 4-2 5 0M23 9c-3 0-4 3-2 5M25 19c-2-2-5-1-5 2" stroke="#b34a62" stroke-width="1.700" fill="none" stroke-linecap="round"/>',
+  bite: F('M2 8c4-5 24-5 28 0 1 8-2 18-14 20C4 26 1 16 2 8z', '#7a1f1c') + F('M4 9h24l-3 7-3-5-3 6-3-6-3 6-3-6-3 5z', '#fff8e6') + F('M8 23l2-4 3 5 3-5 3 5 3-5 2 4c-3 3-13 3-16 0z', '#fff8e6'),
+  nemesis: F('M7 11C1 10 0 5 1.500 0 4 4 7 4 11 5zM25 11c6-1 7-6 5.500-11C28 4 25 4 21 5z', '#54202a') + F('M5 15C5 8 9 4 16 4s11 4 11 11-3 9-4 15H9C8 24 5 22 5 15z', '#c22f3c') + '<path d="M8 13l6 3-1 3c-3 0-5-2-5-6zM24 13l-6 3 1 3c3 0 5-2 5-6z" fill="#ffe34d"/>' + `<path d="M11 24l2 3 1.500-3 1.500 3 1.500-3 1.500 3 2-3" stroke="${INK}" stroke-width="1.700" fill="none"/>`,
+  cure: L('M3 29l5-5', '#d5dbe2', 1.500) + F('M7 19l12-12 6 6-12 12H7z', '#e9f7ff') + F('M7 19l5-5 6 6-5 5H7z', '#46d17a') + L('M17 5l10 10', '#8d97a3', 2.200) + L('M22 10l6-6M25 1l6 6', '#8d97a3', 2.200),
+  magic: F('M16 0l3.500 11.500L32 16l-12.500 4L16 32l-3.500-12L0 16l12.500-4.500z', '#b07cff') + '<path d="M16 8l1.700 6.300L24 16l-6.300 1.700L16 24l-1.700-6.300L8 16l6.300-1.700z" fill="#f3e6ff"/>',
+  potion: F('M12 3h8v8c5 2 8 6 8 11 0 6-5 9-12 9S4 28 4 22c0-5 3-9 8-11z', '#dff1ff') + '<path d="M5.500 20h21c1 6-3 9.500-10.500 9.500S4.500 26 5.500 20z" fill="#e23c5a"/><circle cx="12" cy="24" r="1.700" fill="#ff9db0"/><circle cx="19" cy="22.500" r="1.200" fill="#ff9db0"/>' + F('M11 1h10v4H11z', '#a0703e'),
+  sword: F('M29 2l-1 8L14 24l-6-6L22 4z', '#dfe6ee') + '<path d="M26 5L11 20" stroke="#98a5b5" stroke-width="1.500"/>' + L('M5 16l11 11', '#e9b93c', 2.600) + L('M9.500 22.500L4 28', '#8a5a2e', 3),
+  frost: L('M16 2v28M4 9l24 14M28 9L4 23', '#a7e6ff', 2.400) + L('M12 4l4 4 4-4M12 28l4-4 4 4', '#a7e6ff', 1.600),
+  respawn: L('M26 10A12 12 0 1 0 28 18', '#5fe07a', 3.400) + F('M29 2v11H18z', '#5fe07a'),
+  ammo: [4, 12.500, 21].map(x => F(`M${x} 11c0-5 2-8 3.500-9.500C${x + 5} 3 ${x + 7} 6 ${x + 7} 11z`, '#c9683a') + F(`M${x} 11h7v18h-7z`, '#e9b93c')).join(''),
+  knife: F('M30 2c1 8-5 15-14 19l-5-5z', '#dfe6ee') + '<path d="M28 5L14 18" stroke="#98a5b5" stroke-width="1.400"/>' + L('M12 17l3 4', '#5c6068', 2.600) + L('M11 21l-7 7', '#6f7a45', 4),
+  levelup: L('M5 17L16 6l11 11', '#5fe07a', 4) + L('M5 27l11-11 11 11', '#ffd23f', 4),
+  crown: F('M3 27L1 8l8 6 7-11 7 11 8-6-2 19z', '#ffc31f') + '<circle cx="16" cy="19" r="2.600" fill="#e23c3c"/><circle cx="8.500" cy="21" r="1.700" fill="#4aa8ff"/><circle cx="23.500" cy="21" r="1.700" fill="#4aa8ff"/>',
+  steal: F('M12 10C4 14 2 20 4 26c2 5 20 5 23 0 2-6-1-12-8-16z', '#c79a5b') + F('M10 3c4 2 8 2 12 0l-3 7h-7z', '#c79a5b') + '<path d="M11 10h10" stroke="#7a2a1c" stroke-width="2.600" stroke-linecap="round"/><path d="M19 16c-5-2-7 2-3 3.500s2 5-3.500 3M15.700 14v11.500" stroke="#3b2a12" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  rocket: F('M9 21l-7 1 6-9 5 1zM11 23l-1 7 9-6-1-5z', '#e5483a') + F('M30 2C21 2 14 7 9 17l6 6C25 18 30 11 30 2z', '#e8ebf0') + '<circle cx="21" cy="11" r="3" fill="#3f86ee" stroke="#1d1a17" stroke-width="1.300"/>' + F('M8 20c-4 1-6 5-6 10 5 0 9-2 10-6z', '#ffb21c'),
+  rail: L('M2 30L30 2', '#eafff0', 2.200) + '<path d="M3 23c4-3 7 0 5 5M9 17c4-3 7 0 5 5M15 11c4-3 7 0 5 5M21 5c4-3 7 0 5 5" fill="none" stroke="#1d1a17" stroke-width="4"/><path d="M3 23c4-3 7 0 5 5M9 17c4-3 7 0 5 5M15 11c4-3 7 0 5 5M21 5c4-3 7 0 5 5" fill="none" stroke="#3df25a" stroke-width="2.200" stroke-linecap="round"/>',
+  quad: '<circle cx="16" cy="16" r="15" fill="#3a5be8" stroke="#1d1a17" stroke-width="1.400"/><circle cx="16" cy="16" r="11.500" fill="#6f92ff"/><path d="M7 12l6 8M13 12l-6 8M21.500 10l-5.500 8h9M22.500 13.500V22" stroke="#fff" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  gib: F('M15 3c3-3 6 1 5 5 4-3 9-1 7 3 4 0 5 5 1 6 3 4-1 8-5 6 1 5-4 7-7 3-2 4-8 3-7-2-5 2-8-3-5-6-4-1-4-6 1-6-3-5 2-8 6-6 0-3 2-5 4-3z', '#c8242b') + '<path d="M9 11c1-2 3-2.500 4-2" stroke="#ff8b84" stroke-width="2" fill="none" stroke-linecap="round"/>' + L('M11.500 20l8.500-6M10.500 18.500h.1M13 21.500h.1M18.800 12.500h.1M21.500 15.500h.1', '#fff3dc', 2.600),
+  armor: F('M9 3l3 3h8l3-3 7 5-3 7v12c-6 4-16 4-22 0V15L2 8z', '#e5483a') + F('M10 13h12v8l-6 4-6-4z', '#ffc93c'),
+  cover: F(SHIELD, '#3f86ee') + '<path d="M9 16l5 5 9-10" stroke="#fff" stroke-width="3.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  gg: F('M4 5h24c2 0 3 1 3 3v12c0 2-1 3-3 3H15l-7 7v-7H4c-2 0-3-1-3-3V8c0-2 1-3 3-3z', '#ffc31f') + `<path d="M13 11c-5-2.500-8 0-8 3s3 5.500 8 3v-3h-3M26 11c-5-2.500-8 0-8 3s3 5.500 8 3v-3h-3" stroke="${INK}" stroke-width="2.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  mega: '<circle cx="16" cy="16" r="15" fill="#2f6fd1" stroke="#1d1a17" stroke-width="1.400"/><path d="M16 7v18M7 16h18" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M16 7v18M7 16h18" stroke="#5fc8ff" stroke-width="2.200" stroke-linecap="round"/>',
+  clock: '<circle cx="16" cy="17" r="13.500" fill="#fff8e6" stroke="#1d1a17" stroke-width="2.600"/><path d="M16 9v8l6 3" stroke="#e5483a" stroke-width="2.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 1.500h8" stroke="#1d1a17" stroke-width="3" stroke-linecap="round"/>',
+  flag: L('M7 3v27', '#d5dbe2', 2) + F(FLAG, '#e5483a') + '<path d="M12 7c4-1 7 1.500 12 1" stroke="#ff9d8f" stroke-width="1.800" fill="none" stroke-linecap="round"/>',
+  capture: L('M7 3v27', '#d5dbe2', 2) + F(FLAG, '#3f86ee') + F('M23 15l2.300 5 5.500.6-4.100 3.700 1.200 5.400L23 27l-4.900 2.700 1.200-5.400-4.100-3.700 5.500-.6z', '#ffc31f'),
+  defend: F(SHIELD, '#7c8794') + '<path d="M11 8v15" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 8c4-2 6 2 11 0v7c-5 2-7-2-11 0z" fill="#e5483a"/>',
+  crowbar: L('M5 29L22 10c3-4 7-3 7 1', '#d8392b', 3.600) + L('M27 13l2 2M3 27l4 4', '#d5dbe2', 1.600),
+  zap: F(BOLT, '#ffe34d'),
+  medkit: F('M11 8V4h10v4', '#8d97a3') + F('M3 8h26v20H3z', '#f4f6f8') + '<path d="M16 12v12M10 18h12" stroke="#2fa85a" stroke-width="5"/>',
+  alien: F('M16 1C6 1 2 7 3 14c1 6 6 9 8 13 1 3 3 4 5 4s4-1 5-4c2-4 7-7 8-13 1-7-3-13-13-13z', '#8fd34a') + `<path d="M7 13c4 0 7 3 7 7-4 0-7-3-7-7zM25 13c-4 0-7 3-7 7 4 0 7-3 7-7z" fill="${INK}"/><path d="M14 26h4" stroke="${INK}" stroke-width="1.600" stroke-linecap="round"/>`,
+  battery: F('M12 1h8v4h-8z', '#8d97a3') + F('M7 5h18v26H7z', '#ffb62e') + F('M18 9l-7 10h4.500L14 27l7-10h-4.500z', '#fff8e6'),
+  beam: L('M1 16h30', '#5ff0ff', 5) + '<path d="M1 16h30" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>' + F('M23 6l2 7 7 3-7 3-2 7-2-7-7-3 7-3z', '#c7f04a') + '<circle cx="23" cy="16" r="2.500" fill="#fff"/>',
+  charge: '<path d="M27 25A14 14 0 1 0 5 25" stroke="#1d1a17" stroke-width="6.500" fill="none" stroke-linecap="round"/><path d="M27 25A14 14 0 1 0 5 25" stroke="#4d525a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M25 8A14 14 0 0 0 5 25" stroke="#c7f04a" stroke-width="4" fill="none" stroke-linecap="round"/>' + F('M18.500 9L10 21h5.500l-2 9L23 18h-6z', '#ffe34d'),
+  heart: F(HEART, '#e5304a') + '<path d="M7 11c0-2 1.300-3 3-3" stroke="#ffb0bb" stroke-width="2.200" fill="none" stroke-linecap="round"/>',
+  skull: F(SKULL, '#f3ead2') + sockets(INK),
+  last: '<circle cx="16" cy="16" r="15" fill="#ffb62e" stroke="#1d1a17" stroke-width="1.400"/>' + `<path d="M11.500 11.500L17 7v18M11.500 25h11" stroke="${INK}" stroke-width="3.800" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  satchel: F('M11 9C11 1 21 1 21 9', 'none') + F('M3 9h26l-2 20H5z', '#8a6a3e') + F('M3 9h26l-1 9c-8 2-16 2-24 0z', '#a88450') + '<rect x="12" y="15" width="8" height="6" fill="#1d1a17"/><circle cx="16" cy="18" r="1.800" fill="#ff3b28"/>',
+  jump: F('M9 2h9v13l9 4c3 1 3 6 1 6H9z', '#5c6068') + F('M9 21h20v4H9z', '#ffb62e') + L('M3 14v14M6 27v3', '#5ff0ff', 2) + F('M12 25h5l-2.500 7z', '#ff8a1f'),
+}
+
+// ---------- C: pixels, 16 by 16 ----------
+// A hat's rows from the top, over a round face; 1, 2 and 3 are its own colours, k the outline.
+const HATS = {
+  classic: [['#6f7a45', '#a5b070'], '.....kkkkkk.....|...kk122211kk...|..k1112111111k..|.k111111111111k.|.k111111111111k.|.kkkkkkkkkkkkkk.'],
+  zombie: [['#f08a9c', '#b34a62'], '....kkkkkkkk....|...k11211211k...|..k1211221121k..|..k1121111211k..|...kkkkkkkkkk...'],
+  war3: [['#f3e6c8', '#8a93a3', '#e9b93c'], 'k..............k|k1k..kkkkkk..k1k|k11kk222222kk11k|.k11k223322k11k.|..kk22233222kk..|..kkkkkkkkkkkk..'],
+  csdm: [['#d8392b', '#ffffff'], '................|.....kkkkkk.....|...kk112111kk...|..k1211112111k..|.k11111211112kkk|.kkkkkkkkkkkk11k|.............k1k.|..............k.'],
+  gungame: [['#ffb21c', '#e23c3c'], '.kk...kk...kk...|.k1k.k11k.k1k...|.k11k1111k11k...|.k1111221111k...|.k1111111111k...|.kkkkkkkkkkkk...'],
+  q3ffa: [['#9aa1ab', '#4a4f57'], '..k...kk...k....|.k1k.k11k.k1k...|.k11k1111k11k...|.k1111111111k...|.k1211221121k...|.kkkkkkkkkkkk...'],
+  q3tdm: [['#e8ebf0', '#e5483a'], '....kkkkkkkk....|...k11111111k...|..k1kkkkkkkk1k..|.k1k........k1k.|.k1k........k1k.|.k1k........k1k.|k22k........k22k|k22k........k22k|k22k........k22k|kkkk........kkkk'],
+  q3duel: [['#e5483a', '#d6a53a'], '.....kkkkkk.....|....k111111k....|...kkkkkkkkkk...|..k2222222222k..|.k222222222222k.|.kkkkkkkkkkkkkk.'],
+  q3ctf: [['#3f86ee', '#e8ebf0'], '..kkkkkkkkkk....|..k11111111k2k..|...k1111111k2k..|..k11111111k2k..|..kkkkkkkkkk2k..|...........k2k..'],
+  hlffa: [['#f08a1c', '#fff6c8'], '......kkkk......|....kkk22kkk....|...k11111111k...|..k1111111111k..|.k11kkkkkkkk11k.|.k1k........k1k.|.kk..........kk.'],
+  hltdm: [['#ffb62e', '#fff0c8'], '......kkkk......|....kk1221kk....|...k11122111k...|..k1111221111k..|.k111112211111k.|kkkkkkkkkkkkkkkk'],
+  hlinstagib: [['#6b7078', '#5ff0ff'], '................|...kkkk..kkkk...|..k1111kk1111k..|..k1221kk1221k..|..k1221kk1221k..|..kkkkkkkkkkkk..'],
+  hllms: [['#f7f3e8', '#d8392b', '#b9b09a'], '................|.....kkkkkk.....|...kk111133kk...|..k1133111221k..|..k3111111221k..|..kkkkkkkkkkkk..'],
+  hlctf: [['#3d8fd1', '#ffffff'], '................|.....kkkkkk.....|...kk121111kk...|..k1112221111k..|.k11112111111kkk|.kkkkkkkkkkkkkkk'],
+}
+const EYES = '................|.....k....k.....|.....k....k.....|................|', UP = '...k........k...|....k......k....|.....kkkkkk.....', DOWN = '................|.....kkkkkk.....|....k......k....', TEETH = '...kkkkkkkkkk...|...kwwwwwwwwk...|....krrrrrrk....|.....kkkkkk.....'
+// From the seventh row down.
+const PIXELS = {
+  smile: EYES + UP, grin: EYES + TEETH, sad: EYES + DOWN,
+  wink: '................|.....k..........|.....k...kkk....|................|' + UP,
+  tongue: EYES + '...k........k...|....kkkkkkkk....|......krrk......|.......kk.......',
+  laugh: '....k......k....|.....k....k.....|....k......k....|................|' + TEETH,
+  cry: '................|.....k....k.....|.....k....k.....|.....b....b.....|.....b....b.....|.....kkkkkk.....|....k......k....',
+  wow: '................|.....k....k.....|.....k....k.....|................|......kkkk......|......krrk......|......kkkk......',
+  angry: '....k......k....|.....k....k.....|.....k....k.....|................|' + DOWN,
+  cool: '..kkkkkkkkkkkk..|...kwkkkkwkkk...|....kk....kk....|................|' + UP,
+}
+const mix = (hex, to, by) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - by) + to * by).toString(16).padStart(2, '0')).join('')
+function pixelFace(mode, mood) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 16, height: 16 }), at = canvas.getContext('2d'), { skin } = M[mode], [own, hat] = HATS[mode]
+  const dot = (x, y, c) => { at.fillStyle = c; at.fillRect(x, y, 1, 1) }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const d = Math.hypot(x - 7.5, y - 8.500)
+    if (d > 7.300) continue
+    dot(x, y, d > 6.300 ? INK : x + y > 21 ? mix(skin, 0, .2) : x + y < 12 ? mix(skin, 255, .3) : skin)
+  }
+  const colors = { k: INK, w: '#ffffff', r: '#e5483a', b: '#4aa8ff', 1: own[0], 2: own[1], 3: own[2] }
+  const lay = (rows, top) => rows.split('|').forEach((row, y) => [...row].forEach((c, x) => colors[c] && dot(x, y + top, colors[c])))
+  lay(PIXELS[mood], 6); lay(hat, 0)
+  return canvas.toDataURL()
+}
+// The named ones, from their drawings: the middle of each of 16 by 16 squares.
+async function pixelNamed(name) {
+  const big = 320, image = new Image(), canvas = Object.assign(document.createElement('canvas'), { width: big, height: big })
+  image.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${big}" height="${big}" viewBox="0 0 32 32">${G[name]}</svg>`)
+  await image.decode()
+  const at = canvas.getContext('2d', { willReadFrequently: true }); at.drawImage(image, 0, 0, big, big)
+  const from = at.getImageData(0, 0, big, big).data, small = Object.assign(document.createElement('canvas'), { width: 16, height: 16 }), to = small.getContext('2d')
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const i = ((y * 20 + 10) * big + x * 20 + 10) * 4; if (from[i + 3] > 127) { to.fillStyle = `rgb(${from[i]} ${from[i + 1]} ${from[i + 2]})`; to.fillRect(x, y, 1, 1) } }
+  return small.toDataURL()
+}
+const NAMED_PIXELS = {}, FACE_PIXELS = {}
+
+// ---------- A picture ----------
+const svg = (inner, title) => `<svg class="e" viewBox="0 0 32 32" role="img" aria-label="${title}">${inner}</svg>`
+// B's are stickers: a white edge, from the same drawing in white, thick, underneath.
+const sticker = inner => `<g style="filter:drop-shadow(.9px 0 0 #fff) drop-shadow(-.9px 0 0 #fff) drop-shadow(0 .9px 0 #fff) drop-shadow(0 -.9px 0 #fff)" transform="translate(1.600 1.600) scale(.9)">${inner}</g>`
+function picture(look, mode, name) {
+  const mood = MOODS.some(([m]) => m === name), m = M[mode]
+  if (look === 'C') return `<img class="e" alt="${name}" src="${mood ? (FACE_PIXELS[mode + name] ??= pixelFace(mode, name)) : NAMED_PIXELS[name]}">`
+  if (!mood) return svg(look === 'B' ? sticker(G[name]) : G[name], name)
+  if (look === 'B') return svg(sticker(m.head + FACE[name]), name)
+  return svg(`${m.under ?? ''}<circle cx="16" cy="18" r="13" fill="${m.skin}" ${S}/><path d="M6 23c2 4 5.500 6.500 10 6.500S24 27 26 23" stroke="${mix(m.skin, 0, .22)}" stroke-width="2" fill="none" stroke-linecap="round"/>${FACE[name]}${m.over}`, name)
+}
+const codeOf = name => MOODS.find(([m]) => m === name)?.[1] ?? `:${name}:`
+
+// ---------- The chats ----------
+// Who, their side (one: Terrorists, red or amber; two: Counter-Terrorists or blue), and the words; {name} is a picture.
+const SAID = {
+  classic: [['Kestrel', 'one', 'B is open, go {bomb}'], ['Marlow', 'two', 'flashed myself again {cry}'], ['Rook', 'two', 'nice one {headshot} {grin}'], ['Kestrel', 'one', 'lucky {wink}']],
+  zombie: [['Marlow', 'two', 'they are in the vents {wow}'], ['Kestrel', 'one', '{brains} {brains} {laugh}'], ['Rook', 'two', 'who is the {nemesis}'], ['Marlow', 'two', 'need a {cure} here {sad}']],
+  war3: [['Kestrel', 'one', 'level 10 at last {cool}'], ['Rook', 'two', 'frozen again {frost} {angry}'], ['Marlow', 'two', 'saved my {magic} for you {wink}'], ['Kestrel', 'one', 'bring a {potion}']],
+  csdm: [['Rook', 'two', '{respawn} and again {laugh}'], ['Kestrel', 'one', 'out of {ammo} {sad}'], ['Marlow', 'two', '{headshot} {headshot} {cool}'], ['Rook', 'two', 'stop camping {angry}']],
+  gungame: [['Kestrel', 'one', '{levelup} last level {grin}'], ['Marlow', 'two', 'watch out for the {knife} {wow}'], ['Rook', 'two', 'thanks for the level {steal} {tongue}'], ['Kestrel', 'one', 'no {crown} for me {cry}']],
+  q3ffa: [['Daemia', '', 'who took my {quad} {angry}'], ['Krusade', '', '{rocket} to the face {laugh}'], ['Visor', '', 'nice {rail} {cool}'], ['Daemia', '', 'I was in the void {cry}']],
+  q3tdm: [['Daemia', 'two', '{quad} in 20'], ['Krusade', 'two', 'on my way {wink}'], ['Visor', 'one', 'two of them on {armor} {wow}'], ['Daemia', 'two', '{cover} me {smile}']],
+  q3duel: [['Visor', '', '{gg} {smile}'], ['You', '', 'that last {rail} {wow}'], ['Visor', '', 'missed the {mega} by a second {sad}'], ['You', '', 'again? {grin}']],
+  q3ctf: [['Krusade', 'two', 'I have the {flag} {grin}'], ['Daemia', 'two', '{defend} the base'], ['Sarge', 'one', 'come back here {angry}'], ['Krusade', 'two', '{capture} {cool}']],
+  hlffa: [['Gina', 'one', '{crowbar} only? {wink}'], ['Otis', 'one', 'sure {smile}'], ['Gina', 'one', '{zap} {laugh}'], ['Otis', 'one', 'you said {crowbar} only {angry}']],
+  hltdm: [['Gina', 'two', '{medkit} upstairs'], ['Otis', 'one', 'they are everywhere {wow}'], ['Barnaby', 'two', 'I need a {battery} {sad}'], ['Gina', 'two', '{cover} you {smile}']],
+  hlinstagib: [['Otis', 'one', '{beam} right through the crate {cool}'], ['Gina', 'one', 'only {gib} left {laugh}'], ['Otis', 'one', '{charge} wait for it'], ['Gina', 'one', '{wow} {cry}']],
+  hllms: [['Gina', 'one', 'one {heart} left {sad}'], ['Otis', 'one', 'you are the {last} one {wow}'], ['Barnaby', 'one', 'go Gina {grin}'], ['Gina', 'one', '{skull} {cry}']],
+  hlctf: [['Barnaby', 'two', 'our {flag} is gone {angry}'], ['Otis', 'one', 'come and get it {tongue}'], ['Gina', 'two', '{satchel} at the door {wink}'], ['Barnaby', 'two', '{capture} {grin}']],
+}
+const GAMES = { cs: ['Counter-Strike', 'hud-vitals/tunnel.jpg'], q3: ['Quake 3', 'quake3-team-hud/fight.jpg'], hl: ['Half-Life', 'half-life-hud/game.jpg'] }
+const TEAMS = ['classic', 'zombie', 'war3', 'csdm', 'gungame', 'hltdm', 'hlctf']
+const words = (s, text) => text.replace(/\{(\w+)\}/g, (_, name) => picture(s.o, s.m, name))
+function chat(s) {
+  // What a ":" on its own finds: the mode's named pictures, then the first moods.
+  const m = M[s.m], found = [...m.named, 'smile', 'grin']
+  const sug = `<div class="sug ${s.p}">${found.map((n, i) => `<span class="${i ? '' : 'on'}">${picture(s.o, s.m, n)}<em>${codeOf(n)}</em></span>`).join('')}</div>`
+  const lines = SAID[s.m].slice(s.p === 'list' && s.v === 'near' ? (m.game === 'q3' ? 3 : 2) : 0).map(([who, side, text], i) => `<p class="${side}">${i === 1 && TEAMS.includes(s.m) ? '<span class="tag">Team</span>' : ''}<b>${who}</b><span>${words(s, text)}</span></p>`).join('')
+  return `<div class="talk ${m.game === 'q3' ? 'id' : 'gold'} ${m.game === 'hl' ? 'valve' : ''}">${lines}${sug}<div class="box"><span class="tag">All</span><i>good round :</i><small><kbd>Tab</kbd> pick · <kbd>Esc</kbd> cancel</small></div></div>`
+}
+const INFO = {
+  A: ['A · Dressed smileys', 'The same round faces everywhere, dressed for the mode', ['Moods are the easiest to read, as every mode has the same eyes and mouths', 'The mode shows in the hat and the colour', 'Smooth at any screen size'], ['Less of a surprise than whole characters']],
+  B: ['B · Characters', 'A different character for each mode, with a white sticker edge', ['The most personality: a cartridge for GunGame, a frog for the long jump', 'The white edge stands out on any map'], ['Moods are harder to tell apart when the picture is small', 'The brightest thing on the screen, so it draws the eye in a fight']],
+  C: ['C · Pixels', 'Sixteen by sixteen, like the smileys on forums in 2001', ['Closest to the games’ own time, and to the name Nostalgia', 'Sharp edges at a small size'], ['Pixels come out uneven at some screen sizes', 'Named pictures are the hardest to make out. These are rough: I would redraw them by hand']],
+}
+const state = { o: 'B', m: 'classic', p: 'row', v: 'near' }
+function draw() {
+  const m = M[state.m]
+  $('#looks').innerHTML = Object.entries(INFO).map(([o, [name, line]]) => `<button data-o="${o}" aria-pressed="${o === state.o}"><span class="strip" aria-hidden="true">${Object.keys(M).map((mode, i) => picture(o, mode, MOODS[i % 10][0])).join('')}</span><b>${name}</b><small>${line}</small></button>`).join('')
+  $('#modes').innerHTML = Object.entries(GAMES).map(([g, [name]]) => `<div class="set"><span>${name}</span>${Object.entries(M).filter(([, x]) => x.game === g).map(([k, x]) => `<button data-m="${k}" aria-pressed="${k === state.m}">${x.name}</button>`).join('')}</div>`).join('')
+  for (const k of ['p', 'v']) for (const b of document.querySelectorAll(`.bar [data-${k}]`)) b.setAttribute('aria-pressed', b.dataset[k] === state[k])
+  $('#big').innerHTML = `<div class="game ${state.v === 'near' ? 'near' : ''}"><img src="${GAMES[m.game][1]}" alt="">${chat(state)}</div>`
+  const [name, , pro, con] = INFO[state.o], li = l => l.map(t => `<li>${t}</li>`).join('')
+  $('#pro').innerHTML = li(pro); $('#con').innerHTML = li(con)
+  $('#sheetname').textContent = `All fourteen modes in ${name}. Pick another look at the top to see its sets.`
+  const cell = (mode, n) => `<span>${picture(state.o, mode, n)}${codeOf(n).replace('>', '&gt;')}</span>`
+  $('#sheet').innerHTML = Object.entries(GAMES).map(([g, [game]]) => `<h2>${game}</h2><div class="sheet">${Object.entries(M).filter(([, x]) => x.game === g).map(([k, x]) => `<section class="card"><h3>${x.name}</h3><div>${MOODS.map(([n]) => cell(k, n)).join('')}</div><div>${x.named.map(n => cell(k, n)).join('')}</div></section>`).join('')}</div>`).join('')
+}
+const given = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v))
+const [, o, m, p, v] = /^#([ABC])(?:-(\w+))?(?:-(row|list))?(?:-(near|full))?$/.exec(location.hash) ?? []
+Object.assign(state, given({ o, m: M[m] && m, p, v }))
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  const { o, m, p, v } = b.dataset, key = Object.keys(b.dataset)[0]
+  Object.assign(state, given({ o, m, p, v })); history.replaceState(null, '', `#${state.o}-${state.m}-${state.p}-${state.v}`)
+  draw(); $(`[data-${key}="${b.dataset[key]}"]`)?.focus()
+})
+Promise.all(Object.keys(G).map(async name => { NAMED_PIXELS[name] = await pixelNamed(name) })).then(draw)
+</script>
+</body>
+</html>
