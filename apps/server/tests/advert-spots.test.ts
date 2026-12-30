@@ -13,6 +13,10 @@ import {
   type Spot,
   SpotsError
 } from '../src/shared/advert-spots.ts'
+import { ALL_MAPS } from '../src/games/cs16/maps.ts'
+
+/** The maps too low for a poster: it would hang within reach, or where no one sees it. */
+const NO_SPOT: readonly string[] = ['cs_deathmatch', 'fy_pool_day', 'gg_adrenalin', 'gg_bikini']
 
 const spot = (x: number, over: Partial<Spot> = {}): Spot => ({
   x,
@@ -110,10 +114,32 @@ test('only the spots of the maps named are kept', () => {
   assert.deepEqual([...spotsFor(maps, ['DE_DUST2', 'de_nuke']).keys()], ['de_dust2'])
 })
 
-test('the checked-in spots file reads, and every spot in it can be placed', () => {
-  const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../native/adverts/spots.ini')
-  const maps = parseSpots(fs.readFileSync(file, 'utf8'))
-  for (const [map, spots] of maps) assert.ok(spots.length, map)
+const checkedIn = () =>
+  parseSpots(
+    fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../native/adverts/spots.ini'), 'utf8')
+  )
+
+test('every map has one spot in the checked-in file, or two, but for those with no wall for one', () => {
+  const maps = checkedIn()
+  for (const [map, spots] of maps) {
+    assert.ok(ALL_MAPS.includes(map), `${map} is a map of ours`)
+    assert.ok(spots.length === 1 || spots.length === 2, `${map} has ${spots.length}`)
+  }
+  const without = ALL_MAPS.filter(map => !maps.has(map))
+  assert.deepEqual(without.sort(), [...NO_SPOT].sort())
+})
+
+test('the checked-in spots stand upright, have the shape of the poster, and are far apart', () => {
+  for (const [map, spots] of checkedIn()) {
+    for (const spot of spots) {
+      assert.equal(spot.pitch, 0, map)
+      assert.equal(spot.roll, 0, map)
+      assert.equal(spot.width, spot.height * 2, map)
+      assert.ok(spot.width >= 128 && spot.width <= 256, `${map}: ${spot.width} wide`)
+    }
+    const [a, b] = spots
+    if (a && b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 700, `${map}: two spots side by side`)
+  }
 })
 
 test('an empty section is written only when asked, so a map emptied in the editor stays empty', () => {
