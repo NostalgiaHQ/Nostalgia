@@ -7,12 +7,23 @@
  * where the browser's renderer otherwise makes two draws for every surface (docs/game-client.md, Frame rate). That
  * pays off on maps with expensive views. On de_overpass the intro camera barely gained, but turning at spawn went
  * from 80–99 to 146 frames a second. de_aztec is only heavy from the ledges over its river, where it went from 89–94
- * to 167–173. On de_dust2 it ran 10–20% slower. The WebGL build also skips bullet holes
- * on walls when drawing from vertex buffers.
+ * to 167–173. On de_dust2 it ran 10–20% slower, and cs_italy and de_inferno, which stay above 120 without it, gain
+ * too little to be here: the WebGL build also skips bullet holes on walls when drawing from vertex buffers.
  *
- * To add a map, write its name here in lower case, once its frame rate with and without shows it gains.
+ * To add a map, write its name here in lower case, once its frame rate with and without shows it gains
+ * a lot at the worst view a player can reach.
  */
-export const VBO_MAPS: readonly string[] = ["csgo_mirage", "de_aztec", "de_aztec_go", "de_dust2_extra", "de_overpass"];
+export const VBO_MAPS: readonly string[] = [
+  "csgo_mirage",
+  "de_alexandra",
+  "de_aztec",
+  "de_aztec_go",
+  "de_dust2_extra",
+  "de_overpass",
+  "de_westwood",
+  "ffa_mongs",
+  "gg_adrenalin",
+];
 
 /** The console commands that set the engine up for `map`. Each map sets them all, so it undoes the map before. */
 export function mapCommands(map: string): string[] {
