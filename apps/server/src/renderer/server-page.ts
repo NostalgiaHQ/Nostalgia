@@ -80,7 +80,7 @@ export function replaceServer(snapshot: Snapshot): void {
   for (const panel of [rotation, plugins, settings, admins]) panel.reset()
   told = snapshot.state.error
   showGame(snapshot)
-  store.apply(snapshot)
+  store.show(snapshot)
   terminal.reset(snapshot.logs)
   chat.open(snapshot.chat)
   void hero.findPlayPage()
