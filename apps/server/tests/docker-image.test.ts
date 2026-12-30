@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import test from 'node:test'
+import { build } from 'esbuild'
+
+const APP = path.join(import.meta.dirname, '..')
+
+// These steps run a script before the image has the shared packages, so each copies the shared files its script imports.
+test('each early step of the image copies the shared code its script imports', async () => {
+  const stages = fs.readFileSync(path.join(APP, 'Dockerfile'), 'utf8').split(/^(?=FROM )/m)
+  const steps = stages.flatMap(stage => {
+    const script = /^RUN node (scripts\/\S+\.ts)/m.exec(stage)?.[1]
+    return script ? [{ stage, script }] : []
+  })
+  assert.deepEqual(steps.map(({ script }) => script).sort(), [
+    'scripts/fetch-maps.ts',
+    'scripts/install-engine.ts',
+    'scripts/install-quake3-engine.ts'
+  ])
+  for (const { stage, script } of steps) {
+    const { metafile } = await build({
+      absWorkingDir: APP,
+      entryPoints: [script],
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      packages: 'external',
+      write: false,
+      metafile: true,
+      logLevel: 'silent'
+    })
+    const shared = Object.keys(metafile.inputs)
+      .filter(file => file.startsWith('../../'))
+      .map(file => file.slice('../../'.length))
+    const copied = [...stage.replaceAll('\\\n', '').matchAll(/^COPY (packages\/.+) \S+$/gm)].flatMap(([, from]) =>
+      from!.split(' ')
+    )
+    assert.deepEqual(
+      shared.filter(file => !copied.includes(file)),
+      [],
+      script
+    )
+  }
+})
