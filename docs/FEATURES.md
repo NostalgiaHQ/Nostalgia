@@ -42,7 +42,8 @@ One page for everything, in Docker (a web page on port 8080) and in the desktop 
 - **Maps**: the map rotation, in order, with minutes for each map, and an **Auto-rotate** switch.
 - **Rules** and **Bots**: each change says when it applies.
 - **Plugins**: a switch for each plugin and game mode, and a cog for the ones with settings.
-- **Admins** and **General**: who runs the server; its name, starting map, players and network.
+- **Admins** and **General**: who runs the server; its name, starting map, players and network, and a **password** for a
+  match among people you choose: only those who type it can join, in any of the three games.
 - **Play**: the game in a browser tab, after choosing a name, spray, crosshair and graphics.
 
 It fits a phone as well as a desktop. Under **Appearance** you choose the mode's picture, plain dark or plain light, and
