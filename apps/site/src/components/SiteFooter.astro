@@ -2,7 +2,7 @@
 // The footer: every page of the site in groups, so each is one link away from all others, and the project's own links.
 import { getCollection } from "astro:content";
 import { isGame } from "../lib/rows";
-import { REPO, SPONSOR } from "../lib/site";
+import { REPO, SELF_HOSTED_CLUB, SPONSOR } from "../lib/site";
 import css from "../styles/footer.module.scss";
 
 const byOrder = <T extends { data: { order: number } }>(entries: T[]) => entries.sort((a, b) => a.data.order - b.data.order);
@@ -58,9 +58,17 @@ const groups: { title: string; links: [string, string][] }[] = [
         ))
       }
     </div>
-    <p class={css.fine}>
-      © {new Date().getFullYear()} Nostalgia. Not affiliated with Valve or id Software. Counter-Strike, Half-Life and
-      Quake III Arena are their owners' trademarks.
-    </p>
+    <div class={css.end}>
+      <p>
+        © {new Date().getFullYear()} Nostalgia. Not affiliated with Valve or id Software. Counter-Strike, Half-Life and
+        Quake III Arena are their owners' trademarks.
+      </p>
+      <a href={SELF_HOSTED_CLUB.page}>
+        <picture>
+          <source media="(prefers-color-scheme: light)" srcset={SELF_HOSTED_CLUB.light} />
+          <img src={SELF_HOSTED_CLUB.dark} alt="Featured on Self-Hosted Club" width="260" height="70" loading="lazy" />
+        </picture>
+      </a>
+    </div>
   </div>
 </footer>
