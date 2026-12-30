@@ -66,16 +66,19 @@ function inside(polygon: readonly (readonly [number, number])[], x: number, y: n
   return !(some && none);
 }
 
+/** What of a face says where a wall is. */
+export type WallFace = Pick<Face, "points" | "normal" | "texture">;
+
 /** The wall players see where the map's maker painted an advertisement (packages/content, repaint.ts). */
-const asSeen = (face: Face): Face => {
+const asSeen = (face: WallFace): WallFace => {
   const repaint = REPAINTS.find(({ texture }) => texture === face.texture);
   return repaint ? { ...face, texture: repaint.wall } : face;
 };
 
 /** The faces that make one flat wall, put together: the compiler cuts walls up. */
-export function walls(level: readonly Face[]): Wall[] {
+export function walls(level: readonly WallFace[]): Wall[] {
   const faces = level.map(asSeen);
-  const groups = new Map<string, Face[]>();
+  const groups = new Map<string, WallFace[]>();
   for (const face of faces) {
     if (Math.abs(face.normal[2]) > 0.01) continue;
     const yaw = (Math.atan2(face.normal[1], face.normal[0]) * 180) / Math.PI;
