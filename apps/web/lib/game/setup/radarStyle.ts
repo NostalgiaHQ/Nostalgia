@@ -1,6 +1,6 @@
 // How big Counter-Strike's radar is and its shape (design/radar-size-shape.html), chosen before joining or in the Esc
-// menu. Large and rectangular is the radar as it was before there was a choice, and what everyone starts with. Pure, so
-// it is unit tested.
+// menu. Everyone starts with Medium and round; Large and rectangular is the radar as it was before there was a choice.
+// Pure, so it is unit tested.
 import { z } from "zod";
 
 /** The sizes, as a share of Large's, which match/radar's RADAR_SIDE and the stylesheet's $radar-side draw. */
@@ -23,7 +23,7 @@ export const RadarStyle = z.object({
 });
 export type RadarStyle = z.infer<typeof RadarStyle>;
 
-export const DEFAULT_RADAR_STYLE: RadarStyle = { size: "large", shape: "rectangular" };
+export const DEFAULT_RADAR_STYLE: RadarStyle = { size: "medium", shape: "round" };
 
 /** How big the radar draws, as a share of Large. */
 export const radarSizeScale = (size: RadarSize): number => RADAR_SIZES.find((s) => s.id === size)!.scale;
