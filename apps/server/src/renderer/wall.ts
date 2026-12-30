@@ -1,5 +1,7 @@
 // The picture behind the page: the game mode's own, faded into the next as it changes. Its colours follow it
-// (packages/theme/scss/glass/_tokens.scss). A mode whose picture isn't painted yet shows its colours alone.
+// (packages/theme/scss/glass/_tokens.scss). A mode whose picture isn't painted yet shows its colours alone. The dark and
+// light themes show the mode's symbols instead.
+import { symbolMask } from '../../../../packages/theme/src/emotes/pattern.ts'
 import type { GameMode } from '../shared/modes.ts'
 import { modeInfo } from '../shared/games.ts'
 import { $, $$ } from './dom.ts'
@@ -14,7 +16,9 @@ let shown: GameMode | undefined
 export function showWall(mode: GameMode): void {
   if (mode === shown) return
   shown = mode
-  document.documentElement.dataset.mode = mode
+  const root = document.documentElement
+  root.dataset.mode = mode
+  root.style.setProperty('--symbols', symbolMask(mode))
   const images = $$<HTMLImageElement>('img', $('#wall'))
   const { picture } = modeInfo(mode)
   const next = images.find(image => !image.classList.contains('show')) ?? images[0]

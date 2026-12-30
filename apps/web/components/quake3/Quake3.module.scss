@@ -109,10 +109,10 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
     background: var(--shade);
   }
 
-  // As on the server's page: only the dynamic theme has a picture.
+  // As on the server's page: only the dynamic theme has a picture, and the others the mode's symbols.
   :global([data-theme="dark"]) &,
   :global([data-theme="light"]) & {
-    display: none;
+    @include symbols;
   }
 }
 
@@ -900,6 +900,11 @@ $not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
 
   .wall::after {
     background: var(--shade-phone);
+  }
+
+  :global([data-theme="dark"]) .wall,
+  :global([data-theme="light"]) .wall {
+    @include symbols-phone;
   }
 
   .top,
