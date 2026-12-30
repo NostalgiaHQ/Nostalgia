@@ -2,6 +2,7 @@
   "name": "@nostalgia/readme-art",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Makes the README's screenshot slideshows, their thumbnails and its cards from the site's screenshots (apps/site/src/assets/shots), and writes the screenshot tables into README.md.",
   "scripts": {

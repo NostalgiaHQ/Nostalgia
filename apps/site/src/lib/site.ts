@@ -3,6 +3,7 @@
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 
 export const REPO = "https://github.com/NostalgiaHQ/Nostalgia";
+export const LICENCE = `${REPO}/blob/main/LICENSE`;
 export const RELEASES = `${REPO}/releases`;
 /** Where Nostalgia is listed, and that directory's badge for a dark and a light page. */
 export const SELF_HOSTED_CLUB = {

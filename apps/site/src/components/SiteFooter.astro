@@ -3,7 +3,7 @@
 import { getCollection } from "astro:content";
 import { GAME_SITES, siteUrl } from "@nostalgia/protocol/gameSites";
 import { isGame } from "../lib/rows";
-import { REPO, SELF_HOSTED_CLUB, SPONSOR } from "../lib/site";
+import { LICENCE, REPO, SELF_HOSTED_CLUB, SPONSOR } from "../lib/site";
 import css from "../styles/footer.module.scss";
 
 const byOrder = <T extends { data: { order: number } }>(entries: T[]) => entries.sort((a, b) => a.data.order - b.data.order);
@@ -62,7 +62,7 @@ const groups: { title: string; links: [string, string][] }[] = [
     </div>
     <div class={css.end}>
       <p>
-        © {new Date().getFullYear()} Nostalgia. Not affiliated with Valve or id Software. Counter-Strike, Half-Life and
+        © {new Date().getFullYear()} Nostalgia, open source under the <a href={LICENCE}>AGPL-3.0</a>. Not affiliated with Valve or id Software. Counter-Strike, Half-Life and
         Quake III Arena are their owners' trademarks.
       </p>
       <a href={SELF_HOSTED_CLUB.page}>

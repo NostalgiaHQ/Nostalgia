@@ -2,6 +2,7 @@
   "name": "@nostalgia/browser-client",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Nostalgia's web play page, connecting directly to the selected host.",
   "scripts": {

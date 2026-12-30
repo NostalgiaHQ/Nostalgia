@@ -2,6 +2,7 @@
   "name": "@nostalgia/content",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Builds what a browser downloads to join a server: per-map file lists and trimmed texture WADs, and serves them from a server's folders.",
   "exports": {

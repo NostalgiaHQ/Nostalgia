@@ -2,6 +2,7 @@
   "name": "@nostalgia/play",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Nostalgia Server's play page: the web client's game screen joining the server a Nostalgia Server Docker image runs, and its server side.",
   "scripts": {

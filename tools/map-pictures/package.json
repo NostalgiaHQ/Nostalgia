@@ -2,6 +2,7 @@
   "name": "@nostalgia/map-pictures",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Renders the stock maps' pictures for the server list and the loading screen, and the radar's pictures of each map from above, from a local game folder, on the CPU.",
   "scripts": {

@@ -3,7 +3,7 @@
   "productName": "Nostalgia",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Nostalgia's game client: Counter-Strike 1.6 and Quake III Arena servers from Nostalgia's server list, played in Nostalgia's WebAssembly engines",
   "author": "Nostalgia",

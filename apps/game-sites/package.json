@@ -2,6 +2,7 @@
   "name": "@nostalgia/game-sites",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "The three games' own sites: each lists its game's servers from the main site and opens them in the browser.",
   "scripts": {
