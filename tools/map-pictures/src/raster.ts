@@ -38,10 +38,11 @@ export function viewBounds(faces: readonly Face[], camera: Camera, margin = 0.02
 }
 
 /** A point's texture coordinates on a face, in texels. */
-const texel = (p: Vec3, axis: readonly number[]) => p[0] * axis[0]! + p[1] * axis[1]! + p[2] * axis[2]! + axis[3]!;
+export const texel = (p: Vec3, axis: readonly number[]) =>
+  p[0] * axis[0]! + p[1] * axis[1]! + p[2] * axis[2]! + axis[3]!;
 
 /** Writes a face's colour at texel (s, t) into pixel `i`; false where the texture is see-through. */
-function shade(
+export function shade(
   face: Face,
   texture: Texture | undefined,
   lighting: Uint8Array,
