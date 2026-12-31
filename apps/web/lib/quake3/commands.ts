@@ -50,8 +50,11 @@ export const joinCommands = (setup: Quake3Setup, box: Box, adminKey?: string, se
   `connect ${SERVER_ADDRESS}`,
 ];
 
-/** The program's arguments: what it reads before its first frame. `base` is the folder its packs are in. */
-export function engineArguments(base: string, size: Size): string[] {
+/**
+ * The program's arguments: what it reads before its first frame. `base` is the folder its packs are in, and `more` what
+ * another game on this engine needs set.
+ */
+export function engineArguments(base: string, size: Size, more: readonly [string, string][] = []): string[] {
   const settings: [string, string][] = [
     ["com_basegame", base],
     ...pictureSettings(size),
@@ -68,6 +71,7 @@ export function engineArguments(base: string, size: Size): string[] {
     ["snaps", "40"],
     // A server that stops ends the connection itself; this is for one that only goes quiet. The engine waits 200 s.
     ["cl_timeout", "60"],
+    ...more,
   ];
   return settings.flatMap(([name, value]) => ["+set", name, value]);
 }
