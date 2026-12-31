@@ -1,0 +1,217 @@
+// What just happened (Events.tsx).
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+.name {
+  overflow: hidden;
+  max-inline-size: hud(170);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed {
+  position: absolute;
+  inset: hud(14) hud(16) auto auto;
+  display: grid;
+  justify-items: end;
+  gap: hud(4);
+
+  // Under the page's own buttons, which don't grow with the picture.
+  [data-corner] & {
+    inset-block-start: max(58px, hud(14));
+  }
+
+  li {
+    @include plate;
+    @include row(8);
+
+    padding: hud(3) hud(10);
+  }
+
+  [data-mine="kill"] {
+    box-shadow: inset 0 0 0 hud(1.5) $gold;
+  }
+
+  [data-mine="death"] {
+    box-shadow: inset 0 0 0 hud(1.5) $red;
+  }
+}
+
+.target {
+  @include centred;
+
+  inset-block-start: calc(50% + #{hud(24)});
+}
+
+.pickup {
+  @include row(7);
+
+  position: absolute;
+  inset-block-end: hud(148);
+  inset-inline-start: hud(158);
+  white-space: nowrap;
+}
+
+.note {
+  @include plate(40);
+  @include row(12);
+
+  padding: hud(6) hud(20) hud(6) hud(8);
+  white-space: nowrap;
+
+  > span {
+    inline-size: hud(48);
+    block-size: hud(48);
+  }
+
+  img {
+    border-radius: 50%;
+  }
+
+  > svg {
+    inline-size: hud(30);
+    block-size: hud(30);
+    margin-inline-start: hud(8);
+  }
+
+  b {
+    display: block;
+    font-size: hud(26);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  &[data-side] span {
+    color: $cream;
+  }
+}
+
+.death {
+  @include centred;
+  @include plate(70);
+  @include row(15);
+
+  inset-block-start: 57%;
+  padding: hud(9) hud(26) hud(9) hud(9);
+  white-space: nowrap;
+
+  // Without someone's face the words have the plate to themselves.
+  > div:only-child {
+    padding: hud(6) 0 hud(6) hud(17);
+  }
+
+  b {
+    font-size: hud(26);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  p {
+    @include row(7);
+
+    margin-block-start: hud(4);
+  }
+
+  p svg {
+    inline-size: hud(20);
+    block-size: hud(20);
+  }
+
+  [data-waits] {
+    opacity: 0.45;
+  }
+}
+
+.notices {
+  @include centred;
+
+  inset-block-start: 17%;
+  display: grid;
+  justify-items: center;
+  gap: hud(6);
+  inline-size: max-content;
+  max-inline-size: 80%;
+  font-size: hud(18);
+  text-align: center;
+}
+
+.vote {
+  @include plate;
+  @include row(14);
+
+  padding: hud(6) hud(16);
+
+  b {
+    margin-inline-start: hud(-8);
+  }
+}
+
+.watching {
+  @include centred;
+
+  inset-block-end: 4%;
+  display: grid;
+  justify-items: center;
+  gap: hud(3);
+  white-space: nowrap;
+
+  b {
+    font-size: hud(26);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .note,
+  .feed li,
+  .pickup {
+    animation: arrive 0.14s ease-out;
+  }
+
+  // The scale is 208 long: three quarters round a circle of 44.
+  .wait svg path:last-of-type {
+    stroke-dasharray: 208;
+    animation: wait 1.7s linear;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(hud(6));
+  }
+}
+
+@keyframes wait {
+  from {
+    stroke-dashoffset: 208;
+  }
+}
+
+@container (max-width: 820px) {
+  .watching {
+    inset-block-end: hud(156);
+  }
+}
+
+// A phone held upright: the kills go under the score.
+@container (max-width: 560px) {
+  .feed,
+  [data-corner] .feed {
+    inset-block-start: max(66px, hud(112));
+  }
+
+  .note b {
+    font-size: hud(22);
+  }
+
+  .notices {
+    inset-block-start: 24%;
+  }
+
+  .pickup {
+    inset-block-end: hud(284);
+    inset-inline-start: hud(16);
+  }
+}

@@ -1,0 +1,37 @@
+// What the styles of OpenArena's HUD share (design/openarena-hud.html, A Dials).
+@use "../../game/overlay/kit" as *;
+
+$letters: "Barlow Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+$cream: #f6ead2;
+$dark: rgb(14 12 11 / 78%);
+$red: #ff4a3a;
+$blue: #4c9bff;
+$gold: #ffc93c;
+$needle: #ff5327;
+// The teams' colours, light enough to read as letters over the game.
+$sides: (
+  "red": #ff7d71,
+  "blue": #7eb7ff,
+);
+
+@mixin number($size) {
+  font: 800 #{hud($size)} / 0.95 #{$letters};
+}
+
+@mixin centred {
+  position: absolute;
+  inset-inline-start: 50%;
+  translate: -50%;
+}
+
+// A plate behind words: rounded, as the gauges are.
+@mixin plate($round: 20) {
+  border-radius: hud($round);
+  background: $dark;
+}
+
+@mixin row($gap) {
+  display: flex;
+  align-items: center;
+  gap: hud($gap);
+}

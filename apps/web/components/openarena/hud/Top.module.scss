@@ -1,0 +1,159 @@
+// The row along the top (Top.tsx).
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+// The clock is in the middle of the picture, however many are on a side.
+.top {
+  position: absolute;
+  inset: hud(8) 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: hud(12);
+  white-space: nowrap;
+
+  &[data-many] {
+    gap: hud(8);
+  }
+}
+
+.side {
+  @include row(5);
+
+  text-shadow:
+    0 0 hud(3) #000,
+    0 0 hud(9) rgb(0 0 0 / 80%);
+
+  &:first-child {
+    justify-content: flex-end;
+  }
+
+  > b {
+    @include number(38);
+
+    min-inline-size: hud(28);
+    text-align: center;
+  }
+
+  [data-many] & {
+    gap: hud(3);
+  }
+}
+
+.time {
+  font-size: hud(21);
+  font-weight: 800;
+
+  &[data-hot] {
+    color: $gold;
+  }
+
+  &[data-sudden] {
+    color: #ff7a55;
+  }
+}
+
+.name {
+  overflow: hidden;
+  max-inline-size: hud(170);
+  font-size: hud(17);
+  text-overflow: ellipsis;
+}
+
+.only {
+  @include centred;
+  @include plate;
+
+  inset-block-start: hud(8);
+  padding: hud(5) hud(16);
+  font-size: hud(17);
+}
+
+.seats {
+  @include row(5);
+
+  [data-many] & {
+    gap: hud(3);
+  }
+
+  li {
+    position: relative;
+  }
+
+  [data-out] img {
+    filter: grayscale(1) brightness(0.55);
+  }
+
+  // The weapon a teammate holds, in the gap of their gauge.
+  svg[data-kind] {
+    position: absolute;
+    inset-block-end: hud(-3);
+    inline-size: hud(16);
+    block-size: hud(16);
+    filter: drop-shadow(0 0 hud(2) #000);
+  }
+
+  [data-many] & svg[data-kind] {
+    inline-size: hud(12);
+    block-size: hud(12);
+  }
+}
+
+.alive {
+  display: none;
+}
+
+.flag {
+  @include row(5);
+
+  > span {
+    overflow: hidden;
+    max-inline-size: hud(150);
+    text-overflow: ellipsis;
+  }
+}
+
+.trouble {
+  @include plate;
+
+  position: absolute;
+  inset-block-start: hud(80);
+  inset-inline-end: calc(50% + #{hud(48)});
+  padding: hud(3) hud(11);
+  color: #ffb0a6;
+  white-space: nowrap;
+}
+
+// The scoreboard lies over it.
+[data-board] .trouble {
+  display: none;
+}
+
+// A narrow window has no room for a gauge each.
+@container (max-width: 820px) {
+  .seats {
+    display: none;
+  }
+
+  .alive {
+    display: inline;
+  }
+}
+
+@container (max-width: 560px) {
+  .name {
+    display: none;
+  }
+
+  .trouble {
+    inset-inline: hud(16) auto;
+  }
+}

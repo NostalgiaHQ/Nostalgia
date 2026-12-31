@@ -1,0 +1,144 @@
+// The gauges (Dial.tsx, MatchDial.tsx).
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+$tones: (
+  "good": #5fe07a,
+  "low": $red,
+  "gold": $gold,
+  "red": $red,
+  "blue": $blue,
+  "cream": $cream,
+  "hot": $needle,
+  "kind": currentcolor,
+);
+
+.dial {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: hud(var(--dial));
+  block-size: hud(var(--dial));
+
+  > * {
+    grid-area: 1 / 1;
+    z-index: 1;
+  }
+
+  @each $tone, $colour in $tones {
+    &[data-tone="#{$tone}"] {
+      --tone: #{$colour};
+    }
+  }
+}
+
+.dial > .gauge {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+.face {
+  overflow: hidden;
+  inline-size: 74%;
+  block-size: 74%;
+  border-radius: 50%;
+
+  &[data-small] {
+    inline-size: 59%;
+    block-size: 59%;
+  }
+
+  > span {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+.back {
+  fill: $dark;
+}
+
+.ticks {
+  stroke: $cream;
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+
+.track,
+.fill {
+  stroke-width: 7;
+}
+
+.track {
+  stroke: rgb(246 234 210 / 18%);
+}
+
+.fill {
+  stroke: var(--tone);
+}
+
+.second {
+  stroke: $gold;
+  stroke-width: 3.5;
+}
+
+.needle {
+  fill: $needle;
+  transform-origin: 60px 60px;
+}
+
+// The match round a clock.
+.match .track {
+  stroke: rgb(246 234 210 / 25%);
+  stroke-width: 2.5;
+}
+
+.match .fill {
+  stroke-width: 2.5;
+}
+
+.match[data-tone="hot"] .fill {
+  stroke-width: 4;
+}
+
+.frag {
+  stroke-width: 4.2;
+
+  [data-whole] & {
+    stroke-width: 2;
+  }
+}
+
+.frags {
+  // One nobody gets, as after a fall.
+  --mark: #{$cream};
+
+  [data-side="left"] {
+    --mark: #{$gold};
+  }
+
+  [data-side="right"] {
+    --mark: #{$red};
+  }
+
+  .frag {
+    stroke: var(--mark);
+  }
+
+  .weapon {
+    fill: var(--mark);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .needle {
+    transition: rotate 0.16s ease-out;
+  }
+}

@@ -1,0 +1,87 @@
+// A Tournament's own parts (Duel.tsx).
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+.countdown {
+  @include centred;
+
+  inset-block-start: 19%;
+  display: flex;
+  gap: hud(26);
+  font-size: hud(16);
+  text-align: center;
+
+  strong {
+    @include number(70);
+  }
+}
+
+.one {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: hud(4);
+  inline-size: hud(170);
+
+  b {
+    overflow: hidden;
+    max-inline-size: 100%;
+    font-size: hud(26);
+    font-weight: 800;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.returning {
+  position: absolute;
+  inset: hud(14) hud(16) auto auto;
+  display: grid;
+  justify-items: end;
+  gap: hud(4);
+
+  [data-corner] & {
+    inset-block-start: max(58px, hud(14));
+  }
+
+  li {
+    @include plate(24);
+    @include row(8);
+
+    padding: hud(3) hud(5) hud(3) hud(12);
+  }
+
+  b {
+    font-size: hud(16);
+    font-weight: 800;
+  }
+}
+
+.sudden {
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+
+  b {
+    font-size: hud(28);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+}
+
+@container (max-width: 560px) {
+  .countdown {
+    gap: hud(6);
+    zoom: 0.85;
+  }
+
+  .one {
+    inline-size: hud(120);
+  }
+
+  .returning,
+  [data-corner] .returning {
+    inset-block-start: max(66px, hud(120));
+  }
+}
