@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StatusReply } from "@nostalgia/protocol";
+import { LISTED_GAMES, type StatusReply } from "@nostalgia/protocol";
 import {
   countByIp,
   due,
@@ -105,6 +105,14 @@ describe("servers table", () => {
     // A newer release stored a game, and was rolled back.
     await db.prepare("UPDATE servers SET game = 'doom'").run();
     expect(await only()).toBeUndefined();
+  });
+
+  it("shows a server of every game the registry takes", async () => {
+    for (const game of LISTED_GAMES) {
+      const db = memoryDb();
+      await upsert(db, { ...registration, status: { ...status, game } });
+      expect((await listVisible(db, T)).map((server) => server.game)).toEqual([game]);
+    }
   });
 
   it("says which servers have a password, as of the last check", async () => {

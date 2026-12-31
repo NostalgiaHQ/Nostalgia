@@ -144,7 +144,8 @@ function gameOf({ game: id, mode, edition }: Row) {
     const known = { game, mode: ListedQuake3Mode.catch(UNKNOWN_MODE).parse(mode) } as const;
     return files ? { ...known, edition: files } : known;
   }
-  return undefined;
+  // The type check fails here for a listed game without its own line above: its servers would never show.
+  return game satisfies undefined;
 }
 
 /** Every game's servers whose last checks passed, busiest first. */
