@@ -1,0 +1,187 @@
+// The strip under the list: the chosen server, a meter that says how full it is, and the button that joins it.
+@use "parts" as *;
+
+.strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 12px 0 14px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.meter {
+  flex: none;
+  width: 140px;
+  height: 82px;
+
+  .numbers {
+    fill: var(--ink);
+    font: 700 11.5px var(--ui);
+    text-anchor: middle;
+  }
+
+  .hand {
+    rotate: var(--to);
+    transform-origin: 70px 84px;
+    animation: swing 0.8s cubic-bezier(0.3, 1.5, 0.45, 1);
+  }
+}
+
+@keyframes swing {
+  from {
+    rotate: var(--from, -46deg);
+  }
+}
+
+.chosen {
+  flex: 1;
+
+  b,
+  span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  b {
+    font-weight: 700;
+    font-size: 27px;
+    line-height: 1.2;
+    text-shadow: var(--cut);
+  }
+
+  span {
+    color: var(--muted);
+  }
+
+  i {
+    font-style: normal;
+  }
+}
+
+.plate {
+  @include plate;
+
+  min-height: 48px;
+  padding: 0 19px;
+}
+
+.go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-width: 190px;
+  min-height: 60px;
+  padding: 0 30px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 2px, rgb(107 71 20 / 6%) 2px 3px),
+    linear-gradient(#fbe6b4, #e2b765 22%, #cb9a48 72%, #ab7c33);
+  box-shadow:
+    0 0 0 1px #2b1b04,
+    0 0 0 3px #0a0d0e,
+    inset 0 1.5px 0 #fff6d9,
+    inset 0 -3px 2px rgb(109 72 20 / 50%),
+    0 6px 12px 2px rgb(0 0 0 / 67%);
+  color: #221504;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgb(255 238 194 / 60%);
+  white-space: nowrap;
+
+  &:not(.is-full, .ask)::before {
+    @include arrow(8px, 13px);
+  }
+
+  &:not(.is-full):hover {
+    background: linear-gradient(#fff2cf, #f0c97c 22%, #dbab58 72%, #ba8a3e);
+  }
+
+  &:not(.is-full):active {
+    box-shadow:
+      0 0 0 1px #2b1b04,
+      0 0 0 3px #0a0d0e,
+      inset 0 3px 5px rgb(109 72 20 / 70%);
+    transform: translateY(1px);
+  }
+
+  &.ask {
+    padding-inline: 20px;
+    font-size: 21px;
+  }
+
+  &.is-full {
+    background: linear-gradient(#2b3234, #1c2224);
+    box-shadow:
+      0 0 0 1px #000,
+      inset 0 0 0 1px rgb(210 166 86 / 33%);
+    color: var(--muted);
+    text-shadow: var(--cut);
+  }
+}
+
+@media #{$tight} {
+  .strip .copy {
+    display: none;
+  }
+}
+
+@media #{$phone} {
+  .strip {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    gap: 12px;
+    margin-inline: -10px;
+    padding: 10px 12px;
+    background: linear-gradient(#2a3133, #161b1d);
+    box-shadow:
+      0 -1px 0 #000,
+      inset 0 1px 0 rgb(210 166 86 / 60%),
+      0 -8px 16px rgb(0 0 0 / 60%);
+
+    .copy {
+      display: none;
+    }
+  }
+
+  .meter {
+    width: 82px;
+    height: 48px;
+  }
+
+  .chosen {
+    b {
+      font-size: 19px;
+    }
+
+    span {
+      font-size: 15px;
+    }
+
+    i {
+      display: none;
+    }
+  }
+
+  .go {
+    gap: 10px;
+    min-width: 0;
+    min-height: 52px;
+    padding-inline: 20px;
+    font-size: 22px;
+
+    &.ask {
+      padding-inline: 14px;
+      font-size: 17px;
+    }
+  }
+}

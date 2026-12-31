@@ -18,6 +18,7 @@
       "/quake/*",
       "/halflife/*",
       "/dayofdefeat/*",
+      "/enemyterritory/*",
       "/robots.txt",
       "/sitemap.xml",
       "/favicon.ico",
@@ -30,6 +31,7 @@
     { "pattern": "browser-quake.win", "custom_domain": true },
     { "pattern": "browser-halflife.win", "custom_domain": true },
     { "pattern": "browser-dayofdefeat.win", "custom_domain": true },
+    { "pattern": "browser-enemy-territory.win", "custom_domain": true },
   ],
   "observability": { "enabled": true },
 }

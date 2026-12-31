@@ -51,6 +51,10 @@ describe("the list", () => {
     expect(names(shown(list, { ...FIRST_VIEW, query: "zombie" }))).toEqual(["Some"]);
     expect(shown(list, { ...FIRST_VIEW, query: "dust2 france" })).toEqual([]);
   });
+  it("shows one map's servers when asked", () => {
+    expect(names(shown(list, { ...FIRST_VIEW, map: "zm_dust2" }))).toEqual(["Some"]);
+    expect(shown(list, { ...FIRST_VIEW, map: "oasis" })).toEqual([]);
+  });
   it("sorts every column both ways, with unknown countries last", () => {
     const byCountry = sortedBy(FIRST_VIEW, "country");
     expect(names(shown(list, byCountry))).toEqual(["Some", "Full", "Bots"]);

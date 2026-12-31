@@ -24,6 +24,7 @@ export function filesOf(site: GameSite): Record<string, File> {
   const own = files(site);
   const mark = plainMark(site);
   const colour = colourOf(site);
+  const shot = SHOTS[site.id];
   const png = (size: number, share?: number): File => ({
     type: "image/png",
     make: () => iconPng(size, { mark, ground: share === undefined ? undefined : { colour, mark: share } }),
@@ -41,6 +42,6 @@ export function filesOf(site: GameSite): Record<string, File> {
       type: "image/jpeg",
       make: () => jpeg(join(ASSETS.art, `${modesOf(site)[0]!.art}.webp`), SHARE_SIZE),
     },
-    [own.shot]: { type: "image/jpeg", make: () => jpeg(join(ASSETS.shots, `${SHOTS[site.id]}.webp`), SHOT_SIZE) },
+    [own.shot]: { type: "image/jpeg", make: () => jpeg(join(ASSETS[shot.from], `${shot.name}.webp`), SHOT_SIZE) },
   };
 }

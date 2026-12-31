@@ -1,0 +1,38 @@
+---
+// The top of the radio: how many servers and people, the scale with a station for each server, and the tuning knob. The
+// scale is a slider for the keyboard; src/scripts/radio.ts tunes with it and keeps its values.
+import { drums } from "../../lib/radio";
+---
+
+<div class="dial" data-dial>
+  <div class="count">
+    <div class="drums" data-drums="servers" aria-hidden="true" set:html={String(drums(0))} />
+    <p aria-hidden="true">servers</p>
+    <div class="drums" data-drums="people" aria-hidden="true" set:html={String(drums(0))} />
+    <p aria-hidden="true">playing</p>
+    <span class="sr-only" data-count aria-live="polite"></span>
+  </div>
+  <div
+    class="glass"
+    data-glass
+    tabindex="0"
+    role="slider"
+    aria-label="Tune through the servers"
+    aria-orientation="horizontal"
+    aria-valuemin="1"
+    aria-valuemax="1"
+    aria-valuenow="1"
+    aria-valuetext="No server"
+  >
+    <div class="stations" data-stations></div>
+    <div class="units" data-units></div>
+    <i class="rail" data-rail hidden></i>
+    <i class="needle"></i>
+    <div class="hint" data-hint hidden></div>
+  </div>
+  <div class="knob" data-knob aria-hidden="true" title="Turn to tune">
+    <i class="skirt"></i>
+    <i class="cap"></i>
+    <i class="grip"></i>
+  </div>
+</div>

@@ -9,15 +9,20 @@ const COLOURS: Record<GameSiteId, string> = {
   quake: "#120605",
   halflife: "#14110d",
   dayofdefeat: "#1b1a14",
+  enemyterritory: "#0e1112",
 };
 export const colourOf = ({ id }: Pick<GameSite, "id">): string => COLOURS[id];
 
-/** The game as it looks in a browser: a picture of the main site's (apps/site/src/assets/shots/game). */
-export const SHOTS: Record<GameSiteId, string> = {
-  cstrike: "classic-bomb-planted",
-  quake: "quake3-ready",
-  halflife: "halflife-crossfire",
-  dayofdefeat: "dayofdefeat-anzio",
+/**
+ * The picture an install window shows: the game as it looks in a browser (`shots`, apps/site/src/assets/shots/game). For
+ * Enemy Territory it is our own picture of the mode (`art`, apps/server/src/assets/art): its site shows none of the game's.
+ */
+export const SHOTS: Record<GameSiteId, { from: "shots" | "art"; name: string }> = {
+  cstrike: { from: "shots", name: "classic-bomb-planted" },
+  quake: { from: "shots", name: "quake3-ready" },
+  halflife: { from: "shots", name: "halflife-crossfire" },
+  dayofdefeat: { from: "shots", name: "dayofdefeat-anzio" },
+  enemyterritory: { from: "art", name: "etobj" },
 };
 export const SHOT_SIZE = { width: 1280, height: 720 };
 export const SHARE_SIZE = { width: 1200, height: 630 };

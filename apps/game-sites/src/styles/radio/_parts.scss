@@ -1,0 +1,57 @@
+// What the radio's parts are made of. No output of its own.
+$phone: "(max-width: 760px)";
+$desktop: "(min-width: 761px)";
+$tight: "(min-width: 761px) and (max-width: 960px)";
+$narrow: "(min-width: 761px) and (max-width: 1180px)";
+$low: "(min-width: 761px) and (max-height: 779px)";
+
+$edge: max(20px, 3.4vw);
+$wide: 1340px;
+
+/// Wrinkle paint: one small tile of lit noise, laid over the colour.
+$wrinkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.15' diffuseConstant='1.25'%3E%3CfeDistantLight azimuth='255' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23c)'/%3E%3C/svg%3E");
+
+/// A ring of brass, lit from above.
+@mixin brass-ring($width) {
+  border: $width solid;
+  border-color: #e6c27a #8d6830 #6d4d1e #c99d55;
+}
+
+/// An engraved plate: the small controls that aren't the main one.
+@mixin plate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: linear-gradient(#333b3d, #1c2224);
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 1px rgb(210 166 86 / 60%),
+    inset 0 2px 0 rgb(255 255 255 / 12%),
+    0 3px 6px rgb(0 0 0 / 53%);
+  text-shadow: var(--cut);
+  white-space: nowrap;
+
+  &:hover {
+    background: linear-gradient(#3f484a, #242b2d);
+    box-shadow:
+      0 0 0 1px #000,
+      inset 0 0 0 1px var(--brass-hi),
+      inset 0 2px 0 rgb(255 255 255 / 12%),
+      0 3px 6px rgb(0 0 0 / 53%);
+  }
+
+  &:active {
+    background: linear-gradient(#171c1e, #252c2e);
+    transform: translateY(1px);
+  }
+}
+
+/// A play triangle before the words of a button.
+@mixin arrow($size, $length) {
+  border: $size solid transparent;
+  border-inline-start: $length solid;
+  border-inline-end: 0;
+  content: "";
+}

@@ -1,0 +1,65 @@
+---
+// Below the radio: the maps, each a way to the servers on it, the classes, and how it works.
+import type { GameSite } from "@nostalgia/protocol/gameSites";
+import { type EtClass, faceSvg } from "@nostalgia/theme/src/etFaces";
+import { ET_MAP_IDS, ET_MAPS } from "../../lib/etMaps";
+import How from "../How.astro";
+import { ETCHINGS } from "./etchings";
+
+const { site } = Astro.props as { site: GameSite };
+
+const CLASSES: { id: EtClass; name: string; does: string }[] = [
+  { id: "soldier", name: "Soldier", does: "Carries the heavy weapons" },
+  { id: "medic", name: "Medic", does: "Heals, and gets people back on their feet" },
+  { id: "engineer", name: "Engineer", does: "Builds, plants dynamite and defuses it" },
+  { id: "fieldops", name: "Field ops", does: "Hands out ammunition and calls in strikes" },
+  { id: "covertops", name: "Covert ops", does: "Goes in disguise, with smoke and a scope" },
+];
+---
+
+<section class="more">
+  <h2 id="maps">One mode, six maps</h2>
+  <p>
+    Objective: one side attacks, the other defends, and the clock runs. Six a side is enough, and a server holds up to 32
+    players. Press a map to see who is on it.
+  </p>
+  <div class="maps">
+    {
+      ET_MAP_IDS.map((id) => (
+        <button type="button" data-map={id} data-card>
+          <svg
+            viewBox="0 0 118 82"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            set:html={ETCHINGS[id]}
+          />
+          <span>
+            <b>{ET_MAPS[id].name}</b>
+            <span>{ET_MAPS[id].task}</span>
+            <small data-map-count={id} />
+          </span>
+        </button>
+      ))
+    }
+  </div>
+  <h2>Five classes, and a team needs them all</h2>
+  <p>You choose one as you join, and may change your mind each time you come back.</p>
+  <ul class="men">
+    {
+      CLASSES.map(({ id, name, does }) => (
+        <li>
+          <Fragment set:html={faceSvg(id)} />
+          <b>{name}</b>
+          <span>{does}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <h2 id="how">How it works</h2>
+  <p>No account, and nothing you have to install.</p>
+  <How site={site} />
+</section>

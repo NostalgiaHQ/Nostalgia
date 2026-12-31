@@ -1,0 +1,23 @@
+---
+import type { GameSite } from "@nostalgia/protocol/gameSites";
+
+const { site } = Astro.props as { site: GameSite };
+---
+
+<div class="how">
+  <div>
+    <h3>It runs in a browser tab</h3>
+    <p>
+      Pick a server and press {site.play}. The first visit downloads the game's files from that server, and later
+      visits start faster.
+    </p>
+  </div>
+  <div>
+    <h3>Real people's servers</h3>
+    <p>Players host them with Nostalgia. Everyone on a server plays together, from a browser or from an app.</p>
+  </div>
+  <div>
+    <h3>Bring a mouse</h3>
+    <p>You need a computer with an up-to-date browser, a keyboard and a mouse.</p>
+  </div>
+</div>
