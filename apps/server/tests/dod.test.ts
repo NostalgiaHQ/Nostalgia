@@ -466,10 +466,10 @@ test("the chat knows the game's two teams", () => {
   assert.equal((readLog(line('Axis')) as { team?: string }).team, 'Axis')
 })
 
-test("the server is told from another game's on its port, and has a play page of its own, not the site's", () => {
+test("the server is told from another game's on its port, and has a play page of its own and the site's", () => {
   const reply = Buffer.from('\xff\xff\xff\xffI1Anzio\0dod_anzio\0dod\0Day of Defeat\0\0\0\x03\x10\x01', 'latin1')
   assert.equal(parseInfo(reply, 'dod')?.map, 'dod_anzio')
   assert.equal(parseInfo(reply, 'valve'), undefined)
-  assert.deepEqual([webMod('dod'), siteMod('dod')], ['dod', undefined])
+  assert.deepEqual([webMod('dod'), siteMod('dod')], ['dod', 'dod'])
   assert.deepEqual([webMod('valve'), siteMod('valve')], ['valve', 'valve'])
 })
