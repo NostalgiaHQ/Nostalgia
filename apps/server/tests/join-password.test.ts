@@ -15,6 +15,7 @@ import { heardStatus, parseRow, type StatusNotes, statusRoster } from '../src/ga
 import { dodDriver } from '../src/games/dod/driver.ts'
 import { etDriver } from '../src/games/et/driver.ts'
 import { playServer as etPlayServer } from '../src/games/et/play.ts'
+import { openArenaDriver } from '../src/games/openarena/driver.ts'
 import { hldmDriver } from '../src/games/hldm/driver.ts'
 import { PASSWORD_FILE, READ_PASSWORD } from '../src/games/password-file.ts'
 import { playServer as quake3PlayServer } from '../src/games/quake3/play.ts'
@@ -57,6 +58,7 @@ test('each engine reads the password from a file only this user can read, and it
     ['cs16', cs16Driver, 'classic', 'cstrike', 'sv_password'],
     ['hldm', hldmDriver, 'hlffa', 'valve', 'sv_password'],
     ['dod', dodDriver, 'dodobj', 'dod', 'sv_password'],
+    ['openarena', openArenaDriver, 'oaffa', 'home/baseoa', 'set g_password'],
     ['quake3', quake3Driver, 'q3ffa', 'home/baseq3', 'set g_password'],
     ['et', etDriver, 'etobj', 'home/legacy', 'set g_password']
   ] as const

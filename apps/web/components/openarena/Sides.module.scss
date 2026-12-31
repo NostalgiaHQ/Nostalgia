@@ -1,0 +1,206 @@
+// Choosing a side (Sides.tsx): two halves of the whole picture in the teams' colours, on any theme and in the costume, which
+// changes only the lettering.
+@use "@nostalgia/theme/scss/glass/shape";
+@use "costume" as *;
+
+$blue: #1463d6;
+$red: #d52a1a;
+
+.sides {
+  position: absolute;
+  inset: 0;
+  background: $dark;
+  color: #fff;
+
+  h2 {
+    @include shape.heading(26px, 600, -0.02em);
+
+    @include worn {
+      @include letters(32px, 120%);
+    }
+  }
+}
+
+.top {
+  position: absolute;
+  inset: 20px 24px auto;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  // The halves under it are buttons too.
+  pointer-events: none;
+
+  // Over the page's own rule for headings.
+  &#{&} h2 {
+    margin-inline-end: auto;
+  }
+
+  button {
+    min-block-size: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: shape.round(12px);
+    background: $dark;
+    color: #fff;
+    font-weight: 600;
+    pointer-events: auto;
+
+    &:hover {
+      background: $step-hover;
+    }
+  }
+
+  .back {
+    display: grid;
+    place-items: center;
+    inline-size: 42px;
+    padding: 0;
+
+    svg {
+      rotate: 90deg;
+    }
+  }
+}
+
+.half {
+  --side: #{$blue};
+  --at: 27%;
+
+  position: absolute;
+  inset: 0;
+  // The name stands on the list of players, however long that is.
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 u(36) u(26) u(32);
+  border: 0;
+  background: var(--side);
+  color: #fff;
+  text-align: start;
+  clip-path: polygon(0 0, 57% 0, 43% 100%, 0 100%);
+
+  &[data-side="red"] {
+    --side: #{$red};
+    --at: 73%;
+
+    align-items: flex-end;
+    clip-path: polygon(57.4% 0, 100% 0, 100% 100%, 43.4% 100%);
+  }
+
+  &:hover:enabled {
+    filter: brightness(1.14);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  // A ring around it all would be cut away with the slanted edge.
+  &:focus-visible .team {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  b {
+    position: relative;
+    z-index: 1;
+    @include shape.heading(u(84), 700, -0.035em);
+    line-height: 1;
+    text-shadow: 0 4px 18px rgb(0 0 0 / 40%);
+
+    @include worn {
+      margin-block-end: 6px;
+      @include letters(u(150), 150%);
+      line-height: 0.74;
+      text-shadow: 0 4px 0 rgb(0 0 0 / 35%);
+    }
+  }
+}
+
+.figure {
+  position: absolute;
+  inset: auto auto u(-90) var(--at);
+  translate: -50%;
+  block-size: u(700);
+  filter: drop-shadow(14px 10px 0 rgb(0 0 0 / 28%));
+}
+
+.team {
+  position: relative;
+  z-index: 1;
+  max-inline-size: 38%;
+  padding: 7px 14px;
+  border-radius: shape.round(10px);
+  background: $dark;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  position: absolute;
+  inset: auto auto 8px 50%;
+  z-index: 2;
+  translate: -50%;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: shape.round(99px);
+  background: rgb(16 16 20 / 80%);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+@media (width < 900px) {
+  .top {
+    inset-inline: 14px;
+
+    h2 {
+      @include worn {
+        font-size: 20px;
+      }
+    }
+
+    button:not(.back) {
+      padding-inline: 14px;
+    }
+  }
+
+  .half {
+    // Over the slanted edge, at its lowest here.
+    padding: 0 18px calc(50dvb + 14px);
+    clip-path: polygon(0 0, 100% 0, 100% 46%, 0 54%);
+
+    &[data-side="red"] {
+      align-items: flex-start;
+      padding-block-end: 36px;
+      clip-path: polygon(0 54.5%, 100% 46.5%, 100% 100%, 0 100%);
+    }
+  }
+
+  .figure {
+    --at: 66%;
+
+    inset-block: auto 48%;
+    block-size: 44vb;
+
+    [data-side="red"] > & {
+      inset-block-end: -4%;
+    }
+  }
+
+  .half b {
+    font-size: 64px;
+
+    @include worn {
+      font-size: 72px;
+    }
+  }
+
+  .team {
+    max-inline-size: 60%;
+    text-align: start;
+  }
+}

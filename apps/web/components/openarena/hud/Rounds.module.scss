@@ -1,0 +1,30 @@
+// Elimination's words in the middle (Rounds.tsx).
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+.count,
+.words {
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+}
+
+.count {
+  @include centred;
+
+  inset-block-start: 24%;
+  gap: hud(6);
+  font-size: hud(18);
+
+  b {
+    @include number(66);
+  }
+}
+
+.words {
+  b {
+    font-size: hud(28);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+}

@@ -1,5 +1,6 @@
 // What the game's numbers stand for: its weapons, items, power-ups and causes of death, in the order of its own lists
-// (ioquake3's code/game/bg_public.h and bg_misc.c). Pure.
+// (ioquake3's code/game/bg_public.h and bg_misc.c). OpenArena has the same lists with more at their ends, from the numbers
+// Quake III Arena never sends on. Pure.
 export const WEAPONS = [
   "gauntlet",
   "machinegun",
@@ -10,6 +11,10 @@ export const WEAPONS = [
   "railgun",
   "plasma",
   "bfg",
+  "hook",
+  "nailgun",
+  "mines",
+  "chaingun",
 ] as const;
 export type Weapon = (typeof WEAPONS)[number];
 
@@ -23,9 +28,13 @@ export const WEAPON_NAMES: Readonly<Record<Weapon, string>> = {
   railgun: "railgun",
   plasma: "plasma gun",
   bfg: "BFG",
+  hook: "grappling hook",
+  nailgun: "nailgun",
+  mines: "mine launcher",
+  chaingun: "chaingun",
 };
 
-/** The weapon the game numbers `id` (weapon_t). The grappling hook, 10, is on none of its maps. */
+/** The weapon the game numbers `id` (weapon_t). The grappling hook is on none of the maps. The last three are OpenArena's. */
 export const weaponOf = (id: number): Weapon | null => WEAPONS[id - 1] ?? null;
 
 export const POWERUPS = ["quad", "suit", "haste", "invisible", "regeneration", "flight"] as const;
@@ -51,7 +60,7 @@ export const HOLDABLE_NAMES: Readonly<Record<Holdable, string>> = { teleporter: 
 /** How a player died: a weapon, or what the map or they themselves did. */
 export type Cause = Weapon | "telefrag" | "lava" | "slime" | "water" | "fall" | "skull";
 
-/** meansOfDeath_t, without the team arena's. */
+/** meansOfDeath_t. After the triggers come OpenArena's. */
 const CAUSES: readonly Cause[] = [
   "skull", // unknown
   "shotgun",
@@ -76,6 +85,12 @@ const CAUSES: readonly Cause[] = [
   "skull", // suicide
   "skull", // a target's laser
   "skull", // a trigger
+  "nailgun",
+  "chaingun",
+  "mines",
+  "skull", // a kamikaze
+  "skull", // a broken invulnerability
+  "hook",
 ];
 export const causeOf = (means: number): Cause => CAUSES[means] ?? "skull";
 
@@ -146,6 +161,24 @@ const ITEMS: readonly (Item | null)[] = [
   item("Invisibility", "invisible"),
   item("Regeneration", "regeneration"),
   item("Flight", "flight"),
+  null, // red's flag
+  null, // blue's flag
+  null, // the mission pack's holdables, on none of the maps
+  null,
+  null,
+  item("Nails", "nailgun"),
+  item("Mines", "mines"),
+  item("Chaingun belt", "chaingun"),
+  null, // its four lasting power-ups
+  null,
+  null,
+  null,
+  null, // the neutral flag
+  null, // the skulls of Harvester
+  null,
+  item("Nailgun", "nailgun"),
+  item("Mine launcher", "mines"),
+  item("Chaingun", "chaingun"),
 ];
 export const itemOf = (index: number): Item | null => ITEMS[index] ?? null;
 export function holdableOf(index: number): Holdable | null {

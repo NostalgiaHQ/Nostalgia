@@ -40,35 +40,41 @@ export type EngineHooks = Pick<
     line(text: string): void;
     /** The browser took the canvas's graphics away: the engine can't draw again in this page. */
     onGraphicsLost(): void;
+    /** The engine takes packs from now on: one put in during the game is found as the next map starts. */
+    onStore?(put: (name: string, data: Uint8Array) => void): void;
   };
+
+/** What the engine starts with: its packs by name, the folder they go in, and settings beyond Quake III Arena's. */
+export type EngineStart = { base: string; files: Map<string, Uint8Array>; settings?: readonly [string, string][] };
 
 /** Starts the engine on `canvas` with the packs in `files`, by name, in the folder `base`. */
 export async function startEngine(
   { start, code }: EngineProgram,
   canvas: HTMLCanvasElement,
   size: Size,
-  { base, files }: { base: string; files: Map<string, Uint8Array> },
-  { line, onGraphicsLost, onPacks, ...hooks }: EngineHooks,
+  { base, files, settings }: EngineStart,
+  { line, onGraphicsLost, onPacks, onStore, ...hooks }: EngineHooks,
 ): Promise<void> {
   canvas.addEventListener("webglcontextlost", onGraphicsLost, { once: true });
   await start({
     ...hooks,
     canvas,
-    arguments: engineArguments(base, size),
+    arguments: engineArguments(base, size, settings),
     print: line,
     printErr: line,
     preRun: [
       ({ FS }) => {
         FS.mkdirTree(`/${base}`);
         // The engine's file system takes each buffer as it is: a pack is never in memory twice.
-        const packs: PackFile[] = [];
-        for (const [name, data] of files) {
+        const put = (name: string, data: Uint8Array): PackFile => {
           const path = `/${base}/${name}`;
-          packs.push(packIn(FS, path, data.length));
           FS.writeFile(path, data, { canOwn: true });
-        }
+          return packIn(FS, path, data.length);
+        };
+        const packs = [...files].map(([name, data]) => put(name, data));
         files.clear();
         onPacks(packs);
+        onStore?.((name, data) => void put(name, data));
       },
     ],
     instantiateWasm(imports, done) {

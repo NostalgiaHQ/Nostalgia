@@ -1,0 +1,97 @@
+// The faces to choose from (Cast.tsx), two rows of seven.
+@use "@nostalgia/theme/scss/glass/shape";
+@use "costume" as *;
+
+.cast {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  label {
+    position: relative;
+    aspect-ratio: 1.38;
+    border: 1px solid var(--line);
+    border-radius: shape.round(12px);
+    background: var(--solid);
+    overflow: hidden;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--text);
+    }
+
+    &:has(:checked) {
+      border-color: var(--own);
+      background: color-mix(in srgb, var(--own) 55%, #000);
+      box-shadow: 0 0 0 2px var(--own);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--text);
+      outline-offset: 4px;
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // One face of the sheet, a little larger than its tile.
+  i {
+    position: absolute;
+    inset: -8% auto auto 50%;
+    translate: -50%;
+    inline-size: 96%;
+    aspect-ratio: 1;
+    background: var(--faces) calc(var(--face) * 100% / (var(--columns) - 1)) 0 / calc(var(--columns) * 100%) 100%;
+  }
+
+  @include worn {
+    padding-inline: 8px;
+
+    label {
+      aspect-ratio: 1.4;
+      border: 0;
+      background: var(--tile, #{$dark});
+      box-shadow: 0 0 0 3px $dark;
+      transform: skewx(-10deg);
+
+      &:hover {
+        box-shadow: 0 0 0 3px #fff;
+      }
+
+      &:has(:checked) {
+        z-index: 1;
+        background: color-mix(in srgb, var(--c) 60%, #000);
+        box-shadow:
+          0 0 0 3px $dark,
+          0 0 0 7px #fff;
+      }
+
+      &:has(:focus-visible) {
+        outline: 3px solid #fff;
+        outline-offset: 10px;
+      }
+    }
+
+    i {
+      inset-block-start: -18%;
+      inline-size: 120%;
+      transform: skewx(10deg);
+      filter: brightness(1.1);
+    }
+  }
+}
+
+.words {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

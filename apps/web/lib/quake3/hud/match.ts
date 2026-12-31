@@ -403,7 +403,7 @@ function withFlagNews(state: HudState, { what, flag, by, name }: FlagNews, now: 
   return by === state.self ? state : withNotice(state, `${name} scored for ${SIDE_NAMES[otherSide(flag)]}`, now);
 }
 
-function withScores(state: HudState, rows: readonly Row[]): HudState {
+export function withScores(state: HudState, rows: readonly Row[]): HudState {
   const flags = SIDES.reduce((known, side) => {
     const row = rows.find((one) => one.flag === side);
     return row && known[side].at === "taken" ? withTaker(known, side, row.client) : known;

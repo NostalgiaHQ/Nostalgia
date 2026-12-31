@@ -11,3 +11,5 @@ export const HLDM_MODES = ["hlffa", "hltdm", "hlinstagib", "hllms", "hlctf"] as 
 export const DOD_MODES = ["dodobj", "dodtdm", "dodsnipers", "dodrealism"] as const;
 /** Wolfenstein: Enemy Territory's: its own objectives. */
 export const ET_MODES = ["etobj"] as const;
+/** OpenArena's: free for all, tournament, team deathmatch, flags and Elimination. The site doesn't list its servers. */
+export const OPENARENA_MODES = ["oaffa", "oaduel", "oatdm", "oactf", "oaelim"] as const;

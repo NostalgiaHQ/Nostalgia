@@ -1,0 +1,29 @@
+// The HUD's preview (DialsPreview.tsx). Its font comes from the development route beside the page.
+@each $weight in (600, 800) {
+  @font-face {
+    font-family: "Barlow Condensed";
+    font-weight: $weight;
+    src: url("/dev/openarena/back/barlow-condensed-latin-#{$weight}-normal.woff2") format("woff2");
+  }
+}
+
+.mode {
+  min-inline-size: 130px;
+  align-self: center;
+}
+
+.stage {
+  aspect-ratio: 16 / 9;
+
+  > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
+
+@media (max-width: 600px) {
+  .stage {
+    aspect-ratio: 9 / 16;
+  }
+}

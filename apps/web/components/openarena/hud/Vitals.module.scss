@@ -1,0 +1,155 @@
+// The lower corners (Vitals.tsx).
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+$edge: 16;
+
+.vitals {
+  position: absolute;
+  inset-block-end: hud(12);
+  inset-inline-start: hud($edge);
+  display: flex;
+  align-items: flex-end;
+  gap: hud(8);
+
+  p {
+    display: grid;
+    gap: hud(3);
+    padding-block-end: hud(8);
+  }
+
+  b {
+    @include number(54);
+
+    line-height: 0.85;
+  }
+
+  p span {
+    @include row(5);
+
+    color: $gold;
+    font-size: hud(24);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  p svg {
+    inline-size: hud(17);
+    block-size: hud(17);
+  }
+
+  [data-none] {
+    opacity: 0.45;
+  }
+
+  &[data-low] b {
+    color: $red;
+  }
+
+  &[data-dead] img {
+    filter: grayscale(1) brightness(0.55);
+  }
+}
+
+.gun {
+  position: absolute;
+  inset-block-end: hud(12);
+  inset-inline-end: hud($edge);
+
+  p {
+    display: grid;
+    justify-items: center;
+    line-height: 1;
+  }
+
+  svg[data-kind] {
+    inline-size: hud(25);
+    block-size: hud(25);
+  }
+
+  b {
+    @include number(40);
+
+    color: $cream;
+  }
+
+  [data-low] b {
+    color: $red;
+  }
+}
+
+.rack {
+  @include plate(12);
+
+  position: absolute;
+  inset-block-end: hud(150);
+  inset-inline-end: hud($edge);
+  display: grid;
+  gap: hud(4);
+  padding: hud(7) hud(9);
+
+  li {
+    @include row(7);
+
+    justify-content: flex-end;
+  }
+
+  svg {
+    inline-size: hud(18);
+    block-size: hud(18);
+  }
+
+  b {
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  [data-empty] {
+    opacity: 0.45;
+  }
+}
+
+.carries {
+  @include row(12);
+
+  position: absolute;
+  inset-block-end: hud(116);
+  inset-inline-start: hud(158);
+  font-size: hud(22);
+  font-weight: 800;
+
+  li {
+    @include row(5);
+  }
+
+  svg {
+    inline-size: hud(24);
+    block-size: hud(24);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vitals[data-low] b {
+    animation: low 0.7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes low {
+  to {
+    opacity: 0.5;
+  }
+}
+
+// A phone held upright: the numbers go above the gauge, so that both gauges fit beside each other.
+@container (max-width: 560px) {
+  .vitals {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .carries {
+    inset-block-end: hud(222);
+    inset-inline-start: hud($edge);
+  }
+}

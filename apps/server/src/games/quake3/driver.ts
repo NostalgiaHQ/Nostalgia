@@ -1,9 +1,9 @@
 // Quake III Arena in the main process: ioquake3's dedicated server (engine.ts), asked about itself with the game's own
 // status query (idtech3/query.ts), on the full game's files or the free demo's (game-folder.ts).
 import type { GameDriver } from '../driver.ts'
+import { heard } from '../idtech3/chat.ts'
 import { query, queryPlayers } from '../idtech3/query.ts'
 import { say } from '../idtech3/say.ts'
-import { heard } from './chat.ts'
 import { defaults, validate } from './config.ts'
 import { control } from './control.ts'
 import { downloadDemo } from './demo.ts'

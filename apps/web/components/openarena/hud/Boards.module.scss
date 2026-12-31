@@ -1,0 +1,241 @@
+// The scoreboards (Boards.tsx).
+@use "../../game/overlay/kit" as *;
+@use "parts" as *;
+
+$line: 1px solid rgb(255 255 255 / 12%);
+
+.board {
+  @include centred;
+
+  inset-block-start: 55%;
+  translate: -50% -50%;
+  inline-size: min(#{hud(760)}, 100cqw - 24px);
+  max-block-size: 80cqh;
+  overflow: hidden auto;
+  padding: hud(16) hud(20);
+  border-radius: hud(26);
+  background: rgb(14 12 11 / 91%);
+  box-shadow: inset 0 0 0 hud(2) rgb(246 234 210 / 25%);
+  font-size: hud(16);
+  text-shadow: none;
+
+  &[data-wide] {
+    inline-size: min(#{hud(1060)}, 100cqw - 24px);
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: hud(16);
+  }
+
+  h2 {
+    margin: 0;
+    white-space: nowrap;
+    font: 800 #{hud(23)} / 1.2 #{$letters};
+  }
+
+  img {
+    border-radius: 50%;
+  }
+
+  table {
+    inline-size: 100%;
+    margin-block-start: hud(6);
+    border-collapse: collapse;
+  }
+
+  :is(th, td) {
+    padding: hud(3) hud(5);
+    font-weight: 600;
+    text-align: end;
+  }
+
+  thead th {
+    font-size: hud(13);
+    opacity: 0.75;
+  }
+
+  tbody :is(th, td) {
+    border-block-start: $line;
+  }
+
+  // The place, and the player's name.
+  :is(th:first-child, td:first-child, th[scope="row"], td + th, th:first-child + th[scope="col"]) {
+    text-align: start;
+  }
+
+  th[scope="row"] > span {
+    @include row(9);
+  }
+
+  th[scope="row"] + td {
+    font-size: hud(20);
+    font-weight: 800;
+  }
+
+  [data-me] {
+    background: rgb(255 83 39 / 24%);
+  }
+
+  [data-out] {
+    color: rgb(246 234 210 / 55%);
+
+    img {
+      filter: grayscale(1) brightness(0.55);
+    }
+  }
+}
+
+.name {
+  overflow: hidden;
+  max-inline-size: hud(170);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watching {
+  margin-block-start: hud(10);
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: hud(28);
+  margin-block-start: hud(10);
+
+  h3 {
+    @include row(12);
+
+    margin: 0;
+    font: 800 #{hud(22)} / 1.2 #{$letters};
+  }
+
+  h3 b {
+    color: $cream;
+    font-size: hud(27);
+    line-height: 1;
+  }
+
+  // With numbers only, the second column is one too.
+  table th:first-child + th[scope="col"] {
+    text-align: end;
+  }
+}
+
+.medal {
+  display: inline-flex;
+  align-items: center;
+  gap: hud(3);
+  margin-inline-start: hud(6);
+
+  svg {
+    inline-size: hud(20);
+    block-size: hud(20);
+  }
+}
+
+// How many of any kind, where there is no room for their pictures.
+.sum-only {
+  display: none;
+}
+
+.duel {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: hud(26);
+  margin-block-start: hud(8);
+}
+
+.one {
+  display: grid;
+  justify-items: center;
+  gap: hud(5);
+
+  > b {
+    font-size: hud(24);
+    line-height: 1.1;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: hud(2) hud(14);
+    margin: hud(4) 0 0;
+  }
+
+  dt {
+    opacity: 0.75;
+  }
+
+  dd {
+    margin: 0;
+    text-align: end;
+  }
+}
+
+.sum {
+  @include number(44);
+
+  text-align: center;
+
+  small {
+    display: block;
+    margin-block-start: hud(5);
+    font-size: hud(15);
+    font-weight: 600;
+  }
+}
+
+.board footer {
+  @include row(14);
+
+  margin-block-start: hud(12);
+  padding-block-start: hud(10);
+  border-block-start: $line;
+
+  span {
+    @include row(7);
+  }
+}
+
+@container (max-width: 820px) {
+  .teams {
+    gap: hud(12);
+  }
+
+  .teams .medal {
+    display: none;
+  }
+
+  .sum-only {
+    display: inline;
+  }
+}
+
+// A phone held upright: one team under the other, and the Tournament's clock over its players.
+@container (max-width: 560px) {
+  .board header {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .teams {
+    grid-template-columns: 1fr;
+  }
+
+  .duel {
+    grid-template-columns: 1fr 1fr;
+    gap: hud(12);
+
+    > :nth-child(2) {
+      order: -1;
+      grid-column: 1 / -1;
+      justify-self: center;
+      margin-block-end: hud(-44);
+      zoom: 0.8;
+    }
+  }
+}

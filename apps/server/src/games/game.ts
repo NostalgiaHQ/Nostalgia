@@ -28,6 +28,11 @@ export type Picture =
   | 'dodsnipers'
   | 'dodrealism'
   | 'etobj'
+  | 'oaffa'
+  | 'oaduel'
+  | 'oatdm'
+  | 'oactf'
+  | 'oaelim'
 
 /** When a change saved while the server runs takes effect, as the pages say it. */
 export type Applies = 'now' | 'next round' | 'next match' | 'next map' | 'new players' | 'new bots'

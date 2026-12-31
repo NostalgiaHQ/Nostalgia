@@ -1,0 +1,106 @@
+// OpenArena's HUD (DialsHud.tsx). It is dark on any theme, as it lies over the game, and nothing blurs: the game draws under
+// it. `hud(13)` is 13 pixels of a 1280 × 720 picture, and grows with it.
+@use "../../game/overlay/kit" as *;
+@use "../../quake3/hud/parts" as quake;
+@use "parts" as *;
+
+.dials {
+  --hud-px: calc(var(--hud-size, 1) * 1px);
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  color: $cream;
+  font: 600 #{hud(17)} / 1.25 #{$letters};
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 hud(1) hud(3) rgb(0 0 0 / 80%);
+
+  @include quake.colours;
+
+  @each $side, $colour in $sides {
+    [data-side="#{$side}"] {
+      color: $colour;
+    }
+  }
+
+  p,
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  kbd {
+    padding: hud(3) hud(8);
+    border-radius: hud(4);
+    background: #fff;
+    color: #111;
+    font:
+      700 hud(13) / 1 system-ui,
+      sans-serif;
+    text-shadow: none;
+  }
+}
+
+.cross {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: hud(26);
+  block-size: hud(26);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 hud(1.5) #000);
+}
+
+.quad,
+.hurt,
+.gone {
+  position: absolute;
+  inset: 0;
+}
+
+.quad {
+  box-shadow: inset 0 0 hud(60) rgb(60 90 255 / 45%);
+}
+
+.hurt {
+  background: radial-gradient(closest-side, transparent 72%, rgb(190 10 0 / 42%) 150%);
+}
+
+.gone {
+  background: rgb(20 4 2 / 38%);
+}
+
+// What just happened, under the crosshair: the large words first, and a frag's note under them.
+.news {
+  @include centred;
+
+  inset-block-start: 62%;
+  display: grid;
+  justify-items: center;
+  gap: hud(8);
+}
+
+// Over the player's own gauge.
+.talk {
+  position: absolute;
+  inset: auto auto hud(172) hud(18);
+  inline-size: hud(300);
+}
+
+@container (max-width: 560px) {
+  // Just over the player's numbers, and the chat over that.
+  .news {
+    inset-block: auto hud(222);
+  }
+
+  .talk {
+    inset-block-end: hud(312);
+    inline-size: hud(240);
+  }
+}

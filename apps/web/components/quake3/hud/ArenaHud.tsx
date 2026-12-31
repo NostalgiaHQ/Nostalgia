@@ -6,18 +6,11 @@
 // (design/quake3-ctf-hud.html: B In words, in FlagHud.tsx), in place of the game's own. Health, weapon and
 // armour are together at the bottom, every weapon at the left, the race with the best other player at the top. It reads the match from the session (lib/quake3/hud) and only
 // what changed draws again. Tab holds the scoreboard open and T says something.
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import type { HudLink } from "@/lib/quake3/hud/link";
-import { CARD_MS, CHAT_MS, FEED_MS, NOTICE_MS, PICKUP_MS, RESPAWN_MS, rivalOf } from "@/lib/quake3/hud/match";
-import { isWritten, GAME, isTeamGame, modeOf } from "@/lib/quake3/hud/servertext";
-import { ownSide } from "@/lib/quake3/hud/team";
+import { CARD_MS, FEED_MS, NOTICE_MS, PICKUP_MS, RESPAWN_MS, rivalOf } from "@/lib/quake3/hud/match";
+import { GAME, isTeamGame, modeOf } from "@/lib/quake3/hud/servertext";
 import { HOLDABLE_NAMES, ownDeath, placeName, POWERUP_NAMES, WEAPON_NAMES, withWhat } from "@/lib/quake3/hud/names";
-import { fitSay } from "@/lib/shared/chatBox";
-import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
-import { EmoteRow } from "../../game/emotes/EmoteRow";
-import { EmoteText } from "../../game/emotes/EmoteText";
-import { type OpenChatBox, useChatBox } from "../../game/overlay/useChatBox";
-import { useSayInput } from "../../game/overlay/useSayInput";
 import { useHudSize } from "../../game/overlay/useHudSize";
 import { useWake } from "../../game/overlay/useWake";
 import css from "./Arena.module.scss";
@@ -30,6 +23,8 @@ import { Icon, MEDAL_NAMES, MedalIcon } from "./icons";
 import { TeamBoard } from "./TeamBoard";
 import { TeamStanding, TeamTop, TeamWatching } from "./TeamHud";
 import { clockText, type Part, useFresh, useHud } from "./read";
+import { Talk } from "./Talk";
+import { useHudKeys } from "./useHudKeys";
 
 type Props = {
   link: HudLink;
@@ -48,59 +43,15 @@ type Props = {
 export function ArenaHud({ link, paused, weaponList, emoticons, corner, onTyping, onResume }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const phase = useHud({ link }, (s) => s.phase);
-  const [tab, setTab] = useState(false);
   const mode = useHud({ link }, (s) => modeOf(s.rules));
   const emotes = emoticons ? mode : null;
-  const chat = useChatBox(link.say, paused, onResume, emotes);
-  const typing = chat.chat !== null;
-  const board = tab || phase === "over";
   const duel = useHud({ link }, (s) => s.rules?.type === GAME.duel);
   const team = useHud({ link }, (s) => isTeamGame(s.rules));
   const follows = useHud({ link }, (s) => s.follows !== null);
   // The countdown's card has the middle of the picture to itself.
   const counts = useHud({ link }, (s) => duel && s.warmup !== null && s.warmup > 0 && s.warmup <= COUNTDOWN_S);
+  const { chat, board } = useHudKeys({ link, paused, team, over: phase === "over", emotes, onTyping, onResume });
   useHudSize(root);
-
-  useEffect(() => onTyping(typing), [typing, onTyping]);
-  useEffect(() => {
-    link.board(board && !paused);
-    return () => link.board(false);
-  }, [link, board, paused]);
-
-  // On the window before the engine, which would show scores of its own and type at the top of the picture.
-  const { open, onKey } = chat;
-  useEffect(() => {
-    if (paused) {
-      setTab(false);
-      return;
-    }
-    const keys = (e: KeyboardEvent) => {
-      if (onKey(e)) return;
-      if (e.code === "Tab") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        setTab(e.type !== "keyup");
-      } else if (
-        e.type === "keydown" &&
-        (e.code === "KeyT" || e.code === "KeyY") &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey
-      ) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (!e.repeat) open(team && e.code === "KeyY" ? "team" : "all");
-      }
-    };
-    const away = () => setTab(false);
-    const kinds = ["keydown", "keypress", "keyup"] as const;
-    for (const kind of kinds) window.addEventListener(kind, keys, { capture: true });
-    window.addEventListener("blur", away);
-    return () => {
-      for (const kind of kinds) window.removeEventListener(kind, keys, { capture: true });
-      window.removeEventListener("blur", away);
-    };
-  }, [paused, onKey, open, team]);
 
   const alive = phase === "playing";
   return (
@@ -158,17 +109,9 @@ export function ArenaHud({ link, paused, weaponList, emoticons, corner, onTyping
       {phase === "dead" && !board && <Death link={link} />}
       {phase === "watching" && !duel && !team && !board && <Watching link={link} />}
       {board && (duel ? <DuelBoard link={link} /> : team ? <TeamBoard link={link} /> : <ArenaBoard link={link} />)}
-      <Talk link={link} emotes={emotes}>
-        {chat.chat && (
-          <ChatBox
-            chat={chat.chat}
-            emotes={emotes}
-            onText={chat.type}
-            toTeam={team && chat.chat.audience === "team"}
-            teams={team}
-          />
-        )}
-      </Talk>
+      <div className={css.talk}>
+        <Talk link={link} emotes={emotes} chat={chat} team={team} />
+      </div>
     </div>
   );
 }
@@ -443,63 +386,5 @@ function Notices({ duel, ...part }: Part & { duel: boolean }) {
       {warmup !== null && warmup >= 0 && <p>The match starts in {warmup}</p>}
       {notice && fresh && <p key={notice.id}>{notice.text}</p>}
     </div>
-  );
-}
-
-function Talk({ link, emotes, children }: Part & { emotes: EmoteMode | null; children: ReactNode }) {
-  const lines = useHud({ link }, (s) => s.chat);
-  const side = useHud({ link }, ownSide);
-  const [now, setNow] = useState(() => Date.now());
-  const shown = children ? lines : lines.filter(({ at }) => now - at < CHAT_MS);
-  useWake(!children && shown[0] ? shown[0].at + CHAT_MS : null, setNow);
-  return (
-    <div className={css.talk}>
-      <div role="log" aria-label="Chat">
-        {shown.map((line) => (
-          <p key={line.id} data-server={line.name === null || undefined}>
-            {line.name !== null && <b data-side={(line.team && side) || undefined}>{line.name}</b>}
-            {line.place && <small>{line.place}</small>}
-            <EmoteText text={line.text} emotes={isWritten(line) ? emotes : null} />
-          </p>
-        ))}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-type ChatBoxProps = {
-  chat: OpenChatBox;
-  emotes: EmoteMode | null;
-  onText: (text: string, caret: number) => void;
-  toTeam: boolean;
-  /** Tab then changes who hears it. */
-  teams: boolean;
-};
-/** The game's own fonts, and so its server, have only ASCII. */
-const asGame = (text: string) => fitSay(text.replace(/[^\x20-\x7e]/g, ""));
-
-function ChatBox({ chat: { text, caret, row }, emotes, onText, toTeam, teams }: ChatBoxProps) {
-  const { rowId, props } = useSayInput({ text, caret, row, onText, clean: asGame });
-  const label = toTeam ? "Say to your team" : "Say to everyone";
-  const box = (
-    <label className={css.say}>
-      <input {...props} aria-label={label} placeholder={label} />
-      <span aria-hidden="true">
-        <kbd>Enter</kbd> send <kbd>Esc</kbd> cancel
-        {(teams || row) && (
-          <>
-            {" "}
-            <kbd>Tab</kbd> {row ? "pick" : toTeam ? "everyone" : "team"}
-          </>
-        )}
-      </span>
-    </label>
-  );
-  return (
-    <>
-      {row && emotes && <EmoteRow id={rowId} row={row} mode={emotes} />}
-      {box}
-    </>
   );
 }

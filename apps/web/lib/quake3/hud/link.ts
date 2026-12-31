@@ -3,7 +3,8 @@
 import { type PackFile, pictureUrl } from "../../shared/packFiles";
 import { Store } from "../../shared/store";
 import { LIST_COMMAND } from "@nostalgia/protocol/admins";
-import { type HudState, initialHud, ownHud, wantsScores, withCommand, withConfig, withDeath, withSnap } from "./match";
+import { type HudGame, QUAKE3 } from "./game";
+import type { HudState } from "./match";
 import { openPortraits, type Portraits } from "./portraits";
 import { isTeamGame } from "./servertext";
 import { EVENT, readSnap, type Snap } from "./snap";
@@ -19,8 +20,8 @@ export type HudHooks = {
   onPacks(packs: readonly PackFile[]): void;
 };
 
-export type HudLink = {
-  store: Store<HudState>;
+export type HudLink<S extends HudState = HudState> = {
+  store: Store<S>;
   portraits: Portraits;
   /** Says a console command of the chat box's. */
   say(command: string): void;
@@ -50,8 +51,12 @@ export const HUD_COMMANDS = {
   games: ["set cg_draw2D 1", "set con_notifytime 3", "set cg_drawTeamOverlay 0"],
 } as const;
 
-export function openHud(run: (...commands: string[]) => void, on: boolean): HudLink & { hooks: HudHooks } {
-  const store = new Store(initialHud());
+type Run = (...commands: string[]) => void;
+export function openHud(run: Run, on: boolean): HudLink & { hooks: HudHooks };
+export function openHud<S extends HudState>(run: Run, on: boolean, game: HudGame<S>): HudLink<S> & { hooks: HudHooks };
+/** `game` is whose rules the match is read by: Quake III Arena's, or those of a game on its engine. */
+export function openHud(run: Run, on: boolean, game: HudGame<HudState> = QUAKE3): HudLink & { hooks: HudHooks } {
+  const store = new Store(game.initial());
   let ours = false;
   let open = false;
   let entered = false;
@@ -66,7 +71,7 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
   function choose(): void {
     const state = store.get();
     if (!state.live) return;
-    const want = on && ownHud(state);
+    const want = on && game.ours(state);
     if (want === ours) return;
     ours = want;
     run(...HUD_COMMANDS[want ? "ours" : "games"]);
@@ -87,7 +92,7 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
 
   function ask(now: number): void {
     if (!ours || now < free || now - asked < (open ? BOARD_MS : NAMES_MS)) return;
-    if (!open && !wantsScores(store.get())) return;
+    if (!open && !game.wantsScores(store.get())) return;
     asked = now;
     send(ASK, now);
   }
@@ -133,16 +138,16 @@ export function openHud(run: (...commands: string[]) => void, on: boolean): HudL
         const snap = readSnap(values);
         if (!snap) return;
         const now = Date.now();
-        store.update((state) => withSnap(state, snap, now));
+        store.update((state) => game.snap(state, snap, now));
         choose();
         enter(snap, now);
         ask(now);
       },
       onEvent(event, parm, other, other2) {
-        if (event === EVENT.obituary) store.update((state) => withDeath(state, parm, other, other2, Date.now()));
+        if (event === EVENT.obituary) store.update((state) => game.death(state, parm, other, other2, Date.now()));
       },
-      onConfig: (index, text) => store.update((state) => withConfig(state, index, text)),
-      onServerCommand: (text) => store.update((state) => withCommand(state, text, Date.now())),
+      onConfig: (index, text) => store.update((state) => game.config(state, index, text)),
+      onServerCommand: (text) => store.update((state) => game.command(state, text, Date.now())),
       onPacks: (packs) => void (faces = openPortraits(packs, pictureUrl)),
     },
   };

@@ -1,5 +1,8 @@
 // The fonts of the games' own looks, which their sites and the play page wear. Served at /fonts/ by each
-// site that uses them (packages/theme/fonts holds the files and their SIL Open Font Licences).
+// site that uses them (packages/theme/fonts holds the files and their SIL Open Font Licences). A page that brings its own
+// copies names their folder.
+$folder: "/fonts" !default;
+
 $ranges: (
   "latin-ext":
     "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113",
@@ -14,18 +17,35 @@ $ranges: (
         font-family: $family;
         font-weight: $weight;
         font-display: swap;
-        src: url("/fonts/#{$file}-#{$set}-#{$weight}-normal.woff2") format("woff2");
+        src: url("#{$folder}/#{$file}-#{$set}-#{$weight}-normal.woff2") format("woff2");
         unicode-range: #{$range};
       }
     }
   }
 }
 
+/// OpenArena's lettering, one file for every weight and width.
+@mixin anybody {
+  @each $set, $range in $ranges {
+    @font-face {
+      font-family: "Anybody";
+      font-style: italic;
+      font-weight: 100 900;
+      font-stretch: 50% 150%;
+      font-display: swap;
+      src: url("#{$folder}/anybody-#{$set}-italic.woff2") format("woff2");
+      unicode-range: #{$range};
+    }
+  }
+}
+
 @mixin faces {
+  @include anybody;
   @include face("Big Shoulders Stencil", "big-shoulders-stencil", 800);
   @include face("Grenze Gotisch", "grenze-gotisch", 600, 800);
   @include face("Chakra Petch", "chakra-petch", 600, 700);
   @include face("Courier Prime", "courier-prime", 400, 700);
   @include face("League Gothic", "league-gothic", 400);
   @include face("National Park", "national-park", 500, 600, 700);
+  @include face("Barlow Condensed", "barlow-condensed", 600, 800);
 }

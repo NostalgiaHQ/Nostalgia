@@ -128,3 +128,59 @@ Add its name to `Picture` in `apps/server/src/games/game.ts`, put the WebP in `a
 > small and far away, a tiny light burning. At the right, the dark silhouette of a guard with a shotgun turns round, a
 > second too late. The crimson banner is the only warm colour. Dominant colour: pale dawn blue and deep slate blue
 > against near-black.
+
+## `oaffa`: the penguin's leap (amber yellow, accent `#ffb51f`)
+
+> A sunlit open-air fighting arena built of huge honey-coloured stone blocks, with wooden walkways, ramps and hanging
+> vines, under a hazy golden afternoon sky. A wild free-for-all. Very large in the foreground at the right, seen from
+> the front and slightly below, a grinning bearded man with glasses in a battered blue-and-white penguin costume, the
+> open yellow beak as the hood round his face, leaps off a ledge firing a big chrome rocket launcher. In the middle
+> distance three very different fighters shoot at one another from different heights: a green-scaled lizard warrior, a
+> soldier in a teal helmet and armour, a pale woman in a round blue hat with a gold rim. A bright yellow explosion
+> throws stone chips across the middle, smoke trails cross the sky. Playful and furious. All armour, clothes, walls
+> and flags are plain, without any emblem, symbol or writing. Dominant colour: hot amber yellow and gold.
+
+## `oaduel`: face to face over the pool (emerald green, accent `#35c474`)
+
+> An overgrown circular ruin in a deep jungle at dawn, a shallow mirror-still pool of green water in the middle, giant
+> ferns, mossy broken columns, thin mist and slanting emerald light. A duel of two, face to face, both seen exactly
+> from the side. Very large at the left edge, in profile, a muscular lizard warrior with green pebbled scales, a pale
+> yellow throat and plain leather straps bends forward, yellow eye fixed ahead, a long railgun held low in both claws.
+> Far across the pool at the right, smaller but sharp, a tall human woman with short black hair in silver armour
+> stands in profile with a crackling lightning gun lowered. Both are reflected in the water. Nobody else in the
+> picture. One falling leaf between them. All armour, clothes, walls and flags are plain, without any emblem, symbol
+> or writing. Dominant colour: deep emerald green.
+
+## `oatdm`: the foundry bridge (burning orange, accent `#f7733f`)
+
+> Inside a gigantic iron foundry at night, rivers of molten metal, chains, furnaces and showers of sparks, black
+> girders overhead. Two teams crash into each other on a broad steel bridge, seen from a high diagonal angle. On the
+> near side, very large in the lower left foreground and seen from behind, a huge horned gargoyle with leathery wings
+> half open and burnt-orange skin charges with a heavy chaingun, two team-mates in rust-red armour running beside him,
+> one of them a robot with a metal skull. From the far side at the upper right a team of three in steel-blue armour
+> charges down at them, plasma bolts and tracers crossing in the middle, one blue fighter thrown into the air by a
+> blast. All armour, clothes, walls and flags are plain, without any emblem, symbol or writing. Dominant colour:
+> burning orange and vermilion against black iron.
+
+## `oactf`: carrying the flag home (sapphire blue, accent `#5a9ff7`)
+
+> A half-sunken marble fortress in a bright blue sea cave, waterfalls, wet stairs, shafts of sapphire daylight falling
+> through a round opening far above. A stolen flag is being carried home. Centre of the picture, large, seen from the
+> front and below, a blue-skinned merman warrior with red webbed fins on his head and wet scaled shoulders runs down a
+> wide flooded staircase towards the camera, water bursting under his feet, one arm holding high a tall pole with a
+> long plain bright red cloth flag streaming behind him. High behind him at the top of the stairs small red-armoured
+> guards fire after him, rockets splashing into the water on both sides. At the lower right edge, in the foreground
+> and dark, a team-mate in blue armour kneels and gives covering fire. The red flag is the only warm colour. All
+> armour, clothes, walls and flags are plain, without any emblem, symbol or writing. Dominant colour: brilliant
+> sapphire and ocean blue.
+
+## `oaelim`: the last one on the roof (deep violet, accent `#a994ea`)
+
+> The roof of a ruined gothic cathedral on a moonlit night, broken spires, purple storm clouds, thin rain and slow
+> lightning far away. The last survivor of a team against three. In the foreground at the left, very large, seen from
+> the side and close, a slender assassin in a grey-violet hooded cloak, the face lost in black shadow but for two pale
+> glowing eyes, presses back against a stone chimney, holding a shotgun upright against the chest, listening. Beyond
+> the chimney at the right, unaware, three armoured hunters come along the roof ridge side by side with small lamps on
+> their weapons, their beams cutting through the rain. On the wet tiles between them lie dropped weapons and empty
+> helmets, no bodies. Silence and tension. All armour, clothes, walls and flags are plain, without any emblem, symbol
+> or writing. Dominant colour: deep violet and cold lavender moonlight against near-black.

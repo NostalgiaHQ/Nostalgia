@@ -9,8 +9,9 @@
 //   halflife/       Half-Life's client build, likewise, with Valve's SDK licence
 //   base-files.txt, base-files-valve.txt
 //                   game files any match of each game opens (packages/content)
-//   quake3/, et/    Quake III Arena's page and Enemy Territory's (quake3.ts, et.ts), which each game's server side in
-//                   Nostalgia Server serves by itself
+//   quake3/, et/, openarena/
+//                   Quake III Arena's page, Enemy Territory's and OpenArena's (quake3.ts, et.ts, openarena.ts), which each
+//                   game's server side in Nostalgia Server serves by itself
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -19,6 +20,7 @@ import { ALL_BUILD_FILES, BUILD_LICENSES, type BuildFile, fetchClients, GAME_CON
 import { PICTURES } from "../src/page/pictures";
 import { LAYOUT } from "../src/server/host";
 import { copyEtPage, ET_PAGE } from "./et";
+import { copyOpenArenaPage, OPENARENA_PAGE } from "./openarena";
 import { type Page, pageBundle } from "./page";
 import { copyMapPictures } from "./pictures";
 import { copyQuake3Page, QUAKE3_PAGE } from "./quake3";
@@ -54,6 +56,8 @@ await Promise.all([
     logLevel: "warning",
   }),
 ]);
+// After Quake's, whose engine it takes: that is there by now.
+await ownPage(OPENARENA_PAGE, copyOpenArenaPage);
 copyFileSync(join(app, "src", "page", "index.html"), join(page, "index.html"));
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(page, PICTURES));
 const data = join(repo, "packages", "content", "data");

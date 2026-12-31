@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
+import * as sass from 'sass'
 import { applyLook, DEFAULT_LOOK, parseLook } from '../src/renderer/look.ts'
 import { modeInfo } from '../src/shared/games.ts'
 import { GAME_MODES } from '../src/shared/modes.ts'
@@ -40,16 +41,16 @@ test("the look is applied in the head, before the page's first paint", () => {
 })
 
 test("a mode's picture ships with the page, and a mode without one has a scene of colours", () => {
-  const tokens = fs.readFileSync(TOKENS, 'utf8')
+  const tokens = sass.compile(TOKENS).css
   for (const mode of GAME_MODES) {
     const { picture } = modeInfo(mode)
     if (picture) assert.ok(fs.existsSync(path.join(app, `src/assets/art/${picture}.webp`)), mode)
-    else assert.match(tokens, new RegExp(`\\[data-mode="${mode}"\\] \\{[^}]*--scene:\\s*radial-gradient`), mode)
+    else assert.match(tokens, new RegExp(`\\[data-mode="?${mode}"?\\] \\{[^}]*--scene:\\s*radial-gradient`), mode)
   }
 })
 
 test('every mode has a picture of its own', () => {
   const pictures = GAME_MODES.map(mode => modeInfo(mode).picture)
   assert.ok(!pictures.includes(null))
-  assert.equal(new Set(pictures).size, GAME_MODES.length)
+  assert.equal(new Set(pictures).size, pictures.length)
 })

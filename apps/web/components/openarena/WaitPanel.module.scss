@@ -1,0 +1,192 @@
+// The wait for the game or the next map (WaitPanel.tsx): a card in glass, and in the costume the whole foot of the page.
+@use "@nostalgia/theme/scss/glass/mixins" as *;
+@use "@nostalgia/theme/scss/glass/shape";
+@use "../shared/parts";
+@use "costume" as *;
+
+.wait {
+  @include glass;
+  @include shape.frame;
+
+  position: absolute;
+  inset: 50% 32px auto auto;
+  z-index: 2;
+  translate: 0 -50%;
+  display: grid;
+  gap: 6px;
+  inline-size: 408px;
+  padding: 22px;
+  border-radius: shape.round(22px);
+
+  @include worn {
+    inset: auto 0 0;
+    translate: none;
+    grid-template-columns: auto 1fr;
+    gap: 12px 40px;
+    align-items: end;
+    inline-size: auto;
+    padding: 54px 36px 24px;
+    border: 0;
+    box-shadow: none;
+    clip-path: polygon(0 34px, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+.percent {
+  @include shape.heading(54px, 600, -0.035em);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  @include worn {
+    // As wide at 1% as at 99%, so the bar beside it keeps still.
+    min-inline-size: 2.35em;
+    @include letters(clamp(84px, u(138), 200px), 125%);
+    line-height: 0.74;
+    letter-spacing: -0.04em;
+    color: var(--c-light);
+  }
+}
+
+.rest {
+  display: grid;
+  gap: 12px;
+
+  h2 {
+    @include worn {
+      @include letters(27px, 120%);
+    }
+  }
+}
+
+.count {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  min-block-size: 1.45em;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+
+  @include worn {
+    font-weight: 600;
+  }
+}
+
+.track {
+  @include parts.track;
+
+  @include worn {
+    block-size: 26px;
+    transform: skewx(-20deg);
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 30px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 1.5px solid var(--off);
+    border-radius: 50%;
+
+    svg {
+      inline-size: 12px;
+      block-size: 12px;
+    }
+  }
+
+  span {
+    margin-inline-start: auto;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  [data-state="done"] {
+    color: var(--text-2);
+
+    i {
+      border-color: var(--good);
+      background: var(--good);
+      color: var(--bg);
+    }
+  }
+
+  [data-state="now"] {
+    color: var(--text);
+    font-weight: 600;
+
+    i {
+      border-color: var(--accent);
+      border-block-start-color: transparent;
+      animation: turn 0.9s linear infinite;
+    }
+  }
+
+  @include worn {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 26px;
+    font-size: 15px;
+    font-weight: 600;
+
+    li {
+      gap: 8px;
+    }
+
+    span {
+      margin: 0;
+      font-weight: 400;
+    }
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.foot {
+  @include parts.foot;
+
+  @include worn {
+    font-size: 14px;
+  }
+}
+
+.button {
+  @include parts.button;
+
+  @include worn {
+    @include button;
+  }
+}
+
+@media (width < 900px) {
+  .wait {
+    inset: auto 10px 10px;
+    translate: none;
+    inline-size: auto;
+
+    @include worn {
+      inset: auto 0 0;
+      grid-template-columns: 1fr;
+      padding: 56px 18px 18px;
+    }
+  }
+}

@@ -1,0 +1,124 @@
+// The settings (Settings.tsx): the shared rows (components/shared/controls.tsx), one under another.
+@use "@nostalgia/theme/scss/glass/shape";
+@use "costume" as *;
+
+.settings {
+  display: grid;
+  gap: 13px;
+
+  small {
+    flex-basis: 100%;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  > div:has(small) {
+    flex-wrap: wrap;
+  }
+
+  @include worn {
+    font-weight: 600;
+
+    // A name and its value, with the control under them.
+    > div:has(input, [role="radiogroup"]) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+
+      > span {
+        display: contents;
+      }
+
+      input,
+      [role="radiogroup"],
+      small {
+        grid-column: 1 / -1;
+      }
+
+      input {
+        order: 1;
+        inline-size: 100%;
+        block-size: 22px;
+        margin: 0;
+      }
+    }
+
+    small {
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    [role="radiogroup"] {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    [role="radio"] {
+      padding: 9px;
+      background: $step;
+      color: #fff;
+      font-weight: 700;
+
+      &:hover {
+        background: $step-hover;
+      }
+
+      &[aria-checked="true"] {
+        background: var(--c-light);
+        color: $dark;
+      }
+    }
+
+    [role="switch"] {
+      inline-size: 50px;
+      block-size: 24px;
+      transform: skewx(-14deg);
+
+      i {
+        inline-size: 20px;
+        block-size: 18px;
+        background: #8b8b97;
+        box-shadow: none;
+      }
+
+      &[aria-checked="true"] i {
+        translate: 24px;
+        background: $dark;
+      }
+    }
+  }
+}
+
+.more {
+  summary {
+    inline-size: fit-content;
+    color: var(--text-2);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  &[open] summary {
+    margin-block-end: 9px;
+  }
+
+  div + div {
+    margin-block-start: 6px;
+  }
+
+  @include worn {
+    summary {
+      color: var(--c-light);
+      font-weight: 600;
+    }
+  }
+}

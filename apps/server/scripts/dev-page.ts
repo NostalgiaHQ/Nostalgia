@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { bundleName } from '../src/games/goldsrc/amxx.ts'
 import * as et from '../src/games/et/engine.ts'
+import { engine as openarena } from '../src/games/openarena/engine.ts'
 import * as quake3 from '../src/games/quake3/engine.ts'
 import * as xash from '../src/main/runtime.ts'
 import { STAMP } from '../src/web/seed.ts'
@@ -23,6 +24,7 @@ export const pageEnvironment = (home: string, outside: NodeJS.ProcessEnv): NodeJ
   NOSTALGIA_ENGINE: path.join(home, 'engine-v1'),
   NOSTALGIA_QUAKE3_SEED: path.join(home, 'quake3-engine-v1'),
   NOSTALGIA_ET_SEED: path.join(home, 'et-engine-v1'),
+  NOSTALGIA_OPENARENA_SEED: path.join(home, 'openarena-engine-v1'),
   NOSTALGIA_MAP_PACK: path.join(home, 'map-pack'),
   // Built by `npm run build:amxx`; without it, servers start with no plugins.
   NOSTALGIA_AMXX: path.join(APP, 'build', bundleName),
@@ -60,7 +62,8 @@ function main(): void {
   const engines: [string | undefined, Engine, string][] = [
     [env.NOSTALGIA_ENGINE, xash, 'install-engine.ts'],
     [env.NOSTALGIA_QUAKE3_SEED, quake3, 'install-quake3-engine.ts'],
-    [env.NOSTALGIA_ET_SEED, et, 'install-et-engine.ts']
+    [env.NOSTALGIA_ET_SEED, et, 'install-et-engine.ts'],
+    [env.NOSTALGIA_OPENARENA_SEED, openarena, 'install-openarena-engine.ts']
   ]
   for (const [root, engine, script] of engines) {
     if (!root || !needsEngine(home, root, engine)) continue

@@ -1,0 +1,283 @@
+// The Esc menu over the game (Menu.tsx): in glass a window in the middle, and in the costume a slab along the left with the
+// character beside it. The dialog itself is the whole picture.
+@use "@nostalgia/theme/scss/glass/shape";
+@use "../shared/parts";
+@use "costume" as *;
+
+.menu {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  overflow: hidden;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 38%);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+
+  @include worn {
+    place-items: stretch start;
+    padding: 0;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 25%);
+      backdrop-filter: none;
+    }
+  }
+}
+
+.figure {
+  display: none;
+
+  @include worn {
+    display: block;
+    position: absolute;
+    inset: auto u(60) u(-190) auto;
+    block-size: calc(760 * var(--figure) * var(--u));
+    filter: drop-shadow(14px 10px 0 rgb(0 0 0 / 28%));
+    pointer-events: none;
+  }
+}
+
+.panel {
+  @include parts.window;
+
+  display: grid;
+  gap: 15px;
+
+  @include worn {
+    // The faces' tiles, on a panel as dark as they are elsewhere.
+    --tile: #{$step};
+
+    align-content: start;
+    gap: 20px;
+    inline-size: clamp(540px, u(640), 820px);
+    max-block-size: none;
+    margin: 0;
+    padding: 52px 150px 40px 48px;
+    border: 0;
+    box-shadow: none;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 130px) 100%, 0 100%);
+  }
+}
+
+.menu .title {
+  @include shape.heading(28px, 600, -0.02em);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+
+  @include worn {
+    @include letters(38px, 120%);
+    line-height: 0.95;
+  }
+}
+
+.menu .where {
+  margin-block-start: 5px;
+  font: 13px var(--mono);
+  color: var(--muted);
+
+  @include worn {
+    margin-block-start: 8px;
+    font: 600 16px/1.4 var(--ui);
+  }
+}
+
+.menu .resume {
+  @include parts.large-button;
+  @include shape.go(1em, inherit);
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  @include worn {
+    @include letters(54px, 150%);
+
+    justify-content: space-between;
+    margin-inline-start: -14px;
+    padding: 16px 14px;
+    border: 0;
+
+    svg {
+      display: none;
+    }
+
+    &:hover {
+      background: #fff;
+      opacity: 1;
+    }
+  }
+}
+
+.list {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: shape.round(14px);
+  background: var(--row);
+  overflow: hidden;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 48px;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    font-weight: 500;
+    text-align: start;
+
+    & + button {
+      border-block-start: 1px solid var(--line);
+    }
+
+    &:hover {
+      background: var(--row-hover);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+      border-radius: shape.round(13px);
+    }
+  }
+
+  small,
+  kbd {
+    margin-inline-start: auto;
+  }
+
+  small {
+    font: 400 13px/1.45 var(--ui);
+    color: var(--muted);
+  }
+
+  .leave {
+    color: var(--bad-text);
+  }
+
+  @include worn {
+    gap: 4px;
+    margin-inline-start: -14px;
+    border: 0;
+    background: none;
+
+    button {
+      @include letters(25px, 115%);
+
+      gap: 14px;
+      min-block-size: 46px;
+
+      & + button {
+        border: 0;
+      }
+
+      &:hover {
+        background: var(--c-light);
+        color: $dark;
+
+        small {
+          color: inherit;
+        }
+      }
+    }
+
+    svg {
+      display: none;
+    }
+
+    // Beside its line's words, not at the slanted edge.
+    small,
+    kbd {
+      margin: 0;
+    }
+
+    small {
+      font: 500 14px/1.4 var(--ui);
+      letter-spacing: 0;
+    }
+  }
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  button {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    margin-inline-start: -8px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+
+    &:hover {
+      background: var(--on);
+    }
+  }
+
+  svg {
+    rotate: 90deg;
+  }
+
+  span {
+    margin-inline-start: auto;
+    font: 500 12.5px var(--mono);
+    color: var(--muted);
+  }
+
+  @include worn {
+    h2 {
+      @include letters(32px, 120%);
+    }
+  }
+}
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.button {
+  @include parts.large-button;
+
+  @include worn {
+    @include button;
+  }
+}
+
+@media (width < 900px) {
+  .figure {
+    @include worn {
+      display: none;
+    }
+  }
+
+  .panel {
+    @include worn {
+      inline-size: 100vi;
+      padding: 26px 18px;
+      clip-path: none;
+    }
+  }
+
+  .menu .resume {
+    @include worn {
+      font-size: 38px;
+    }
+  }
+}

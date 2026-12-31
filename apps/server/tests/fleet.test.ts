@@ -412,7 +412,8 @@ test("each game's files have their folder in the container, which a server's set
       },
       hldm: { found: false, steam: false, downloading: false, folder: folder('hldm') },
       dod: { found: false, steam: false, downloading: false, folder: folder('dod') },
-      et: { found: false, steam: true, downloading: false, folder: folder('et') }
+      et: { found: false, steam: true, downloading: false, folder: folder('et') },
+      openarena: { found: false, steam: true, downloading: false, folder: folder('openarena') }
     })
     gameFiles(folder('cs16'))
     assert.equal(instance.view().gameData.cs16.found, true)

@@ -26,6 +26,10 @@ export function refusalIn(line: string): string | null {
   return /^You are banned\b/i.test(text) ? "You are banned from this server." : null;
 }
 
+/** The map the engine has no file of, when that is why it left the server (CM_LoadMap); otherwise null. */
+export const missingMapIn = (reason: string): string | null =>
+  /^Couldn't load maps\/([^/]+)\.bsp$/i.exec(reason)?.[1]?.toLowerCase() ?? null;
+
 /** A reason as the page says it, for the ones the engine words for itself. */
 export function endedBecause(reason: string): string {
   if (!reason) return "The game left the server.";
