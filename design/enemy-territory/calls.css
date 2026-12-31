@@ -1,0 +1,192 @@
+/* The small list beside the crosshair, and the questions at the left edge (calls.js). */
+@layer menus {
+  .quiet .calls {
+    right: calc(50% + 86px);
+    top: 50%;
+    width: 268px;
+    padding: 12px 8px 8px;
+    border-radius: 4px;
+    background: rgb(var(--deep) / 76%);
+    translate: 0 -50%;
+  }
+
+  /* On small stages the list keeps clear of the fireteam's faces: higher up, and on the phone at the crosshair's other side. */
+  .quiet.s-1024 .calls {
+    top: 42%;
+  }
+
+
+  .quiet .calls h3 {
+    gap: 9px;
+    margin-bottom: 8px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .quiet .calls h3 b {
+    color: var(--ink);
+    font-size: var(--t3);
+  }
+
+  .quiet .calls h3 span {
+    margin-inline-start: auto;
+  }
+
+  .quiet .calls h3 .kit-key {
+    border-color: transparent;
+    background: var(--accent);
+    color: rgb(var(--deep));
+  }
+
+  .quiet .calls ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .quiet .calls .pick {
+    gap: 9px;
+    width: 100%;
+    min-height: 28px;
+    padding: 2px 6px;
+    background: none;
+    box-shadow: none;
+    font-size: var(--t3);
+    white-space: nowrap;
+  }
+
+  .quiet .calls .pick:hover {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+
+  .quiet .calls .pick .kit-key {
+    color: var(--ink);
+  }
+
+  .quiet .calls small {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-start: auto;
+    font-size: var(--t2);
+  }
+
+  .quiet .calls .pick > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .quiet .calls i {
+    overflow: hidden;
+    font-style: normal;
+    text-overflow: ellipsis;
+  }
+
+  .quiet .calls :is(span, small, u) {
+    flex: none;
+  }
+
+  .quiet .calls .pick > span:has(+ u) {
+    flex: 0 1 auto;
+  }
+
+  .quiet .calls u {
+    flex: none;
+    width: 17px;
+    margin-inline: auto 0;
+    color: var(--soft);
+    font-size: var(--t2);
+    text-align: end;
+    text-decoration: none;
+  }
+
+  .quiet .calls small + u {
+    margin-inline-start: 0;
+  }
+
+  .quiet .calls u:empty {
+    display: none;
+  }
+
+  .quiet .calls > p {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .quiet .calls > p .pick {
+    color: var(--soft);
+    font-size: var(--t2);
+  }
+
+  /* ---- A question ---- */
+  .quiet .ask {
+    margin: 0 0 -8px calc(-1 * var(--edge));
+    padding: 6px 90px 8px var(--edge);
+    background: linear-gradient(90deg, rgb(var(--deep) / 78%) 82%, transparent);
+    font-size: 17px;
+  }
+
+  .quiet .ask p {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 29px;
+    white-space: nowrap;
+  }
+
+  .quiet .ask p:last-child span {
+    margin-inline-end: 12px;
+  }
+
+  .quiet .ask .kit-key {
+    background: var(--accent);
+    border-color: transparent;
+    color: rgb(var(--deep));
+  }
+
+  .quiet .ask.is-news {
+    padding-block: 2px;
+  }
+
+  .quiet .ask i {
+    font-family: var(--figures);
+    font-style: normal;
+  }
+
+  .quiet .down .help.none .kit-icon {
+    color: var(--soft);
+  }
+
+  .quiet .down .lives {
+    margin-inline-start: 10px;
+    color: var(--soft);
+  }
+  /* ---- The phone: at the crosshair's other side, in two columns, with rows a finger finds. No letters where there are no keys ---- */
+  .quiet.s-844 .calls {
+    right: 18px;
+    top: 110px;
+    width: 470px;
+    padding: 10px 8px;
+    translate: none;
+  }
+
+  .quiet.s-844 .calls ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+  }
+
+  .quiet.s-844 .calls .pick {
+    min-height: 46px;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  .quiet.s-844 .calls :is(u, .kit-key) {
+    display: none;
+  }
+
+  .quiet.s-844:has(.calls) .p:is(.feed, .gun, .gain) {
+    visibility: hidden; /* the list needs their place while it is open */
+  }
+}

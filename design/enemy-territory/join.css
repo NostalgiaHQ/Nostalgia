@@ -1,0 +1,1123 @@
+/* Joining (join.js): one screen, by steps, and the small list while one waits. */
+@layer menus {
+  .quiet .join > :not(.veil) {
+    position: relative;
+  }
+
+  .quiet .join > :is(.brief, .clock) {
+    position: absolute;
+  }
+
+  /* ---- One screen: what you are at the left, where you start and what is to do at the right ---- */
+  .quiet .join.one {
+    display: grid;
+    grid-template-columns: 600px 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 16px 28px;
+  }
+
+  .quiet .you-are {
+    display: grid;
+    align-content: start;
+    gap: 22px;
+  }
+
+  .quiet .thirds {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .quiet .fifths {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .quiet .lead {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+  }
+
+  .quiet .lead.watch {
+    color: var(--soft);
+  }
+
+  .quiet .pick small > .kit-icon {
+    display: inline-block;
+    margin-inline-end: 4px;
+    vertical-align: -1px;
+  }
+
+  /* ---- A class: its face, its name, how many mates play it ---- */
+  .quiet .pick.man {
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 2px 9px;
+    text-align: center;
+  }
+
+  .quiet .pick:is(.man, .card, .kind) > .kit-key {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    z-index: 1;
+  }
+
+  .quiet .pick.kind > .kit-key {
+    left: auto;
+    right: 7px;
+  }
+
+  .quiet .pick.man .disc {
+    margin-bottom: 4px;
+    zoom: 1.6;
+  }
+
+  .quiet .men {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 1.2em;
+    color: var(--soft);
+    font-size: var(--t2);
+  }
+
+  .quiet .men.now {
+    color: var(--accent);
+  }
+
+  .quiet [aria-disabled="true"] .face {
+    filter: grayscale(0.8) brightness(0.55);
+  }
+
+  .quiet .about {
+    margin-top: 12px;
+  }
+
+  .quiet .about > p {
+    font-size: var(--t3);
+  }
+
+  .quiet .carries li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .quiet .about .carries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 14px;
+    margin: 5px 0 0 -4px;
+    color: var(--soft);
+  }
+
+  .quiet .about .carries li {
+    gap: 3px;
+  }
+
+  .quiet .own-skills {
+    display: flex;
+    gap: 22px;
+    margin-top: 9px;
+  }
+
+  .quiet .own-skills li,
+  .quiet .card .skill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .quiet .own-skills .xp {
+    margin-inline-start: auto;
+    font-weight: 600;
+  }
+
+  /* ---- A weapon ---- */
+  .quiet .pick.kind {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 2px;
+    padding: 9px 11px 8px;
+  }
+
+  .quiet .pick.kind .arm {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    margin-bottom: 3px;
+  }
+
+  .quiet .pick.kind b {
+    font-size: var(--t2);
+  }
+
+  .quiet .pick.kind small {
+    min-height: 18px;
+    white-space: nowrap;
+  }
+
+  .quiet .pick i {
+    font-style: normal;
+  }
+
+  /* ---- Where you start ---- */
+  .quiet .on-map {
+    position: relative;
+  }
+
+  .quiet .chart {
+    margin-bottom: 10px;
+    border-radius: 4px;
+    background: rgb(var(--deep) / 45%);
+    box-shadow: 0 0 0 1px var(--hair);
+  }
+
+  .quiet .chart .kit-plan {
+    border-radius: 4px;
+  }
+
+  .quiet .pick.spot {
+    gap: 7px;
+    padding: 4px 9px 4px 4px;
+    background: rgb(var(--deep) / 86%);
+    font-size: var(--t2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .quiet .pick.spot[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 26%, rgb(var(--deep)));
+  }
+
+  .quiet .pick.spot > i:last-child {
+    color: var(--soft);
+    font-family: var(--figures);
+  }
+
+  /* The square stands on the place, the name beside it. */
+  .quiet .kit-mark.at {
+    z-index: 1;
+  }
+
+  .quiet .kit-mark.at .pick {
+    translate: calc(50% - 17px) 0;
+  }
+
+  /* Near the right edge the name stands at the left of its square. */
+  .quiet .kit-mark.at.is-east .pick {
+    flex-direction: row-reverse;
+    padding: 4px 4px 4px 9px;
+    translate: calc(-50% + 17px) 0;
+  }
+
+  .quiet .chart .kit-mark.aim span {
+    width: 26px;
+    height: 26px;
+  }
+
+  .quiet .chart .kit-mark.later span {
+    width: 21px;
+    height: 21px;
+  }
+
+  /* A point the enemy has taken: still your wish, but not where you start. */
+  .quiet .pick.is-lost[aria-pressed="true"] {
+    background: rgb(var(--deep) / 86%);
+    box-shadow: inset 0 0 0 1.5px var(--soft);
+  }
+
+  .quiet .pick.is-lost > .tile {
+    background: rgb(var(--deep) / 88%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+    color: var(--soft);
+  }
+
+  .quiet .pick.is-lost b {
+    color: var(--soft);
+  }
+
+  .quiet .no-start {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: rgb(var(--deep) / 52%);
+    font-size: var(--t3);
+  }
+
+  /* ---- What is to do: one line each, the text of the open one below ---- */
+  .quiet .tasks {
+    margin-top: 14px;
+  }
+
+  .quiet .todo {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 2px 8px;
+    margin: 0 -7px;
+  }
+
+  .quiet .pick.task {
+    gap: 8px;
+    min-height: 32px;
+    padding: 3px 7px;
+    background: none;
+    box-shadow: none;
+    font-size: var(--t2);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .quiet .pick.task:hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+
+  .quiet .pick.task[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+
+  .quiet .pick.task:not(.is-now) > .tile {
+    background: rgb(var(--deep) / 88%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+    color: var(--ink);
+  }
+
+  .quiet .pick.task small {
+    font-weight: 500;
+  }
+
+  .quiet .pick.task.is-now small {
+    color: var(--accent);
+  }
+
+  .quiet .tasks > p {
+    margin-top: 7px;
+  }
+
+  /* Only the phone needs the button that puts the objectives over the map. */
+  .quiet .pick.turn {
+    display: none;
+  }
+
+  /* ---- Watching: who plays what on both sides, in place of your own choices ---- */
+  .quiet .mixes {
+    display: grid;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 4px;
+    background: rgb(var(--deep) / 52%);
+  }
+
+  .quiet .mixes > div {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    align-items: center;
+    font-size: var(--t3);
+  }
+
+  .quiet .mix {
+    display: flex;
+    gap: 18px;
+    font: 600 var(--t3) / 1 var(--figures);
+  }
+
+  .quiet .mix li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .quiet .mix .none {
+    opacity: 0.45;
+  }
+
+  /* ---- The foot: when, what in words, what came back, the button ---- */
+  .quiet .join footer {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .quiet .join.one footer {
+    grid-column: 1 / -1;
+    padding-top: 20px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .quiet .in-words {
+    flex: 1;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .quiet .in-words span {
+    display: block;
+    margin-top: 4px;
+    color: var(--soft);
+    font-size: var(--t2);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .quiet .answer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    max-width: 330px;
+    color: var(--accent);
+    font-size: var(--t3);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .quiet .join .go {
+    min-width: 260px;
+  }
+
+  .quiet .pick.close {
+    min-height: 56px;
+    padding: 0 18px;
+    font-size: var(--t3);
+    font-weight: 600;
+  }
+
+  .quiet .next {
+    display: grid;
+    gap: 4px;
+    min-width: 96px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .quiet .next span {
+    color: var(--soft);
+  }
+
+  .quiet .next b {
+    font: 600 var(--t5) / 0.9 var(--figures);
+  }
+
+  /* ---- By steps: a large choice in the middle, what is chosen along the bottom ---- */
+  .quiet .join.steps {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 24px;
+  }
+
+  .quiet .ask-for {
+    text-align: center;
+  }
+
+  .quiet .ask-for h2 {
+    margin-bottom: 8px;
+    font-size: var(--t5);
+  }
+
+  .quiet .ask-for p {
+    color: var(--soft);
+    font-size: var(--t3);
+  }
+
+  .quiet .steps .body {
+    display: grid;
+    align-content: center;
+    justify-content: center;
+  }
+
+  .quiet .halves {
+    display: grid;
+    grid-template-columns: 420px 420px;
+    gap: 16px;
+  }
+
+  .quiet .pick.wide {
+    grid-column: 1 / -1;
+    padding: 12px 18px;
+  }
+
+  .quiet .pick.card {
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 16px 18px;
+    text-align: center;
+  }
+
+  .quiet .pick.card > b {
+    font-size: var(--t4);
+    line-height: 1.1;
+  }
+
+  .quiet .pick.card p {
+    margin-top: 8px;
+    color: var(--ink);
+    font-size: var(--t3);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .quiet .cards .pick.card p {
+    min-height: 2.6em; /* one line or two: what stands below starts at one height */
+  }
+
+  .quiet .halves .pick.card {
+    gap: 8px;
+    padding: 34px 32px 26px;
+  }
+
+  .quiet .halves .card p {
+    margin: 12px 0 16px;
+  }
+
+  .quiet .halves .card .mix {
+    margin-top: auto;
+  }
+
+  .quiet .halves .card .count {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: auto 0 0;
+    font-size: var(--t5);
+  }
+
+  .quiet .halves .card .mix + .count {
+    margin-top: 0;
+  }
+
+  .quiet .halves .card .count small {
+    font: 500 var(--t2) / 1 var(--type);
+  }
+
+  .quiet .halves .card > b {
+    font-size: var(--t5);
+  }
+
+  .quiet .cards {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .quiet .cards .pick {
+    width: 252px;
+  }
+
+  .quiet .card .disc {
+    margin: 10px 0 14px;
+    zoom: 2;
+  }
+
+  .quiet .card .carries {
+    display: grid;
+    gap: 7px;
+    margin: 12px 0 18px;
+    justify-items: start;
+    color: var(--soft);
+  }
+
+  .quiet .card .skill {
+    margin-top: auto;
+    color: var(--soft);
+    font-size: var(--t2);
+  }
+
+  .quiet .card .arm {
+    display: grid;
+    place-items: center;
+    height: 110px;
+  }
+
+  .quiet .also {
+    display: grid;
+    justify-items: center;
+    margin-top: 28px;
+  }
+
+  /* Leads to the next step where nothing goes on by itself. */
+  .quiet .pick.on {
+    min-width: 160px;
+    min-height: 44px;
+    margin-top: 18px;
+    justify-content: center;
+    box-shadow: inset 0 0 0 1px var(--ink);
+    font-size: var(--t3);
+    font-weight: 600;
+  }
+
+  .quiet .place {
+    display: grid;
+    grid-template-columns: minmax(0, 880px) 320px;
+    align-items: start;
+    gap: 20px;
+  }
+
+  .quiet .place .chart {
+    margin: 0;
+  }
+
+  .quiet .rows {
+    display: grid;
+    gap: 8px;
+  }
+
+  .quiet .place .todo {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .quiet .place .task small {
+    margin-inline-start: auto;
+  }
+
+  .quiet .pick:is(.row, .wide) > .kit-key {
+    margin-inline-start: auto;
+  }
+
+  .quiet .pick.wide > .count + .kit-key {
+    margin-inline-start: 6px;
+  }
+
+  .quiet .trail {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 1fr 1.5fr 1fr; /* two weapons have the longest words */
+    gap: 10px;
+  }
+
+  .quiet .trail .pick {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    min-height: 56px;
+    background: none;
+    box-shadow: inset 0 2px 0 var(--ink);
+    border-radius: 0;
+    padding: 8px 2px 4px;
+  }
+
+  .quiet .trail .is-ahead {
+    box-shadow: inset 0 2px 0 var(--hair);
+  }
+
+  .quiet .trail .is-here {
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+
+  .quiet .trail b {
+    display: flex;
+    min-height: 22px; /* as high as the tallest sign, so that the four headings stand level */
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+  }
+
+  .quiet .trail .is-ahead b {
+    color: var(--soft);
+  }
+
+  .quiet .trail .is-here b {
+    color: var(--accent);
+  }
+
+  /* ---- Waiting: the small list at the right, clear of the crosshair, the weapon and both corners ---- */
+  .quiet .aside {
+    position: absolute;
+    zoom: var(--k);
+  }
+
+  .quiet .wait {
+    right: 0;
+    top: 150px;
+    width: 354px;
+    padding: 12px var(--edge) 14px 52px;
+    background: linear-gradient(270deg, rgb(var(--deep) / 80%) 80%, transparent);
+  }
+
+  .quiet .wait > .back {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px 10px;
+    font-size: var(--t4);
+    line-height: 1;
+  }
+
+  .quiet .wait .back small {
+    display: block;
+    margin-top: 5px;
+    color: var(--soft);
+    font-size: var(--t2);
+  }
+
+  .quiet .wait .back span + b {
+    color: var(--accent);
+    font: 600 var(--t5) / 0.9 var(--figures);
+  }
+
+  .quiet .wait > .back + p {
+    padding: 0 2px;
+  }
+
+  .quiet .wait > .pick {
+    width: 100%;
+    min-height: 42px;
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 0 1px 0 var(--hair);
+    padding: 6px 2px;
+  }
+
+  .quiet .wait > .pick:hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+
+  .quiet .wait > .pick .kit-key {
+    margin-inline-start: auto;
+  }
+
+  .quiet .wait > .pick.is-open b {
+    color: var(--accent);
+  }
+
+  .quiet .wait > .all b {
+    font-weight: 500;
+  }
+
+  .quiet .wait .lead {
+    width: 44px;
+  }
+
+  .quiet .wait :is(.fifths, .rows) {
+    padding: 2px 0 12px;
+  }
+
+  .quiet .wait .fifths {
+    gap: 4px;
+  }
+
+  /* A weapon on one line: its outline, its name, what it starts with, its digit. */
+  .quiet .wait .arms {
+    gap: 4px;
+  }
+
+  .quiet .wait .arms + .arms {
+    padding-top: 0;
+  }
+
+  .quiet .wait .kind {
+    grid-template-columns: 58px 1fr auto 20px;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+
+  .quiet .wait .kind > * {
+    margin: 0;
+    grid-row: 1;
+  }
+
+  .quiet .wait .kind > .kit-key {
+    position: static;
+    grid-column: 4;
+  }
+
+  .quiet .wait .kind small {
+    min-height: 0;
+  }
+
+  .quiet .wait .kind small span {
+    display: none;
+  }
+
+  .quiet .wait .man {
+    padding: 6px 0 5px;
+  }
+
+  .quiet .wait .man .disc {
+    margin: 0;
+    zoom: 0.76;
+  }
+
+  .quiet .wait .man .men {
+    font-weight: 600;
+  }
+
+  /* The digit of a face, small in its corner. */
+  .quiet .wait .man > u {
+    position: absolute;
+    left: 5px;
+    top: 4px;
+    z-index: 1;
+    color: var(--soft);
+    font: 700 12px / 1 var(--figures);
+    text-decoration: none;
+    text-shadow: 0 0 2px rgb(var(--deep)), 0 0 3px rgb(var(--deep));
+  }
+
+  /* Whose eyes these are, on the soft strip of the lines that come and go. */
+  .quiet .watched {
+    left: 50%;
+    top: 50px;
+    translate: -50% 0;
+  }
+
+  .quiet .watched :is(p, span) {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .quiet .watched p {
+    height: 28px;
+    padding: 0 44px;
+    background: linear-gradient(90deg, transparent, rgb(var(--deep) / 62%) 24% 76%, transparent);
+    color: var(--ally);
+  }
+
+  .quiet .watched span {
+    margin-inline-start: 10px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+
+  /* ---- Smaller stages ---- */
+  .quiet.s-1024 .join.one {
+    grid-template-columns: 500px 1fr;
+    gap: 14px 22px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .join .go {
+    min-width: 220px;
+    min-height: 50px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .pick.close {
+    min-height: 50px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .join.one footer {
+    padding-top: 12px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are {
+    gap: 13px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .join.one h3 {
+    min-height: 16px;
+    margin-bottom: 6px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .pick {
+    padding-block: 6px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .lead {
+    width: 24px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .arm {
+    height: 20px;
+    margin-bottom: 1px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .man b {
+    font-size: var(--t2);
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .fifths .kind {
+    padding-inline: 8px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .fifths .kind b {
+    font-size: 14px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .fifths .kind small span {
+    display: none; /* the unit has no room beside five weapons */
+  }
+
+  .quiet:is(.s-1024, .s-844) .you-are .man .disc {
+    zoom: 1.08;
+  }
+
+  .quiet:is(.s-1024, .s-844) .about {
+    margin-top: 8px;
+  }
+
+  .quiet:is(.s-1024, .s-844) .steps .trail b {
+    font-size: var(--t2);
+  }
+
+  .quiet.s-1024 .join {
+    padding-top: 56px;
+  }
+
+  .quiet.s-1024 .own-skills li:nth-child(n + 2) span {
+    display: none; /* the two that all classes have are signs only, as in the HUD's corner */
+  }
+
+  .quiet.s-1024 .about .carries li {
+    font-size: 14px;
+  }
+
+  .quiet.s-1024 .tasks {
+    margin-top: 8px;
+  }
+
+  .quiet.s-1024 .one .task {
+    gap: 5px;
+    min-height: 27px;
+    padding: 2px 5px;
+    font-size: 14px;
+  }
+
+  .quiet.s-1024 .one .todo {
+    gap: 2px;
+    margin-inline: -5px;
+  }
+
+  .quiet.s-1024 .one .task small {
+    font-size: 14px;
+  }
+
+  .quiet.s-1024 .one .tasks > p {
+    margin-top: 4px;
+    line-height: 1.25;
+  }
+
+  .quiet.s-1024 .cards .pick {
+    width: 216px;
+  }
+
+  .quiet.s-1024 .place {
+    grid-template-columns: minmax(0, 740px) 300px;
+  }
+
+  .quiet.s-1024 .place .task {
+    min-height: 28px;
+    padding-block: 2px;
+  }
+
+  /* The phone: the weapons in one row, the map as high as there is room, no headings where the choice says it itself, no keys. */
+  .quiet.s-844 .join {
+    padding-top: 48px;
+  }
+
+  .quiet.s-844 .join :is(.go, .close) {
+    min-height: 46px;
+  }
+
+  .quiet.s-844 :is(.join, .wait) :is(.pick, .go) .kit-key,
+  .quiet.s-844 .wait .man > u {
+    display: none;
+  }
+
+  .quiet.s-844 .you-are .man .disc {
+    zoom: 0.96;
+  }
+
+  .quiet.s-844 .join.one {
+    grid-template-columns: 556px 1fr;
+    gap: 10px 20px;
+  }
+
+  .quiet.s-844 .you-are {
+    gap: 10px;
+  }
+
+  .quiet.s-844 .join.one:not(.is-watching) :is(.about, .where h3),
+  .quiet.s-844 .join.one:not(.is-watching) .you-are section:nth-child(-n + 2) h3 {
+    display: none;
+  }
+
+  .quiet.s-844 .you-are .kind .kit-weapon {
+    max-width: 100%;
+    height: auto;
+    max-height: 20px;
+  }
+
+  .quiet.s-844 .answer {
+    max-width: 290px;
+    font-size: var(--t2);
+  }
+
+  /* The objectives lie over the map there, when they are asked for. */
+  .quiet.s-844 .pick.turn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 3;
+    display: block;
+    min-height: 44px;
+    padding: 0 16px;
+    background: rgb(var(--deep) / 92%);
+    box-shadow: inset 0 0 0 1px var(--soft);
+    font-weight: 600;
+  }
+
+  .quiet.s-844 .tasks {
+    display: none;
+  }
+
+  .quiet.s-844 :is(.where, .place):has(.is-list) .tasks,
+  .quiet.s-844 .where.is-list .tasks {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: rgb(var(--deep) / 95%);
+  }
+
+  .quiet.s-844 .one .where.is-list .tasks {
+    height: 328px;
+  }
+
+  .quiet.s-844 .where :is(.todo, .pick.task),
+  .quiet.s-844 .place .todo {
+    margin-inline: 0;
+  }
+
+  .quiet.s-844 .todo {
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    gap: 0 20px;
+  }
+
+  .quiet.s-844 .pick.task {
+    min-height: 46px;
+  }
+
+  .quiet.s-844 .join.steps {
+    grid-template-rows: 1fr auto;
+    gap: 12px;
+  }
+
+  .quiet.s-844 .ask-for {
+    position: absolute;
+    left: var(--edge);
+    top: 14px;
+  }
+
+  .quiet.s-844 .ask-for h2 {
+    font-size: var(--t4);
+  }
+
+  .quiet.s-844 :is(.ask-for p, .card .carries) {
+    display: none;
+  }
+
+  .quiet.s-844 .pick.card {
+    padding: 14px 12px;
+  }
+
+  .quiet.s-844 .pick.card p {
+    margin: 4px 0 10px;
+    font-size: var(--t2);
+  }
+
+  .quiet.s-844 .card .disc {
+    margin: 4px 0 8px;
+    zoom: 1.6;
+  }
+
+  .quiet.s-844 .card .arm {
+    height: 72px;
+  }
+
+  .quiet.s-844 .also {
+    margin-top: 14px;
+  }
+
+  .quiet.s-844 .also .pick.on {
+    margin-top: 10px;
+  }
+
+  .quiet.s-844 .halves {
+    gap: 10px;
+  }
+
+  .quiet.s-844 .halves .card > span > .kit-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .quiet.s-844 .place {
+    position: relative;
+    grid-template-columns: 590px 280px;
+  }
+
+  .quiet.s-844 .trail .pick {
+    min-height: 46px;
+    padding-top: 6px;
+  }
+
+  .quiet.s-844 .wait {
+    top: 116px;
+    padding-block: 8px;
+  }
+
+  .quiet.s-844 .wait > .pick {
+    min-height: 46px;
+  }
+
+  .quiet.s-844 .wait .rows {
+    gap: 5px;
+    padding-bottom: 8px;
+  }
+
+  .quiet.s-844 .wait .rows .pick {
+    min-height: 46px;
+    padding-block: 4px;
+  }
+
+  .quiet.s-844 .wait .rows small {
+    display: none;
+  }
+
+  /* Seven weapons fit on the phone in two columns, where only a full one says its number. */
+  .quiet.s-844 .wait:has(.arms) {
+    width: 424px;
+  }
+
+  .quiet.s-844 .wait .arms {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .quiet.s-844 .wait .kind {
+    grid-template-columns: 58px 1fr auto;
+    min-height: 46px;
+  }
+
+  /* An open row needs the place of the others there, and of the friend's weapon. Its own line shuts it. */
+  .quiet.s-844:has(.wait .is-open) .p.gun,
+  .quiet.s-1024:has(.wait .arms + .arms) .p.gun {
+    visibility: hidden;
+  }
+
+  .quiet.s-844 .wait:has(.is-open) > .pick:not(.is-open) {
+    display: none;
+  }
+
+  .quiet.s-844 .wait .kind small:not(:has(.kit-icon)) {
+    display: none;
+  }
+}
