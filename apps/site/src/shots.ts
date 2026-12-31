@@ -66,6 +66,6 @@ export const SHOTS: Record<string, Shot> = {
   "dayofdefeat-anzio": {
     mode: "dodobj",
     src: dayofdefeatAnzio,
-    alt: "Day of Defeat: a street in Anzio at dusk, a teammate by the flag the Allies just took",
+    alt: "Day of Defeat: the Allies' flag on a square in Anzio at dusk, a blast down the street, and the radar pointing to the other flags",
   },
 };

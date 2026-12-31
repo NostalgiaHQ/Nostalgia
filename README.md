@@ -96,18 +96,19 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:client -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/client.webp" width="527" alt="Nostalgia's game client: profiles, a profile's settings and Nostalgia's servers, then Counter-Strike's modes, Quake III Arena and Half-Life Deathmatch"></td>
+    <td><img src="docs/assets/readme/slides/client.webp" width="557" alt="Nostalgia's game client: profiles, a profile's settings and Nostalgia's servers, then Counter-Strike's modes, Quake III Arena, Half-Life Deathmatch and Day of Defeat"></td>
     <td align="center">
-      <a href="apps/site/src/assets/shots/apps/client-macos.webp"><img src="docs/assets/readme/thumbs/client-profiles.webp" width="112" alt="Who's playing? (macOS): Each player on the computer has a profile: pick yours, then Next"></a>
-      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="112" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with each game's controls and graphics a click away"></a><br>
-      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="112" alt="Servers (Windows): Counter-Strike, Quake III Arena and Half-Life servers in one list, with their ping"></a>
-      <a href="apps/site/src/assets/shots/game/classic-mega-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-mega-kill.webp" width="112" alt="Classic (de_dust2): Ultimate Sounds calls a mega kill as a teammate fires an M4A1"></a><br>
-      <a href="apps/site/src/assets/shots/game/classic-bomb-planted.webp"><img src="docs/assets/readme/thumbs/client-classic-bomb-planted.webp" width="112" alt="Classic (de_dust2): The bomb is planted at A, dual Elites drawn"></a>
-      <a href="apps/site/src/assets/shots/game/zombie-infected.webp"><img src="docs/assets/readme/thumbs/client-zombie-infected.webp" width="112" alt="Zombie Plague: You're infected: choose a zombie class"></a><br>
-      <a href="apps/site/src/assets/shots/game/zombie-night-vision.webp"><img src="docs/assets/readme/thumbs/client-zombie-night-vision.webp" width="112" alt="Zombie Plague: Zombies charge the last human, seen through night vision"></a>
-      <a href="apps/site/src/assets/shots/game/war3-killing-spree.webp"><img src="docs/assets/readme/thumbs/client-war3-killing-spree.webp" width="112" alt="Warcraft 3: A killing spree wins the round, and the Orcish Horde earns 20 XP"></a><br>
-      <a href="apps/site/src/assets/shots/game/quake3-ready.webp"><img src="docs/assets/readme/thumbs/client-quake3-ready.webp" width="112" alt="Quake III Arena (q3dm17): A name, the picture size and the mouse, then straight into the arena"></a>
-      <a href="apps/site/src/assets/shots/game/halflife-crossfire.webp"><img src="docs/assets/readme/thumbs/client-halflife-crossfire.webp" width="112" alt="Half-Life Deathmatch (crossfire): Over the yard with a pistol, with Half-Life's own HUD"></a>
+      <a href="apps/site/src/assets/shots/apps/client-macos.webp"><img src="docs/assets/readme/thumbs/client-profiles.webp" width="97" alt="Who's playing? (macOS): Each player on the computer has a profile: pick yours, then Next"></a>
+      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="97" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with each game's controls and graphics a click away"></a><br>
+      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="97" alt="Servers (Windows): Counter-Strike, Quake III Arena and Half-Life servers in one list, with their ping"></a>
+      <a href="apps/site/src/assets/shots/game/classic-mega-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-mega-kill.webp" width="97" alt="Classic (de_dust2): Ultimate Sounds calls a mega kill as a teammate fires an M4A1"></a><br>
+      <a href="apps/site/src/assets/shots/game/classic-bomb-planted.webp"><img src="docs/assets/readme/thumbs/client-classic-bomb-planted.webp" width="97" alt="Classic (de_dust2): The bomb is planted at A, dual Elites drawn"></a>
+      <a href="apps/site/src/assets/shots/game/zombie-infected.webp"><img src="docs/assets/readme/thumbs/client-zombie-infected.webp" width="97" alt="Zombie Plague: You're infected: choose a zombie class"></a><br>
+      <a href="apps/site/src/assets/shots/game/zombie-night-vision.webp"><img src="docs/assets/readme/thumbs/client-zombie-night-vision.webp" width="97" alt="Zombie Plague: Zombies charge the last human, seen through night vision"></a>
+      <a href="apps/site/src/assets/shots/game/war3-killing-spree.webp"><img src="docs/assets/readme/thumbs/client-war3-killing-spree.webp" width="97" alt="Warcraft 3: A killing spree wins the round, and the Orcish Horde earns 20 XP"></a><br>
+      <a href="apps/site/src/assets/shots/game/quake3-ready.webp"><img src="docs/assets/readme/thumbs/client-quake3-ready.webp" width="97" alt="Quake III Arena (q3dm17): A name, the picture size and the mouse, then straight into the arena"></a>
+      <a href="apps/site/src/assets/shots/game/halflife-crossfire.webp"><img src="docs/assets/readme/thumbs/client-halflife-crossfire.webp" width="97" alt="Half-Life Deathmatch (crossfire): Over the yard with a pistol, with Half-Life's own HUD"></a><br>
+      <a href="apps/site/src/assets/shots/game/dayofdefeat-anzio.webp"><img src="docs/assets/readme/thumbs/client-dayofdefeat-anzio.webp" width="97" alt="Day of Defeat (dod_anzio): The plaza is held, and the radar's rim points to the other flags"></a>
     </td>
   </tr>
 </table>

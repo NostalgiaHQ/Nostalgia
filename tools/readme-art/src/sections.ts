@@ -59,6 +59,7 @@ const MODE = {
   war3: "#7cc4ff",
   quake3: "#ff6a4a",
   halflife: "#ffb347",
+  dayofdefeat: "#cec098",
 } as const;
 
 const control = (id: string, label: string, text: string): Slide => ({
@@ -125,7 +126,7 @@ export const SECTIONS: Section[] = [
   {
     id: "client",
     heading: "Game client",
-    alt: "Nostalgia's game client: profiles, a profile's settings and Nostalgia's servers, then Counter-Strike's modes, Quake III Arena and Half-Life Deathmatch",
+    alt: "Nostalgia's game client: profiles, a profile's settings and Nostalgia's servers, then Counter-Strike's modes, Quake III Arena, Half-Life Deathmatch and Day of Defeat",
     stage: 16 / 10,
     thumb: 16 / 10,
     columns: 2,
@@ -213,6 +214,15 @@ export const SECTIONS: Section[] = [
         text: "Over the yard with a pistol, with Half-Life's own HUD",
         frame: GAME,
         color: MODE.halflife,
+      },
+      {
+        id: "dayofdefeat-anzio",
+        shot: "game/dayofdefeat-anzio.webp",
+        label: "Day of Defeat",
+        tag: "dod_anzio",
+        text: "The plaza is held, and the radar's rim points to the other flags",
+        frame: GAME,
+        color: MODE.dayofdefeat,
       },
     ],
   },
