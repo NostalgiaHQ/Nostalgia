@@ -1,7 +1,7 @@
 // The games' pages: one for each of Counter-Strike's modes, and one for each other game (their text is in content/games),
 // the tiles that lead to them, and the picture each mode shows.
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
-import type { ModeFilter } from "./servers";
+import { GAMES, type ModeFilter } from "./servers";
 
 /** The mode pictures, by file name in apps/server/src/assets/art. `home` is for pages about no one mode. */
 export const ART_NAMES = [
@@ -193,6 +193,13 @@ export const MODE_TILES: readonly ModeTile[] = [
     art: "etobj",
   },
 ];
+
+/** A game's own page; for one whose modes each have theirs, its part of the Games page. */
+export function gameHref(game: ListedGame): string {
+  const pages = new Set(MODE_TILES.filter((tile) => tile.game === game).map(({ href }) => href.split("#", 1)[0]!));
+  const [only] = pages;
+  return only && pages.size === 1 ? only : `/games/#${GAMES[game].anchor}`;
+}
 
 /** A mode's picture; a mode without one takes its game's first. */
 export const artOf = ({ game, mode }: Pick<ListedGameServer, "game" | "mode">): ArtName =>

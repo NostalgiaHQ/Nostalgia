@@ -1,14 +1,14 @@
 ---
 // The home page, laid out like Nostalgia Server's own (design/site-glass.html, A): a picture across the screen with what
-// Nostalgia is, the servers people play on, and a dock of the game modes. Then how it works, what's in it, the game and
+// Nostalgia is, the servers people play on, and a dock of the games. Then how it works, what's in it, the game and
 // the control page in pictures, and the downloads, Docker first.
 import Art from "../components/Art.astro";
 import ControlTour from "../components/ControlTour.astro";
 import Downloads from "../components/Downloads.astro";
 import GameCards from "../components/GameCards.astro";
+import GameDock from "../components/GameDock.astro";
 import GameShots from "../components/GameShots.astro";
 import Icon from "../components/Icon.astro";
-import ModeDock from "../components/ModeDock.astro";
 import PlayingNow from "../components/PlayingNow.astro";
 import Site from "../layouts/Site.astro";
 import { CLIENT_DOWNLOADS, DOCKER } from "../lib/site";
@@ -55,7 +55,7 @@ const steps = [
       </div>
       <PlayingNow playing="all" title="Playing now" />
     </div>
-    <ModeDock />
+    <GameDock />
   </section>
 
   <section class="wrap section" aria-labelledby="steps">
