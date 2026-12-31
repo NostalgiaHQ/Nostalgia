@@ -305,6 +305,21 @@ npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps --map d
 (a roof, a sheet over it, a texture on tops no player sees). The 56 maps come to about 15 MB. Look at every picture
 before committing it, and commit them on their own, apart from code.
 
+### Day of Defeat's field maps
+
+Day of Defeat's radar, its whole map (M) and its side menu show each map drawn as an army map on paper: the ground players
+walk pale, rooms brown and hatched, walls inked, lines of height every 48 units, and water blue. The same tool draws them
+from the map files' shapes alone, with none of the game's pictures in them. It finds where players can go from the starts
+(`src/adverts/reach.ts`), fills that in every 8 units and draws it four by three at 4 units a pixel (`src/field`). Each map
+gets a JPEG (`<map>.field.jpg`) beside the other pictures, and its place on the map goes into
+`packages/protocol/src/fieldPlacements.ts`, told as the game tells its own pictures' places.
+
+```sh
+npm run map-field -- "/path/to/Half-Life"                  # every map in dod/maps: about three minutes, 4.5 MB
+npm run map-field -- "/path/to/Half-Life" --map dod_anzio  # one map (repeat --map)
+npm run map-field -- "/path/to/Half-Life" --out /tmp/maps  # a trial elsewhere, which leaves the places alone
+```
+
 ## The README's pictures
 
 The README shows the site's own screenshots (`apps/site/src/assets/shots`), so both show the same screens.

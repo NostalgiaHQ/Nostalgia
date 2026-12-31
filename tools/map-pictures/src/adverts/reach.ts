@@ -27,7 +27,7 @@ const DIRECTIONS = [...SIDES, [SLANT, SLANT], [-SLANT, SLANT], [SLANT, -SLANT], 
 /** Where players start, as the map's entities say. */
 export const starts = (entities: readonly Record<string, string>[]): Vec3[] =>
   entities
-    .filter((entity) => /^info_player_(start|deathmatch)$/.test(entity.classname ?? "") && entity.origin)
+    .filter((entity) => /^info_player_(start|deathmatch|allies|axis)$/.test(entity.classname ?? "") && entity.origin)
     .map((entity) => {
       const [x = 0, y = 0, z = 0] = entity.origin!.trim().split(/\s+/).map(Number);
       return [x, y, z];

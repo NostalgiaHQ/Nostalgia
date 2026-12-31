@@ -4,10 +4,11 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
-  "description": "Renders the stock maps' pictures for the server list and the loading screen, and the radar's pictures of each map from above, from a local game folder, on the CPU.",
+  "description": "Renders the stock maps' pictures for the server list and the loading screen, the radar's pictures of each map from above and Day of Defeat's field maps, from a local game folder, on the CPU.",
   "scripts": {
     "render": "tsx src/cli.ts",
     "radar": "tsx src/radarCli.ts",
+    "field": "tsx src/fieldCli.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
