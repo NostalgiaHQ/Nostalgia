@@ -18,6 +18,7 @@ export function catchPointerLockRefusals(canvas: Lockable): void {
 }
 
 type Locked = Pick<Document, "pointerLockElement" | "exitPointerLock">;
+type Watched = Locked & Pick<Document, "addEventListener" | "removeEventListener">;
 
 /**
  * Frees the mouse for a screen of ours that is clicked, like the Esc menu. Esc frees it on its own, except in full
@@ -25,4 +26,15 @@ type Locked = Pick<Document, "pointerLockElement" | "exitPointerLock">;
  */
 export function freeMouse(doc: Locked): void {
   if (doc.pointerLockElement) doc.exitPointerLock();
+}
+
+/**
+ * Keeps the mouse free while such a screen is open. The browser grants a lock some time after it was asked for, so the
+ * game can get the mouse once the screen is there already, and then no click reaches it. Returns the way to stop.
+ */
+export function keepMouseFree(doc: Watched): () => void {
+  const free = () => freeMouse(doc);
+  free();
+  doc.addEventListener("pointerlockchange", free);
+  return () => doc.removeEventListener("pointerlockchange", free);
 }

@@ -2,7 +2,7 @@
 // the game or to the page, opens and closes the Esc menu, and follows the window's size and the server's map. The canvas
 // is there from the start and never hidden, only covered: a hidden one costs Chrome's graphics process gigabytes.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { catchPointerLockRefusals, freeMouse } from "@/lib/game/engine/pointerLock";
+import { catchPointerLockRefusals, freeMouse, keepMouseFree } from "@/lib/game/engine/pointerLock";
 import { pageFullscreen, toggleFullscreen } from "@/lib/game/fullscreen";
 import { isFullscreenShortcut, useIsFullscreen, useMouseTaken } from "@/lib/game/fullscreenState";
 import { type PasswordDoor, WRONG_PASSWORD } from "@/lib/game/serverPassword";
@@ -148,8 +148,10 @@ export function useGameScreen<Setup, Game extends ScreenSession<Setup>>(options:
 
   // Everything but the game is clicked.
   useEffect(() => {
-    if (session && !inGame) freeMouse(document);
-  }, [session, inGame]);
+    if (!session || inGame) return;
+    if (menu) return keepMouseFree(document);
+    freeMouse(document);
+  }, [session, inGame, menu]);
   // A new map takes the menu away: it is about the match that ended. The game takes the licence window away.
   useEffect(() => {
     if (playing) setReading(false);

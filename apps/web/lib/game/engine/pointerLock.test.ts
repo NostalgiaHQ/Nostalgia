@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { catchPointerLockRefusals, freeMouse } from "./pointerLock";
+import { catchPointerLockRefusals, freeMouse, keepMouseFree } from "./pointerLock";
 
 describe("pointer lock", () => {
   const unhandled: unknown[] = [];
@@ -46,5 +46,24 @@ describe("pointer lock", () => {
     expect(exits).toBe(1);
     freeMouse({ pointerLockElement: null, exitPointerLock });
     expect(exits).toBe(1);
+  });
+
+  it("keeps it free while a menu is open, also from a lock the browser grants late", () => {
+    const doc = Object.assign(new EventTarget(), {
+      pointerLockElement: null as Element | null,
+      exitPointerLock: () => {
+        doc.pointerLockElement = null;
+      },
+    });
+    const grant = () => {
+      doc.pointerLockElement = {} as Element;
+      doc.dispatchEvent(new Event("pointerlockchange"));
+    };
+    const stop = keepMouseFree(doc);
+    grant();
+    expect(doc.pointerLockElement).toBeNull();
+    stop();
+    grant();
+    expect(doc.pointerLockElement).not.toBeNull();
   });
 });
