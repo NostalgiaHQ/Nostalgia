@@ -3,10 +3,11 @@
 @use "look" as *;
 
 // What the lines between five games, the dock's own edges and the space beside it take.
-$around: 88px;
+$around: 100px;
+$modes: 19;
 
 .dock {
-  --item: clamp(66px, calc((100vw - #{$around}) / 18), 96px);
+  --item: clamp(66px, calc((100vw - #{$around}) / #{$modes}), 96px);
   --picture: clamp(46px, 3.4vw, 56px);
   justify-self: center;
   display: flex;
