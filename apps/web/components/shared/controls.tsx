@@ -3,7 +3,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import type { Range } from "@/lib/game/setup/picture";
 import { choiceIndex } from "../game/setup/choiceKeys";
-import css from "./Quake3.module.scss";
+import css from "./controls.module.scss";
 
 type ChoiceProps<T extends string> = {
   label: string;

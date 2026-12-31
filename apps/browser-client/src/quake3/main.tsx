@@ -12,7 +12,7 @@ import { askHost, passwordDoor } from "@/lib/game/serverPassword";
 import { hostConnection } from "@/lib/game/transport/webTransport";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
-import { listPacks, loadPacks, openPackStore } from "@/lib/quake3/packs";
+import { listPacks, loadPacks, openPackStore } from "@/lib/shared/packs";
 import { openSession } from "@/lib/quake3/session";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
 import { ART } from "../../../play/src/quake3/art";
@@ -62,7 +62,7 @@ async function show(place: Quake3Place): Promise<void> {
   document.title = titleOf(server.name, site);
   const storage = pageStorage();
   const get = hostGet(host.get, place);
-  const store = openPackStore(typeof caches === "undefined" ? undefined : caches);
+  const store = openPackStore(typeof caches === "undefined" ? undefined : caches, "quake3");
   const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);
   root.render(
     <Quake3Screen

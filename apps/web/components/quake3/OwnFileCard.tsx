@@ -2,7 +2,7 @@
 // (design/quake3-full-game.html): choose or drop the file, then watch it being checked and copied into this browser.
 import { useEffect, useId, useRef, useState } from "react";
 import type { Added, AddProgress, OwnFile } from "@/lib/quake3/ownFile";
-import { megabytes } from "./progress";
+import { megabytes } from "../shared/progress";
 import css from "./Quake3.module.scss";
 
 /** Where Steam puts the file on Windows, the only system it sells the game for. */

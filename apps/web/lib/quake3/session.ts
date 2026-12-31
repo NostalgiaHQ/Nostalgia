@@ -2,22 +2,18 @@
 // the engine, joins the server and follows the connection. The page reads `snapshot` and calls the rest. The engine can
 // start once in a page's life, so another game is another page load.
 import type { Transport } from "../game/transport/types";
-import { type Box, joinCommands, pictureSize, resizeCommands, type Size, viewCommands } from "./commands";
-import { ASK_REASON, endedBecause, joiningAt, reasonIn, refusalIn } from "./connection";
-import { commandQueue, type EngineHooks, type EngineProgram, packetQueue } from "./engine";
+import { joiningAt } from "../shared/connection";
+import type { JoinView } from "../shared/join";
+import type { Pack, PackDeps, PackList } from "../shared/packs";
+import { type Box, pictureSize, type Size } from "../shared/pictureSize";
+import { commandQueue, packetQueue } from "../shared/queues";
+import { joinCommands, resizeCommands, viewCommands } from "./commands";
+import { ASK_REASON, endedBecause, reasonIn, refusalIn } from "./connection";
+import type { EngineHooks, EngineProgram } from "./engine";
 import { type HudLink, openHud } from "./hud/link";
-import type { Pack, PackDeps, PackList, PackProgress } from "./packs";
 import type { Quake3Setup } from "./setup";
 
-/** What the player waits for now, in this order; then the game, and its end. */
-export type Step = "engine" | "files" | "map" | "join" | "playing" | "ended";
-
-export type SessionView = {
-  step: Step;
-  /** The packs' way here, once the server has listed them. */
-  files: PackProgress | null;
-  /** The game has shown since the join, so a wait now is for the next map. */
-  played: boolean;
+export type SessionView = JoinView & {
   /** Frames the engine drew in the last second, and the way to the server and back in milliseconds. 0 outside a game. */
   fps: number;
   ping: number;

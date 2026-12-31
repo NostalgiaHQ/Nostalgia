@@ -4,10 +4,8 @@
 import { guestNick } from "@nostalgia/protocol";
 import { z } from "zod";
 import { type Range, snap } from "../game/setup/picture";
-
-/** Heights the engine can draw at; "native" is every pixel the screen has. */
-export const PICTURE_SIZES = ["720", "1080", "native"] as const;
-export type PictureSize = (typeof PICTURE_SIZES)[number];
+import { keep, readKept } from "../shared/keptSetup";
+import { PICTURE_SIZES } from "../shared/pictureSize";
 
 /** `cg_fov`: how wide the view is, in degrees. */
 export const FIELD_OF_VIEW: Range = { min: 80, max: 120, step: 5, start: 90 };
@@ -68,37 +66,9 @@ export const startSetup = (random: () => number = Math.random): Quake3Setup => (
 export const SETUP_KEY = "nostalgia.quake3.setup";
 
 /** The setup kept in `storage`. A part that is missing or can't be read starts over, and the rest stays. */
-export function readSetup(storage: Pick<Storage, "getItem"> | null, random?: () => number): Quake3Setup {
-  const start = startSetup(random);
-  let kept: unknown;
-  try {
-    kept = JSON.parse(storage?.getItem(SETUP_KEY) ?? "null");
-  } catch {
-    // Refused storage, or not ours.
-  }
-  if (!kept || typeof kept !== "object") return start;
-  const { shape } = Quake3Setup;
-  const part = <T>(schema: z.ZodType<T>, key: keyof Quake3Setup, fallback: T): T => {
-    const read = schema.safeParse((kept as Record<string, unknown>)[key]);
-    return read.success ? read.data : fallback;
-  };
-  return {
-    name: part(shape.name, "name", start.name),
-    size: part(shape.size, "size", start.size),
-    weapon: part(shape.weapon, "weapon", start.weapon),
-    fieldOfView: part(shape.fieldOfView, "fieldOfView", start.fieldOfView),
-    sensitivity: part(shape.sensitivity, "sensitivity", start.sensitivity),
-    hud: part(shape.hud, "hud", start.hud),
-    weaponList: part(shape.weaponList, "weaponList", start.weaponList),
-    emotes: part(shape.emotes, "emotes", start.emotes),
-  };
-}
+export const readSetup = (storage: Pick<Storage, "getItem"> | null, random?: () => number): Quake3Setup =>
+  readKept(storage, SETUP_KEY, Quake3Setup.shape, startSetup(random));
 
 /** Keeps the setup. Without storage, or with it full, it lasts until the page closes. */
-export function keepSetup(storage: Pick<Storage, "setItem"> | null, setup: Quake3Setup): void {
-  try {
-    storage?.setItem(SETUP_KEY, JSON.stringify(setup));
-  } catch {
-    // Nothing to tell the player: the choice still holds for this game.
-  }
-}
+export const keepSetup = (storage: Pick<Storage, "setItem"> | null, setup: Quake3Setup): void =>
+  keep(storage, SETUP_KEY, setup);

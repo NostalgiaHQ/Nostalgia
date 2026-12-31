@@ -11,7 +11,7 @@ import { openProfileBook } from "@/lib/game/setup/profileBook";
 import { hostConnection } from "@/lib/game/transport/webTransport";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
-import { listPacks, loadPacks, openPackStore } from "@/lib/quake3/packs";
+import { listPacks, loadPacks, openPackStore } from "@/lib/shared/packs";
 import { openSession } from "@/lib/quake3/session";
 import { hostGet, loadPlace } from "../../../../browser-client/src/quake3/join";
 import { quake3 } from "../../../../server/src/games/quake3/game.ts";
@@ -42,7 +42,7 @@ async function show({ address, base, fingerprints, profile, locked, server: list
   const mode = quake3.modes.find(({ id }) => id === server.mode);
   document.documentElement.dataset.mode = server.mode;
   const get = hostGet(host.get, place);
-  const store = openPackStore(caches, PACKS);
+  const store = openPackStore(caches, "quake3", PACKS);
   const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);
   const book = openProfileBook({ local: localStorage, session: sessionStorage, server: address });
   const name = book.open(profile)?.setup.name ?? "";

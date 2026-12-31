@@ -1,7 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { describe, expect, it } from "vitest";
-import { listPacks, loadPacks, openPackStore, type Pack, type PackProgress, type PackStore } from "./packs";
+import { folderOf, listPacks, loadPacks, openPackStore, type Pack, type PackProgress, type PackStore } from "./packs";
 
 /** The tag of a pack of `size` bytes, as `server` below sends it. */
 const tagOf = (size: number) => bytesToHex(sha256(new Uint8Array(size).fill(1)));
@@ -152,6 +152,26 @@ describe("a pack in parts", () => {
   });
 });
 
+it("a pack is kept in the folder it belongs in, the list's own or another", async () => {
+  const { fetch } = server(WHOLE);
+  const kept: string[] = [];
+  const { store } = memory();
+  const noting: PackStore = {
+    ...store,
+    put: async (folder, pack) => void kept.push(`${folder}/${pack.name}`),
+  };
+  const list = { base: "etmain", packs: [PAK0, { ...CODE, folder: "legacy" }] };
+  const installed: string[] = [];
+  await loadPacks(list, (pack) => void installed.push(`${folderOf(list, pack)}/${pack.name}`), {
+    fetch,
+    store: noting,
+    signal: signal(),
+    progress: () => {},
+  });
+  expect(kept).toEqual(["etmain/pak0.pk3", "legacy/zz-nostalgia.pk3"]);
+  expect(installed).toEqual(kept);
+});
+
 describe("the server's list", () => {
   const answer =
     (body: unknown, status = 200) =>
@@ -163,6 +183,8 @@ describe("the server's list", () => {
       await expect(listPacks(answer({ ...LIST, packs: [{ ...PAK0, name }] }), signal())).rejects.toThrow(/game files/);
     await expect(listPacks(answer({ ...LIST, packs: [{ ...PAK0, tag: "6-a" }] }), signal())).rejects.toThrow();
     await expect(listPacks(answer({ ...LIST, base: "../x" }), signal())).rejects.toThrow();
+    const strayed = { ...LIST, packs: [{ ...PAK0, folder: "../x" }] };
+    await expect(listPacks(answer(strayed), signal())).rejects.toThrow();
     await expect(listPacks(answer({ error: "none" }, 503), signal())).rejects.toThrow();
   });
 });
@@ -183,7 +205,7 @@ describe("the device's own copies", () => {
 
   it("replace an older copy of the same pack and leave the others", async () => {
     const { kept, storage } = cacheStorage();
-    const store = await openPackStore(storage);
+    const store = await openPackStore(storage, "quake3");
     await store.put("demoq3", PAK0, new Uint8Array(6));
     await store.put("demoq3", CODE, new Uint8Array(3));
     await store.put("demoq3", { ...CODE, tag: tagOf(4) }, new Uint8Array(3));
@@ -195,7 +217,7 @@ describe("the device's own copies", () => {
 
   it("include the player's own, which no server's pack of the same name replaces", async () => {
     const { kept, storage } = cacheStorage();
-    const store = await openPackStore(storage);
+    const store = await openPackStore(storage, "quake3");
     let read = 0;
     expect(await store.keep("baseq3", PAK0, new Blob([new Uint8Array(6)]), (bytes) => (read += bytes))).toBe(true);
     expect(kept.size).toBe(1);
@@ -212,15 +234,28 @@ describe("the device's own copies", () => {
 
   it("are kept under the site a page of another scheme names, which the browser's cache asks for", async () => {
     const { kept, storage } = cacheStorage();
-    const store = await openPackStore(storage, "https://packs.test");
+    const store = await openPackStore(storage, "quake3", "https://packs.test");
     await store.put("demoq3", CODE, new Uint8Array(3));
     await store.put("demoq3", { ...CODE, tag: tagOf(4) }, new Uint8Array(3));
     expect([...kept.keys()]).toEqual([`https://packs.test/__nostalgia-quake3/demoq3/${CODE.name}?${tagOf(4)}`]);
     expect(await store.has("demoq3", { ...CODE, tag: tagOf(4) })).toBe(true);
   });
 
+  it("of one game are apart from another's", async () => {
+    const opened: string[] = [];
+    const { kept, storage } = cacheStorage();
+    const naming = { open: (name: string) => (opened.push(name), storage.open()) };
+    await (await openPackStore(naming, "quake3")).put("baseq3", PAK0, new Uint8Array(6));
+    await (await openPackStore(naming, "et")).put("etmain", PAK0, new Uint8Array(6));
+    expect(opened).toEqual(["nostalgia-quake3-v1", "nostalgia-et-v1"]);
+    expect([...kept.keys()]).toEqual([
+      `/__nostalgia-quake3/baseq3/pak0.pk3?${PAK0.tag}`,
+      `/__nostalgia-et/etmain/pak0.pk3?${PAK0.tag}`,
+    ]);
+  });
+
   it("are only a loss of time where the browser keeps nothing", async () => {
-    const store = await openPackStore(undefined);
+    const store = await openPackStore(undefined, "quake3");
     await store.put("demoq3", PAK0, new Uint8Array(6));
     expect(await store.has("demoq3", PAK0)).toBe(false);
   });

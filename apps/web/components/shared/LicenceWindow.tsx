@@ -2,7 +2,7 @@
 // them, so the page that brings the copies shows it.
 import { useRef } from "react";
 import { useModal } from "../game/setup/modal";
-import css from "./Quake3.module.scss";
+import css from "./LicenceWindow.module.scss";
 
 export type Licence = { title: string; text: string };
 
@@ -21,16 +21,21 @@ export function LicenceText({ title, text }: Licence) {
   );
 }
 
-export function LicenceWindow({ licence, onClose }: { licence: Licence; onClose: () => void }) {
+type Props = {
+  licence: Licence;
+  /** Whose files they are, and that they come under this licence. */
+  about: string;
+  onClose: () => void;
+};
+
+export function LicenceWindow({ licence, about, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const text = useRef<HTMLDivElement>(null);
   useModal(dialog, text);
   return (
     <dialog ref={dialog} className={css.licence} aria-labelledby="licence-title" onClose={onClose}>
       <h2 id="licence-title">Licence of the game files</h2>
-      <p className={css.reason}>
-        id Software gives away Quake III Arena’s demo and its 1.32 patch. Their files come to you under this licence.
-      </p>
+      <p className={css.reason}>{about}</p>
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the arrow keys scroll it */}
       <div ref={text} className={css.words} tabIndex={0} role="region" aria-label="Licence">
         <LicenceText {...licence} />

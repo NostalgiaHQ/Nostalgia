@@ -10,7 +10,7 @@ import { askPage, passwordDoor } from "@/lib/game/serverPassword";
 import { openTransport } from "@/lib/game/transport/open";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
-import { listPacks, loadPacks, openPackStore } from "@/lib/quake3/packs";
+import { listPacks, loadPacks, openPackStore } from "@/lib/shared/packs";
 import { loadServer } from "@/lib/quake3/server";
 import { openSession } from "@/lib/quake3/session";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
@@ -59,7 +59,7 @@ else {
   document.documentElement.style.setProperty("--symbols", symbolMask(emoteModeOf(server.mode)));
   document.title = `${server.name} · Nostalgia Server`;
   const storage = pageStorage();
-  const store = openPackStore(typeof caches === "undefined" ? undefined : caches);
+  const store = openPackStore(typeof caches === "undefined" ? undefined : caches, "quake3");
   const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);
   root.render(
     <Quake3Screen

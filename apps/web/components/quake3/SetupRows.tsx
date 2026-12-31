@@ -1,9 +1,9 @@
 // The settings a player may change before the game and during it: the picture's size with what it costs, the weapon,
 // the field of view, the mouse and the HUD.
 import { fewerPixels } from "@/lib/game/setup/graphics";
-import { type Box, pictureSize } from "@/lib/quake3/commands";
-import { FIELD_OF_VIEW, type PictureSize, type Quake3Setup, SENSITIVITY } from "@/lib/quake3/setup";
-import { Choice, Row, Slider, Switch } from "./controls";
+import { type Box, pictureSize, type PictureSize } from "@/lib/shared/pictureSize";
+import { FIELD_OF_VIEW, type Quake3Setup, SENSITIVITY } from "@/lib/quake3/setup";
+import { Choice, Row, Slider, Switch } from "../shared/controls";
 import css from "./Quake3.module.scss";
 
 const SIZES: readonly { value: PictureSize; label: string }[] = [

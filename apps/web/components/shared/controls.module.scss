@@ -1,0 +1,86 @@
+// The setup's controls (controls.tsx).
+@use "@nostalgia/theme/scss/glass/shape";
+@use "parts";
+
+.row {
+  @include parts.row;
+}
+
+.choice {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: shape.round(10px);
+  background: var(--field);
+
+  // By its role: a page's own rule for all its buttons then never beats it, whichever stylesheet comes last.
+  [role="radio"] {
+    padding: 5px 12px;
+    border: 0;
+    border-radius: shape.round(7px);
+    background: none;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &[aria-checked="true"] {
+      background: var(--on);
+      color: var(--text);
+    }
+  }
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: shape.round(99px);
+  background: var(--off);
+  transition: background 0.2s;
+
+  i {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: shape.round(99px);
+    background: var(--thumb);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+    transition: translate 0.2s;
+  }
+
+  &[aria-checked="true"] {
+    background: var(--accent);
+
+    i {
+      translate: 18px;
+    }
+  }
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  input {
+    inline-size: min(150px, 30vi);
+    accent-color: var(--accent);
+  }
+
+  output {
+    min-inline-size: 38px;
+    font-weight: 500;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}

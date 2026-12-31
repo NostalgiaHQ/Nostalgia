@@ -1,0 +1,187 @@
+// What the id Tech 3 games' pages have in common, in the glass look: the screen, its cards, buttons and windows. The
+// components beside this file use it, and so do the pages' own stylesheets. No output of its own.
+@use "@nostalgia/theme/scss/glass/mixins" as *;
+@use "@nostalgia/theme/scss/glass/shape";
+
+// The admins' bar has a look of its own, shared with the other games and in a cascade layer, which any rule here would
+// beat. `:where` keeps these selectors as weak as they are without it.
+$not-bar: ":not(:where([data-admin-bar], [data-admin-bar] *))";
+
+/// The whole page, from its first card to the match.
+@mixin screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+
+  h1,
+  h2,
+  p,
+  dl,
+  dd,
+  ol {
+    margin: 0;
+  }
+
+  h2 {
+    @include shape.heading(17px, 600);
+  }
+
+  svg#{$not-bar} {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible#{$not-bar} {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  code {
+    font-family: var(--mono);
+  }
+
+  kbd#{$not-bar} {
+    padding: 3px 6px;
+    border-radius: shape.round(5px);
+    background: color-mix(in srgb, currentcolor 15%, transparent);
+    font: 500 11px/1 var(--ui);
+    white-space: nowrap;
+  }
+
+  @media (hover: none) {
+    kbd {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/// The one card over the page's picture: at the side, or at the bottom of a narrow window.
+@mixin card {
+  @include glass;
+  @include shape.frame;
+
+  position: relative;
+  align-self: center;
+  display: grid;
+  gap: 15px;
+  inline-size: 408px;
+  padding: 22px;
+  border-radius: shape.round(22px);
+
+  @media (width < 900px) {
+    align-self: end;
+    inline-size: auto;
+    padding: 16px;
+    border-radius: shape.round(20px);
+  }
+}
+
+/// A window over everything, a `<dialog>`.
+@mixin window {
+  inline-size: min(408px, 100vi - 20px);
+  max-block-size: calc(100dvb - 20px);
+  margin: auto;
+  padding: 22px;
+  @include shape.frame;
+  border-radius: shape.round(24px);
+  background: var(--window);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--deep);
+  color: var(--text);
+  overflow: auto;
+
+  &[open] {
+    display: grid;
+    gap: 15px;
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 38%);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+}
+
+/// A setting: what it is, and its control.
+@mixin row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 30px;
+
+  b {
+    font-weight: 500;
+  }
+}
+
+@mixin button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: shape.round(10px);
+  background: var(--field);
+  font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--on);
+  }
+}
+
+@mixin large-button {
+  @include button;
+
+  min-block-size: 50px;
+  border-radius: shape.round(13px);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/// A progress bar.
+@mixin track {
+  @include shape.bar(6px);
+
+  block-size: var(--meter, 8px);
+
+  i {
+    @include shape.bar-fill;
+    transition: inline-size 0.25s;
+  }
+}
+
+/// A card's last line, and its button.
+@mixin foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@mixin reason {
+  color: var(--text-2);
+}

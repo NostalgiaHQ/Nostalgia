@@ -1,27 +1,7 @@
-// How far a join has come, from what the engine tells the page: the connection's state (its connstate_t) and the lines
-// of its console. Pure, so it is unit tested.
+// Why a join or a game ended, from the lines of the engine's console. Pure, so it is unit tested. How far a join has come
+// is lib/shared/connection.ts's.
 
 import { WRONG_PASSWORD } from "../game/serverPassword";
-
-/** The engine's connstate_t, as far as the page cares. */
-export const STATE = {
-  disconnected: 1,
-  connecting: 3,
-  challenging: 4,
-  connected: 5,
-  loading: 6,
-  primed: 7,
-  active: 8,
-} as const;
-
-/** What the page shows for a state: waiting for the map, joining, in the game, or not connected. */
-export type Joining = "map" | "join" | "playing" | "none";
-
-export function joiningAt(state: number): Joining {
-  if (state === STATE.active) return "playing";
-  if (state === STATE.primed) return "join";
-  return state >= STATE.connecting && state < STATE.primed ? "map" : "none";
-}
 
 /** Asks the console why the engine left the server: it keeps the reason here for its own menu. */
 export const ASK_REASON = "com_errorMessage";

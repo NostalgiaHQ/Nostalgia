@@ -8,8 +8,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { catchPointerLockRefusals, freeMouse } from "@/lib/game/engine/pointerLock";
 import { pageFullscreen, toggleFullscreen } from "@/lib/game/fullscreen";
 import { isFullscreenShortcut, useIsFullscreen, useMouseTaken } from "@/lib/game/fullscreenState";
-import type { Box } from "@/lib/quake3/commands";
-import { guardKeys, watchMouse } from "@/lib/quake3/input";
+import { watchMouse } from "@/lib/shared/mouse";
+import type { Box } from "@/lib/shared/pictureSize";
+import { guardKeys } from "@/lib/quake3/input";
 import type { OwnFile } from "@/lib/quake3/ownFile";
 import { ownHud } from "@/lib/quake3/hud/match";
 import type { Session, SessionView } from "@/lib/quake3/session";
@@ -19,11 +20,11 @@ import type { Brand } from "../game/Brand";
 import { FullscreenIcon, LogoIcon, MenuIcon } from "../Icons";
 import { PasswordForm } from "../join/PasswordForm";
 import { useServerPassword } from "../join/useServerPassword";
+import { JoinCard } from "../shared/JoinCard";
+import { type Licence, LicenceWindow } from "../shared/LicenceWindow";
 import { AdminMenu } from "./AdminMenu";
 import { GameMenu } from "./GameMenu";
 import { ArenaHud } from "./hud/ArenaHud";
-import { JoinCard } from "./JoinCard";
-import { type Licence, LicenceWindow } from "./LicenceWindow";
 import { OwnFileCard } from "./OwnFileCard";
 import css from "./Quake3.module.scss";
 import { OwnFileRow, SetupCard } from "./SetupCard";
@@ -69,6 +70,9 @@ export type Quake3Client = {
 
 const NOT_STARTED: SessionView = { step: "engine", files: null, played: false, fps: 0, ping: 0, reason: null };
 const nothing = () => () => {};
+/** Whose files the licence is about. */
+const FILES =
+  "id Software gives away Quake III Arena’s demo and its 1.32 patch. Their files come to you under this licence.";
 /** Esc may both free the mouse and reach the page. The two together are one press. */
 const ONE_PRESS_MS = 200;
 /** The server's page asks the game server for its state every 2 s. */
@@ -266,7 +270,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
               )}
             </nav>
           </header>
-          {reading && <LicenceWindow licence={licence} onClose={() => setReading(false)} />}
+          {reading && <LicenceWindow licence={licence} about={FILES} onClose={() => setReading(false)} />}
           <div className={css.hero}>
             <p className={css.status} data-live={view.step !== "ended" || undefined}>
               {session && view.step !== "ended" ? `Joining as ${setup.name}` : `Quake III Arena, ${server.modeName}`}

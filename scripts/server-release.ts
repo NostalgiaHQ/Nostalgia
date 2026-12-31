@@ -24,6 +24,7 @@ export const SHIPPED = [
   "apps/web/components/game/",
   "apps/web/components/join/",
   "apps/web/components/quake3/",
+  "apps/web/components/shared/",
   "apps/web/components/Icons.tsx",
   "apps/web/app/globals.scss",
   "apps/site/public/maps/",
