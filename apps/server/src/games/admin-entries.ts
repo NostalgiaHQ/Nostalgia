@@ -1,6 +1,6 @@
 // A server's admins, invite codes and bans as the file that keeps them has them, and the host's changes to them. A
 // GoldSrc server's file is shared with its admin plugin (goldsrc/admins.ts), which reads and writes the same lines;
-// Quake III Arena's is Nostalgia Server's own (quake3/admins.ts). Pure, so it is tested without a server.
+// an id Tech 3 game's is Nostalgia Server's own (idtech3/desk-file.ts). Pure, so it is tested without a server.
 import crypto from 'node:crypto'
 import type { AdminAction, AdminView, Role, Team } from '../shared/types.ts'
 

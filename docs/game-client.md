@@ -746,7 +746,7 @@ match state.
 - **Admins** (`lib/quake3/hud/admin.ts`, `components/quake3/AdminMenu.tsx`): Counter-Strike's command bar and keys. ~ opens it
   for admins and does nothing for anyone else; F2 opens it too, or the box for an invite code. While Quake's own vote is on,
   F2 votes no, as in the game. The key never reaches the engine and neither does Shift+Esc, so Quake's console stays closed.
-  - **Nostalgia Server decides**, not the game (`apps/server/src/games/quake3/admins.ts`): the roles, invite codes and bans are
+  - **Nostalgia Server decides**, not the game (`apps/server/src/games/idtech3/desk.ts`): the roles, invite codes and bans are
     in its `admins.ini`. Our build of the game's code only passes things on (`code/game/g_relay.c` in the fork): who
     joins and what they ask goes to the server's console on lines that begin with a secret made at each start, and the answers come
     back as `oa "[oa] …"`, the same lines the plugin sends in Counter-Strike.

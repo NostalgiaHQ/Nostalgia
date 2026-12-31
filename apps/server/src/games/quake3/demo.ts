@@ -5,7 +5,7 @@ import { DEMO_PACK } from '../../../../../packages/protocol/src/quake3Files.ts'
 import type { Log } from '../driver.ts'
 import type { Progress } from '../../shared/types.ts'
 import { BASE_GAME, hasGameData } from './game-folder.ts'
-import { closeIncoming, openIncoming, place } from './incoming.ts'
+import { closeIncoming, openIncoming, place } from '../incoming.ts'
 import { DEMO_INSTALLER, type Installer, MIRRORS, unpackInstaller } from './installers.ts'
 
 /** The licence's name in the installer's Help folder, and beside the pack. */

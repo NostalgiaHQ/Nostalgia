@@ -15,11 +15,11 @@ import {
 import type { FullGame, UploadPart } from '../../shared/types.ts'
 import { createSteamDownload } from '../../main/steam-download.ts'
 import type { FullGameHost, FullGameIntake, Log } from '../driver.ts'
+import { packTag } from '../idtech3/pack-tags.ts'
+import { checkRoom, closeIncoming, INCOMING, openIncoming, place, writeProblem } from '../incoming.ts'
 import { LICENCE_FILE } from './demo.ts'
 import { BASE_GAME, missingPacks } from './game-folder.ts'
-import { checkRoom, closeIncoming, INCOMING, openIncoming, place, writeProblem } from './incoming.ts'
 import { type Installer, MIRRORS, PATCH_INSTALLER, unpackInstaller } from './installers.ts'
-import { packTag } from './pack-tags.ts'
 
 /** The hidden folder of the main pack, checked or still being uploaded, that of the patch, and that of Steam's files. */
 const MAIN = 'full'

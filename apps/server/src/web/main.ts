@@ -132,14 +132,18 @@ function quake3Play(id: number, controller: Controller): PlayHost {
   })
 }
 
+/** How each game's play page is made. */
+const PLAY: Readonly<
+  Record<GameId, (id: number, controller: Controller, pack: string | null) => PlayHost | undefined>
+> = { cs16: goldSrcPlay, quake3: quake3Play, hldm: goldSrcPlay, dod: goldSrcPlay }
+
 function play(id: number): PlayHost | undefined {
   const controller = fleet.get(id)
   if (!controller) return undefined
   const folder = controller.pack()
   const cached = plays.get(id)
   if (cached?.folder === folder) return cached.host
-  const host =
-    controller.settings().game === 'quake3' ? quake3Play(id, controller) : goldSrcPlay(id, controller, folder)
+  const host = PLAY[controller.settings().game](id, controller, folder)
   // The page asks for a ticket as it joins: the game's packets then go over the WebTransport bridge, whatever the game.
   if (host) {
     host.connect = origin => {

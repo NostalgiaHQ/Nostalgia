@@ -1,6 +1,6 @@
 // What a pack holds, as the SHA-256 players' games know it by. A browser keeps one copy of a pack for every server that
-// has it, and checks what a server sends against it. Reading the full game's largest pack takes a second, so each file
-// is read once, until it changes.
+// has it, and checks what a server sends against it. Reading a game's largest pack takes a second, so each file is read
+// once, until it changes.
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 

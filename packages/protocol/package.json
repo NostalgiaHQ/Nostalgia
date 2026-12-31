@@ -7,8 +7,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./admins": "./src/admins.ts",
+    "./joins": "./src/joins.ts",
     "./maps": "./src/maps.ts",
     "./mapKind": "./src/mapKind.ts",
+    "./modes": "./src/modes.ts",
     "./quake3Files": "./src/quake3Files.ts",
     "./radar": "./src/radar.ts",
     "./releases": "./src/releases.ts",

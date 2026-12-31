@@ -1,5 +1,5 @@
 // The server's admins as the page sees them in Quake III Arena: the player's role and the lists for their command bar,
-// from the lines Nostalgia Server sends through the game (apps/server/src/games/quake3/admins.ts), and what the bar shows
+// from the lines Nostalgia Server sends through the game (apps/server/src/games/idtech3/desk.ts), and what the bar shows
 // of the match. Pure, so it is unit tested.
 import { type ListDraft, readListLine, roleIn } from "@nostalgia/protocol/admins";
 import type { Admin } from "../../game/match/admin";

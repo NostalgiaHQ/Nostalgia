@@ -17,7 +17,7 @@ const Pack = z.object({
   /** The server doesn't send it: players bring their own copy (ownFile.ts), which has to be the same file. */
   own: z.boolean().optional(),
 });
-/** files.json: apps/server/src/games/quake3/play.ts PlayFiles. */
+/** files.json: apps/server/src/games/idtech3/packs.ts PlayFiles. */
 export const PackList = z.object({
   base: z.string().regex(/^[a-z0-9_-]{1,32}$/i),
   packs: z.array(Pack).min(1).max(256),
@@ -180,7 +180,7 @@ export type PackDeps = {
   progress: (progress: PackProgress) => void;
   /**
    * The server sends a pack in parts, each asked for from where the last one ended (over the direct connection:
-   * apps/server/src/games/quake3/site.ts). Without it one answer is the whole pack.
+   * apps/server/src/games/idtech3/site.ts). Without it one answer is the whole pack.
    */
   parts?: boolean;
 };

@@ -13,6 +13,7 @@ import { engineDigest } from '../scripts/install-engine.ts'
 import { installStamped } from '../scripts/install-quake3-engine.ts'
 import { isReleaseTag, pinOf, WEB_CLIENT, withQuake3Pin } from '../scripts/pin-quake3-engine.ts'
 import type { RunTools } from '../src/games/driver.ts'
+import { parseStatus, plainName, query, queryPlayers } from '../src/games/idtech3/query.ts'
 import { defaultLimits, defaults, validate } from '../src/games/quake3/config.ts'
 import { SIGNS_PACK } from '../src/games/quake3/advert-pack.ts'
 import { quake3Driver } from '../src/games/quake3/driver.ts'
@@ -28,7 +29,6 @@ import {
   installed,
   outdated,
   packCode,
-  RELEASE_FILE,
   SERVER
 } from '../src/games/quake3/engine.ts'
 import { editionIn, hasGameData } from '../src/games/quake3/game-folder.ts'
@@ -37,13 +37,12 @@ import { checkData, modeProblem, plan } from '../src/games/quake3/launch.ts'
 import { ALL_MAPS, DEMO_MAPS, mapGroups, mapsFor, startingMaps } from '../src/games/quake3/maps.ts'
 import { formatLimit, limitSteps, limitUnused, stepLimit } from '../src/games/quake3/options.ts'
 import { pk3 } from '../src/games/quake3/pk3.ts'
-import { parseStatus, plainName, query, queryPlayers } from '../src/games/quake3/query.ts'
 import { begin, changeMap, configure, editionPlayed, online, type Quake3Run, rotate } from '../src/games/quake3/run.ts'
 import { WARNING } from '../src/games/rotation.ts'
 import type { Edition, Quake3Settings } from '../src/games/quake3/settings.ts'
 import { advertSprite, quake3Spots } from '../src/main/advert.ts'
 import { defaults as defaultsAny, savedGame, validate as validateAny } from '../src/main/config.ts'
-import { builds as cs16Builds, tar } from '../src/main/runtime.ts'
+import { builds as cs16Builds, RELEASE_FILE, tar } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
 import { modeOf, withMode } from '../src/shared/games.ts'
 import { imageEngine, seedEngine, STAMP } from '../src/web/seed.ts'

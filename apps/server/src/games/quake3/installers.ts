@@ -2,22 +2,16 @@
 // neither: each host's machine downloads them, from a public copy of id's download server, after the host accepts id's
 // licence (licence.ts). An installer is a shell script with a .tar.gz behind it, and is checked by its size and SHA-256.
 import { execFile as execFileCallback } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import type { PinnedFile } from '../../main/engine-pin.ts'
 import { tar } from '../../main/runtime.ts'
-import type { Progress } from '../../shared/types.ts'
-import { writeProblem } from './incoming.ts'
+import { fetchArchive, type Fetching, type PinnedArchive } from '../archive.ts'
+import { writeProblem } from '../incoming.ts'
 
 const execFile = promisify(execFileCallback)
 
-export type Installer = PinnedFile & {
-  file: string
-  /** The script's bytes, which the archive comes after. */
-  script: number
-}
+export type Installer = PinnedArchive & { file: string }
 
 export const DEMO_INSTALLER: Installer = {
   file: 'linuxq3ademo-1.11-6.x86.gz.sh',
@@ -36,41 +30,7 @@ export const PATCH_INSTALLER: Installer = {
 /** Public copies of id's download server, in the order they are tried. */
 export const MIRRORS: readonly string[] = ['https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/quake3/linux']
 
-export type Download = {
-  signal: AbortSignal
-  progress: (value: Progress | null) => void
-  mirrors?: readonly string[]
-}
-
-/** How often a download's progress is told, in milliseconds. */
-const TOLD_EVERY = 250
-
-/** Saves the archive inside the installer at `url` as `archive`, or throws when the installer isn't the known one. */
-async function fetchArchive(url: string, installer: Installer, archive: string, download: Download): Promise<void> {
-  const { signal, progress } = download
-  const response = await fetch(url, { signal })
-  if (!response.ok || !response.body) throw Error(`HTTP ${response.status}`)
-  const hash = createHash('sha256')
-  const out = await fs.promises.open(archive, 'w')
-  try {
-    let done = 0
-    let told = 0
-    for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
-      hash.update(chunk)
-      const script = Math.min(Math.max(installer.script - done, 0), chunk.length)
-      if (script < chunk.length) await out.writeFile(chunk.subarray(script))
-      done += chunk.length
-      if (done > installer.size) break
-      if (Date.now() - told >= TOLD_EVERY) {
-        told = Date.now()
-        progress({ stage: 'downloading', done, total: installer.size })
-      }
-    }
-    if (done !== installer.size || hash.digest('hex') !== installer.sha256) throw Error('download verification failed')
-  } finally {
-    await out.close()
-  }
-}
+export type Download = Fetching & { mirrors?: readonly string[] }
 
 /** Downloads an installer and unpacks `members` of it into the folder `target`, which it uses for the download too. */
 export async function unpackInstaller(

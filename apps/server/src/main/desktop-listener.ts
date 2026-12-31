@@ -2,7 +2,7 @@ import type { PlayNews, PlaySites, StartPlay } from './desktop-play.ts'
 import { type Game, listenForPlay } from './direct.ts'
 import { bridgeFile, ownAddresses } from '../games/goldsrc/local-host.ts'
 import path from 'node:path'
-import { contentOf, type SiteState } from './site-content.ts'
+import { contentOf, isGoldSrc, type SiteState } from './site-content.ts'
 
 /** The servers on the listener, by game port. */
 const games = new Map<number, Game>()
@@ -15,7 +15,7 @@ function add(gamePort: number, site: SiteState): void {
     content: contentOf(() => states.get(gamePort) ?? site),
     sessions: new Set(),
     // The GoldSrc games' admin plugin takes players on this computer for the host, unless they came through here.
-    ...(site.game !== 'quake3'
+    ...(isGoldSrc(site)
       ? {
           own: () => ownAddresses(),
           link: bridgeFile(path.join(site.folders.server, 'addons', 'amxmodx', 'data'))

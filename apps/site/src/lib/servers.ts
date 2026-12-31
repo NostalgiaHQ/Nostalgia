@@ -9,17 +9,21 @@ import type {
   ListedMode as Cs16Mode,
   ListedQuake3Mode,
 } from "@nostalgia/protocol";
+import { DOD_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "@nostalgia/protocol/modes";
 
 type Server = ListedGameServer;
 /** A mode of any game on the list. */
 type ListedMode = Cs16Mode | ListedQuake3Mode | ListedHldmMode | ListedDodMode;
 
-/** The games in the page's order. `mark` is the tag beside a game's name, and `anchor` where its block is on the page. */
-export const GAMES: Record<ListedGame, { name: string; mark: string; anchor: string }> = {
-  cs16: { name: "Counter-Strike 1.6", mark: "CS", anchor: "counter-strike" },
-  quake3: { name: "Quake III Arena", mark: "Q3", anchor: "quake3" },
-  hldm: { name: "Half-Life Deathmatch", mark: "HL", anchor: "half-life" },
-  dod: { name: "Day of Defeat", mark: "DoD", anchor: "day-of-defeat" },
+/**
+ * The games in the page's order. `mark` is the tag beside a game's name, `anchor` where its block is on the page, and
+ * `guide` the page that says how to host it.
+ */
+export const GAMES: Record<ListedGame, { name: string; mark: string; anchor: string; guide: string }> = {
+  cs16: { name: "Counter-Strike 1.6", mark: "CS", anchor: "counter-strike", guide: "/host/" },
+  quake3: { name: "Quake III Arena", mark: "Q3", anchor: "quake3", guide: "/docs/quake3/" },
+  hldm: { name: "Half-Life Deathmatch", mark: "HL", anchor: "half-life", guide: "/host/" },
+  dod: { name: "Day of Defeat", mark: "DoD", anchor: "day-of-defeat", guide: "/host/" },
 };
 export const GAME_ORDER = Object.keys(GAMES) as ListedGame[];
 
@@ -47,12 +51,13 @@ export const MODES: Record<ListedMode, string> = {
 };
 const MODE_ORDER = Object.keys(MODES) as ListedMode[];
 
-/** Each game's modes but Counter-Strike's: what no other game has is Counter-Strike's. */
-const OTHERS: readonly { game: ListedGame; modes: readonly ListedMode[] }[] = [
-  { game: "quake3", modes: ["q3ffa", "q3tdm", "q3duel", "q3ctf"] satisfies ListedQuake3Mode[] },
-  { game: "hldm", modes: ["hlffa", "hltdm", "hlinstagib", "hllms", "hlctf"] satisfies ListedHldmMode[] },
-  { game: "dod", modes: ["dodobj", "dodtdm", "dodsnipers", "dodrealism"] satisfies ListedDodMode[] },
-];
+/** Each game's modes. No two games share one. */
+const MODES_OF: Record<ListedGame, readonly ListedMode[]> = {
+  cs16: GAME_MODES,
+  quake3: QUAKE3_MODES,
+  hldm: HLDM_MODES,
+  dod: DOD_MODES,
+};
 
 /** A row's mode: its name, and for Quake III Arena which of the game's files a player needs. */
 export function modeText(server: Server): string {
@@ -65,7 +70,7 @@ export type ModeFilter = ListedMode | "all";
 /** The game a mode belongs to; undefined for "all" and "unknown", which every game has. */
 export function gameOfMode(mode: ModeFilter): ListedGame | undefined {
   if (mode === "all" || mode === "unknown") return undefined;
-  return OTHERS.find(({ modes }) => modes.includes(mode))?.game ?? "cs16";
+  return GAME_ORDER.find((game) => MODES_OF[game].includes(mode));
 }
 export type Filters = { query: string; hideEmpty: boolean; hideFull: boolean; mode: ModeFilter };
 

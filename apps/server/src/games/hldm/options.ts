@@ -1,6 +1,7 @@
 // Half-Life Deathmatch's rules as its Rules section shows them, and the console variable each one is. Pure, so pages
 // may import it.
 import type { TeamInfo } from '../game.ts'
+import { formatMinutes, stepThrough } from '../limits.ts'
 import { type HldmMode, TEAM_IDS } from './modes.ts'
 import type { HldmRules } from './settings.ts'
 
@@ -63,17 +64,14 @@ export const limitLabel = (limit: HldmLimit, mode: HldmMode): string =>
 
 /** "No limit", "1 frag", "20 frags", "10 wins", "3 captures", "15 min". */
 export function formatLimit(limit: HldmLimit, value: number, mode: HldmMode): string {
+  if (limit === 'minutes') return formatMinutes(value)
   if (!value) return 'No limit'
-  if (limit === 'minutes') return `${value} min`
   return `${value} ${COUNTED[mode]?.one ?? 'frag'}${value === 1 ? '' : 's'}`
 }
 
 /** The next value up or down from `current`, which may be between two of them, or `current` at either end. */
-export function stepLimit(limit: HldmLimit, current: number, direction: 1 | -1): number {
-  const values = limitSteps[limit]
-  const next = direction > 0 ? values.find(value => value > current) : values.findLast(value => value < current)
-  return next ?? current
-}
+export const stepLimit = (limit: HldmLimit, current: number, direction: 1 | -1): number =>
+  stepThrough(limitSteps[limit], current, direction)
 
 /** Rules a mode's own plugin leaves nothing of, and why. */
 const UNUSED: Readonly<Partial<Record<HldmMode, Partial<Record<keyof HldmRules, string>>>>> = {

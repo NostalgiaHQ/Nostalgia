@@ -7,7 +7,18 @@ import { hostingCountry } from "./country";
 import { artOf, thumbSrc } from "./games";
 import { type Html, markup } from "./html";
 import { nameTile, PICTURES, THUMB } from "./maps";
-import { count, fill, GAMES, isFull, MODES, type ModeFilter, modeText, playersText, visible } from "./servers";
+import {
+  count,
+  fill,
+  gameOfMode,
+  GAMES,
+  isFull,
+  MODES,
+  type ModeFilter,
+  modeText,
+  playersText,
+  visible,
+} from "./servers";
 import { webLink } from "./site";
 
 type Server = ListedGameServer;
@@ -80,6 +91,12 @@ export const isPlaying = (value: string | null): value is Playing =>
 
 /** A whole game's servers, whatever their modes. */
 export const isGame = (playing: Playing): playing is keyof typeof GAMES => Object.hasOwn(GAMES, playing);
+
+/** The page that says how to host what a panel lists: its game's guide, or the general one for every game's servers. */
+export function guideTo(playing: Playing): string {
+  const game = isGame(playing) ? playing : gameOfMode(playing);
+  return game ? GAMES[game].guide : "/host/";
+}
 
 function chosen(servers: readonly Server[], playing: Playing): { list: Server[]; name: string; more: string } {
   if (playing === "all") return { list: inOrder(servers), name: "", more: "/servers/" };

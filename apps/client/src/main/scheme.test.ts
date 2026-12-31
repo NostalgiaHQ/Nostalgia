@@ -61,7 +61,7 @@ describe("app://nostalgia", () => {
     expect((await get("/maps/war3-race.orc.webp")).headers.get("content-type")).toBe("image/webp");
   });
 
-  it("lets only Quake III Arena's page reach a host, and only those got ready for it", async () => {
+  it("lets only a page that connects by itself reach a host, and only those got ready for it", async () => {
     for (const page of ["index.html", "game.html", "quake3.html"]) writeFileSync(join(ui, page), "");
     const handler = createAppScheme({ ui, content: () => undefined, reachable: () => ["https://203.0.113.9:27023"] });
     const policy = async (path: string) =>

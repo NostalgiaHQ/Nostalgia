@@ -5,15 +5,14 @@ import {
   CLASS_STEPS,
   formatClass,
   formatKills,
-  formatMinutes,
   KILL_STEPS,
   limitsClasses,
   MINUTE_STEPS,
   ROLES,
-  stepThrough,
   SWITCHES
 } from '../../games/dod/options.ts'
 import type { DodRole, DodRules } from '../../games/dod/settings.ts'
+import { formatMinutes, stepThrough } from '../../games/limits.ts'
 import { setRow, setStepper, setSwitch, settingRow, stepper, toggleSwitch } from '../controls.ts'
 import { $ } from '../dom.ts'
 import { whenLabel } from '../settings-view.ts'

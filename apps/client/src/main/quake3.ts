@@ -1,6 +1,6 @@
 // Asking a Quake III Arena server about itself over UDP (getstatus): one answer has its name, map and players. It is read
-// by Nostalgia Server's own parser (apps/server/src/games/quake3/query.ts).
-import { parseStatus, STATUS_REQUEST } from "../../../server/src/games/quake3/query.ts";
+// by Nostalgia Server's own parser (apps/server/src/games/idtech3/query.ts).
+import { parseStatus, STATUS_REQUEST } from "../../../server/src/games/idtech3/query.ts";
 import { exchange } from "./exchange";
 import type { Probe, ProbedPlayer } from "./probe";
 

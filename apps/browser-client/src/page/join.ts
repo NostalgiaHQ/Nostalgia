@@ -1,5 +1,12 @@
 // A server of a game Xash3D runs, for the site's page: from the site's list, then as its host says it is now.
-import { ALL_GAMES_QUERY, type GoldSrcMode, readGameServers, REGISTRY_PATH } from "@nostalgia/protocol";
+import {
+  ALL_GAMES_QUERY,
+  type GoldSrcMode,
+  type ListedGameServer,
+  readGameServers,
+  REGISTRY_PATH,
+} from "@nostalgia/protocol";
+import { type DirectGame, isDirect } from "@nostalgia/protocol/joins";
 import type { GameServerInfo } from "@/components/game/GameScreen";
 import type { SlotCount } from "../../../web/lib/game/slotWait";
 import { PlayServer } from "../contract";
@@ -14,11 +21,15 @@ export type JoinPlace = {
   fingerprints: string[];
 };
 
+/** A server this page plays. The other games have a page of their own each. */
+type Entry = Exclude<ListedGameServer, { game: DirectGame }>;
+
 export async function joinPlace(search: string, get: Get, local = false): Promise<JoinPlace | undefined> {
   const list = async () => {
     const response = await get(REGISTRY_PATH + ALL_GAMES_QUERY, { cache: "no-store", redirect: "error" });
     if (!response.ok) return [];
-    return readGameServers(await response.json()).servers.filter((server) => server.game !== "quake3");
+    const { servers } = readGameServers(await response.json());
+    return servers.filter((server): server is Entry => !isDirect(server.game));
   };
   const place = await findPlace(search, list, local);
   if (!place) return undefined;

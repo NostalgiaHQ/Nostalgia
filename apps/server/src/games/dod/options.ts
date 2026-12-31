@@ -71,26 +71,12 @@ const CLOSED: readonly string[] = ['alliesmortar', 'axismortar', 'britmortar']
 /** The values a role's limit walks through: none at all, then more, then no limit. */
 export const CLASS_STEPS: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 8, 10, -1]
 
-/** "No limit", "20 min". */
-export const formatMinutes = (minutes: number): string => (minutes ? `${minutes} min` : 'No limit')
-
 /** "No limit", "100 kills". */
 export const formatKills = (kills: number): string => (kills ? `${kills} kills` : 'No limit')
 
 /** "No limit", "None", "2 of each". */
 export const formatClass = (limit: number): string =>
   limit < 0 ? 'No limit' : limit === 0 ? 'None' : `${limit} of each`
-
-/** The next of `steps` up or down from `current`, or `current` at either end. */
-export function stepThrough(steps: readonly number[], current: number, direction: 1 | -1): number {
-  // No limit is the most there is, wherever a list has it.
-  const size = (value: number) => (value < 0 ? Infinity : value)
-  const next =
-    direction > 0
-      ? steps.find(value => size(value) > size(current))
-      : steps.findLast(value => size(value) < size(current))
-  return next ?? current
-}
 
 /** Whether a host limits the classes in `mode`. Snipers Only is about them: any number of one, and none of the rest. */
 export const limitsClasses = (mode: DodMode): boolean => mode !== 'dodsnipers'

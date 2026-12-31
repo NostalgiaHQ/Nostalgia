@@ -1,5 +1,6 @@
 import {
   ALL_GAMES_QUERY,
+  GAME_MODES,
   HLDM_MODES,
   type ListedGameServer,
   DOD_MODES,
@@ -17,6 +18,7 @@ import {
   gameOfMode,
   isFull,
   modeChoices,
+  MODES,
   modeText,
   people,
   playersText,
@@ -249,10 +251,13 @@ describe("a block for each game", () => {
 
   it("knows each mode's game, and every game and mode the registry lists", () => {
     expect(GAME_ORDER).toEqual([...LISTED_GAMES]);
+    for (const mode of GAME_MODES) expect(gameOfMode(mode)).toBe("cs16");
     for (const mode of QUAKE3_MODES) expect(gameOfMode(mode)).toBe("quake3");
     for (const mode of HLDM_MODES) expect(gameOfMode(mode)).toBe("hldm");
     for (const mode of DOD_MODES) expect(gameOfMode(mode)).toBe("dod");
-    expect([gameOfMode("gungame"), gameOfMode("all"), gameOfMode("unknown")]).toEqual(["cs16", undefined, undefined]);
+    expect([gameOfMode("all"), gameOfMode("unknown")]).toEqual([undefined, undefined]);
+    const lost = (Object.keys(MODES) as (keyof typeof MODES)[]).filter((mode) => !gameOfMode(mode));
+    expect(lost).toEqual(["unknown"]);
     expect(readView("?mode=q3ctf").mode).toBe("q3ctf");
   });
 });

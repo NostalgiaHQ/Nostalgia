@@ -93,40 +93,45 @@ function fill(keep = false): void {
   set('lan', () => {
     choice('access').value = accessOf(settings)
   })
-  if (settings.game === 'cs16') {
-    set('rules', () => {
-      rules = settings.rules
-    })
-    set('bots', () => {
-      bots = settings.bots
-    })
-  }
-  if (settings.game === 'quake3') {
-    set('limits', () => {
-      limits = settings.limits
-    })
-    set('playerFiles', () => {
-      playerFiles = settings.playerFiles
-    })
-    set('bots', () => {
-      plainBots = settings.bots
-    })
-  }
-  if (settings.game === 'hldm') {
-    set('rules', () => {
-      hldmRules = settings.rules
-    })
-    set('bots', () => {
-      plainBots = settings.bots
-    })
-  }
-  if (settings.game === 'dod') {
-    set('rules', () => {
-      dodRules = settings.rules
-    })
-    set('bots', () => {
-      plainBots = settings.bots
-    })
+  switch (settings.game) {
+    case 'cs16':
+      set('rules', () => {
+        rules = settings.rules
+      })
+      set('bots', () => {
+        bots = settings.bots
+      })
+      break
+    case 'quake3':
+      set('limits', () => {
+        limits = settings.limits
+      })
+      set('playerFiles', () => {
+        playerFiles = settings.playerFiles
+      })
+      set('bots', () => {
+        plainBots = settings.bots
+      })
+      break
+    case 'hldm':
+      set('rules', () => {
+        hldmRules = settings.rules
+      })
+      set('bots', () => {
+        plainBots = settings.bots
+      })
+      break
+    case 'dod':
+      set('rules', () => {
+        dodRules = settings.rules
+      })
+      set('bots', () => {
+        plainBots = settings.bots
+      })
+      break
+    default:
+      // Every game fills in its own sections above: one that doesn't fails the type check.
+      settings satisfies never
   }
   showNote()
 }
@@ -202,10 +207,16 @@ function changeDodRules({ classes, ...patch }: dodRuleRows.DodChange): void {
 
 /** The settings as the form has them: the common ones, and those of the server's game. */
 function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'game'>>): Settings {
-  if (saved.game === 'cs16') return { ...saved, ...common, rules, bots }
-  if (saved.game === 'hldm') return { ...saved, ...common, rules: hldmRules, bots: plainBots }
-  if (saved.game === 'dod') return { ...saved, ...common, rules: dodRules, bots: plainBots }
-  return { ...saved, ...common, limits, playerFiles, bots: plainBots }
+  switch (saved.game) {
+    case 'cs16':
+      return { ...saved, ...common, rules, bots }
+    case 'quake3':
+      return { ...saved, ...common, limits, playerFiles, bots: plainBots }
+    case 'hldm':
+      return { ...saved, ...common, rules: hldmRules, bots: plainBots }
+    case 'dod':
+      return { ...saved, ...common, rules: dodRules, bots: plainBots }
+  }
 }
 
 /** Takes a change from the Bots section into the draft of the server's game. */

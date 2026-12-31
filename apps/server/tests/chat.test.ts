@@ -7,7 +7,8 @@ import { hideCodes, plainText } from '../src/games/chat.ts'
 import { freeForAll } from '../src/games/cs16/modes.ts'
 import { readLog, say as sayGoldsrc } from '../src/games/goldsrc/chat.ts'
 import type { PluginRun } from '../src/games/goldsrc/plugin-run.ts'
-import { type ChatNotes, heard, say as sayQuake } from '../src/games/quake3/chat.ts'
+import { say as sayIdTech3 } from '../src/games/idtech3/say.ts'
+import { type ChatNotes, heard } from '../src/games/quake3/chat.ts'
 import type { GameDriver } from '../src/games/driver.ts'
 import type { Quake3Run } from '../src/games/quake3/run.ts'
 import { defaults } from '../src/main/config.ts'
@@ -133,8 +134,8 @@ test('a Quake player cannot write as someone else', () => {
 })
 
 test("the host's message is one command on a Quake server, in letters its game has", () => {
-  assert.equal(sayQuake(null, 'Hi; quit "now"'), `say "Hi; quit 'now'"`)
-  assert.equal(sayQuake(null, 'Ačiū – “gerai” 😀'), `say "Aciu - 'gerai' ?"`)
+  assert.equal(sayIdTech3(null, 'Hi; quit "now"'), `say "Hi; quit 'now'"`)
+  assert.equal(sayIdTech3(null, 'Ačiū – “gerai” 😀'), `say "Aciu - 'gerai' ?"`)
 })
 
 test('invite codes never show, and text comes without what could disguise it', () => {
