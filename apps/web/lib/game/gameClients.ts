@@ -17,8 +17,6 @@ export type GameClient = {
   leftHand: boolean;
   /** Its client is cs16-client, with that one's settings for shadows, smoke, blood and the rest (setup/graphics). */
   effects: boolean;
-  /** Our screens have the FPS counter and its keys. Without, the engine draws its own. */
-  fpsCounter: boolean;
   /** Our screens have the roulette between rounds. */
   roulette: boolean;
 };
@@ -31,7 +29,6 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     flags: true,
     leftHand: true,
     effects: true,
-    fpsCounter: true,
     roulette: true,
   },
   valve: {
@@ -41,7 +38,6 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     flags: false,
     leftHand: false,
     effects: false,
-    fpsCounter: false,
     roulette: false,
   },
   dod: {
@@ -51,7 +47,6 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     flags: true,
     leftHand: false,
     effects: false,
-    fpsCounter: false,
     roulette: false,
   },
 };

@@ -204,10 +204,10 @@ export function nameProblem(name: string): string | undefined {
  * Console commands for the setup, run before connecting: the crosshair, the graphics settings, brightness, the frame
  * rate, mouse sensitivity, the weapon in the player's hands, and the spray the page wrote to logos/remapped.png (`sprayFile`), which the engine sends the
  * server as the player's. The engine's own FPS text stays off, whatever the setup: it draws under the kill feed, and
- * the HUD has its own counter.
+ * every game's HUD has our counter.
  */
 export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: WebMod = "cstrike"): string[] {
-  const { crosshair, fpsCounter } = GAME_CLIENTS[mod];
+  const { crosshair } = GAME_CLIENTS[mod];
   return [
     // Our HUD draws the suit's and turns the game's own off as it starts; the engine keeps that between visits. Day of
     // Defeat's client looks after its own.
@@ -216,8 +216,7 @@ export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: WebMod 
     ...pictureCommands(setup.picture),
     ...mouseCommands(setup.sensitivity),
     ...handsCommands(setup.hands, mod),
-    // The page's own counter is part of the screens it draws over the game. Without one, the engine's shows.
-    `cl_showfps ${!fpsCounter && setup.fps ? 1 : 0}`,
+    "cl_showfps 0",
     ...(sprayFile ? ["cl_logoext png"] : []),
   ];
 }

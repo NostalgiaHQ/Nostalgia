@@ -16,7 +16,7 @@ export function ControlSettings({
   setup: PlaySetup;
   setSetup: Dispatch<SetStateAction<PlaySetup>>;
 }) {
-  const { leftHand, fpsCounter, roulette } = GAME_CLIENTS[mod];
+  const { leftHand, roulette } = GAME_CLIENTS[mod];
   const setHands = <K extends keyof Hands>(key: K, value: Hands[K]) =>
     setSetup((s) => ({ ...s, hands: { ...s.hands, [key]: value } }));
 
@@ -55,7 +55,7 @@ export function ControlSettings({
       </Setting>
 
       <div className={css.group}>In game</div>
-      <Setting label="FPS counter" hint={fpsCounter ? "Shift + F or F8 in game" : undefined}>
+      <Setting label="FPS counter" hint="Shift + F or F8 in game">
         <Switch label="FPS counter in game" on={setup.fps} onChange={(fps) => setSetup((s) => ({ ...s, fps }))} />
       </Setting>
       {roulette && (
