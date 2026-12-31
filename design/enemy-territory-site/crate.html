@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>browser-enemy-territory.win mockup: Supply crate</title>
+<!-- A mockup for ../enemy-territory-site.html, on the layout of the other games' sites (../browser-sites/menu.html, B, and
+     ../day-of-defeat-site/site.html). The hash picks the screen: #site, #play, #load, each also as #crate+play and so on. The list's
+     other states: #site+wait (loading), +none, +one, +few. The servers are made up.
+     boards.webp, depot.webp and skyline.webp are our own: painted and ray traced by our scripts, with no picture of the game. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Stardos+Stencil:wght@700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#1f160d;--ink2:#54412b;--card:#faf5e9;--stripe:#f1e8d4;--hair:#cfc0a1;--wood:#dcc093;--sand:#ead5ab;
+  --paint:#1746b4;--paint2:#0f3391;--cream:#fff6e2;--shade:rgb(58 32 12/44%);
+  --head:"Stardos Stencil",Rockwell,Georgia,serif;--ui:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --boards:url(boards.webp);--plank:100px;--edge:max(20px,3.4vw);--sky:74px;
+}
+*,::before,::after{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--sand);color:var(--ink);font:500 17px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}h1,h2,h3{font:700 1em/1 var(--head);text-wrap:balance}
+button,a,input,select{font:inherit;color:inherit}button{padding:0;border:0;background:none;text-align:start;cursor:pointer}a{text-decoration:none}
+:focus-visible{outline:3px solid var(--paint);outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip{position:fixed;inset:8px auto auto 8px;z-index:9;padding:10px 16px;background:var(--ink);color:var(--card);font-weight:600}.skip:not(:focus){transform:translateY(-200%)}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:var(--edge)}
+/* The picture's left third is calm wood, so words start there. Its top board is whole, for the title. */
+.boards{background:var(--boards) 0 0/calc(var(--plank)*16.27) auto}
+/* Paint that went on through a plate: worn where the grain stood up, with a breath of it around. */
+.spray{-webkit-mask:var(--wear) 0 0/320px;mask:var(--wear) 0 0/320px}
+
+/* ---- The sky over the crate, with the site's name ---- */
+.top{position:absolute;inset:0 0 auto;z-index:6;display:flex;align-items:center;gap:28px;height:52px;padding-inline:var(--edge);color:var(--cream)}
+.top>a:not(.id){padding-block:10px;font-weight:600}.top>a:not(.id):hover{text-decoration:underline 2px;text-underline-offset:6px}.top :focus-visible{outline-color:var(--cream)}
+.id{display:flex;align-items:center;gap:11px;margin-inline-end:auto}.id>a{font:700 23px/1 var(--head)}
+.other{display:flex;align-items:center;gap:5px;height:44px}.other::after{content:"";border:5px solid transparent;border-top:6px solid;border-bottom:0;opacity:.85;transition:transform .15s}.other[aria-expanded=true]::after{transform:rotate(180deg)}
+.mark{flex:none;width:34px;height:34px}
+.sites{position:absolute;top:56px;left:var(--edge);width:280px;padding:16px 0 8px;background:var(--card);color:var(--ink);box-shadow:8px 9px 0 rgb(20 14 40/38%)}.sites::before{content:"";position:absolute;top:-8px;left:10px;border:8px solid transparent;border-top:0;border-bottom-color:var(--card)}
+.sites p{padding:0 18px 10px;font:700 18px/1 var(--head);border-bottom:2px solid var(--ink)}.sites a{display:flex;align-items:center;gap:12px;min-height:46px;padding-inline:18px;border-bottom:1px solid var(--hair);font-weight:600}.sites a:last-child{border:0}.sites a:hover{background:var(--paint);color:#fff}.sites .mark{width:24px;height:24px}.sites :focus-visible{outline-color:var(--paint);outline-offset:-3px}
+.install{display:inline-flex;align-items:center;gap:9px;min-height:36px;padding-inline:15px;background:var(--cream);color:var(--ink);font-weight:700;box-shadow:3px 4px 0 rgb(12 20 60/45%);transition:transform .12s,box-shadow .12s}.install:hover{background:#fff;transform:translate(-1px,-1px);box-shadow:4px 5px 0 rgb(12 20 60/45%)}.install:active{transform:translate(2px,3px);box-shadow:1px 1px 0 rgb(12 20 60/45%)}.install svg{width:18px;height:18px}
+
+/* ---- The crate ---- */
+.hero{position:relative;isolation:isolate;display:grid;grid-template:auto minmax(0,1fr)/minmax(196px,236px) minmax(0,1fr);gap:20px 36px;justify-content:space-between;height:100vh;height:100svh;min-height:680px;padding:calc(var(--sky) + 24px) var(--edge) 34px}
+.sky{position:absolute;inset:0 0 auto;z-index:-3;height:calc(var(--sky) + 2px);background:linear-gradient(#193f8c,#2553a6 62%,#5d83bd 84%,#c9cbbd)}.sky::before{content:"";position:absolute;inset:auto 0 0;height:37px;background:url(skyline.webp) 38% 100%/auto 100%}
+.crate{position:absolute;inset:var(--sky) 0 0;z-index:-2;box-shadow:inset 0 -26px 34px -20px rgb(60 32 10/45%)}
+/* The rim: the thickness of the lid, lit from above, and the shadow under it. */
+.crate::before{content:"";position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(#fff3d6,#f0d9ac 60%,#8a6437 92%);box-shadow:0 9px 0 -1px rgb(58 32 12/30%)}
+.crate::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 24% 0,rgb(255 246 220/36%),transparent 60%),linear-gradient(100deg,transparent 55%,rgb(92 50 20/16%))}
+.strap{position:absolute;inset:calc(var(--sky) - 1px) auto 0;z-index:-1;width:19px;background:linear-gradient(90deg,#6d675c 0 1px,#f4efe2 1px 2.500px,#0000 2.500px calc(100% - 2px),#77705f calc(100% - 2px)),linear-gradient(168deg,#c9c3b4,#aaa392 30%,#bdb6a6 52%,#98917f);box-shadow:5px 0 0 rgb(58 32 12/38%)}
+.strap::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(#fffcf2,#ddd7c8)}
+.strap::after{content:"";position:absolute;inset:61% -4px auto;height:38px;background:linear-gradient(90deg,#0000 0 6px,#5e584b 6px 7.500px,#0000 7.500px calc(100% - 7.500px),#5e584b calc(100% - 7.500px) calc(100% - 6px),#0000 0) 0 9px/100% 3px no-repeat,linear-gradient(90deg,#0000 0 6px,#5e584b 6px 7.500px,#0000 7.500px calc(100% - 7.500px),#5e584b calc(100% - 7.500px) calc(100% - 6px),#0000 0) 0 26px/100% 3px no-repeat,linear-gradient(170deg,#e2dccd,#b3ac9b 60%,#a09987);border:1px solid #6d675c;border-top-color:#fffaf0;box-shadow:4px 5px 0 rgb(58 32 12/42%)}
+.strap.l{left:calc(var(--edge)/2 - 11px)}.strap.r{right:calc(var(--edge)/2 - 8px)}
+.palms{position:absolute;inset:var(--sky) 0 0;z-index:4;overflow:clip;pointer-events:none}.palms svg{position:absolute;overflow:visible;transform-origin:100% 0;animation:sway 11s ease-in-out infinite alternate}.palms svg+svg{transform-origin:0 100%;animation-duration:14s;animation-delay:-5s}
+@keyframes sway{from{transform:rotate(-.7deg)}to{transform:rotate(1.1deg) translate(-5px,3px)}}
+
+h1{grid-column:1/-1;font-size:clamp(34px,4.2vw,82px);line-height:.98;text-transform:uppercase;color:var(--ink);text-shadow:0 0 9px rgb(31 22 13/30%)}
+/* Each word had its own plate, and the paint that missed it drew its edge on the wood. */
+h1 span{position:relative;display:inline-block}h1 span::before{content:"";position:absolute;inset:-.13em -.16em -.1em;box-shadow:0 0 7px 1px rgb(31 22 13/24%);transform:rotate(var(--r));-webkit-mask:linear-gradient(105deg,#000,#0003 40%,#000 70%,#0002);mask:linear-gradient(105deg,#000,#0003 40%,#000 70%,#0002)}h1 b{font-weight:inherit}
+
+.side{min-height:0}
+/* The tag on its string. */
+.tag{position:relative;margin:-5px 0 0 2px;transform:rotate(-2.2deg);transform-origin:50% -20px}
+.tag>div,.tag::after{clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%,0 28px)}.tag::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--shade);transform:translate(8px,10px)}
+.tag>div{position:relative;padding:35px 17px 11px;background:radial-gradient(circle at 50% 21px,#6d4b25 0 5px,#0000 5.500px),radial-gradient(circle at 50% 21px,var(--paint) 0 12px,#0000 12.500px),linear-gradient(150deg,#fffaf0,#f0e4c9)}
+.tag svg.tie{position:absolute;left:50%;top:-24px;width:44px;height:50px;margin-left:-22px;overflow:visible}
+.tag h2{font-size:23px;margin-bottom:5px}.tag p{font-size:16px;line-height:1.34}.tag p+p{margin-top:7px;padding-top:7px;border-top:1px solid var(--hair);font-weight:600}
+.signs{display:flex;justify-content:space-between;margin-top:9px;padding-top:9px;border-top:2px solid var(--ink)}.signs li{list-style:none}.signs svg{display:block;width:25px;height:25px}
+
+.menu{position:absolute;left:var(--edge);top:calc(var(--sky) + round(down,100svh - var(--sky) - 6px,var(--plank)) - 4*var(--plank));width:236px}
+.menu a{position:relative;display:flex;flex-direction:column;justify-content:center;height:var(--plank);padding-top:7px;font:700 23px/1.1 var(--head)}.menu small{display:block;margin-top:4px;font:600 16px/1.2 var(--ui);color:#33220f}
+/* Handling marks, where a tall window leaves the boards empty. */
+.marks{position:absolute;left:var(--edge);top:calc(var(--sky) + round(down,100svh - var(--sky) - 6px,var(--plank)) - 5.5*var(--plank));display:none;gap:26px}.marks svg{width:78px;height:78px}@media(min-height:985px) and (min-width:761px) and (max-width:1499px),(min-height:1220px) and (min-width:1500px){.marks{display:flex}}.menu a:hover,.menu a:hover small{color:var(--paint2)}
+.menu a::before{content:"";position:absolute;left:-17px;top:calc(50% - 21px);border:7px solid transparent;border-left:11px solid var(--paint);border-right:0;opacity:0;transform:translateX(-6px);transition:.15s}.menu a:hover::before,.menu a:focus-visible::before{opacity:1;transform:none}
+
+/* ---- The packing list ---- */
+.shell{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--card)}
+.shell::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--shade);transform:translate(10px,13px);box-shadow:0 0 3px 1px var(--shade)}
+.nail{position:absolute;z-index:3;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#f1e6d2,#9b8a74 34%,#5b4a39 72%,#3a2d21);box-shadow:4px 5px 1px rgb(40 22 8/55%)}.nail:nth-of-type(1){left:9px;top:9px}.nail:nth-of-type(2){right:9px;top:9px}.nail:nth-of-type(3){left:7px;bottom:7px}.nail:nth-of-type(4){right:7px;bottom:7px}
+.cap{display:flex;align-items:center;gap:14px;min-height:44px;padding-inline:36px;background:#241a10;color:var(--cream)}.cap h2{font-size:22px;letter-spacing:.01em}.cap span{margin-inline-start:auto;font-weight:600}
+.tabs{display:flex;border-bottom:2px solid var(--ink)}.tabs button{position:relative;flex:1 1 auto;min-height:44px;padding-inline:12px;border-inline-end:1px solid var(--hair);font-weight:600;text-align:center;white-space:nowrap}.tabs button:last-child{border:0}.tabs small{margin-inline-start:6px;font-size:14.500px;font-weight:600;color:var(--ink2)}
+.tabs button:hover{background:rgb(23 70 180/10%)}.tabs [aria-pressed=true]{color:#fff;z-index:1}.tabs [aria-pressed=true] small{color:#dfe8ff}.tabs [aria-pressed=true]::before,tr[aria-selected=true]::before,.nav [aria-current]::before{content:"";position:absolute;inset:-1px -3px;z-index:-1;background:linear-gradient(97deg,#1b4dc2,var(--paint) 35%,#143fa6);-webkit-mask:var(--rough) 50%/100% 100%;mask:var(--rough) 50%/100% 100%}
+.tabs :focus-visible,th :focus-visible,tr:focus-visible{outline-offset:-3px}.tabs [aria-pressed=true]:focus-visible,tr[aria-selected=true]:focus-visible{outline-color:var(--cream);outline-offset:-6px}
+.tools{display:flex;border-bottom:2px solid var(--ink)}.tools>*{display:flex;align-items:center;min-height:46px}.tools .q{position:relative;flex:1}.tools .q svg{position:absolute;left:15px;width:18px;height:18px;pointer-events:none}.tools input[type=search]{width:100%;height:100%;min-height:46px;padding:0 14px 0 43px;border:0;border-radius:0;background:none;font-size:17px;appearance:none}.tools input::placeholder{color:var(--ink2);opacity:1}.tools input[type=search]:focus-visible{outline-offset:-3px}
+.tools label{gap:9px;padding-inline:16px;border-inline-start:1px solid var(--hair);font-weight:600;white-space:nowrap;cursor:pointer}.tools label:hover{background:rgb(23 70 180/10%)}
+[type=checkbox]{flex:none;width:20px;height:20px;margin:0;border:2px solid var(--ink);background:#fff;appearance:none;cursor:pointer}[type=checkbox]:checked{border-color:var(--paint);background:var(--paint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff6e2' stroke-width='2.600' d='M2.500 8.500 6.300 12.300 13.500 4'/%3E%3C/svg%3E") 50%/100%}
+
+.well{position:relative;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-color:#8d744c #efe5cf;scrollbar-width:thin}
+table,thead,tbody{display:block}tr{position:relative;display:grid;grid-template-columns:46px minmax(0,1.75fr) minmax(0,.85fr) 176px 84px 118px;align-items:center}
+thead{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:2px solid var(--ink)}th{padding:0;font-weight:600;text-align:start}th button{display:flex;align-items:center;gap:7px;width:100%;min-height:36px;padding-inline:10px;color:var(--ink2);font-weight:600}th button::after{content:"";border:5px solid transparent;border-top:0;border-bottom:7px solid;opacity:0}th button:hover{color:var(--ink)}th button:hover::after{opacity:.45}th[aria-sort] button{color:var(--paint2);font-weight:700}th[aria-sort] button::after{opacity:1}th[aria-sort=descending] button::after{transform:rotate(180deg)}
+td{padding-inline:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.no{padding:0 4px 0 0;text-align:end;color:#6d583c;font-size:14.500px;font-variant-numeric:tabular-nums}
+tbody{isolation:isolate}tbody tr{scroll-margin:40px 0 2px;min-height:41px;border-bottom:1px solid #e2d6bb;cursor:default}tbody tr:nth-child(even){background:var(--stripe)}tbody tr:hover{background:#dce3ef}
+.name{font-size:18px;font-weight:600}.name svg{width:14px;height:14px;margin-inline-end:7px;vertical-align:-1.500px}
+.places{display:flex;align-items:center;gap:11px;font-variant-numeric:tabular-nums}.places i{flex:none;width:66px;height:10px;background:linear-gradient(90deg,var(--ink) var(--p),#cdbd9c 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,#0000 6px 7.500px);mask:repeating-linear-gradient(90deg,#000 0 6px,#0000 6px 7.500px)}
+.ping{font-variant-numeric:tabular-nums}
+.row-play{display:inline-flex;align-items:center;gap:8px;min-height:31px;padding-inline:12px;border:2px solid var(--ink);font-weight:700;line-height:1}.row-play::before,.go:not(.is-full)::before{content:"";border:5px solid transparent;border-left:8px solid;border-right:0}.row-play:hover{border-color:var(--paint);background:var(--paint);color:#fff}td.act{padding:0 10px 0 0;text-align:end;overflow:visible}
+.full td{color:#66523a}.stamp{display:inline-block;padding:3px 9px;border:2px solid;font:700 15px/1 var(--head);text-transform:uppercase;letter-spacing:.05em;color:#66523a;transform:rotate(-3deg)}
+tr[aria-selected=true]{background:none!important;border-color:#0000;color:#fff;z-index:1}tr[aria-selected=true]::before{inset:-2px 3px -2px 4px}tr[aria-selected=true] td{color:#fff}tr[aria-selected=true] .places i{background:linear-gradient(90deg,#fff var(--p),#6f8fdc 0)}tr[aria-selected=true] .row-play{border-color:var(--cream);background:var(--cream);color:var(--paint2)}tr[aria-selected=true] .stamp{color:#fff}
+
+.bar{display:flex;align-items:center;gap:16px;padding:12px 34px 13px 30px;border-top:2px solid var(--ink)}.bar:empty{display:none}
+/* The end of a crate, with the map's sign. */
+.end{position:relative;flex:none;width:92px;height:62px;background:var(--boards) -330px -114px/900px auto;box-shadow:inset 0 0 0 1px #5d3f1e,inset 0 0 0 7px #ecd3a3,inset 0 0 0 8px #7c5a30,4px 5px 0 var(--shade);display:grid;place-items:center}.end svg{width:38px;height:38px}
+.chosen{flex:1}.chosen b{display:block;overflow:hidden;font:700 23px/1.15 var(--head);text-overflow:ellipsis;white-space:nowrap}.chosen>span{color:var(--ink2)}
+.plain{display:inline-flex;flex:none;align-items:center;justify-content:center;min-height:46px;padding-inline:17px;border:2px solid var(--ink);background:none;font-weight:700;white-space:nowrap;transition:background .12s}.plain:hover{background:var(--ink);color:var(--cream)}
+/* Play: a block of paint with the letters left bare. */
+.go{position:relative;isolation:isolate;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:13px;min-height:58px;padding-inline:36px;color:var(--cream);font:700 29px/1 var(--head);white-space:nowrap}.go::after{content:"";position:absolute;inset:-3px -5px;z-index:-1;background:linear-gradient(105deg,#1f55d2,var(--paint) 40%,#123a9d);-webkit-mask:var(--rough2) 50%/100% 100%;mask:var(--rough2) 50%/100% 100%;transition:inset .12s}.go:not(.is-full)::before{border-width:9px;border-left-width:14px}.go:not(.is-full):hover::after{inset:-7px -10px;background:linear-gradient(105deg,#2a63e6,#1d51c8 40%,#1746b4)}.go:active::after{inset:0!important}.go.is-full{color:#66523a;border:3px solid;text-transform:uppercase;font-size:24px;transform:rotate(-2deg);cursor:default}.go.is-full::after{content:none}
+
+/* Loading, nothing found, nothing online */
+.hold{height:0;padding:4px 0}.hold div{display:grid;grid-template-columns:46px minmax(0,1.75fr) minmax(0,.85fr) 176px 84px 118px;align-items:center;height:41px;border-bottom:1px solid #e2d6bb}.hold i{height:12px;margin-inline:10px;background:repeating-linear-gradient(115deg,#cbb993 0 5px,#ddcfb0 5px 10px);background-size:200% 100%;animation:run 1.4s linear infinite;-webkit-mask:var(--wear) 0 0/320px;mask:var(--wear) 0 0/320px}.hold i:first-child{margin-inline:18px 4px}.hold i:last-child{height:26px}@keyframes run{to{background-position:44px 0}}
+.nil{display:flex;align-items:center;gap:34px;padding:34px 40px 40px}.nil>svg{flex:none;width:210px;height:auto}.nil h2{margin-bottom:10px;font-size:32px}.nil p{max-width:46ch;margin-bottom:18px;color:var(--ink2);font-size:18px}
+.shell[data-servers=none],.shell[data-servers=one]{align-self:start}
+
+/* ---- On the canvas below ---- */
+.sheet{position:relative;z-index:1;margin-top:-1px;padding-block:66px 74px;background:repeating-linear-gradient(0deg,rgb(120 86 40/7%) 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,rgb(255 255 255/22%) 0 1px,#0000 1px 3px),linear-gradient(#f3e8cd,#ebdab5)}
+.sheet::before{content:"";position:absolute;inset:0 0 auto;height:22px;background:repeating-linear-gradient(90deg,#8c6b3d 0 9px,#0000 9px 16px) 0 15px/100% 2px no-repeat,linear-gradient(#fbf3df,#efe0be 88%,#b99b66)}
+.sheet h2{margin-bottom:24px;font-size:clamp(32px,3.6vw,50px);scroll-margin-top:30px}.sheet h2:not(:first-child){margin-top:66px}
+.maps{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}.maps button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:206px;padding:22px 14px;background:var(--boards) var(--x) calc(var(--off,10px) - 112px*var(--row))/1822px auto;box-shadow:inset 0 0 0 1px #5d3f1e,inset 0 0 0 13px #ebd2a2,inset 0 0 0 14px #7c5a30,7px 9px 0 var(--shade);font:700 22px/1.05 var(--head);text-align:center;transition:transform .14s,box-shadow .14s}
+.maps button svg{width:76px;height:76px;margin-bottom:14px}.maps small{margin-top:6px;font:600 15.500px/1.2 var(--ui);color:#3f2c17}.maps button:hover{transform:translate(-2px,-4px);box-shadow:inset 0 0 0 1px #5d3f1e,inset 0 0 0 13px #f3ddb1,inset 0 0 0 14px #7c5a30,11px 15px 0 rgb(58 32 12/34%)}.maps button:hover svg,.maps [aria-pressed=true] svg{color:var(--paint)}
+.crew{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}.crew li{display:flex;flex-direction:column;background:var(--card);box-shadow:6px 8px 0 rgb(58 32 12/26%);list-style:none}.crew .pic{height:152px;overflow:hidden;background:linear-gradient(90deg,#3a68c6 50%,#2b56ad 50%)}.crew .face{display:block;width:100%;height:158px;margin-top:-4px}.crew h3{padding:14px 16px 5px;font-size:21px}.crew p{padding:0 16px 17px;color:var(--ink2);line-height:1.35}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}.how h3{margin-bottom:9px;padding-top:15px;border-top:4px solid var(--ink);font-size:23px}.how p{color:var(--ink2);font-size:18px}
+.yard{height:clamp(240px,31vw,470px);background:linear-gradient(rgb(58 32 12/52%),#0000 13px),url(depot.webp) 50% 68%/cover}
+.foot{padding-block:36px 42px;font-size:16.500px;color:#4a371f}.foot .in{display:flex;flex-wrap:wrap;gap:26px 56px}.foot .in>p{flex:1 1 280px;max-width:44ch}.foot b{display:block;margin-bottom:7px;color:var(--ink);font:700 18px/1.2 var(--head)}.foot nav a{display:block;padding-block:4px}.foot nav a:hover{color:var(--paint2);text-decoration:underline}.foot .badge img{display:block}.fine{max-width:96ch;margin-top:26px;font-size:15px}
+
+/* ---- The play page: the same crate, opened at the depot ---- */
+.page{position:relative;display:grid;place-items:center;height:100vh;height:100svh;min-height:640px;overflow:hidden;background:#2a55a6}
+.view{position:absolute;inset:0;background:linear-gradient(rgb(18 44 110/62%),#0000 110px),url(depot.webp) var(--at,50% 50%)/cover}
+.win{position:relative;z-index:1;display:grid;grid-template:minmax(0,1fr) auto/206px minmax(0,1fr);width:min(960px,calc(100% - 40px));margin-top:34px;padding:16px;background:var(--boards) 0 -58px/1562px auto;box-shadow:inset 0 0 0 2px #6b4a24,inset 3px 4px 0 2px #ffedc6,16px 20px 0 rgb(40 22 8/50%),0 0 0 1px #3f2a13}
+.brace{position:absolute;z-index:2;width:46px;height:46px;background:radial-gradient(circle at 11px 11px,#4e483e 0 3px,#0000 3.500px),radial-gradient(circle at 36px 10px,#4e483e 0 3px,#0000 3.500px),radial-gradient(circle at 10px 36px,#4e483e 0 3px,#0000 3.500px),linear-gradient(135deg,#f0ebde,#a9a293 45%,#7d7667);clip-path:polygon(0 0,100% 0,100% 20px,20px 20px,20px 100%,0 100%)}.brace:nth-of-type(1){top:-3px;left:-3px}.brace:nth-of-type(2){top:-3px;right:-3px;transform:scaleX(-1)}.brace:nth-of-type(3){bottom:-3px;left:-3px;transform:scaleY(-1)}.brace:nth-of-type(4){bottom:-3px;right:-3px;transform:scale(-1)}
+.nav{isolation:isolate;padding:22px 14px 14px 10px}.nav button{position:relative;display:block;width:100%;min-height:48px;padding-inline:16px;font:700 20px/1 var(--head)}.nav button:hover{color:var(--paint2)}.nav [aria-current]{color:var(--cream)!important}.nav [aria-current]::before{inset:2px -2px}.nav [aria-current]:focus-visible{outline-color:var(--ink)}
+.pane{position:relative;height:396px;padding:26px 30px 24px;overflow:auto;background:var(--card);box-shadow:-4px -4px 0 rgb(58 32 12/34%),inset 0 0 0 1px #8b7147}.pane h2{margin-bottom:18px;font-size:32px}
+/* Fields as a shipping form's boxes: the question small in the box, the answer under it. */
+.form{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}.form>*{position:relative;display:block;padding:9px 14px 0;font-weight:600;font-size:15px;color:var(--ink2)}.form>*+*{border-inline-start:2px solid var(--ink)}.form>.wide{grid-column:1/-1;border-inline-start:0;border-top:2px solid var(--ink)}.form :is(input:not([type=checkbox]),select){display:block;width:calc(100% + 28px);height:42px;margin:0 -14px;padding:0 14px 5px;border:0;border-radius:0;background:none;color:var(--ink);font-size:20px;font-weight:600;appearance:none}.form select{background:linear-gradient(45deg,#0000 50%,var(--ink) 50% 56%,#0000 56%) calc(100% - 23px) 11px/9px 9px no-repeat}.form :focus-visible{outline-offset:-3px}.form>:hover{background:rgb(23 70 180/7%)}
+.note{margin-top:20px;color:var(--ink2)}.mates{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:11px}.mates li{display:flex;align-items:center;gap:10px;list-style:none;color:var(--ink);font-weight:600;line-height:1.1}.mates .face{flex:none;width:52px;height:52px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}.keys div{display:flex;align-items:center;gap:12px;min-height:43px;border-bottom:1px solid var(--hair)}.keys dt{flex:1;font-weight:600}kbd{display:inline-grid;place-items:center;min-width:34px;height:31px;padding-inline:9px;background:#fff;border:2px solid var(--ink);box-shadow:2px 3px 0 var(--hair);font:700 15px/1 var(--ui)}
+.sights{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.sights label{position:relative;display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--ink);background:#c9ad7b;cursor:pointer}.sights input{position:absolute;inset:0;margin:0;appearance:none;cursor:pointer}.sights label:hover{background:#d8bd8b}.sights label:has(:checked){border-color:var(--paint);background:var(--paint);color:var(--cream)}.sights svg{width:calc(var(--size,48)*.92px);height:calc(var(--size,48)*.92px)}
+.set{display:flex;align-items:center;gap:18px;min-height:56px;border-bottom:1px solid var(--hair)}.set span{flex:1;font-weight:600;font-size:18px}.set output{min-width:52px;text-align:end;font-weight:700;font-variant-numeric:tabular-nums}.set input[type=range]{width:240px;height:28px;margin:0;background:none;appearance:none}.set input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,var(--paint) var(--p),#cdbd9c 0)}.set input[type=range]::-webkit-slider-thumb{width:16px;height:28px;margin-top:-10px;border:2px solid var(--ink);background:var(--card);box-shadow:2px 3px 0 rgb(58 32 12/35%);appearance:none}.set input[type=range]::-moz-range-track{height:8px;background:linear-gradient(90deg,var(--paint) var(--p),#cdbd9c 0)}.set input[type=range]::-moz-range-thumb{width:12px;height:24px;border:2px solid var(--ink);border-radius:0;background:var(--card)}
+.win footer{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:16px 14px 6px 8px}.win footer .end{width:80px;height:58px;margin-inline-end:4px}.win footer .chosen span{color:#3f2c17;font-weight:600}.win footer .plain{background:rgb(255 246 226/55%)}.win footer .plain:hover{background:var(--ink)}
+
+/* ---- Loading: the crate in front, the depot behind ---- */
+.page.load{display:flex;flex-direction:column;place-items:normal}.load .view{position:relative;inset:auto;flex:1;background-position:0 0,var(--at,50% 74%)}
+.lid{--plank:158px;position:relative;z-index:1;padding:20px var(--edge) 32px;box-shadow:0 -14px 24px -10px rgb(40 22 8/45%)}.lid::before{content:"";position:absolute;inset:-8px 0 auto;height:12px;background:linear-gradient(#fff6dd,#f3deb3 62%,#8a6437 96%);box-shadow:0 8px 0 -1px rgb(58 32 12/28%)}
+.lid>p{font:600 19px/1.2 var(--ui)}.lid h1{margin:2px 0 24px;font-size:clamp(58px,8.600vw,112px);line-height:.98}
+.big{position:absolute;top:22px;right:calc(var(--edge) + 10px);display:flex;gap:34px;align-items:center}.big svg{width:104px;height:104px}
+.strip{position:relative;display:grid;grid-template-columns:1fr auto;gap:12px 26px;align-items:center;padding:16px 34px 18px;background:var(--card)}.strip::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--shade);transform:translate(9px,11px)}.lid{isolation:isolate}
+.strip p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin-bottom:9px;font-weight:600}.strip p span:last-child{font-variant-numeric:tabular-nums}
+/* A strip of holes in a plate, sprayed one after another. */
+.pr{height:26px;padding:4px;border:2px solid var(--ink);background:#efe4cb}.pr i{display:block;height:100%;background:#d5c6a4;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/30 - 4px),#0000 0 calc(100%/30));mask:repeating-linear-gradient(90deg,#000 0 calc(100%/30 - 4px),#0000 0 calc(100%/30))}.pr i::before{content:"";display:block;width:var(--done);height:100%;background:linear-gradient(90deg,var(--paint) calc(100% - 46px),#3f6fe0);animation:fill 1.8s cubic-bezier(.2,.7,.2,1)}@keyframes fill{from{width:0}}
+.strip small{grid-column:1/-1;font-size:16px;color:var(--ink2)}
+
+@media(min-width:1500px){:root{--plank:112px;--sky:80px}.top{height:56px}.top>a:not(.id),.install{font-size:18px}.id>a{font-size:26px}.hero{grid-template-columns:clamp(250px,17vw,330px) minmax(0,1fr);column-gap:52px}
+  .tag{font-size:19px}.tag h2{font-size:27px}.tag p{font-size:18.500px}.signs svg{width:31px;height:31px}.menu{width:clamp(250px,17vw,330px)}.menu a{font-size:28px}.menu small{font-size:18.500px}.menu a::before{left:-19px}
+  .shell{font-size:19px}.name{font-size:20px}tr,.hold div{grid-template-columns:58px minmax(0,1.75fr) minmax(0,1fr) 210px 110px 128px}tbody tr{min-height:46px}.no{font-size:16px}.places i{width:84px}.row-play{min-height:34px}.cap{min-height:50px}.cap h2{font-size:25px}.tabs button,.tools>*,.tools input[type=search]{min-height:52px;font-size:19px}.chosen b{font-size:27px}}
+@media(max-width:1180px) and (min-width:761px){.bar .chosen b{display:-webkit-box;font-size:21px;line-height:1.1;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2}.hero{column-gap:44px}tr,.hold div{grid-template-columns:36px minmax(0,1.7fr) minmax(0,.9fr) 86px 74px 112px}.places i{display:none}.maps{grid-template-columns:repeat(3,1fr)}.tabs button{padding-inline:7px}}
+@media(max-width:980px) and (min-width:761px){.tag{margin-top:7px}.top>a:not(.id){display:none}tr,.hold div{grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr) 82px 70px}.no,.act,.bar :is(.plain,.end),.tabs small{display:none}.tabs button{padding-inline:4px}.tools{flex-wrap:wrap}.tools .q{flex-basis:100%;border-bottom:1px solid var(--hair)}.tools label{flex:1;justify-content:center;padding-inline:8px}.tools label:first-of-type{border:0}td:first-of-type+.name,th:nth-child(2) button{padding-inline-start:14px}.crew{grid-template-columns:repeat(3,1fr)}}
+@media(max-height:780px) and (min-width:761px){.tag{display:none}}
+@media(max-width:760px){
+  :root{--plank:82px;--edge:14px;--sky:66px}
+  .top{height:52px;gap:10px}.top>a:not(.id){display:none}.id{gap:8px}.id>a{font-size:18px}.mark{width:30px;height:30px}.install{width:42px;min-height:38px;padding:0;justify-content:center}.install span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sky::before{height:24px}.palms svg{scale:.62}.palms svg+svg{display:none}
+  .hero{display:block;height:auto;min-height:0;padding:calc(var(--sky) + 22px) 14px 26px}h1{margin-bottom:18px;font-size:min(7.550vw,34px);line-height:1.12}.side{display:none}.strap{display:none}
+  .cap{padding-inline:32px}.cap h2{font-size:20px}.tabs{overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;padding-inline:14px}.tools{flex-wrap:wrap}.tools .q{flex-basis:100%;border-bottom:1px solid var(--hair)}.tools label{flex:1;justify-content:center;padding-inline:8px}.tools label:first-of-type{border:0}
+  .well{overflow:visible}tr,.hold div{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) 72px 68px}.no,.act,.places i,.hold i:is(:first-child,:last-child){display:none}td,th button{padding-inline:7px}td.name,th:nth-child(2) button{padding-inline-start:12px}tbody tr{min-height:54px;scroll-margin:48px 0 96px}.name{font-size:17.500px}.name,.map{line-height:1.15;white-space:normal}th button{min-height:44px;gap:5px}.ping{text-align:end;padding-inline-end:12px}th.pg button{justify-content:flex-end;padding-inline-end:10px}
+  .bar{position:sticky;bottom:0;z-index:4;gap:12px;padding:10px 26px 11px 12px;background:var(--card);box-shadow:0 -5px 0 rgb(58 32 12/16%)}.bar .plain,.nail:nth-of-type(3){display:none}.end{width:58px;height:48px}.end svg{width:27px;height:27px}.chosen b{display:-webkit-box;font-size:18.500px;line-height:1.08;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2}.chosen>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.go{min-height:52px;padding-inline:19px;gap:10px;font-size:23px}.bar .word{display:none}
+  .nil{display:block;padding:26px 22px 30px}.nil>svg{width:170px;margin-bottom:14px}
+  .sheet{padding-block:52px 56px}.maps{grid-template-columns:1fr 1fr;gap:14px}.maps button{--off:-20px;min-height:164px;font-size:20px}.maps button svg{width:56px;height:56px;margin-bottom:10px}.crew{grid-template-columns:1fr}.crew li{display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto 1fr}.crew .pic{grid-row:1/3;height:100%}.crew .face{height:112px}.crew h3{padding-top:12px}.crew p{padding-bottom:13px}.how{grid-template-columns:1fr;gap:26px}
+  .page{height:auto;min-height:100vh;min-height:100svh}.win{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);width:calc(100% - 24px);margin:62px 0 22px;padding:12px;background-position:0 -18px;box-shadow:inset 0 0 0 2px #6b4a24,inset 3px 4px 0 2px #ffedc6,8px 12px 0 rgb(40 22 8/50%)}.nav{display:flex;gap:2px;padding:14px 6px 10px;overflow-x:auto;scrollbar-width:none}.nav button{flex:1 0 auto;width:auto;min-height:44px;padding-inline:8px;font-size:17px;text-align:center}.nav [aria-current]::before{inset:1px -1px}.pane{height:auto;min-height:416px;padding:20px 16px}.pane h2{font-size:27px;margin-bottom:14px}.form{grid-template-columns:1fr}.form>*+*{border-inline-start:0;border-top:2px solid var(--ink)}.mates li{display:block;font-size:0}.mates .face{width:100%;height:auto;aspect-ratio:1}.keys{grid-template-columns:1fr}.sights{grid-template-columns:repeat(3,1fr)}.set{flex-wrap:wrap;gap:4px 12px;padding-block:9px}.set input[type=range]{order:3;width:100%}
+  .win footer{flex-wrap:wrap;margin-inline:-9px;padding:14px 13px 4px;background:var(--boards) 0 -8px/1260px auto}.win footer .end{display:none}.win footer .chosen{flex:1 1 100%}.win footer .go{flex:1}
+  .page.load{height:100vh;height:100svh;min-height:560px}.load .view{--at:24% 82%}.page:not(.load) .view{--at:24% 50%}.big{display:none}.lid{--plank:122px;padding:16px 14px 22px}.lid h1{margin-bottom:16px;font-size:min(20vw,96px)}.strip{grid-template-columns:1fr;padding:15px 18px 18px}.strip .plain{width:100%}.pr i{-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(100%/18 - 4px),#0000 0 calc(100%/18));mask-image:repeating-linear-gradient(90deg,#000 0 calc(100%/18 - 4px),#0000 0 calc(100%/18))}
+}
+@media(max-width:379px){.id>a{font-size:16px}.cap{gap:8px;padding-inline:27px;font-size:15px}.cap h2{font-size:18px}.cap :is(h2,span){white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+// From ../enemy-territory/faces.js. Faces for the round health bars: one soldier for each class, drawn like an old photograph. The headgear tells the class. Drawn on
+// 64 x 64, shown from the chest up and cut to a circle. face(cls, px) -> svg.
+"use strict";
+
+{
+  const C = { skin: "#e2c598", shade: "#b98f5e", dark: "#2b2113", cloth: "#6a5d3c", fold: "#574b2f", metal: "#7d7048", shine: "#a39465", edge: "#4a3f27", light: "#f3e6c6" };
+  const fill = (d, c) => `<path fill="${c}" d="${d}"/>`;
+  const line = (d, c, w) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+
+  const BODY =
+    fill("M2 66C4 54 14 49 25 47h14c11 2 21 7 23 19z", C.cloth) + fill("M39 47c11 2 21 7 23 19H43z", C.fold) +
+    fill("M25.5 38h13v10c-2 4-4.5 5.5-6.5 5.500s-4.5-1.5-6.5-5.500z", C.shade) + fill("M24.5 45.5 32 54l-5.5 6-7-12zM39.5 45.5 32 54l5.5 6 7-12z", C.metal);
+  const HEAD =
+    fill("M19 29.500c0-2 2.5-2 3 0v6c-2 .5-3-3-3-6zM45 29.500c0-2-2.5-2-3 0v6c2 .5 3-3 3-6z", C.shade) +
+    fill("M21 22h22v13c0 7.5-6 14-11 14s-11-6.5-11-14z", C.skin) + fill("M36 22h7v13c0 7.5-6 14-11 14 4-4 5-9 4.5-14z", C.shade);
+  const LOOK = (brow = 1.7) =>
+    line("M25 29.300l4.5.3M34.5 29.600l4.5-.3", C.dark, brow) + `<circle cx="27.5" cy="32.5" r="1.4" fill="${C.dark}"/><circle cx="36.5" cy="32.5" r="1.4" fill="${C.dark}"/>` + line("M32 32.500l-1.2 5h2", "#8f6a40", 1.2) + line("M29 42.500h6", "#7a5230", 1.5);
+  const HELMET =
+    fill("M12.5 28C13 12.5 22 5.5 32 5.500S51 12.5 51.5 28C45 25.2 38.5 24.5 32 24.500S19 25.2 12.5 28z", C.metal) +
+    fill("M38 6.200c8 2.3 13.1 9.3 13.5 21.8-3-1.3-6-2.1-9-2.7 1-8-.5-14.6-4.5-19.100z", C.edge) + fill("M18.5 18c1.5-5 5-8 9.5-9-2.5 2.5-5 6-6 10.500z", C.shine);
+  const STRAP = line("M20.5 27 24 43.500l4 5M43.5 27 40 43.500l-4 5", C.edge, 1.7);
+
+  const FACES = {
+    soldier: HEAD + LOOK(2.1) + fill("M23 38c1 5.5 5 10.5 9 10.500s8-5 9-10.500c-2.5 2.5-5 2-9 2s-6.5.500-9-2z", "rgb(60 42 22 / 38%)") + line("M29 42.500h6", "#5d3d22", 1.5) + STRAP + HELMET +
+      line("M17 21l17-14M22 25 43 9M31 24.5 48 15M20 11l12 13.500M28 6.500l15 18.500M38 7l12 14", "rgb(43 33 19 / 55%)", 1),
+    medic: HEAD + LOOK() + STRAP + HELMET + fill("M29.2 9.500h5.600v3.700h3.700v5.600h-3.700v3.700h-5.600v-3.700h-3.700v-5.600h3.700z", C.light),
+    engineer: HEAD + LOOK() + STRAP + HELMET + line("M13.5 21.500c11-3.5 26-3.5 37 0", C.dark, 3) +
+      `<g fill="#cfe0dc" stroke="${C.dark}" stroke-width="2"><circle cx="25.5" cy="18.5" r="5.2"/><circle cx="38.5" cy="18.5" r="5.2"/></g>` + line("M23.5 17.500l2-2M36.5 17.500l2-2", "#fff", 1.3),
+    fieldops: HEAD + LOOK() + fill("M26.5 40.500c1.5-2.2 4-2.2 5.5-1 1.5-1.2 4-1.2 5.5 1-2.5.8-4 .4-5.5.2-1.5.2-3 .6-5.5-.2z", C.dark) +
+      fill("M12 15.500C15 8 24 5.5 32 5.500S49 8 52 15.500L45 23H19z", C.metal) + fill("M38 6c7 1 12 4 14 9.500L45 23h-6c1.5-6 1-12-1-17z", C.edge) + fill("M19 20.500c8-2 18-2 26 0V26H19z", C.fold) +
+      fill("M18.5 25c8-2.5 19-2.5 27 0 .5 4.5-5 5.2-13.5 5.200S18 29.5 18.5 25z", C.dark) + `<circle cx="32" cy="17" r="3.4" fill="${C.light}"/>`,
+    covertops: HEAD + LOOK() + fill("M23 35.500l6.5 1-.3 2.3-6-.8zM41 35.500l-6.5 1 .3 2.3 6-.8z", "rgb(43 33 19 / 62%)") +
+      fill("M19 23C18 11 24 6.5 32 6.500S46 11 45 23z", "#4d4531") + fill("M37 7.200c6 2 8.6 7 8 15.800h-6c.5-6 .2-11-2-15.800z", "#393222") + fill("M17.5 20.500h29v7h-29z", "#625840") +
+      line("M22 21.500v5M27 21.500v5M32 21.500v5M37 21.500v5M42 21.500v5", "#40381f", 1.3) + fill("M20 47c7 5 17 5 24 0l2 7c-8 5-20 5-28 0z", "#4d4531"),
+  };
+
+  window.face = (cls, px) =>
+    `<svg class="face" viewBox="7 3 50 50" width="${px}" height="${px}" aria-hidden="true"><rect width="64" height="64" fill="#8d7a50"/><path fill="#6f5f3d" d="M36 0h28v64H28z"/>${BODY}${FACES[cls]}</svg>`;
+}
+</script>
+<script>{
+const D="browser-enemy-territory.win",GAME="Enemy Territory",B=document.body,$=(s)=>B.querySelector(s),$$=(s)=>B.querySelectorAll(s);
+const I=(d,c="")=>`<svg class="${c}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`;
+// Signs from ../enemy-territory/kit.js, and one of our own for each map.
+const SIGN={
+  up:'<path d="M6 1.500 10.200 7H7.700v10H4.300V7H1.800zM18 1.500 22.200 7h-2.500v10h-3.400V7h-2.500zM1.800 19h20.400v2.600H1.800z"/>',
+  dry:'<path d="M12 2.200c-6 0-10 4-10.500 9.300l4.200-1.600 2.600 1.600 2.600-1.500v8.600c0 1.600-2.200 1.600-2.200 0H6.500c0 4.400 6.800 4.400 6.800 0V10l2.500 1.500 2.500-1.600 4.200 1.600C22 6.200 18 2.200 12 2.200z"/>',
+  soldier:"<path fill-rule=\"evenodd\" d=\"M12 2.6c-5.6 0-9.4 3.8-9.6 9.2h19.2C21.4 6.4 17.6 2.6 12 2.6zM2.3 13l-.9 2.1c-.4.9.2 1.8 1.1 1.8h19c.9 0 1.5-.9 1.1-1.8L21.7 13z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 18.4c.8 2.3 2.8 3.5 6 3.5s5.2-1.2 6-3.5\"/>",
+  medic:"<path fill-rule=\"evenodd\" d=\"M12 1.3a10.7 10.7 0 1 0 0 21.4 10.7 10.7 0 0 0 0-21.4zM9.1 5.5h5.8v3.6h3.6v5.8h-3.6v3.6H9.1v-3.6H5.5V9.1h3.6z\"/>",
+  engineer:"<g transform=\"rotate(45 12 12) translate(0 0) scale(1)\"><path fill-rule=\"evenodd\" d=\"M9.6-1.4v5.2L12 5.3l2.4-1.5v-5.2a6 6 0 0 1 .4 11.2v12a2.8 2.8 0 0 1-5.6 0v-12a6 6 0 0 1 .4-11.2zM10.8 21.7a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0 -2.4 0z\"/></g>",
+  fieldops:"<path fill-rule=\"evenodd\" d=\"M5 1.2h2.4v6.3H5zM5 8.7h9.5a1.5 1.5 0 0 1 1.5 1.5v11.1a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V10.2A1.5 1.5 0 0 1 5 8.7zM6 11.2v1.5h7.5v-1.5zM6 14v1.5h7.5V14zM8 18v2.5h3.5V18z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M11.2 1.8c1.3.8 2.1 2 2.3 3.6M14.8.9c2.2 1.5 3.5 3.7 3.7 6.3\"/>",
+  covertops:"<g transform=\"rotate(45 12 12) translate(0.6 0.6) scale(0.95)\"><path fill-rule=\"evenodd\" d=\"M12-3.8a2.3 2.3 0 0 1 1.7 3.8c.9 2 1.1 4.2.5 6.5H9.8C9.2 4.2 9.4 2 10.3 0A2.3 2.3 0 0 1 12-3.8zM5.3 7.7h13.4v2.9H5.3zM8.8 11.8h2.6v15C9.3 23 8.6 18.3 8.8 11.8zM12.6 11.8h2.6c.2 6.5-.5 11.2-2.6 15z\"/></g>",
+  dynamite:"<g transform=\"rotate(38 9.5 15)\"><path fill-rule=\"evenodd\" d=\"M5.7 9.2h7.6v1.9H5.7zM5.7 12.3h7.6v7H5.7zM5.7 20.5h7.6v.6a1.6 1.6 0 0 1-1.6 1.6H7.3a1.6 1.6 0 0 1-1.6-1.6zM7.3 6.4h4.4A1.6 1.6 0 0 1 13.3 8H5.7a1.6 1.6 0 0 1 1.6-1.6z\"/></g><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.9 8.2c1.300-2 2.600-3 4.300-3.300\"/><path fill-rule=\"evenodd\" d=\"M20.6.9l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z\"/>",
+  lock:"<path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7.5 10V7a4.5 4.5 0 0 1 9 0v3\"/><path fill-rule=\"evenodd\" d=\"M5.5 10.5h13a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 21v-9a1.5 1.5 0 0 1 1.5-1.5zM10.3 16.3a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0 -3.4 0z\"/>",
+  oasis:"<path d=\"M11.300 22.500c.1-4.700.7-8.300 2.100-12l1.900.7c-1.300 3.600-1.800 7-1.800 11.300zM13 9C10.600 5.600 6.300 4.800 2.500 7.700c4-.7 6.800 0 9.400 2.400zM14.600 9c1.300-3.900 4.800-5.700 8.400-4.100-3.300.3-5.500 1.800-7 4.500zM12.200 10.900c-3.700-.3-6.700 1.600-7.600 5.800 2-2.700 4.500-4 7.500-4.100zM15.600 10.400c3.300-.1 5.900 1.800 6.500 5.700-1.700-2.700-3.700-4-6.500-4.100zM13.500 8.300c-1.300-2.900-.8-5.300 1.300-7-.3 2.500-.1 4.500.7 6.600zM2.500 21h7v1.500h-7zM15.500 21h6v1.500h-6z\"/>",
+  battery:"<path fill-rule=\"evenodd\" d=\"M3 6.1h15.8V4.8H23v5.8h-4.2V9.3H3zM8.7.8h3.1l.3 4.1H8.9zM5 10.5h3.7c-1.3 1.9-1.9 4-1.7 6.5l-3.7 5.7H.7v-3.3zM9.9 10.5h2.7v.5l-2.7.9z\"/><path fill-rule=\"evenodd\" d=\"M8.700000000000001 17.3a5.6 5.6 0 1 0 11.2 0 5.6 5.6 0 1 0 -11.2 0zM10.8 17.3a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0 -7 0zM12.8 17.3a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0 -3 0z\"/>",
+  goldrush:"<path fill-rule=\"evenodd\" d=\"M8.700 4.200h6.600l2 7H6.700zm1.500 1.600-.8 2.600h1.500l.6-2.600zM2.700 12.800h6.600l2 7.200H.7zm1.500 1.600L3.400 17h1.500l.6-2.600zM14.700 12.800h6.600l2 7.200H12.700zm1.500 1.600-.8 2.600h1.500l.6-2.600z\"/>",
+  radar:"<path d=\"M2.600 3.400c-1.300 8.500 4.900 15.600 13.600 15.300zM5.200 21h13v1.800h-13zM9.300 17.900l1.900 1.600-.7 1.100h-4zM11 9.800l4.700-4.700 1.400 1.400-4.700 4.700z\"/><circle cx=\"17.500\" cy=\"4.700\" r=\"2.300\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.700\" stroke-linecap=\"round\" d=\"M18.300 9.300c1.900-.4 3.400-1.900 3.900-3.900M19 12.700c2-.5 3.500-1.600 4.500-3.200\"/>",
+  railgun:"<path fill-rule=\"evenodd\" d=\"M7.300 9.700 21.600 1.600l1.300 2.300L8.700 12zM1.500 8.600h5v4h-5zM1 14h22v2.900H1zM4.200 18a2.100 2.100 0 1 0 0 4.200 2.100 2.100 0 0 0 0-4.200zM9.300 18a2.100 2.100 0 1 0 0 4.200 2.100 2.100 0 0 0 0-4.200zM14.700 18a2.100 2.100 0 1 0 0 4.200 2.100 2.100 0 0 0 0-4.200zM19.800 18a2.100 2.100 0 1 0 0 4.200 2.100 2.100 0 0 0 0-4.200zM12.500 11.200l3.500-2v3.600h-3.500z\"/>",
+  fueldump:"<path fill-rule=\"evenodd\" d=\"M4.500 2h15v5h-15zM4.500 8.300h15v7.400h-15zM12 9.300c-1.600 2-2.400 3.200-2.400 4.100a2.400 2.400 0 0 0 4.800 0c0-.9-.8-2.100-2.400-4.100zM4.500 17h15v5h-15z\"/>"
+};
+// Our own marks: this site's stick of dynamite, and the other sites' as they are.
+const MARK=`<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 2h28v28H2z" fill="#fff6e2"/><g transform="translate(3.500 3.500) scale(1.040)" fill="#1746b4" color="#1746b4">${SIGN.dynamite}</g></svg>`;
+const OTHER=[["Counter-Strike",`<rect x="1" y="1" width="30" height="30" rx="3" fill="#e8b64c"/><g fill="none" stroke="#1d1a10" stroke-width="2.600"><circle cx="16" cy="16" r="7.500"/><path d="M16 4.500v7M16 20.500v7M4.500 16h7M20.500 16h7"/></g>`],["Quake",`<path fill="#2a0c06" d="M0 0h32v32H0z"/><path d="M28 4c-7-1-12 1-16 6l-2 3-5 1-3 5 6 0 5 5 0 6 5-3 1-5 3-2c5-4 7-9 6-16z" fill="#ff5a2c"/><circle cx="20.500" cy="11.500" r="2.800" fill="#1c0502"/>`],["Half-Life",`<path d="M5 1h22l4 4v22l-4 4H5l-4-4V5z" fill="#ff9d1c"/><path d="M8 26 20.500 9.500c1.600-2.200 4.600-1.200 4.200 1.400l-.4 2.600" fill="none" stroke="#1d1000" stroke-width="3.200" stroke-linecap="round"/>`],["Day of Defeat",`<path fill="#2b2a20" d="M0 0h32v32H0z"/><path d="M4 19C4 10 9 5 16 5s12 5 12 14l3 2.500v2.500H1v-2.500z" fill="#a9b06a"/>`]];
+const MAPS={oasis:"Oasis",battery:"Battery",goldrush:"Gold Rush",radar:"Radar",railgun:"Railgun",fueldump:"Fuel Dump"};
+const CLASSES=[["soldier","Soldier","Carries the heavy weapons."],["medic","Medic","Heals the team and brings them back up."],["engineer","Engineer","Builds, repairs, and plants the dynamite."],["fieldops","Field ops","Hands out ammunition and calls in air strikes."],["covertops","Covert ops","Scouts ahead in a borrowed uniform."]];
+
+/* ---- Paint: rough edges and wear, drawn once ---- */
+let n=11;const rand=()=>(n=(n*48271)%2147483647)/2147483647;
+function rough(w,h,amp,specks){
+  const side=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),k=Math.max(3,Math.round(L/5));let s="";for(let i=0;i<k;i++){const t=i/k,o=(rand()-.35)*amp;s+=`L${(x0+(x1-x0)*t+(y1-y0)/L*o).toFixed(1)} ${(y0+(y1-y0)*t-(x1-x0)/L*o).toFixed(1)}`}return s};
+  const a=amp+1.5,d=side(a,a,w-a,a)+side(w-a,a,w-a,h-a)+side(w-a,h-a,a,h-a)+side(a,h-a,a,a);let c="";
+  for(let i=0;i<specks;i++){const u=rand(),v=rand(),r=.35+rand()*rand()*1.2,far=rand()*rand()*a*1.1,[x,y]=u<.5?[v*w,u<.25?a-far:h-a+far]:[u<.75?a-far:w-a+far,v*h];c+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}"/>`}
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="M${d.slice(1)}z"/>${c}</svg>`)}")`;
+}
+function wear(){
+  const S=320,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),p=g.createImageData(S,S),net=(w,h)=>{const a=Array.from({length:w*h},rand);return (x,y)=>{const X=x/S*w,Y=y/S*h,i=X|0,j=Y|0,u=X-i,v=Y-j,q=(k,l)=>a[(l%h)*w+k%w];return (q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v}};
+  const grain=net(34,120),blot=net(9,13),dust=net(160,220);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=grain(x,y)*.34+blot(x,y)*.36+dust(x,y)*.5;p.data[(y*S+x)*4+3]=255*Math.min(1,Math.max(.3,(k-.335)*9))}
+  g.putImageData(p,0,0);return `url(${c.toDataURL()})`;
+}
+const R=document.documentElement.style;R.setProperty("--rough",rough(900,44,2,150));R.setProperty("--rough2",rough(190,64,2.6,120));R.setProperty("--wear",wear());
+/** The shadow of a palm's leaf: a bent rib with narrow leaflets, all one hard shape. */
+function leaf(x,y,len,ang,bend){
+  let d="",px=x,py=y,a=ang;const k=46,s=len/k;
+  for(let i=0;i<k;i++){const t=i/k,qx=px+Math.cos(a)*s,qy=py+Math.sin(a)*s,L=len*.33*Math.sin(Math.min(1,t*.86+.14)*Math.PI)**.7*(1-t*.25),w=s*.4;
+    d+=`M${px.toFixed(1)} ${(py-1.6*(1-t)).toFixed(1)}L${qx.toFixed(1)} ${(qy-1.5*(1-t)).toFixed(1)}L${qx.toFixed(1)} ${(qy+1.6*(1-t)).toFixed(1)}L${px.toFixed(1)} ${(py+1.7*(1-t)).toFixed(1)}z`;
+    for(const f of [-1,1]){const b=a+f*(.95-.35*t)+(rand()-.5)*.09,l=L*(.86+rand()*.2),ex=px+Math.cos(b)*l,ey=py+Math.sin(b)*l,mx=px+Math.cos(b)*l*.45,my=py+Math.sin(b)*l*.45,nx=-Math.sin(b)*w,ny=Math.cos(b)*w;d+=`M${px.toFixed(1)} ${py.toFixed(1)}L${(mx+nx).toFixed(1)} ${(my+ny).toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}L${(mx-nx).toFixed(1)} ${(my-ny).toFixed(1)}z`}
+    px=qx;py=qy;a+=bend/k}
+  return d;
+}
+const palms=()=>`<div class="palms" aria-hidden="true"><svg style="right:0;top:0" width="1" height="1"><path fill="rgb(52 26 14/30%)" fill-rule="nonzero" d="${leaf(70,-20,560,3.12,-.4)}${leaf(80,-10,390,2.84,-.42)}${leaf(60,-40,350,3.3,-.5)}"/></svg><svg style="left:0;bottom:0" width="1" height="1"><path fill="rgb(52 26 14/20%)" d="${leaf(-70,30,400,-1.05,.8)}${leaf(-90,-40,370,-.62,.75)}"/></svg></div>`;
+
+/* ---- A hundred made-up servers, the same on every visit ---- */
+const FIRST=[["Sand in the Gears","goldrush",26,28,31],["Six Shovels Short","oasis",19,28,44],["The Long Fuse","fueldump",24,24,38],["Nobody Guards the Pump","oasis",17,24,27],["Tuesday Tank Repair","goldrush",15,32,52],["Wrong Side of the Wall","battery",13,20,36],["Ladders and Lighthouses","radar",12,24,61,1],["Slow Train Society","railgun",11,28,48]];
+function crowd(){
+  const A=["Old Sand","Midnight","Rusty","Second Shift","Sunday","Lucky","Northern","Last Convoy","Dusty Boots","Tea Break","Garage","Dry Well","Quiet","Iron","Tin Hat","Granddad’s","Borrowed Uniform","Paper Tiger","Low Ping","Back Row"],Z=["Depot","Engineers","Regulars","Medics","Night Watch","Bridge Crew","Wrench Club","Dynamite","Field Kitchen","Stopwatch"],k=Object.keys(MAPS),l=FIRST.map(([name,map,p,s,ping,lock])=>({name,map,p,s,ping,lock})),used=new Set;n=7;const one=(a)=>a[Math.floor(rand()*a.length)];
+  while(l.length<100){const name=`${one(A)} ${one(Z)}`;if(used.has(name))continue;used.add(name);const s=one([12,12,16,16,20,24,24,28,32]);l.push({name,map:one(k),s,p:rand()<.36?0:Math.min(s,Math.floor(rand()*(s+1.6)*.9)),ping:18+Math.floor(rand()*rand()*170),lock:rand()<.05})}
+  return l;
+}
+let all=[],st,state;
+const val={name:(x)=>x.name.toLowerCase(),map:(x)=>MAPS[x.map],p:(x)=>x.p,ping:(x)=>x.ping},DIR={name:1,map:1,p:-1,ping:1};
+const shown=()=>all.filter(x=>(st.map==="all"||x.map===st.map)&&(!st.free||x.p<x.s)&&(!st.busy||x.p>0)&&st.q.toLowerCase().split(/\s+/).every(w=>`${x.name} ${MAPS[x.map]}`.toLowerCase().includes(w))).sort((a,b)=>{const u=val[st.by](a),v=val[st.by](b);return (u<v?-1:u>v?1:0)*st.dir||b.p-a.p||(a.name<b.name?-1:1)});
+const total=(l)=>l.reduce((s,x)=>s+x.p,0),end=(m)=>`<span class="end">${I(SIGN[m],"spray")}</span>`;
+
+function bar(){
+  const x=st.pick,e=$(".bar");if(!e)return;if(!x){e.innerHTML="";return}const full=x.p>=x.s;
+  e.innerHTML=`${end(x.map)}<div class="chosen"><b>${x.name}</b><span>${MAPS[x.map]}, ${full?"all "+x.s+" places taken":`${x.p} of ${x.s}<span class="word"> playing</span>`}${x.lock?", asks for a password":""}</span></div><button class="plain" data-copy>Copy address</button>${full?'<span class="go is-full">Full</span>':`<a class="go" href="#play">${x.lock?"Enter":"Play"}<span class="sr"> on ${x.name}</span></a>`}`;
+  for(const t of $$("tbody tr")){const on=all[t.dataset.i]===x;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1}
+}
+function rows(){
+  const l=shown();if(!l.includes(st.pick))st.pick=l.find(x=>x.p<x.s&&!x.lock)||l[0];
+  const keep=$(".well").scrollTop;
+  $(".well").innerHTML=l.length?`<table role="grid" aria-label="Servers"><thead role="rowgroup"><tr role="row"><th class="no" role="columnheader"><span class="sr">Number</span></th>${[["name","Server",""],["map","Map",""],["p","Players",""],["ping","Ping","pg"]].map(([k,t,c])=>`<th role="columnheader" class="${c}" ${st.by===k?`aria-sort="${st.dir>0?"ascending":"descending"}"`:""}><button data-by="${k}">${t}</button></th>`).join("")}<th class="act" role="columnheader"><span class="sr">Play</span></th></tr></thead><tbody role="rowgroup">${l.map((x,i)=>{const f=x.p>=x.s;return `<tr role="row" data-i="${all.indexOf(x)}" tabindex="-1" class="${f?"full":""}"><td role="gridcell" class="no">${i+1}</td><td role="gridcell" class="name">${x.lock?I(SIGN.lock)+'<span class="sr">Password. </span>':""}${x.name}</td><td role="gridcell" class="map">${MAPS[x.map]}</td><td role="gridcell" class="places"><i style="--p:${(x.p/x.s*100).toFixed(0)}%"></i><span>${x.p} of ${x.s}</span></td><td role="gridcell" class="ping">${x.ping} ms</td><td role="gridcell" class="act">${f?'<span class="stamp">Full</span>':`<a class="row-play" href="#play" tabindex="-1">${x.lock?"Enter":"Play"}<span class="sr"> on ${x.name}</span></a>`}</td></tr>`}).join("")}</tbody></table>`:`<div class="nil">${EMPTY}<div><h2>Nothing matches</h2><p>No server has all of that right now.</p><button class="plain" data-clear>Show every server</button></div></div>`;
+  $(".well").scrollTop=keep;$("[data-count]").textContent=l.length===all.length?`${all.length} server${all.length>1?"s":""}, ${total(all)} playing`:`${l.length} of ${all.length} servers`;
+  for(const b of $$("[data-map]"))b.setAttribute("aria-pressed",b.dataset.map===st.map);bar();
+}
+// An open crate with nothing in it but straw.
+const EMPTY=`<svg viewBox="0 0 210 150" aria-hidden="true"><path fill="#3a200c" fill-opacity=".3" d="M30 138h166l14-22-40-18z"/><path fill="#8d6a3b" d="M26 52h140v84H26z"/><path fill="#5d4122" d="M26 52 48 34h140l-22 18z"/><path fill="#c39c62" d="M166 52l22-18v82l-22 20z"/><path fill="#ecd3a2" d="M26 60h140v76H26z"/><path fill="#d9b981" d="M26 84h140v2H26zM26 110h140v2H26z"/><path fill="#f7e4bd" d="M20 54h152v13H20zM20 124h152v13H20zM20 54h13v83H20zM159 54h13v83h-13z"/><path fill="#7c5a30" d="M33 67h126v2H33zM33 122h126v2H33zM33 67h2v57h-2z"/><path fill="none" stroke="#c99b45" stroke-width="3" stroke-linecap="round" d="M48 52 40 36M62 52l4-21M78 53 70 30M92 52l11-19M108 53l-3-24M122 52l13-18M140 52l-4-20M152 50l10-15"/><path fill="none" stroke="#e8c375" stroke-width="3" stroke-linecap="round" d="M54 53l11-15M84 53l1-23M100 53l-9-16M130 53l-7-19M146 53l3-19"/><path fill="#1f160d" d="M74 98h18v5H74zM100 98h18v5h-18zM72 88l-5-5 3-3 5 5zM120 88l5-5-3-3-5 5z" opacity="0"/></svg>`;
+
+/* ---- The screens ---- */
+const top=(more)=>`<header class="top"><div class="id"><button class="other" aria-expanded="false" aria-label="Other games’ sites">${MARK}</button><a href="#site">${D}</a></div>${more}</header>`;
+const INSTALL=`<button class="install">${I('<path d="M10.500 1.500h3v9h4.700L12 17 5.800 10.500h4.700zM2 16h2.800v4h14.400v-4H22v6.800H2z"/>')}<span>Install</span></button>`;
+const words=(t)=>t.split(" ").map((w,i)=>`<span style="--r:${[-.35,.25,-.15,.4,-.3,.2][i%6]}deg">${w}</span>`).join(" ");
+/** A class's face, with the desert sky behind it. */
+const portrait=(k,px)=>face(k,px).replace('fill="#8d7a50"','fill="#3a68c6"').replace('fill="#6f5f3d" d="M36','fill="#2b56ad" d="M36');
+const signs=()=>`<ul class="signs" aria-label="Five classes">${CLASSES.map(([k,t])=>`<li title="${t}">${I(SIGN[k])}<span class="sr">${t}</span></li>`).join("")}</ul>`;
+function site(){
+  const many=all.length>1,count=(m)=>all.filter(x=>x.map===m).length,wait=state==="wait";
+  return `<a class="skip" href="#servers">Skip to the servers</a>${top(`<a href="#maps">Maps</a><a href="#how">How it works</a><a href="#host">Host your own</a>${INSTALL}`)}<main><section class="hero"><div class="sky"></div><div class="crate boards"></div><i class="strap l"></i><i class="strap r"></i>${palms()}<h1 class="spray">${words(`Play ${GAME} in your browser`)}</h1>
+  <div class="side"><section class="tag"><svg class="tie" viewBox="0 0 44 50" aria-hidden="true"><path d="M21 6C12 16 14 34 20 45M23 6c9 10 6 28 0 39" fill="none" stroke="#3a200c" stroke-opacity=".4" stroke-width="2.500" transform="translate(5 5)"/><path d="M21 6C12 16 14 34 20 45M23 6c9 10 6 28 0 39" fill="none" stroke="#f3e3bd" stroke-width="2.500"/><circle cx="22" cy="5" r="6" fill="#5b4a39"/><circle cx="20.500" cy="3.500" r="2.500" fill="#d9ccb4"/></svg><div><h2>Objective</h2><p>One side attacks, the other defends, and the clock runs.</p><p>6 against 6, up to 16 a side</p>${signs()}</div></section>
+  <nav class="menu" aria-label="Menu">${all.length?`<a href="#play" data-quick>Quick play<small>The fullest server with a free place</small></a>`:""}<a href="#how">How it works<small>What you need, and the first minute</small></a><a href="#host">Host your own<small>Free, on your own computer</small></a><a href="#other" data-other>Other games<small>Four more, each on its own site</small></a></nav><div class="marks" aria-hidden="true">${I(SIGN.up,"spray")}${I(SIGN.dry,"spray")}</div></div>
+  <section class="shell" id="servers" aria-label="Servers" data-servers="${all.length>1||wait?"list":all.length?"one":"none"}"><i class="nail"></i><i class="nail"></i><i class="nail"></i><i class="nail"></i><div class="cap"><h2>Packing list</h2><span data-count aria-live="polite">${wait?"Counting the servers…":"Nothing in stock"}</span></div>
+  ${wait?`<div class="well"><div class="hold">${Array.from({length:22},(_,i)=>`<div><i></i><i style="width:${[62,48,74,55,80,44,68,58,50,71,66][i%11]}%"></i><i style="width:${[52,44,60,38,56,48,42][i%7]}%"></i><i style="width:78px"></i><i></i><i></i></div>`).join("")}</div></div>`:all.length?`${many?`<div class="tabs" role="group" aria-label="Map"><button data-map="all">All<small>${all.length}</small></button>${Object.entries(MAPS).filter(([m])=>count(m)).map(([m,t])=>`<button data-map="${m}">${t}<small>${count(m)}</small></button>`).join("")}</div><div class="tools" role="search"><div class="q">${I('<path fill-rule="evenodd" d="M10 2a8 8 0 1 0 4.900 14.300l5.400 5.400 2-2-5.400-5.400A8 8 0 0 0 10 2zm0 2.800a5.200 5.200 0 1 1 0 10.400 5.200 5.200 0 0 1 0-10.400z"/>')}<input id="q" type="search" placeholder="Search by name or map" aria-label="Search servers" autocomplete="off"></div><label><input id="free" type="checkbox">Free places</label><label><input id="busy" type="checkbox">Someone playing</label></div>`:""}<div class="well"></div><div class="bar"></div>`:`<div class="nil">${EMPTY}<div><h2>No servers online right now</h2><p>${GAME} servers show up here the minute someone starts one. Nostalgia is free, and runs one on your own computer.</p><a class="plain" href="#host">Host a server</a></div></div>`}</section></section>
+  <section class="sheet"><div class="wrap"><h2 id="maps">Pick a map</h2><div class="maps">${Object.entries(MAPS).map(([m,t],i)=>`<button data-map="${m}" data-up style="--x:${-[10,240,120,290,60,180][i]}px;--row:${i+1}">${I(SIGN[m],"spray")}${t}<small>${count(m)?`${count(m)} server${count(m)>1?"s":""}`:"No servers now"}</small></button>`).join("")}</div>
+  <h2>Five classes to a side</h2><ul class="crew">${CLASSES.map(([k,t,d])=>`<li><div class="pic">${portrait(k,158)}</div><h3>${t}</h3><p>${d}</p></li>`).join("")}</ul>
+  <h2 id="how">How it works</h2><div class="how"><div><h3>It runs in a browser tab</h3><p>Pick a server and press Play. The first visit downloads the game’s files from that server, and later visits start faster.</p></div><div><h3>Real people’s servers</h3><p>Players host them with Nostalgia. Everyone on a server plays together, from a browser or from an app.</p></div><div><h3>Bring a mouse</h3><p>You need a computer with an up-to-date browser, a keyboard and a mouse.</p></div></div></div></section><div class="yard" role="img" aria-label="A desert supply depot at noon: crates under an awning, a lorry before a town wall, palms"></div></main>
+  <footer class="foot wrap" id="other"><div class="in"><p><b>${D}</b>A free way into ${GAME}, for everyone who still knows the maps by heart.</p><nav aria-label="More to play"><b>More to play</b>${OTHER.map(([t])=>`<a href="#">${t} in your browser</a>`).join("")}</nav><nav id="host" aria-label="Nostalgia"><b>Nostalgia</b><a href="#">Host a server</a><a href="#">Download the game client</a><a href="#">Every game’s servers</a></nav><a class="badge" href="#"><img src="../browser-sites/badge/n1-light.svg" width="260" height="70" alt="Hosted with Nostalgia"></a></div><p class="fine">Unofficial fan site, not affiliated with or endorsed by the game’s makers. Wolfenstein: Enemy Territory is a trademark of its owner. The servers in this mockup are made up.</p></footer>`;
+}
+const PANES={
+  Profile:()=>`<h2>Player profile</h2><div class="form"><label>Name in game<input value="Dusty" maxlength="24"></label><label>Scoreboard flag<select><option>Automatic</option><option>None</option></select></label><label class="wide">Admin password (optional)<input type="password" autocomplete="off"></label></div><div class="note"><p>In the match you choose a side, one of five classes, and a weapon.</p><ul class="mates">${CLASSES.map(([k,t])=>`<li>${portrait(k,52)}${t}</li>`).join("")}</ul></div>`,
+  Crosshair:()=>`<h2>Crosshair</h2><div class="sights">${['<path d="M11 2h2v7h-2zM11 15h2v7h-2zM2 11h7v2H2zM15 11h7v2h-7z"/>','<circle cx="12" cy="12" r="2.200"/>','<path d="M11 4h2v16h-2zM4 11h16v2H4z"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/><circle cx="12" cy="12" r="1.500"/>','<path d="M11 15h2v7h-2zM2 11h7v2H2zM15 11h7v2h-7z"/><circle cx="12" cy="12" r="1.200"/>','<path d="M3 3h6v2H5v4H3zM15 3h6v6h-2V5h-4zM3 15h2v4h4v2H3zM19 15h2v6h-6v-2h4z"/><circle cx="12" cy="12" r="1.500"/>'].map((d,i)=>`<label><input type="radio" name="sight" aria-label="Shape ${i+1}" ${i?"":"checked"}>${I(d)}</label>`).join("")}</div><label class="set" style="margin-top:14px"><span>Size</span><input type="range" min="20" max="80" value="48"><output>48</output></label>`,
+  Controls:()=>`<h2>Controls</h2><dl class="keys">${[["Move","W A S D"],["Fire","Mouse 1"],["Jump","Space"],["Aim","Mouse 2"],["Crouch","C"],["Reload","R"],["Use or build","F"],["Voice menu","V"],["Large map","G"],["Class and weapon","L"]].map(([t,k])=>`<div><dt>${t}</dt><dd>${(k==="W A S D"?k.split(" "):[k]).map(x=>`<kbd>${x}</kbd>`).join(" ")}</dd></div>`).join("")}</dl>`,
+  Display:()=>`<h2>Display</h2><label class="set"><span>Field of view</span><input type="range" min="90" max="120" value="100"><output>100</output></label><label class="set"><span>Brightness</span><input type="range" min="50" max="150" value="100"><output>100</output></label><label class="set"><span>Sound</span><input type="range" min="0" max="100" value="70"><output>70</output></label><label class="set"><span>Fullscreen when the match starts</span><input type="checkbox" checked></label>`,
+};
+function pane(k){for(const b of $$(".nav button"))b.dataset.pane===k?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current");$(".pane").innerHTML=PANES[k]();for(const r of $$("[type=range]"))range(r)}
+const range=(r)=>{r.style.setProperty("--p",`${(r.value-r.min)/(r.max-r.min)*100}%`);r.nextElementSibling.textContent=r.value;$(".sights")?.style.setProperty("--size",r.value)};
+const play=()=>{const x=st?.pick??{name:FIRST[0][0],map:FIRST[0][1],p:FIRST[0][2],s:FIRST[0][3]};return `<div class="page">${top(`<a href="#site">Back to the servers</a>`)}<div class="view"></div><main class="win"><i class="brace"></i><i class="brace"></i><i class="brace"></i><i class="brace"></i><nav class="nav" aria-label="Settings">${Object.keys(PANES).map(k=>`<button data-pane="${k}">${k}</button>`).join("")}</nav><section class="pane" aria-live="polite"></section><footer>${end(x.map)}<div class="chosen"><b>${x.name}</b><span>${MAPS[x.map]}, ${x.p} of ${x.s} playing</span></div><a class="plain" href="#site">Back</a><a class="go" href="#load">Play</a></footer></main></div>`};
+const load=()=>{const m=st?.pick?.map??"goldrush";return `<div class="page load">${top("")}<div class="view"></div><main class="lid boards"><div class="big" aria-hidden="true">${I(SIGN[m],"spray")}${I(SIGN.up,"spray")}</div><p>Objective, ${st?.pick?.name??FIRST[0][0]}</p><h1 class="spray">${words(MAPS[m])}</h1><section class="strip"><div><p><span>Downloading the map</span><span>62%, 18.4 of 29.7 MB</span></p><div class="pr" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Downloading the map" style="--done:62%"><i></i></div></div><a class="plain" href="#play">Cancel</a><small>The files stay in your browser, so the next visit starts faster.</small></section></main></div>`};
+function draw(){
+  const on=location.hash.slice(1).split("+"),scr=["play","load"].find(x=>on.includes(x))||"site";
+  if($("#app")&&!["","site","crate","play","load"].some(x=>on.includes(x)))return; // a place on the page
+  const was=state;
+  if(scr==="site"&&(state=["wait","none","one","few"].find(x=>on.includes(x))||"100")!==was){const c=crowd();all={wait:[],none:[],one:c.slice(0,1),few:c.slice(0,8)}[state]??c;st={map:"all",q:"",free:false,busy:false,by:"p",dir:-1,pick:undefined}}
+  $("#app")?.remove();const a=document.createElement("div");a.id="app";a.innerHTML={site,play,load}[scr]();B.append(a);
+  // Back from the play page: the order, the filters and the choice are as they were.
+  if(scr==="site"&&all.length){if($("#q")){$("#q").value=st.q;$("#free").checked=st.free;$("#busy").checked=st.busy}rows();const w=$(".well"),t=$("[aria-selected=true]");if(t&&t.offsetTop+t.offsetHeight>w.clientHeight)w.scrollTop=t.offsetTop-w.clientHeight/2}
+  if(scr==="play")pane("Profile");scrollTo(0,0);
+}
+function sites(open){$(".sites")?.remove();const b=$(".other");b.setAttribute("aria-expanded",open);if(open){b.insertAdjacentHTML("afterend",`<nav class="sites" aria-label="Other games"><p>In your browser, too</p>${OTHER.map(([t,m])=>`<a href="#"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true">${m}</svg>${t}</a>`).join("")}</nav>`);$(".sites a").focus({focusVisible:false})}}
+document.addEventListener("click",(e)=>{
+  const at=(s)=>e.target.closest(s),a=at("a"),h=a?.getAttribute("href"),by=at("[data-by]")?.dataset.by,m=at("[data-map]"),row=at("tbody tr");
+  if(at(".skip")){e.preventDefault();$("#servers").scrollIntoView();return ($('tbody tr[tabindex="0"]')||$("#servers a"))?.focus({preventScroll:true})} // The keyboard goes along: to the picked server.
+  if(at(".other"))return sites(!$(".sites"));if($(".sites"))sites(false);
+  if(a&&h!=="#site"&&h!=="#play"&&h!=="#load"){e.preventDefault();if(h.length>1)$(h)?.scrollIntoView();return}
+  if(a?.dataset.quick!==undefined)st.pick=all.filter(x=>x.p<x.s&&!x.lock).sort((x,y)=>y.p-x.p)[0];
+  if(a&&row)st.pick=all[row.dataset.i];
+  if(by){st.dir=st.by===by?-st.dir:DIR[by];st.by=by;$(".well").scrollTop=0;rows();$(`[data-by=${by}]`).focus()}
+  else if(m&&all.length){st.map=m.dataset.map;$(".well").scrollTop=0;rows();if(m.dataset.up!==undefined)scrollTo({top:0})}
+  else if(at("[data-clear]")){st={...st,map:"all",q:"",free:false,busy:false};$("#q").value="";$("#free").checked=$("#busy").checked=false;rows()}
+  else if(at("[data-copy]")){const b=at("[data-copy]");b.textContent="Copied";setTimeout(()=>b.isConnected&&(b.textContent="Copy address"),1600)}
+  else if(at("[data-pane]"))pane(at("[data-pane]").dataset.pane);
+  else if(row){st.pick=all[row.dataset.i];bar();row.focus({preventScroll:true,focusVisible:false})}
+});
+document.addEventListener("input",(e)=>{const {id,value,checked,type}=e.target;if(type==="range")return range(e.target);if(id==="q")st.q=value.trim();else if(id==="free"||id==="busy")st[id]=checked;else return;$(".well").scrollTop=0;rows()});
+addEventListener("keydown",(e)=>{
+  if(e.key==="Escape"&&$(".sites")){sites(false);$(".other").focus();return}
+  const t=e.target.closest?.("tbody tr");if(!t||e.target!==t)return;if(e.key==="Enter")return t.querySelector("a")?.click();
+  const list=[...$$("tbody tr")],i=list.indexOf(t),to={ArrowDown:i+1,ArrowUp:i-1,PageDown:i+8,PageUp:i-8,Home:0,End:list.length-1}[e.key];if(to===undefined)return;e.preventDefault();
+  const r=list[Math.max(0,Math.min(list.length-1,to))];st.pick=all[r.dataset.i];bar();r.focus({preventScroll:true});r.scrollIntoView({block:"nearest",behavior:"instant"});
+});
+addEventListener("hashchange",draw);draw();
+}</script>
+</body>
+</html>

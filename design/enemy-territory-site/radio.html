@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>browser-enemy-territory.win mockup, Field radio</title>
+<!-- A mockup for ../enemy-territory-site.html, on the layout of the other games' sites (../day-of-defeat-site/site.html).
+     The hash picks the screen (site, play, load) and, on the site, a state: few, none, wait. #radio+play works as well.
+     Servers are samples: made-up names, addresses from the range kept for examples (203.0.113.0/24).
+     The faces are ours (../enemy-territory/faces.js), and so is the picture behind the set (the mode's own, etobj). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Marcellus+SC&family=National+Park:wght@400;500;600;700&family=Rokkitt:wght@700&family=Yellowtail&display=swap">
+<style>
+/* ---------- Values ---------- */
+:root {
+  color-scheme: dark;
+  --type: "National Park", Overpass, "Gill Sans", system-ui, sans-serif;
+  --enamel: #1f2424;
+  --enamel-up: #2b3130;
+  --enamel-down: #12171a;
+  --deep: #0b0e0f;
+  --text: #f1e7cc;
+  --muted: #bdb596;
+  --brass: #d2a656;
+  --brass-hi: #f3d898;
+  --brass-lo: #6d4d1e;
+  --ink: #28190a;
+  --ink-2: #553d1b;
+  --needle: #b9200f;
+  --bg: #0e1112;
+  --edge: max(20px, 3.4vw);
+  /* Wrinkle paint: one small tile of lit noise, laid over the colour. */
+  --wrinkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.15' diffuseConstant='1.25'%3E%3CfeDistantLight azimuth='255' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23c)'/%3E%3C/svg%3E");
+  /* Glass with two lamps behind its lower edge. */
+  --lit:
+    radial-gradient(34% 125% at 24% 104%, #fffbe8 4%, #ffedb8 38%, #ffd98200 100%),
+    radial-gradient(34% 125% at 76% 104%, #fffbe8 4%, #ffedb8 38%, #ffd98200 100%),
+    linear-gradient(90deg, #d8a34d, #f0c571 16% 84%, #d8a34d);
+  --brass-bar: linear-gradient(#f0d28f, #c1934a 32%, #7d5a26 58%, #c99d55);
+  --recess: inset 0 2px 5px #000c, inset 0 0 0 1px #0009, 0 1px 0 #ffffff1c;
+}
+
+/* ---------- Ground ---------- */
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.45 var(--type); font-variant-numeric: tabular-nums lining-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--head, var(--type)); font-weight: var(--head-weight, 600); line-height: 1.05; letter-spacing: var(--head-spacing, 0); text-wrap: balance; }
+/* The four heading faces of ../enemy-territory-headings.html, each at the size at which it reads as large as the others. */
+[data-head] :is(h1, h2, h3) { zoom: var(--head-scale); }
+[data-head="gothic"] { --head: "League Gothic", "Arial Narrow", sans-serif; --head-weight: 400; --head-spacing: .012em; --head-scale: 1.28; }
+[data-head="slab"] { --head: Rokkitt, Rockwell, serif; --head-weight: 700; --head-scale: 1.1; }
+[data-head="plate"] { --head: "Marcellus SC", Copperplate, serif; --head-weight: 400; --head-spacing: .01em; --head-scale: 1; }
+[data-head="script"] { --head: Yellowtail, "Brush Script MT", cursive; --head-weight: 400; --head-scale: 1.2; }
+/* Cut into brass. */
+[data-head="plate"] .hero > h1 { width: fit-content; margin-inline: max(0px, (100% - 1340px) / 2) auto; } [data-head="plate"] h1 { padding: 9px 24px 8px; border-radius: 6px; background: linear-gradient(#ecd094, #c79b52 46%, #a87a35); box-shadow: 0 0 0 1px #1a1206, inset 0 1px 0 #fff3cf, inset 0 -1px 0 #6d4d1e, 0 8px 18px #0009; color: var(--ink); font-size: clamp(30px, 3vw, 42px); text-shadow: 0 1px 0 #ffe9b0a0; }
+/* The maker's badge: cream enamel on the picture, a brass edge below. */
+[data-head="script"] h1 { text-shadow: 0 2px 0 #8d6830, 0 3px 14px #000c; }
+button, a, input { color: inherit; font: inherit; }
+button { padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+a { text-decoration: none; }
+:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; inset: 8px auto auto 8px; z-index: 9; padding: 10px 16px; background: var(--brass-hi); color: var(--ink); }
+.skip:not(:focus) { transform: translateY(-200%); }
+
+.scene { position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--bg); }
+.scene i { position: absolute; inset: -2px; background: var(--pic, url("../../apps/server/src/assets/art/etobj.webp")) 50% 22% / cover; filter: brightness(.62) contrast(1.1) saturate(.85); }
+.scene b { position: absolute; inset: 0; background: linear-gradient(#0e1112b8, #0e111273 24%, #0e1112d9 74%, #0e1112); }
+
+/* ---------- Head of the page ---------- */
+.top { position: absolute; inset: 0 0 auto; z-index: 6; display: flex; align-items: center; gap: 26px; padding: 14px max(var(--edge), (100% - 1340px) / 2); }
+.top > a { padding-block: 10px; white-space: nowrap; }
+.top > a:hover, .foot nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.id { position: relative; display: flex; align-items: center; gap: 11px; margin-inline-end: auto; font-weight: 700; font-size: 22px; line-height: 1; letter-spacing: .004em; }
+.mark { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; margin: -2px; padding: 2px; border-radius: 8px; }
+.mark::after { content: ""; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 1.7px 1.7px 0; transform: translateY(-2px) rotate(45deg); }
+.mark[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.mark:hover::after { border-color: var(--text); }
+.mark svg { display: block; width: 36px; height: 36px; }
+.mark:hover svg .on { fill: #fff3cd; }
+.others { position: absolute; left: 0; top: calc(100% + 10px); width: 276px; padding: 6px; border-radius: 8px; background: var(--wrinkle), #262c2c; background-blend-mode: multiply; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #d2a65680, 0 18px 40px #000c; font-size: 16px; font-weight: 500; line-height: 1.3; }
+.others p { padding: 9px 12px 7px; color: var(--muted); font-size: 14px; }
+.others a { display: block; padding: 11px 12px; border-radius: 5px; }
+.others a:hover, .others a:focus-visible { background: #ffffff14; }
+.install { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 15px; }
+.install svg { width: 17px; height: 17px; }
+
+/* Engraved plates: small controls that aren't the main one. */
+.plate { border-radius: 5px; background: linear-gradient(#333b3d, #1c2224); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #d2a65699, inset 0 2px 0 #ffffff1f, 0 3px 6px #0008; text-shadow: 0 -1px 0 #000a; white-space: nowrap; }
+.plate:hover { background: linear-gradient(#3f484a, #242b2d); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px var(--brass-hi), inset 0 2px 0 #ffffff1f, 0 3px 6px #0008; }
+.plate:active { background: linear-gradient(#171c1e, #252c2e); transform: translateY(1px); }
+
+/* ---------- The first screen ---------- */
+.hero { position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; height: 100vh; height: 100svh; min-height: 730px; max-width: 100%; padding: 72px var(--edge) 24px; }
+.hero > * { width: 100%; max-width: 1340px; margin-inline: auto; }
+.hero > .scene { max-width: none; }
+h1 { font-size: clamp(38px, 3.9vw, 54px); text-shadow: 0 2px 14px #000c; }
+
+/* ---------- The set ---------- */
+.case { position: relative; border-radius: 12px; background: var(--wrinkle), radial-gradient(80% 60% at 52% 0, #434a47, transparent 78%), linear-gradient(#2d3433, #232929 34%, #1a1f1f); background-blend-mode: multiply, normal, normal; box-shadow: 0 0 0 1px #050707, inset 0 1px 0 #ffffff2e, inset 0 -2px 3px #0009, 0 34px 70px #000d, 0 6px 14px #000a; }
+/* A line of brass let into the edge. */
+.case::before { content: ""; position: absolute; inset: 5px; border: 1.5px solid; border-color: #e4bf78 #a57b3a #8a6530 #c79b54; border-radius: 8px; opacity: .8; pointer-events: none; }
+.screw { position: absolute; z-index: 1; width: 13px; height: 13px; border-radius: 50%; background: linear-gradient(var(--turn), transparent 42%, #20150680 42% 58%, transparent 58%), radial-gradient(circle at 38% 28%, #ffeab6, #c29448 48%, #65471b); box-shadow: 0 0 0 1.5px #0a0d0e, 0 1px 2px 1px #000b; }
+.screw:nth-of-type(1) { left: 0; top: 0; --turn: 118deg; }
+.screw:nth-of-type(2) { right: 0; top: 0; --turn: 41deg; }
+.screw:nth-of-type(3) { left: 0; bottom: 0; --turn: 74deg; }
+.screw:nth-of-type(4) { right: 0; bottom: 0; --turn: 157deg; }
+.screw { margin: 9px; }
+
+.set { display: grid; grid-template: "dial dial" auto "side list" minmax(0, 1fr) "bar bar" auto / 236px minmax(0, 1fr); gap: 14px 18px; min-height: 0; padding: 18px 20px 16px; }
+
+/* ---------- The scale: every server of the list, in the list's order ---------- */
+.dial { grid-area: dial; display: grid; grid-template-columns: 236px minmax(0, 1fr) 104px; gap: 18px; align-items: center; }
+.glass { position: relative; height: 116px; border: 5px solid; border-image: none; border-color: #dcb56b #8b6630 #a97f3e #c89c54; border-radius: 9px; background: var(--lit); background-origin: padding-box; box-shadow: 0 0 0 1px #070909, 0 0 18px #ffc25a3d, 0 4px 60px #ffc25a3b; color: var(--ink); cursor: ew-resize; touch-action: pan-y; user-select: none; transition: filter .5s; }
+.glass:focus-visible { outline-offset: 3px; }
+/* The edge's shade falls on the glass; a window across the room lies faintly on it. */
+.glass::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: 4px; background: linear-gradient(104deg, transparent 58%, #ffffff24 58.2% 66%, transparent 66.3% 68%, #ffffff17 68.2% 71%, transparent 71.2%); box-shadow: inset 0 5px 8px #2a1602b0, inset 0 0 22px #7a430680, inset 0 0 2px 1px #1d1003d9; pointer-events: none; }
+[data-stations] { position: absolute; inset: 0; overflow: clip; }
+/* The base line the stations stand on. */
+.glass::after { content: ""; position: absolute; inset: 82px 14px auto; height: 1.5px; background: var(--ink); }
+.st { position: absolute; top: 0; bottom: 24px; width: 0; transition: left .6s cubic-bezier(.3, .9, .3, 1), opacity .25s; }
+.st::after { content: ""; position: absolute; left: -.75px; bottom: 0; width: 1.5px; height: calc(4px + 13px * var(--full)); background: var(--ink); }
+.st u { position: absolute; left: -.5px; bottom: calc(4px + 13px * var(--full)); top: calc(var(--row) * 16px + 13px); width: 1px; background: #28190a80; }
+.st b { position: absolute; left: 4px; top: calc(var(--row) * 16px + 4px); font: 600 13px/16px var(--type); white-space: nowrap; transition: opacity .3s .3s; }
+.st.back b { left: auto; right: 4px; }
+.st:not(.named) :is(b, u) { opacity: 0; transition: none; }
+.st.gone { opacity: 0; }
+.st.on b { color: #7a0e03; }
+.unit { position: absolute; top: 86px; font: 600 13px/18px var(--type); white-space: nowrap; }
+.unit::before { content: ""; position: absolute; left: var(--tick, 0); top: -3px; width: 1.5px; height: 5px; background: var(--ink); }
+.unit.mid::before { display: none; }
+.span { position: absolute; top: 84px; width: 1.5px; height: 18px; background: #28190a99; }
+/* The part of the scale the list shows now. */
+.view { position: absolute; bottom: 2px; height: 5px; border: 1.5px solid #28190ab8; border-top: 0; }
+[data-units] { position: absolute; inset: 0; z-index: 2; }
+[data-stations] { z-index: 2; }
+/* It runs behind the lettered glass. */
+.needle { position: absolute; inset: 0 auto; z-index: 1; width: 2px; margin-left: -1px; background: var(--needle); box-shadow: 5px 2px 3px #3a1c0059, 0 0 0 .5px #7c1206; transition: left .7s cubic-bezier(.3, 1.35, .5, 1); }
+.needle::before, .needle::after { content: ""; position: absolute; left: -4px; border: 5px solid transparent; }
+.needle::before { top: 0; border-top: 7px solid var(--needle); border-bottom: 0; }
+.needle::after { bottom: 0; border-bottom: 7px solid var(--needle); border-top: 0; }
+.glass.live .needle { transition-duration: .12s; transition-timing-function: ease-out; }
+.hint { position: absolute; z-index: 5; bottom: calc(100% + 9px); padding: 6px 11px; border-radius: 5px; background: #0c1011; box-shadow: 0 0 0 1px #d2a65699, 0 6px 16px #000a; color: var(--text); font-size: 14px; line-height: 1.3; white-space: nowrap; translate: -50% 0; pointer-events: none; }
+
+/* Counters: digits on drums behind a slot. */
+.count { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: center; padding-inline-start: 12px; }
+.drums { display: flex; padding: 3px; border-radius: 5px; background: #050606; box-shadow: var(--recess), 0 0 0 2px #0a0d0e, 0 0 0 3px #b58b46; }
+.drums span { height: 32px; width: 23px; overflow: hidden; background: #f1e7cc; color: #17130b; }
+.drums span + span { border-inline-start: 1px solid #000; }
+.drums b { display: block; font: 700 22px/32px var(--type); text-align: center; transition: translate .7s cubic-bezier(.3, .9, .3, 1); translate: 0 calc(var(--n) * -32px); }
+.drums { position: relative; }
+.drums::after { content: ""; position: absolute; inset: 3px; background: linear-gradient(#000d, #0000 34% 62%, #000c); }
+.count p { color: var(--text); text-shadow: 0 -1px 0 #000a; }
+
+/* The tuning knob: it turns with the needle, and the needle with it. */
+.knob { position: relative; width: 104px; height: 104px; border-radius: 50%; cursor: grab; touch-action: none; }
+.knob:active { cursor: grabbing; }
+.knob::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from -.6deg, #dfd5b6 0 1.3deg, transparent 1.3deg 12deg); mask: radial-gradient(circle, transparent 46.5px, #000 47px 51.5px, transparent 52px), conic-gradient(from -144deg, #000 288deg, transparent 0); mask-composite: intersect; }
+.skirt, .cap, .grip { position: absolute; inset: 9px; border-radius: 50%; }
+.skirt { background: repeating-conic-gradient(#5a3f16 0 2.4deg, #e6c27a 3.6deg 4.8deg, #5a3f16 6deg); box-shadow: 0 7px 12px #000d, 0 2px 3px #000, 0 0 0 1px #000; }
+.skirt::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(155deg, #fff6, transparent 40%, #000a 85%); rotate: calc(var(--at) * -1); }
+.cap { inset: 17px; background: conic-gradient(from 15deg, #1c1e1e, #5b5d58 7%, #232625 19%, #151717 46%, #4a4c48 57%, #1d2020 70%, #1c1e1e); box-shadow: 0 0 0 1px #000, inset 0 1px 1px #fff5, inset 0 -2px 4px #000; }
+.cap::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: radial-gradient(circle at 40% 28%, #3c403e, #171a1a 70%); box-shadow: inset 0 1px 0 #ffffff2b, 0 0 0 1px #0007; }
+.grip { rotate: var(--at); transition: rotate .5s cubic-bezier(.3, 1.2, .5, 1); inset: 17px; }
+.skirt { rotate: var(--at); transition: rotate .5s cubic-bezier(.3, 1.2, .5, 1); }
+.skirt::after { transition: rotate .5s cubic-bezier(.3, 1.2, .5, 1); }
+.grip::before { content: ""; position: absolute; left: 50%; top: 3px; width: 3px; height: 19px; margin-left: -1.5px; border-radius: 2px; background: #f7edd0; box-shadow: 0 0 2px #000; }
+
+/* ---------- Beside the list: finding a server, and the menu ---------- */
+.side { grid-area: side; display: flex; flex-direction: column; gap: 6px; }
+.find input[type="search"] { display: block; width: 100%; height: 44px; padding: 0 13px 0 40px; border: 0; border-radius: 5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23bdb596' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.5' cy='7.5' r='5'/%3E%3Cpath d='m11.5 11.5 4.5 4.5'/%3E%3C/svg%3E") 13px 50% / 18px no-repeat, #0a0d0e; box-shadow: var(--recess); appearance: none; }
+.find input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
+.find input[type="search"]::-webkit-search-cancel-button { appearance: none; width: 16px; height: 16px; background: linear-gradient(45deg, transparent 44%, var(--muted) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--muted) 44% 56%, transparent 56%); cursor: pointer; }
+.find label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding-inline: 4px 2px; cursor: pointer; text-shadow: 0 -1px 0 #000a; }
+.find label:first-of-type { margin-top: 6px; }
+/* A slide switch: a dark slot, a brass lever, and a lamp that lights when it is on. */
+.sw { appearance: none; flex: none; position: relative; width: 50px; height: 24px; margin: 0; border-radius: 5px; background: radial-gradient(circle at 39px 12px, #59200f 0 3px, #140604 4px, transparent 4.5px), radial-gradient(circle at 11px 12px, #59200f 0 3px, #140604 4px, transparent 4.5px), #080a0b; box-shadow: var(--recess), 0 0 0 1px #d2a65666; cursor: pointer; }
+.sw:checked { background: radial-gradient(circle at 11px 12px, #ffe7ad 0 2px, #ffad3b 4px, #ffad3b00 11px), #080a0b; }
+.sw::before { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 18px; border-radius: 3px; background: repeating-linear-gradient(90deg, #0000 0 2px, #4b341255 2px 3px) 50% / 11px 12px no-repeat, var(--brass-bar); box-shadow: 0 1px 2px #000, inset 0 1px 0 #fff8; transition: translate .18s cubic-bezier(.4, 1.4, .6, 1); }
+.sw:checked::before { translate: 22px 0; }
+
+.menu { display: grid; margin-top: auto; padding-top: 5px; border-top: 1px solid #0009; box-shadow: inset 0 1px 0 #ffffff1a; }
+.menu a { display: grid; grid-template-columns: 24px 1fr; gap: 0 10px; align-items: center; padding: 5px 4px; border-radius: 5px; font-weight: 700; font-size: 17px; line-height: 1.25; text-shadow: 0 -1px 0 #000a; }
+.menu a small { grid-column: 2; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.25; }
+/* A push button with a lamp in it. */
+.menu a::before { content: ""; width: 21px; height: 21px; border: 3.5px solid; border-color: #e6c27a #8d6830 #6d4d1e #c99d55; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #6d5424, #2a1e0a 70%); box-shadow: 0 0 0 1px #000, 0 2px 3px #000b; }
+.menu a:is(:hover, :focus-visible)::before { background: radial-gradient(circle at 45% 40%, #fff6d8, #ffc458 60%, #d98a1f); box-shadow: 0 0 0 1px #000, 0 2px 3px #000b, 0 0 14px #ffb94a99; }
+.menu a:is(:hover, :focus-visible) { color: #fff6de; }
+
+/* ---------- The list ---------- */
+.list { grid-area: list; display: flex; flex-direction: column; min-height: 0; }
+/* Keys for the maps. The one that is down has its lamp lit. */
+.keys { display: flex; gap: 3px; margin-bottom: 9px; padding: 3px; border-radius: 6px; background: #080a0b; box-shadow: var(--recess); }
+.keys button { flex: 1 1 auto; position: relative; min-height: 40px; padding: 5px 8px 0; border-radius: 3px; background: linear-gradient(#3a4244, #262d2f 80%, #191e20); box-shadow: inset 0 1px 0 #ffffff33, inset 0 -3px 0 #0f1314, 0 1px 2px #000; text-align: center; text-shadow: 0 -1px 0 #000a; white-space: nowrap; }
+.keys button::before { content: ""; position: absolute; left: 50%; top: 5px; width: 20px; height: 3px; margin-left: -10px; border-radius: 2px; background: #0b0808; box-shadow: 0 1px 0 #ffffff1f; }
+.keys small { margin-inline-start: 6px; color: var(--muted); font-size: 14px; }
+.keys button:hover { background: linear-gradient(#465053, #2d3537 80%, #1c2224); }
+.keys [aria-pressed="true"] { padding-top: 7px; background: linear-gradient(#101415, #1c2224); box-shadow: inset 0 3px 5px #000, inset 0 -1px 0 #ffffff14; color: #fff3cf; }
+.keys [aria-pressed="true"]:hover { background: linear-gradient(#101415, #1c2224); }
+.keys [aria-pressed="true"]::before { top: 6px; background: #ffd480; box-shadow: 0 0 9px 1px #ffb03c, 0 0 2px #fff; }
+
+.well { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; background: linear-gradient(#0c1011, #101516); box-shadow: 0 0 0 1px #000, 0 1px 0 1px #ffffff1c; scrollbar-color: #8f6d37 #0c1011; }
+.shade { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.shade::after { content: ""; position: absolute; inset: 0; border-radius: 6px; box-shadow: inset 0 -12px 12px -8px #000c, inset 0 0 0 1px #0009; pointer-events: none; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; }
+th { position: sticky; top: 0; z-index: 2; height: 46px; padding: 0; background: linear-gradient(#2f3739, #20272a); box-shadow: inset 0 1px 0 #ffffff26, inset 0 -1px 0 #000, 0 3px 6px #0009; font-weight: 600; text-align: start; }
+th button { display: flex; align-items: center; gap: 8px; width: 100%; height: 46px; padding-inline: 12px; line-height: 1.12; text-shadow: 0 -1px 0 #000a; white-space: nowrap; }
+th button:hover { background: #ffffff12; }
+th button:focus-visible, tbody tr:focus-visible { outline-offset: -3px; }
+th small { display: block; color: #f0cf8b; font-size: 13px; font-weight: 500; }
+th small:empty { display: none; }
+/* A toggle switch: up, down, or straight at you. The scale takes it through the middle. */
+.tog { flex: none; width: 21px; height: 40px; overflow: visible; }
+.tog .lever { transform: scaleY(var(--t, 0)); transform-origin: 9px 17px; transition: transform .16s ease-in; }
+.tog .ball { transform: translateY(calc(var(--t, 0) * -14px)); transition: transform .16s ease-in; }
+[aria-sort="ascending"] { --t: 1; }
+[aria-sort="descending"] { --t: -1; }
+th.num button { justify-content: flex-end; }
+
+td { height: 37px; padding: 0 12px; border-top: 1px solid #ffffff0f; box-shadow: inset 0 -1px 0 #0008; white-space: nowrap; }
+td.name { max-width: 300px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+td.name svg { width: 12px; height: 14px; margin-inline-start: 9px; color: var(--brass); vertical-align: -2px; }
+td.map { color: #d9d0b3; }
+td.num { width: 1%; text-align: end; }
+td.go-to { width: 1%; padding-inline: 4px 7px; text-align: center; }
+.level { display: inline-block; width: 58px; height: 7px; margin-inline-start: 11px; border-radius: 2px; background: linear-gradient(90deg, #d2a656 var(--v), #2b3032 0); box-shadow: 0 0 0 1px #000, 0 1px 0 1px #ffffff14; vertical-align: 1px; }
+.bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 15px; margin-inline-start: 11px; vertical-align: -2px; }
+.bars i { width: 4px; height: calc(var(--i) * 3px + 3px); background: #353b3d; }
+.bars i.on { background: var(--brass); }
+tbody tr { cursor: default; scroll-margin: 48px 0 8px; }
+tbody tr:hover { background: #ffd58a1a; }
+tr.full td { color: #aaa38a; }
+tr.full .level { --d: 1; opacity: .75; }
+tbody tr[aria-selected="true"] { background: linear-gradient(#f3dba4, #e3c07c); color: var(--ink); }
+/* Light on light would not show, so its ring is dark, and inside. */
+tbody tr[aria-selected="true"]:focus-visible { outline: 2.5px solid #28190a; outline-offset: -5px; }
+tr[aria-selected="true"] td { border-color: #fff0c4; color: inherit; }
+tr[aria-selected="true"] td.name { box-shadow: inset 5px 0 0 var(--needle), inset 0 -1px 0 #0008; }
+tr[aria-selected="true"] td.name svg { color: inherit; }
+tr[aria-selected="true"] .level { background: linear-gradient(90deg, #4a2f0c var(--v), #b18f53 0); box-shadow: 0 0 0 1px #6a4a1b; }
+tr[aria-selected="true"] .bars i { background: #b18f53; }
+tr[aria-selected="true"] .bars i.on { background: #4a2f0c; }
+.row-play { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 78px; min-height: 29px; padding: 0 11px; border-radius: 4px; box-shadow: inset 0 0 0 1px #d2a65680; font-weight: 600; }
+.row-play.ask { min-width: 78px; padding-inline: 8px; }
+.row-play:not(.ask)::before, .go:not(.off, .ask)::before { content: ""; border: 5px solid transparent; border-left: 9px solid; border-right: 0; }
+.row-play:hover { background: var(--brass); color: var(--ink); }
+tr[aria-selected="true"] .row-play { background: #22170a; box-shadow: none; color: #ffeec5; }
+tr[aria-selected="true"] .row-play:hover { background: #000; }
+
+/* What the list says when it has nothing to show. */
+.nil { padding: 40px 34px; max-width: 620px; }
+.nil h2 { margin-bottom: 9px; font-size: 29px; }
+.nil p { margin-bottom: 20px; color: var(--muted); font-size: 17px; }
+.nil .plate { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; }
+.warm { display: flex; align-items: center; gap: 24px; }
+.warm svg { flex: none; width: 58px; height: 96px; overflow: visible; }
+.warm p { margin: 0; }
+.warm .heat { animation: heat 1.8s ease-in-out infinite alternate; }
+@keyframes heat { from { opacity: .45; } to { opacity: 1; } }
+
+/* ---------- The strip under the list ---------- */
+.bar { grid-area: bar; display: flex; align-items: center; gap: 18px; padding: 0 12px 0 14px; }
+.meter { flex: none; width: 140px; height: 82px; }
+.meter .hand { rotate: var(--to); transform-origin: 70px 84px; animation: swing .8s cubic-bezier(.3, 1.5, .45, 1); }
+@keyframes swing { from { rotate: var(--from); } }
+.chosen { flex: 1; }
+.chosen b, .chosen span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chosen b { font-weight: 700; font-size: 27px; line-height: 1.2; text-shadow: 0 -1px 0 #000a, 0 1px 0 #ffffff14; }
+.chosen span { color: var(--muted); }
+.chosen i { font-style: normal; }
+.bar .plate, .buttons .plate { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 48px; padding: 0 19px; }
+.go { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 13px; min-width: 190px; min-height: 60px; padding: 0 30px; border-radius: 6px; background: repeating-linear-gradient(90deg, #fff0 0 2px, #6b471410 2px 3px), linear-gradient(#fbe6b4, #e2b765 22%, #cb9a48 72%, #ab7c33); box-shadow: 0 0 0 1px #2b1b04, 0 0 0 3px #0a0d0e, inset 0 1.5px 0 #fff6d9, inset 0 -3px 2px #6d481480, 0 6px 12px 2px #000a; color: #221504; font-weight: 700; font-size: 26px; line-height: 1; text-shadow: 0 1px 0 #ffeec299; white-space: nowrap; }
+.go:not(.off, .ask)::before { border-width: 8px; border-left-width: 13px; }
+.go:not(.off):hover { background: linear-gradient(#fff2cf, #f0c97c 22%, #dbab58 72%, #ba8a3e); }
+.go:not(.off):active { box-shadow: 0 0 0 1px #2b1b04, 0 0 0 3px #0a0d0e, inset 0 3px 5px #6d4814b3; transform: translateY(1px); }
+.go.ask { font-size: 21px; padding-inline: 20px; }
+.go.off { background: linear-gradient(#2b3234, #1c2224); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #d2a65655; color: var(--muted); text-shadow: 0 -1px 0 #000a; cursor: default; }
+
+/* The set with no servers, and while it asks for them. */
+.set:is(.is-empty, .is-wait) { align-self: start; grid-template-rows: auto minmax(330px, auto); }
+:is(.is-empty, .is-wait) :is(.keys, .bar, [data-quick]) { display: none; }
+.is-wait .glass { filter: brightness(.42) saturate(.8); box-shadow: none; }
+.find[inert] { opacity: .5; }
+.nil .go { min-height: 54px; min-width: 0; font-size: 21px; }
+
+/* ---------- Further down ---------- */
+.more { max-width: calc(1340px + 2 * var(--edge)); margin-inline: auto; padding: 64px var(--edge) 0; }
+.more > h2 { margin-bottom: 8px; font-size: clamp(30px, 3.4vw, 42px); scroll-margin-top: 24px; }
+.more > p { max-width: 66ch; margin-bottom: 24px; color: var(--muted); font-size: 17px; }
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 68px; }
+.maps button { position: relative; display: grid; grid-template-columns: 118px 1fr; gap: 0 16px; align-items: center; padding: 15px 18px 15px 15px; border-radius: 8px; background: var(--wrinkle), linear-gradient(#333a39, #232929); background-blend-mode: multiply; box-shadow: 0 0 0 1px #000, inset 0 1px 0 #ffffff26, 0 8px 18px #0007; }
+.maps svg { width: 118px; height: 82px; border-radius: 5px; background: #0b0f10; box-shadow: var(--recess); color: var(--brass); }
+.maps b { display: block; font-size: 21px; font-weight: 700; line-height: 1.15; }
+.maps span span { display: block; margin-top: 4px; color: var(--muted); line-height: 1.32; }
+.maps small { display: block; margin-top: 5px; color: #f0cf8b; font-size: 14.5px; }
+.maps button:hover { box-shadow: 0 0 0 1px #000, inset 0 0 0 1.5px var(--brass), 0 8px 18px #0007; }
+.maps button:hover svg { color: #ffe0a0; }
+.men { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin: 0 0 68px; padding: 0; list-style: none; }
+.men li { text-align: center; }
+.men .face { display: block; width: 104px; height: 104px; margin: 0 auto 13px; border: 5px solid; border-color: #e6c27a #8d6830 #6d4d1e #c99d55; border-radius: 50%; box-shadow: 0 0 0 1px #000, 0 6px 14px #000a; }
+.men b { display: block; font-size: 19px; }
+.men span { display: block; max-width: 21ch; margin-inline: auto; color: var(--muted); line-height: 1.35; }
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.how h3 { margin-bottom: 7px; color: #f0cf8b; font-size: 21px; }
+.how p { color: var(--muted); }
+.foot { max-width: calc(1340px + 2 * var(--edge)); margin: 66px auto 0; padding: 0 var(--edge) 34px; color: var(--muted); font-size: 15.5px; }
+.groups { display: flex; flex-wrap: wrap; gap: 26px 54px; padding-top: 32px; border-top: 1px solid #d2a65659; }
+.groups > p { flex: 1 1 280px; }
+.foot b { display: block; margin-bottom: 7px; color: var(--text); font-size: 16.5px; }
+.foot nav a { display: block; padding-block: 5px; }
+.foot nav a:hover { color: var(--text); }
+.foot img { display: block; }
+.fine { max-width: 90ch; margin-top: 26px; font-size: 14px; }
+
+/* ---------- The play page: a smaller set with the same scale on top ---------- */
+.page { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100vh; min-height: 100svh; padding: 78px 20px 28px; }
+.page .scene i { filter: brightness(.62) contrast(1.05) saturate(.85); background-position: 50% 40%; }
+.page .scene b { background: linear-gradient(#0e1112cc, #0e111240 30% 62%, #0e1112cc); }
+.win { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 16px 22px; width: min(940px, 100%); padding: 20px 22px 18px; }
+.win .glass { grid-column: 1 / -1; height: 74px; cursor: default; }
+.win .glass::after { top: 46px; }
+.win .st { bottom: 18px; }
+.win .needle { transition: none; }
+.tuned { position: absolute; top: 6px; font: 700 16px/20px var(--type); color: #7a0e03; white-space: nowrap; }
+.win .st.near { opacity: 0; }
+.win .unit { top: 48px; }
+.tabs { display: grid; align-self: start; gap: 3px; padding: 3px; border-radius: 6px; background: #080a0b; box-shadow: var(--recess); }
+.tabs button { position: relative; min-height: 46px; padding: 0 14px 0 34px; border-radius: 3px; background: linear-gradient(#3a4244, #262d2f 85%, #191e20); box-shadow: inset 0 1px 0 #ffffff33, inset 0 -3px 0 #0f1314, 0 1px 2px #000; text-shadow: 0 -1px 0 #000a; }
+.tabs button::before { content: ""; position: absolute; left: 15px; top: 50%; width: 4px; height: 18px; margin-top: -9px; border-radius: 2px; background: #0b0808; box-shadow: 0 1px 0 #ffffff1f; }
+.tabs button:hover { background: linear-gradient(#465053, #2d3537 85%, #1c2224); }
+.tabs [aria-selected="true"], .tabs [aria-selected="true"]:hover { background: linear-gradient(#101415, #1c2224); box-shadow: inset 0 3px 5px #000, inset 0 -1px 0 #ffffff14; color: #fff3cf; font-weight: 600; }
+.tabs [aria-selected="true"]::before { background: #ffd480; box-shadow: 0 0 9px 1px #ffb03c, 0 0 2px #fff; }
+.pane { min-height: 286px; padding: 6px 4px 0; }
+.pane h2 { margin-bottom: 16px; font-size: 27px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.f { display: block; color: #d9d0b3; font-size: 15.5px; }
+.f input[type="text"], .f input[type="password"] { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 14px; border: 0; border-radius: 5px; background: #0a0d0e; box-shadow: var(--recess); color: var(--text); font-size: 17px; }
+.f output { float: right; color: var(--text); font-weight: 600; }
+.f.line { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 16px; }
+.f + .f.line { border-top: 1px solid #ffffff14; }
+/* A setting on a scale of its own, with the same needle. */
+.f input[type="range"] { appearance: none; display: block; width: 100%; height: 40px; margin: 8px 0 0; border: 3px solid; border-color: #dcb56b #8b6630 #a97f3e #c89c54; border-radius: 6px; background: repeating-linear-gradient(90deg, #28190a 0 1.5px, transparent 1.5px 10%) 7px 100% / calc(100% - 13px) 9px no-repeat, repeating-linear-gradient(90deg, #28190ab3 0 1px, transparent 1px 2%) 7px 100% / calc(100% - 13px) 5px no-repeat, var(--lit); box-shadow: 0 0 0 1px #070909, inset 0 3px 6px #2a160299, inset 0 0 12px #6b3f0a66; cursor: ew-resize; }
+.f input[type="range"]::-webkit-slider-thumb { appearance: none; width: 14px; height: 34px; background: linear-gradient(90deg, transparent 6px, var(--needle) 6px 8px, transparent 8px), linear-gradient(var(--needle) 0 0) 50% 0 / 10px 3px no-repeat; filter: drop-shadow(3px 1px 1px #3a1c0066); }
+.f input[type="range"]::-moz-range-thumb { width: 14px; height: 34px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 6px, var(--needle) 6px 8px, transparent 8px); }
+.keymap { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 0; }
+.keymap div { display: flex; align-items: center; justify-content: space-between; min-height: 43px; border-bottom: 1px solid #ffffff14; }
+.keymap dd { margin: 0; min-width: 40px; padding: 4px 11px; border-radius: 4px; background: linear-gradient(#3a4244, #20272a); box-shadow: inset 0 1px 0 #ffffff33, 0 0 0 1px #000, 0 2px 3px #000a; font-weight: 600; text-align: center; }
+.win .bar { grid-area: auto; grid-column: 1 / -1; padding: 14px 4px 0; border-top: 1px solid #0009; box-shadow: inset 0 1px 0 #ffffff1a; }
+.win .chosen b { font-size: 22px; }
+
+/* ---------- The loading screen: the needle travels as the files arrive ---------- */
+.loading { place-items: end stretch; }
+.loading .scene i { filter: brightness(.86) contrast(1.05) saturate(.85); background-position: 50% 40%; }
+.loading .scene b { background: linear-gradient(#0e1112c7, #0e111226 30%, #0e111280 56%, #0e1112f5); }
+.load { width: 100%; max-width: 1340px; margin-inline: auto; padding-inline: calc(var(--edge) - 20px); }
+.load > p { font-size: 20px; text-shadow: 0 1px 6px #000; }
+.load h2 { margin: 2px 0 24px -3px; font-size: clamp(58px, 8.4vw, 116px); line-height: .95; letter-spacing: -.02em; text-shadow: 0 3px 26px #000b; }
+.tune { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 13px 20px; align-items: center; padding: 20px 24px 21px; }
+.tune > p { display: flex; justify-content: space-between; gap: 14px; grid-column: 1 / -1; font-size: 18px; text-shadow: 0 -1px 0 #000a; }
+.tune .glass { height: 68px; cursor: default; }
+.tune .glass::after { top: 29px; }
+.tune .plate { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; }
+/* The lamp has only reached the needle. */
+.dark { position: absolute; inset: 0 0 0 auto; z-index: 1; overflow: hidden; width: calc(100% - var(--done)); background: linear-gradient(90deg, #ffe09a00, #4a2c0a 26px, #22170b 90px, #17110a); border-radius: 0 4px 4px 0; color: #dcc694; }
+.dark div { position: absolute; inset: 0 0 0 auto; width: var(--wide); }
+.dark div::before { content: ""; position: absolute; inset: 29px 14px auto; height: 1.5px; background: currentColor; }
+.tune .unit { top: 34px; font-size: 14.5px; }
+.tune .unit::before { top: -12px; height: 14px; background: currentColor; }
+.tune [data-units] { z-index: auto; }
+.tune .needle { z-index: 2; left: var(--done); transition: left .5s linear; animation: search 2.6s ease-in-out infinite; }
+@keyframes search { 0%, 100% { translate: 0; } 22% { translate: 1.5px; } 47% { translate: -1px; } 71% { translate: .8px; } }
+
+/* The lamps warm up once. */
+.glass { animation: lamps .9s ease-out backwards; }
+@keyframes lamps { from { filter: brightness(.35) saturate(.7); } 38% { filter: brightness(.6); } 46% { filter: brightness(.5); } }
+
+/* ---------- Narrower ---------- */
+@media (max-width: 1180px) and (min-width: 761px) {
+  .set { grid-template-columns: 208px minmax(0, 1fr); }
+  .dial { grid-template-columns: 208px minmax(0, 1fr) 104px; }
+  :is(th, td).go-to { display: none; }
+  .keys small { display: none; }
+}
+@media (max-width: 960px) and (min-width: 761px) {
+  .top > a:not(:last-of-type), .bars { display: none; }
+  .keys button { padding-inline: 4px; font-size: 15px; }
+  :is(td, th button) { padding-inline: 10px; }
+  td.name { width: 100%; max-width: 0; }
+  .dial { grid-template-columns: minmax(0, 1fr) 104px; }
+  .count { display: none; }
+  .level, .bar .copy { display: none; }
+}
+@media (max-height: 779px) and (min-width: 761px) {
+  .menu small { display: none; }
+  .hero { padding-bottom: 14px; }
+}
+@media (max-width: 760px) {
+  .top { gap: 10px; padding: 12px 14px; }
+  .top > a:not(.install) { display: none; }
+  .id { gap: 7px; font-size: clamp(14px, 4vw, 17.5px); }
+  .id > a { white-space: nowrap; }
+  .install { gap: 7px; min-height: 40px; padding-inline: 11px; font-size: 15px; }
+  .mark { gap: 4px; height: 36px; }
+  .mark svg { width: 32px; height: 32px; }
+  .hero { display: block; height: auto; min-height: 0; padding: 74px 0 0; }
+  h1 { margin-bottom: 16px; padding-inline: 16px; font-size: 34px; }
+  [data-head="plate"] .hero > h1 { margin-inline: 14px; } [data-head="plate"] h1 { padding: 8px 14px 7px; font-size: 25px; }
+  .set > .tally { padding: 13px 6px 3px; color: #d9d0b3; }
+  .set > .tally:empty { padding: 4px; }
+  /* The scale stays in sight above the list, and the picked server below it. */
+  .set { display: block; padding: 0 10px; border-radius: 0; box-shadow: inset 0 1px 0 #ffffff2e; }
+  .set::before, .set > .screw, .count, .knob, .menu, .hint { display: none; }
+  .dial { position: sticky; top: 0; z-index: 4; display: block; margin-inline: -10px; padding: 10px 10px 8px; background: linear-gradient(#262d2f, #1b2123); box-shadow: 0 6px 12px #000a; }
+  .dial .glass { height: 98px; border-width: 4px; }
+  .dial .glass::after { top: 66px; inset-inline: 8px; }
+  .dial .unit { top: 69px; }
+  .dial .span { top: 68px; height: 16px; }
+  .side { padding-top: 8px; }
+  .find { display: grid; grid-template-columns: 1fr 1.2fr; gap: 0 16px; }
+  .find input[type="search"] { grid-column: 1 / -1; font-size: 16px; }
+  .find label { min-height: 50px; margin: 0 !important; gap: 8px; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+  .find label:first-of-type { padding-inline-end: 8px; }
+  .sw { width: 44px; }
+  .sw::before { width: 19px; }
+  .sw:checked::before { translate: 19px 0; }
+  .keys { margin: 4px -10px 10px; padding-inline: 10px; border-radius: 0; overflow-x: auto; scrollbar-width: none; }
+  .keys button { flex: none; min-height: 46px; padding-inline: 13px; }
+  .well { overflow: visible; }
+  .shade::after { display: none; }
+  table, thead, tbody { display: block; }
+  thead tr { display: grid; grid-template-columns: 1.15fr .95fr 1.15fr .95fr; }
+  thead { position: sticky; top: 116px; z-index: 3; }
+  th { position: static; height: 50px; }
+  th.go-to { display: none; }
+  th button { height: 50px; gap: 6px; padding-inline: 7px; justify-content: start !important; font-size: 15px; }
+  th small { font-size: 12.5px; }
+  .tog { width: 16px; height: 30px; }
+  tbody tr { display: grid; grid-template: "name players" auto "map ping" auto / minmax(0, 1fr) auto; gap: 1px 12px; padding: 9px 12px 9px 14px; border-top: 1px solid #ffffff14; scroll-margin: 176px 0 92px; }
+  td { display: block; height: auto; padding: 0; border: 0; box-shadow: none; width: auto !important; line-height: 1.35; }
+  td.go-to { display: none; }
+  td.name { grid-area: name; max-width: none; font-size: 17px; }
+  td.map { grid-area: map; color: var(--muted); }
+  td.players { grid-area: players; }
+  td.ping { grid-area: ping; color: var(--muted); }
+  tbody tr[aria-selected="true"] { box-shadow: inset 5px 0 0 var(--needle); }
+  tr[aria-selected="true"] td.name { box-shadow: none; }
+  tr.full td { color: #aaa38a; }
+  .bar { position: sticky; bottom: 0; z-index: 4; gap: 12px; margin-inline: -10px; padding: 10px 12px; background: linear-gradient(#2a3133, #161b1d); box-shadow: 0 -1px 0 #000, inset 0 1px 0 #d2a65699, 0 -8px 16px #0009; }
+  .meter { width: 82px; height: 48px; }
+  .bar .copy, .set .chosen i { display: none; }
+  .chosen b { font-size: 19px; }
+  .chosen span { font-size: 15px; }
+  .go { gap: 10px; min-width: 0; min-height: 52px; padding-inline: 20px; font-size: 22px; }
+  .go.ask { font-size: 17px; padding-inline: 14px; }
+  .nil { padding: 26px 16px 30px; }
+  .is-wait .dial, .is-empty .dial { position: static; }
+  .more { padding-inline: 16px; }
+  .maps { grid-template-columns: minmax(0, 1fr); margin-bottom: 54px; }
+  .men { grid-template-columns: 1fr 1fr; gap: 26px 14px; margin-bottom: 54px; }
+  .men li:last-child { grid-column: 1 / -1; }
+  .how { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .foot { padding-inline: 16px; }
+
+  .page { padding: 64px 12px 12px; align-items: start; }
+  .dark { background: linear-gradient(90deg, #4a2c0a00, #33200c 12px, #22170b 40px, #17110a); }
+  .win { display: block; padding: 22px 16px 24px; }
+  .screw { margin: 6px; }
+  .tabs { display: flex; margin: 14px 0; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: 1 0 auto; min-height: 46px; padding: 6px 14px 0; text-align: center; }
+  .tabs button::before { left: 50%; top: 7px; width: 20px; height: 3px; margin: 0 0 0 -10px; }
+  .two { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .pane { min-height: 0; padding-bottom: 16px; }
+  .keymap { grid-template-columns: minmax(0, 1fr); }
+  .win .bar { position: static; flex-wrap: wrap; margin: 0; padding: 14px 0 0; background: none; box-shadow: inset 0 1px 0 #ffffff1a; }
+  .win .chosen { flex-basis: calc(100% - 100px); }
+  .win .buttons { flex: 1 1 100%; }
+  .win .buttons .go { flex: 1; }
+  .page.loading { align-items: end; }
+  .load { padding-inline: 0; }
+  .load h2 { font-size: 62px; margin-bottom: 18px; }
+  .tune { grid-template-columns: minmax(0, 1fr); padding: 22px 18px 26px; }
+  .loading .scene i { background-position: 80% 40%; }
+  .tune > p { flex-direction: column; gap: 0; font-size: 17px; }
+}
+@media (min-width: 761px) { .tally { display: none; } }
+@media (max-width: 389px) { .install span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .install { width: 42px; padding: 0; justify-content: center; } }
+.buttons { display: flex; gap: 14px; align-items: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  tbody tr[aria-selected="true"], .keys [aria-pressed="true"] { outline: 2px solid Highlight; }
+  .needle { forced-color-adjust: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../enemy-territory/faces.js"></script>
+<script>
+"use strict";
+{
+  /* ---------- Samples ---------- */
+  const DOMAIN = "browser-enemy-territory.win";
+  const MAPS = ["Oasis", "Battery", "Gold Rush", "Radar", "Railgun", "Fuel Dump"];
+  const NAMES = "Full House|Night Convoy|The Long Wire|Medics Wanted|Second Shift|Palm Shade|Sunday Sappers|Tank Thursday|Quiet Before Dawn|Spare Dynamite|Last Bridge Standing|Gate Crashers|The Gold Room|Low Tide|Clifftop Club|Rusty Hinges|Ten Minutes Left|Window Seat|North Tower|Broken Antenna|Wire Cutters|Hold the Depot|Seven Fuses|Bunker Breakfast|Signal Lost|Loud Boots|Snowed In|Dry Well|Frozen Track|Blue Smoke|Lantern Street|Early Shift|Coal and Steam|The Slow Train|Steady Hands|Fuse Box|Paper Maps|Half Past Midnight|One More Crate|Main Gate|The Back Door|Salt and Sand|Tin Hats|Borrowed Boots|Lost Compass|Bring Your Own Pliers|Ridge Runners|Spring Thaw|Warm Engine|Third Reserve|Kettle On|Loose Cobbles|Cable Car Crew|Iron Stairs|Dusty Truck|Wet Matches|Night Watch|Deep Cellar|Candle Shift|Sleepy Sentries|Copper Wire|Hilltop Hut|Two Left Gloves|Fog on the Rails|Sandbag City|Hot Soup|Cold Soup|Spare Parts|The Water Pump|Long Way Round|Side Entrance|Rope and Ladder|Flat Tyre|Short Fuse|Empty Drums|Bad Weather|First Light|Low Clouds|White Fields|Barn Owls|Short Wave|Long Wave|Ground Wire|Morse Class|Weekend Regulars|Slow Learners|Old Hands|New Boots|Friends of the Tank|Push the Truck|Ask the Medic|Nobody Guards the Gold|Six a Side|Clean Socks|Map Room|Lamp Black|Fourth Window|Quarry Road|Knock Twice|Lights Out".split("|");
+  const SLOTS = [32, 24, 20, 32, 16, 24, 12, 28];
+  /** Numbers that look like a busy evening, the same ones on every visit. */
+  const SERVERS = NAMES.map((name, i) => {
+    const slots = i < 2 ? 32 : SLOTS[(i * 5 + (i >> 2)) % 8];
+    const some = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    const share = Math.max(0, 1.02 - i / 74 + (some - 0.5) * 0.24);
+    const players = i === 0 ? 32 : i === 1 ? 29 : i > 82 ? 0 : Math.min(slots - (i % 11 === 6 ? 0 : 1), Math.round(slots * share));
+    return { id: i, name, map: MAPS[i === 1 ? 2 : Math.floor(some * 97) % 6], players: Math.max(0, players), slots, ping: 14 + Math.floor((some * 977) % 88) + (i % 9 === 4 ? 74 : 0), locked: i % 17 === 5, address: `203.0.113.${i + 1}:27960` };
+  });
+
+  /* ---------- The list's logic (as apps/game-sites/src/lib/view.ts) ---------- */
+  const COLUMNS = {
+    name: { label: "Server", up: "A to Z", down: "Z to A", first: "ascending", of: (a, b) => a.name.localeCompare(b.name) },
+    map: { label: "Map", up: "A to Z", down: "Z to A", first: "ascending", of: (a, b) => a.map.localeCompare(b.map) },
+    players: { label: "Players", up: "fewest first", down: "most first", first: "descending", of: (a, b) => a.players - b.players },
+    ping: { label: "Ping", up: "lowest first", down: "highest first", first: "ascending", of: (a, b) => a.ping - b.ping },
+  };
+  const FIRST = { map: "", query: "", free: false, busy: false, by: "players", dir: "descending" };
+  let view = { ...FIRST }, servers = SERVERS, list = [], chosen = null, shownState = "";
+
+  const isFull = (s) => s.players >= s.slots;
+  const isOpen = (s) => !isFull(s) && !s.locked;
+  const places = (s) => `${s.players} of ${s.slots}`;
+  const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const playing = (all) => all.reduce((sum, s) => sum + s.players, 0);
+
+  function shown() {
+    const words = view.query.toLowerCase().split(/\s+/).filter(Boolean), sign = view.dir === "ascending" ? 1 : -1;
+    return servers
+      .filter((s) => (!view.map || s.map === view.map) && (!view.free || !isFull(s)) && (!view.busy || s.players > 0) && words.every((w) => `${s.name} ${s.map}`.toLowerCase().includes(w)))
+      .sort((a, b) => sign * COLUMNS[view.by].of(a, b) || b.players - a.players || a.name.localeCompare(b.name));
+  }
+
+  /* ---------- Drawings ---------- */
+  // The site's mark: a portable set with its aerial out.
+  const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7.5 11 4.2 1.5" stroke="#f3d898" stroke-width="2" stroke-linecap="round"/><path d="M11.8 6.8a6 6 0 0 0-2.2-4.9M16.2 6.6A11 11 0 0 0 13.6.9" fill="none" stroke="#d2a656" stroke-width="1.9" stroke-linecap="round"/><rect x="1.5" y="10" width="29" height="20" rx="3.5" fill="#d2a656"/><rect x="4.5" y="13" width="23" height="7.6" rx="1.2" fill="#1a1207"/><rect class="on" x="5.7" y="14.2" width="20.6" height="5.2" rx=".5" fill="#ffe6a8"/><path d="M19 13.2v7.2" stroke="#b9200f" stroke-width="2"/><circle cx="8.5" cy="25.3" r="2.7" fill="#1a1207"/><circle cx="23.5" cy="25.3" r="2.7" fill="#1a1207"/><path d="M13.2 24h5.6M13.2 26.8h5.6" stroke="#1a1207" stroke-width="1.5"/></svg>`;
+  const LOCK = `<svg viewBox="0 0 12 14" aria-hidden="true"><path fill="currentColor" d="M2 6V4.2a4 4 0 0 1 8 0V6h.5c.8 0 1.5.7 1.5 1.5v5c0 .8-.7 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 0 12.5v-5C0 6.7.7 6 1.5 6zm1.9 0h4.2V4.2a2.1 2.1 0 0 0-4.2 0z"/></svg>`;
+  const TOGGLE = `<svg class="tog" viewBox="0 0 18 34" aria-hidden="true"><circle cx="9" cy="17" r="8.2" fill="#0a0c0d"/><path d="M9 9.5l6.5 3.75v7.5L9 24.5l-6.5-3.75v-7.5z" fill="url(#brass)" stroke="#2c1d06" stroke-width=".8"/><circle cx="9" cy="17" r="4.3" fill="#120d05"/><path class="lever" d="M7.4 17 6.4 3h5.2l-1 14a1.6 1.6 0 0 1-3.2 0z" fill="url(#steel)"/><circle class="ball" cx="9" cy="17" r="4.2" fill="url(#ball)" stroke="#1a1207" stroke-width=".8"/></svg>`;
+  const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="brass" x2="0" y2="1"><stop stop-color="#f0d28f"/><stop offset=".45" stop-color="#b98c44"/><stop offset="1" stop-color="#6d4d1e"/></linearGradient><linearGradient id="steel"><stop stop-color="#7c6a45"/><stop offset=".4" stop-color="#ffedc0"/><stop offset="1" stop-color="#6d4d1e"/></linearGradient><radialGradient id="ball" cx=".36" cy=".3" r=".8"><stop stop-color="#fff6da"/><stop offset=".45" stop-color="#dcb264"/><stop offset="1" stop-color="#6d4d1e"/></radialGradient><radialGradient id="glow"><stop stop-color="#ffb042" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a1c" stop-opacity="0"/></radialGradient><radialGradient id="face" cx=".5" cy="1.05" r="1"><stop stop-color="#fff3cd"/><stop offset=".55" stop-color="#ecca89"/><stop offset="1" stop-color="#cfa45c"/></radialGradient></defs></svg>`;
+  const SCREWS = '<i class="screw"></i>'.repeat(4);
+  const VALVE = `<svg viewBox="0 0 58 96" aria-hidden="true"><path d="M13 70V26c0-11 6-15 10-18l3-6h6l3 6c4 3 10 7 10 18v44z" fill="#ffffff12" stroke="#cfc6a6" stroke-width="1.5"/><g class="heat"><ellipse cx="29" cy="46" rx="27" ry="34" fill="url(#glow)"/><path d="M29 62V32" stroke="#ffe2a6" stroke-width="5" stroke-linecap="round"/></g><path d="M20 28h18v36H20zM17 24h24M17 67h24M24 28v36M34 28v36" fill="none" stroke="#a89b72" stroke-width="1.5"/><path d="M11 70h36v14a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4z" fill="url(#brass)"/><path d="M17 88v7M25 88v7M33 88v7M41 88v7" stroke="#cfc6a6" stroke-width="2.5"/></svg>`;
+
+  // The six maps as small engravings of ours: what each is about, not what it looks like.
+  const etch = (d, more = "") => `<svg viewBox="0 0 118 82" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${more}<path d="${d}"/></svg>`;
+  const fillOf = (d, o = 0.2) => `<path fill="currentColor" stroke="none" opacity="${o}" d="${d}"/>`;
+  const ETCH = {
+    Oasis: etch("M8 68h102M40 68c1-14 0-24-4-34M36 34c-8-6-16-5-21 2M36 34c-9-1-14 4-15 12M36 34c-2-8-8-13-16-12M36 34c3-9 10-12 18-9M36 34c8-3 15 0 17 7M36 34c5 2 8 8 7 15M66 68V38l5-4 5 4 5-4 5 4 5-4 5 4v30M75 68V56a6 6 0 0 1 12 0v12M69 46h4M89 46h4", `<circle cx="94" cy="19" r="7"/>${fillOf("M66 38h30v30H87V56a6 6 0 0 0-12 0v12h-9z")}`),
+    Battery: etch("M20 68V44l10-10h30v34M8 68h64M60 40l36-15 3 7-39 17M96 25l5-2 4 9-6 2M30 34v-6h16v6M27 52h12v7H27zM76 68c4-5 8-5 12 0 4-5 8-5 12 0 3-3 6-4 10-2M84 58c3-3 6-3 9 0", fillOf("M20 68V44l10-10h30v34z")),
+    "Gold Rush": etch("M10 68h98M17 68l6-17h28l6 17M61 68l6-17h28l6 17M39 51l6-17h28l6 17zM23 51l4-5h15M95 51l-4-5H76M45 34l4-5h20l4 5M29 60h16M73 60h16M51 43h16M88 28v-9M95 32l6-6M81 32l-6-6", fillOf("M17 68l6-17h28l6 17zM61 68l6-17h28l6 17zM39 51l6-17h28l6 17z", 0.28)),
+    Radar: etch("M10 68h98M48 68l8-24 8 24M51 59h10M56 44v-5M37 14c-5 20 10 34 30 28M37 14c12 1 25 13 30 28M37 14l30 28M52 28l8-9M73 26a13 13 0 0 0-12-13M82 26A22 22 0 0 0 62 4.5", fillOf("M37 14c-5 20 10 34 30 28C62 27 49 15 37 14z", 0.28)),
+    Railgun: etch("M4 71h110M10 75v-4M24 75v-4M38 75v-4M52 75v-4M66 75v-4M80 75v-4M94 75v-4M108 75v-4M14 57h34M70 57h34M20 57v-6l10-4h58l10 4v6M42 47l6-13h14l8 13M50 40 106 10l4 7-54 29M40 40l10-5M97 15l4 7", `${[19, 31, 43, 75, 87, 99].map((x) => `<circle cx="${x}" cy="64.5" r="5"/>`).join("")}${fillOf("M20 57v-6l10-4h12l6-13h14l8 13h18l10 4v6z", 0.24)}`),
+    "Fuel Dump": etch("M8 68h102M18 68V40c0-3 22-3 22 0v28M18 49c5 2 17 2 22 0M18 58c5 2 17 2 22 0M44 68V40c0-3 22-3 22 0v28M44 49c5 2 17 2 22 0M44 58c5 2 17 2 22 0M31 36V14c0-3 22-3 22 0v22M31 22c5 2 17 2 22 0M31 30c5 2 17 2 22 0M18 40c5 2 17 2 22 0M44 40c5 2 17 2 22 0M31 14c5 2 17 2 22 0M74 68V46l16-10 16 10v22M83 68V55h14v13", fillOf("M18 40v28h22V40zM44 40v28h22V40zM31 14v22h22V14z", 0.22)),
+  };
+  const TASKS = {
+    Oasis: "Take the old town, then blow up its two guns",
+    Battery: "Land on the beach and silence the coastal gun",
+    "Gold Rush": "Steal a tank, then the gold in the bank",
+    Radar: "Break in and carry off the radar’s parts",
+    Railgun: "Bring up the shells and fire the great gun",
+    "Fuel Dump": "Bring a tank through the snow to the depot",
+  };
+  const CLASSES = [["soldier", "Soldier", "Carries the heavy weapons"], ["medic", "Medic", "Heals, and gets people back on their feet"], ["engineer", "Engineer", "Builds, plants dynamite and defuses it"], ["fieldops", "Field ops", "Hands out ammunition and calls in strikes"], ["covertops", "Covert ops", "Goes in disguise, with smoke and a scope"]];
+
+  /** A needle on an arc: players of places. */
+  function meter(s) {
+    const spot = (deg, r) => { const a = (deg * Math.PI) / 180; return `${(70 + r * Math.sin(a)).toFixed(1)} ${(84 - r * Math.cos(a)).toFixed(1)}`; };
+    const at = (n) => -46 + 92 * (n / s.slots);
+    const marks = Array.from({ length: s.slots / 2 + 1 }, (_, i) => i * 2).map((n) => `<path d="M${spot(at(n), 52)}L${spot(at(n), n % 4 ? 56 : 59)}" stroke-width="${n % 4 ? 1.2 : 1.8}"/>`).join("");
+    const words = [0, s.slots / 2, s.slots].map((n) => `<text x="${spot(at(n), 64).split(" ")[0]}" y="${+spot(at(n), 64).split(" ")[1] + 3}">${n}</text>`).join("");
+    // The hand travels from where it was.
+    const from = meter.last ?? -46;
+    meter.last = at(s.players);
+    return `<svg class="meter" viewBox="0 0 140 82" role="img" aria-label="${places(s)} places taken"><rect x=".5" y=".5" width="139" height="81" rx="8" fill="url(#brass)" stroke="#050707"/><rect x="4.5" y="4.5" width="131" height="73" rx="5" fill="url(#face)" stroke="#2a1602"/><g stroke="#28190a" fill="none"><path d="M${spot(-46, 52)}A52 52 0 0 1 ${spot(46, 52)}" stroke-width="1.5"/>${marks}</g><path d="M${spot(at(s.slots * 0.86), 47)}A47 47 0 0 1 ${spot(46, 47)}" stroke="#b9200f" stroke-width="3" fill="none"/><g fill="#28190a" font-family="National Park,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">${words}<text x="70" y="54" font-size="11" font-weight="600">players</text></g><path class="hand" style="--from:${from}deg;--to:${meter.last}deg" d="M70 64V28" stroke="#1a1006" stroke-width="2.2"/><path d="M4.5 72.5C30 66 50 62 70 62s40 4 65.5 10.5V73a5 5 0 0 1-5 5h-121a5 5 0 0 1-5-5z" fill="#15191a"/><circle cx="70" cy="71" r="3.6" fill="url(#ball)" stroke="#000" stroke-width=".8"/><path d="M5 8c40-4 92-4 130 0v14C92 14 40 14 5 24z" fill="#fff" opacity=".13"/></svg>`;
+  }
+
+  /* ---------- The page's pieces ---------- */
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const app = $("#app");
+  const scene = '<div class="scene"><i></i><b></b></div>';
+  const OTHERS = [["browser-cstrike.win", "Counter-Strike"], ["browser-quake.win", "Quake"], ["browser-halflife.win", "Half-Life"], ["browser-dayofdefeat.win", "Day of Defeat"]];
+  const id = `<div class="id"><button type="button" class="mark" data-others aria-expanded="false" aria-controls="others" aria-label="Other games in your browser" title="Other games">${MARK}</button><a href="#site">${DOMAIN}</a><nav class="others" id="others" aria-label="Other games" hidden><p>Also in your browser</p>${OTHERS.map(([host, name]) => `<a href="https://${host}/">${name}</a>`).join("")}</nav></div>`;
+
+  const top = (links) => `<header class="top">${id}${links}</header>`;
+  const siteTop = top(`<a href="#maps" data-to="maps">Maps</a><a href="#how" data-to="how">How it works</a><a href="#host">Host your own</a><button type="button" class="install plate" data-install><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5v8.5M4.8 6.7l3.7 3.5 3.7-3.5M1.5 12v3.5h14V12"/></svg><span>Install</span></button>`);
+
+  const drums = (n) => `<div class="drums" aria-hidden="true">${"000".split("").map((_, i) => `<span><b data-drum="${n}${i}">${"0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9"}</b></span>`).join("")}</div>`;
+
+  const site = () => `<a class="skip" href="#servers" data-to="servers">Skip to the servers</a>${DEFS}${siteTop}<main>
+  <section class="hero">${scene}<h1>Play Enemy Territory in your browser</h1>
+    <section class="case set" id="servers" aria-label="Servers">${SCREWS}
+      <p class="tally" data-tally></p>
+      <div class="dial">
+        <div class="count">${drums("s")}<p>servers</p>${drums("p")}<p>playing</p><span class="sr" aria-live="polite" data-tally></span></div>
+        <div class="glass" data-glass tabindex="0" role="slider" aria-label="Tune through the servers" aria-orientation="horizontal"></div>
+        <div class="knob" data-knob aria-hidden="true" title="Turn to tune"><i class="skirt"></i><i class="cap"></i><i class="grip"></i></div>
+      </div>
+      <div class="side">
+        <form class="find" role="search"><input type="search" name="query" placeholder="Name or map" aria-label="Search the servers" autocomplete="off"><label>Free places<input class="sw" type="checkbox" role="switch" name="free"></label><label>Someone playing<input class="sw" type="checkbox" role="switch" name="busy"></label></form>
+        <nav class="menu" aria-label="Menu"><a href="#play" data-quick>Quick play<small>Fullest with a free place</small></a><a href="#how" data-to="how">How it works<small>And the first minute</small></a><a href="#host">Host your own<small>Free, on your computer</small></a><a href="#other" data-to="other">Other games<small>Four more to play</small></a></nav>
+      </div>
+      <div class="list">
+        <div class="keys" role="group" aria-label="Map"></div>
+        <div class="shade"><div class="well">
+          <table role="grid" aria-label="Servers"><thead><tr role="row">${Object.entries(COLUMNS).map(([key, { label }]) => `<th scope="col" role="columnheader" class="${key}${key === "players" || key === "ping" ? " num" : ""}"><button type="button" data-by="${key}">${TOGGLE}<span>${label}<small></small></span></button></th>`).join("")}<th class="go-to" scope="col" role="columnheader"><span class="sr">Play</span></th></tr></thead><tbody></tbody></table>
+          <div class="nil" data-nil="match" hidden><h2>Nothing on this wave</h2><p>No server has all of that right now.</p><button type="button" class="plate" data-clear>Show every server</button></div>
+          <div class="nil" data-nil="empty" hidden><h2>No servers online right now</h2><p>Enemy Territory servers show up here the minute someone starts one. Nostalgia is free, and runs one on your own computer.</p><a class="go ask" href="#host">Host a server</a></div>
+          <div class="nil warm" data-nil="wait" role="status" hidden>${VALVE}<div><h2>Warming up</h2><p>Asking for the servers. It takes a second or two.</p></div></div>
+        </div></div>
+      </div>
+      <div class="bar" data-bar></div>
+    </section>
+  </section>
+  <section class="more">
+    <h2 id="maps">One mode, six maps</h2>
+    <p>Objective: one side attacks, the other defends, and the clock runs. Six a side is enough, and up to sixteen fit. Press a map to see who is on it.</p>
+    <div class="maps">${MAPS.map((m) => `<button type="button" data-card="${m}">${ETCH[m]}<span><b>${m}</b><span>${TASKS[m]}</span><small></small></span></button>`).join("")}</div>
+    <h2>Five classes, and a team needs them all</h2>
+    <p>You choose one as you join, and may change your mind each time you come back.</p>
+    <ul class="men">${CLASSES.map(([c, name, does]) => `<li>${face(c, 104)}<b>${name}</b><span>${does}</span></li>`).join("")}</ul>
+    <h2 id="how">How it works</h2>
+    <p>No account, and nothing you have to install.</p>
+    <div class="how"><div><h3>It runs in a browser tab</h3><p>Pick a server and press Play. The first visit downloads the game’s files from that server, and later visits start faster.</p></div><div><h3>Real people’s servers</h3><p>Players host them with Nostalgia. Everyone on a server plays together, from a browser or from an app.</p></div><div><h3>Bring a mouse</h3><p>You need a computer with an up-to-date browser, a keyboard and a mouse.</p></div></div>
+  </section></main>
+  <footer class="foot" id="other"><div class="groups"><p><b>${DOMAIN}</b>A free way into Enemy Territory, for everyone who still knows where the dynamite goes.</p><nav aria-label="More to play"><b>More to play</b>${OTHERS.map(([host, name]) => `<a href="https://${host}/">${name} in your browser</a>`).join("")}</nav><nav aria-label="Nostalgia"><b>Nostalgia</b><a href="#host">Host a server</a><a href="#host">Download the game client</a><a href="#host">Every game’s servers</a></nav><a href="#host"><img src="../../apps/site/public/badge/dark.svg" width="260" height="70" alt="Hosted with Nostalgia"></a></div><p class="fine">Unofficial fan site, not affiliated with or endorsed by the game’s makers. Enemy Territory is a trademark of its owner.</p></footer>`;
+
+  /* ---------- The scale ---------- */
+  const pen = document.createElement("canvas").getContext("2d");
+  const wide = (text, font = "600 13px") => { pen.font = `${font} "National Park", sans-serif`; return pen.measureText(text).width; };
+  const phone = matchMedia("(max-width: 760px)");
+  const places0 = (glass) => { const w = glass.clientWidth, pad = phone.matches ? 13 : 22, n = list.length; return { w, at: (i) => (n < 2 ? w / 2 : pad + ((w - 2 * pad) * i) / (n - 1)) }; };
+
+  /** Which stations have room for their names, and on which of the lines: a name may not lie on another, nor on the thin line that
+   *  comes down from one above. */
+  function letter(w, at, lines) {
+    const taken = [], stems = [], out = new Map();
+    let turn = 0;
+    list.forEach((s, i) => {
+      const x = at(i), long = wide(s.name) + 9;
+      for (let k = 0; k < lines; k++) {
+        const row = (turn + k) % lines;
+        for (const back of [false, true]) {
+          const from = back ? x - long : x - 1, to = back ? x + 1 : x + long;
+          if (from < 4 || to > w - 5) continue;
+          if (taken.some((t) => t.row === row && t.from < to && from < t.to)) continue;
+          if (stems.some((t) => t.row < row && t.x > from - 3 && t.x < to)) continue;
+          if (taken.some((t) => t.row > row && t.from - 2 < x && x < t.to)) continue;
+          taken.push({ row, from, to });
+          stems.push({ row, x });
+          out.set(s.id, { row, back });
+          turn = row + 1;
+          return;
+        }
+      }
+    });
+    return out;
+  }
+
+  /** What stands under the scale: each station's own value in the sorted column, where it changes. The drawing leaves out those
+   *  without room. */
+  function units() {
+    const { by } = view, out = [];
+    if (by === "map") {
+      for (let i = 0; i < list.length; ) {
+        let j = i;
+        while (j < list.length && list[j].map === list[i].map) j++;
+        out.push({ from: i, to: j - 1, text: list[i].map });
+        i = j;
+      }
+      return out;
+    }
+    const word = { players: " players", ping: " ms", name: "" }[by];
+    let last;
+    list.forEach((s, i) => {
+      const now = by === "name" ? s.name[0].toUpperCase() : s[by];
+      if (now !== last) out.push({ at: i, text: `${now}${out.length ? "" : word}` });
+      last = now;
+    });
+    return out;
+  }
+
+  function drawScale(glass) {
+    const { w, at } = places0(glass), lines = phone.matches ? 3 : 4, small = glass.closest(".win");
+    if (!$(".needle", glass)) glass.innerHTML = '<div data-stations></div><div data-units></div><i class="view"></i><s class="needle"></s><div class="hint" hidden></div>';
+    const holder = $("[data-stations]", glass), named = small ? new Map() : letter(w, at, lines), index = new Map(list.map((s, i) => [s.id, i]));
+    for (const s of servers) {
+      let el = $(`[data-st="${s.id}"]`, holder);
+      const i = index.get(s.id);
+      if (!el) {
+        el = document.createElement("i");
+        el.className = "st";
+        el.dataset.st = s.id;
+        el.innerHTML = `<u></u><b>${esc(s.name)}</b>`;
+        el.style.setProperty("--full", s.players / s.slots);
+        holder.append(el);
+      }
+      el.classList.toggle("gone", i === undefined);
+      if (i === undefined) continue;
+      el.style.left = `${at(i)}px`;
+      const name = named.get(s.id);
+      el.classList.toggle("named", Boolean(name));
+      el.classList.toggle("back", Boolean(name?.back));
+      if (name) el.style.setProperty("--row", name.row);
+    }
+    let end = -99;
+    $("[data-units]", glass).innerHTML = small ? "" : units().map((u) => {
+      const long = wide(u.text);
+      if (u.at === undefined) {
+        const a = at(u.from), b = at(u.to), mid = (a + b) / 2, cut = u.from ? `<i class="span" style="left:${(at(u.from - 1) + a) / 2}px"></i>` : "";
+        return cut + (b - a + 8 > long ? `<span class="unit mid" style="left:${mid - long / 2}px">${u.text}</span>` : "");
+      }
+      const x = at(u.at), left = Math.max(8, Math.min(w - long - 8, x - (/^\w$/.test(u.text) ? long / 2 : 4)));
+      if (left < end + (view.by === "name" ? 9 : phone.matches ? 16 : 34)) return "";
+      end = left + long;
+      return `<span class="unit" style="left:${left}px;--tick:${x - left - 0.75}px">${u.text}</span>`;
+    }).join("");
+  }
+
+  /** The needle, the knob and what a screen reader hears of them. */
+  function point() {
+    const glass = $("[data-glass]");
+    if (!glass) return;
+    const { at } = places0(glass), i = list.indexOf(chosen), n = list.length;
+    $(".needle", glass).style.left = `${i < 0 ? 9 : at(i)}px`;
+    for (const el of $$(".st", glass)) el.classList.toggle("on", +el.dataset.st === chosen?.id);
+    $(".knob")?.style.setProperty("--at", `${-144 + 288 * (n > 1 ? Math.max(0, i) / (n - 1) : 0)}deg`);
+    glass.setAttribute("aria-valuemin", "1");
+    glass.setAttribute("aria-valuemax", String(Math.max(1, n)));
+    glass.setAttribute("aria-valuenow", String(Math.max(1, i + 1)));
+    glass.setAttribute("aria-valuetext", chosen ? `${chosen.name}, ${chosen.map}, ${places(chosen)} players` : "No server");
+  }
+
+  /** Marks on the scale which servers the list shows at the moment. */
+  function window_() {
+    const glass = $("[data-glass]"), row = $("tbody tr"), rail = glass && $(".view", glass);
+    if (!rail) return;
+    const well = $(".well").getBoundingClientRect(), n = list.length;
+    const from = phone.matches ? $("thead").getBoundingClientRect().bottom : well.top + 46;
+    const to = phone.matches ? $(".bar").getBoundingClientRect().top : well.bottom;
+    rail.hidden = !row;
+    if (!row) return;
+    const box = row.getBoundingClientRect(), { at } = places0(glass);
+    const a = Math.max(0, Math.min(n - 1, Math.ceil((from - box.top) / box.height - 0.4))), b = Math.max(a, Math.min(n - 1, Math.floor((to - box.top) / box.height - 0.6)));
+    rail.hidden = b - a >= n - 1;
+    rail.style.left = `${at(a) - 3}px`;
+    rail.style.width = `${at(b) - at(a) + 6}px`;
+  }
+
+  /* ---------- Drawing the list ---------- */
+  const joinWord = (s) => (s.locked ? "Enter password" : "Play");
+  const bars = (ping) => `<span class="bars" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i style="--i:${i}"${i <= (ping < 45 ? 4 : ping < 80 ? 3 : ping < 130 ? 2 : 1) ? ' class="on"' : ""}></i>`).join("")}</span>`;
+  const row = (s) => `<tr role="row" data-id="${s.id}" tabindex="-1" aria-selected="false"${isFull(s) ? ' class="full"' : ""}><td role="gridcell" class="name">${esc(s.name)}${s.locked ? LOCK : ""}</td><td role="gridcell" class="map">${s.map}</td><td role="gridcell" class="num players">${places(s)}<span class="level" style="--v:${Math.round((s.players / s.slots) * 100)}%"></span></td><td role="gridcell" class="num ping">${s.ping} ms${bars(s.ping)}</td><td role="gridcell" class="go-to">${isFull(s) ? "Full" : `<a class="row-play${s.locked ? " ask" : ""}" href="#play" tabindex="-1" data-join="${s.id}">${s.locked ? "Password" : "Play"}<span class="sr"> on ${esc(s.name)}</span></a>`}</td></tr>`;
+  const strip = (s) => `${meter(s)}<div class="chosen"><b>${esc(s.name)}</b><span>${s.map}, ${places(s)}<i>, ${s.ping} ms</i></span></div>`;
+
+  function pick(s, { focus = false, reveal = true } = {}) {
+    chosen = s;
+    let picked;
+    for (const tr of $$("tbody tr")) {
+      const on = +tr.dataset.id === s?.id;
+      tr.setAttribute("aria-selected", String(on));
+      tr.tabIndex = on ? 0 : -1;
+      if (on) picked = tr;
+    }
+    const bar = $("[data-bar]");
+    if (bar) {
+      bar.innerHTML = s ? `${strip(s)}<button type="button" class="plate copy" data-copy="${s.address}">Copy address</button>${isFull(s) ? '<span class="go off">Full</span>' : `<a class="go${s.locked ? " ask" : ""}" href="#play" data-join="${s.id}">${joinWord(s)}<span class="sr"> on ${esc(s.name)}</span></a>`}` : "";
+      bar.hidden = !s;
+    }
+    // After the strip, which takes its height from the list. On a phone the list is part of the page, which only moves when
+    // somebody tunes.
+    if (picked && reveal && (!phone.matches || reveal === "far")) picked.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (focus) picked?.focus({ preventScroll: true });
+    point();
+    window_();
+  }
+
+  function draw() {
+    list = shown();
+    const state = shownState || (servers.length ? "" : "empty");
+    $(".set").classList.toggle("is-empty", state === "empty");
+    $(".set").classList.toggle("is-wait", state === "wait");
+    $(".find").inert = Boolean(state);
+    const some = (m) => servers.filter((s) => !m || s.map === m).length;
+    const held = document.activeElement?.closest?.(".keys button")?.dataset.map;
+    $(".keys").innerHTML = ["", ...MAPS].map((m) => `<button type="button" data-map="${m}" aria-pressed="${m === view.map}">${m || "All"}<small>${some(m)}</small></button>`).join("");
+    if (held !== undefined) $(`.keys [data-map="${held}"]`).focus();
+    $("tbody").innerHTML = list.map(row).join("");
+    $("table").hidden = !list.length;
+    for (const nil of $$("[data-nil]")) nil.hidden = nil.dataset.nil !== (state || (list.length ? "" : "match"));
+    for (const button of $$("[data-by]")) {
+      const cell = button.closest("th"), column = COLUMNS[button.dataset.by], on = button.dataset.by === view.by;
+      if (on) cell.setAttribute("aria-sort", view.dir);
+      else cell.removeAttribute("aria-sort");
+      $("small", button).textContent = on ? (view.dir === "ascending" ? column.up : column.down) : "";
+    }
+    const n = list.length, p = playing(list), of = n < servers.length ? `${n} of ${servers.length} servers` : `${n} server${n === 1 ? "" : "s"}`;
+    for (const place of $$("[data-tally]")) place.textContent = state ? "" : `${of}, ${p} playing`;
+    for (const [k, value] of [["s", n], ["p", p]]) String(Math.min(999, value)).padStart(3, "0").split("").forEach((d, i) => $(`[data-drum="${k}${i}"]`).style.setProperty("--n", d));
+    for (const card of $$("[data-card]")) { const c = some(card.dataset.card); $("small", card).textContent = c ? `${c} server${c === 1 ? "" : "s"}` : "No servers now"; }
+    drawScale($("[data-glass]"));
+    pick(list.includes(chosen) ? chosen : (list.find(isOpen) ?? list[0] ?? null));
+  }
+  /** A new order or filter shows the list from its top. The choice stays, and the needle goes where it went. */
+  const change = (next) => { view = { ...view, ...next }; draw(); $(".well").scrollTop = 0; window_(); };
+  const nudge = (step, how) => { if (list.length) pick(list[Math.max(0, Math.min(list.length - 1, list.indexOf(chosen) + step))], how); };
+
+  /* ---------- Tuning by hand ---------- */
+  function tuning() {
+    const glass = $("[data-glass]"), hint = $(".hint", glass), knob = $("[data-knob]");
+    const near = (x) => { const { at } = places0(glass), n = list.length; if (!n) return null; const gap = n > 1 ? at(1) - at(0) : 1; return list[Math.max(0, Math.min(n - 1, Math.round((x - at(0)) / gap)))]; };
+    const inside = (e) => e.clientX - glass.getBoundingClientRect().left - glass.clientLeft;
+    const tell = (s) => { hint.hidden = !s; if (!s) return; hint.textContent = `${s.name}, ${places(s)}`; const { w, at } = places0(glass), half = wide(hint.textContent, "500 14px") / 2 + 14; hint.style.left = `${Math.max(half - 4, Math.min(w - half + 4, at(list.indexOf(s))))}px`; };
+    let held = false;
+    glass.addEventListener("pointerdown", (e) => { if (!list.length) return; held = true; glass.setPointerCapture(e.pointerId); glass.classList.add("live"); const s = near(inside(e)); pick(s, { reveal: "far" }); tell(s); });
+    glass.addEventListener("pointermove", (e) => { const s = near(inside(e)); tell(s); if (held && s !== chosen) pick(s, { reveal: "far" }); });
+    for (const over of ["pointerup", "pointercancel"]) glass.addEventListener(over, () => { held = false; glass.classList.remove("live"); });
+    glass.addEventListener("pointerleave", () => { if (!held) tell(null); });
+    glass.addEventListener("blur", () => tell(null));
+    glass.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -999, End: 999 }[e.key];
+      if (e.key === "Enter" && chosen && !isFull(chosen)) location.hash = "play";
+      if (!step) return;
+      e.preventDefault();
+      nudge(step, { reveal: "far" });
+      tell(chosen);
+    });
+    let from = null, moved = 0;
+    knob.addEventListener("pointerdown", (e) => { from = e.clientX - e.clientY; moved = 0; knob.setPointerCapture(e.pointerId); });
+    knob.addEventListener("pointermove", (e) => { if (from === null) return; const way = e.clientX - e.clientY - from, steps = Math.trunc(way / 7); if (!steps) return; from += steps * 7; moved += Math.abs(steps); nudge(steps); });
+    knob.addEventListener("pointerup", (e) => { if (from !== null && !moved) { const box = knob.getBoundingClientRect(); nudge(e.clientX > box.left + box.width / 2 ? 1 : -1); } from = null; });
+    knob.addEventListener("wheel", (e) => { e.preventDefault(); nudge(Math.sign(e.deltaY || e.deltaX)); }, { passive: false });
+    $(".well").addEventListener("scroll", window_, { passive: true });
+  }
+
+  /* ---------- The play page and the loading screen ---------- */
+  const PANES = {
+    Basics: `<h2>Before you play</h2><div class="two"><label class="f">Name in game<input type="text" value="Ace" maxlength="32" autocomplete="off"></label><label class="f">Admin password (optional)<input type="password" autocomplete="off"></label><label class="f">Field of view<output>100°</output><input type="range" min="75" max="125" value="100" data-unit="°"></label><label class="f">Mouse sensitivity<output>4</output><input type="range" min="1" max="11" step=".5" value="4" data-unit=""></label></div>`,
+    Sound: `<h2>Sound</h2><div class="two"><label class="f">Volume<output>70%</output><input type="range" min="0" max="100" value="70" data-unit="%"></label><label class="f">Voice lines<output>80%</output><input type="range" min="0" max="100" value="80" data-unit="%"></label></div><label class="f line" style="margin-top:14px">Beep when I hit someone<input class="sw" type="checkbox" role="switch" checked></label>`,
+    Keys: `<h2>Keys</h2><dl class="keymap">${[["Move", "W A S D"], ["Use, build, plant", "F"], ["Reload", "R"], ["Class weapon", "5"], ["Say something", "V"], ["Large map", "G"], ["Crouch", "C"], ["Lean", "Q E"]].map(([what, k]) => `<div><dt>${what}</dt><dd>${k}</dd></div>`).join("")}</dl>`,
+    Display: `<h2>Display</h2><label class="f line">Show my weapon<input class="sw" type="checkbox" role="switch" checked></label><label class="f line">Nostalgia’s HUD<input class="sw" type="checkbox" role="switch" checked></label><label class="f line">Emoticons in chat<input class="sw" type="checkbox" role="switch" checked></label><label class="f line">Full screen when the match starts<input class="sw" type="checkbox" role="switch"></label>`,
+  };
+  const play = (s) => `${DEFS}<div class="page">${top(`<a href="#site">Back to ${DOMAIN}</a>`)}${scene}<main class="case win" aria-label="Before you play">${SCREWS}
+    <div class="glass" data-small aria-hidden="true"></div>
+    <div class="tabs" role="tablist" aria-label="Settings">${Object.keys(PANES).map((name, i) => `<button type="button" role="tab" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-pane="${name}">${name}</button>`).join("")}</div>
+    <div class="pane" role="tabpanel">${PANES.Basics}</div>
+    <div class="bar">${strip(s)}<div class="buttons"><a class="plate" href="#site">Back</a><a class="go" href="#load">Play</a></div></div></main></div>`;
+
+  const SIZE = 29.7;
+  const load = (s) => `${DEFS}<div class="page loading">${top("")}${scene}<main class="load"><p>Objective on ${esc(s.name)}</p><h2>${s.map}</h2>
+    <section class="case tune" style="--done:62%">${SCREWS}<p><span>Downloading the map</span><span data-done></span></p>
+      <div class="glass" role="progressbar" aria-label="Downloading the map" aria-valuemin="0" aria-valuemax="100"><div data-units></div><i class="dark"><div data-units></div></i><s class="needle"></s></div><a class="plate" href="#play">Cancel</a></section></main></div>`;
+
+  function loadScale() {
+    const glass = $(".tune .glass"), w = glass.clientWidth, pad = 22, at = (mb) => pad + ((w - pad * 2) * mb) / SIZE, big = phone.matches ? 10 : 5;
+    let marks = "";
+    for (let mb = 0; mb <= SIZE; mb++) if (mb % big === 0) { const text = mb ? `${mb}` : "0 MB"; marks += `<span class="unit" style="left:${at(mb) - 5}px;--tick:5px">${text}</span>`; } else marks += `<i class="tick" style="position:absolute;left:${at(mb)}px;top:23px;width:1px;height:7px;background:currentColor"></i>`;
+    for (const place of $$("[data-units]", glass)) place.innerHTML = marks;
+    glass.style.setProperty("--wide", `${w}px`);
+    const done = 0.62, x = at(SIZE * done);
+    $(".tune").style.setProperty("--done", `${x}px`);
+    glass.setAttribute("aria-valuenow", String(done * 100));
+    $("[data-done]").textContent = `${Math.round(done * 100)}%, ${(SIZE * done).toFixed(1)} of ${SIZE} MB`;
+  }
+  function smallScale() {
+    const glass = $("[data-small]");
+    drawScale(glass);
+    const { w, at } = places0(glass), x = at(list.indexOf(chosen)), long = wide(chosen.name, "700 16px");
+    $(".needle", glass).style.left = `${x}px`;
+    $(".view", glass).hidden = true;
+    $("[data-units]", glass).innerHTML = `<span class="tuned" style="left:${x + long + 24 > w ? x - long - 12 : x + 12}px">${esc(chosen.name)}</span>`;
+  }
+
+  /* ---------- Which screen ---------- */
+  const first = () => chosen ?? shown().find(isOpen) ?? SERVERS[1];
+  function screen() {
+    const words = location.hash.slice(1).split("+"), is = (word) => words.includes(word);
+    const next = is("play") ? "play" : is("load") ? "load" : "site";
+    document.body.dataset.screen = next;
+    // For ../enemy-territory-headings.html: head=gothic picks a face, pic=<file> a picture behind the page.
+    const value = (key) => words.find((word) => word.startsWith(`${key}=`))?.slice(key.length + 1);
+    const face = value("head"), picture = value("pic");
+    if (face) document.body.dataset.head = face; else delete document.body.dataset.head;
+    if (picture) document.body.style.setProperty("--pic", `url("${picture}")`); else document.body.style.removeProperty("--pic");
+    servers = is("empty") || is("none") || is("wait") ? [] : is("few") ? SERVERS.filter((s) => [1, 2, 4, 7, 13, 26, 60].includes(s.id)) : SERVERS;
+    shownState = is("wait") ? "wait" : "";
+    if (!servers.includes(chosen)) chosen = null;
+    if (next === "site") {
+      app.innerHTML = site();
+      const form = $(".find");
+      form.query.value = view.query;
+      form.free.checked = view.free;
+      form.busy.checked = view.busy;
+      draw();
+      tuning();
+    } else {
+      if (!servers.length) servers = SERVERS;
+      list = shown();
+      chosen = first();
+      if (!list.includes(chosen)) list = [...servers];
+      app.innerHTML = next === "play" ? play(chosen) : load(chosen);
+      if (next === "play") smallScale();
+      else loadScale();
+      scrollTo(0, 0);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const at = (selector) => e.target.closest(selector);
+    // The keyboard goes along: to the picked server.
+    if (at(".skip")) { e.preventDefault(); $("#servers").scrollIntoView(); return ($('tbody tr[tabindex="0"]') ?? $("#servers a"))?.focus({ preventScroll: true }); }
+    const others = $("#others"), mark = $("[data-others]");
+    if (others && (at("[data-others]") || !at("#others"))) { others.hidden = at("[data-others]") ? !others.hidden : true; mark.setAttribute("aria-expanded", String(!others.hidden)); }
+    const link = at("a");
+    if (link && !/^#(site|play|load)$/.test(link.getAttribute("href"))) { e.preventDefault(); if (link.dataset.to) document.getElementById(link.dataset.to)?.scrollIntoView(); return; }
+    if (link?.dataset.join) chosen = servers[servers.findIndex((s) => s.id === +link.dataset.join)];
+    if (link?.dataset.quick !== undefined) chosen = [...servers].filter(isOpen).sort((a, b) => b.players - a.players)[0];
+    const by = at("[data-by]")?.dataset.by;
+    if (by) return change(view.by === by ? { dir: view.dir === "ascending" ? "descending" : "ascending" } : { by, dir: COLUMNS[by].first });
+    const key = at("[data-map]");
+    if (key) return change({ map: key.dataset.map });
+    const card = at("[data-card]");
+    if (card) { change({ map: card.dataset.card }); return $("#servers").scrollIntoView(); }
+    if (at("[data-clear]")) { $(".find").reset(); return change({ ...FIRST, by: view.by, dir: view.dir }); }
+    const copy = at("[data-copy]");
+    if (copy) { navigator.clipboard?.writeText(copy.dataset.copy).catch(() => {}); copy.textContent = "Copied"; setTimeout(() => copy.isConnected && (copy.textContent = "Copy address"), 1800); return; }
+    const tab = at("[data-pane]");
+    if (tab) return openPane(tab);
+    const tr = at("tbody tr");
+    if (tr && !link) pick(servers.find((s) => s.id === +tr.dataset.id));
+  });
+  function openPane(tab) {
+    for (const other of $$("[data-pane]")) { const on = other === tab; other.setAttribute("aria-selected", String(on)); other.tabIndex = on ? 0 : -1; }
+    $(".pane").innerHTML = PANES[tab.dataset.pane];
+  }
+  document.addEventListener("input", (e) => {
+    const form = e.target.closest(".find");
+    if (form) return change({ query: form.query.value, free: form.free.checked, busy: form.busy.checked });
+    if (e.target.type === "range") e.target.previousElementSibling.textContent = `${e.target.value}${e.target.dataset.unit}`;
+  });
+  document.addEventListener("submit", (e) => e.preventDefault());
+  // Up and down move the choice and Enter joins it, as in the games' own browsers.
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("#others")?.hidden === false) { $("#others").hidden = true; const mark = $("[data-others]"); mark.setAttribute("aria-expanded", "false"); mark.focus(); }
+    const tab = e.target.closest?.("[data-pane]");
+    if (tab && /^Arrow/.test(e.key)) { const all = $$("[data-pane]"), next = all[(all.indexOf(tab) + (/Down|Right/.test(e.key) ? 1 : -1) + all.length) % all.length]; e.preventDefault(); openPane(next); next.focus(); }
+    if (!e.target.matches?.("tbody tr")) return;
+    if (e.key === "Enter" && !isFull(chosen)) location.hash = "play";
+    const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8, Home: -999, End: 999 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    nudge(step, { focus: true, reveal: "far" });
+  });
+  function again() {
+    const here = document.body.dataset.screen;
+    if (here === "site") { drawScale($("[data-glass]")); point(); window_(); } else if (here === "play") smallScale(); else loadScale();
+  }
+  addEventListener("resize", again);
+  addEventListener("scroll", () => document.body.dataset.screen === "site" && phone.matches && window_(), { passive: true });
+  addEventListener("hashchange", screen);
+  screen();
+  document.fonts.load('600 13px "National Park"').then(() => document.fonts.ready).then(again);
+}
+</script>
+</body>
+</html>

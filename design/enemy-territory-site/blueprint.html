@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>browser-enemy-territory.win mockup: Blueprint</title>
+<!-- A mockup of the look "Blueprint" for ../enemy-territory-site.html, on the layout of the four other games' sites (../day-of-defeat-site/site.html).
+     #blueprint is the site, #blueprint+play the play page's setup window, #blueprint+load its loading screen; #site, #play and #load work too.
+     More to see: +none, +one, +few and +wait (the list's other states), and +oasis, +battery, +goldrush, +radar, +railgun, +fueldump (its drawing).
+     Servers are samples. All drawings are our own: they show no real gun, bank or radar, and nothing of the game's. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@300..800&display=swap">
+<style>
+/* ---------- The sheet ---------- */
+:root{color-scheme:dark;--paper:#143f7b;--deep:#0e3060;--ink:#f5f9ff;--soft:#c3d8f3;--fine:#a5c4eb;--rule:rgb(165 196 235/38%);--hair:rgb(165 196 235/22%);--a:#ffd85c;--on-a:#0b2650;--ui:"National Park","Dosis",system-ui,-apple-system,"Segoe UI",sans-serif;--edge:max(44px,3.4vw)}
+*,::before,::after{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:450 16px/1.45 var(--ui);-webkit-font-smoothing:antialiased;
+  --grid:linear-gradient(rgb(200 222 255/9%) 1px,transparent 1px) 0 -1px/80px 80px,linear-gradient(90deg,rgb(200 222 255/9%) 1px,transparent 1px) -1px 0/80px 80px,linear-gradient(rgb(200 222 255/4.500%) 1px,transparent 1px) 0 -1px/16px 16px,linear-gradient(90deg,rgb(200 222 255/4.500%) 1px,transparent 1px) -1px 0/16px 16px;background:var(--grid),var(--paper)}
+h1,h2,h3,p,ol{margin:0;padding:0}h1,h2,h3{font-weight:500;text-transform:uppercase;letter-spacing:.045em;line-height:1.08;text-wrap:balance}
+button,a,input{font:inherit;color:inherit;letter-spacing:inherit}button{padding:0;border:0;background:none;text-align:start;cursor:pointer}a{text-decoration:none}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}::selection{background:var(--a);color:var(--on-a)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip{position:fixed;inset:8px auto auto 8px;z-index:9;padding:10px 16px;background:var(--a);color:var(--deep);font-weight:600}.skip:not(:focus){transform:translateY(-200%)}
+.num{font-variant-numeric:tabular-nums}
+/* A number in a circle, as the parts of a drawing are named. */
+.ball{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border:1.300px solid var(--fine);border-radius:50%;font-size:13px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+/* Lettering between two guide lines, which run past the words on both sides. */
+.guide{position:relative;display:inline;padding-inline:.14em;margin-inline-start:-.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(var(--fine),var(--fine)) 0 24.300%/100% 1px no-repeat,linear-gradient(var(--fine),var(--fine)) 0 78.300%/100% 1px no-repeat}
+/* The light of the lamp under the sheet, its two folds, and fibres in the paper. */
+.scene{position:absolute;inset:0;z-index:-1;overflow:clip;background:radial-gradient(90% 80% at 34% 24%,rgb(74 134 211/32%),transparent 72%),radial-gradient(120% 120% at 55% 40%,transparent 52%,rgb(4 18 46/58%))}
+.scene::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.300% - 9px),rgb(2 14 40/20%) 33.300%,rgb(255 255 255/13%) 33.300%,transparent calc(33.300% + 12px),transparent calc(66.600% - 12px),rgb(255 255 255/9%) 66.600%,rgb(2 14 40/22%) 66.600%,transparent calc(66.600% + 9px)),linear-gradient(transparent calc(52% - 9px),rgb(2 14 40/18%) 52%,rgb(255 255 255/11%) 52%,transparent calc(52% + 12px))}
+.scene::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .93 0 0 0 0 1 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .68 0 0 0 0 1 0 0 0 .62 -.26'/%3E%3C/filter%3E%3Crect width='900' height='700' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.42}
+.scene .art{position:absolute;inset:0;clip-path:inset(26px)}.scene .dw{position:absolute;inset:0;width:100%;height:100%}
+/* The frame of the sheet, with its zones. */
+.zones{position:absolute;inset:8px;z-index:0;border:1px solid var(--fine);pointer-events:none;color:var(--soft);font:600 11px/15px var(--ui)}
+.zones::before{content:"";position:absolute;inset:15px;border:2px solid var(--ink)}
+.zones span{position:absolute;display:flex}.zones span i{flex:1;font-style:normal;text-align:center}.zones i+i{border:0 solid var(--fine)}
+.zones .n,.zones .s{inset:0 15px auto;height:15px}.zones .s{inset:auto 15px 0}.zones :is(.n,.s) i+i{border-left-width:1px}
+.zones .w,.zones .e{inset:15px auto 15px 0;width:15px;flex-direction:column}.zones .e{inset:15px 0 15px auto}.zones :is(.w,.e) i{display:grid;place-items:center}.zones :is(.w,.e) i+i{border-top-width:1px}
+
+/* ---------- The top and the first screen ---------- */
+.top{position:absolute;inset:0 0 auto;z-index:6;display:flex;align-items:center;gap:28px;padding:33px var(--edge) 0;font-size:16.500px}
+.id{position:relative;display:flex;align-items:center;gap:12px;margin-inline-end:auto;font-size:21px;font-weight:550;letter-spacing:.02em}
+.sites{display:flex;align-items:center;gap:7px;min-height:44px}.sites .mark{width:36px;height:36px}.sites::after{content:"";width:7px;height:7px;border:solid var(--fine);border-width:0 1.700px 1.700px 0;transform:translateY(-2px) rotate(45deg);transition:transform .16s}.sites[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}.sites:hover::after{border-color:var(--ink)}
+.others{position:absolute;top:50px;left:0;width:290px;padding:6px 0;background:var(--deep);border:2px solid var(--ink);box-shadow:0 0 0 6px var(--paper);font-size:16px;font-weight:450;letter-spacing:.01em;line-height:1.25}
+.others a{display:flex;align-items:center;gap:13px;min-height:52px;padding:6px 14px}.others a+a{border-top:1px solid var(--hair)}.others svg{width:30px;height:30px;flex:none}.others small{display:block;color:var(--soft);font-size:14px}.others a:hover{background:rgb(165 196 235/16%)}.others a:focus-visible{outline-offset:-3px}
+.top>a{padding:10px 0;text-underline-offset:6px;text-decoration-thickness:1px}.top>a:hover{text-decoration:underline}
+.install{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 14px;border:1.500px solid var(--ink)}.install svg{width:17px;height:17px}.install:hover{background:var(--ink);color:var(--deep)}
+.hero{position:relative;isolation:isolate;display:grid;grid-template:auto minmax(0,1fr)/minmax(200px,252px) minmax(0,1000px);gap:22px 32px;justify-content:space-between;height:100vh;height:100svh;min-height:690px;padding:92px var(--edge) 40px}
+h1{grid-column:1/-1;font-size:clamp(35px,4.080vw,62px);font-weight:450;letter-spacing:.035em;line-height:1.3;white-space:nowrap}
+.side{align-self:end;position:relative}.side .on{padding-bottom:13px;margin-bottom:7px;border-bottom:1.500px solid var(--ink)}.side .on b{display:block;font-size:21px;font-weight:550;letter-spacing:.05em;text-transform:uppercase}.side .on span{color:var(--soft)}
+.menu a{display:block;padding:7px 0;font-size:18px;font-weight:550}.menu small{display:block;color:var(--soft);font-size:15px;font-weight:450;line-height:1.3}.menu a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.menu a:hover small{text-decoration:none}
+/* It ends where the list begins (--cut) and fades out above the menu (--menu), with what is between the two (--mid) if there is room; lead() measures them. */
+.site .scene .art{-webkit-mask:linear-gradient(transparent 148px,#000 162px),linear-gradient(90deg,#000 calc(var(--cut,330px) - 11px),transparent 0);-webkit-mask-composite:source-in;mask:linear-gradient(transparent 148px,#000 162px) intersect,linear-gradient(90deg,#000 calc(var(--cut,330px) - 11px),transparent 0)}
+.site .scene .dw{height:min(100%,62.500vw + 60px);-webkit-mask:linear-gradient(90deg,transparent var(--mid,100%),#000 calc(var(--mid,100%) + 42px)),linear-gradient(#000 calc(var(--menu,430px) - 56px),rgb(0 0 0/10%) calc(var(--menu,430px) - 6px));mask:linear-gradient(90deg,transparent var(--mid,100%),#000 calc(var(--mid,100%) + 42px)),linear-gradient(#000 calc(var(--menu,430px) - 56px),rgb(0 0 0/10%) calc(var(--menu,430px) - 6px))}
+.site .dw .name,.site .dw .name+path,.site .dw .name+path+text{display:none}.fig{display:none}
+/* From the picked server to its map's drawing. */
+.leader{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--a);stroke-width:1.500;stroke-linejoin:round}.leader circle{fill:var(--a);stroke:none}
+
+/* ---------- The list, ruled like a list of parts ---------- */
+.shell{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--deep);border:2.500px solid var(--ink);box-shadow:0 0 0 8px color-mix(in srgb,var(--paper) 82%,transparent)}
+.shell::before,.shell::after,.win::before,.win::after{content:"";position:absolute;z-index:1;pointer-events:none;border:0 solid var(--ink)}.shell::before,.win::before{inset:-2.500px -13px;border-width:2.500px 0;clip-path:polygon(0 0,11px 0,11px 100%,calc(100% - 11px) 100%,calc(100% - 11px) 0,100% 0,100% 100%,0 100%)}.shell::after,.win::after{inset:-13px -2.500px;border-width:0 2.500px;clip-path:polygon(0 0,100% 0,100% 11px,0 11px,0 calc(100% - 11px),100% calc(100% - 11px),100% 100%,0 100%)}
+.shell[data-is=none]{align-self:start}
+.cap{display:flex;align-items:stretch;gap:0 18px;padding:0 14px 0 6px;border-bottom:1.500px solid var(--ink)}.tabs{display:flex;flex:1;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;position:relative;min-height:45px;padding:0 10px;color:var(--soft);white-space:nowrap}.tabs small{margin-inline-start:6px;font-size:13.500px;font-variant-numeric:tabular-nums}.tabs button:hover{color:var(--ink)}.tabs [aria-pressed=true]{color:var(--ink);font-weight:600}.tabs [aria-pressed=true]::after{content:"";position:absolute;inset:auto 10px 0;height:4px;background:var(--ink)}.tabs button:focus-visible{outline-offset:-4px}
+.count{align-self:center;color:var(--soft);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;border-bottom:1px solid var(--rule)}.q{position:relative;flex:1 1 220px}.q svg{position:absolute;left:12px;top:12px;width:18px;height:18px;pointer-events:none}.q input{width:100%;height:42px;padding:0 12px 0 40px;border:1.300px solid var(--fine);border-radius:0;background:rgb(4 20 48/34%);font-size:16px;appearance:none}.q input::placeholder{color:var(--soft);opacity:1}.q input:hover{border-color:var(--ink)}.q input:focus-visible{outline-offset:0}
+.check{display:flex;align-items:center;gap:9px;min-height:42px;white-space:nowrap;cursor:pointer}.check input{appearance:none;width:20px;height:20px;margin:0;border:1.300px solid var(--fine);cursor:pointer}.check:hover input{border-color:var(--ink)}.check input:checked{border-color:var(--a);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3.500 10.500 8 15.500 17.500 3' fill='none' stroke='%23ffd85c' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat}
+.well{flex:1;overflow:auto;overscroll-behavior:contain;scroll-padding:44px 0 2px;scrollbar-color:var(--fine) transparent;scrollbar-width:thin}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{position:sticky;top:0;z-index:2;padding:0;background:var(--deep);border-bottom:1.500px solid var(--ink);font-weight:500;text-align:start}th button,th>span:not(.sr){display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:0 12px;color:var(--soft);white-space:nowrap}th button:hover{color:var(--ink)}th button:focus-visible{outline-offset:-3px}
+th button::after{content:"";flex:none;width:7px;height:13px;background:currentcolor;clip-path:polygon(50% 0,100% 100%,0 100%);opacity:0}th button:hover::after{opacity:.55}th[aria-sort] button{color:var(--a);font-weight:600}th[aria-sort] button::after{opacity:1}th[aria-sort=descending] button::after{transform:rotate(180deg)}
+td{height:41px;padding:0 12px;border-bottom:1px solid var(--hair);white-space:nowrap}:is(th,td)+:is(th,td){border-left:1px solid var(--hair)}:is(th,td):last-child{border-left-color:transparent}
+.no{width:1%;text-align:center}td.no,th.no{padding-inline:9px}th.no span{padding:0;justify-content:center}.name{max-width:320px;overflow:hidden;text-overflow:ellipsis;font-weight:550}.name svg{width:14px;height:14px;margin-inline-end:8px;vertical-align:-1.500px}td.map{color:var(--soft)}.players{font-variant-numeric:tabular-nums}.players>span{display:flex;align-items:center;gap:12px}.of{display:inline-block;white-space:nowrap}.of>span{display:inline-block;width:1.350em;text-align:end}.of>span+span{text-align:start}.ping{width:92px;color:var(--soft);font-variant-numeric:tabular-nums}.ping>span{display:inline-block;min-width:26px;text-align:end}.go-cell{width:1%;padding:0 8px;text-align:center}
+/* Players on a scale: quarters of the server's places. */
+.scale{position:relative;flex:none;width:72px;height:9px;border:1px solid var(--fine);background:linear-gradient(90deg,var(--fine) 1px,transparent 1px) -1px 0/25% 100%}.scale i{position:absolute;inset:1px auto 1px 1px;width:calc(var(--n)*(100% - 2px));background:var(--ink)}
+tbody tr{position:relative;cursor:default}tbody tr:hover td{background:rgb(165 196 235/13%)}tbody tr:focus-visible{z-index:1;outline:2px solid var(--ink);outline-offset:-3px}
+tr.full td{color:var(--soft)}tr.full .name{font-weight:450}tr.full .scale i{background:repeating-linear-gradient(115deg,var(--fine) 0 1.500px,transparent 1.500px 4px)}.full-note{font-size:15px}
+tr[aria-selected=true] td{background:rgb(255 216 92/15%)!important;border-bottom-color:var(--a);color:var(--ink)}tr[aria-selected=true] .name{color:var(--a)}tr[aria-selected=true] .ball{background:var(--a);border-color:var(--a);color:var(--on-a)}tr[aria-selected=true] .scale{border-color:var(--a);background-image:linear-gradient(90deg,var(--a) 1px,transparent 1px)}tr[aria-selected=true] .scale i{background:var(--a)}tr:has(+tr[aria-selected=true]) td{border-bottom-color:var(--a)}
+.go1{display:inline-flex;align-items:center;gap:8px;min-height:31px;padding:0 12px;border:1.300px solid var(--fine);font-weight:600}.go1::before,.go::before{content:"";width:9px;height:11px;background:currentcolor;clip-path:polygon(0 0,100% 50%,0 100%);transition:transform .16s}.go1:hover{border-color:var(--ink);background:var(--ink);color:var(--deep)}tr[aria-selected=true] .go1{border-color:var(--a);background:var(--a);color:var(--on-a)}:is(.go1,.go):hover::before{transform:translateX(3px)}
+
+/* ---------- The title block: the picked server ---------- */
+.block{display:grid;grid-template-columns:112px minmax(150px,1fr);grid-auto-columns:auto;grid-auto-flow:column;border-top:2.500px solid var(--ink)}.block>*{height:76px;padding:11px 14px 8px;border-inline-start:1px solid var(--rule)}.block>:first-child{border:0;padding:5px}
+.block small{display:block;margin-bottom:3px;color:var(--soft);font-size:13px;line-height:1.2}.block b{display:block;overflow:hidden;font-size:17px;font-weight:550;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}.block .who b{font-size:20px;line-height:1.3}.block .who span{display:none}
+.mini{display:block;width:100%;height:100%}.mini .dw{width:100%;height:100%}.mini .dw :is(.o,.f){stroke-width:6}.mini .dw .m{stroke-width:4}.mini .dw :is(.t,.hl){stroke-width:2.500}.mini .dw :is(.d,.c,.tip,.dot,text,.hd,.aside){display:none}
+.copy{display:grid;place-items:center;padding:0 16px!important;text-align:center;line-height:1.2}.copy:hover{background:rgb(165 196 235/16%)}.copy:focus-visible{outline-offset:-4px}
+.go{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--a);color:var(--on-a);font-size:27px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}.go::before{width:15px;height:19px}.go:hover{background:#ffe48c}.go:focus-visible{outline:3px solid var(--on-a);outline-offset:-7px}.go.is-full{background:repeating-linear-gradient(135deg,rgb(165 196 235/26%) 0 1.200px,transparent 1.200px 7px);color:var(--ink)}.go.is-full::before{display:none}.go.long{font-size:19px}
+.block>.go{min-width:142px;padding:0 24px;border-inline-start:0}
+.nil{max-width:640px;padding:34px 26px 38px}.nil h2{margin-bottom:10px;font-size:29px}.nil p{margin-bottom:20px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1.500px solid var(--ink);font-weight:550}.btn:hover{background:var(--ink);color:var(--deep)}
+.nil-draw text{stroke:none!important}.nil-draw{display:block;width:100%;max-width:420px;margin:0 0 20px}
+/* While the list is on its way: rows in pencil. */
+.wait td{color:transparent}.wait .ball{border-style:dashed;border-color:var(--fine)}.wait td>s{display:block;height:11px;border:1px dashed var(--fine);background:linear-gradient(100deg,transparent 35%,rgb(195 216 243/45%) 50%,transparent 65%) 0 0/300% 100%;animation:sweep 1.700s linear infinite}@keyframes sweep{from{background-position:120% 0}to{background-position:-60% 0}}
+
+/* ---------- Under the list ---------- */
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:var(--edge)}.more{padding-top:78px}.more h2{margin-bottom:26px;font-size:clamp(28px,3.100vw,42px);font-weight:450;line-height:1.35;scroll-margin-top:22px}
+.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:80px}.maps button{display:grid;grid-template:minmax(0,1fr) auto/auto minmax(0,1fr) auto;align-items:center;gap:0 12px;height:262px;border:1.500px solid var(--fine);background:var(--deep)}.maps .mini{grid-column:1/-1;height:100%;padding:12px;border-bottom:1.500px solid var(--fine);overflow:hidden}
+.maps .mini .dw{--paper:var(--deep)}.maps .mini .dw :is(.o,.f){stroke-width:5}.maps .mini .dw .m{stroke-width:3.400}.maps .mini .dw :is(.t,.hl){stroke-width:1.900}
+.maps .ball{margin-inline-start:14px}.maps p{padding:11px 0 12px;line-height:1.3}.maps p b{display:block;font-size:19px;font-weight:550}.maps p span,.maps small{color:var(--soft);font-size:15px}.maps small{padding-inline-end:14px;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}.maps button:hover,.maps button:hover .mini{border-color:var(--ink)}.maps button:hover .ball{background:var(--ink);border-color:var(--ink);color:var(--deep)}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.050fr);gap:36px;margin-bottom:80px}.mode>div>p{color:var(--soft)}.mode>div>p+p{margin-top:12px}.crew{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.500px solid var(--fine);background:var(--deep)}.crew li{list-style:none;padding:16px 13px 18px;font-size:15px;line-height:1.35;color:var(--soft)}.crew li+li{border-inline-start:1px solid var(--rule)}.crew b{display:block;margin:12px 0 3px;color:var(--ink);font-size:17px;font-weight:550}
+.face{width:92px;height:92px;border-radius:50%;border:1.500px solid var(--ink)}.face :is(path,circle,rect){fill:var(--deep);stroke:var(--ink);stroke-width:.95}.face>rect,.face>rect+path{fill:var(--paper);stroke:none}.face [fill=none]{fill:none;stroke-width:1}.face :is([fill="#b98f5e"],[fill="#574b2f"],[fill="#4a3f27"],[fill="#393222"]){fill:url(#shade);stroke-width:.6}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}.how>div{padding-top:14px;border-top:1.500px solid var(--ink)}.how h3{display:flex;align-items:center;gap:11px;margin-bottom:9px;font-size:18px;text-transform:none;letter-spacing:.01em;font-weight:550}.how p{color:var(--soft)}
+.foot{margin-top:80px;padding-block:30px 46px;color:var(--soft)}.foot::before{content:"";display:block;margin-bottom:30px;border-top:2.500px solid var(--ink)}.groups{display:flex;flex-wrap:wrap;gap:28px 54px}.groups>p{flex:1 1 280px}.foot b{display:block;margin-bottom:7px;color:var(--ink);font-weight:600}.foot nav a{display:block;padding:5px 0}.foot nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:5px}.badge img{display:block}.fine{max-width:92ch;margin-top:26px;font-size:14.500px}
+.toast{position:fixed;z-index:20;inset:auto 0 26px;width:fit-content;max-width:calc(100% - 28px);margin-inline:auto;padding:12px 18px;background:var(--ink);color:var(--deep);font-weight:550;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}.toast.on{opacity:1;transform:none}
+
+/* ---------- The play page ---------- */
+.page{position:relative;isolation:isolate;display:grid;place-items:center;height:100vh;height:100svh;min-height:620px;padding:90px 20px 40px;overflow:clip}
+.win{position:relative;display:grid;grid-template-columns:212px minmax(0,1fr);width:min(920px,100%);background:var(--deep);border:2.500px solid var(--ink);box-shadow:0 0 0 10px color-mix(in srgb,var(--paper) 88%,transparent)}
+.win>nav{border-inline-end:1.500px solid var(--ink);padding-block:10px}.win>nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;color:var(--soft)}.win>nav button:hover{color:var(--ink);background:rgb(165 196 235/10%)}.win>nav [aria-current]{color:var(--ink);font-weight:600;background:rgb(165 196 235/18%)}.win>nav [aria-current] .ball{background:var(--ink);border-color:var(--ink);color:var(--deep)}.win>nav button:focus-visible{outline-offset:-3px}
+.pane{padding:22px 28px 28px}.pane h2{margin-bottom:14px;font-size:29px;font-weight:450;line-height:1.4}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.f{display:block;margin-top:10px;color:var(--soft);font-size:15px}.f :is(input,select){display:block;width:100%;height:46px;margin-top:6px;padding:0 13px;border:1.300px solid var(--fine);border-radius:0;background:rgb(4 20 48/34%);color:var(--ink);font:450 16.500px var(--ui);appearance:none}.f select{background-image:linear-gradient(45deg,transparent 50%,var(--fine) 50%),linear-gradient(-45deg,transparent 50%,var(--fine) 50%);background-position:calc(100% - 19px) 20px,calc(100% - 13px) 20px;background-size:6px 6px;background-repeat:no-repeat}.f :is(input,select):hover{border-color:var(--ink)}.f :is(input,select):focus-visible{outline-offset:0}.f input::placeholder{color:var(--soft);opacity:1}.pane .hint{margin-top:16px;color:var(--soft);font-size:15px}
+.win .block{grid-column:1/-1;grid-template-columns:minmax(150px,1fr)}.win .block>:first-child{padding:11px 16px 8px}
+
+/* ---------- The loading screen: the drawing is inked as the map comes down ---------- */
+.plot{position:absolute;inset:62px var(--edge) 142px 0;z-index:-1}.plot .dw{position:absolute;inset:0;width:100%;height:100%}.plot .pencil{opacity:.3}.plot .pencil :is(text,.tip,.dot,.name+path){display:none}.plot .wet{position:absolute;inset:0;clip-path:inset(-60px calc(100% - var(--x)) -60px 0)}
+.square{position:absolute;inset:-26px auto -30px var(--x);width:46px;border-inline-start:2px solid var(--ink);background:repeating-linear-gradient(var(--fine) 0 1px,transparent 1px 8px) 0 0/8px 100% no-repeat,repeating-linear-gradient(var(--ink) 0 1.500px,transparent 1.500px 40px) 0 0/17px 100% no-repeat,linear-gradient(90deg,rgb(195 216 243/20%),rgb(195 216 243/9%));border-inline-end:1px solid var(--fine)}.square::before{content:"";position:absolute;inset:-2px auto auto -34px;width:112px;height:19px;border:1.500px solid var(--ink);background:radial-gradient(circle at 50% 50%,var(--ink) 1.500px,transparent 2px) 0 0/22px 100%,var(--paper)}
+.load{position:absolute;inset:auto var(--edge) 40px;z-index:1}.load .guide{display:inline-block;background:none}.load .guide::after{content:"";position:absolute;inset:calc(50% - .665em) 0 auto;height:1.330em;background:linear-gradient(var(--fine),var(--fine)) 0 24.300%/100% 1px no-repeat,linear-gradient(var(--fine),var(--fine)) 0 78.300%/100% 1px no-repeat}.load .kind{color:var(--soft);font-size:18px}.load h1{width:fit-content;font-size:clamp(54px,8.200vw,108px);line-height:1.18;white-space:nowrap}.load .goal{margin:4px 0 20px;font-size:18px;color:var(--soft)}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--deep);border:2.500px solid var(--ink)}.strip>div{padding:13px 18px 16px}.strip p{display:flex;justify-content:space-between;gap:14px;margin-bottom:9px}.strip>button{padding:0 26px;border-inline-start:1.500px solid var(--ink)}.strip>button:hover{background:var(--ink);color:var(--deep)}.strip>button:focus-visible{outline-offset:-6px}
+/* The bar is a map's own scale: ten parts, filled above and below by turns. */
+.pr{position:relative;height:16px;border:1.500px solid var(--ink);background:linear-gradient(90deg,var(--rule) 1px,transparent 1px) -1px 0/10% 100%,linear-gradient(var(--rule),var(--rule)) 0 50%/100% 1px no-repeat}.pr i{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0);background:repeating-linear-gradient(90deg,var(--a) 0 10%,transparent 10% 20%) 0 0/100% 50% no-repeat,repeating-linear-gradient(90deg,transparent 0 10%,var(--a) 10% 20%) 0 100%/100% 50% no-repeat,rgb(255 216 92/30%)}
+
+@media(min-width:761px){.block .cell{min-width:86px}.block .cell.map{min-width:112px}}
+@media(max-width:1240px) and (min-width:761px){.block .copy{display:none}}
+@media(max-width:1120px) and (min-width:761px){.go-cell{display:none}.hero{grid-template-columns:200px minmax(0,1fr);gap:20px 28px}.count,.shell .block>:first-child{display:none}.block{grid-template-columns:minmax(150px,1fr)}.shell .block>.who{border:0}.ping{width:80px}}
+@media(max-width:960px) and (min-width:761px){.no,.scale{display:none}.name{width:100%;max-width:0}.block{grid-template-columns:minmax(120px,1fr)}.shell .block>:first-child,.block .cell.pg{display:none}.mode{grid-template-columns:minmax(0,1fr)}.maps{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:31px}.top>a{display:none}.page .top>a{display:block}.tools{gap:8px 14px}.q{flex-basis:100%}.tabs button{padding:0 8px}.tabs small{margin-inline-start:4px}}
+@media(max-width:760px){
+  :root{--edge:16px}.top{gap:14px;padding:20px 16px 0}.top>a{display:none}.id{font-size:17px;gap:9px;letter-spacing:0}.sites .mark{width:32px;height:32px}.install{min-height:44px;width:44px;padding:0;justify-content:center}.install span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.install svg{width:19px;height:19px}
+  .zones{inset:5px;font-size:0}.zones::before{inset:4px;border-width:1.500px}.zones span{display:none}
+  .hero{display:block;height:auto;min-height:0;padding:80px 16px 18px}h1{margin-bottom:12px;font-size:30px;letter-spacing:.02em;white-space:normal}.menu,.leader,.site .scene .art{display:none}.side{margin-bottom:14px}.side .on{display:grid;grid-template-columns:138px minmax(0,1fr);align-items:center;gap:0 14px;margin:0;padding:0;border:0;font-size:15.500px;line-height:1.3}.side .on .fig{display:block;grid-row:1/3;height:82px}.side .on b{align-self:end;font-size:18px}.side .on span:last-child{align-self:start}.side .on:not(:has(.fig)){display:block}
+  .shell,.win{box-shadow:none}.shell::before,.shell::after,.win::before,.win::after{display:none}.cap{padding:0 2px}.count{display:none}.tabs button{min-height:46px;padding:0 9px}.tools{padding:10px;gap:4px 18px}.q{flex-basis:100%}.q input{height:46px}.q svg{top:14px}.check{min-height:44px}
+  .well{overflow:visible}.no,.go-cell,.scale{display:none}.name+.map{border-left:0}th button{padding:0 7px;gap:5px;min-height:42px;font-size:15px}td{height:54px;padding:4px 7px;font-size:15.500px;line-height:1.2}.name{max-width:none;white-space:normal}th.name button{padding-inline-start:10px}td.name{padding-inline-start:10px}.players,.ping{width:1%}.of{min-width:0}.ping>span{min-width:0}tbody tr{scroll-margin:46px 0 72px}
+  .block{position:sticky;bottom:0;z-index:4;grid-template-columns:minmax(0,1fr);grid-auto-columns:132px;margin:0 -2.500px -2.500px;border:2.500px solid var(--ink);background:var(--deep)}.shell .block>:first-child,.block .cell,.block .copy{display:none}.block>*{height:64px}.block .who{padding:10px 12px;border:0}.block .who small{display:none}.block .who b{font-size:18px}.block .who span{display:block;overflow:hidden;color:var(--soft);font-size:15px;text-overflow:ellipsis;white-space:nowrap}.block>.go{min-width:0;padding:0 12px;font-size:23px}
+  .more{padding-top:56px}.more h2{font-size:27px;margin-bottom:18px}.maps{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:56px}.maps button{height:222px}.mode{grid-template-columns:minmax(0,1fr);gap:22px;margin-bottom:56px}.crew{grid-template-columns:minmax(0,1fr)}.crew li{display:grid;grid-template-columns:64px 1fr;align-content:center;gap:0 14px;padding:12px}.crew li+li{border:0;border-top:1px solid var(--rule)}.crew .face{width:64px;height:64px;grid-row:1/3}.crew b{margin:4px 0 0;align-self:end}.how{grid-template-columns:minmax(0,1fr);gap:26px}.foot{margin-top:56px}
+  .page{place-items:start center;padding:84px 16px 24px;height:auto;min-height:100vh;min-height:100svh}.page.is-load{height:100svh}.win{grid-template-columns:minmax(0,1fr)}.win>nav{display:flex;overflow-x:auto;scrollbar-width:none;padding:0;border:0;border-bottom:1.500px solid var(--ink)}.win>nav button{width:auto;flex:none;padding:0 13px;gap:8px}.two{grid-template-columns:minmax(0,1fr)}.pane{padding:16px 16px 22px}.pane h2{font-size:25px}
+  .win .block{position:static;margin:0;border-width:2.500px 0 0;grid-auto-flow:row;grid-template-columns:96px minmax(0,1fr)}.win .block>.who{display:block;grid-column:1/-1;padding:11px 16px!important;border-bottom:1px solid var(--rule)}.win .block>.copy{display:grid}
+  .page:not(.is-load) .scene .dw{top:auto;height:62vw;opacity:.7}.dw :is(text,.tip,.dot,.d,.name+path){display:none}.plot .dw :is(.o,.f){stroke-width:3.600}.plot .dw .m{stroke-width:2.600}.plot .dw :is(.t,.c,.hl){stroke-width:1.700}
+  .plot{inset:150px 0 340px}.load{inset:auto 16px 22px}.load h1{font-size:clamp(44px,14.500vw,60px);margin:0}.load .goal{margin:2px 0 16px;font-size:16.500px}.strip{grid-template-columns:minmax(0,1fr)}.strip>button{min-height:50px;border:0;border-top:1.500px solid var(--ink);text-align:center}.strip>div{padding:12px 14px 16px}.square{width:34px}
+}
+@media(max-width:389px){.id{font-size:15px;gap:7px}.id>a{white-space:nowrap}h1{font-size:7.700vw}td.map{white-space:normal}th button{padding:0 4px;font-size:14.500px}td{padding:4px 5px;font-size:15px}.block{grid-auto-columns:116px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.wait td>s{background:none}}
+@media(forced-colors:active){.scale i,.pr i{forced-color-adjust:none}}
+/* ---------- The drawings ---------- */
+.dw{overflow:visible;font:500 17px "National Park",sans-serif;letter-spacing:.04em}.dw path,.dw circle{fill:none;stroke:var(--ink,#f4f8ff);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.dw .m{stroke-width:1.700}.dw .t{stroke-width:1;stroke:var(--fine,#a9c7ec)}.dw .c{stroke-width:1.100;stroke:var(--fine,#a9c7ec);stroke-dasharray:26 5 4 5}.dw .x{stroke-width:1.600;stroke-dasharray:10 6}.dw .d{stroke-width:1;stroke:var(--fine,#a9c7ec)}
+.dw .f{fill:var(--paper)}.dw path.f:not(.o,.m,.t){stroke:none}.dw .none{stroke:none}.dw .tip,.dw .dot{fill:var(--fine,#a9c7ec);stroke:none}.dw text{fill:var(--soft,#c3d8f3);stroke:#1c4b89;stroke-width:4;paint-order:stroke}.dw .name{fill:var(--ink,#f4f8ff);font-size:25px;letter-spacing:.09em}
+.hl{fill:none;stroke:var(--fine,#a9c7ec);stroke-width:.9;opacity:.75}.hd{fill:none;stroke:var(--fine,#a9c7ec);stroke-width:1.600;stroke-linecap:round}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="h45" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M.5 0V9" class="hl"/></pattern>
+<pattern id="h135" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M.5 0V7" class="hl"/></pattern>
+<pattern id="con" width="58" height="46" patternUnits="userSpaceOnUse"><path class="hl" d="M6 9l9-3-2 9zM36 30l10 2-7 7zM41 6l6 5-8 2zM12 31l8-1-3 7z"/><path class="hd" d="M24 14h1.600M30 22h1.600M52 20h1.600M4 24h1.600M27 38h1.600M52 41h1.600M22 4h1.600M8 42h1.600M33 13h1.600M47 26h1.600"/></pattern>
+<pattern id="earth" width="72" height="34" patternUnits="userSpaceOnUse"><path class="hl" d="M2 14 14 2M9 14 21 2M16 14 28 2M38 2l12 12M45 2l12 12M52 2l12 12M20 31l10-10M27 31l10-10M58 21l10 10M65 21l7 7M0 28l3 3"/></pattern>
+<pattern id="water" width="96" height="26" patternUnits="userSpaceOnUse"><path class="hl" d="M4 8h44M60 8h22M20 20h30M66 20h26"/></pattern>
+<pattern id="fuel" width="60" height="22" patternUnits="userSpaceOnUse"><path class="hl" d="M4 6h30M42 6h8M16 17h34"/></pattern>
+<pattern id="brick" width="60" height="36" patternUnits="userSpaceOnUse"><path class="hl" d="M0 .5h60M0 18.500h60M14.500 0v18M44.500 18v18"/></pattern>
+<pattern id="shade" width="2.400" height="2.400" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M.3 0V2.400" fill="none" stroke="var(--fine)" stroke-width=".55"/></pattern>
+</defs></svg>
+<div class="toast" role="status"></div>
+<!-- The five faces of the HUD, here in outline. -->
+<script src="../enemy-territory/faces.js"></script>
+<script>
+"use strict";
+/* ---------- The drafting table: six drawings of our own, one for each map, on 1600 x 1000 ---------- */
+// Lines: o outline, m medium, t thin, c centre line, x hidden edge, d dimension. f hides what is behind it. A number on a drawing is
+// measured from the drawing itself: `mm` is how many millimetres a unit stands for.
+const D = (() => {
+  const r1 = (v) => Math.round(v * 10) / 10, rad = (a) => (a * Math.PI) / 180;
+  const P = (d, c = "o", x = "") => `<path class="${c}" d="${d}"${x}/>`;
+  const L = (x1, y1, x2, y2, c = "o") => P(`M${r1(x1)} ${r1(y1)}L${r1(x2)} ${r1(y2)}`, c);
+  const C = (x, y, r, c = "o") => `<circle class="${c}" cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}"/>`;
+  const G = (t, ...s) => `<g transform="${t}">${s.join("")}</g>`;
+  const T = (x, y, s, a = "middle", c = "") => `<text class="${c}" x="${r1(x)}" y="${r1(y)}" text-anchor="${a}">${s}</text>`;
+  const each = (from, to, step, f) => { let s = ""; for (let v = from; v <= to + 1e-6; v += step) s += f(r1(v)); return s; };
+  /** A box whose lines cross at the corners, as a ruling pen leaves them. */
+  const B = (x, y, w, h, c = "o", k = 5) => `<path class="${c}" d="M${x - k} ${y}h${w + 2 * k}M${x - k} ${y + h}h${w + 2 * k}M${x} ${y - k}v${h + 2 * k}M${x + w} ${y - k}v${h + 2 * k}"/>`;
+  /** A cut face: outline and hatching. */
+  const cut = (d, h = "h45", c = "o") => `<path class="f" d="${d}"/><path class="${c}" d="${d}" style="fill:url(#${h})"/>`;
+  const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
+  const axes = (x, y, r) => L(x - r, y, x + r, y, "c") + L(x, y - r, x, y + r, "c");
+  const tip = (x, y, a) => `<path class="tip" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(a)})" d="M0 0 15-2.600V2.600z"/>`;
+  const say = (n) => Math.round(n / 10) * 10 >= 1000 ? String(Math.round(n / 10) * 10).replace(/(\d)(?=\d{3}$)/, "$1 ") : String(Math.round(n / 5) * 5);
+  /** A dimension from one point to another, `off` units to the side, with the length between them. */
+  function dim(x1, y1, x2, y2, off, mm, words) {
+    if (Math.abs(x2 - x1) < 1 && y2 > y1) return dim(x2, y2, x1, y1, -off, mm, words);
+    const len = Math.hypot(x2 - x1, y2 - y1), a = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, s = Math.sign(off), flip = a > 91 || a < -91;
+    return G(`translate(${r1(x1)} ${r1(y1)}) rotate(${r1(a)})`,
+      L(0, 9 * s, 0, off + 8 * s, "d"), L(len, 9 * s, len, off + 8 * s, "d"), L(0, off, len, off, "d"), tip(0, off, 0), tip(len, off, 180),
+      flip ? G(`translate(${r1(len / 2)} ${off}) rotate(180)`, T(0, -7, words || say(len * mm))) : T(len / 2, off - 7, words || say(len * mm)));
+  }
+  /** An angle between two directions, with its arc. */
+  function arc(x, y, r, a1, a2, words, tr = r + 14) {
+    const at = (a, k = r) => [x + k * Math.cos(rad(a)), y + k * Math.sin(rad(a))], [p, q, m] = [at(a1), at(a2), at((a1 + a2) / 2, tr)];
+    return P(`M${p.map(r1).join(" ")}A${r} ${r} 0 0 ${a2 > a1 ? 1 : 0} ${q.map(r1).join(" ")}`, "d") + tip(...p, a1 + (a2 > a1 ? 90 : -90)) + tip(...q, a2 + (a2 > a1 ? -90 : 90)) + T(m[0], m[1] + 5, words);
+  }
+  /** A part's name on a leader. */
+  const note = (x, y, tx, ty, words, right = x > tx) => `<g class="note">` + P(`M${r1(tx)} ${r1(ty)}L${x} ${y}h${right ? 14 : -14}`, "d") + `<circle class="dot" cx="${tx}" cy="${ty}" r="3.200"/>` + T(x + (right ? 20 : -20), y + 5, words, right ? "start" : "end") + "</g>";
+  /** The ground line with the earth under it. */
+  const ground = (x1, x2, y, h = 34) => `<path class="none" d="${box(x1, y, x2 - x1, h)}" style="fill:url(#earth)"/>` + L(x1 - 8, y, x2 + 8, y);
+  const water = (x1, x2, y, h) => `<path class="none" d="${box(x1, y, x2 - x1, h)}" style="fill:url(#water)"/>` + L(x1, y, x2, y, "m") + P(`M${x1 + 26} ${y - 3}l-9-13h18z`, "t");
+  const wheel = (x, y, r, spokes = 8) => C(x, y, r, "o f") + C(x, y, r * 0.8, "t") + C(x, y, r * 0.26, "m") + C(x, y, r * 0.1, "t") + each(0, 359, 360 / spokes, (a) => L(x + r * 0.26 * Math.cos(rad(a)), y + r * 0.26 * Math.sin(rad(a)), x + r * 0.8 * Math.cos(rad(a)), y + r * 0.8 * Math.sin(rad(a)), "t"));
+  const bolts = (list, r = 4) => list.map(([x, y]) => C(x, y, r, "t")).join("");
+  const title = (x, y, name, under) => `<text class="name" x="${x}" y="${y}">${name}</text>` + L(x, y + 9, x + name.length * 17.200, y + 9, "m") + T(x, y + 30, under, "start");
+
+  /* 1. Oasis: the pump over the well, and the old wall that has to come down */
+  function oasis() {
+    const mm = 12, course = (y, i) => L(720, y, 1330, y, "t") + each(740 + (i % 2) * 34, 1320, 68, (x) => (Math.abs(x - 985) < 120 && y > 380 ? "" : L(x, y, x, y + 34, "t")));
+    const palm = (x, y, k) => G(`translate(${x} ${y}) scale(${k})`, P("M-9 0C-4-70 6-140 26-200M9 0C12-70 20-140 34-198", "m"), each(0, 7, 1, (i) => P(`M${-8 + i * 2.500} ${-i * 24 - 12}q12 6 20-2`, "t")),
+      ["C-10-236-60-226-86-176C-50-206-10-206 30-200", "C-4-262-50-280-100-250C-50-256-6-236 30-200", "C40-262 90-280 128-246C84-250 50-232 30-200", "C70-230 120-220 138-172C104-204 66-204 30-200", "C22-250 40-292 74-304C56-272 44-236 30-200"].map((d) => P(`M30-200${d}`, "m")).join(""));
+    return palm(610, 560, 0.94) + palm(1452, 560, 1.12) +
+      // The wall, with the gate and the part that will be blown out.
+      P("M720 560V250h40v-30h44v30h36v-30h44v30h36v-30h44v30h36v-30h44v30h36v-30h44v30h36v-30h44v30h36v-30h42v30h48V560", "o f") + [250, 284, 318, 352, 386, 420, 454, 488, 522].map(course).join("") +
+      P("M875 560V440a110 110 0 0 1 220 0v120", "o f") + P("M898 560V440a87 87 0 0 1 174 0v120", "m") + each(180, 360, 18, (a) => L(985 + 87 * Math.cos(rad(a)), 440 + 87 * Math.sin(rad(a)), 985 + 110 * Math.cos(rad(a)), 440 + 110 * Math.sin(rad(a)), "t")) +
+      P("M985 560V353", "m") + each(916, 1054, 23, (x) => L(x, 440 - Math.sqrt(Math.max(0, 7569 - (x - 985) ** 2)), x, 560, "t")) + L(898, 470, 1072, 470, "m") + L(898, 482, 1072, 482, "m") +
+      `<path class="none" d="M1146 560l14-52-22-40 34-38-6-46 52-14 38 26 40-10 8 58 26 34-20 44 10 38z" style="fill:url(#h135)"/>` + P("M1146 560l14-52-22-40 34-38-6-46 52-14 38 26 40-10 8 58 26 34-20 44 10 38", "x") +
+      G("translate(1200 560)", P("M-30 0v-46h15v46M-14 0v-46h15v46M2 0v-46h15v46M-34-16h55M-34-34h55", "m f"), P("M-7-46c0-26 34-20 30-44", "m")) +
+      ground(395, 1560, 560) +
+      // The well and its channel under the wall.
+      cut("M118 560h36v330h-36zM330 560h36v176h690v36H330z", "brick") + P("M154 890h176v-40", "o") + cut("M330 850h780v34H330z", "con") + P("M1110 850v-32h42v-32h42v-32h42v-32h42v-32h42v-32h42v-32h42v-26", "o") + water(155, 1108, 806, 42) + `<path class="none" d="${box(155, 848, 174, 42)}" style="fill:url(#water)"/>` +
+      P("M1056 736h30v-32h42v-32h42v-32h42v-32h42v-32h10", "m") +
+      // The pump in section.
+      ground(20, 118, 560) + cut("M184 330h18v196h-18zM280 330h18v196h-18z") + cut("M160 526h164v18H160z", "h135") + cut("M118 544h248v16H118z", "con") + bolts([[172, 520], [312, 520]], 5) +
+      P("M202 420h78M202 442h78M202 431h78", "m") + cut("M202 412h78v38h-78z", "h135") + P("M225 412l16-13 16 13z", "m f") + P("M237 412V206M245 412V206", "m f") + P("M241 206v-24", "m") +
+      P("M206 330c0-26 14-38 35-38s35 12 35 38", "o f") + P("M280 306h22c6 0 10-6 10-14V206", "o") + P("M298 330h26v-124", "o") + C(318, 200, 13, "o f") + C(318, 200, 4, "t") + C(241, 182, 9, "o f") +
+      P("M330 194C286 160 210 158 150 196S70 300 72 350c0 12 14 12 14 0 2-46 16-104 74-140 52-34 124-30 158-4", "o f") +
+      P("M184 352c-40 0-62 6-68 34h22c2-10 14-12 46-12", "o f") + L(127, 392, 127, 474, "t") + L(133, 392, 133, 474, "t") + P("M96 474h72l-9 70h-54z", "o f") + L(98, 490, 166, 490, "t") + P("M96 474c10-34 62-34 72 0", "t") +
+      P("M218 544v232M264 544v232", "o") + P("M210 776h62v72h-62z", "o f") + each(786, 838, 13, (y) => L(218, y, 264, y, "t")) + P("M226 540l15-18 15 18z", "m f") +
+      L(241, 150, 241, 872, "c") + dim(154, 890, 330, 890, 44, mm) + dim(720, 220, 1330, 220, -84, mm) + dim(1330, 220, 1330, 560, -62, mm) + dim(60, 560, 60, 848, -26, mm) + dim(1144, 384, 1326, 384, -200, mm) +
+      note(520, 650, 254, 640, "Suction pipe") + note(1380, 640, 1200, 540, "Charge") + note(620, 690, 470, 830, "Water channel") + title(1150, 905, "OLD WALL AND PUMP", "Section through the well, looking north");
+  }
+
+  /* 2. Battery: a gun over the beach, in its casemate */
+  function battery() {
+    const mm = 10, half = (s) => `M74 ${400 - s * 9}V${400 - s * 27}L92 ${400 - s * 30}L112 ${400 - s * 23}L300 ${400 - s * 29}V${400 - s * 36}L440 ${400 - s * 40}V${400 - s * 48}H640V${400 - s * 13}L560 ${400 - s * 13}L540 ${400 - s * 9}z`;
+    const shell = (x, y) => P(`M${x} ${y}v-46c0-16 6-26 11-32 5 6 11 16 11 32v46z`, "m f") + L(x, y - 12, x + 22, y - 12, "t") + L(x, y - 44, x + 22, y - 44, "t");
+    return `<path class="none" d="M1190 194C1300 208 1400 300 1580 352v76H1190z" style="fill:url(#earth)"/>` + P("M400 194c160-34 540-44 790 0 110 14 210 106 390 158", "o") + `<path class="none" d="M430 192c200-28 520-34 760 2v12H400z" style="fill:url(#earth)"/>` +
+      cut("M392 206H1190V640h-84V300H478L430 270H392z", "con") + cut("M330 640H1190V716H330z", "con") + cut("M690 716h84v190h-84zM1106 716h84v190h-84z", "con") + `<path class="none" d="M1190 428h390v470H1190z" style="fill:url(#earth)"/>` +
+      cut("M1040 470h16v170h-16z", "h135") + C(1048, 560, 5) +
+      // The stairs down behind it.
+      P("M1192 640h50v32h46v32h46v32h46v32h46v32h46v32h60", "o f") + P("M1192 540l342 236", "t") +
+      // The cliff and the sea.
+      P("M330 640l-26 34 10 40-42 46-14 60-34 40-10 46", "o") + `<path class="none" d="M330 640l-26 34 10 40-42 46-14 60-34 40-8 38H690V716H330z" style="fill:url(#earth)"/>` + water(24, 246, 820, 90) +
+      each(0, 1, 1, (i) => G(`translate(${70 + i * 82} 806)`, P("M-34 0 26-58M-26-58 34 0M-2-70V2", "m"), P("M-28 0 32-58M-20-58 40 0", "t"))) +
+      // Mounting, shield and gun.
+      cut("M566 640h178v-20H566z", "h135") + P("M600 620l26-120h58l26 120z", "o f") + P("M626 500l-14 120M684 500l14 120", "t") + C(655, 560, 24, "m") + C(655, 560, 8, "t") + axes(655, 560, 36) +
+      P("M540 452h190v34H540z", "o f") + P("M552 334h150v22H552z", "o f") + L(702, 345, 742, 345, "m") + P("M742 330v30", "m") +
+      cut(half(1)) + cut(half(-1)) + P("M74 391H540M74 409H540", "m") + each(96, 520, 26, (x) => P(`M${x} 391l10 18`, "t")) + P("M640 387h-80v26h80", "m") +
+      P("M604 390h-34c-20 0-34 6-44 10 10 4 24 10 44 10h34z", "o f") + cut("M640 352h62v96h-62z", "h135") + P("M702 372h16v56h-16M718 400h26M744 384v32", "o") + C(655, 400, 40, "x") +
+      cut("M500 296c-22 60-22 150 4 214l16-6c-22-60-22-144-4-202z", "h135") + P("M700 486c40 0 60 30 60 60v74", "m") + P("M744 546h36", "o") +
+      // The hoist and what waits below.
+      P("M850 640V716M916 640V716", "o f") + P("M850 640h66M850 716h66", "x") + P("M883 308v492", "t") + C(883, 300, 14, "o f") + P("M862 800h42v10h-42z", "o f") + shell(872, 798) +
+      L(774, 906, 1106, 906) + cut("M690 906H1190V950H690z", "con") + each(0, 6, 1, (i) => shell(940 + i * 23, 906)) + P("M932 850h166M932 906v-90M1098 906v-90", "t") + P("M784 906v-64h52v64M784 874h52", "m") + P("M1000 206v-66M1022 206v-66M990 140h42M994 128h34l-6 12h-22z", "o f") + P("M1000 206v94M1022 206v94", "x") +
+      P("M812 300v34M800 334h24l8 18h-40z", "m") +
+      // How far it swings.
+      L(24, 400, 900, 400, "c") + L(655, 400, 90, 206, "c") + L(655, 400, 70, 514, "c") + arc(655, 400, 520, 180, 198.900, "18°", 500) + arc(655, 400, 478, 180, 169, "11°", 456) +
+      dim(44, 400, 44, 820, -22, mm) + dim(1190, 206, 1190, 300, -112, mm) + dim(392, 186, 1190, 186, -66, mm) + dim(774, 906, 1106, 906, 76, mm) +
+      note(1330, 460, 1148, 420, "Reinforced concrete") + note(960, 500, 726, 430, "Breech") + note(980, 610, 890, 660, "Shell hoist") + note(1360, 850, 1000, 860, "Magazine") + title(1250, 118, "COAST BATTERY", "Section through the casemate");
+  }
+
+  /* 3. Gold Rush: the door of the strongroom */
+  function goldrush() {
+    const mm = 6, X = 372, Y = 452, on = (a, r) => [X + r * Math.cos(rad(a)), Y + r * Math.sin(rad(a))];
+    const bar = (x, y) => P(`M${x} ${y}l10-20h44l10 20z`, "m f") + P(`M${x + 64} ${y}l12-12-9-18-13 10`, "t f");
+    return `<path class="none" d="M40 150H712V760H40zM${X - 292} ${Y}a292 292 0 1 0 584 0 292 292 0 1 0-584 0z" fill-rule="evenodd" style="fill:url(#brick)"/>` + B(40, 150, 672, 610, "o", 12) +
+      C(X, Y, 292) + C(X, Y, 280, "t") + C(X, Y, 246) + C(X, Y, 206, "m") + C(X, Y, 198, "t") + each(15, 345, 30, (a) => { const [x, y] = on(a, 263); return C(x, y, 7, "t") + C(x, y, 2.5, "t"); }) +
+      each(0, 330, 30, (a) => G(`translate(${X} ${Y}) rotate(${a})`, P("M150-15h122v30H150z", "o f"), L(150, -8, 262, -8, "t"), P("M214-22h22v44h-22z", "m f"))) + C(X, Y, 150, "m") + C(X, Y, 142, "t") +
+      each(18, 306, 72, (a) => G(`translate(${X} ${Y}) rotate(${a})`, P("M30-8h84v16H30z", "o f"), P("M126-10h28a10 10 0 0 1 0 20h-28z", "o f"))) + C(X, Y, 126, "o") + C(X, Y, 110, "o") + C(X, Y, 40, "o f") + C(X, Y, 26, "m") + C(X, Y, 8, "t") + each(0, 300, 60, (a) => { const [x, y] = on(a, 33); return C(x, y, 3, "t"); }) +
+      P("M66 330h46v-24H66zM66 356h52v-14H66zM66 380h46v-24H66zM66 548h46v-24H66zM66 574h52v-14H66zM66 598h46v-24H66z", "o f") + axes(X, Y, 330) +
+      // Section A-A.
+      L(X, 96, X, 136, "o") + tip(X - 34, 116, 0) + L(X - 34, 116, X, 116, "d") + T(X - 48, 122, "A", "middle", "name") + L(X, 784, X, 824, "o") + tip(X - 34, 804, 0) + L(X - 34, 804, X, 804, "d") + T(X - 48, 811, "A", "middle", "name") +
+      cut("M880 150h180v28l-22 22H904l-24-24zM880 760h180v-34l-22-16H904l-24 24z", "con") + cut("M904 172h104v24h26v512h-26v24H904l-12-14V186z", "h45") + P("M892 206h114M892 698h114", "t") + cut("M918 300h64v304h-64z", "h135") +
+      cut("M940 146h26v154h-26zM940 604h26v154h-26z", "h135") + P("M892 436H812v32h80M812 424v56h-14v-56z", "o f") + P("M798 330h-18v244h18z", "o f") + L(780, 346, 798, 346, "t") + L(780, 558, 798, 558, "t") + C(789, 318, 11, "o f") + C(789, 586, 11, "o f") + L(762, 452, 1090, 452, "c") +
+      // What it keeps.
+      P("M1060 178h470v548h-470", "o") + cut("M1530 150h34v610h-34z", "con") + cut("M1060 726h504v34h-504z", "con") + cut("M1060 144h504v34h-504z", "con") + [330, 480, 630].map((y) => P(`M1130 ${y}h372M1130 ${y + 10}h372`, "o") + L(1130, y, 1130, y + 96, "m") + L(1502, y, 1502, y + 96, "m") + L(1316, y + 10, 1316, y + 96, "t")).join("") +
+      [[1140, 330], [1208, 330], [1174, 309], [1340, 330], [1408, 330], [1374, 309], [1140, 480], [1208, 480], [1276, 480], [1174, 459], [1242, 459], [1208, 438], [1400, 480], [1140, 630], [1208, 630], [1174, 609], [1350, 630], [1418, 630], [1384, 609]].map(([x, y]) => bar(x, y)).join("") + P("M1160 726v-52h120v52zM1160 690h120M1300 726v-52h120v52zM1300 690h120", "o f") + P("M1200 700h40v14h-40zM1340 700h40v14h-40z", "t") +
+      dim(X - 246, Y + 60, X + 246, Y + 60, 345, mm) + dim(892, 760, 1034, 760, 36, mm) + dim(1060, 144, 1530, 144, -34, mm) + dim(880, 196, 880, 708, 150, mm) + note(690, 900, 562, 562, "Bolts, 12 in all") + note(1110, 250, 1000, 264, "Door plug") + title(960, 868, "STRONGROOM DOOR", "Front, and section A–A");
+  }
+
+  /* 4. Radar: the dish and its cabin */
+  function radar() {
+    const mm = 15, f = 176, H = 250, curve = (k = 0, h = H) => { let d = ""; for (let y = -h; y <= h; y += 25) d += `${d ? "L" : "M"}${r1((-y * y) / (4 * f) + k)} ${y}`; return d; };
+    const dish = G("translate(424 420) rotate(12)", [-210, -140, -70, 70, 140, 210].map((y) => L(-430, y, (-y * y) / (4 * f), y, "c") + L((-y * y) / (4 * f), y, -f, 0, "d") + tip((-y * y) / (4 * f) - 60, y, 180)).join(""), L(-450, 0, 150, 0, "c"),
+      P(`${curve(0)}L${r1((-H * H) / (4 * f) + 16)} ${H}${curve(16).replace("M", "L").split("L").slice(1).reverse().map((q) => `L${q}`).join("")}z`, "o f"), each(-225, 225, 25, (y) => L((-y * y) / (4 * f), y, (-y * y) / (4 * f) + 16, y, "t")),
+      P(`M${r1((-H * H) / (4 * f) + 16)} ${-H}L64-70V70L${r1((-H * H) / (4 * f) + 16)} ${H}`, "o"), [-200, -150, -100, -50, 50, 100, 150, 200].map((y) => { const s = Math.sign(y), k = (Math.abs(y) - 70) / 180, bx = 64 + k * ((-H * H) / (4 * f) + 16 - 64), x = (-y * y) / (4 * f) + 16; return Math.abs(y) < 70 ? L(x, y, 64, y, "m") : L(x, y, bx, y, "m") + L(x, y, 64 + (Math.max(0, Math.abs(y) - 50 - 70) / 180) * ((-H * H) / (4 * f) + 16 - 64), s * Math.max(70, Math.abs(y) - 50), "t"); }).join(""),
+      P("M16-10H64M16 10H64", "m"), P("M64-70h26v140H64z", "o f"), P(`M0-4H${-f + 14}M0 4H${-f + 14}`, "m"), L(-52, -190, -f, -8, "m"), L(-52, 190, -f, 8, "m"), P(`M${-f + 14}-16h-20l-14 8v16l14 8h20z`, "o f"), C(-f, 0, 4, "dot"));
+    const wave = (r) => P(`M${r1(424 + r * Math.cos(rad(184)))} ${r1(420 + r * Math.sin(rad(184)))}A${r} ${r} 0 0 1 ${r1(424 + r * Math.cos(rad(200)))} ${r1(420 + r * Math.sin(rad(200)))}`, "t");
+    const post = (x1, x2, y1, y2, n) => { let s = L(x1, y1, x1 - 26, y2) + L(x2, y1, x2 + 26, y2); for (let i = 0; i <= n; i++) { const a = i / n, b = (i + 1) / n, y = y1 + (y2 - y1) * a, z = y1 + (y2 - y1) * b, w = 26; s += L(x1 - w * a, y, x2 + w * a, y, "m"); if (i < n) s += L(x1 - w * a, y, x2 + w * b, z, "t") + L(x2 + w * a, y, x1 - w * b, z, "t"); } return s; };
+    return dish + P("M500 440l70-6v-26l-74-10z", "o f") + P("M520 420h130v26H520z", "o f") + C(540, 432, 34, "o f") + C(540, 432, 20, "m") + C(540, 432, 6, "t") + axes(540, 432, 50) + P("M508 466h64l22 78H486z", "o f") + P("M524 466l-12 78M556 466l12 78", "t") + P("M590 440h96v64h-96z", "o f") + each(604, 676, 12, (x) => L(x, 440, x, 504, "t")) +
+      cut("M446 544h190v18H446z", "h135") + P("M464 562h154v16H464z", "o f") + each(472, 610, 11.5, (x) => L(x, 562, x, 578, "t")) + post(480, 602, 578, 850, 5) + cut("M410 850h262v50H410z", "con") + ground(40, 409, 900) + ground(673, 850, 900) +
+      // The cabin in section.
+      cut("M850 560h560v26H850z", "h45") + P("M832 560l30-34h536l30 34z", "o f") + each(880, 1390, 34, (x) => L(x, 526, x - 6, 560, "t")) + cut("M850 586h24v314h-24zM1386 586h24v120h-24zM1386 868h24v32h-24z", "h135") + cut("M850 900h560v34H850z", "con") + P("M1386 706v162M1410 706v162", "m") + P("M1410 868c60-10 110-50 128-108", "x") + L(1410, 706, 1410, 868) + ground(1411, 1560, 900) +
+      P("M900 900V640h150v260M900 760h150M900 846h150", "o") + C(975, 700, 44, "o") + C(975, 700, 36, "t") + C(975, 700, 20, "t") + axes(975, 700, 40) + L(975, 700, 1003, 676, "m") + bolts([[918, 658], [1032, 658], [918, 742], [1032, 742]], 4) + each(918, 1032, 19, (x) => C(x, 790, 6, "m") + L(x, 790, x + 3, 785, "t")) + each(912, 1038, 21, (x) => P(`M${x} 812h12v18h-12z`, "t")) + each(860, 890, 8, (y) => L(916, y, 1034, y, "t")) +
+      P("M1050 806h120v14h-120M1160 820v80M1174 806v14h-14", "o") + P("M1096 900v-40h66M1100 860c0-16 6-24 20-24h30", "m") + G("translate(1210 900)", P("M-30 0l12-52M30 0 18-52M0 0v-52M-26-52h52v-12h-52zM22-64l8-78h10l-8 78", "o")) + P("M1086 806v-22h44v22M1094 784l6-14h16l6 14", "m") + P("M1240 586v36M1222 622h36l12 22h-60z", "m") + P("M1290 700h70v44h-70zM1290 722h70M1325 700v44", "t") +
+      P("M672 870c60 0 60 60 120 60h60c30 0 48-20 48-60", "x") + P("M1330 526v-150M1340 526v-150M1335 376v-60M1300 340h70M1310 360h50", "m") +
+      [330, 352, 374].map(wave).join("") + arc(424, 420, 352, 180, 192, "12°", 378) + L(18, 420, 540, 420, "c") + dim(410, 900, 672, 900, 62, mm) + dim(850, 934, 1410, 934, 32, mm) + dim(700, 432, 700, 900, -56, mm) + note(640, 250, 418, 236, "Reflector") + note(200, 560, 256, 402, "Feed", false) + note(1130, 460, 1100, 536, "Cabin roof") + note(740, 600, 620, 554, "Turntable") + title(1060, 260, "RADAR POST", "Side view, the cabin in section");
+  }
+
+  /* 5. Railgun: the gun on its railway carriage */
+  function railgun() {
+    const mm = 16, half = (s) => `M-900 ${s * -17}V${s * -46}L-884 ${s * -52}H-858L-840 ${s * -38}L-560 ${s * -46}V${s * -58}H-320V${s * -70}H-60V${s * -86}H150V${s * -30}H-96L-112 ${s * -17}z`;
+    const liner = (s) => `M-900 ${s * -17}V${s * -28}L-112 ${s * -32}V${s * -17}z`;
+    const barrel = G("translate(930 588) rotate(23)", P("M-300 86H170v34H-270z", "o f"), P("M-262 98H150M-262 108H150", "t"), P("M-250-128H70v34H-250z", "o f"), P("M-240-118H60v14H-240z", "t"), P("M70-117h58v60M70-105h46v48", "o"),
+      cut(half(1)), cut(half(-1)), cut(liner(1), "h135", "m"), cut(liner(-1), "h135", "m"), each(-890, -130, 38, (x) => P(`M${x}-17l16 34`, "t")), P("M-900-17V17", "o"),
+      P("M-96-30h62v60h-62c-34-2-60-16-74-30 14-14 40-28 74-30z", "o f"), L(-44, -30, -44, 30, "t"), L(-54, -30, -54, 30, "t"), P("M-30-26H132v52H-30z", "m f"), each(0, 120, 30, (x) => L(x, -26, x, 26, "t")), cut("M150-86h40v172h-40z", "h135"), P("M190-52h34v104h-34zM224-30h26v60h-26z", "o f"), P("M250 0h30M280-22v44", "o"), L(-950, 0, 330, 0, "c"), C(0, 0, 44, "x"),
+      dim(-900, -52, 150, -52, -96, mm), dim(-900, -17, -900, 17, 34, mm, " "));
+    const bogie = (x) => [-135, -45, 45, 135].map((k) => wheel(x + k, 846, 34)).join("") + P(`M${x - 178} 806h356l-14 22h-60l-14 16h-50l-14-16h-52l-14 16h-50l-14-16h-60z`, "o f") + [-90, 90].map((k) => P(`M${x + k - 52} 800q52-20 104 0M${x + k - 42} 793q42-16 84 0M${x + k - 30} 787q30-12 60 0`, "t")).join("") + [-135, -45, 45, 135].map((k) => P(`M${x + k - 12} 830h24v26h-24z`, "m f") + C(x + k, 846, 6, "t")).join("") + P(`M${x - 46} 784h92l14 22h-120z`, "o f") + C(x, 795, 6, "t");
+    return P("M812 700L894 566a44 44 0 0 1 74 0L1052 700z", "o f") + barrel + P("M948 548a44 44 0 0 1 20 18L1052 700H930V632", "m") + C(930, 588, 26, "m") + C(930, 588, 9, "t") + axes(930, 588, 60) +
+      P("M862 712A146 146 0 0 0 1010 710", "m") + [62, 69, 76, 83, 90, 97, 104, 111, 118].map((a) => L(930 + 140 * Math.cos(rad(a)), 588 + 140 * Math.sin(rad(a)), 930 + 152 * Math.cos(rad(a)), 588 + 152 * Math.sin(rad(a)), "m")).join("") +
+      // The carriage.
+      P("M470 700H1500l18 22v26h-64l-70 36H1140l-60 26H810l-60-26H580l-70-36h-54v-26z", "o f") + P("M470 712H1506M470 742H1500", "t") + each(520, 1470, 50, (x) => L(x, 712, x, x < 580 || x > 1390 ? 746 : x < 750 || x > 1140 ? 780 : 800, "t")) + each(845, 1045, 50, (x) => C(x, 774, 13, "m")) + [545, 645, 745, 1195, 1295, 1395].map((x) => C(x, 762, 9, "m")).join("") + P("M456 716h-20v-14h-10v44h10v-14h20M1518 726h20v-14h10v44h-10v-14h-20", "o f") +
+      bogie(660) + bogie(1300) + L(1300, 640, 1300, 884, "c") + L(660, 640, 660, 884, "c") +
+      L(380, 880, 1580, 880) + L(380, 890, 1580, 890, "m") + each(396, 1560, 46, (x) => P(`M${x} 890h28v14h-28z`, "m")) + `<path class="none" d="M360 904H1590l-26 34H386z" style="fill:url(#earth)"/>` +
+      // The crane, the next shell and the crew's rail.
+      P("M1408 700V452M1424 700V452M1400 452h32M1416 452L1236 408M1424 466L1240 420M1416 440l-90-14", "o") + each(480, 680, 40, (y) => P(`M1408 ${y}l16 20-16 20`, "t")) + C(1240, 414, 13, "o f") + C(1240, 414, 4, "t") + L(1240, 427, 1240, 500, "m") + P("M1240 500a10 10 0 1 0 10 10", "m") + P("M1196 530h88M1206 530v14M1274 530v14", "o") + P("M1294 548h-86c-40 4-62 18-76 28 14 10 36 24 76 28h86z", "o f") + L(1280, 548, 1280, 604, "t") + L(1268, 548, 1268, 604, "t") + L(1118, 576, 1310, 576, "c") +
+      P("M1450 700v-54M1500 700v-54M1440 646h72M1440 672h72M1100 700v-54M1160 700v-54M1092 646h100M1100 672h84M1192 646v54", "m") + P("M1330 700v-34h44v34M1340 666v-12h24v12", "m") +
+      L(150, 588, 930, 588, "c") + arc(930, 588, 736, 180, 203, "23°", 712) + dim(426, 890, 1548, 890, 60, mm) + dim(1550, 408, 1550, 880, -20, mm) +
+      // Detail A.
+      `<g class="aside">` + C(1262, 184, 132, "m") + G("translate(1262 184)", cut("M80-46H-4C-50-42-84-20-104 0-84 20-50 42-4 46H80V24H0C-24 22-40 10-48 0-40-10-24-22 0-24H80z", "h45"), P("M80-24H0C-24-22-40-10-48 0-40 10-24 22 0 24H80", "m"), P("M80-46h12v92H80z", "o f"), P("M-104 0h-14v-7h8M-118 0v7h8", "m"), L(-126, 0, 118, 0, "c"), L(40, -46, 40, 46, "t"), L(50, -46, 50, 46, "t"), dim(-104, 60, 92, 60, 24, 6)) + title(1420, 130, "DETAIL A", "The shell") + L(1330, 296, 1300, 540, "d") + "</g>" +
+      note(560, 470, 690, 440, "Built-up barrel", false) + note(1010, 430, 912, 482, "Recoil cylinder") + title(420, 160, "RAILWAY GUN", "Barrel in section, the shell in its chamber");
+  }
+
+  /* 6. Fuel Dump: the tank, the pipe and the bridge the column needs */
+  function fueldump() {
+    const mm = 14, top = (x) => 262 - Math.sqrt(Math.max(0, 620 ** 2 - (x - 325) ** 2)) + 566, Y1 = 330, Y2 = 470, x0 = 800, w = 92, n = 8;
+    let truss = ""; for (let i = 0; i <= n; i++) { const x = x0 + i * w; if (i > 0 && i < n) truss += P(`M${x - 5} ${Y1}V${Y2}M${x + 5} ${Y1}V${Y2}`, "m"); if (i < n) { const up = i < n / 2, a = up ? [x, Y2, x + w, Y1] : [x, Y1, x + w, Y2]; truss += L(a[0] - 4, a[1], a[2] - 4, a[3], "o") + L(a[0] + 5, a[1], a[2] + 5, a[3], "m"); if (i > 0 && i < n - 1) truss += L(x, up ? Y1 : Y2, x + w, up ? Y2 : Y1, "t"); } }
+    const plates = each(0, n, 1, (i) => P(`M${x0 + i * w - 20} ${Y2 - 22}h40l6 26h-52z`, "m f") + bolts([[x0 + i * w - 10, Y2 - 9], [x0 + i * w + 10, Y2 - 9], [x0 + i * w, Y2 - 9]], 2.5) + (i > 0 && i < n ? P(`M${x0 + i * w - 24} ${Y1 - 4}h48l-8 24h-32z`, "m f") + bolts([[x0 + i * w - 9, Y1 + 7], [x0 + i * w + 9, Y1 + 7]], 2.5) : ""));
+    return P(`M90 ${r1(top(90))}Q325 150 560 ${r1(top(560))}`, "o") + P(`M104 262Q325 166 546 262`, "t") + cut(`M90 248h14v390H90z`, "h45") + P("M546 248h14v390h-14z", "o") + P("M90 638h470v-14H90z", "o") + `<path class="none" d="M104 360h221v264H104z" style="fill:url(#fuel)"/>` + L(104, 360, 325, 360, "m") + P("M140 357l-9-13h18z", "t") + L(325, 190, 325, 700, "c") +
+      each(300, 600, 54, (y) => L(325, y, 546, y, "t")) + each(0, 5, 1, (i) => each(360 + (i % 2) * 36, 540, 72, (x) => L(x, 300 + i * 54, x, 354 + i * 54, "t"))) + P("M325 246H546", "t") + P("M480 246v392M500 246v392", "m f") + each(262, 630, 14, (y) => L(480, y, 500, y, "t")) + P("M476 240c0-26 0-34 16-34h24M504 240c0-14 2-18 12-18", "m") +
+      P("M300 202v-34h50v34M292 168h66l-10-14h-46z", "o f") + C(325, 186, 7, "t") + P("M160 238v-22M160 216h40v14M160 224h40", "m") + P("M130 602l70-70M138 610l70-70M204 536a10 10 0 1 0 8 8", "o") + C(206, 528, 13, "o f") + P("M130 602v36M142 606v32", "m") +
+      cut("M66 638h518v44H66z", "con") + ground(20, 66, 682) + ground(585, 780, 682) + P("M40 682V560H66M40 560V540M66 682V560", "x") +
+      // The pipe and its valve.
+      P("M560 580h70M560 604h70M654 580h62v102M654 604h38v78", "o") + P("M630 572h24v40h-24z", "o f") + P("M634 572l8-26M650 572l-8-26M642 546v-20M618 526h48", "o") + C(642, 526, 4, "t") + P("M560 572h10v40h-10zM612 572h8v40h-8z", "o f") +
+      // The bridge, the banks and the river.
+      `<path class="none" d="M740 492h58v250l-36 60-22 100H740zM1540 492h40v410h-48l-10-90-20-60V492z" style="fill:url(#earth)"/>` + cut("M762 500h62v260h30v40H740v-300z", "con") + cut("M1512 500h50v300h-86v-40h36z", "con") + P("M854 800l40 60 30 40h500l22-44 30-56", "o") + `<path class="none" d="M854 800l40 60 30 40h500l22-44 30-56v130H854z" style="fill:url(#earth)"/>` +
+      truss + P(`M${x0 + w - 24} ${Y1 - 6}H${x0 + (n - 1) * w + 24}M${x0 + w - 24} ${Y1 + 6}H${x0 + (n - 1) * w + 24}`, "o") + P(`M${x0 - 20} ${Y2 - 6}H${x0 + n * w + 20}M${x0 - 20} ${Y2 + 6}H${x0 + n * w + 20}`, "o") + plates + P(`M${x0 - 60} ${Y2 + 14}H1580v12H${x0 - 60}z`, "o f") + each(x0 - 40, 1570, 23, (x) => L(x, Y2 + 14, x, Y2 + 26, "t")) + P(`M${x0 - 12} ${Y2 + 26}h24v-12h-24zM${x0 + n * w - 12} ${Y2 + 26}h24v-12h-24z`, "m") +
+      cut("M1130 510h76v330h26v50h-128v-50h26z", "con") + P("M1118 496h100v16h-100z", "o f") + `<path class="none" d="M858 720h270v160H924l-30-20-40-60zM1208 720h270v80l-30 56-22 44h-190z" style="fill:url(#water)"/>` + L(826, 720, 1128, 720, "m") + L(1208, 720, 1510, 720, "m") + P("M900 717l-9-13h18z", "t") + P("M1236 640c14-8 14-8 28 0s14 8 28 0M960 650c14-8 14-8 28 0s14 8 28 0", "t") +
+      P("M1108 560h20v40h-20zM1108 572h20M1108 588h20M1118 560c-14-26 10-40-10-62", "m") +
+      // The column that waits for it.
+      G(`translate(${x0 + 330} ${Y2 + 14})`, P("M-104-10a18 18 0 0 1 0-36H84a18 18 0 0 1 0 36z", "o f"), each(-96, 78, 29, (x) => C(x, -26, 12, "m") + C(x, -26, 3, "t")), P("M-120-46H98l14-14-30-22H-92l-32 22z", "o f"), P("M-54-82l12-40H34l18 40z", "o f"), P("M-20-122v-12h30v12", "m"), P("M-44-108h-112v-10h112M-156-122h-18v18h18z", "o f"), L(-80, -64, 82, -64, "t")) +
+      dim(104, 638, 546, 638, 82, mm) + dim(90, 248, 90, 638, 44, mm) + dim(x0, Y2, x0 + n * w, Y2, -196, mm) + dim(1512, Y1, 1512, Y2, -56, mm) + note(400, 420, 230, 420, "Fuel") + note(676, 430, 646, 520, "Main valve") + note(1290, 610, 1204, 600, "Pier") + note(1010, 610, 1116, 580, "Charge", false) + title(1130, 120, "FUEL TANK AND BRIDGE", "Tank half in section, the bridge from the side");
+  }
+
+  // Crops for the picture beside the picked server (mini), the map's card, the loading screen (wide) and, where the usual one hides too
+  // much, the site; and where the leader from the
+  // list may end (at): the last one that is in sight.
+  return {
+    oasis: { art: oasis(), mini: "690 190 670 400", card: "500 186 1100 386", at: [[241, 182], [633, 402]], wide: "0 90 1600 1040" },
+    battery: { art: battery(), mini: "50 190 900 540", card: "30 110 1500 850", at: [[300, 372], [512, 330]], wide: "0 60 1600 1160" },
+    goldrush: { art: goldrush(), mini: "30 138 694 634", card: "20 130 1560 650", at: [[262, 392], [598, 452]], wide: "0 70 1600 1040" },
+    radar: { art: radar(), site: "64 -42 1660 1037.5", mini: "190 140 520 440", card: "30 130 1410 820", at: [[262, 384], [600, 553]], wide: "0 90 1600 1040" },
+    railgun: { art: railgun(), mini: "60 170 1530 780", card: "60 170 1530 780", at: [[300, 316], [620, 470]], wide: "60 40 1530 960" },
+    fueldump: { art: fueldump(), mini: "770 300 800 540", card: "20 130 1570 800", at: [[250, 420], [642, 592]], wide: "0 80 1600 1040" },
+  };
+})();
+
+/* ---------- What the site knows: one mode, six maps, sample servers ---------- */
+const HOST = "browser-enemy-territory.win", GAME = "Enemy Territory", ART = "../browser-sites/badge/n1-dark.svg";
+const MAPS = {
+  oasis: ["Oasis", "Breach the old wall and blow up both guns behind it."],
+  battery: ["Battery", "Land on the beach and wreck the coast guns’ controls."],
+  goldrush: ["Gold Rush", "Take the tank to the bank and drive off with the gold."],
+  radar: ["Radar", "Break into the base and carry off its radar parts."],
+  railgun: ["Railgun", "Bring up the shells and fire the railway gun."],
+  fueldump: ["Fuel Dump", "Get the tank over the river and blow up the fuel."],
+};
+const CREW = [["soldier", "Soldier", "Carries the heavy weapons."], ["medic", "Medic", "Heals, and gets the fallen back on their feet."], ["engineer", "Engineer", "Builds, lays mines, and plants the charge that wins the match."], ["fieldops", "Field ops", "Hands out ammunition and calls in the shells."], ["covertops", "Covert ops", "Scouts ahead, dressed as the enemy."]];
+const FIRST = [["The Long Fuse", "railgun", 26, 32, 38], ["Full House at the Bank", "goldrush", 24, 24, 31], ["Pliers and Tea", "oasis", 21, 24, 44], ["Wet Boots", "battery", 19, 32, 52], ["Spare Parts Department", "radar", 14, 20, 29], ["Mind the Bridge", "fueldump", 11, 24, 61], ["Friends of the Engineer", "goldrush", 9, 16, 47, 1], ["Second Try at the Wall", "oasis", 6, 12, 73], ["Quiet Sunday", "radar", 0, 24, 36]];
+/** A hundred sample servers, the same on every visit. */
+function crowd() {
+  let seed = 11;
+  const roll = (k) => (seed = (seed * 48271) % 2147483647) % k, one = (list) => list[roll(list.length)];
+  const A = ["Midnight", "Rusty", "Left-handed", "Sunday", "Lucky", "Northern", "Borrowed", "Dial-up", "Coffee Break", "Garage", "Fourth Floor", "Granddad’s", "Second Shift", "Paper Hat", "Patient", "Back Row", "Slightly Late", "Lost Property"], Z = ["Engineers", "Fuse Box", "Toolshed", "Sappers", "Bridge Club", "Wrench Works", "Dugout", "Field Kitchen", "Blueprint Room", "Locksmiths", "Sandbags", "Night Watch"];
+  const list = FIRST.map(([name, map, p, s, ping, locked]) => ({ name, map, p, s, ping, locked })), used = new Set();
+  while (list.length < 100) {
+    const name = `${one(A)} ${one(Z)}`;
+    if (used.has(name)) continue;
+    used.add(name);
+    const s = one([12, 12, 16, 20, 24, 24, 32]);
+    list.push({ name, map: one(Object.keys(MAPS)), s, p: roll(4) === 0 ? 0 : roll(26) === 0 ? s : roll(Math.min(s, 25)), ping: 14 + roll(60) + roll(90), locked: roll(16) === 0 });
+  }
+  return list;
+}
+
+/* ---------- Pieces of the page ---------- */
+const $ = (s, from = document) => from.querySelector(s), $$ = (s, from = document) => [...from.querySelectorAll(s)];
+const MARK = `<svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 1h34v34H1z" fill="var(--deep)" stroke="var(--ink)" stroke-width="2"/><path d="M6 1v4M12 1v3M18 1v4M24 1v3M30 1v4M1 6h4M1 12h3M1 18h4M1 24h3M1 30h4" stroke="var(--fine)"/><path transform="translate(4.500 4.500) rotate(45 14.500 14.500) translate(2.200 1.300) scale(1.020)" fill="var(--ink)" fill-rule="evenodd" d="M9.600-1.400v5.200L12 5.300l2.400-1.500v-5.200a6 6 0 0 1 .4 11.200v12a2.800 2.800 0 0 1-5.600 0v-12a6 6 0 0 1 .4-11.200zM10.800 21.700a1.200 1.200 0 1 0 2.400 0 1.200 1.200 0 1 0-2.400 0z"/></svg>`;
+// The other sites, with their own marks (packages/theme/src/gameMarks.ts).
+const OTHERS = [
+  ["Counter-Strike", "browser-cstrike.win", `<rect x="1" y="1" width="30" height="30" rx="3" fill="#e8b64c"/><g fill="none" stroke="#1d1a10" stroke-width="2.600"><circle cx="16" cy="16" r="7.500"/><path d="M16 4.500v7M16 20.500v7M4.500 16h7M20.500 16h7"/></g>`],
+  ["Quake", "browser-quake.win", `<path d="M28 4c-7-1-12 1-16 6l-2 3-5 1-3 5 6 0 5 5 0 6 5-3 1-5 3-2c5-4 7-9 6-16z" fill="#ff5a2c"/><circle cx="20.500" cy="11.500" r="2.800" fill="#1c0502"/><path d="M8 22c-3 0-5 3-5 7 4 0 7-2 7-5z" fill="#ffc24a"/>`],
+  ["Half-Life", "browser-halflife.win", `<path d="M5 1h22l4 4v22l-4 4H5l-4-4V5z" fill="#ff9d1c"/><path d="M8 26 20.500 9.500c1.600-2.200 4.600-1.200 4.200 1.400l-.4 2.600M8 26l-1.400-2.600M8 26l2.900.3" fill="none" stroke="#1d1000" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>`],
+  ["Day of Defeat", "browser-dayofdefeat.win", `<path d="M4 19C4 10 9 5 16 5s12 5 12 14l3 2.500v2.500H1v-2.500z" fill="#a9b06a"/><path d="M7 24c1 5 5 6.500 9 6.500s8-1.500 9-6.500" fill="none" stroke="#a9b06a" stroke-width="2.400"/>`],
+];
+const LOCK = `<svg viewBox="0 0 14 14" role="img" aria-label="Needs a password"><path d="M2 6.200h10v7H2zM4.300 6V4a2.700 2.700 0 0 1 5.400 0v2" fill="none" stroke="currentColor" stroke-width="1.500"/></svg>`;
+const drawing = (map, box = "0 0 1600 1000", fit = "xMinYMin slice", cls = "") => `<svg class="dw ${cls}" viewBox="${box}" preserveAspectRatio="${fit}" aria-hidden="true">${D[map].art}</svg>`;
+/** A small picture of a drawing: only what is inside the crop. */
+const mini = (map, box = D[map].mini) => { const [x, y, w, h] = box.split(" "); return `<span class="mini"><svg class="dw" viewBox="${box}" aria-hidden="true"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${box}" overflow="hidden">${D[map].art}</svg></svg></span>`; };
+const strip = (c, list) => `<span class="${c}">${list.map((x) => `<i>${x}</i>`).join("")}</span>`;
+/** The drawings start under the heading, not behind it. */
+const SHIFT = "-30 -42 1660 1037.5";
+const ZONES = `<div class="zones" aria-hidden="true">${strip("n", [1, 2, 3, 4, 5, 6, 7, 8])}${strip("s", [1, 2, 3, 4, 5, 6, 7, 8])}${strip("w", ["A", "B", "C", "D"])}${strip("e", ["A", "B", "C", "D"])}</div>`;
+const guide = (words) => `<span class="guide">${words}</span>`;
+const id = () => `<div class="id"><button class="sites" aria-expanded="false" aria-haspopup="true" aria-controls="others" aria-label="Other games’ sites">${MARK}</button><a href="#" data-to="top">${HOST}</a><nav class="others" id="others" aria-label="Other games" hidden>${OTHERS.map(([name, host, mark]) => `<a href="#" data-out="${host}"><svg viewBox="0 0 32 32" aria-hidden="true">${mark}</svg><span>${name}<small>${host}</small></span></a>`).join("")}</nav></div>`;
+const isFull = (x) => x.p >= x.s, places = (x) => `${x.p} of ${x.s}`, nameOf = (x) => MAPS[x.map][0];
+const cells = (x) => `<div class="cell map"><small>Map</small><b>${nameOf(x)}</b></div><div class="cell"><small>Players</small><b class="num">${places(x)}</b></div><div class="cell pg"><small>Ping</small><b class="num">${x.ping} ms</b></div>`;
+const who = (x) => `<div class="who"><small>${x.locked ? "Server, needs a password" : "Server"}</small><b>${x.name}</b><span class="num">${nameOf(x)}, ${places(x)}, ${x.ping} ms</span></div>`;
+
+/* ---------- The list ---------- */
+const COLUMNS = [["name", "Server", 1], ["map", "Map", 1], ["players", "Players", -1], ["ping", "Ping", 1]];
+const VALUE = { name: (x) => x.name.toLowerCase(), map: nameOf, players: (x) => x.p, ping: (x) => x.ping };
+const FRESH = { map: "all", q: "", free: false, busy: false };
+let all = [], view = { ...FRESH, by: "players", dir: -1 }, chosen, screen = "site";
+const shown = () => all.filter((x) => (view.map === "all" || x.map === view.map) && (!view.free || !isFull(x)) && (!view.busy || x.p > 0) && view.q.toLowerCase().split(/\s+/).every((w) => `${x.name} ${nameOf(x)}`.toLowerCase().includes(w)))
+  .sort((a, b) => { const u = VALUE[view.by](a), v = VALUE[view.by](b); return (u < v ? -1 : u > v ? 1 : 0) * view.dir || b.p - a.p || a.ping - b.ping || a.name.localeCompare(b.name); });
+const head = () => `<thead><tr><th class="no" scope="col"><span>No.</span></th>${COLUMNS.map(([k, n]) => `<th class="${k}" scope="col"${view.by === k ? ` aria-sort="${view.dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" data-by="${k}">${n}</button></th>`).join("")}<th class="go-cell" scope="col"><span class="sr">Play</span></th></tr></thead>`;
+const row = (x, i) => `<tr data-i="${all.indexOf(x)}" tabindex="${x === chosen ? 0 : -1}" aria-selected="${x === chosen}"${isFull(x) ? ' class="full"' : ""}><td class="no"><span class="ball">${i + 1}</span></td><td class="name">${x.locked ? LOCK : ""}${x.name}</td><td class="map">${nameOf(x)}</td><td class="players"><span><span class="scale" style="--n:${x.p / x.s}" aria-hidden="true"><i></i></span><span class="of"><span>${x.p}</span> of <span>${x.s}</span></span></span></td><td class="ping"><span>${x.ping}</span> ms</td><td class="go-cell">${isFull(x) ? '<span class="full-note">Full</span>' : `<a class="go1" href="#" data-play tabindex="-1">${x.locked ? "Enter" : "Play"}<span class="sr"> on ${x.name}</span></a>`}</td></tr>`;
+
+function drawBlock() {
+  const place = $("[data-block]");
+  if (!place || !chosen) return;
+  place.innerHTML = `<div>${mini(chosen.map)}</div>${who(chosen)}${cells(chosen)}<button type="button" class="copy" data-copy>Copy<br>address</button>${isFull(chosen) ? '<span class="go is-full">Full</span>' : `<a class="go${chosen.locked ? " long" : ""}" href="#" data-play>${chosen.locked ? "Enter password" : "Play"}<span class="sr"> on ${chosen.name}</span></a>`}`;
+  for (const tr of $$("tbody tr[data-i]")) { const on = all[tr.dataset.i] === chosen; tr.setAttribute("aria-selected", on); tr.tabIndex = on ? 0 : -1; }
+  const side = $(".side .on"), scene = $(".site .scene");
+  side.innerHTML = `<span class="fig">${mini(chosen.map)}</span><b>${nameOf(chosen)}</b><span>${MAPS[chosen.map][1]}</span>`;
+  if (scene.dataset.map !== chosen.map) { scene.dataset.map = chosen.map; scene.innerHTML = `<div class="art">${drawing(chosen.map, D[chosen.map].site || SHIFT)}</div>`; }
+  lead();
+}
+/** The leader from the picked row to its map's drawing, while both are in sight. */
+function lead() {
+  const line = $(".leader"), tr = $('tr[aria-selected="true"]'), dw = $(".site .scene .dw"), scene = $(".site .scene");
+  if (!line) return;
+  scene.style.setProperty("--cut", `${$(".shell").offsetLeft}px`);
+  const free = $(".shell").offsetLeft - $(".side").offsetLeft - $(".side").offsetWidth;
+  scene.style.setProperty("--mid", free > 90 ? `${$(".side").offsetLeft + $(".side").offsetWidth + 8}px` : "100%");
+  scene.style.setProperty("--menu", `${$(".side").offsetTop}px`);
+  if (!tr || !dw || line.clientWidth === 0) return void (line.innerHTML = "");
+  const h = $(".hero").getBoundingClientRect(), r = tr.getBoundingClientRect(), w = $(".well").getBoundingClientRect(), b = $(".ball", tr).getBoundingClientRect(), s = $(".shell").getBoundingClientRect(), y = r.top + r.height / 2 - h.top, m = dw.getScreenCTM(), spots = D[chosen.map].at.map(([u, v]) => [m.a * u + m.e - h.left, m.d * v + m.f - h.top]), [x, z] = spots.filter(([u]) => u < s.left - h.left - 60).at(-1) || [];
+  // A name that the list or the menu would cut is left out.
+  const menu = $(".side").getBoundingClientRect();
+  for (const n of $$(".note", dw)) { const o = n.getBoundingClientRect(); n.style.visibility = o.right > s.left - 14 || (o.bottom > menu.top - 40 && o.left < menu.right) ? "hidden" : ""; }
+  if (r.top + 12 < w.top + 38 || r.bottom - 12 > w.bottom || b.width === 0 || x === undefined) return (line.innerHTML = "");
+  const out = s.left - h.left - 17;
+  line.innerHTML = `<path d="M${b.left - h.left} ${y}H${out}L${x} ${z}"/><circle cx="${x}" cy="${z}" r="4.500"/><circle cx="${s.left - h.left}" cy="${y}" r="3"/>`;
+}
+function drawList() {
+  const list = shown(), held = document.activeElement?.closest("[data-by]")?.dataset.by;
+  if (!list.includes(chosen)) chosen = list.find((x) => !isFull(x) && !x.locked) || list[0] || chosen;
+  $("[data-block]").hidden = list.length === 0;
+  $(".well").innerHTML = list.length ? `<table role="grid" aria-label="Servers">${head()}<tbody>${list.map(row).join("")}</tbody></table>` : `<div class="nil"><h2>Nothing matches</h2><p>No server has all of that right now.</p><button type="button" class="btn" data-clear>Show every server</button></div>`;
+  $(".count").textContent = list.length === all.length ? `${all.length} servers, ${all.reduce((n, x) => n + x.p, 0)} playing` : `${list.length} of ${all.length} servers`;
+  for (const b of $$(".tabs button")) b.setAttribute("aria-pressed", b.dataset.map === view.map);
+  if (held) $(`[data-by=${held}]`)?.focus();
+  drawBlock();
+}
+
+/* ---------- The three screens ---------- */
+function site(is) {
+  const count = (map) => all.filter((x) => x.map === map).length, some = all.length > 0, many = all.length > 1, tab = (map, name, n) => `<button type="button" data-map="${map}">${name}<small>${n}</small></button>`;
+  const nil = `<div class="nil"><svg class="dw nil-draw" viewBox="0 0 420 92" aria-hidden="true"><path class="x" d="M10 14h270v56H10z"/><path class="t" d="M10 14l270 56M280 14 10 70"/><path class="d" d="M300 14h26M300 70h26M314 14v56"/><path class="tip" transform="translate(314 14) rotate(90)" d="M0 0 13-2.600V2.600z"/><path class="tip" transform="translate(314 70) rotate(-90)" d="M0 0 13-2.600V2.600z"/><text x="330" y="48">to be built</text></svg><h2>No servers online right now</h2><p>${GAME} servers show up here the minute someone starts one. Nostalgia is free, and runs one on your own computer.</p><a class="btn" href="#" data-out="the hosting guide">Host a server</a></div>`;
+  const bones = `<div class="well"><table class="wait" aria-hidden="true">${head()}<tbody>${[64, 48, 72, 56, 40, 66, 52, 44, 60, 50].map((w) => `<tr><td class="no"><span class="ball"></span></td><td><s style="width:${w}%"></s></td><td><s style="width:62%"></s></td><td><s style="width:80%"></s></td><td><s></s></td><td class="go-cell"><s style="width:58px"></s></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="site"><a class="skip" href="#" data-to="servers">Skip to the servers</a><header class="top">${id()}<a href="#" data-to="maps">Maps</a><a href="#" data-to="how">How it works</a><a href="#" data-out="the hosting guide">Host your own</a><button type="button" class="install" data-install><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M8.500 1v9.500M4.500 6.800l4 4 4-4M1.500 11.500V16h14v-4.500" fill="none" stroke="currentColor" stroke-width="1.700"/></svg><span>Install</span></button></header>
+  <main><section class="hero"><div class="scene"></div>${ZONES}<h1>${guide(`Play ${GAME} in your browser`)}</h1>
+  <div class="side"><p class="on">${is === "wait" || !some ? `<b>${GAME}</b><span>Six maps, two sides, one objective at a time.</span>` : ""}</p><nav class="menu" aria-label="Menu">${some ? '<a href="#" data-quick>Quick play<small>The fullest server with a free place</small></a>' : ""}<a href="#" data-to="how">How it works<small>What you need, and the first minute</small></a><a href="#" data-out="the hosting guide">Host your own<small>Free, on your own computer</small></a><a href="#" data-to="other">Other games<small>Four more, each with its own site</small></a></nav></div>
+  <section class="shell" id="servers" aria-label="Servers" data-is="${some || is === "wait" ? "list" : "none"}">${is === "wait" ? `<div class="cap"><div class="tabs"><button type="button" aria-pressed="true">All</button></div><span class="count" role="status" style="display:block">Fetching the servers</span></div>${bones}` : some ? `<div class="cap">${many ? `<div class="tabs" role="group" aria-label="Map">${tab("all", "All", all.length)}${Object.entries(MAPS).filter(([m]) => count(m)).map(([m, [n]]) => tab(m, n, count(m))).join("")}</div>` : '<div class="tabs"><button type="button" data-map="all">Servers</button></div>'}<span class="count" aria-live="polite"></span></div>${many ? `<form class="tools" role="search"><div class="q"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.500" cy="7.500" r="5.500" fill="none" stroke="var(--fine)" stroke-width="1.600"/><path d="m11.700 11.700 5 5" stroke="var(--fine)" stroke-width="1.600"/></svg><input type="search" name="q" placeholder="Search by name or map" aria-label="Search servers" autocomplete="off"></div><label class="check"><input type="checkbox" name="free">Free places</label><label class="check"><input type="checkbox" name="busy">Someone playing</label></form>` : ""}<div class="well"></div><div class="block" data-block></div>` : nil}</section>
+  <svg class="leader" aria-hidden="true"></svg></section>
+  <section class="more wrap"><h2 id="maps">${guide("Pick a map")}</h2><div class="maps">${Object.entries(MAPS).map(([m, [n, goal]], i) => `<button type="button" data-map="${m}" data-up>${mini(m, D[m].card)}<span class="ball">${i + 1}</span><p><b>${n}</b><span>${goal}</span></p><small>${count(m) ? `${count(m)} server${count(m) === 1 ? "" : "s"}` : "No servers now"}</small></button>`).join("")}</div>
+  <div class="mode"><div><h2>${guide("One mode, five jobs")}</h2><p>Every match is Objective: one side has a job to do before the clock runs out, and the other side is there to stop it.</p><p>Six against six, up to sixteen against sixteen.</p></div><ul class="crew" style="margin:0;padding:0">${CREW.map(([c, n, what]) => `<li>${face(c, 92)}<b>${n}</b>${what}</li>`).join("")}</ul></div>
+  <h2 id="how">${guide("How it works")}</h2><div class="how">${[["It runs in a browser tab", "Pick a server and press Play. The first visit downloads the game’s files from that server, and later visits start faster."], ["Real people’s servers", "Players host them with Nostalgia. Everyone on a server plays together, from a browser or from an app."], ["Bring a mouse", "You need a computer with an up-to-date browser, a keyboard and a mouse."]].map(([t, p], i) => `<div><h3><span class="ball">${i + 1}</span>${t}</h3><p>${p}</p></div>`).join("")}</div></section></main>
+  <footer class="foot wrap" id="other"><div class="groups"><p><b>${HOST}</b>A free way into ${GAME}, for everyone who still knows the maps by heart.</p><nav aria-label="More to play"><b>More to play</b>${OTHERS.map(([n, h]) => `<a href="#" data-out="${h}">${n} in your browser</a>`).join("")}</nav><nav aria-label="Nostalgia"><b>Nostalgia</b><a href="#" data-out="the hosting guide">Host a server</a><a href="#" data-out="the downloads">Download the game client</a><a href="#" data-out="the main site">Every game’s servers</a></nav><a class="badge" href="#" data-out="the main site"><img src="${ART}" width="260" height="70" alt="Hosted with Nostalgia" loading="lazy"></a></div><p class="fine">Unofficial fan site, not affiliated with or endorsed by the game’s makers. ${GAME} is a trademark of its owner. The drawings are our own.</p></footer></div>`;
+}
+const play = (x) => `<div class="page">${`<header class="top">${id()}<a href="#" data-screen="site">Back to ${HOST}</a></header>`}<div class="scene"><div class="art">${drawing(x.map, SHIFT)}</div></div>${ZONES}<section class="win" aria-label="Before you play"><nav aria-label="Settings">${["Profile", "Crosshair", "Controls", "Display"].map((n, i) => `<button type="button"${i ? "" : ' aria-current="true"'}><span class="ball">${i + 1}</span>${n}</button>`).join("")}</nav><form class="pane"><h2>${guide("Player profile")}</h2><div class="two"><label class="f">Name in game<input value="Ace" maxlength="24" autocomplete="nickname"></label><label class="f">Scoreboard flag<select><option>Automatic</option><option>None</option></select></label></div><label class="f">${x.locked ? "This server’s password" : "Admin password (optional)"}<input type="password" placeholder="${x.locked ? "Ask its host" : "Leave blank to play without admin"}" autocomplete="off"></label><p class="hint">Your side and your class come next, inside the match.</p></form><div class="block">${who(x)}${cells(x)}<a class="copy" href="#" data-screen="site">Back</a><a class="go" href="#" data-screen="load">Play</a></div></section></div>`;
+const load = (x) => `<div class="page is-load"><header class="top">${id()}</header><div class="scene"></div><div class="plot">${drawing(x.map, D[x.map].wide, "xMaxYMid meet", "pencil")}<div class="wet">${drawing(x.map, D[x.map].wide, "xMaxYMid meet")}</div><div class="square"></div></div>${ZONES}<section class="load"><p class="kind">Objective</p><h1>${guide(nameOf(x))}</h1><p class="goal">${MAPS[x.map][1]}</p><div class="strip"><div><p><span>Downloading the map</span><span class="num" data-said></span></p><div class="pr" role="progressbar" aria-label="Downloading the map" aria-valuemin="0" aria-valuemax="100"><i></i></div></div><button type="button" data-screen="play">Cancel</button></div></section></div>`;
+/** The sample download: it runs up to 62 of 100 and stays there. */
+function pour() {
+  const page = $(".page"), dw = $(".pencil"), bar = $(".pr"), size = 29.7, still = matchMedia("(prefers-reduced-motion:reduce)").matches, began = performance.now();
+  const step = (now) => {
+    if (!page.isConnected) return;
+    const t = still ? 1 : Math.min(1, (now - began) / 1600), p = 62 * (1 - (1 - t) ** 3), m = dw.getScreenCTM(), box = dw.viewBox.baseVal, left = m.a * box.x + m.e, wide = m.a * box.width;
+    page.style.setProperty("--p", `${p}%`);
+    page.style.setProperty("--x", `${left + (wide * p) / 100}px`);
+    bar.setAttribute("aria-valuenow", Math.round(p));
+    $("[data-said]").textContent = `${Math.round(p)}%, ${((size * p) / 100).toFixed(1)} of ${size} MB`;
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- Putting it together. #blueprint+play: the look, then the screen; +none, +one, +few and +wait show the list's other states ---------- */
+const parts = () => decodeURIComponent(location.hash.slice(1)).split("+");
+const go = (to) => { location.hash = [...parts().filter((x) => x && !["site", "play", "load"].includes(x)), to].join("+"); };
+let last;
+function draw() {
+  const on = parts(), few = ["none", "one", "few", "wait"].find((x) => on.includes(x)), map = Object.keys(MAPS).find((x) => on.includes(x));
+  screen = ["play", "load"].find((x) => on.includes(x)) || "site";
+  if (few !== last || !all.length) { all = few === "none" || few === "wait" ? [] : crowd().slice(0, few === "one" ? 1 : few === "few" ? FIRST.length : 100); view = { ...FRESH, by: "players", dir: -1 }; chosen = undefined; last = few; }
+  if (map) chosen = all.filter((x) => x.map === map && !isFull(x) && !x.locked).sort((a, b) => b.p - a.p)[0] || chosen;
+  $("#app")?.remove();
+  document.body.insertAdjacentHTML("beforeend", '<div id="app"></div>');
+  const x = chosen || crowd()[0];
+  $("#app").innerHTML = screen === "site" ? site(few) : screen === "play" ? play(x) : load(x);
+  scrollTo(0, 0);
+  if (screen === "site" && all.length) {
+    drawList();
+    const well = $(".well"), tr = $('tr[aria-selected="true"]');
+    if (tr.offsetTop + tr.offsetHeight > well.clientHeight) well.scrollTop = tr.offsetTop - well.clientHeight / 2;
+  }
+  if (screen === "site" && !all.length) { $(".site .scene").innerHTML = `<div class="art">${drawing("railgun", SHIFT)}</div>`; lead(); }
+  if (screen === "load") pour();
+}
+let hush;
+function say(words) { const t = $(".toast"); t.textContent = words; t.classList.add("on"); clearTimeout(hush); hush = setTimeout(() => t.classList.remove("on"), 2600); }
+function sites(open) { const b = $(".sites"), menu = $(".others"); if (!b || menu.hidden === !open) return; menu.hidden = !open; b.setAttribute("aria-expanded", open); if (open) $("a", menu).focus({ focusVisible: false }); }
+/** A new order or filter shows the list from its top; the choice stays. */
+function change(next) { view = { ...view, ...next }; drawList(); $(".well").scrollTop = 0; lead(); }
+
+document.addEventListener("click", (e) => {
+  const at = (s) => e.target.closest(s), by = at("[data-by]"), map = at("[data-map]"), tr = at("tr[data-i]"), jump = at("[data-to]"), out = at("[data-out]"), to = at("[data-screen]");
+  if (at("a")) e.preventDefault();
+  if (at(".skip")) { $("#servers").scrollIntoView(); return ($('tbody tr[tabindex="0"]') || $("#servers a"))?.focus({ preventScroll: true }); } // The keyboard goes along: to the picked server.
+  if (at(".sites")) return sites($(".others").hidden);
+  if (!at(".others")) sites(false);
+  if (at("[data-play]")) { if (tr) chosen = all[tr.dataset.i]; return go("play"); }
+  if (to) return go(to.dataset.screen);
+  if (out) return say(`This leads to ${out.dataset.out}.`);
+  if (jump) return screen === "site" ? (jump.dataset.to === "top" ? scrollTo({ top: 0 }) : $(`#${jump.dataset.to}`).scrollIntoView()) : go("site");
+  if (at("[data-install]")) return say("Your browser asks here if it should install the site as an app.");
+  if (at("[data-copy]")) { const b = at("[data-copy]"), was = b.innerHTML; b.textContent = "Copied"; return void setTimeout(() => b.isConnected && (b.innerHTML = was), 1600); }
+  if (at("[data-quick]")) { chosen = all.filter((x) => !isFull(x) && !x.locked).sort((a, b) => b.p - a.p)[0]; return go("play"); }
+  if (at("[data-clear]")) { $(".tools").reset(); return change(FRESH); }
+  if (by && all.length) { const k = by.dataset.by; return change({ by: k, dir: view.by === k ? -view.dir : COLUMNS.find(([c]) => c === k)[2] }); }
+  if (map && all.length) { change({ map: map.dataset.map }); if (map.dataset.up !== undefined) scrollTo({ top: 0 }); return; }
+  if (tr) { chosen = all[tr.dataset.i]; drawBlock(); }
+});
+document.addEventListener("dblclick", (e) => { const tr = e.target.closest("tr[data-i]"); if (tr && !isFull(all[tr.dataset.i])) go("play"); });
+document.addEventListener("submit", (e) => e.preventDefault());
+document.addEventListener("input", (e) => { const { name, value, checked } = e.target; if (name === "q") change({ q: value.trim() }); else if (name === "free" || name === "busy") change({ [name]: checked }); });
+document.addEventListener("scroll", (e) => e.target.classList?.contains("well") && lead(), true);
+// Up and down move the choice, and Enter joins it, as in the games' own browsers.
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $(".others") && !$(".others").hidden) { sites(false); return $(".sites").focus(); }
+  const tr = e.target.closest?.("tr[data-i]");
+  if (!tr || e.target !== tr) return;
+  if (e.key === "Enter") return isFull(chosen) ? undefined : go("play");
+  const rows = $$("tbody tr[data-i]"), i = rows.indexOf(tr), next = { ArrowDown: i + 1, ArrowUp: i - 1, PageDown: i + 8, PageUp: i - 8, Home: 0, End: rows.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const to = rows[Math.max(0, Math.min(rows.length - 1, next))];
+  chosen = all[to.dataset.i]; drawBlock(); to.focus({ preventScroll: true }); to.scrollIntoView({ block: "nearest" });
+});
+addEventListener("resize", () => { lead(); if (screen === "load") pour(); });
+addEventListener("hashchange", draw);
+document.fonts?.ready.then(lead);
+draw();
+</script>
+</body>
+</html>
