@@ -4,8 +4,9 @@ import type { GameRun } from '../driver.ts'
 import { type MatchNotes, matchRun } from '../goldsrc/match-run.ts'
 import { botCommands } from './bots.ts'
 import { checkData } from './game-folder.ts'
-import { ALL_MAPS } from './maps.ts'
-import { ruleCvars } from './options.ts'
+import { ALL_MAPS, mapsFor } from './maps.ts'
+import { MODE_PLUGINS } from './modes.ts'
+import { pluginCvars, ruleCvars } from './options.ts'
 import type { DodSettings } from './settings.ts'
 
 export type DodNotes = MatchNotes
@@ -17,14 +18,17 @@ export const { begin, heard, configure, changeMap, commands, mapChanged, online,
     ['[Nostalgia] Ultimate Sounds 1.7 ready', 'ultimate_sounds'],
     ['[Nostalgia] Admins ready', 'nostalgia_admin'],
     ['[Nostalgia] Welcome plugin ready', 'welcome'],
-    ['[Nostalgia] High ping kicker ready', 'ping_kicker']
+    ['[Nostalgia] High ping kicker ready', 'ping_kicker'],
+    ['[Nostalgia] Team Deathmatch ready', 'nostalgia_dodtdm'],
+    ['[Nostalgia] Realism ready', 'nostalgia_realism']
   ]),
   allMaps: ALL_MAPS,
-  maps: () => ALL_MAPS,
+  maps: settings => mapsFor(settings.mode),
   checkData,
-  modePlugin: () => undefined,
-  live: ({ rules, bots }, { slots }, botsLoaded) => [
-    ...ruleCvars(rules),
+  modePlugin: settings => MODE_PLUGINS[settings.mode],
+  live: ({ rules, bots }, { mode, slots }, botsLoaded) => [
+    ...ruleCvars(rules, mode),
+    ...pluginCvars(rules, mode),
     ...(botsLoaded ? botCommands(bots, slots) : [])
   ]
 })

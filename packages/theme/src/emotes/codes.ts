@@ -42,6 +42,9 @@ export const NAMED = {
   hllms: ["heart", "skull", "medkit", "last"],
   hlctf: ["flag", "capture", "satchel", "jump"],
   dodobj: DAY_OF_DEFEAT,
+  dodtdm: DAY_OF_DEFEAT,
+  dodsnipers: DAY_OF_DEFEAT,
+  dodrealism: DAY_OF_DEFEAT,
 } as const satisfies Record<EmoteMode, readonly string[]>;
 export const EMOTE_MODES = Object.keys(NAMED) as EmoteMode[];
 

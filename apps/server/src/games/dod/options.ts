@@ -1,6 +1,7 @@
 // Day of Defeat's rules as its Rules section shows them, and the console variables each one is. Pure, so pages may
 // import it.
 import type { TeamInfo } from '../game.ts'
+import type { DodMode } from './modes.ts'
 import type { DodRole, DodRules } from './settings.ts'
 
 type Named<T> = { [Key in keyof DodRules]: DodRules[Key] extends T ? Key : never }[keyof DodRules]
@@ -16,6 +17,9 @@ export const TEAMS: readonly TeamInfo[] = [
 
 /** The minutes the time limit walks through. 0 is no limit. */
 export const MINUTE_STEPS: readonly number[] = [0, 10, 15, 20, 25, 30, 45, 60]
+
+/** The kills Team Deathmatch's limit walks through. 0 is no limit. */
+export const KILL_STEPS: readonly number[] = [0, 25, 50, 75, 100, 150, 200, 300]
 
 export const SWITCHES: readonly { rule: DodSwitch; label: string; hint?: string }[] = [
   { rule: 'friendlyFire', label: 'Friendly fire', hint: 'Players can hurt their own team.' },
@@ -58,6 +62,9 @@ export const ROLES: readonly { role: DodRole; label: string; hint: string; class
   }
 ]
 
+/** Every side's classes with a plain rifle. A host can't limit them, so nobody is ever left without a class. */
+const RIFLEMEN: readonly string[] = ['alliesgarand', 'alliescarbine', 'axiskar', 'axisk43', 'britlight']
+
 /** The game has these in its lists, but nobody can choose them. */
 const CLOSED: readonly string[] = ['alliesmortar', 'axismortar', 'britmortar']
 
@@ -66,6 +73,9 @@ export const CLASS_STEPS: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 8, 10, -1]
 
 /** "No limit", "20 min". */
 export const formatMinutes = (minutes: number): string => (minutes ? `${minutes} min` : 'No limit')
+
+/** "No limit", "100 kills". */
+export const formatKills = (kills: number): string => (kills ? `${kills} kills` : 'No limit')
 
 /** "No limit", "None", "2 of each". */
 export const formatClass = (limit: number): string =>
@@ -82,8 +92,20 @@ export function stepThrough(steps: readonly number[], current: number, direction
   return next ?? current
 }
 
+/** Whether a host limits the classes in `mode`. Snipers Only is about them: any number of one, and none of the rest. */
+export const limitsClasses = (mode: DodMode): boolean => mode !== 'dodsnipers'
+
+function classCvars(classes: DodRules['classes'], mode: DodMode): string[] {
+  const limit = (role: DodRole) => (limitsClasses(mode) ? classes[role] : role === 'snipers' ? -1 : 0)
+  return [
+    ...RIFLEMEN.map(name => `mp_limit${name} ${limitsClasses(mode) ? -1 : 0}`),
+    ...ROLES.flatMap(({ role, classes: names }) => names.map(name => `mp_limit${name} ${limit(role)}`)),
+    ...CLOSED.map(name => `mp_limit${name} 0`)
+  ]
+}
+
 /** The rules as console lines. */
-export const ruleCvars = (rules: DodRules): string[] => [
+export const ruleCvars = (rules: DodRules, mode: DodMode): string[] => [
   `mp_timelimit ${rules.minutes}`,
   `mp_friendlyfire ${Number(rules.friendlyFire)}`,
   // Each team kill counts 2, and a kill of an enemy starts the count over.
@@ -93,6 +115,12 @@ export const ruleCvars = (rules: DodRules): string[] => [
   `mp_forcecamera ${Number(rules.teamCamera)}`,
   `mp_forcechasecam ${Number(rules.teamCamera)}`,
   `mp_footsteps ${Number(rules.footsteps)}`,
-  ...ROLES.flatMap(({ role, classes }) => classes.map(name => `mp_limit${name} ${rules.classes[role]}`)),
-  ...CLOSED.map(name => `mp_limit${name} 0`)
+  // In Realism nobody is told who killed whom, and the fallen see nothing (nostalgia_realism.sma), so they keep still.
+  `mp_deathmsg ${Number(mode !== 'dodrealism')}`,
+  `mp_fadetoblack ${Number(mode === 'dodrealism')}`,
+  ...classCvars(rules.classes, mode)
 ]
+
+/** The rules a mode's own plugin keeps, as console lines. It knows them only once it runs, so they are in amxx.cfg. */
+export const pluginCvars = (rules: DodRules, mode: DodMode): string[] =>
+  mode === 'dodtdm' ? [`nostalgia_kill_limit ${rules.kills}`] : []

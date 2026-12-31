@@ -14,11 +14,14 @@ import { checkData, hasGameData, mapsIn } from '../src/games/dod/game-folder.ts'
 import { dod } from '../src/games/dod/game.ts'
 import { plan, refreshConfig } from '../src/games/dod/launch.ts'
 import { library } from '../src/games/dod/library.ts'
-import { ALL_MAPS } from '../src/games/dod/maps.ts'
+import { ALL_MAPS, FLAG_MAPS } from '../src/games/dod/maps.ts'
+import { rulesFor, startingRules } from '../src/games/dod/modes.ts'
 import {
   CLASS_STEPS,
   formatClass,
+  formatKills,
   formatMinutes,
+  pluginCvars,
   ROLES,
   ruleCvars,
   stepThrough,
@@ -263,7 +266,8 @@ test('the server says which of its plugins started', () => {
 
 test('each rule is the console variable the game reads', () => {
   const { rules } = defaults()
-  const lines = ruleCvars({ ...rules, friendlyFire: true, classes: { ...rules.classes, snipers: 1, rockets: 0 } })
+  const changed = { ...rules, friendlyFire: true, classes: { ...rules.classes, snipers: 1, rockets: 0 } }
+  const lines = ruleCvars(changed, 'dodobj')
   for (const line of [
     'mp_timelimit 20',
     'mp_friendlyfire 1',
@@ -279,9 +283,71 @@ test('each rule is the console variable the game reads', () => {
     'mp_limitaxismortar 0'
   ])
     assert.ok(lines.includes(line), line)
-  assert.ok(!lines.some(line => /garand|carbine|axiskar|k43|britlight/.test(line)), 'riflemen have no limit')
+  for (const name of ['alliesgarand', 'alliescarbine', 'axiskar', 'axisk43', 'britlight'])
+    assert.ok(lines.includes(`mp_limit${name} -1`), 'riflemen have no limit')
+  // The kill limit is Team Deathmatch's, and its plugin's.
+  assert.deepEqual(pluginCvars({ ...rules, kills: 50 }, 'dodobj'), [])
+  assert.deepEqual(pluginCvars({ ...rules, kills: 50 }, 'dodtdm'), ['nostalgia_kill_limit 50'])
   const classes = ROLES.flatMap(role => role.classes)
   assert.equal(new Set(classes).size, classes.length, 'each class has one role')
+})
+
+test('Snipers Only opens the scoped rifles to everyone and closes the other classes, whatever the host limited', () => {
+  const made = defaults('dodsnipers')
+  const limits = ruleCvars({ ...made.rules, classes: { ...made.rules.classes, snipers: 0 } }, made.mode).filter(line =>
+    line.startsWith('mp_limit')
+  )
+  const open = limits.filter(line => !line.endsWith(' 0'))
+  assert.deepEqual(open.toSorted(), [
+    'mp_limitalliesspring -1',
+    'mp_limitaxisfg42s -1',
+    'mp_limitaxisscopedkar -1',
+    'mp_limitbritsniper -1'
+  ])
+  // Every class the game has: 26 of them (dlls/dod_shared.cpp).
+  assert.equal(new Set(limits.map(line => line.split(' ')[0])).size, 26)
+})
+
+test('Realism has friendly fire, few of each class but the rifle, and a game that names no killer', () => {
+  const { rules, mode } = defaults('dodrealism')
+  const lines = ruleCvars(rules, mode)
+  for (const line of [
+    'mp_friendlyfire 1',
+    'mp_deathmsg 0',
+    'mp_fadetoblack 1',
+    'mp_limitaxismg42 1',
+    'mp_limitaxiskar -1'
+  ])
+    assert.ok(lines.includes(line), line)
+  // Another mode on the same server has them back.
+  for (const line of ['mp_deathmsg 1', 'mp_fadetoblack 0']) assert.ok(ruleCvars(rules, 'dodobj').includes(line), line)
+})
+
+test('a server that changes mode takes on its rules, but keeps what its host chose, and maps the mode has', () => {
+  const from = settings({ map: 'dod_charlie', pool: [{ map: 'dod_charlie', minutes: 20 }] })
+  const deathmatch = validate({ ...withMode(from, 'dodtdm') } as Record<string, unknown>)
+  assert.deepEqual([deathmatch.mode, deathmatch.map], ['dodtdm', 'dod_anzio'])
+  assert.ok(deathmatch.pool.every(entry => FLAG_MAPS.includes(entry.map)))
+  const chosen = {
+    ...startingRules('dodobj'),
+    minutes: 45,
+    classes: { ...startingRules('dodobj').classes, snipers: 4 }
+  }
+  const real = rulesFor(chosen, 'dodobj', 'dodrealism')
+  assert.deepEqual([real.minutes, real.classes.snipers], [45, 4])
+  assert.deepEqual([real.friendlyFire, real.classes.assault], [true, 2])
+  assert.deepEqual(rulesFor(real, 'dodrealism', 'dodobj'), chosen, 'and back')
+  // One mode's rules are never another's.
+  startingRules('dodobj').classes.snipers = 9
+  assert.equal(startingRules('dodobj').classes.snipers, 2)
+})
+
+test('the kill limit is checked, and rules saved before there was one get the usual', () => {
+  const rules = (extra: object) =>
+    validate({ ...defaults('dodtdm'), rules: { ...defaults('dodtdm').rules, ...extra } }).rules
+  for (const kills of [-1, 1001, 1.5, '50']) assert.throws(() => rules({ kills }), /kill limit from 0 to 1000/)
+  assert.equal(rules({ kills: undefined }).kills, 100)
+  assert.equal(rules({ kills: 0 }).kills, 0)
 })
 
 test('the Rules section walks the limits in words, with no limit at the top', () => {
@@ -292,6 +358,7 @@ test('the Rules section walks the limits in words, with no limit at the top', ()
   assert.equal(stepThrough(CLASS_STEPS, 0, -1), 0)
   assert.deepEqual([-1, 0, 2].map(formatClass), ['No limit', 'None', '2 of each'])
   assert.deepEqual([0, 20].map(formatMinutes), ['No limit', '20 min'])
+  assert.deepEqual([0, 100].map(formatKills), ['No limit', '100 kills'])
 })
 
 test("the game's files are in a folder of their own, which must hold Half-Life's too", async () => {
@@ -341,11 +408,32 @@ test(
     assert.equal(options.cwd, root)
     assert.equal(fs.readFileSync(path.join(root, 'dod/dlls', file), 'utf8'), 'ours')
     const config = fs.readFileSync(path.join(root, 'dod/server.cfg'), 'utf8').split('\n')
-    for (const line of ['hostname "Anzio Beach"', ...ruleCvars(made.rules)]) assert.ok(config.includes(line), line)
+    for (const line of ['hostname "Anzio Beach"', ...ruleCvars(made.rules, made.mode)])
+      assert.ok(config.includes(line), line)
     for (const map of ALL_MAPS)
       assert.equal(fs.readFileSync(path.join(root, 'dod', cycleFile(map)), 'utf8').trim(), map)
     // Valve's own say what each map allows: ours in their place would open classes a map has no room for.
     assert.ok(!fs.existsSync(path.join(root, 'dod/dod_anzio.cfg')))
+  }
+)
+
+test(
+  'Team Deathmatch and Realism bring their plugin, with its rules in amxx.cfg, and need AMX Mod X',
+  { skip: !build || !supported },
+  () => {
+    for (const [mode, plugin] of [
+      ['dodtdm', 'nostalgia_dodtdm'],
+      ['dodrealism', 'nostalgia_realism']
+    ] as const) {
+      const { root, bundle } = withAmxx()
+      const made = defaults(mode)
+      prepare(root, bundle, made)
+      const read = (file: string) => fs.readFileSync(path.join(root, 'dod/addons/amxmodx/configs', file), 'utf8')
+      assert.ok(read('plugins.ini').split('\n').includes(`${plugin}.amxx`))
+      assert.equal(read('amxx.cfg').includes('nostalgia_kill_limit 100'), mode === 'dodtdm')
+      const off = { ...made, amxx: { ...made.amxx, enabled: false } }
+      assert.throws(() => prepare(root, bundle, off), /needs AMX Mod X/)
+    }
   }
 )
 

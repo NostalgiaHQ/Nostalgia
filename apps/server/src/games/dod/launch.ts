@@ -28,7 +28,7 @@ export function checkMaps({ folder, map, rotate, pool }: DodSettings): void {
 export function writeConfig(root: string, settings: DodSettings): void {
   const folder = path.join(root, 'dod')
   writeJoinPassword(folder, settings.joinPassword)
-  const lines = [...commonConfig(settings), 'mp_allowspectators 1', ...ruleCvars(settings.rules), '']
+  const lines = [...commonConfig(settings), 'mp_allowspectators 1', ...ruleCvars(settings.rules, settings.mode), '']
   fs.writeFileSync(path.join(folder, 'server.cfg'), lines.join('\n'))
 }
 

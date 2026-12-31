@@ -11,8 +11,10 @@ export type DodRole = 'assault' | 'support' | 'snipers' | 'machineGunners' | 'ro
 
 /** The game's rules a host can change, saved with the server and applied as console variables. */
 export type DodRules = {
-  /** A map ends after these, 0 for no limit: the game has no other. */
+  /** A map ends after these, 0 for no limit. */
   minutes: number
+  /** Team Deathmatch: a map ends when a side has killed this many, 0 for no limit. */
+  kills: number
   /** Players can hurt their own team. */
   friendlyFire: boolean
   /** The third team mate a player kills in a row gets them kicked. */
