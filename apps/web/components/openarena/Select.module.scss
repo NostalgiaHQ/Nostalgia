@@ -379,6 +379,11 @@
       display: none;
     }
 
+    // "Start anyway", on a full server.
+    &[data-long] {
+      font-size: 22px;
+    }
+
     &:hover:enabled {
       background: #fff;
       opacity: 1;

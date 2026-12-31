@@ -58,7 +58,7 @@ describe("the card before the game", () => {
 
   it("shows the name as others see it, where the game changes it", () => {
     expect(show("Tomas", null)).not.toContain("Others see");
-    expect(show("^1Tomas", null)).toContain("Others see: Tomas");
+    expect(show("Žygis", null)).toContain("Others see: Zygis");
   });
 });
 
