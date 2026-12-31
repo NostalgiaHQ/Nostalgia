@@ -12,6 +12,7 @@ import { createController, type Host } from '../src/main/controller.ts'
 import { ENGINE_PIN } from '../src/main/engine-pin.ts'
 import { build, RELEASE_FILE } from '../src/main/runtime.ts'
 import { createUpdates } from '../src/main/updates.ts'
+import { GAMES } from '../src/shared/games.ts'
 import { channels } from '../src/shared/types.ts'
 
 function host(extra: Partial<Host> = {}): Host {
@@ -61,6 +62,20 @@ test("a server's game folder is its host's to say: a save can't change it, and i
   const alone = createController(elsewhere)
   assert.throws(() => alone.handlers.save({ ...alone.settings(), folder: '/other' }), /keeps its game files/)
 })
+
+// A container's server has its game folder from the start, and the host sets it up before downloading the game.
+// The other games need AMX Mod X to save, which this host hasn't.
+for (const id of ['quake3', 'et', 'openarena'] as const)
+  test(`${GAMES[id].name}: a server saves its settings before the game's files are in its folder`, () => {
+    const own = host()
+    const mode = GAMES[id].modes[0].id
+    const folder = path.join(path.dirname(own.file), 'game')
+    fs.writeFileSync(own.file, JSON.stringify(defaults(mode)))
+    const controller = createController({ ...own, folder: () => folder })
+    controller.handlers.save({ ...controller.settings(), name: 'Set up first', rotate: true })
+    assert.equal(controller.settings().name, 'Set up first')
+    assert.equal(controller.settings().rotate, true)
+  })
 
 test('a closed controller starts nothing more', async () => {
   const controller = createController(host())
