@@ -1,21 +1,11 @@
 // The player's setup as ioquake3 takes it: the program's arguments, and console commands for what may change during a
 // game. Pure, so it is unit tested.
-import { drawSize } from "../game/setup/graphics";
 import { isSayable } from "../game/serverPassword";
+import { type Box, pictureSize, type Size } from "../shared/pictureSize";
 import type { Quake3Setup } from "./setup";
 
 /** The address the engine sees its server at: the page carries every packet, whatever the address (net_ip.c). */
 export const SERVER_ADDRESS = "192.0.2.1:27960";
-
-/** The box the canvas fills, in CSS pixels, and the screen's device pixels per CSS pixel. */
-export type Box = { width: number; height: number; ratio: number };
-export type Size = { width: number; height: number };
-
-/** The picture the engine draws in `box`, which the browser then scales to it. Never without a pixel. */
-export function pictureSize(setup: Pick<Quake3Setup, "size">, box: Box): Size {
-  const { width, height } = drawSize(setup.size, box.width, box.height, box.ratio);
-  return { width: Math.max(1, width), height: Math.max(1, height) };
-}
 
 /**
  * The engine's own `sensitivity` for the player's. SDL gives the engine a mouse move in the picture's pixels, not the

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { copyText } from "@/lib/game/clipboard";
 import { fullscreenKeys, useIsFullscreen } from "@/lib/game/fullscreenState";
-import type { Box } from "@/lib/quake3/commands";
+import type { Box } from "@/lib/shared/pictureSize";
 import type { HudLink } from "@/lib/quake3/hud/link";
 import type { Quake3Setup } from "@/lib/quake3/setup";
 import { useModal } from "../game/setup/modal";

@@ -4,7 +4,7 @@ import { MAIN_PACK, MAIN_PACK_CHANGED, mainPackProblem } from "@nostalgia/protoc
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { keepOnDevice } from "../game/content/store";
-import type { PackList, PackStore } from "./packs";
+import type { PackList, PackStore } from "../shared/packs";
 
 /** How far a file has come: read to check it, then copied into this browser. */
 export type AddProgress = { step: "checking" | "keeping"; bytes: number };

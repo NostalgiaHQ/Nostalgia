@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Transport } from "../game/transport/types";
-import { STATE } from "./connection";
+import { STATE } from "../shared/connection";
 import type { EngineHooks } from "./engine";
 import { openSession, REASON_WAIT_MS, RESIZE_WAIT_MS, type SessionDeps, STUCK_MS } from "./session";
 import { startSetup } from "./setup";

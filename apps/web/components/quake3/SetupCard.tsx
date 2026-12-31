@@ -1,7 +1,7 @@
 // The card a game starts from: the player's name and settings, and Play.
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { PlayIcon } from "../Icons";
-import type { Box } from "@/lib/quake3/commands";
+import type { Box } from "@/lib/shared/pictureSize";
 import { gameName, NAME_LENGTH, type Quake3Setup } from "@/lib/quake3/setup";
 import css from "./Quake3.module.scss";
 import { SetupRows } from "./SetupRows";

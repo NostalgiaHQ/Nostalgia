@@ -99,6 +99,7 @@ COPY apps/web/components/Icons.tsx apps/web/components/
 COPY apps/web/components/game apps/web/components/game
 COPY apps/web/components/join apps/web/components/join
 COPY apps/web/components/quake3 apps/web/components/quake3
+COPY apps/web/components/shared apps/web/components/shared
 COPY apps/web/lib/game apps/web/lib/game
 COPY apps/web/lib/quake3 apps/web/lib/quake3
 COPY apps/web/lib/shared apps/web/lib/shared

@@ -1,6 +1,6 @@
 // The words of the loading card: how much of the game files has come, how fast, and how long is left. Pure, so it is
 // unit tested.
-import type { SessionView, Step } from "@/lib/quake3/session";
+import type { JoinView, Step } from "@/lib/shared/join";
 
 /** Megabytes as the card shows them, with one decimal while that says something. */
 export function megabytes(bytes: number): string {
@@ -38,7 +38,7 @@ export const stepState = (step: Step, now: Step): StepState => {
 };
 
 /** The share of the wait that is over, 0 to 1. A download is most of it; without one the map is. */
-export function waited({ step, files }: Pick<SessionView, "step" | "files">): number {
+export function waited({ step, files }: Pick<JoinView, "step" | "files">): number {
   const downloads = !files || files.download > 0;
   const packs = files && files.total ? files.received / files.total : 0;
   if (step === "engine" || step === "files") return downloads ? 0.02 + packs * 0.83 : 0.2 + packs * 0.2;

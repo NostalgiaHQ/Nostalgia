@@ -2,11 +2,11 @@
 // maps only the last two show.
 import { useEffect, useState } from "react";
 import { CheckIcon } from "../Icons";
-import type { SessionView, Step } from "@/lib/quake3/session";
+import type { JoinView, Step } from "@/lib/shared/join";
 import { megabytes, type Speed, speedAt, stepState, timeLeft, waited } from "./progress";
-import css from "./Quake3.module.scss";
+import css from "./JoinCard.module.scss";
 
-type Props = { view: SessionView; server: string; map: string; onCancel: () => void };
+type Props = { view: JoinView; server: string; map: string; onCancel: () => void };
 
 function StepRow({ step, now, name, note }: { step: Step; now: Step; name: string; note?: string }) {
   const state = stepState(step, now);

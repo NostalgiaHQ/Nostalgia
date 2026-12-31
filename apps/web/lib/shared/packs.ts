@@ -1,9 +1,12 @@
-// The packs (.pk3) a player's game needs, as the server lists them (files.json), and their way to the engine: from this
-// device where it has them, else from the server, kept for the next game. The full game's largest pack is 479 MB, so a
-// pack is held once: it is read into one buffer of its size, which the engine's file system then takes as it is.
+// The packs (.pk3) a player's id Tech 3 game needs, as the server lists them (files.json), and their way to the engine:
+// from this device where it has them, else from the server, kept for the next game. Quake III Arena's largest pack is
+// 479 MB, so a pack is held once: it is read into one buffer of its size, which the engine's file system then takes as it
+// is.
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { z } from "zod";
+
+const Folder = z.string().regex(/^[a-z0-9_-]{1,32}$/i);
 
 const Pack = z.object({
   name: z.string().regex(/^(?!\.)[^/\\]{1,60}\.pk3$/i),
@@ -16,14 +19,19 @@ const Pack = z.object({
   tag: z.string().regex(/^[0-9a-f]{64}$/),
   /** The server doesn't send it: players bring their own copy (ownFile.ts), which has to be the same file. */
   own: z.boolean().optional(),
+  /** The folder the engine reads it from, where that isn't the list's `base`. */
+  folder: Folder.optional(),
 });
 /** files.json: apps/server/src/games/idtech3/packs.ts PlayFiles. */
 export const PackList = z.object({
-  base: z.string().regex(/^[a-z0-9_-]{1,32}$/i),
+  base: Folder,
   packs: z.array(Pack).min(1).max(256),
 });
 export type Pack = z.infer<typeof Pack>;
 export type PackList = z.infer<typeof PackList>;
+
+/** The folder of the game a pack belongs in. */
+export const folderOf = ({ base }: Pick<PackList, "base">, pack: Pack): string => pack.folder ?? base;
 
 export type PackProgress = {
   /** Bytes ready, from this device or the server. */
@@ -35,22 +43,19 @@ export type PackProgress = {
   name: string | null;
 };
 
-/** Packs on this device. */
+/** Packs on this device, by the folder of the game each belongs in. */
 export type PackStore = {
-  get(base: string, pack: Pack): Promise<Uint8Array<ArrayBuffer> | undefined>;
-  has(base: string, pack: Pack): Promise<boolean>;
+  get(folder: string, pack: Pack): Promise<Uint8Array<ArrayBuffer> | undefined>;
+  has(folder: string, pack: Pack): Promise<boolean>;
   /** Keeps a pack in place of older copies of it. A full disk only means no keeping. */
-  put(base: string, pack: Pack, data: Uint8Array<ArrayBuffer>): Promise<void>;
+  put(folder: string, pack: Pack, data: Uint8Array<ArrayBuffer>): Promise<void>;
   /**
    * Keeps the player's own copy, which no server's pack of the same name replaces. Where the device can't, `file` is
    * read again for each game while the page is open, and the answer is false.
    */
-  keep(base: string, pack: Pack, file: Blob, arrived: (bytes: number) => void): Promise<boolean>;
-  remove(base: string, pack: Pack): Promise<void>;
+  keep(folder: string, pack: Pack, file: Blob, arrived: (bytes: number) => void): Promise<boolean>;
+  remove(folder: string, pack: Pack): Promise<void>;
 };
-
-const CACHE = "nostalgia-quake3-v1";
-const FOLDER = "/__nostalgia-quake3/";
 
 /** Marks the player's own copy among the kept packs. */
 const OWN = "x-nostalgia-own";
@@ -68,59 +73,65 @@ const counted = (file: Blob, arrived: (bytes: number) => void): ReadableStream<U
   );
 
 /**
- * The browser's Cache Storage as a pack store; without it (a private window, plain http) nothing is kept. It takes
+ * The browser's Cache Storage as the pack store of `game`; without it (a private window, plain http) nothing is kept.
+ * Each game's cache goes by its name, so a changed name leaves the packs players already have behind. Cache Storage takes
  * http(s) addresses only, so a page of another scheme (the game client's) names a `site` for the packs to be under.
  */
-export async function openPackStore(storage: Pick<CacheStorage, "open"> | undefined, site = ""): Promise<PackStore> {
-  const cache = await storage?.open(CACHE).catch(() => undefined);
+export async function openPackStore(
+  storage: Pick<CacheStorage, "open"> | undefined,
+  game: string,
+  site = "",
+): Promise<PackStore> {
+  const cache = await storage?.open(`nostalgia-${game}-v1`).catch(() => undefined);
   /** The player's own files that the device couldn't keep, while the page is open. */
   const held = new Map<string, Blob>();
-  const packPath = (base: string, name: string) => `${site}${FOLDER}${base}/${encodeURIComponent(name)}`;
-  const packKey = (base: string, pack: Pack) => `${packPath(base, pack.name)}?${encodeURIComponent(pack.tag)}`;
+  const packPath = (folder: string, name: string) =>
+    `${site}/__nostalgia-${game}/${folder}/${encodeURIComponent(name)}`;
+  const packKey = (folder: string, pack: Pack) => `${packPath(folder, pack.name)}?${encodeURIComponent(pack.tag)}`;
 
   /** Makes room for a pack: older copies of it go, except the player's own. */
-  async function clear(kept: Cache, base: string, pack: Pack): Promise<void> {
-    for (const old of await kept.keys(packPath(base, pack.name), { ignoreSearch: true }))
+  async function clear(kept: Cache, folder: string, pack: Pack): Promise<void> {
+    for (const old of await kept.keys(packPath(folder, pack.name), { ignoreSearch: true }))
       if (!(await kept.match(old))?.headers.has(OWN)) await kept.delete(old);
   }
 
   return {
-    async has(base, pack) {
-      const key = packKey(base, pack);
+    async has(folder, pack) {
+      const key = packKey(folder, pack);
       return held.has(key) || (await cache?.match(key)) !== undefined;
     },
-    async get(base, pack) {
-      const key = packKey(base, pack);
+    async get(folder, pack) {
+      const key = packKey(folder, pack);
       const hit = held.get(key) ?? (await cache?.match(key));
       if (!hit) return undefined;
       const data = new Uint8Array(await hit.arrayBuffer());
       return data.length === pack.size ? data : undefined;
     },
-    async keep(base, pack, file, arrived) {
-      const key = packKey(base, pack);
+    async keep(folder, pack, file, arrived) {
+      const key = packKey(folder, pack);
       try {
         if (!cache) throw Error("this browser window keeps nothing");
-        await clear(cache, base, pack);
+        await clear(cache, folder, pack);
         await cache.put(key, new Response(counted(file, arrived), { headers: { ...TYPE, [OWN]: "1" } }));
         return true;
       } catch (error) {
-        console.warn("[quake3] this device couldn't keep the player's own file:", error);
+        console.warn(`[${game}] this device couldn't keep the player's own file:`, error);
         held.set(key, file);
         return false;
       }
     },
-    async remove(base, pack) {
-      const key = packKey(base, pack);
+    async remove(folder, pack) {
+      const key = packKey(folder, pack);
       held.delete(key);
       await cache?.delete(key);
     },
-    async put(base, pack, data) {
+    async put(folder, pack, data) {
       if (!cache) return;
       try {
-        await clear(cache, base, pack);
-        await cache.put(packKey(base, pack), new Response(data, { headers: TYPE }));
+        await clear(cache, folder, pack);
+        await cache.put(packKey(folder, pack), new Response(data, { headers: TYPE }));
       } catch (error) {
-        console.warn("[quake3] this device couldn't keep a pack; it will download again next time:", error);
+        console.warn(`[${game}] this device couldn't keep a pack; it will download again next time:`, error);
       }
     },
   };
@@ -190,12 +201,13 @@ const needsOwn = ({ name }: Pack) => Error(`This server needs your own copy of $
 
 /** Every pack of `list`, one after another, each given to `install` as soon as it is whole. */
 export async function loadPacks(
-  { base, packs }: PackList,
+  list: PackList,
   install: (pack: Pack, data: Uint8Array<ArrayBuffer>) => void,
   { store, progress, ...from }: PackDeps,
 ): Promise<void> {
   const { signal } = from;
-  const here = await Promise.all(packs.map((pack) => store.has(base, pack)));
+  const { packs } = list;
+  const here = await Promise.all(packs.map((pack) => store.has(folderOf(list, pack), pack)));
   const lacking = packs.find((pack, i) => pack.own && !here[i]);
   if (lacking) throw needsOwn(lacking);
   const total = packs.reduce((sum, pack) => sum + pack.size, 0);
@@ -205,7 +217,7 @@ export async function loadPacks(
   for (const [i, pack] of packs.entries()) {
     signal.throwIfAborted();
     tell(pack.name);
-    let data = here[i] ? await store.get(base, pack) : undefined;
+    let data = here[i] ? await store.get(folderOf(list, pack), pack) : undefined;
     if (data) received += pack.size;
     else {
       if (pack.own) throw needsOwn(pack);
@@ -215,7 +227,7 @@ export async function loadPacks(
         received += bytes;
         tell(pack.name);
       });
-      await store.put(base, pack, data);
+      await store.put(folderOf(list, pack), pack, data);
     }
     signal.throwIfAborted();
     install(pack, data);

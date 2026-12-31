@@ -1,0 +1,119 @@
+// The card while the player waits (JoinCard.tsx).
+@use "@nostalgia/theme/scss/glass/shape";
+@use "parts";
+
+.card {
+  @include parts.card;
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+
+  b {
+    @include shape.heading(34px, 600, -0.02em);
+    line-height: 1.1;
+  }
+
+  span,
+  em {
+    font: normal 500 17px/1.45 var(--ui);
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+}
+
+.track {
+  @include parts.track;
+}
+
+.speed {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  min-block-size: 1.45em;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.steps {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: shape.round(14px);
+  background: var(--row);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: 32px;
+    padding: 4px 8px;
+    border-radius: shape.round(9px);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 1.5px solid var(--off);
+    border-radius: 50%;
+
+    svg {
+      inline-size: 12px;
+      block-size: 12px;
+    }
+  }
+
+  span {
+    margin-inline-start: auto;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  [data-state="done"] {
+    color: var(--text-2);
+
+    i {
+      border-color: var(--good);
+      background: var(--good);
+      color: var(--bg);
+    }
+  }
+
+  [data-state="now"] {
+    background: var(--on);
+    color: var(--text);
+    font-weight: 600;
+
+    i {
+      border-color: var(--accent);
+      border-block-start-color: transparent;
+      animation: turn 0.9s linear infinite;
+    }
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.foot {
+  @include parts.foot;
+}
+
+.button {
+  @include parts.button;
+}

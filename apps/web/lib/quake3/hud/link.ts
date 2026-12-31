@@ -1,9 +1,10 @@
 // Between the engine and the HUD: takes what the engine tells the page into the match's state, turns the game's own HUD
 // off while ours shows, and asks the server for the scores when they are needed.
+import { type PackFile, pictureUrl } from "../../shared/packFiles";
 import { Store } from "../../shared/store";
 import { LIST_COMMAND } from "@nostalgia/protocol/admins";
 import { type HudState, initialHud, ownHud, wantsScores, withCommand, withConfig, withDeath, withSnap } from "./match";
-import { openPortraits, type PackFile, pictureUrl, type Portraits } from "./portraits";
+import { openPortraits, type Portraits } from "./portraits";
 import { isTeamGame } from "./servertext";
 import { EVENT, readSnap, type Snap } from "./snap";
 

@@ -3,13 +3,13 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { describe, expect, it } from "vitest";
 import { type AddProgress, openOwnFile, ownFileFor } from "./ownFile";
-import { openPackStore, type Pack } from "./packs";
+import { openPackStore, type Pack } from "../shared/packs";
 
 const DATA = new Uint8Array(200_000).fill(3);
 const PACK: Pack = { name: "pak0.pk3", size: DATA.length, tag: bytesToHex(sha256(DATA)), own: true };
 const LIST = { base: "baseq3", packs: [PACK, { ...PACK, name: "pak1.pk3", own: undefined }] };
 const signal = () => new AbortController().signal;
-const nothing = () => openPackStore(undefined);
+const nothing = () => openPackStore(undefined, "quake3");
 
 describe("the player's own file", () => {
   it("is asked for only by a server that doesn't send the full game's main pack", async () => {

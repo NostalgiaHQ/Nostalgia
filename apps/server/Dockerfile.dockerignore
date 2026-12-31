@@ -18,6 +18,7 @@
 !apps/web/components/game
 !apps/web/components/join
 !apps/web/components/quake3
+!apps/web/components/shared
 !apps/web/lib/game
 !apps/web/lib/quake3
 !apps/web/lib/shared
