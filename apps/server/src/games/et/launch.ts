@@ -4,6 +4,8 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Launch } from '../driver.ts'
+import { etSpots } from '../../main/advert.ts'
+import { packSigns } from '../idtech3/advert-pack.ts'
 import type { AdminDesk } from '../idtech3/desk.ts'
 import { PASSWORD_FILE, writePassword } from '../password-file.ts'
 import { validate } from './config.ts'
@@ -63,8 +65,11 @@ function writeConfig(root: string, settings: EtSettings, secrets: Secrets): void
 /** A start with the server's admins (idtech3/desk.ts). */
 export type EtLaunch = Launch & { desk?: AdminDesk }
 
-/** Checks the settings, writes the files the server reads and returns the command that starts it. */
-export function plan(data: unknown, root: string, desk?: AdminDesk): EtLaunch {
+/**
+ * Checks the settings, writes the files the server reads and returns the command that starts it. `bundle` is what the app
+ * ships beside the engine, with Nostalgia's signs.
+ */
+export function plan(data: unknown, root: string, desk?: AdminDesk, bundle: string | null = null): EtLaunch {
   const settings = validate((data ?? {}) as Record<string, unknown>)
   checkData(settings.folder)
   checkFolders([settings.folder, root])
@@ -84,6 +89,7 @@ export function plan(data: unknown, root: string, desk?: AdminDesk): EtLaunch {
   const password = crypto.randomBytes(24).toString('hex')
   writeConfig(root, settings, { rconPassword: password, relay: desk?.secret })
   refreshConfig(root, settings)
+  packSigns(modFolder(root), bundle, etSpots)
   return {
     file: serverFile(root),
     args,

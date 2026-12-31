@@ -23,7 +23,7 @@ export const etDriver: GameDriver<EtSettings, run.EtNotes> = {
   defaults,
   validate,
   refresh: refreshConfig,
-  plan: (data, root) => plan(data, root),
+  plan: (data, root, bundle) => plan(data, root, undefined, bundle),
   query,
   players: queryPlayers,
   hasData: hasGameData,

@@ -14,6 +14,7 @@ export const advertSpots = 'adverts/spots.ini'
 export const halfLifeSpots = 'adverts/halflife.ini'
 export const dodSpots = 'adverts/dod.ini'
 export const quake3Spots = 'adverts/quake3.ini'
+export const etSpots = 'adverts/et.ini'
 /** The plugin's file under amxmodx/configs. */
 export const advertConfig = 'nostalgia_advert.ini'
 

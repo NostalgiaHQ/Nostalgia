@@ -18,7 +18,7 @@ import type { EtSettings } from './settings.ts'
 export const SERVED = 'served'
 
 export function control(host: ControlHost<EtSettings>): GameControl<EtSettings> {
-  const { root } = host
+  const { root, bundle } = host
   const run = (): EtRun | null => {
     const now = host.server.run
     return now?.settings.game === 'et' ? (now as EtRun) : null
@@ -53,7 +53,7 @@ export function control(host: ControlHost<EtSettings>): GameControl<EtSettings> 
     }
   )
   return {
-    plan: settings => plan(settings, root, desk),
+    plan: settings => plan(settings, root, desk, bundle),
     maps: () => [...ALL_MAPS],
     checkMap: ({ folder }) => checkData(folder),
     served: () => ({ own: path.join(root, SERVED), pack: null }),

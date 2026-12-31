@@ -1,9 +1,10 @@
-// The pack with Nostalgia's signs on the walls of Quake III Arena's maps. The engine's game code (cg_signs.c in our fork)
-// draws them: it reads signs/<map>.txt for where they hang, and the shader nostalgia/sign for their picture. The map's
-// own files stay as they are, and a player whose game has other code sees no signs.
+// The pack with Nostalgia's signs on the walls of an id Tech 3 game's maps. The engine's game code (cg_signs.c in our fork
+// for Quake III Arena, web/signs.c in the one for Enemy Territory) draws them: it reads signs/<map>.txt for where they
+// hang, and the shader nostalgia/sign for their picture. The map's own files stay as they are, and a player whose game has
+// other code sees no signs.
 import fs from 'node:fs'
 import path from 'node:path'
-import { advertSprite, bundleSpots, quake3Spots } from '../../main/advert.ts'
+import { advertSprite, bundleSpots } from '../../main/advert.ts'
 import { describeSprite, fromBase64 } from '../../shared/advert-picture.ts'
 import { type Spot, spotLine, type SpotsByMap } from '../../shared/advert-spots.ts'
 import { pk3, type Pk3Entry } from './pk3.ts'
@@ -53,12 +54,12 @@ export function signsPack(sprite: Uint8Array, spots: SpotsByMap): Buffer {
 
 /**
  * Writes the pack into `folder`, a game's own folder that the server reads, with the picture and the spots of `bundle`
- * (what the app ships beside the engine). A pack that already holds the same is left as it is, so players keep their
+ * (what the app ships beside the engine; `spotsFile` is the game's own list there). A pack that already holds the same is left as it is, so players keep their
  * copy. Without a bundle, or one without the spots, there are no signs.
  */
-export function packSigns(folder: string, bundle: string | null): void {
+export function packSigns(folder: string, bundle: string | null, spotsFile: string): void {
   const file = path.join(folder, SIGNS_PACK)
-  const spots = bundle ? bundleSpots(bundle, quake3Spots) : undefined
+  const spots = bundle ? bundleSpots(bundle, spotsFile) : undefined
   if (!bundle || !spots?.size) return fs.rmSync(file, { force: true })
   const pack = signsPack(fs.readFileSync(path.join(bundle, advertSprite)), spots)
   const current = fs.existsSync(file) ? fs.readFileSync(file) : undefined

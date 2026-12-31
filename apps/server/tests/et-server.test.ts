@@ -15,12 +15,15 @@ import { ALL_MAPS, matchMinutes } from '../src/games/et/maps.ts'
 import { begin, changeMap, configure, type EtRun, heard, online, rotate } from '../src/games/et/run.ts'
 import { SERVER_FILE } from '../src/games/et/server-config.ts'
 import type { EtSettings } from '../src/games/et/settings.ts'
+import { SIGNS_PACK } from '../src/games/idtech3/advert-pack.ts'
 import { PASSWORD_FILE, READ_PASSWORD } from '../src/games/password-file.ts'
 import type { RunTools } from '../src/games/driver.ts'
+import { advertSprite, etSpots } from '../src/main/advert.ts'
 import { readLines } from '../src/main/console.ts'
 import { checkRconPassword } from '../src/main/rcon.ts'
 import { Server } from '../src/main/server.ts'
 import { engineFolder, gameFolder, newGameFolder, temp } from './et-folders.ts'
+import { unpacked } from './unpacked.ts'
 
 const MINUTE = 60_000
 const settings = (more: Partial<EtSettings> = {}): EtSettings => ({ ...defaults(), folder: gameFolder(), ...more })
@@ -28,6 +31,26 @@ const settings = (more: Partial<EtSettings> = {}): EtSettings => ({ ...defaults(
 /** The values a command line sets, by their names. */
 const variables = (args: readonly string[]) =>
   new Map(args.flatMap((arg, i) => (arg === '+set' ? [[args[i + 1] ?? '', args[i + 2] ?? ''] as const] : [])))
+
+test("Nostalgia's signs go where the server and its players' games read them, from what the app ships", () => {
+  const root = engineFolder()
+  const signs = path.join(modFolder(root), SIGNS_PACK)
+  plan(settings(), root)
+  assert.ok(!fs.existsSync(signs), 'an app without the bundle has none')
+  const bundle = temp('bundle')
+  for (const [from, to] of [
+    ['sprites/nostalgia_advert.spr', advertSprite],
+    ['adverts/et.ini', etSpots]
+  ] as const) {
+    fs.mkdirSync(path.dirname(path.join(bundle, to)), { recursive: true })
+    fs.copyFileSync(path.join(import.meta.dirname, '../native', from), path.join(bundle, to))
+  }
+  plan(settings(), root, undefined, bundle)
+  assert.deepEqual(
+    Object.keys(unpacked(fs.readFileSync(signs))).filter(name => name.startsWith('signs/')),
+    ALL_MAPS.map(map => `signs/${map}.txt`).toSorted()
+  )
+})
 
 test("the command line starts the engine on the host's files, writing only to the engine folder", () => {
   const root = engineFolder()

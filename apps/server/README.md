@@ -142,7 +142,9 @@ On the desktop app, players who join from the server's own computer are admins b
 
 **Advertisement** hangs one picture, Nostalgia's own (a dark, worn sign), on a wall at each spot stored for the map being played (`native/adverts/spots.ini`, a section per map): one on a map, two on a large one, high over everyone's reach. The picture faces out from the wall, a unit in front of it, fits its frame without stretching, and is as bright as the wall it hangs on, so it stays dark in a dark corner. It is a sprite game clients download from the server like any other game file, so web and desktop players see it too, and a changed picture has a new file name (`nostalgia_ad_<hash>.spr`) so players' caches don't keep the old one. The plugin is on in every server, those made before it too, and can't be turned off: the picture is what a host can change. Players have no setting to hide the pictures.
 
-**Quake III Arena servers** hang the same sign without a plugin, at the spots in `native/adverts/quake3.ini`: our build of the game's code draws it from a pack that players get with the server's other files (`src/games/quake3/advert-pack.ts`). Only the free demo's four maps have spots, and a player who joins with their own copy of the game sees none.
+**Quake III Arena servers** hang the same sign without a plugin, at the spots in `native/adverts/quake3.ini`: our build of the game's code draws it from a pack that players get with the server's other files (`src/games/idtech3/advert-pack.ts`). Only the free demo's four maps have spots, and a player who joins with their own copy of the game sees none.
+
+**Enemy Territory servers** hang it in the same way, at the spots in `native/adverts/et.ini`: two or three far apart on each of the game's six maps, never two in one view and none beside a flag.
 
 **Game modes.** Zombie Plague, War3FT, CSDM and GunGame each change the whole game, so only one can run on a server. Turning one on in **Plugins** turns the others off. War3FT also loads the AMX Mod X `engine` and `fun` modules.
 
