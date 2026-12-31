@@ -1,10 +1,9 @@
-// Quake III Arena's chat. The dedicated server prints each message twice, one line after the other: as its log has it,
-// `say: name: text`, and as players see it, with a character no name can have (\x19) right after the name. The second says
-// where the name ends, and only both together count, so no name and no text can pass for another player's line.
+// The chat of Quake III Arena and of games on its code. The dedicated server prints each message twice, one line after the
+// other: as its log has it, `say: name: text`, and as players see it, with a character no name can have (\x19) right after
+// the name. The second says where the name ends, and only both together count, so no name and no text can pass for another
+// player's line.
 import type { ChatTeam } from '../../shared/types.ts'
 import { type ChatNews, plainText } from '../chat.ts'
-import type { GameRun } from '../driver.ts'
-import type { Quake3Settings } from './settings.ts'
 
 /** Someone on the server, as the game last said. */
 export type Client = { name: string; bot: boolean; side: ChatTeam | undefined }
@@ -36,7 +35,7 @@ function whoIs(clients: ReadonlyMap<number, Client>, name: string): Client | und
   return named.find(client => !client.bot) ?? named[0]
 }
 
-export function heard({ notes }: GameRun<Quake3Settings, ChatNotes>, line: string): ChatNews | undefined {
+export function heard({ notes }: { notes: ChatNotes }, line: string): ChatNews | undefined {
   const first = notes.said
   notes.said = undefined
   if (line.startsWith('say: ') || line.startsWith('sayteam: ')) {
