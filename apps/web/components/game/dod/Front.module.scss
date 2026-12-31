@@ -11,6 +11,9 @@ $us: #ffd34d;
 $mate: #7fb8ff;
 $low: #ff8a70;
 $ink: #14160f;
+// The field maps' flat paper (tools/map-pictures/src/field/draw.ts, PAPER), which goes on past their edges.
+$paper: #cec098;
+$paper-ink: #2e2216;
 $letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
 // White signs get lost on the snow maps, so each has a soft dark edge as well as a shadow.
 $edge:
@@ -302,7 +305,123 @@ $edge:
     gap: hud(12);
   }
 
-  .smallMap,
+  // The radar: `--share` is the player's size, a share of Large. Its marks are moved from its top left corner by
+  // FrontRadar.tsx; those on the rim stand out past it.
+  .radar {
+    position: relative;
+    inline-size: calc(#{hud(220)} * var(--share, 1));
+    aspect-ratio: 1;
+    margin-block-end: hud(6);
+
+    > .dot,
+    > .mapPoint {
+      inset: 0 auto auto 0;
+      will-change: transform;
+    }
+
+    > .us {
+      inset: 50% auto auto 50%;
+    }
+
+    &[data-size="small"] .mapPoint b,
+    .mapPoint[data-off] b {
+      display: none;
+    }
+  }
+
+  .radarGlass {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: hud(8);
+    background: rgb(14 16 14 / 62%);
+
+    // Just under the ring, so no light edge shows outside it.
+    [data-shape="round"] > & {
+      inset: hud(1);
+      border-radius: 50%;
+    }
+
+    [data-paper] > & {
+      background: $paper;
+    }
+
+    // The rim of a square one, over the map.
+    [data-shape="rectangular"] > &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: hud(2) solid rgb(12 14 10 / 78%);
+      border-radius: inherit;
+    }
+  }
+
+  .radarSheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    max-inline-size: none;
+    transform-origin: 0 0;
+    will-change: transform;
+
+    // It is placed from the radar's corner, which a round one's glass is just inside of.
+    [data-shape="round"] & {
+      inset: hud(-1) auto auto hud(-1);
+    }
+  }
+
+  // What is ahead lies in a little more light.
+  .radarAhead {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from -38deg, transparent, rgb(255 255 255 / 26%) 14deg 62deg, transparent 76deg);
+  }
+
+  .radarRing {
+    position: absolute;
+    inset: 0;
+    border: hud(10) solid rgb(12 14 10 / 84%);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 hud(1) rgb(255 255 255 / 16%);
+
+    // A tick every 30 degrees but at the top of the map, where the N is.
+    i {
+      position: absolute;
+      inset: hud(-10);
+      border-radius: 50%;
+      background: repeating-conic-gradient(from -0.7deg, rgb(255 255 255 / 62%) 0 1.4deg, transparent 1.4deg 30deg);
+      mask:
+        radial-gradient(farthest-side, transparent calc(100% - #{hud(6)}), #000 calc(100% - #{hud(5.5)})) intersect,
+        conic-gradient(transparent 15deg, #000 0 345deg, transparent 0);
+      will-change: transform;
+    }
+  }
+
+  .radarNorth {
+    position: absolute;
+    inset: hud(-7) auto auto hud(-7);
+    inline-size: hud(14);
+    font: 700 #{hud(10)}/#{hud(14)} #{$letters};
+    text-align: center;
+    will-change: transform;
+  }
+
+  // A sign's tip, turned towards a point that is off the radar.
+  .tip {
+    position: absolute;
+    inset: hud(-19) auto auto hud(-6);
+    display: none;
+    inline-size: hud(12);
+    block-size: hud(9);
+    background: currentcolor;
+    clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%);
+    transform: rotate(var(--tip, 0deg));
+    transform-origin: 50% hud(19);
+
+    [data-off] > & {
+      display: block;
+    }
+  }
+
   .paneMap {
     position: relative;
     aspect-ratio: 4 / 3;
@@ -310,20 +429,26 @@ $edge:
     border-radius: hud(8);
   }
 
-  .smallMap {
-    inline-size: hud(220);
-
-    // Points stand close together on the whole of a map this small: their names come closer up, and on the big one.
-    &:not([data-close]) .mapPoint b {
-      display: none;
-    }
-  }
-
   // Its pieces are placed by their middles; the sheet by its corner.
   .sheet {
     position: absolute;
-    max-inline-size: none;
-    opacity: 0.88;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  // A field map's title, in the corner its paper leaves free.
+  .mapTitle {
+    position: absolute;
+    inset: hud(8) hud(12) auto auto;
+    font:
+      700 #{hud(12)}/1.2 "Courier Prime",
+      "Courier New",
+      monospace;
+    color: $paper-ink;
+    text-shadow: none;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
   }
 
   .mapPoint {
@@ -343,7 +468,7 @@ $edge:
       padding: hud(2.5);
       border: hud(1.5) solid currentcolor;
       border-radius: 50%;
-      background: rgb(10 11 10 / 65%);
+      background: rgb(10 11 10 / 82%);
     }
 
     &[data-own] svg {
@@ -359,6 +484,15 @@ $edge:
       color: #fff;
       white-space: nowrap;
     }
+  }
+
+  // On paper the names are written in ink.
+  [data-paper] > .mapPoint b {
+    color: $paper-ink;
+    text-shadow:
+      0 0 hud(2) $paper,
+      0 0 hud(3) $paper,
+      0 0 hud(4) $paper;
   }
 
   .dot {
@@ -403,8 +537,24 @@ $edge:
     translate: -50% -50%;
     inline-size: min(92cqw, 100cqh);
     aspect-ratio: 4 / 3;
+    overflow: hidden;
     border-radius: hud(14);
     background: rgb(12 14 12 / 72%);
+
+    .mapTitle {
+      inset: hud(16) hud(24) auto auto;
+      font-size: hud(26);
+    }
+
+    &[data-paper] > small {
+      color: $paper-ink;
+      text-shadow: none;
+
+      kbd {
+        background: $paper-ink;
+        color: $paper;
+      }
+    }
 
     .mapPoint svg {
       inline-size: hud(26);
@@ -722,7 +872,8 @@ $edge:
   .paneMap {
     margin-block-end: hud(12);
 
-    .mapPoint b {
+    // The game's own picture is dark; on paper the names keep the paper's light edge.
+    &:not([data-paper]) .mapPoint b {
       text-shadow: $edge;
     }
   }
@@ -903,8 +1054,9 @@ $edge:
       inset-inline-end: hud(12);
     }
 
-    .smallMap {
-      inline-size: hud(130);
+    // As Small is, whatever the player picked (FRONT_RADAR_SMALL).
+    .radar {
+      inline-size: min(#{hud(132)}, calc(#{hud(220)} * var(--share, 1)));
 
       .mapPoint b {
         display: none;
@@ -959,8 +1111,12 @@ $edge:
       padding-block: hud(3);
     }
 
-    .smallMap {
-      inline-size: hud(130);
+    .radar {
+      inline-size: min(#{hud(132)}, calc(#{hud(220)} * var(--share, 1)));
+
+      .mapPoint b {
+        display: none;
+      }
     }
 
     .countdown {

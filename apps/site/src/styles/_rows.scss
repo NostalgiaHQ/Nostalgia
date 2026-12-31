@@ -169,6 +169,10 @@ button.srv-country {
     --grid: rgb(255 176 58 / 30%);
   }
 
+  &[data-kind="dod"] {
+    --grid: rgb(195 207 122 / 30%);
+  }
+
   // Long names get smaller type, from the name's length (`--chars`), down to a size that still reads.
   b {
     max-width: 100%;
@@ -418,8 +422,10 @@ button.srv-country {
 }
 
 .now-play {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 34px;
   padding: 0 14px;
   background: var(--on);
@@ -428,6 +434,7 @@ button.srv-country {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 
   &:hover {
     background: var(--fill);

@@ -76,7 +76,7 @@ type Props = {
   /** Half-Life's crosshair as set now; the Crosshair item is offered with `onCrosshair`, as the Picture item is. */
   crosshair?: SuitCrosshair;
   onCrosshair?: (crosshair: SuitCrosshair) => void;
-  /** Counter-Strike's radar as set now; the Radar item is offered with `onRadar`, as the Picture item is. */
+  /** The radar as set now; the Radar item is offered with `onRadar`, as the Picture item is. */
   radar?: RadarStyle;
   onRadar?: (radar: RadarStyle) => void;
   /**

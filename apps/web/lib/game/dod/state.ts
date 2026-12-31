@@ -63,7 +63,7 @@ export type Front = {
   killer: Killer | null;
   /** Team Deathmatch: the kills that win a map for a side, 0 without a limit. Null in the other modes. */
   killLimit: number | null;
-  /** Realism: no crosshair and no small map, and the fallen see nothing. */
+  /** Realism: no crosshair and no radar, and the fallen see nothing. */
   realism: boolean;
 };
 export type Killer = { player: number; weapon: number; metres: number | null; health: number | null };
@@ -90,7 +90,7 @@ export const initialFront = (): Front => ({
   realism: false,
 });
 
-/** What Ultimate Sounds tells the one who died (ultimate_sounds.sma), by its slots. */
+/** What our plugin tells the one who died (nostalgia_killer.sma), by its slots. */
 export const KILLER_SLOTS = { metres: 160, health: 161 } as const;
 /** What a mode's own plugin tells the HUD (nostalgia_dodtdm.sma, nostalgia_realism.sma), by its slots. */
 export const MODE_SLOTS = { killLimit: 162, realism: 163 } as const;

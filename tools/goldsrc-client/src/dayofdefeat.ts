@@ -1,6 +1,6 @@
 // What Day of Defeat's client is built from, and how: whamemer's restored copy of it on hlsdk-portable, without its VGUI
 // menus, which our page's take the place of (native/dayofdefeat/novgui.h).
-import { modOptions, type Recipe, type Source } from "./build";
+import { type Fix, modOptions, type Recipe, type Source } from "./build";
 
 /** Its release 1.0.2. The server's library is built from the same author's sources (apps/server/native/sources.json). */
 export const DOD_SDK = {
@@ -86,12 +86,24 @@ export const dodFlags = (options: readonly string[], native: string): string[] =
 /** What the page reads by name beside the native files' functions (apps/web/lib/game/engine/players.ts). */
 const READ_BY_NAME = ["gEngfuncs", "g_PlayerInfoList"];
 
+/**
+ * A snowflake moves by the time since its last step, which nothing set for a new one: it was whatever its memory held.
+ * Where that was no number, the flake went nowhere the engine can trace to, and its search for the wall it hit never
+ * ended: the page froze on every map with snow (dod_kalt, dod_northbound, dod_zalec).
+ */
+export const SNOW: Fix = {
+  path: "cl_dll/weather.cpp",
+  find: "\tpParticle->m_bTouched = false;\n",
+  put: "\tpParticle->m_bTouched = false;\n\tpParticle->m_flOldTime = gEngfuncs.GetClientTime();\n",
+};
+
 const source = (path: string): Source => ({ path, flags: path.endsWith(".cpp") ? ["-fno-rtti"] : [] });
 
 export const DAY_OF_DEFEAT: Recipe = {
   name: "dayofdefeat",
   sdk: DOD_SDK,
   parts: { "3rdparty/MiniUTL": MINI_UTL },
+  fixes: [SNOW],
   folder: "cl_dll",
   sources: (files) => dodSources(files).map(source),
   flags: (options, native) => dodFlags(modOptions(options), native),

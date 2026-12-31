@@ -111,8 +111,8 @@ check_plugins()
 			check_fail(CHECKS[RUN], "%s is %s", file, status)
 		}
 	}
-	// This one, the six Nostalgia Server installs when a host has them all on, and the one that marks bots.
-	if (!bad) check_int(CHECKS[RUN], get_pluginsnum(), 8)
+	// This one, the six Nostalgia Server installs when a host has them all on, and the two every server runs for our page.
+	if (!bad) check_int(CHECKS[RUN], get_pluginsnum(), 9)
 }
 
 // The advertisement at the map's spots (adverts/dod.ini), as bright as its wall.

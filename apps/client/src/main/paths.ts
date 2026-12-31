@@ -7,6 +7,8 @@ export type ClientPaths = {
   root: string;
   /** Valve's game data as SteamCMD downloads it, valve/ and cstrike/, when Steam's Half-Life isn't used. */
   game: string;
+  /** The same for Day of Defeat, valve/ and dod/: SteamCMD keeps one mod of Half-Life's in a folder. */
+  dod: string;
   steamCmd: string;
   /** Nostalgia's map pack: its cstrike/ folder, and the stamp of the release it came from. */
   mapPack: string;
@@ -20,6 +22,7 @@ export type ClientPaths = {
 export const clientPaths = (root: string): ClientPaths => ({
   root,
   game: join(root, "game"),
+  dod: join(root, "game-dod"),
   steamCmd: join(root, "steamcmd"),
   mapPack: join(root, "map-pack"),
   servers: join(root, "servers"),

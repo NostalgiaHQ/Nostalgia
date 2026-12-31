@@ -63,6 +63,7 @@ describe("the domains", () => {
   it("each open their own site", () => {
     expect(at("https://browser-quake.win/")).toMatchObject({ kind: "page", site: { id: "quake" } });
     expect(at("https://browser-halflife.win/")).toMatchObject({ kind: "page", site: { id: "halflife" } });
+    expect(at("https://browser-dayofdefeat.win/")).toMatchObject({ kind: "page", site: { id: "dayofdefeat" } });
   });
   it("send HTTP to HTTPS, and a site's folder to its own domain", () => {
     expect(at("http://browser-quake.win/?a=1")).toEqual({ kind: "redirect", to: "https://browser-quake.win/?a=1" });

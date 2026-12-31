@@ -1,8 +1,10 @@
-// The map pictures the play page shows: the loading screen's and the radar's (@nostalgia/protocol/radar), the same files
-// The site keeps, copied into the page's own folder so the page works on a network without the internet. War3FT's
-// race portraits live in the same folder (apps/web lib/game/match/war3Art.ts) and come along.
+// The map pictures the play page shows: the loading screen's, the radar's (@nostalgia/protocol/radar) and Day of
+// Defeat's field maps (@nostalgia/protocol/fieldMaps), the same files the site keeps, copied into the page's own folder
+// so the page works on a network without the internet. War3FT's race portraits live in the same folder (apps/web
+// lib/game/match/war3Art.ts) and come along.
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { FIELD_PLACEMENTS, type FieldManifest, fieldFile } from "@nostalgia/protocol/fieldMaps";
 import { MAP_PICTURES, type MapPictureManifest } from "@nostalgia/protocol/maps";
 import { RADAR_PLACEMENTS, type RadarManifest, radarFiles } from "@nostalgia/protocol/radar";
 import { LOADING_FILES } from "../../web/lib/game/loadingArt";
@@ -17,11 +19,13 @@ export function copyMapPictures(
   to: string,
   pictures: MapPictureManifest = MAP_PICTURES,
   radars: RadarManifest = RADAR_PLACEMENTS,
+  fields: FieldManifest = FIELD_PLACEMENTS,
   art: readonly string[] = [...PORTRAIT_FILES, ...LOADING_FILES],
 ): number {
   const files = [
     ...Object.values(pictures).flatMap((sizes) => Object.values(sizes)),
     ...Object.keys(radars).flatMap((map) => Object.values(radarFiles(map))),
+    ...Object.keys(fields).map(fieldFile),
     ...art,
   ];
   const missing = files.filter((file) => !existsSync(join(from, file)));

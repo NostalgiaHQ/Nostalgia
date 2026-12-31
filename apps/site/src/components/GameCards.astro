@@ -1,6 +1,6 @@
 ---
-// The three games side by side (design/home-games.html, B), each with its modes as a list, so it is plain which modes
-// are whose. Pointing at a mode, or moving to it with the keyboard, shows its picture at the top of its game's card
+// The games one under another (design/day-of-defeat-site.html, part 3, C), each with its modes beside it, so it is plain
+// which modes are whose. Pointing at a mode, or moving to it with the keyboard, shows its picture at the top of its game's card
 // (scripts/cards.ts).
 import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import { MARKS } from "@nostalgia/theme/src/gameMarks";
@@ -40,7 +40,7 @@ const cards = await Promise.all(
             src={ART[modes[0]!.art].src}
             alt=""
             widths={[480, 960]}
-            sizes="(max-width: 900px) 100vw, 400px"
+            sizes="(max-width: 900px) 100vw, 480px"
             quality={62}
             loading="lazy"
           />
@@ -63,12 +63,14 @@ const cards = await Promise.all(
               </a>
             </li>
           ))}
+          {servers && (
+            <li>
+              <a class={css.more} href={`/servers/#${anchor}`}>
+                {site.short} servers
+              </a>
+            </li>
+          )}
         </ul>
-        {servers && (
-          <a class={css.more} href={`/servers/#${anchor}`}>
-            {site.short} servers
-          </a>
-        )}
       </li>
     ))
   }

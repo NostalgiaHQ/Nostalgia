@@ -315,7 +315,8 @@ h1 {
 
     button {
       height: 122px;
-      font-size: 22px;
+      // "Deathmatch" in the widest letters stays on its picture.
+      font-size: clamp(16px, 5vw, 22px);
     }
   }
 }

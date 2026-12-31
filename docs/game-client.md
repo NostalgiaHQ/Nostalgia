@@ -93,7 +93,7 @@ in the player profile, read back with Zod part by part.
   Anyone using this browser can play as any profile.
 - **Presets:** Recommended, where a new profile starts (Performance's effects off at 1080p, anti-aliased, 16× texture filtering, every
   player in their own model), Performance (720p, no anti-aliasing or texture filtering, every effect that grows with a
-  fight off) and Best graphics (native resolution, every effect on, anti-aliasing on: see Frame rate). Changing any
+  fight off, Day of Defeat's Turbo FPS on) and Best graphics (native resolution, every effect on, anti-aliasing on: see Frame rate). Changing any
   setting makes the settings Custom, which is kept for the next time Custom is picked. A new profile also starts at
   the brightest brightness with an unlimited frame rate, which the presets leave alone.
 - **Resolution:** set by answering the engine's `emscripten_get_device_pixel_ratio` import (`engine/display.ts`),
@@ -105,6 +105,12 @@ in the player profile, read back with Zod part by part.
   team: on in Performance, off in Best). `r_decals 0` keeps no decals at all, the map's own included. Bodies can't go
   sooner: cs16-client keeps one about 9 s past `cl_corpsestay`. `cl_minmodels` isn't Counter-Strike's HD models
   switch: cs16-client draws each team in one stock model, chosen by team, whatever model the server gave a player.
+  Each game gets only its own client's (`gameClients.ts`, `effects`). Half-Life's has none of these. Day of Defeat's has
+  `cl_numshotrubble` (up to five pieces of rubble from a bullet's mark), `cl_corpsestay` and `cl_particlefx`, where 1
+  leaves out the rain, the snow and the smoke a map sends up. We never set that one to 0: it takes the smoke of blasts too,
+  and a player would see through it. `cl_fog` stays as the server's players have it, for the same reason.
+- **Turbo FPS** (Display, Day of Defeat alone): the engine's `gl_vbo`, off unless the player picks it or the Performance
+  preset. It costs some of the picture: see [Frame rate](#frame-rate), Day of Defeat's maps.
 - **What a mode needs** (`match/modeSettings.ts`): once the client sees the server's mode, it overrides the player's
   settings that would break it. Zombie Plague turns on `r_dynamic`, which its flares and flashlights light the dark
   maps with, and both Zombie Plague and War3FT turn off `cl_minmodels`: it would draw zombies as plain terrorists,
@@ -123,7 +129,7 @@ in the player profile, read back with Zod part by part.
   512 bytes to 256 KB (`HPAK_ENTRY_MIN_SIZE`, `HPAK_ENTRY_MAX_SIZE`); the join leaves out one outside them.
 - **Crosshair:** cs16-client's `cl_crosshair_color`, `cl_crosshair_size`, `cl_crosshair_translucent` and
   `cl_dynamiccrosshair`. Half-Life's is ours (`setup/suitCrosshair.ts`; see [Half-Life's HUD](#half-lifes-hud)), and the
-  game client's launcher, whose profiles play both games, shows both.
+  game client's launcher, whose profiles play every game, shows both.
 - **Mouse, brightness and frame rate** (`setup/picture.ts`): cs16-client's `sensitivity` (0.5 to 10, Half-Life's 3 to
   start), the engine's `gamma` (1.8 to 3, 3 to start; higher is brighter, and it lifts the dark and middle tones) and `brightness` (0 to 1, 1 to start; by Half-Life's formula a value above 1 gives the same light as 1, so older saved values above 1 read back as 1; the engine's source wasn't checked; it rebuilds the lightmaps once, so it lights the world's
   shadows and not the HUD, and costs nothing per frame), and the frame rate: with the screen (`gl_vsync 1`) or unlimited (see Frame
@@ -133,7 +139,7 @@ in the player profile, read back with Zod part by part.
   `cl_bob`; `cl_bobcycle` is only how long one bob takes, and cs16-client divides by it. Taste, so a preset leaves
   them as they are.
 - **FPS counter:** ours, a tag under the radar (`overlay/FpsCounter.tsx`; `design/hud-fps.html`, option A), not the
-  engine's `cl_showfps` text, which sat over the kill feed: every join sets `cl_showfps 0`. Shift+F or F8 turns it on or
+  engine's `cl_showfps` text, which sat over the kill feed: every join sets `cl_showfps 0`, in every game. Shift+F or F8 turns it on or
   off in game, kept in the player profile. It counts the ticks of the engine's main loop (`Module.postMainLoop`) in
   which the engine drew, which its WebGL context's `clear` tells (`engine/display.ts`, `engine/frames.ts`): with an
   unlimited frame rate (`gl_vsync 0`), a tick that comes sooner than `fps_max` allows draws nothing (see Frame rate).
@@ -463,7 +469,7 @@ any server, because they read what the server already sends every client:
   (BombDrop), and the radar jolts; the map stays warm round a scorch until the next life (3C). Without motion only the
   warmth and the scorch show.
   Its size and shape are the player's (`setup/radarStyle.ts`; `design/radar-size-shape.html`): Large, Medium
-  at 80% (the default) or Small at 60%, all reaching as far (2A, 3A), and rectangular or round (the default), with a
+  at 80% (the default) or Small at 60%, all reaching as far (2A, 3A), and square (`rectangular` in what is kept) or round (the default), with a
   dark compass ring whose ticks turn with the map and north always on it (1B); what is out of a round one's reach sits
   on the circle inside the ring. They are picked in the settings window's Radar section (4A) or, live, in the Esc menu's
   Radar panel, and kept in the player's profile. The size goes on the overlay as `--radar-scale` (`useRadarScale.ts`),
@@ -593,7 +599,7 @@ any server, because they read what the server already sends every client:
   runs `say "…"` or `say_team "…"`, with double quotes made single and control characters dropped so the line
   stays one argument, cut to the game's 127 bytes; Esc drops it.
 - **Emoticons** (`packages/theme/src/emotes`, which Nostalgia Server's page shares, and `components/game/emotes`;
-  `design/chat-emotes.html`, B with the row), in all three games' chats: `:)` or `:bomb:` in what a player says shows as
+  `design/chat-emotes.html`, B with the row), in every game's chat: `:)` or `:bomb:` in what a player says shows as
   a picture. Each of the fourteen modes has its own character for the ten moods and four named pictures; a name of
   another mode stays text. The line itself is sent as typed, so other clients read `:)`. Only whole words turn into
   pictures, never part of an address, a path, a time or a score, and never the game's, a plugin's or a radio line. What
@@ -684,15 +690,20 @@ its own (`state.ts`): the flags, who takes them, the round, the classes.
   (`flags.ts`): the server numbers points from 0, and in an order of its own where a map repeats a number.
 - **Who takes a flag** shows as a ring round it at the top for everyone. The bar under the crosshair is for those at the
   flag, and for one we are losing.
-- **The map** (`overview.ts`, `FrontMap.tsx`) is the game's own picture from above, without the ground around it. L sets how
-  close the small one is and M opens the whole one, where every flag has its name.
-- **The killer's distance and health** come from our plugin (`nostalgia_killer.inc`, slots 160 and 161 of `NosStatus`), which
+- **The radar** (`radar.ts`, `FrontRadar.tsx`) turns with you, round or square in Counter-Strike's three sizes: one setting
+  for both games. A flag too far to be on it keeps its sign on the rim, in its owner's colour, with a tip towards it; signs
+  in the same direction make room for each other. L sets how far it reaches: 1,500 units, 3,000 or 750. It is drawn as
+  Counter-Strike's is: React has the marks and a frame loop moves them, from the client's own numbers.
+- **The maps from above** (`FrontMap.tsx`, `@nostalgia/protocol/fieldMaps`) are our own field maps, drawn from the map files
+  (`tools/map-pictures`): under the radar, on M with every flag's name, and beside the sides to choose from. A map without
+  one has the game's picture (`overview.ts`), without the ground around it.
+- **The killer's distance and health** come from our plugin (`nostalgia_killer.sma`, slots 160 and 161 of `NosStatus`), which
   tells only the player who died. Elsewhere the line has the killer's name and weapon.
 - **Weapons in death messages** have numbers of their own from 32 up (`weapons.ts`).
 - **The menus** of sides and classes open when the server asks (`VGUIMenu`), which also says which classes are full. X, V and
   B open the three menus of calls.
 - **The modes** differ by what their plugins say (`NosStatus` slots 162 and 163). A kill limit puts "first to N" where the
-  flags stand. Realism leaves out the crosshair and the small map (`design/day-of-defeat-realism.html`, B), and who one
+  flags stand. Realism leaves out the crosshair and the radar (`design/day-of-defeat-realism.html`, B), and who one
   watches, since the server keeps the fallen in the dark.
 - **Without a server:** `/dev/front?moment=…` in development shows each moment of a match, at dusk or on snow.
 
@@ -848,6 +859,28 @@ What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl
   cs_italy and de_inferno keep their bullet holes, as they stay above 120 without it. gg_adrenalin's two columns are the same view,
   since GunGame picks its own spawns. No fight was measured. Check that a spot can be reached:
   rooftops outside a player's reach made de_inferno look twice as heavy as it is.
+- **Day of Defeat's maps** (2026-12-31, Chrome on Apple M1, 1280 × 800 on a Retina screen, Recommended, Unlimited, two
+  samples per setting). The same worst and typical views, without bots; the setting is the player's here (Turbo FPS), not
+  the map's.
+
+  | Map | Worst view, off → on (FPS) | Typical view, off → on (FPS) |
+  |---|---|---|
+  | dod_anzio | 48–61 → 166–167 | 73–80 → 116 |
+  | dod_caen | 44–60 → 164–165 | 71–92 → 166–168 |
+  | dod_charlie | 51–57 → 161–167 | 67–91 → 167–169 |
+  | dod_chemille | 45–58 → 166–167 | 57–88 → 168 |
+  | dod_donner | 47–67 → 163–165 | 107–116 → 168 |
+  | dod_escape | 48 → 149–161 | 63–80 → 167–169 |
+  | dod_jagd | 50–68 → 163–165 | 115–140 → 168 |
+  | dod_sturm | 63–77 → 158–161 | 128–135 → 166–168 |
+  | dod_avalanche | 127–140 → 166–167 | 131–142 → 168–169 |
+
+  These maps have a fine texture over their walls and ground (`r_detailtextures`), which the renderer leaves out with
+  `gl_vbo 1`, beside the bullet holes; fog, water, trees and what is further away look the same. `gl_vbo_detail` is no way
+  round it: 1 draws the walls far too dark and halves the gain, and 2 crashes the page. So the player chooses.
+  The other 13 weren't timed. Ten of them were counted in software: their worst views take 2,258 to 3,190 draws a frame,
+  like the slow maps above (dod_sturm's 2,382) and not like dod_avalanche (1,700). The three with snow (dod_kalt,
+  dod_northbound, dod_zalec) were neither timed nor counted.
 - **Developer mode stays on** (`-dev 1`): the loading screen waits for lines only that mode prints
   (`client connected at`, `SKY:`), at every map change too. `scr_drawversion 0` hides the build printed in the
   bottom corner on focus and restore.

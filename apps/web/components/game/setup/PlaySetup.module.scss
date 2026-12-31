@@ -355,7 +355,8 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
     linear-gradient(#0002, #0004),
     $scene 37% 40% / max(185%, 680px) auto;
 
-  svg {
+  // A crosshair; the radar's scene holds a piece of the HUD, which has sizes of its own.
+  &:where(:not(.radarScene)) svg {
     position: relative;
     width: min(100%, 100px);
     height: min(100%, 100px);
@@ -376,6 +377,11 @@ $scene: url("../../../../site/src/assets/shots/game/classic-bomb-planted.webp");
 // The radar as the match draws it, in the scene's corner, with room under Large for the FPS counter.
 .radarDrawer > :first-child {
   block-size: 200px;
+}
+
+// Day of Defeat's Large is taller.
+.radarDrawer[data-hud="front"] > :first-child {
+  block-size: 254px;
 }
 
 .radarScene {

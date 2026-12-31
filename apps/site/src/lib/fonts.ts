@@ -1,4 +1,4 @@
-// The three games' fonts and their licences (packages/theme/fonts), which the games' own sites and the play page in
+// The games' fonts and their licences (packages/theme/fonts), which the games' own sites and the play page in
 // their costumes read at /fonts/.
 import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";

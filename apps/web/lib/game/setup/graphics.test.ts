@@ -46,12 +46,12 @@ describe("graphics settings", () => {
       "gl_msaa 0",
       "gl_anisotropy 1",
       "r_dynamic 0",
+      "r_decals 50",
       "cl_shadows 0",
       "cl_weapon_sparks 0",
       "cl_weapon_wallpuff 0",
       "cl_gunsmoke 0",
       "cl_weather 0",
-      "r_decals 50",
       "cl_corpsestay 10",
       "cl_minmodels 1",
       'setinfo _blood ""',
@@ -60,12 +60,12 @@ describe("graphics settings", () => {
       "gl_msaa 1",
       "gl_anisotropy 16",
       "r_dynamic 1",
+      "r_decals 4096",
       "cl_shadows 1",
       "cl_weapon_sparks 1",
       "cl_weapon_wallpuff 1",
       "cl_gunsmoke 1",
       "cl_weather 1",
-      "r_decals 4096",
       "cl_corpsestay 600",
       "cl_minmodels 0",
       'setinfo _blood ""',
@@ -77,12 +77,12 @@ describe("graphics settings", () => {
       "gl_msaa 1",
       "gl_anisotropy 16",
       "r_dynamic 0",
+      "r_decals 50",
       "cl_shadows 0",
       "cl_weapon_sparks 0",
       "cl_weapon_wallpuff 0",
       "cl_gunsmoke 0",
       "cl_weather 0",
-      "r_decals 50",
       "cl_corpsestay 10",
       "cl_minmodels 0",
       'setinfo _blood ""',
@@ -93,9 +93,43 @@ describe("graphics settings", () => {
       antialias: true,
       anisotropy: 16,
       minModels: false,
+      turbo: false,
     });
     // The first card, and the one a new profile starts on.
     expect(PROFILE_NAMES[0]).toBe("recommended");
+  });
+
+  it("gives each game only its own client's settings", () => {
+    const engine = ["gl_msaa 1", "gl_anisotropy 16", "r_dynamic 0", "r_decals 50"];
+    expect(graphicsCommands(PROFILES.recommended, "valve")).toEqual(engine);
+    expect(graphicsCommands(PROFILES.recommended, "dod")).toEqual([
+      ...engine,
+      "gl_vbo 0",
+      "cl_numshotrubble 0",
+      "cl_particlefx 1",
+      "cl_corpsestay 10",
+    ]);
+    expect(graphicsCommands(PROFILES.best, "dod").slice(4)).toEqual([
+      "gl_vbo 0",
+      "cl_numshotrubble 5",
+      "cl_particlefx 2",
+      "cl_corpsestay 600",
+    ]);
+  });
+
+  it("starts with Turbo FPS off, on in Performance alone, and reads older settings as off", () => {
+    expect(graphicsCommands(PROFILES.performance, "dod")).toContain("gl_vbo 1");
+    expect([PROFILES.recommended.turbo, PROFILES.best.turbo, CUSTOM_START.turbo]).toEqual([false, false, false]);
+    expect(graphicsCommands({ ...PROFILES.recommended, turbo: true }, "dod")).toContain("gl_vbo 1");
+    const { turbo: _, ...older } = CUSTOM_START;
+    expect(Graphics.parse(older)).toEqual(CUSTOM_START);
+    // Counter-Strike's heavy maps ask for it themselves (mapSettings.ts).
+    expect(graphicsCommands(PROFILES.performance).join()).not.toContain("gl_vbo");
+  });
+
+  it("never turns off Day of Defeat's smoke from blasts, which hides players", () => {
+    for (const profile of Object.values(PROFILES))
+      expect(graphicsCommands(profile, "dod")).not.toContain("cl_particlefx 0");
   });
 
   it("draws Best at every pixel with multisampling, the quality preset", () => {

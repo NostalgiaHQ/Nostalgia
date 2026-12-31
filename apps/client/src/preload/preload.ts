@@ -26,9 +26,9 @@ const api: ClientApi = {
   version: version ?? "dev",
   gameFiles: {
     status: () => invoke(INVOKE.gameFilesStatus),
-    install: () => invoke(INVOKE.gameFilesInstall),
+    install: (set) => invoke(INVOKE.gameFilesInstall, set),
     stop: () => invoke(INVOKE.gameFilesStop),
-    choose: () => invoke(INVOKE.gameFilesChoose),
+    choose: (set) => invoke(INVOKE.gameFilesChoose, set),
     onChange: subscribe(EVENTS.gameFiles),
   },
   servers: {

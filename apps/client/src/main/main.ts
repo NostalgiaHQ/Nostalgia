@@ -1,5 +1,5 @@
 // Electron main process of Nostalgia's game client. Bundled as ES modules to dist/main.mjs, beside ui/, preload.cjs,
-// engine/, client/, halflife/ and the base lists (scripts/build.ts). It gives the window app://nostalgia (scheme.ts), answers what the
+// engine/, client/, halflife/, dod/ and the base lists (scripts/build.ts). It gives the window app://nostalgia (scheme.ts), answers what the
 // window asks (host.ts, game-files.ts) and carries the game's datagrams (links.ts). It opens nostalgia:// links.
 import { homedir } from "node:os";
 import path from "node:path";
@@ -17,11 +17,17 @@ import {
 } from "electron";
 import { SKIES } from "@nostalgia/content/node";
 import { GITHUB_RELEASES } from "@nostalgia/protocol/githubReleases";
-import { hasGameData } from "../../../server/src/games/cs16/game-folder.ts";
 import { type Answer, EVENTS, INVOKE, SEND } from "../shared/api";
 import { screenAwake } from "./awake";
 import { CHROMIUM_SWITCHES } from "./chromium";
-import { createGameFiles, type GameFilesStatus, steamGameFolders } from "./game-files";
+import {
+  createGameFiles,
+  GAME_SETS,
+  type GameFilesStatus,
+  type GameSet,
+  gameSets,
+  steamGameFolders,
+} from "./game-files";
 import { createClientHost } from "./host";
 import { formatAddress, linkInArgs, parseAddress, parseLink, SCHEME } from "./link";
 import { createLinks } from "./links";
@@ -56,7 +62,7 @@ function send(channel: string, ...args: unknown[]): void {
 const gameFiles = createGameFiles({
   paths,
   steam: steamGameFolders(process.platform, homedir(), process.env),
-  chosen: () => settings.gameFolder,
+  chosen: () => settings,
   changed: (status) => send(EVENTS.gameFiles, status),
   fetch: fetchOut,
 });
@@ -133,17 +139,25 @@ function handle(channel: string, action: (...args: unknown[]) => unknown): void 
   });
 }
 
-async function chooseGameFolder(): Promise<GameFilesStatus> {
+/** The set of game files the window names. */
+function gameSet(name: unknown): GameSet {
+  const set = gameSets.find((one) => one === name);
+  if (!set) throw Error("There are no such game files.");
+  return set;
+}
+
+async function chooseGameFolder(set: GameSet): Promise<GameFilesStatus> {
   if (!win) return gameFiles.status();
+  const { has, holds, setting } = GAME_SETS[set];
   const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-    title: "Choose the folder that holds valve and cstrike",
+    title: `Choose the folder that holds ${holds}`,
     properties: ["openDirectory"],
   });
   const folder = filePaths[0];
   if (canceled || !folder) return gameFiles.status();
-  if (!hasGameData(folder))
-    throw Error("That folder doesn't hold valve and cstrike. Choose Half-Life's own folder, the one with both inside.");
-  settings = { ...settings, gameFolder: folder };
+  if (!has(folder))
+    throw Error(`That folder doesn't hold ${holds}. Choose Half-Life's own folder, the one with both inside.`);
+  settings = { ...settings, [setting]: folder };
   saveSettings(paths.settings, settings);
   return gameFiles.status();
 }
@@ -152,9 +166,9 @@ function wire(): void {
   handle(INVOKE.gameFilesStatus, () => gameFiles.status());
   handle(INVOKE.updatesView, () => updates.view());
   handle(INVOKE.updatesCheck, () => updates.check());
-  handle(INVOKE.gameFilesInstall, () => gameFiles.install());
+  handle(INVOKE.gameFilesInstall, (set) => gameFiles.install(gameSet(set)));
   handle(INVOKE.gameFilesStop, () => gameFiles.stop());
-  handle(INVOKE.gameFilesChoose, chooseGameFolder);
+  handle(INVOKE.gameFilesChoose, (set) => chooseGameFolder(gameSet(set)));
   handle(INVOKE.serversList, (refresh) => host.list(refresh === true));
   handle(INVOKE.serversProbe, (address) => host.probe(address));
   handle(INVOKE.serversPlayers, (address) => host.players(address));

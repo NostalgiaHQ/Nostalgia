@@ -21,12 +21,21 @@ describe("the client's settings", () => {
     saveSettings(at, { gameFolder: "/games/Half-Life" });
     expect(loadSettings(at)).toEqual({ gameFolder: "/games/Half-Life" });
     expect(readFileSync(at, "utf8")).toBe('{\n  "gameFolder": "/games/Half-Life"\n}\n');
+    saveSettings(at, { gameFolder: "/games/Half-Life", dodFolder: "/games/dod" });
+    expect(loadSettings(at)).toEqual({ gameFolder: "/games/Half-Life", dodFolder: "/games/dod" });
   });
 
   it("are none when the file isn't the client's", () => {
     const at = file();
     saveSettings(at, {});
-    for (const text of ["not json", "null", "[]", '{"gameFolder": 3}', '{"gameFolder": "relative/path"}']) {
+    for (const text of [
+      "not json",
+      "null",
+      "[]",
+      '{"gameFolder": 3}',
+      '{"gameFolder": "relative/path"}',
+      '{"dodFolder": 3}',
+    ]) {
       writeFileSync(at, text);
       expect(loadSettings(at)).toEqual({});
     }

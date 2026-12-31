@@ -1,5 +1,6 @@
 // The launcher's words for sizes, progress, players and ping.
-import type { GameFilesStatus } from "../../shared/api";
+import type { ListedGame } from "@nostalgia/protocol";
+import type { GameFilesStatus, GameSet } from "../../shared/api";
 import type { ServerRow } from "./list";
 
 /** "8.4 MB", or "612 MB" from 10 MB up. */
@@ -9,7 +10,10 @@ export function megabytes(bytes: number): string {
 }
 
 /** What a running install says it does, and how far it is, 0 to 1, where it can tell. */
-export function installLine(installing: NonNullable<GameFilesStatus["installing"]>): { text: string; done?: number } {
+export function installLine(installing: Omit<NonNullable<GameFilesStatus["installing"]>, "set">): {
+  text: string;
+  done?: number;
+} {
   const { step, progress } = installing;
   const part = progress && progress.total > 0 ? ` · ${megabytes(progress.done)} of ${megabytes(progress.total)}` : "";
   const done = progress && progress.total > 0 ? Math.min(1, progress.done / progress.total) : undefined;
@@ -34,17 +38,30 @@ export function playersText({ players, bots, slots }: Pick<ServerRow, "players" 
   return `${players - playing}${more} of ${slots}`;
 }
 
-/** Whether Counter-Strike's files are all here, and where they are or what they take. */
-export function cs16Files({ game, mapPack }: GameFilesStatus): { ready: boolean; text: string } {
+/** The set of files a game needs on this computer; Quake III Arena's servers send its own. */
+export const SET_FOR: Record<ListedGame, GameSet | undefined> = {
+  cs16: "cs16",
+  quake3: undefined,
+  hldm: "cs16",
+  dod: "dod",
+};
+
+const SIZES: Record<GameSet, string> = { cs16: "about 700 MB", dod: "about 1 GB" };
+
+/** Whether a set's files are all here, and where they are or what they take. */
+export function filesOf({ games, mapPack }: GameFilesStatus, set: GameSet): { ready: boolean; text: string } {
+  const game = games[set];
   if (!game)
     return {
       ready: false,
-      text: "Free from Steam, with no account: about 700 MB. Or use a Half-Life folder you have.",
+      text: `Free from Steam, with no account: ${SIZES[set]}. Or use a Half-Life folder you have.`,
     };
   const found = {
     steam: "Found in your Steam library",
     chosen: "In the folder you chose",
     download: "Downloaded from Steam",
   }[game.from];
-  return mapPack ? { ready: true, text: found } : { ready: false, text: `${found}. Its map pack is to come, 106 MB.` };
+  return mapPack || set !== "cs16"
+    ? { ready: true, text: found }
+    : { ready: false, text: `${found}. Its map pack is to come, 106 MB.` };
 }

@@ -1,7 +1,7 @@
 # Nostalgia game client
 
-Nostalgia's game client plays every server listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/): Counter-Strike 1.6 and
-Half-Life Deathmatch, each with Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows,
+Nostalgia's game client plays every server listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/): Counter-Strike 1.6,
+Half-Life Deathmatch and Day of Defeat, each with Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows,
 macOS and Linux: free, with no account, and it reaches each server directly.
 
 <p align="center">
@@ -49,6 +49,9 @@ first join one of their servers, or from **Game files**, the folder in the top b
 
 Then it fetches Nostalgia's map pack, about 106 MB, and joins the server you picked. You need about 1.5 GB free in all.
 
+**Day of Defeat** has a set of its own, which the client asks for in the same way: Day of Defeat in your Steam library, a
+download from Steam with no account (about 1 GB), or a folder you already have, the one holding `valve/` and `dod/`.
+
 ## Who's playing?
 
 Each player on the computer has a profile for every game: a name, an avatar, a spray, a crosshair, mouse and graphics
@@ -57,10 +60,10 @@ pencil edits a profile, and **Add profile** makes another.
 
 ## Servers
 
-The list is Nostalgia's, with all three games in it and each server's ping and players asked from the server itself. The
+The list is Nostalgia's, with all four games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top, even when it leaves the list. Press **Join**, or
-<kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and
+<kbd>Enter</kbd>. Before a server of any game but Quake III Arena, the client fetches the server's own files (its sounds, models and
 maps), so the game loads everything from your computer. The game opens in full screen, and **Leave server** in its Esc
 menu brings the list back.
 
@@ -84,7 +87,7 @@ files stay when you install the new one.
 
 ## Where it keeps its files
 
-Both games' files, the map pack and each server's own files are in the client's folder: `~/Library/Application
+The games' files, the map pack and each server's own files are in the client's folder: `~/Library/Application
 Support/Nostalgia` on macOS, `%APPDATA%\Nostalgia` on Windows and `~/.config/Nostalgia` on Linux. Deleting the folder removes
 them, and your profiles with them.
 

@@ -36,14 +36,14 @@ const sections = [
 ---
 
 <Site
-  title="How to host a CS 1.6, Quake 3 or Half-Life server"
+  title="How to host a CS, Quake, Half-Life or Day of Defeat server"
   crumb="Host a server"
   section="host"
-  description="Set up a CS 1.6, Quake 3 or Half-Life server with Docker or the Nostalgia app for Windows, macOS and Linux. Forward the ports and get it listed."
+  description="Set up a CS 1.6, Quake 3, Half-Life or Day of Defeat server with Docker or an app for Windows, macOS and Linux. Forward the ports and get it listed."
 >
   <Band
     slot="hero"
-    title="How to host a CS 1.6, Quake 3 or Half-Life server"
+    title="How to host a CS 1.6, Quake 3, Half-Life or Day of Defeat server"
     crumb="Host a server"
     lead="With Docker on a home server or a small VPS, or as a desktop app on the computer you play on."
   />
@@ -58,8 +58,8 @@ const sections = [
         <div class="panel-body prose">
           <p>
             Nostalgia Game Server runs real Counter-Strike 1.6 servers (Xash3D FWGS with ReGameDLL, Metamod-P, AMX Mod X
-            and YaPB bots), Quake III Arena servers (ioquake3) and Half-Life Deathmatch servers (Xash3D FWGS), with one
-            control page for all of them. Run one Docker container, with up to 8 servers in it, on a home server or a
+            and YaPB bots), Quake III Arena servers (ioquake3), and Half-Life Deathmatch and Day of Defeat servers (Xash3D
+            FWGS), with one control page for all of them. Run one Docker container, with up to 8 servers in it, on a home server or a
             small VPS, or install the desktop app on the computer you play on. Both are free and need no account.
           </p>
         </div>
@@ -108,7 +108,7 @@ const sections = [
           </p>
           <h3>Several servers</h3>
           <p>
-            One container runs up to 8 servers, say a Counter-Strike, a Quake III Arena and a Half-Life one. <b>Add a server</b> on
+            One container runs up to 8 servers, say one of each game and a few more of your favourite. <b>Add a server</b> on
             the list: choose its mode, name, port and players, and whether its rules, bots and maps start from the
             mode's defaults or from a server you have. Each needs a port of its own; the page checks as you type and
             offers the next free one. The setup above publishes 27015 to 27022, a port for each. Docker passes on only
@@ -126,6 +126,13 @@ const sections = [
             Half-Life servers use the same game files as Counter-Strike, so there's nothing more to download.
             <b>Add a server</b> and pick Deathmatch, Team Deathmatch, Instagib, Last Man Standing or Capture the Flag. It starts on <code>crossfire</code>, Capture the Flag on <code>boot_camp</code>.
           </p>
+          <h3>Day of Defeat</h3>
+          <p>
+            <b>Add a server</b> and pick Objectives, Team Deathmatch, Snipers Only or Realism, then <b>Download</b>: its files
+            come from Steam (anonymously, about 1 GB) into a folder of their own. If you have them, mount the folder holding
+            <code>valve/</code> and <code>dod/</code> at <code>/data/dod</code> instead. <a href="/games/day-of-defeat/">Day of
+            Defeat</a> has its modes, maps and rules.
+          </p>
         </div>
       </section>
 
@@ -133,8 +140,7 @@ const sections = [
         <div class="panel-head"><h2 id="desktop-title">The desktop app</h2><small>Windows · macOS · Linux</small></div>
         <div class="panel-body prose">
           <p>
-            The app runs up to 8 Counter-Strike 1.6, Quake III Arena and Half-Life servers on the computer it's installed on, and
-            keeps hosting from the menu bar or system tray when you close its window. On the first run, <b>Install</b>
+            The app runs up to 8 servers of the four games on the computer it's installed on, and keeps hosting from the menu bar or system tray when you close its window. On the first run, <b>Install</b>
             downloads the engine; point it at your own Counter-Strike 1.6 game files (a folder holding
             <code>valve/</code> and <code>cstrike/</code>).
           </p>

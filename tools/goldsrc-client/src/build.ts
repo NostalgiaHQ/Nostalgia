@@ -1,7 +1,7 @@
 // Compiles a game's client to WebAssembly from its recipe: fetches the pinned sources and runs Emscripten's compiler.
 import { execFile, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, join, relative } from "node:path";
 import { promisify } from "node:util";
@@ -15,6 +15,9 @@ export type Checkout = { repository: string; revision: string };
 /** One file to compile. */
 export type Source = { path: string; flags: readonly string[] };
 
+/** A mistake in one of the SDK's files that we put right: `find` is there once, and `put` takes its place. */
+export type Fix = { path: string; find: string; put: string };
+
 /** What a game's client is built from, and how. Pure: this file does the work. */
 export type Recipe = {
   /** Its folder in .cache and in native/. */
@@ -22,6 +25,7 @@ export type Recipe = {
   sdk: Checkout;
   /** What the SDK keeps in other repositories, by the folder it expects each in. */
   parts?: Readonly<Record<string, Checkout>>;
+  fixes?: readonly Fix[];
   /** The folder the compiler runs in, in the SDK: what its #include paths start from. */
   folder: string;
   /** The SDK's sources to compile, out of all its files, with what each one needs beyond `flags`. */
@@ -34,6 +38,14 @@ export type Recipe = {
 /** The switches the SDK's builds turn on (mod_options.txt), as the server's library has them. */
 export const modOptions = (listed: string): string[] =>
   [...listed.matchAll(/^(\w+)=ON\b/gm)].map(([, name]) => `-D${name}`);
+
+/** `text` with the fix in it, which it may have from the build before. */
+export function fixed(text: string, { path, find, put }: Fix): string {
+  if (text.includes(put)) return text;
+  const parts = text.split(find);
+  if (parts.length !== 2) throw new Error(`${path}: what we fix is there ${parts.length - 1} times, not once.`);
+  return parts.join(put);
+}
 
 const run = promisify(execFile);
 
@@ -66,6 +78,10 @@ export async function buildClient(repo: string, recipe: Recipe): Promise<string>
   const output = join(cache, "client_emscripten_wasm32.wasm");
   checkOut(sdk, recipe.sdk);
   for (const [folder, part] of Object.entries(recipe.parts ?? {})) checkOut(join(sdk, folder), part);
+  for (const fix of recipe.fixes ?? []) {
+    const file = join(sdk, fix.path);
+    writeFileSync(file, fixed(readFileSync(file, "utf8"), fix));
+  }
 
   const files = readdirSync(sdk, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/"));
   const native = join(import.meta.dirname, "..", "native", recipe.name);

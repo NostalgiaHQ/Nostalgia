@@ -5,7 +5,7 @@
   <img src="docs/assets/readme/logo-light.png" alt="Nostalgia" width="360">
 </picture>
 
-<h3>Your own Counter-Strike 1.6, Quake III Arena and Half-Life servers.</h3>
+<h3>Your own Counter-Strike 1.6, Quake III Arena, Half-Life and Day of Defeat servers.</h3>
 
 <p>Self-hosted. Free. No account. The classics are back.</p>
 
@@ -34,16 +34,17 @@
 ## About
 
 Some of the best shooters ever made are over twenty years old, and hosting them used to mean dedicated server tools,
-config files and a plugin manager. Nostalgia does that part for you, for three of them:
+config files and a plugin manager. Nostalgia does that part for you, for four of them:
 
 | | Game modes | Game files |
 |---|---|---|
 | **Counter-Strike 1.6** | Classic, Zombie Plague, Warcraft 3, Deathmatch, GunGame | From Steam, with no account |
 | **Quake III Arena** | Free for All, Team Deathmatch, Tournament, Capture the Flag | id Software's free demo, or the full game if you own it |
 | **Half-Life Deathmatch** | Deathmatch, Team Deathmatch, Instagib, Last Man Standing, Capture the Flag | The ones Counter-Strike already has |
+| **Day of Defeat** | Objectives, Team Deathmatch, Snipers Only, Realism | From Steam, with no account |
 
 **Nostalgia Game Server** runs them in one Docker container on a home server or a small VPS, or as a desktop app on
-your own computer: up to 8 servers side by side, of any of the three. You pick the game, the map and the rules on a
+your own computer: up to 8 servers side by side, of any of the four. You pick the game, the map and the rules on a
 clean control page, and press Start. Then press **Play**: the game opens in a browser tab and joins your server, with
 nothing to install. Friends on your network can join from their browsers too. Once you open the game port, your
 server is listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/), where anyone can play it in the browser or in
@@ -95,18 +96,19 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 <!-- readme-art:client -->
 <table>
   <tr>
-    <td><img src="docs/assets/readme/slides/client.webp" width="527" alt="Nostalgia's game client: profiles, a profile's settings and Nostalgia's servers, then Counter-Strike's modes, Quake III Arena and Half-Life Deathmatch"></td>
+    <td><img src="docs/assets/readme/slides/client.webp" width="557" alt="Nostalgia's game client: profiles, a profile's settings and Nostalgia's servers, then Counter-Strike's modes, Quake III Arena, Half-Life Deathmatch and Day of Defeat"></td>
     <td align="center">
-      <a href="apps/site/src/assets/shots/apps/client-macos.webp"><img src="docs/assets/readme/thumbs/client-profiles.webp" width="112" alt="Who's playing? (macOS): Each player on the computer has a profile: pick yours, then Next"></a>
-      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="112" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with each game's controls and graphics a click away"></a><br>
-      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="112" alt="Servers (Windows): Counter-Strike, Quake III Arena and Half-Life servers in one list, with their ping"></a>
-      <a href="apps/site/src/assets/shots/game/classic-mega-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-mega-kill.webp" width="112" alt="Classic (de_dust2): Ultimate Sounds calls a mega kill as a teammate fires an M4A1"></a><br>
-      <a href="apps/site/src/assets/shots/game/classic-bomb-planted.webp"><img src="docs/assets/readme/thumbs/client-classic-bomb-planted.webp" width="112" alt="Classic (de_dust2): The bomb is planted at A, dual Elites drawn"></a>
-      <a href="apps/site/src/assets/shots/game/zombie-infected.webp"><img src="docs/assets/readme/thumbs/client-zombie-infected.webp" width="112" alt="Zombie Plague: You're infected: choose a zombie class"></a><br>
-      <a href="apps/site/src/assets/shots/game/zombie-night-vision.webp"><img src="docs/assets/readme/thumbs/client-zombie-night-vision.webp" width="112" alt="Zombie Plague: Zombies charge the last human, seen through night vision"></a>
-      <a href="apps/site/src/assets/shots/game/war3-killing-spree.webp"><img src="docs/assets/readme/thumbs/client-war3-killing-spree.webp" width="112" alt="Warcraft 3: A killing spree wins the round, and the Orcish Horde earns 20 XP"></a><br>
-      <a href="apps/site/src/assets/shots/game/quake3-ready.webp"><img src="docs/assets/readme/thumbs/client-quake3-ready.webp" width="112" alt="Quake III Arena (q3dm17): A name, the picture size and the mouse, then straight into the arena"></a>
-      <a href="apps/site/src/assets/shots/game/halflife-crossfire.webp"><img src="docs/assets/readme/thumbs/client-halflife-crossfire.webp" width="112" alt="Half-Life Deathmatch (crossfire): Over the yard with a pistol, with Half-Life's own HUD"></a>
+      <a href="apps/site/src/assets/shots/apps/client-macos.webp"><img src="docs/assets/readme/thumbs/client-profiles.webp" width="97" alt="Who's playing? (macOS): Each player on the computer has a profile: pick yours, then Next"></a>
+      <a href="apps/site/src/assets/shots/apps/client-linux.webp"><img src="docs/assets/readme/thumbs/client-profile-settings.webp" width="97" alt="Profile settings (Linux): A profile's name, flag, spray and crosshair, with each game's controls and graphics a click away"></a><br>
+      <a href="apps/site/src/assets/shots/apps/client-windows.webp"><img src="docs/assets/readme/thumbs/client-servers.webp" width="97" alt="Servers (Windows): Counter-Strike, Quake III Arena and Half-Life servers in one list, with their ping"></a>
+      <a href="apps/site/src/assets/shots/game/classic-mega-kill.webp"><img src="docs/assets/readme/thumbs/client-classic-mega-kill.webp" width="97" alt="Classic (de_dust2): Ultimate Sounds calls a mega kill as a teammate fires an M4A1"></a><br>
+      <a href="apps/site/src/assets/shots/game/classic-bomb-planted.webp"><img src="docs/assets/readme/thumbs/client-classic-bomb-planted.webp" width="97" alt="Classic (de_dust2): The bomb is planted at A, dual Elites drawn"></a>
+      <a href="apps/site/src/assets/shots/game/zombie-infected.webp"><img src="docs/assets/readme/thumbs/client-zombie-infected.webp" width="97" alt="Zombie Plague: You're infected: choose a zombie class"></a><br>
+      <a href="apps/site/src/assets/shots/game/zombie-night-vision.webp"><img src="docs/assets/readme/thumbs/client-zombie-night-vision.webp" width="97" alt="Zombie Plague: Zombies charge the last human, seen through night vision"></a>
+      <a href="apps/site/src/assets/shots/game/war3-killing-spree.webp"><img src="docs/assets/readme/thumbs/client-war3-killing-spree.webp" width="97" alt="Warcraft 3: A killing spree wins the round, and the Orcish Horde earns 20 XP"></a><br>
+      <a href="apps/site/src/assets/shots/game/quake3-ready.webp"><img src="docs/assets/readme/thumbs/client-quake3-ready.webp" width="97" alt="Quake III Arena (q3dm17): A name, the picture size and the mouse, then straight into the arena"></a>
+      <a href="apps/site/src/assets/shots/game/halflife-crossfire.webp"><img src="docs/assets/readme/thumbs/client-halflife-crossfire.webp" width="97" alt="Half-Life Deathmatch (crossfire): Over the yard with a pistol, with Half-Life's own HUD"></a><br>
+      <a href="apps/site/src/assets/shots/game/dayofdefeat-anzio.webp"><img src="docs/assets/readme/thumbs/client-dayofdefeat-anzio.webp" width="97" alt="Day of Defeat (dod_anzio): The plaza is held, and the radar's rim points to the other flags"></a>
     </td>
   </tr>
 </table>
@@ -141,6 +143,11 @@ AMX Mod X
 - **Deathmatch, Team Deathmatch, Instagib, Last Man Standing and Capture the Flag** on nineteen maps, with our HUD in the suit's amber
 - **Nothing more to download** beside a Counter-Strike server
 
+**[Day of Defeat](docs/FEATURES.md#day-of-defeat)**, on Xash3D FWGS
+
+- **Objectives, Team Deathmatch, Snipers Only and Realism** on the game's 22 maps, with bots that take flags
+- **Our own HUD and maps**: a radar over an army map of each map, with a sign on its rim for every flag
+
 **[More features…](docs/FEATURES.md)**
 
 ## Installation
@@ -160,8 +167,8 @@ plays any server on Nostalgia's server list. Every download is also on [nostalgi
 
 ### Host with Docker
 
-Everything runs in **one container**: up to 8 game servers (Counter-Strike 1.6, Quake III Arena and Half-Life
-Deathmatch), the control page and the browser play page. There's no database or second service to set up.
+Everything runs in **one container**: up to 8 game servers (Counter-Strike 1.6, Quake III Arena, Half-Life
+Deathmatch and Day of Defeat), the control page and the browser play page. There's no database or second service to set up.
 
 **You need** an x64 (amd64) machine with Docker and about 2 GB of free disk. Linux is the supported host: a home
 server or a small VPS is plenty. Docker Desktop on Windows and Intel Macs runs it too; Apple Silicon Macs can only
@@ -217,7 +224,7 @@ emulate it, so use the [server app](docs/server-app.md) there.
 
 #### Run several servers
 
-One container runs up to 8 servers, say a Counter-Strike, a Quake III Arena and a Half-Life one, all on the same page.
+One container runs up to 8 servers, say one of each game, all on the same page.
 **Add a server** on the list: choose its mode, name, port and players, and whether its rules, bots and maps start
 from the mode's defaults or from a server you already have. Each server needs a port of its own; the page checks as
 you type that no other server (and not the page) has it, and offers the next free one.

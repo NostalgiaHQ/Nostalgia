@@ -177,17 +177,16 @@ describe("GET /api/servers", () => {
     ]);
   });
 
-  it("lists Half-Life's servers there too, with a mode of their own", async () => {
-    const { deps } = setup((request) =>
-      httpJson({ ...status(nonceOf(request)), game: "hldm", mode: "hltdm", map: "crossfire", name: "Black Mesa" }),
-    );
+  it.each([
+    { game: "hldm", mode: "hltdm", map: "crossfire", name: "Black Mesa" },
+    { game: "dod", mode: "dodrealism", map: "dod_anzio", name: "Rain over Anzio" },
+  ] as const)("lists $game's servers there too, with a mode of their own", async (own) => {
+    const { deps } = setup((request) => httpJson({ ...status(nonceOf(request)), ...own }));
     expect((await handle(post({ port: 27015 }), deps)).status).toBe(201);
     const get = async (query: string) =>
       (await handle(new Request(`https://nostalgia-games-server.download/api/servers${query}`), deps)).json();
     expect(ServerList.parse(await get("")).servers).toEqual([]);
-    expect(GameServerList.parse(await get("?games=all")).servers).toEqual([
-      expect.objectContaining({ name: "Black Mesa", game: "hldm", mode: "hltdm", map: "crossfire" }),
-    ]);
+    expect(GameServerList.parse(await get("?games=all")).servers).toEqual([expect.objectContaining(own)]);
   });
 
   it("caches the two lists apart, and no others", () => {

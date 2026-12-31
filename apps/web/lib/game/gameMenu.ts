@@ -28,7 +28,7 @@ export type MenuContext = {
   picture: boolean;
   /** The game is one whose crosshair our HUD draws, so it can change under the menu: Half-Life. */
   crosshair: boolean;
-  /** The game is one with our radar, so its size and shape can change under the menu: Counter-Strike. */
+  /** The server shows our radar, so its size and shape can change under the menu (gameClients' showsRadar). */
   radar: boolean;
   /** The player is an admin on a server with Nostalgia Server's admins: the admin command bar is theirs. */
   admin: boolean;

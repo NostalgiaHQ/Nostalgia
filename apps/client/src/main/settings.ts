@@ -6,15 +6,23 @@ import { dirname, isAbsolute } from "node:path";
 export type ClientSettings = {
   /** A folder holding valve/ and cstrike/ the player chose, read above Steam's. */
   gameFolder?: string;
+  /** The same for Day of Defeat: a folder holding valve/ and dod/. */
+  dodFolder?: string;
 };
+
+const FOLDERS = ["gameFolder", "dodFolder"] as const;
 
 /** The settings kept in `file`; none for a file that's missing or isn't the client's. */
 export function loadSettings(file: string): ClientSettings {
   try {
     const kept = JSON.parse(readFileSync(file, "utf8")) as unknown;
     if (typeof kept !== "object" || kept === null) return {};
-    const { gameFolder } = kept as Record<string, unknown>;
-    return typeof gameFolder === "string" && isAbsolute(gameFolder) ? { gameFolder } : {};
+    const settings: ClientSettings = {};
+    for (const name of FOLDERS) {
+      const folder = (kept as Record<string, unknown>)[name];
+      if (typeof folder === "string" && isAbsolute(folder)) settings[name] = folder;
+    }
+    return settings;
   } catch {
     return {};
   }

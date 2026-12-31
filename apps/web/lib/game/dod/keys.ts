@@ -1,7 +1,7 @@
 // Which keys our screens take from Day of Defeat, and what each does. Pure: the screen asks `routeFrontKey`; keys it
 // doesn't take go on to the game (engine/startup.ts binds those).
 //
-//   Tab (hold) scoreboard · M the whole map · L how close the small map is · Y and U our chat box
+//   Tab (hold) scoreboard · M the whole map · L how far the radar reaches · Y and U our chat box
 //   , class · . team · X, V, B the menus of calls · F2, or ~ for admins, the admin command bar
 //   K asks for a vote kick, while its button shows (dead, spectating or with the scoreboard up); it is voice otherwise
 //   Space watches the next man while we have no body; it is a jump otherwise

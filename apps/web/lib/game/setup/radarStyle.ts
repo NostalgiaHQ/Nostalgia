@@ -1,16 +1,17 @@
-// How big Counter-Strike's radar is and its shape (design/radar-size-shape.html), chosen before joining or in the Esc
-// menu. Everyone starts with Medium and round; Large and rectangular is the radar as it was before there was a choice.
+// How big the radar is and its shape (design/radar-size-shape.html), chosen before joining or in the Esc menu: one choice
+// for Counter-Strike's and Day of Defeat's. Everyone starts with Medium and round. The square one is kept as
+// `rectangular`, its name until Day of Defeat had one.
 // Pure, so it is unit tested.
 import { z } from "zod";
 
-/** The sizes, as a share of Large's, which match/radar's RADAR_SIDE and the stylesheet's $radar-side draw. */
+/** The sizes, as a share of Large's: match/radar's RADAR_SIDE, or dod/radar's FRONT_RADAR_SIDE. */
 export const RADAR_SIZES = [
   { id: "large", name: "Large", scale: 1 },
   { id: "medium", name: "Medium", scale: 0.8 },
   { id: "small", name: "Small", scale: 0.6 },
 ] as const;
 export const RADAR_SHAPES = [
-  { id: "rectangular", name: "Rectangular" },
+  { id: "rectangular", name: "Square" },
   { id: "round", name: "Round" },
 ] as const;
 

@@ -13,15 +13,18 @@ import { pluginCvars } from './options.ts'
 import { catalog } from './plugins.ts'
 import type { DodSettings } from './settings.ts'
 
-/** Marks bots as bots, which YaPB doesn't: the play page's scoreboard shows it. */
-const BOT_MARKS = 'nostalgia_bots'
+/**
+ * What every server runs for the play page, which no host switches: marks that tell its scoreboard who is a bot, which
+ * YaPB doesn't make, and the killer's distance and health for whoever dies.
+ */
+const PAGE_PLUGINS = ['nostalgia_bots', 'nostalgia_killer'] as const
 
 const GAME: BuiltPlugins = {
   mod: 'dod',
   library,
   modules: ['engine', 'fakemeta', 'fun', 'hamsandwich'],
   catalog,
-  modePlugins: [BOT_MARKS, ...Object.values(MODE_PLUGINS)],
+  modePlugins: [...PAGE_PLUGINS, ...Object.values(MODE_PLUGINS)],
   sounds: KILL_SOUNDS,
   spots: dodSpots
 }
@@ -59,7 +62,7 @@ export function prepare(
   }
   if (!available(bundle))
     throw Error('Required AMX Mod X files are missing. Reinstall Nostalgia Server or run npm run build:amxx.')
-  const plugins = [BOT_MARKS, ...(modePlugin ? [modePlugin] : []), ...settings.amxx.plugins]
+  const plugins = [...PAGE_PLUGINS, ...(modePlugin ? [modePlugin] : []), ...settings.amxx.plugins]
   const { addons, args } = installBuilt(root, bundle, GAME, settings, plugins, maps, pictures)
   writeAmxxConfig(root, settings)
   return { args, bots: prepareBots(root, bundle, addons, settings.bots, settings.slots) }

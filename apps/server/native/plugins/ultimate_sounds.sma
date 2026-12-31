@@ -39,15 +39,12 @@
 *   Half-Life Deathmatch gets a build of its own (HALFLIFE, native/build.py): the crowbar
 *   for the knife, headshots from where the last bullet hit, and none of the rounds' sounds,
 *   as it has no rounds. So does Day of Defeat (DAYOFDEFEAT), whose weapons come as numbers:
-*   any blade, spade or rifle butt for the knife. It also tells the web HUD of the killer (nostalgia_killer.inc).
+*   any blade, spade or rifle butt for the knife.
 ********************************************************************************/
 #include <amxmodx>
 #include "nostalgia_game.inc"
 #if !defined COUNTER_STRIKE
 #include <fakemeta>
-#endif
-#if defined DAYOFDEFEAT
-#include "nostalgia_killer.inc"
 #endif
 
 // Plugin Info
@@ -151,7 +148,6 @@ public plugin_init()
 #elseif defined DAYOFDEFEAT
     register_event("DeathMsg","hs","a","1>0")
     register_event("DeathMsg","knife_kill","a","1>0")
-    register_event("DeathMsg","tell_killer","a","1>0")
 #else
     register_logevent("prepare", 2, "1=Round_Start")
     register_event("DeathMsg","hs","a","3=1")
@@ -286,13 +282,6 @@ bool:among(const numbers[], count, number)
 bool:teammates(killer, victim)
 {
     return killer != victim && pev(killer, pev_team) == pev(victim, pev_team)
-}
-#endif
-
-#if defined DAYOFDEFEAT
-public tell_killer()
-{
-    nostalgia_tell_killer(read_data(1), read_data(2))
 }
 #endif
 

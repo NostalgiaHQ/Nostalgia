@@ -9,7 +9,7 @@ import { MODS, modOf, type WebMode } from "@nostalgia/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { adminKey } from "@/lib/game/adminKey";
-import { GAME_CLIENTS } from "@/lib/game/gameClients";
+import { GAME_CLIENTS, showsRadar } from "@/lib/game/gameClients";
 import { keepGuns, readGuns } from "@/lib/game/csdmGuns";
 import type { Loadout } from "@/lib/game/match/csdm";
 import type { Builds } from "@/lib/game/content/plan";
@@ -223,7 +223,7 @@ export function GameScreen({
   const [fps, setFps] = useState(false);
   const [roulette, setRoulette] = useState(true);
   const [emotes, setEmotes] = useState(true);
-  // Counter-Strike's radar, from the profile's setup at join; the menu's Radar panel changes it live.
+  // The radar, from the profile's setup at join; the menu's Radar panel changes it live.
   const [radarStyle, setRadarStyle] = useState<RadarStyle>(DEFAULT_RADAR_STYLE);
   // Half-Life's crosshair, from the profile's setup at join; the menu's Crosshair panel changes it live.
   const [suitCrosshair, setSuitCrosshair] = useState<SuitCrosshair>(DEFAULT_SUIT_CROSSHAIR);
@@ -654,6 +654,7 @@ export function GameScreen({
             onFps={onFps}
             emotes={emotes ? emoteModeOf(server.mode) : null}
             pictures={pictures}
+            radarStyle={radarStyle}
           />
         )}
         {(phase.kind === "loading" || phase.kind === "full" || phase.kind === "waiting") && (
@@ -711,7 +712,7 @@ export function GameScreen({
             onPicture={onPicture}
             crosshair={suit && suitCrosshair}
             onCrosshair={onSuitCrosshair}
-            radar={match && radarStyle}
+            radar={showsRadar(mod, server.mode) ? radarStyle : undefined}
             onRadar={onRadarStyle}
             back={menuBack}
           />

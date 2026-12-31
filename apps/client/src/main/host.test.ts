@@ -24,7 +24,8 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 const answer: Probe = { game: "cs16", ping: 31, name: "Dust2 only", map: "de_dust2", players: 3, slots: 20, bots: 0 };
-const ready: GameFilesStatus = { game: null, mapPack: true, installing: null, note: null };
+const ready: GameFilesStatus = { games: { cs16: null, dod: null }, mapPack: true, installing: null, note: null };
+const here = (folder: string) => ({ folder, from: "steam" }) as const;
 
 function setup(overrides: Partial<ClientHostOptions> = {}) {
   const synced: Parameters<typeof syncServerFiles>[0][] = [];
@@ -38,7 +39,7 @@ function setup(overrides: Partial<ClientHostOptions> = {}) {
       skies: at("build/skies"),
       lists: at("build"),
     },
-    gameFiles: { status: () => ({ ...ready, game: { folder: at("game"), from: "steam" } }) },
+    gameFiles: { status: () => ({ ...ready, games: { cs16: here(at("game")), dod: null } }) },
     list: {
       get: async (refresh) => ({ servers: [], generatedAt: refresh ? 2 : 1 }),
       refreshAt: () => 12_345,
@@ -137,6 +138,30 @@ describe("the client host", () => {
       "valve/maps/crossfire.bsp",
     ]);
     expect(custom.map((f) => f.path)).toEqual(["valve/sound/own.wav"]);
+  });
+
+  it("gets a Day of Defeat server ready from its own set of files, with no need of the map pack", async () => {
+    put("build/base-files-dod.txt", "valve/liblist.gam\ndod/liblist.gam\n");
+    put("game-dod/valve/liblist.gam", 'game "Half-Life"');
+    put("game-dod/dod/liblist.gam", 'game "Day of Defeat"');
+    for (const file of [
+      "engine/xash.wasm",
+      "engine/filesystem_stdio.wasm",
+      "engine/libref_webgl2.wasm",
+      "engine/libmenu.wasm",
+      "engine/valve/extras.pk3",
+    ])
+      put(`build/${file}`, file);
+    mkdirSync(at("game-dod/dod/maps"));
+    writeFileSync(at("game-dod/dod/maps/dod_anzio.bsp"), bsp("{}", []));
+    const probe = async () => ({ ...answer, game: "dod" as const, map: "dod_anzio" });
+    const games = { cs16: null, dod: here(at("game-dod")) };
+    const { host } = setup({ probe, gameFiles: { status: () => ({ ...ready, mapPack: false, games }) } });
+    expect(await host.prepare("203.0.113.9:27015")).toMatchObject({ game: "dod", files: { kind: "synced" } });
+    const own = host.content("203.0.113.9_27015")!.reply("custom/dod/sound/own.wav", new URLSearchParams());
+    expect(own?.kind === "file" && readFileSync(own.file, "utf8")).toBe("own");
+    // Counter-Strike's files are no use to it, nor its to Counter-Strike.
+    await expect(setup({ probe }).host.prepare("203.0.113.9:27015")).rejects.toThrow("aren't installed yet");
   });
 
   it("serves the game data without a server, for the launcher, once there is game data", () => {

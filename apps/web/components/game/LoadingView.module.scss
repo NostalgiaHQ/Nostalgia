@@ -156,9 +156,11 @@ $short: "(max-height: 480px) and (min-width: 701px)";
   display: grid;
   gap: 4px;
   min-inline-size: 0;
+  // A costume with paper windows has light words for what is written on the picture itself.
+  color: var(--over, inherit);
 
   strong {
-    color: var(--accent);
+    color: var(--over-accent, var(--accent));
     font-size: clamp(14px, 1.2vw, 20px);
     font-weight: 650;
   }
@@ -170,7 +172,7 @@ $short: "(max-height: 480px) and (min-width: 701px)";
   }
 
   span {
-    color: var(--text-2);
+    color: var(--over-2, var(--text-2));
     font-size: clamp(14px, 1.25vw, 22px);
   }
 

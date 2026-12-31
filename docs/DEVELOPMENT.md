@@ -10,7 +10,7 @@ for changing the code are in [AGENTS.md](../AGENTS.md).
 | Path | What it is |
 | --- | --- |
 | `apps/server` | Nostalgia Game Server: the Electron desktop app that runs CS 1.6 dedicated servers with AMX Mod X, and the Docker image with its web page. Own `package.json` and lockfile; not an npm workspace yet. See [apps/server/README.md](../apps/server/README.md). |
-| `apps/client` | Nostalgia's game client: an Electron app that plays on Nostalgia's servers with the web client's screens: Counter-Strike and Half-Life over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
+| `apps/client` | Nostalgia's game client: an Electron app that plays on Nostalgia's servers with the web client's screens: Counter-Strike, Half-Life and Day of Defeat over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
 | `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
@@ -201,7 +201,7 @@ deploy, so a migration may only add tables and columns. The job needs two reposi
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
   Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
-  the three games' sites;
+  the four games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
@@ -212,7 +212,8 @@ checks 40 servers a minute.
 
 ## The games' own sites
 
-browser-cstrike.win, browser-quake.win and browser-halflife.win (`apps/game-sites`, `design/browser-sites.html`) each list
+browser-cstrike.win, browser-quake.win, browser-halflife.win and browser-dayofdefeat.win (`apps/game-sites`,
+`design/browser-sites.html` and `design/day-of-defeat-site.html`) each list
 one game's servers in that game's own kind of menu, and open them on the main site's play page. One Astro build makes a
 folder for each, and one Worker, `nostalgia-game-sites`, serves the folder of the domain it's asked at with the servers
 written in. It reads the list from the main site's Worker over a service binding, so it has no database, and shows only
@@ -229,8 +230,8 @@ files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.
 `/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
 a server leaves the app for the main site's play page.
 
-CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all three at `/cstrike/`, `/quake/` and
-`/halflife/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all four at `/cstrike/`, `/quake/`,
+`/halflife/` and `/dayofdefeat/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 
 ## The site
@@ -304,6 +305,21 @@ npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps --map d
 `tools/map-pictures/src/radar.ts`; `RADAR_TWEAKS` there leaves out what would hide a map's play area from above
 (a roof, a sheet over it, a texture on tops no player sees). The 56 maps come to about 15 MB. Look at every picture
 before committing it, and commit them on their own, apart from code.
+
+### Day of Defeat's field maps
+
+Day of Defeat's radar, its whole map (M) and its side menu show each map drawn as an army map on paper: the ground players
+walk pale, rooms brown and hatched, walls inked, lines of height every 48 units, and water blue. The same tool draws them
+from the map files' shapes alone, with none of the game's pictures in them. It finds where players can go from the starts
+(`src/adverts/reach.ts`), fills that in every 8 units and draws it four by three at 4 units a pixel (`src/field`). Each map
+gets a JPEG (`<map>.field.jpg`) beside the other pictures, and its place on the map goes into
+`packages/protocol/src/fieldPlacements.ts`, told as the game tells its own pictures' places.
+
+```sh
+npm run map-field -- "/path/to/Half-Life"                  # every map in dod/maps: about three minutes, 4.5 MB
+npm run map-field -- "/path/to/Half-Life" --map dod_anzio  # one map (repeat --map)
+npm run map-field -- "/path/to/Half-Life" --out /tmp/maps  # a trial elsewhere, which leaves the places alone
+```
 
 ## The README's pictures
 
@@ -408,7 +424,8 @@ npm run client -w @nostalgia/goldsrc-client -- dayofdefeat
   (`nostalgia.cpp`), and one how long until the tau cannon can fire (`cannon.cpp`).
 - **Day of Defeat's** comes from [dod13-client](https://github.com/whamemer/dod13-client), without the VGUI library it
   draws its windows with: `novgui.h`, `viewport.cpp` and `saytext.cpp` stand in for what needs it. `nostalgia.cpp` leaves
-  the HUD and the menus to the page, and says what they show.
+  the HUD and the menus to the page, and says what they show. `fixes` in `src/dayofdefeat.ts` puts right a mistake in its
+  sources: a new snowflake's clock started at whatever its memory held, which froze the page on the maps with snow.
 
 Building again gives the same bytes (checked on macOS). A build that is the pinned one is put where the pages' builds look for it
 (`.cache/vendor`), so they work without its release. To change the client:

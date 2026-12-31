@@ -1,4 +1,4 @@
-// Each look's values. The sites have one mode, dark, as the games' menus do.
+// Each look's values. The sites have one mode, dark, as the games' menus do; Day of Defeat's list alone is on paper.
 :root {
   color-scheme: dark;
   --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -53,4 +53,25 @@
   --well: transparent;
   --selected: rgb(255 157 28 / 24%);
   --list-font: 16px/1.35 var(--ui);
+}
+
+.dayofdefeat {
+  --a: #c9342a;
+  --on-a: #fff4dc;
+  --bg: #1b1a14;
+  --text: #f4ead0;
+  --muted: #cfc4a6;
+  --line: #8d8059;
+  --head: "Courier Prime", "Courier New", monospace;
+  --head-weight: 700;
+  --head-spacing: -0.045em;
+  --win: #ddcfa4;
+  --well: transparent;
+  --selected: transparent;
+  --list-font: 15px/1.35 "Courier Prime", "Courier New", monospace;
+  // What is written on the paper, and the red pencil over it.
+  --ink: #29271f;
+  --ink-2: #4c4634;
+  --rule: #6b6147;
+  --pencil: #981910;
 }

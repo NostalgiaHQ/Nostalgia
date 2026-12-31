@@ -1,4 +1,4 @@
-// The Worker of the three games' sites: the front page of the domain it's asked at, with the servers written into it,
+// The Worker of the games' sites: the front page of the domain it's asked at, with the servers written into it,
 // and the main site's server list on the site's own origin. Cloudflare serves the other files without it.
 import type { GameSite } from "@nostalgia/protocol/gameSites";
 import { WEBSITE } from "@nostalgia/protocol/website";

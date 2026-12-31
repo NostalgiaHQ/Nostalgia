@@ -1,6 +1,7 @@
 // What a map needs from the engine's settings, whatever the player chose. Set as each map loads: before connecting
 // for the map the join expects, and as the engine opens the map it actually loads (engine/mapLoads.ts), at every map
 // change too. Pure, so it is unit tested.
+import type { WebMod } from "@nostalgia/protocol";
 
 /**
  * Maps whose world the engine draws from vertex buffers (`gl_vbo 1`): one draw per texture and lightmap page in view,
@@ -25,7 +26,12 @@ export const VBO_MAPS: readonly string[] = [
   "gg_adrenalin",
 ];
 
-/** The console commands that set the engine up for `map`. Each map sets them all, so it undoes the map before. */
-export function mapCommands(map: string): string[] {
+/**
+ * The console commands that set the engine up for `map`. Each map sets them all, so it undoes the map before. Day of
+ * Defeat's maps are nearly all heavy, and vertex buffers cost them more of their looks: there the player chooses
+ * (Turbo FPS, setup/graphics), and a map leaves that alone.
+ */
+export function mapCommands(map: string, mod: WebMod): string[] {
+  if (mod === "dod") return [];
   return [`gl_vbo ${VBO_MAPS.includes(map.toLowerCase()) ? 1 : 0}`];
 }

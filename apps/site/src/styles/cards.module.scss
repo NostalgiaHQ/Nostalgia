@@ -1,25 +1,30 @@
-// The three games as cards (design/home-games.html, B): each game's picture and name, then its modes as a list.
+// The games as cards, one under another (design/day-of-defeat-site.html, part 3, C): each game's picture and name, with its
+// modes beside them.
 @use "look" as *;
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
-
-  @include narrow {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .card {
   --game: var(--team-t);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  min-height: 226px;
   overflow: hidden;
   @include sheet(22px);
+
+  @media (max-width: 1180px) {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   &[data-card="quake3"] {
     --game: var(--quake);
@@ -28,13 +33,15 @@
   &[data-card="hldm"] {
     --game: var(--halflife);
   }
+
+  &[data-card="dod"] {
+    --game: var(--dod);
+  }
 }
 
 .top {
   position: relative;
   isolation: isolate;
-  flex: none;
-  height: 232px;
   background: #111;
   color: var(--tile-text);
 
@@ -108,13 +115,12 @@
   }
 }
 
-// The rows share the height, so a game with fewer modes fills its card too.
 .modes {
-  flex: 1;
   display: grid;
-  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
   margin: 0;
-  padding: 8px;
+  padding: 12px;
   list-style: none;
 
   a {
@@ -154,27 +160,33 @@
     font-weight: 640;
   }
 
-  // One card under another has no height to share.
-  @include narrow {
-    grid-auto-rows: auto;
+  @media (max-width: 1180px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  // Tablets have room for two modes side by side.
-  @media (min-width: #{$phone + 1px}) and (max-width: $narrow) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @include phone {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
   }
 }
 
-.more {
-  margin: 0 20px;
-  padding: 14px 0 16px;
-  border-top: 1px solid var(--line);
+// After the modes, in the place a game with five of them leaves free.
+.modes .more {
+  display: flex;
   color: var(--game);
   font-size: 15.5px;
   font-weight: 600;
-  text-decoration: none;
 
   &:hover {
     text-decoration: underline;
+  }
+
+  &::after {
+    content: "→";
+    font-size: 18px;
+  }
+
+  @include narrow {
+    min-height: 52px;
   }
 }

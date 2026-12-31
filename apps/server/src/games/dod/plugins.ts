@@ -7,12 +7,6 @@ import type { AmxxSettings } from '../goldsrc/settings.ts'
 // IDs double as filenames: each is in the bundle's dayofdefeat folder, compiled for this game (native/build.py).
 export const catalog: Plugin[] = [
   {
-    id: 'ultimate_sounds',
-    name: 'Ultimate Sounds',
-    required: true,
-    description: 'Announce streaks, headshots and kills with a knife, a spade or a bayonet.'
-  },
-  {
     id: 'votekick',
     name: 'Vote kick',
     required: true,
@@ -27,7 +21,13 @@ export const catalog: Plugin[] = [
   },
   advertisement,
   welcome,
-  pingKicker
+  pingKicker,
+  // The host's choice, unlike in the other games: an arena's announcer doesn't suit this one.
+  {
+    id: 'ultimate_sounds',
+    name: 'Ultimate Sounds',
+    description: 'Announce streaks, headshots and kills with a knife, a spade or a bayonet.'
+  }
 ]
 
 /** Checks plugin settings from disk or a page, and completes them. */

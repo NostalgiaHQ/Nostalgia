@@ -1,7 +1,7 @@
 "use client";
 
 // Our screens over a running Day of Defeat (design/day-of-defeat.html, C "Clean"): white signs on the picture and hardly
-// a plate. The scores around the map's points, the map with every point named, health and stamina, the weapon, the kill
+// a plate. The scores around the map's points, the radar and the whole map with every point named, health and stamina, the weapon, the kill
 // feed, chat, what is being taken, the wait to come back, the side, class and call menus, the scoreboard, and the admin
 // command bar and vote kick Counter-Strike has. The game itself still draws scopes, fades and the weather. Which keys are
 // ours is in lib/game/dod/keys.
@@ -11,12 +11,14 @@ import type { FrontLink } from "@/lib/game/dod/attach";
 import { isSide, RANDOM_CLASS } from "@/lib/game/dod/classes";
 import { HIDE } from "@/lib/game/dod/client";
 import { type FrontKeys, type FrontMenu, pickIn, routeFrontKey } from "@/lib/game/dod/keys";
+import { nextReach, REACHES, type Reach } from "@/lib/game/dod/radar";
 import { alive as isAlive, FRONT_BAR, sideName } from "@/lib/game/dod/state";
 import { freeMouse } from "@/lib/game/engine/pointerLock";
 import { pauseEsc } from "@/lib/game/match/keys";
 import { holdScoreButton } from "@/lib/game/match/scoreButton";
 import { closeMenu } from "@/lib/game/match/state";
 import { useMatch, useStore } from "@/lib/game/match/useMatch";
+import type { RadarStyle } from "@/lib/game/setup/radarStyle";
 import { isConsoleKey } from "@/lib/shared/keys";
 import { AdminBar } from "../overlay/AdminBar";
 import { AdminHintCard } from "../overlay/AdminHint";
@@ -35,8 +37,9 @@ import { AimedAt, AtWork, FrontAim } from "./FrontCentre";
 import { FrontDead } from "./FrontDead";
 import { FrontFeed } from "./FrontFeed";
 import { FrontArms, FrontVitals } from "./FrontKit";
-import { nextZoom, SmallMap, WholeMap, type Zoom } from "./FrontMap";
+import { useSheet, WholeMap } from "./FrontMap";
 import { FrontMenuView } from "./FrontMenus";
+import { FrontRadar } from "./FrontRadar";
 import { FrontTop } from "./FrontTop";
 import overlay from "../overlay/Overlay.module.scss";
 import css from "./Front.module.scss";
@@ -56,8 +59,10 @@ type Props = {
   onFps: (on: boolean) => void;
   /** Whose pictures the chat's emoticons show as; null for a player who has them off. */
   emotes: EmoteMode | null;
-  /** The page's pictures folder, for the next map's. */
+  /** The page's pictures folder, for the maps from above and the next map's. */
   pictures?: string;
+  /** The radar's size and shape: the play setup's, or as the Esc menu changes them. */
+  radarStyle: RadarStyle;
 };
 
 /** Often enough that the crosshair follows the weapon. */
@@ -71,7 +76,8 @@ function useLook(link: Pick<FrontLink, "look">): void {
 }
 
 export function FrontOverlay(props: Props) {
-  const { link, serverName, map, paused, onPause, adminAsk, onResume, fps, onFps, emotes, pictures } = props;
+  const { link, serverName, map, paused, onPause, adminAsk, onResume, fps, onFps, emotes, pictures, radarStyle } =
+    props;
   const { store, front } = link;
   const me = useMe(link);
   useLook(link);
@@ -95,7 +101,8 @@ export function FrontOverlay(props: Props) {
   const scores = held || over;
   const [open, setOpen] = useState<FrontMenu | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
-  const [zoom, setZoom] = useState<Zoom>(1);
+  const [reach, setReach] = useState<Reach>(REACHES[0]);
+  const sheet = useSheet(link, map, pictures);
   const [fpsToggle, setFpsToggle] = useState<FpsToggle | null>(null);
   const admin = useAdminBar({ link, adminAsk, game: FRONT_BAR, onOpen: () => setHeld(false), onResume });
   const chat = useChatBox(link.command, paused, onResume, emotes);
@@ -163,7 +170,7 @@ export function FrontOverlay(props: Props) {
       else if (result.front) setOpen(result.front);
       if (result.map === "toggle") setMapOpen((on) => !on);
       if (result.map === "close") setMapOpen(false);
-      if (result.map === "zoom") setZoom(nextZoom);
+      if (result.map === "zoom") setReach(nextReach);
       for (const command of result.commands ?? []) link.command(command);
       if (result.pause) at.onPause();
       if (result.admin) at.admin.open();
@@ -231,7 +238,9 @@ export function FrontOverlay(props: Props) {
           <div className={overlay.topLeft}>{fps && <FpsTag frames={link.frames} />}</div>
           {!pane && (
             <div className={css.right}>
-              {isSide(team) && !mapOpen && !realism && <SmallMap link={link} map={map} zoom={zoom} />}
+              {isSide(team) && !mapOpen && !realism && (
+                <FrontRadar link={link} sheet={sheet} look={radarStyle} reach={reach} />
+              )}
               <FrontFeed link={link} me={me} />
             </div>
           )}
@@ -261,10 +270,10 @@ export function FrontOverlay(props: Props) {
             </div>
           )}
           {down && role !== null && role !== "none" && !admin.bar.open && <AdminHintCard onOpen={admin.open} />}
-          {mapOpen && !pane && <WholeMap link={link} map={map} />}
+          {mapOpen && !pane && <WholeMap link={link} map={map} sheet={sheet} />}
         </div>
       )}
-      {open && !scores && <FrontMenuView link={link} menu={open} map={map} pick={pick} random={random} />}
+      {open && !scores && <FrontMenuView link={link} menu={open} map={map} sheet={sheet} pick={pick} random={random} />}
       {menu?.kind === "text" && <TextMenu menu={menu.menu} keys={menu.keys} pick={pickPlugins} />}
       {scores && <FrontBoard link={link} serverName={serverName} map={map} />}
       {admin.bar.open && (

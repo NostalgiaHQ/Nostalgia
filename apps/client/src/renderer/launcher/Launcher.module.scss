@@ -328,13 +328,17 @@
   border: 1px solid var(--line);
   border-radius: 11px;
   background: var(--field);
+  // Five games fit the smallest window; more would scroll here, not take the list with them.
+  overflow-x: auto;
+  scrollbar-width: none;
 
   button {
     @include bare;
 
     flex: 1 1 auto;
-    padding: 6px 4px;
+    padding: 6px 3px;
     border-radius: 8px;
+    font-size: clamp(11.5px, 1.18vi, 14px);
     font-weight: 500;
     color: var(--muted);
     white-space: nowrap;
@@ -494,12 +498,17 @@
   color: var(--bad-text);
 }
 
+// All eighteen modes are in sight from the window's first size up; a smaller one scrolls to the game that shows.
 .dock {
   @include glass;
 
+  // The window without the lines between games, the gaps and the dock's own edges.
+  --item: clamp(52px, calc((100vi - 166px) / 19), 76px);
+  --picture: clamp(38px, 3.5vi, 46px);
+
   display: flex;
   justify-self: center;
-  gap: 6px;
+  gap: 2px;
   max-inline-size: calc(100% - 32px);
   margin: 0 16px 18px;
   padding: 10px 12px 8px;
@@ -512,14 +521,18 @@
     @include bare;
 
     display: grid;
-    flex: 0 1 76px;
+    flex: 0 0 var(--item);
     justify-items: center;
     gap: 6px;
-    min-inline-size: 62px;
     padding: 3px 0;
-    font-size: 12px;
+    font-size: clamp(11px, 0.95vi, 12px);
     font-weight: 500;
     color: var(--text-2);
+
+    .icon {
+      inline-size: var(--picture);
+      block-size: var(--picture);
+    }
 
     &:hover .icon {
       border-color: rgb(255 255 255 / 40%);

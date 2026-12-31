@@ -67,8 +67,9 @@ High ping kicker. The other plugins and the game modes above are Counter-Strike'
 
 ## Day of Defeat servers
 
-Day of Defeat servers run the same plugins as Half-Life's. Admins move players between the Allies and the Axis, and the
-announcer calls out kills with a knife, a spade or a bayonet. Anyone with 5 kills can ask their own team to vote a
+Day of Defeat servers run Vote kick and Admins, and you can switch on the Welcome message, the High ping kicker and
+Ultimate Sounds. Its announcer is off unless you want it: it calls out streaks, headshots and kills with a knife, a spade
+or a bayonet. Admins move players between the Allies and the Axis. Anyone with 5 kills can ask their own team to vote a
 teammate off, alive or dead.
 
 ## Vote kick

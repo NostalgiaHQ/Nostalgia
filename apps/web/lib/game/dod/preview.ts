@@ -66,11 +66,11 @@ export const FRONT_PLAYERS: readonly PlayerInfo[] = MEN.map(([name, , , , , , pi
 }));
 
 const FLAGS = [
-  [1, 1, 470, 1330],
-  [2, 0, -120, 960],
-  [3, 0, 180, 250],
-  [4, 2, 260, -420],
-  [5, 2, -700, -760],
+  [1, 1, -1495, -326],
+  [2, 0, -698, 923],
+  [3, 0, 448, 800],
+  [4, 2, 1040, -288],
+  [5, 2, 1375, 1682],
 ] as const;
 export const FRONT_NAMES = new Map(
   (["Laundry", "Plaza", "Street", "Bridge", "Hill"] as const).map((title, i) => [
@@ -81,11 +81,11 @@ export const FRONT_NAMES = new Map(
 
 export const FRONT_MAP: MapView = {
   picture: { x: 307, y: 372, zoom: 1.11, rotated: false },
-  us: { x: -60, y: 860, yaw: 60 },
+  us: { x: -976, y: 1060, yaw: -24 },
   items: [
-    { kind: "player", id: 2, x: -220, y: 1010, yaw: 0 },
-    { kind: "player", id: 4, x: 380, y: 1240, yaw: 0 },
-    { kind: "grenade", id: 70, x: 40, y: 700, yaw: 0 },
+    { kind: "player", id: 2, x: -560, y: 1010, yaw: 0 },
+    { kind: "player", id: 4, x: -300, y: 820, yaw: 0 },
+    { kind: "grenade", id: 70, x: -420, y: 1120, yaw: 0 },
   ],
 };
 

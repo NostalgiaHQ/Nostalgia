@@ -1,8 +1,8 @@
 # Nostalgia game client
 
-A desktop app (Electron) for playing on the servers in Nostalgia's server list, Counter-Strike 1.6, Quake III Arena and
-Half-Life Deathmatch. Counter-Strike and Half-Life share an engine and a page, Quake III Arena has its own, each with the web app's screen for it (`apps/web`
-`components/game` and `components/quake3`). Counter-Strike's and Half-Life's datagrams go straight to the server over UDP from the main
+A desktop app (Electron) for playing on the servers in Nostalgia's server list, Counter-Strike 1.6, Quake III Arena,
+Half-Life Deathmatch and Day of Defeat. All but Quake III Arena share an engine and a page, and it has its own, each with the web app's screen for it (`apps/web`
+`components/game` and `components/quake3`). The shared page's datagrams go straight to the server over UDP from the main
 process, so it joins any server in the list across the internet. Quake III Arena's go over WebTransport from the page to
 the server's host, as in the browser.
 
@@ -28,13 +28,16 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
   SteamCMD from Valve, and with it the Half-Life dedicated server's files (app 90 with Counter-Strike, signed in
   anonymously), into its own folder, about 600 MB. Then it fetches Nostalgia's map pack, the release Nostalgia Server pins.
   See `src/main/game-files.ts`.
+- **Day of Defeat's files.** A second set, `valve/` and `dod/`, found, downloaded (app 90 with `dod`, about 1 GB) or
+  chosen in the same way and kept beside the first. Joining its servers needs this set alone (`GameSet`
+  in the same file).
 - **Quake III Arena's files.** Nothing to install: the server's host sends the packs its maps need over the connection
   the game then plays on, and Chromium's Cache Storage keeps them (`src/renderer/quake3/main.tsx`). A host that may not
   send the full game asks for the player's own `pak0.pk3`.
 - **Servers.** Nostalgia's server list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
   each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/quake3.ts`), as a
   game's server browser does.
-- **Joining Counter-Strike and Half-Life.** Before a join it fetches the server's own files (sounds, models, maps of its plugins) from a Nostalgia
+- **Joining Counter-Strike, Half-Life and Day of Defeat.** Before a join it fetches the server's own files (sounds, models, maps of its plugins) from a Nostalgia
   Server's game port (`GET /nostalgia/files`), checked by SHA-256. The game then reads every file from this computer
   through `app://nostalgia/content/<server>/`, so nothing downloads while it loads. What the engine still asks the server
   for as it joins (Valve's own sounds and models a plugin precaches, mostly) the game page answers from this computer
@@ -58,7 +61,7 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
 |---|---|
 | `src/main` | The main process: game files, the server list and probes, a join's files and content, UDP links, `app://`, the update check |
 | `src/preload` | The sandboxed preload: `window.nostalgia` (`src/shared/api.ts`) |
-| `src/renderer` | The pages: the launcher (`index.html`), Counter-Strike and Half-Life (`game.html`) and Quake III Arena (`quake3.html`) |
+| `src/renderer` | The pages: the launcher (`index.html`), Counter-Strike, Half-Life and Day of Defeat (`game.html`) and Quake III Arena (`quake3.html`) |
 | `scripts/build.ts` | Bundles everything into `dist/`, with the engines, the client build and the maps' and modes' pictures |
 
 The main process reads some of Nostalgia Server's own modules directly (SteamCMD, the map pack, A2S parsing), as

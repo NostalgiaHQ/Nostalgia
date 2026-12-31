@@ -371,9 +371,35 @@ tbody tr {
   }
 }
 
+// Beside the menu the window gets narrow before the page does. What the bar below says of the chosen server gives way,
+// one column at a time: its country, the row's own Play, then its mode. `$early` is for letters wider than the others'.
+@mixin narrower($early: 0px) {
+  @media (max-width: (1180px + $early)) and (min-width: 761px) {
+    .country {
+      display: none;
+    }
+  }
+
+  @media (max-width: (1120px + $early)) and (min-width: 761px) {
+    :is(th, td).play {
+      display: none;
+    }
+  }
+
+  @media (max-width: (940px + $early)) and (min-width: 761px) {
+    :is(th, td).mode {
+      display: none;
+    }
+
+    td .srv-lock {
+      display: inline;
+    }
+  }
+}
+
+@include narrower;
+
 @media (max-width: 1100px) and (min-width: 761px) {
-  th.country,
-  td.country,
   .hud {
     display: none;
   }
@@ -426,7 +452,8 @@ tbody tr {
     }
 
     &.map {
-      max-width: 34vw;
+      // The narrowest phones keep the players' numbers whole.
+      max-width: clamp(80px, 80vw - 206px, 34vw);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -462,5 +489,12 @@ tbody tr {
     min-height: 52px;
     padding-inline: 24px;
     font-size: 24px;
+  }
+}
+
+// The narrowest phones have no room for the map beside the players' numbers, which would run off the window.
+@media (max-width: 359px) {
+  :is(th, td).map {
+    display: none;
   }
 }

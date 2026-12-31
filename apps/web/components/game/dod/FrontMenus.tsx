@@ -14,7 +14,7 @@ import { VOICE_MENUS, type VoiceMenu } from "@/lib/game/dod/voices";
 import { weaponPicture } from "@/lib/game/dod/weapons";
 import { useStore } from "@/lib/game/match/useMatch";
 import { WeaponMark } from "./FrontFeed";
-import { MapSheet, useOverview } from "./FrontMap";
+import { MapSheet, type Sheet } from "./FrontMap";
 import { SignIcon, type SignName } from "./signs";
 import css from "./Front.module.scss";
 
@@ -31,13 +31,14 @@ function Pane({ title, children, wide }: { title: string; children: ReactNode; w
 
 const men = (count: number) => (count === 0 ? "nobody" : count === 1 ? "1 man" : `${count} men`);
 
-function TeamMenu({ link, map, pick }: { link: FrontLink; map: string; pick: Pick }) {
+type TeamProps = { link: FrontLink; map: string; sheet: Sheet | undefined; pick: Pick };
+
+function TeamMenu({ link, map, sheet, pick }: TeamProps) {
   const allies = useStore(link.front, (f) => headcount(f, TEAM.allies));
   const axis = useStore(link.front, (f) => headcount(f, TEAM.axis));
   const watching = useStore(link.front, (f) => headcount(f, TEAM.spectators));
   const british = useStore(link.front, (f) => f.british);
   const own = useStore(link.front, (f) => f.numbers.team);
-  const url = useOverview(link, map);
   const smaller = allies === axis ? null : allies < axis ? TEAM.allies : TEAM.axis;
   const rows: { key: number; sign: SignName | null; tone?: string; name: string; text: string; on: boolean }[] = [
     {
@@ -75,9 +76,9 @@ function TeamMenu({ link, map, pick }: { link: FrontLink; map: string; pick: Pic
           ))}
         </div>
         <div className={css.paneSide}>
-          {url && (
-            <div className={css.paneMap} role="img" aria-label="Map">
-              <MapSheet link={link} url={url} people={false} />
+          {sheet && (
+            <div className={css.paneMap} data-paper={sheet.placement ? "" : undefined} role="img" aria-label="Map">
+              <MapSheet link={link} sheet={sheet} map={map} people={false} />
             </div>
           )}
           {briefing && <p className={css.briefing}>{briefing}</p>}
@@ -194,12 +195,20 @@ function VoiceCalls({ menu, pick }: { menu: VoiceMenu; pick: Pick }) {
   );
 }
 
-type Props = { link: FrontLink; menu: FrontMenu; map: string; pick: Pick; random: () => void };
+type Props = {
+  link: FrontLink;
+  menu: FrontMenu;
+  map: string;
+  /** The map from above, beside the sides. */
+  sheet: Sheet | undefined;
+  pick: Pick;
+  random: () => void;
+};
 
-export function FrontMenuView({ link, menu, map, pick, random }: Props) {
+export function FrontMenuView({ link, menu, map, sheet, pick, random }: Props) {
   switch (menu.kind) {
     case "team":
-      return <TeamMenu link={link} map={map} pick={pick} />;
+      return <TeamMenu link={link} map={map} sheet={sheet} pick={pick} />;
     case "class":
       return <ClassMenu link={link} picker={menu.picker} pick={pick} random={random} />;
     case "voice":

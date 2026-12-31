@@ -16,11 +16,11 @@ import hero from "../styles/hero.module.scss";
 import css from "../styles/home.module.scss";
 
 const features = [
-  ["Real game servers", "Counter-Strike 1.6 on Xash3D FWGS with ReGameDLL and AMX Mod X, Quake III Arena on ioquake3, and Half-Life on Xash3D FWGS"],
+  ["Real game servers", "Counter-Strike 1.6 on Xash3D FWGS with ReGameDLL and AMX Mod X, Quake III Arena on ioquake3, and Half-Life and Day of Defeat on Xash3D FWGS"],
   ["One control page", "Start and stop, change the map live, map rotation, the console and the player list, on a phone too"],
   ["Plugins built in", "For Counter-Strike: Ultimate Sounds, StatsX (/rank, /top15), vote kick, grenade drops and admins"],
-  ["Every mode built in", "Zombie Plague, Warcraft 3, deathmatch and GunGame for Counter-Strike, Quake III Arena and Half-Life Deathmatch"],
-  ["Bots that make room", "Bots fill a server to the number you choose, in all three games, and leave as people join"],
+  ["Every mode built in", "Zombie Plague, Warcraft 3, deathmatch and GunGame for Counter-Strike, and every mode of Quake III Arena, Half-Life and Day of Defeat"],
+  ["Bots that make room", "Bots fill a server to the number you choose, in all four games, and leave as people join"],
   ["Rules without config files", "Frag and time limits, friendly fire, round and buy time, start money, all talk and more"],
   ["Admins without Steam", "Owners, admins and moderators by invite code, with an in-game menu to kick, ban and vote"],
   ["Play anywhere", "Any server on the list plays in a browser tab or in Nostalgia's game client"],
@@ -34,18 +34,18 @@ const steps = [
 ---
 
 <Site
-  title="Host your own CS 1.6, Quake 3 or Half-Life server"
-  description="Host a free Counter-Strike 1.6, Quake III Arena or Half-Life server with Docker or a desktop app, and invite friends to play in their browser."
+  title="Host a CS 1.6, Quake 3, Half-Life or Day of Defeat server"
+  description="Host a free Counter-Strike 1.6, Quake III Arena, Half-Life or Day of Defeat server with Docker or an app. Friends play in their browser."
 >
   <section slot="hero" class:list={["on-art", hero.stage]} aria-labelledby="title">
     <Art name="classic" />
     <div class={hero.split}>
       <div>
         <p class={hero.eyebrow}>Self-hosted game servers</p>
-        <h1 id="title">Host your own CS&nbsp;1.6, Quake&nbsp;3 or Half-Life server</h1>
+        <h1 id="title">Host your own CS&nbsp;1.6, Quake&nbsp;3, Half-Life or Day&nbsp;of&nbsp;Defeat server</h1>
         <p class={hero.lead}>
-          Counter-Strike 1.6, Quake III Arena and Half-Life Deathmatch, in one Docker container or a desktop app. Pick a
-          game and a map, press Start, and friends join from their browser.
+          Four games in one Docker container or a desktop app. Pick a game and a map, press Start, and friends join from
+          their browser.
         </p>
         <div class={hero.actions}>
           <a class="button primary" href={DOCKER}><Icon name="docker" />Host with Docker</a>
@@ -74,7 +74,7 @@ const steps = [
   </section>
 
   <section class="wrap section" aria-labelledby="modes">
-    <h2 id="modes">Three games, fourteen modes</h2>
+    <h2 id="modes">Four games, eighteen modes</h2>
     <p class="section-lead">
       Each mode comes ready to run, with its maps, models and sounds. See how it plays, how to host it and who's on now.
     </p>

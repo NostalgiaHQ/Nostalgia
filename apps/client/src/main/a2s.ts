@@ -1,5 +1,5 @@
-// Asking a Counter-Strike or Half-Life server about itself over UDP, as a game's server browser does (A2S_INFO and A2S_PLAYER, which
-// Xash3D answers): its name, map and players. The packets are read by Nostalgia Server's own parsers
+// Asking a server of a game Xash3D runs about itself over UDP, as a game's server browser does (A2S_INFO and
+// A2S_PLAYER, which it answers): its name, map and players. The packets are read by Nostalgia Server's own parsers
 // (apps/server/src/games/goldsrc/query.ts).
 import { parseInfo, parsePlayers } from "../../../server/src/games/goldsrc/query.ts";
 import { MODS, type SiteMod, siteMods } from "@nostalgia/protocol";
@@ -35,5 +35,6 @@ async function probePlayers(host: string, port: number, timeout?: number): Promi
 
 export const cs16 = { probe: probeAs("cstrike"), probePlayers };
 export const hldm = { probe: probeAs("valve"), probePlayers };
+export const dod = { probe: probeAs("dod"), probePlayers };
 /** Any of them, for a server nobody lists. */
 export const goldSrc = { probe: probeAs(...siteMods), probePlayers };

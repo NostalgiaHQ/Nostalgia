@@ -6,7 +6,7 @@
 import { modOf, type WebMode } from "@nostalgia/protocol";
 import { useEffect, useState } from "react";
 import { DEV_MAPS } from "@/lib/game/devMaps";
-import { GAME_CLIENTS } from "@/lib/game/gameClients";
+import { GAME_CLIENTS, showsRadar } from "@/lib/game/gameClients";
 import { previewState } from "@/lib/game/match/preview";
 import { MatchStore } from "@/lib/game/match/store";
 import type { JoinStatus } from "@/lib/game/session";
@@ -68,7 +68,6 @@ export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; 
     mode,
   };
   const nothing = () => {};
-  const plays = GAME_CLIENTS[modOf(mode)];
   return (
     <div className={css.game} data-mode={mode}>
       {screen === "menu" ? (
@@ -86,9 +85,9 @@ export function ScreensPreview({ screen: asked, mode, map }: { screen?: string; 
             store={client.store}
             picture={picture}
             onPicture={setPicture}
-            crosshair={plays.crosshair === "suitCrosshair" ? crosshair : undefined}
+            crosshair={GAME_CLIENTS[modOf(mode)].crosshair === "suitCrosshair" ? crosshair : undefined}
             onCrosshair={setCrosshair}
-            radar={plays.radar ? radar : undefined}
+            radar={showsRadar(modOf(mode), mode) ? radar : undefined}
             onRadar={setRadar}
           />
         </>

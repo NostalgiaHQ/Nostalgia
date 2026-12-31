@@ -31,8 +31,8 @@ On a Quake III Arena server the menu opens with the same keys in the browser and
 rounds, a map vote is a yes or no on one map, and in Tournament a player can only be sent to the end of the line. While a
 vote is on, <kbd>F2</kbd> votes no; <kbd>~</kbd> still opens the menu.
 
-On a Half-Life server, admins use the game's console instead: the commands start with `oa_`, such as `oa_kick` and
-`oa_team`. The host's **Players** tab works the same for all three games.
+On a Half-Life or Day of Defeat server, admins use the game's console instead: the commands start with `oa_`, such as `oa_kick` and
+`oa_team`. The host's **Players** tab works the same for all four games.
 
 ## Without Steam
 

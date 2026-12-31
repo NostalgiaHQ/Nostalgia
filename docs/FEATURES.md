@@ -9,6 +9,7 @@ Everything Nostalgia does, in more detail. The [README](../README.md#features) p
 - [Game modes](#game-modes)
 - [Quake III Arena](#quake-iii-arena)
 - [Half-Life Deathmatch](#half-life-deathmatch)
+- [Day of Defeat](#day-of-defeat)
 - [Plugins](#plugins)
 - [Bots and game rules](#bots-and-game-rules)
 - [Maps](#maps)
@@ -43,7 +44,7 @@ One page for everything, in Docker (a web page on port 8080) and in the desktop 
 - **Rules** and **Bots**: each change says when it applies.
 - **Plugins**: a switch for each plugin and game mode, and a cog for the ones with settings.
 - **Admins** and **General**: who runs the server; its name, starting map, players and network, and a **password** for a
-  match among people you choose: only those who type it can join, in any of the three games.
+  match among people you choose: only those who type it can join, in any of the four games.
 - **Play**: the game in a browser tab, after choosing a name, spray, crosshair and graphics.
 
 It fits a phone as well as a desktop. Under **Appearance** you choose the mode's picture, or dark or light with a
@@ -123,11 +124,33 @@ the game library built from [hlsdk-portable](https://github.com/FWGS/hlsdk-porta
   [Counter-Strike's](#bots-and-game-rules) are. They know the twelve classic maps, keep the teams even, and stay out of the chat.
 - The other plugins are Counter-Strike's only.
 
+## Day of Defeat
+
+Docker and the desktop app run Day of Defeat 1.3 servers beside the others, on the same Xash3D engine with the game
+library built from [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD).
+
+- **Objectives** is the game itself: flags to hold on most maps, and guns to blow up, papers to steal or a bridge to take on
+  the others, on the 22 maps the game comes with.
+- **Team Deathmatch** has no flags and a quick way back: the first side to 100 kills wins the map.
+- **Snipers Only** closes every class but the snipers.
+- **Realism** has no crosshair, no radar and no kill feed. Friendly fire is on, most soldiers carry a rifle, and the
+  screen stays black from a fall to the next wave.
+- **The game's files from Steam**, with no account: about 1 GB, in a folder of their own.
+- **In the browser** or in Nostalgia's game client, with our own HUD: the flags between the two scores, the side and class
+  menus, the calls to your side, chat and scoreboard.
+- **A radar that turns with you**, round or square, over a map of ours drawn from the game's as an army map on paper. A
+  flag that is off it keeps its sign on the rim, in its owner's colour, with a tip towards it. <kbd>L</kbd> brings the
+  radar closer or further, and <kbd>M</kbd> opens the whole map.
+- **Bots that make room**: YaPB's, set up as [Counter-Strike's](#bots-and-game-rules) are. They take flags and play all four modes.
+- **Rules**: the time and kill limits, friendly fire, even teams, what the dead may watch, and how many of each class a
+  side may have.
+- **Admins and vote kick** on every server, with a welcome message, a high ping kicker and Ultimate Sounds to switch on.
+
 ## Plugins
 
 | Plugin | Default | What it does |
 | --- | --- | --- |
-| Ultimate Sounds | On | Announces round starts, kill streaks and last-player moments |
+| Ultimate Sounds | On, off in Day of Defeat | Announces round starts, kill streaks and last-player moments |
 | StatsX | On | Round totals, team scores, best score and most damage; `/rank`, `/top15`, `/me` and more |
 | Vote kick | On | A dead player with 5 kills asks their team to vote a teammate off for 5 minutes |
 | Grenade drops | On except in CSDM | <kbd>G</kbd> drops the grenade in hand for someone else; the dead drop all of theirs |
@@ -184,16 +207,18 @@ Each switch saves at once and applies at the next start. The plugin list is in
   with web play ready. Each listed host sets up WebTransport and rotates its own certificate automatically.
 - The first join downloads the game's files (100 to 150 MB); the browser keeps them for next time.
 - A profile for each player on the computer: name, avatar, spray, crosshair, mouse and graphics presets
-  (Recommended, Performance, Best graphics or your own).
+  (Recommended, Performance, Best graphics or your own). In Day of Defeat, **Turbo FPS** gives many more frames in big
+  views for a plainer picture; it's off unless you turn it on or pick Performance.
 - On the site, the Esc menu's **Copy invite link** gives a link that joins the same server.
 
 ## Nostalgia's game client
 
 A desktop app for Windows, macOS and Linux that plays every server on Nostalgia's server list, Counter-Strike 1.6, Quake III
-Arena and Half-Life ([guide](client-app.md)):
+Arena, Half-Life and Day of Defeat ([guide](client-app.md)):
 
 - **Counter-Strike's and Half-Life's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
   600 MB), then Nostalgia's map pack, the first time you join one of their servers.
+- **Day of Defeat's files** in the same way, about 1 GB in a folder of their own, the first time you join one of its servers.
 - **Nothing to install for Quake III Arena**: each server sends the files its maps need, kept for next time.
 - **Who's playing?**: a profile for each player on the computer, with their name, avatar, spray, crosshair, controls,
   graphics and admin password, and settings of their own for Quake III Arena.
@@ -210,12 +235,12 @@ screens over the game, on any server:
 
 - A broadcast-style HUD: health, armour, money, the round clock and the score.
 - A **radar** that turns with you, over a picture of the map from above, with the bomb, its carrier and your
-  teammates. Large, medium or small, rectangular or round with a compass ring: pick it in the settings or the Esc menu.
+  teammates. Large, medium or small, square or round with a compass ring: pick it in the settings or the Esc menu.
 - The **bomb**: planting and defusing as its keypad, and a sticker when it's too late.
 - The **scoreboard**, team and skin picker, **buy screen** and plugin menus.
 - The kill feed, radio, kill streaks, round results and chat.
 - **Emoticons** in the chat: `:)` or `:bomb:` shows as a picture, and typing `:` offers them. Every mode has its own set
-  of 14, in Quake III Arena and Half-Life too. Players can turn them off.
+  of 14, in the other games too. Players can turn them off.
 - Each game mode's own: Zombie Plague's infection meter, ammo packs and night vision; Warcraft 3's race emblem filling
   with XP, its level, items and ultimate; GunGame's level card; CSDM's gun bar at each spawn.
 - An **Esc menu** under glass, the match going on behind it: Resume, Full screen and Leave server.
