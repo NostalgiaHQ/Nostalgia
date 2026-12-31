@@ -144,13 +144,13 @@ library built from [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD).
 - **Bots that make room**: YaPB's, set up as [Counter-Strike's](#bots-and-game-rules) are. They take flags and play all four modes.
 - **Rules**: the time and kill limits, friendly fire, even teams, what the dead may watch, and how many of each class a
   side may have.
-- **Admins, vote kick and Ultimate Sounds** on every server, with a welcome message and a high ping kicker to switch on.
+- **Admins and vote kick** on every server, with a welcome message, a high ping kicker and Ultimate Sounds to switch on.
 
 ## Plugins
 
 | Plugin | Default | What it does |
 | --- | --- | --- |
-| Ultimate Sounds | On | Announces round starts, kill streaks and last-player moments |
+| Ultimate Sounds | On, off in Day of Defeat | Announces round starts, kill streaks and last-player moments |
 | StatsX | On | Round totals, team scores, best score and most damage; `/rank`, `/top15`, `/me` and more |
 | Vote kick | On | A dead player with 5 kills asks their team to vote a teammate off for 5 minutes |
 | Grenade drops | On except in CSDM | <kbd>G</kbd> drops the grenade in hand for someone else; the dead drop all of theirs |

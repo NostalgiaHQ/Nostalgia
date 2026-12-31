@@ -179,7 +179,7 @@ def compile_native():
 SHARED_PLUGINS = ['nostalgia_admin', 'nostalgia_advert', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
 HALFLIFE_ONLY = ['nostalgia_ctf', 'nostalgia_instagib', 'nostalgia_lastman']
 # jk_botti marks its own bots as bots; YaPB leaves that to nostalgia_bots, on Day of Defeat as on Counter-Strike.
-DAYOFDEFEAT_ONLY = ['nostalgia_bots', 'nostalgia_dodtdm', 'nostalgia_realism']
+DAYOFDEFEAT_ONLY = ['nostalgia_bots', 'nostalgia_dodtdm', 'nostalgia_killer', 'nostalgia_realism']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
 

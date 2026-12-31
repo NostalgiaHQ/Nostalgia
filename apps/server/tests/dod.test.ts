@@ -134,13 +134,22 @@ test('plugins and bots are checked: known plugins, the locked ones on, and bots 
   const check = (extra: object) => validate({ ...defaults(), ...extra })
   assert.throws(() => check({ amxx: { enabled: true, plugins: ['war3ft'] } }), /Invalid AMX Mod X settings/)
   const { amxx } = check({ amxx: { enabled: true, plugins: ['welcome'], options: {} } })
-  assert.deepEqual(amxx.plugins, ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'nostalgia_advert', 'welcome'])
+  assert.deepEqual(amxx.plugins, ['votekick', 'nostalgia_admin', 'nostalgia_advert', 'welcome'])
   assert.equal(defaults().bots.enabled, false)
   assert.equal(check({ slots: 4, bots: playing({ fill: 9 }) }).bots.fill, 4)
   assert.throws(() => check({ bots: playing({ skill: 7 }) }), /bot skill/)
   assert.throws(() => check({ localAdmin: 'yes' }), /Invalid admin setting/)
   const { localAdmin: _localAdmin, ...before } = defaults()
   assert.equal(validate(before).localAdmin, false, 'no player becomes an admin without a word from the host')
+})
+
+test('Ultimate Sounds is off until the host switches it on, and stays as they left it', () => {
+  const plugins = (chosen: readonly string[]) =>
+    validate({ ...defaults(), amxx: { enabled: true, plugins: chosen } }).amxx.plugins
+  assert.ok(catalog.some(plugin => plugin.id === 'ultimate_sounds' && !plugin.required))
+  assert.ok(!defaults().amxx.plugins.includes('ultimate_sounds'))
+  assert.ok(!plugins(['votekick']).includes('ultimate_sounds'))
+  assert.ok(plugins(['votekick', 'ultimate_sounds']).includes('ultimate_sounds'))
 })
 
 test(
@@ -162,10 +171,10 @@ test(
     assert.deepEqual(read('amxmodx/configs/modules.ini'), ['engine', 'fakemeta', 'fun', 'hamsandwich'])
     const gamedata = 'common.games/virtual.games/dod/offsets-common.txt'
     assert.deepEqual(read(`amxmodx/data/gamedata/${gamedata}`), [`dayofdefeat/gamedata/${gamedata}`])
-    // The bots' marks come first, on every server.
+    // What our page needs comes first, on every server.
     const chosen = [
       'nostalgia_bots',
-      'ultimate_sounds',
+      'nostalgia_killer',
       'votekick',
       'nostalgia_admin',
       'nostalgia_advert',
@@ -181,7 +190,8 @@ test(
     assert.deepEqual(read('amxmodx/data/nostalgia_maplist.ini').slice(1), ['dod_anzio', 'dod_kalt'])
     assert.ok(read('amxmodx/data/nostalgia_hosts.ini').includes('127.0.0.1'))
     assert.ok(fs.existsSync(path.join(root, 'dod/sound/nostalgia/humiliation.wav')))
-    for (const plugin of catalog) assert.ok(required().includes(`dayofdefeat/${plugin.id}.amxx`), plugin.id)
+    for (const id of [...catalog.map(plugin => plugin.id), 'nostalgia_killer'])
+      assert.ok(required().includes(`dayofdefeat/${id}.amxx`), id)
   }
 )
 
@@ -255,7 +265,8 @@ test('bot changes reach a running server only when they loaded with it', () => {
 })
 
 test('the server says which of its plugins started', () => {
-  const { run } = running()
+  const plugins = [...settings().amxx.plugins, 'ultimate_sounds']
+  const { run } = running({ amxx: { ...settings().amxx, plugins } })
   run.root = temp('root')
   heard(run, '[Nostalgia] AMX Mod X core loaded')
   heard(run, '[Nostalgia] Admins ready')

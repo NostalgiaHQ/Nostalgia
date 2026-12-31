@@ -90,7 +90,7 @@ export const initialFront = (): Front => ({
   realism: false,
 });
 
-/** What Ultimate Sounds tells the one who died (ultimate_sounds.sma), by its slots. */
+/** What our plugin tells the one who died (nostalgia_killer.sma), by its slots. */
 export const KILLER_SLOTS = { metres: 160, health: 161 } as const;
 /** What a mode's own plugin tells the HUD (nostalgia_dodtdm.sma, nostalgia_realism.sma), by its slots. */
 export const MODE_SLOTS = { killLimit: 162, realism: 163 } as const;

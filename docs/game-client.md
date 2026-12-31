@@ -697,7 +697,7 @@ its own (`state.ts`): the flags, who takes them, the round, the classes.
 - **The maps from above** (`FrontMap.tsx`, `@nostalgia/protocol/fieldMaps`) are our own field maps, drawn from the map files
   (`tools/map-pictures`): under the radar, on M with every flag's name, and beside the sides to choose from. A map without
   one has the game's picture (`overview.ts`), without the ground around it.
-- **The killer's distance and health** come from our plugin (`nostalgia_killer.inc`, slots 160 and 161 of `NosStatus`), which
+- **The killer's distance and health** come from our plugin (`nostalgia_killer.sma`, slots 160 and 161 of `NosStatus`), which
   tells only the player who died. Elsewhere the line has the killer's name and weapon.
 - **Weapons in death messages** have numbers of their own from 32 up (`weapons.ts`).
 - **The menus** of sides and classes open when the server asks (`VGUIMenu`), which also says which classes are full. X, V and
