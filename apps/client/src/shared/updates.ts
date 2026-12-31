@@ -32,7 +32,7 @@ export const INSTALLERS: Installers = {
 };
 
 /**
- * - development: a local build, with no version to compare; it never asks.
+ * - development: a local build or one from develop, with no version to compare; it never asks.
  * - checking: asking GitHub, with nothing newer known yet.
  * - unreachable: no answer from GitHub (offline, or a limit reached), and nothing newer known.
  * - current: nothing newer changes the game.
@@ -41,7 +41,7 @@ export const INSTALLERS: Installers = {
 export type UpdateStatus = "development" | "checking" | "unreachable" | "current" | "available";
 
 export type ClientUpdates = {
-  /** This app's version, as it reports it ("0.24.0", or "0.0.0" for a local build). */
+  /** This app's version, as it reports it ("0.24.0", "0.0.0" for a local build, or "2.30.1-dev.4" for one from develop). */
   running: string;
   status: UpdateStatus;
   /** The version a download gets: the newest release, while an update is available; otherwise null. */

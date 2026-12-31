@@ -23,7 +23,7 @@ export function versionLabel(view: ClientUpdates): { text: string; lit: boolean 
     case "unreachable":
       return { text: `${view.running} · Couldn't check`, lit: false };
     case "development":
-      return { text: "Local build", lit: false };
+      return { text: "Dev build", lit: false };
   }
 }
 
