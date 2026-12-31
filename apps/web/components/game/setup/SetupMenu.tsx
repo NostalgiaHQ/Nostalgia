@@ -37,10 +37,12 @@ type Props = {
   onEdit: () => void;
   /** The profile plays Counter-Strike here: the radar is its own. */
   radar: boolean;
+  /** The game played here has a crosshair to choose. */
+  crosshair: boolean;
 };
 
-export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, other, radar }: Props) {
-  const own = SECTIONS.filter((s) => s !== "Radar" || radar);
+export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, other, radar, crosshair }: Props) {
+  const own = SECTIONS.filter((s) => (s !== "Radar" || radar) && (s !== "Crosshair" || crosshair));
   const places: readonly Place[] = other ? [...own, "other"] : own;
   return (
     <div className={css.rail}>

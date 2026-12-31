@@ -5,7 +5,7 @@
 // full screen too where the browser lets the page keep Esc; where it doesn't, leaving full screen opens the menu
 // (lib/game/fullscreen). The desktop app keeps the game full screen itself, so there it offers no way in or out. A full
 // server offers Keep trying, which waits for a slot in the engine already running (design/join-full-server.html, A).
-import { type GoldSrcMode, MODS, modOf } from "@nostalgia/protocol";
+import { MODS, modOf, type WebMode } from "@nostalgia/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { adminKey } from "@/lib/game/adminKey";
@@ -22,6 +22,7 @@ import { initialState } from "@/lib/game/match/state";
 import { pauseEsc } from "@/lib/game/match/keys";
 import { attachMatch, type MatchLink } from "@/lib/game/match/attach";
 import { attachSuit, type SuitLink } from "@/lib/game/halflife/attach";
+import { attachFront, type FrontLink } from "@/lib/game/dod/attach";
 import { type Chime, prepareChime } from "@/lib/game/chime";
 import { holdEsc, holdKey, type MapWatch, watchNextMap } from "@/lib/game/mapChange";
 import {
@@ -61,6 +62,8 @@ import { GameMenu, type GameMenuExtras, type MenuPick } from "./GameMenu";
 import { EndWindow } from "./EndWindow";
 import { LoadingBackdrop, LoadingView } from "./LoadingView";
 import { radarOf } from "./mapArt";
+import { FrontLive } from "./dod/FrontLive";
+import { FrontOverlay } from "./dod/FrontOverlay";
 import { SuitLive } from "./halflife/SuitLive";
 import { emoteModeOf } from "@nostalgia/theme/src/emotes/codes";
 import { SuitOverlay } from "./halflife/SuitOverlay";
@@ -79,7 +82,7 @@ export type GameServerInfo = {
   region: string | null;
   amxx: boolean;
   /** What it plays, and so which game: Counter-Strike without one. */
-  mode?: GoldSrcMode;
+  mode?: WebMode;
 };
 
 /** Where leaving goes, and the end screen's name for it. */
@@ -185,6 +188,8 @@ export function GameScreen({
   const [match, setMatch] = useState<MatchLink | undefined>(undefined);
   // The same for Half-Life, whose screens are its own.
   const [suit, setSuit] = useState<SuitLink | undefined>(undefined);
+  // And for Day of Defeat.
+  const [front, setFront] = useState<FrontLink | undefined>(undefined);
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [status, setStatus] = useState(initial);
   const [paused, setPaused] = useState(false);
@@ -300,6 +305,7 @@ export function GameScreen({
     };
     let linked: MatchLink | undefined;
     let worn: SuitLink | undefined;
+    let manned: FrontLink | undefined;
     joinServer({
       mod,
       canvas: canvas.current,
@@ -325,6 +331,7 @@ export function GameScreen({
         if (step === "started") {
           linked?.store.update(initialState);
           worn?.reset();
+          manned?.reset();
         }
         onMapChange(step, target);
       },
@@ -337,6 +344,15 @@ export function GameScreen({
             (window as unknown as { __nostalgiaSuit?: SuitLink }).__nostalgiaSuit = worn;
           }
           setSuit(worn);
+          return;
+        }
+        if (GAME_CLIENTS[mod].hud === "front") {
+          manned = attachFront(booted, rotate);
+          if (process.env.NODE_ENV === "development") {
+            console.debug("[front] hooked", manned?.hooked.join(" ") ?? "nothing: this client keeps its own HUD");
+            (window as unknown as { __nostalgiaFront?: FrontLink }).__nostalgiaFront = manned;
+          }
+          setFront(manned);
           return;
         }
         linked = attachMatch(booted, rotate);
@@ -462,7 +478,7 @@ export function GameScreen({
   // Esc pauses; the engine never sees it. With our in-game screens on, their key handler does this, since Esc first
   // closes a screen of ours.
   useEffect(() => {
-    if (match || suit) return;
+    if (match || suit || front) return;
     const onKey = (e: KeyboardEvent) => {
       const esc = pauseEsc(e.code, e.type, e.repeat);
       if (!esc || phase.kind !== "playing") return;
@@ -472,7 +488,7 @@ export function GameScreen({
     };
     window.addEventListener("keydown", onKey, { capture: true });
     return () => window.removeEventListener("keydown", onKey, { capture: true });
-  }, [match, suit, phase.kind]);
+  }, [match, suit, front, phase.kind]);
 
   // Full screen ended without our Full screen button or Alt+Enter: by Esc where the browser keeps it, or by holding it
   // down where it doesn't. The player was after a menu, or on their way out: the menu has both, and says why.
@@ -625,6 +641,21 @@ export function GameScreen({
             pictures={pictures}
           />
         )}
+        {phase.kind === "playing" && front && (
+          <FrontOverlay
+            link={front}
+            serverName={server.name}
+            map={map}
+            paused={paused}
+            onPause={toggleMenu}
+            adminAsk={adminAsk}
+            onResume={backToGame}
+            fps={fps}
+            onFps={onFps}
+            emotes={emotes ? emoteModeOf(server.mode) : null}
+            pictures={pictures}
+          />
+        )}
         {(phase.kind === "loading" || phase.kind === "full" || phase.kind === "waiting") && (
           <LoadingView
             server={server}
@@ -674,8 +705,8 @@ export function GameScreen({
             leaveTo={exit.label}
             fullscreenKeys={fullscreenKeys()}
             onPick={onMenu}
-            store={(match ?? suit)?.store}
-            live={suit && <SuitLive link={suit} />}
+            store={(match ?? suit ?? front)?.store}
+            live={suit ? <SuitLive link={suit} /> : front && <FrontLive link={front} />}
             picture={picture}
             onPicture={onPicture}
             crosshair={suit && suitCrosshair}

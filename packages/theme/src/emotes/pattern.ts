@@ -55,9 +55,11 @@ const path = (shape: Shape): string =>
 export function symbolTile(mode?: EmoteMode): string {
   const pictures = picturesOf(mode).map((drawing) => drawing.map(path).join(""));
   const spots = ROWS.flatMap(({ y, at }) => at.map((x) => ({ x, y })));
+  // A step that comes by every picture: three would miss most of nine.
+  const step = pictures.length % 3 === 0 ? 4 : 3;
   const drawn = spots.flatMap(({ x, y }, i) => {
-    // Three on, and one more after each round: no picture stands beside or right under itself.
-    const picture = pictures[(i * 3 + Math.floor(i / pictures.length)) % pictures.length];
+    // A step on, and one more after each round: no picture stands beside or right under itself.
+    const picture = pictures[(i * step + Math.floor(i / pictures.length)) % pictures.length];
     return (x === 0 ? [0, TILE] : [x]).map(
       (left) =>
         `<g transform="translate(${left} ${y}) rotate(${TURNS[i % TURNS.length]}) scale(${SCALE}) translate(-16 -16)">${picture}</g>`,

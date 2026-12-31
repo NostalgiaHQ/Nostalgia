@@ -1,6 +1,6 @@
 // When the tau cannon can fire again, for the ring round the crosshair in Instagib (design/half-life-instagib.html, H3).
 // The mode's plugin says how long a shot takes to be ready again; our build of the client says what is left of it
-// (tools/halflife-client/native/cannon.cpp). Pure, so each rule is tested.
+// (tools/goldsrc-client/native/halflife/cannon.cpp). Pure, so each rule is tested.
 import type { Suit } from "./state";
 
 /** The StatusValue slot the plugin sends that wait in, in milliseconds (nostalgia_instagib.sma). */

@@ -22,6 +22,9 @@ export const MOODS = {
 export type Mood = keyof typeof MOODS;
 export const MOOD_NAMES = Object.keys(MOODS) as Mood[];
 
+/** Day of Defeat's own pictures, the same in every mode of it. */
+const DAY_OF_DEFEAT = ["grenade", "medal", "dogtags", "tank", "ping", "radio", "boots", "letter"] as const;
+
 /** Each mode's own pictures, typed as `:bomb:`. A name another mode has stays text here. */
 export const NAMED = {
   classic: ["bomb", "defuse", "headshot", "flash"],
@@ -38,7 +41,7 @@ export const NAMED = {
   hlinstagib: ["beam", "zap", "gib", "charge"],
   hllms: ["heart", "skull", "medkit", "last"],
   hlctf: ["flag", "capture", "satchel", "jump"],
-  dodobj: ["flag", "capture", "satchel", "cover"],
+  dodobj: DAY_OF_DEFEAT,
 } as const satisfies Record<EmoteMode, readonly string[]>;
 export const EMOTE_MODES = Object.keys(NAMED) as EmoteMode[];
 

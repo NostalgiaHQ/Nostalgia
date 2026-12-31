@@ -133,11 +133,15 @@ test('a damaged download is not uploaded, and a file of another size is reported
   await assert.rejects(backUp(packRelease('1.0.0'), false, other.steps), /17 bytes, not the 5/)
 })
 
-test("the backup holds our build of Half-Life's client", () => {
+test("the backup holds our builds of Half-Life's and Day of Defeat's clients", () => {
   const code = fs.readFileSync(path.join(import.meta.dirname, '../../../packages/content/src/client.ts'), 'utf8')
-  const pin = /^export const HALFLIFE_CLIENT_RELEASE = "(.+)";$/m.exec(code)?.[1]
-  assert.ok(pin, 'client.ts names its release')
-  assert.ok(pinnedReleases().some(({ tag }) => tag === pin))
+  const pins = [...code.matchAll(/^export const \w+_CLIENT_RELEASE = "(.+)";$/gm)].map(([, tag]) => tag)
+  assert.equal(pins.length, 2, 'client.ts names their releases')
+  for (const pin of pins)
+    assert.ok(
+      pinnedReleases().some(({ tag }) => tag === pin),
+      pin
+    )
 })
 
 test('the backup holds the Zombie Plague release the build downloads', () => {

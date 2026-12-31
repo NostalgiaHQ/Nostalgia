@@ -209,8 +209,9 @@ export function nameProblem(name: string): string | undefined {
 export function setupCommands(setup: PlaySetup, sprayFile: boolean, mod: WebMod = "cstrike"): string[] {
   const { crosshair, fpsCounter } = GAME_CLIENTS[mod];
   return [
-    // Our HUD draws the suit's and turns the game's own off as it starts; the engine keeps that between visits.
-    ...(crosshair === "crosshair" ? crosshairCommands(setup.crosshair) : ["crosshair 1"]),
+    // Our HUD draws the suit's and turns the game's own off as it starts; the engine keeps that between visits. Day of
+    // Defeat's client looks after its own.
+    ...(crosshair === "crosshair" ? crosshairCommands(setup.crosshair) : crosshair ? ["crosshair 1"] : []),
     ...graphicsCommands(setup.graphics, mod),
     ...pictureCommands(setup.picture),
     ...mouseCommands(setup.sensitivity),

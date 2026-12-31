@@ -39,4 +39,12 @@ export const GAME_CONTENT: Readonly<Record<WebMod, GameContent>> = {
     // Half-Life's story: its chapters, its tutorial and its demo.
     neverNext: /^(c\d+a\d|t0a0|hldemo)/i,
   },
+  dod: {
+    baseList: "base-files-dod.txt",
+    // Its voices, weapons and men. The other 35 MB are the maps' own: each map's entities name the ones it plays.
+    sounds: /^dod\/sound\/(?!ambience\/)/,
+    // The six kinds of soldier; the textures of each are beside it.
+    playerModels: /^dod\/models\/player\/([^/]+)\/\1t?\.mdl$/,
+    screens: [],
+  },
 };

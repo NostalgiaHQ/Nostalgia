@@ -1,4 +1,4 @@
-import type { GoldSrcMode } from "@nostalgia/protocol";
+import type { WebMode } from "@nostalgia/protocol";
 import { WAR3_FRAME } from "./match/war3Art";
 
 type Scene = {
@@ -78,6 +78,13 @@ const scenes = {
     lettering: ["Capture ", "the Flag"],
     tagline: "Half-Life",
   },
+  dodobj: {
+    name: "Objectives",
+    image: "town-square.webp",
+    frame: null,
+    lettering: ["Object", "ives"],
+    tagline: "Day of Defeat",
+  },
 } satisfies Record<string, Scene>;
 
 type SceneMode = keyof typeof scenes;
@@ -101,7 +108,7 @@ export const LOADING_FILES = [
  * can be shared across modes, so a mode's own look needs a server or registry that names it. An unnamed mode gets the
  * game's: Classic's wallpaper under Counter-Strike's name.
  */
-export function loadingArt(mode: GoldSrcMode | undefined, pictures: string | undefined): LoadingArt {
+export function loadingArt(mode: WebMode | undefined, pictures: string | undefined): LoadingArt {
   const known = mode !== undefined && mode !== "unknown";
   const { name, image, frame, lettering, tagline }: Scene = known
     ? scenes[mode]

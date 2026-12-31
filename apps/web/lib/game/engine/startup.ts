@@ -73,6 +73,18 @@ const HALFLIFE_CONTROLS = [
   "bind u messagemode2",
 ];
 
+// The page draws the chat, the scoreboard, the map and the menus, and keeps their keys (lib/game/dod/keys.ts).
+const DOD_CONTROLS = [
+  ...SHARED_CONTROLS.filter((bind) => !/^bind (?:f|t) /.test(bind)),
+  "bind MOUSE1 +attack",
+  "bind MOUSE2 +attack2",
+  "bind g drop",
+  "bind h dropammo",
+  "bind j dropobject",
+  'bind t "impulse 201"',
+  "bind k +voicerecord",
+];
+
 /** What a join tells one game's client and not the others'. */
 type GameStart = {
   /** Its keys, for a page that got no configuration of the game's. */
@@ -96,6 +108,19 @@ export const GAME_STARTS: Readonly<Record<WebMod, GameStart>> = {
     ],
   },
   valve: { controls: HALFLIFE_CONTROLS, binds: [CROUCH], commands: [] },
+  dod: {
+    controls: DOD_CONTROLS,
+    // Its calls move from C, V and B to X, V and B, which the page keeps. F is Shift+F's, the FPS counter.
+    binds: [CROUCH, { key: "z", command: "prone" }, { key: "k", command: "+voicerecord" }],
+    commands: [
+      // The page draws the map; the game would draw its own, a second view of the world, under it.
+      "_cl_minimap 0",
+      // Rain and snow, which the game leaves out below this.
+      "cl_particlefx 2",
+      // The client leaves the game when prediction is off.
+      "cl_lw 1",
+    ],
+  },
 };
 
 /** The most bytes a second the client asks the server for; the server caps it at its own sv_maxrate. */

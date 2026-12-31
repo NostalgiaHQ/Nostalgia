@@ -59,8 +59,9 @@ export type GoldSrcMode = ListedMode | ListedHldmMode;
 export const Edition = z.enum(["demo", "full"]);
 export type Edition = z.infer<typeof Edition>;
 
-/** A mode as a Counter-Strike or Half-Life server's play page reports it: a missing or unknown one is UNKNOWN_MODE. */
-export const ReportedMode = z.enum([...GAME_MODES, ...HLDM_MODES, UNKNOWN_MODE]).catch(UNKNOWN_MODE);
+/** A mode of a game browsers play, as a server's play page reports it (gameMods.ts WebMode): a missing or unknown one is
+ * UNKNOWN_MODE. */
+export const ReportedMode = z.enum([...GAME_MODES, ...HLDM_MODES, ...DOD_MODES, UNKNOWN_MODE]).catch(UNKNOWN_MODE);
 /** A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list. */
 export const ReportedGameMode = z
   .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, UNKNOWN_MODE])

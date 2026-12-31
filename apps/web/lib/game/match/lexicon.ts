@@ -87,6 +87,7 @@ export function fill(words: Lexicon, template: string, args: readonly string[]):
 export const WORD_FILES: Readonly<Record<WebMod, readonly [titles: string, resource: string]>> = {
   cstrike: ["cstrike/titles.txt", "cstrike/resource/cstrike_english.txt"],
   valve: ["valve/titles.txt", "valve/resource/valve_english.txt"],
+  dod: ["dod/titles.txt", "dod/resource/dod_english.txt"],
 };
 
 /** The game's words from its files; a file that can't be read just adds none. */

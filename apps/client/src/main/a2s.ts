@@ -2,7 +2,7 @@
 // Xash3D answers): its name, map and players. The packets are read by Nostalgia Server's own parsers
 // (apps/server/src/games/goldsrc/query.ts).
 import { parseInfo, parsePlayers } from "../../../server/src/games/goldsrc/query.ts";
-import { MODS, type WebMod, webMods } from "@nostalgia/protocol";
+import { MODS, type SiteMod, siteMods } from "@nostalgia/protocol";
 import { exchange } from "./exchange";
 import type { Probe, ProbedPlayer } from "./probe";
 
@@ -11,7 +11,7 @@ const PLAYERS = Buffer.from("ffffffff55", "hex");
 
 /** Asks for a server of the games in `mods`, in one packet: the answer names the folder it runs. */
 const probeAs =
-  (...mods: WebMod[]) =>
+  (...mods: SiteMod[]) =>
   /** Its name, map and players, and its ping; undefined when it doesn't answer as a server of those games in time. */
   async (host: string, port: number, timeout?: number): Promise<Probe | undefined> => {
     const read = (packet: Buffer) => {
@@ -36,4 +36,4 @@ async function probePlayers(host: string, port: number, timeout?: number): Promi
 export const cs16 = { probe: probeAs("cstrike"), probePlayers };
 export const hldm = { probe: probeAs("valve"), probePlayers };
 /** Any of them, for a server nobody lists. */
-export const goldSrc = { probe: probeAs(...webMods), probePlayers };
+export const goldSrc = { probe: probeAs(...siteMods), probePlayers };

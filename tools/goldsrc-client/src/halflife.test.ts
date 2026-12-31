@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { clientSources, compileFlags, linkFlags, modOptions } from "./sources";
+import { modOptions } from "./build";
+import { clientSources, compileFlags, linkFlags } from "./halflife";
 
-describe("the client's sources", () => {
+describe("Half-Life's client's sources", () => {
   it("are the HUD, the shared code and the weapons a player's game predicts, without what needs VGUI", () => {
     const picked = clientSources([
       "cl_dll/hud.cpp",
@@ -38,9 +39,11 @@ describe("the client's sources", () => {
   });
 });
 
-describe("what the page asks the client for", () => {
+describe("what the page asks Half-Life's client for", () => {
   const read = (path: string) => readFileSync(join(import.meta.dirname, "..", "..", "..", path), "utf8");
-  const native = ["nostalgia", "cannon"].map((file) => read(`tools/halflife-client/native/${file}.cpp`)).join("\n");
+  const native = ["nostalgia", "cannon"]
+    .map((file) => read(`tools/goldsrc-client/native/halflife/${file}.cpp`))
+    .join("\n");
   const page = read("apps/web/lib/game/halflife/client.ts");
 
   it("is in the client by the names the page uses", () => {

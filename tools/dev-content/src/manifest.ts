@@ -11,7 +11,7 @@ export const content = createContentHost({
   game: GAME_DIR,
   server: SERVER_DIR,
   pack: SKIES_DIR,
-  ...buildFiles({ engine: ENGINE_DIR, client: VENDOR_DIR, halflife: "" }),
+  ...buildFiles({ engine: ENGINE_DIR, client: VENDOR_DIR, halflife: "", dod: "" }),
   base: BASE_LIST,
   precache: () => pluginPrecache(SERVER_DIR, catalog),
 });

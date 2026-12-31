@@ -644,7 +644,7 @@ games have in common with Counter-Strike's screens: the store, the chat box and 
 bar, vote kick and the map change card. Its state is its own (`state.ts`), as is what it says about the standing (`standing.ts`).
 
 - **Where it reads from:** the server's messages (`messages.ts`), and nine numbers our build of the client gives each time
-  the page looks (`client.ts`, `tools/halflife-client/native/nostalgia.cpp`): the weapon the wheel is on, the weapons
+  the page looks (`client.ts`, `tools/goldsrc-client/native/halflife/nostalgia.cpp`): the weapon the wheel is on, the weapons
   carried, what the server hides, the time left. A client without our functions keeps Half-Life's own HUD.
 - **The clock and the frags to win** need the server to put `mp_timelimit` and `mp_fraglimit` in its info. Xash3D doesn't do
   that itself, so Nostalgia Server does (`ruleCvars`); on other servers the HUD shows neither.
@@ -668,6 +668,30 @@ bar, vote kick and the map change card. Its state is its own (`state.ts`), as is
   (`suits.ts`), where the team's colour shows. Any other client draws the plain suit, which takes no colour.
 - **Weapon pictures** are the game's own sprites in the suit's amber (`amber.ts`).
 - **Without a server:** `/dev/suit?moment=…` in development shows each moment of a match over a still picture.
+
+### Day of Defeat's HUD
+
+`components/game/dod` and `lib/game/dod`, from `design/day-of-defeat.html` (C, Clean). It shares with Counter-Strike's screens
+what Half-Life's does. The allies are the shared screens' T and the axis their CT, in colours of this game's own. Its state is
+its own (`state.ts`): the flags, who takes them, the round, the classes.
+
+- **Where it reads from:** the server's messages (`messages.ts`), and what our build of the client gives each time the page
+  looks (`client.ts`, `tools/goldsrc-client/native/dayofdefeat`): 22 numbers no message carries, what our side's map shows,
+  the map's entities and the lines of the chat. A client without our functions keeps the game's own HUD.
+- **The client can't have `cl_lw` or `r_drawentities` off:** it quits. It also turns the engine's crosshair off, so the page
+  draws one as wide as the weapon scatters.
+- **The flags' names** are only in the map's entities. They are matched to the server's points by where they stand
+  (`flags.ts`): the server numbers points from 0, and in an order of its own where a map repeats a number.
+- **Who takes a flag** shows as a ring round it at the top for everyone. The bar under the crosshair is for those at the
+  flag, and for one we are losing.
+- **The map** (`overview.ts`, `FrontMap.tsx`) is the game's own picture from above, without the ground around it. L sets how
+  close the small one is and M opens the whole one, where every flag has its name.
+- **The killer's distance and health** come from our plugin (`nostalgia_killer.inc`, slots 160 and 161 of `NosStatus`), which
+  tells only the player who died. Elsewhere the line has the killer's name and weapon.
+- **Weapons in death messages** have numbers of their own from 32 up (`weapons.ts`).
+- **The menus** of sides and classes open when the server asks (`VGUIMenu`), which also says which classes are full. X, V and
+  B open the three menus of calls.
+- **Without a server:** `/dev/front?moment=…` in development shows each moment of a match, at dusk or on snow.
 
 ### Quake III Arena's HUD
 

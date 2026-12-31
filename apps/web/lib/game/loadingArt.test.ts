@@ -39,6 +39,7 @@ it("shows Half-Life's modes under Half-Life's name", () => {
   });
   expect(loadingArt("hlinstagib", "maps")).toMatchObject({ name: "Instagib", image: "maps/one-beam.webp" });
   expect(loadingArt("hllms", "maps")).toMatchObject({ name: "Last Man Standing", image: "maps/last-one.webp" });
+  expect(loadingArt("dodobj", "maps")).toMatchObject({ name: "Objectives", image: "maps/town-square.webp" });
   expect(loadingArt("hlctf", "maps")).toMatchObject({ name: "Capture the Flag", image: "maps/two-bases.webp" });
 });
 

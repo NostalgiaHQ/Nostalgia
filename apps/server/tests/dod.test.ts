@@ -35,7 +35,7 @@ import { parseInfo } from '../src/games/goldsrc/query.ts'
 import { build } from '../src/main/runtime.ts'
 import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
 import { writeSprite } from '../src/shared/sprite.ts'
-import { webMod } from '../src/web/play.ts'
+import { siteMod, webMod } from '../src/web/play.ts'
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-dod-${name}-`))
 
@@ -159,7 +159,15 @@ test(
     assert.deepEqual(read('amxmodx/configs/modules.ini'), ['engine', 'fakemeta', 'fun', 'hamsandwich'])
     const gamedata = 'common.games/virtual.games/dod/offsets-common.txt'
     assert.deepEqual(read(`amxmodx/data/gamedata/${gamedata}`), [`dayofdefeat/gamedata/${gamedata}`])
-    const chosen = ['ultimate_sounds', 'votekick', 'nostalgia_admin', 'nostalgia_advert', 'ping_kicker']
+    // The bots' marks come first, on every server.
+    const chosen = [
+      'nostalgia_bots',
+      'ultimate_sounds',
+      'votekick',
+      'nostalgia_admin',
+      'nostalgia_advert',
+      'ping_kicker'
+    ]
     assert.deepEqual(
       read('amxmodx/configs/plugins.ini'),
       chosen.map(id => id + '.amxx')
@@ -370,10 +378,10 @@ test("the chat knows the game's two teams", () => {
   assert.equal((readLog(line('Axis')) as { team?: string }).team, 'Axis')
 })
 
-test("the server is told from another game's on its port, and offers no play page while browsers have no client for it", () => {
+test("the server is told from another game's on its port, and has a play page of its own, not the site's", () => {
   const reply = Buffer.from('\xff\xff\xff\xffI1Anzio\0dod_anzio\0dod\0Day of Defeat\0\0\0\x03\x10\x01', 'latin1')
   assert.equal(parseInfo(reply, 'dod')?.map, 'dod_anzio')
   assert.equal(parseInfo(reply, 'valve'), undefined)
-  assert.equal(webMod('dod'), undefined)
-  assert.equal(webMod('valve'), 'valve')
+  assert.deepEqual([webMod('dod'), siteMod('dod')], ['dod', undefined])
+  assert.deepEqual([webMod('valve'), siteMod('valve')], ['valve', 'valve'])
 })

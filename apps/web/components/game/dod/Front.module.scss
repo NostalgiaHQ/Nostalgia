@@ -1,0 +1,996 @@
+// Day of Defeat's in-game screens (design/day-of-defeat.html, option C "Clean"): white signs straight on the picture,
+// with plates only under what is read at leisure (the menus, the scoreboard). The parts Counter-Strike has too (chat,
+// admin bar, plugin menus, announcements) come from ../overlay, in this game's two colours.
+@use "../overlay/kit" as *;
+
+$allies: #b9d47c;
+$axis: #ee8468;
+$nobody: #d8d3c4;
+$stamina: #9cc4ff;
+$us: #ffd34d;
+$mate: #7fb8ff;
+$low: #ff8a70;
+$ink: #14160f;
+$letters: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+// White signs get lost on the snow maps, so each has a soft dark edge as well as a shadow.
+$edge:
+  0 0 hud(2) rgb(0 0 0 / 85%),
+  0 hud(1) hud(4) rgb(0 0 0 / 80%);
+
+// The same edge for drawn signs.
+@mixin edged {
+  filter: drop-shadow(0 0 hud(1) rgb(0 0 0 / 80%)) drop-shadow(0 hud(1) hud(2) rgb(0 0 0 / 60%));
+}
+
+@layer game-overlay {
+  .front {
+    --team-t: #{$allies};
+    --team-ct: #{$axis};
+
+    font: 600 #{hud(15)}/1.35 #{$letters};
+    color: #fff;
+
+    > div {
+      text-shadow: $edge;
+    }
+  }
+
+  .allies {
+    color: $allies;
+  }
+
+  .axis {
+    color: $axis;
+  }
+
+  .nobody {
+    color: $nobody;
+  }
+
+  .warn {
+    color: $axis;
+  }
+
+  .big {
+    font: 500 #{hud(42)}/1 #{$letters};
+    font-variant-numeric: tabular-nums;
+
+    small {
+      font-size: hud(20);
+      opacity: 0.88;
+    }
+  }
+
+  // A thin line that fills from the left, in the text's colour.
+  .rule {
+    display: block;
+    block-size: hud(4);
+    overflow: hidden;
+    border-radius: hud(2);
+    // Light on a dark picture and dark on a light one, so the empty part shows on both.
+    background: rgb(118 122 120 / 62%);
+    box-shadow: 0 0 hud(3) rgb(0 0 0 / 60%);
+
+    > i {
+      display: block;
+      block-size: 100%;
+      background: currentcolor;
+      transform-origin: 0 50%;
+    }
+  }
+
+  // ---- Scores, points and the clock ----
+  .top {
+    position: absolute;
+    inset-block-start: hud(16);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: hud(6);
+  }
+
+  .score {
+    display: flex;
+    align-items: center;
+    gap: hud(14);
+
+    > :is(.allies, .axis):not(.pip) {
+      min-inline-size: 1.6em;
+      font-size: hud(22);
+      font-variant-numeric: tabular-nums;
+    }
+
+    > .allies:first-child {
+      text-align: end;
+    }
+  }
+
+  .pip {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: hud(30);
+    block-size: hud(30);
+    border: hud(2) solid currentcolor;
+    border-radius: 50%;
+    background: rgb(10 11 10 / 45%);
+    box-shadow: 0 0 hud(4) rgb(0 0 0 / 55%);
+
+    > svg:first-child {
+      inline-size: hud(16);
+      block-size: hud(16);
+    }
+
+    &[data-own] {
+      background: currentcolor;
+
+      > svg:first-child {
+        color: $ink;
+      }
+    }
+  }
+
+  .pipRing {
+    position: absolute;
+    inset: hud(-6);
+    inline-size: calc(100% + #{hud(12)});
+    block-size: calc(100% + #{hud(12)});
+    rotate: -90deg;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 3;
+  }
+
+  .clock {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ---- The middle ----
+  .aim {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: hud(200);
+    block-size: hud(200);
+    translate: -50% -50%;
+    fill: none;
+  }
+
+  .aimEdge {
+    stroke: rgb(0 0 0 / 55%);
+    stroke-width: 3.4;
+  }
+
+  .aimLine {
+    stroke: #fff;
+    stroke-width: 1.6;
+  }
+
+  .centre {
+    position: absolute;
+    inset-block-start: calc(50% + #{hud(44)});
+    inset-inline: 0;
+    display: grid;
+    justify-items: center;
+    gap: hud(28);
+  }
+
+  .aimedAt {
+    display: flex;
+    gap: hud(8);
+  }
+
+  .work {
+    display: grid;
+    gap: hud(6);
+    inline-size: min(hud(260), 80cqw);
+    margin: 0;
+    text-align: center;
+  }
+
+  // ---- The bottom corners ----
+  .corner {
+    inset-inline-start: hud(26);
+    inset-block-end: hud(24);
+    gap: hud(14);
+  }
+
+  .vitals {
+    display: grid;
+    gap: hud(7);
+    inline-size: hud(190);
+
+    &[data-low] .big,
+    &[data-low] .rule:not(.stamina) {
+      color: $low;
+    }
+  }
+
+  .stamina {
+    block-size: hud(2.5);
+    color: $stamina;
+
+    &[data-low] {
+      color: $low;
+    }
+  }
+
+  .arms {
+    position: absolute;
+    inset-inline-end: hud(26);
+    inset-block-end: hud(24);
+    display: grid;
+    justify-items: end;
+    gap: hud(10);
+    text-align: end;
+  }
+
+  .armsRow {
+    display: flex;
+    align-items: baseline;
+    gap: hud(18);
+    font-weight: 500;
+
+    > span:not(.big) small {
+      display: block;
+      font-size: hud(12);
+      opacity: 0.85;
+    }
+  }
+
+  .heat {
+    inline-size: hud(120);
+    color: $low;
+  }
+
+  .weapons {
+    display: grid;
+    gap: hud(4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 500;
+
+    li {
+      opacity: 0.75;
+    }
+
+    [data-on] {
+      padding-inline: hud(9);
+      border-radius: hud(6);
+      background: #fff;
+      color: $ink;
+      font-weight: 700;
+      text-shadow: none;
+      opacity: 1;
+    }
+  }
+
+  .carrying {
+    display: flex;
+    align-items: center;
+    gap: hud(8);
+    color: $us;
+
+    svg {
+      inline-size: hud(18);
+      block-size: hud(18);
+
+      @include edged;
+    }
+
+    > span {
+      color: #fff;
+      font-weight: 500;
+    }
+  }
+
+  // ---- The map and the kill feed ----
+  .right {
+    position: absolute;
+    inset-block-start: max(hud(14), var(--corner-taken, #{hud(14)}));
+    inset-inline-end: hud(20);
+    display: grid;
+    justify-items: end;
+    gap: hud(12);
+  }
+
+  .smallMap,
+  .paneMap {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: hud(8);
+  }
+
+  .smallMap {
+    inline-size: hud(220);
+
+    // Points stand close together on the whole of a map this small: their names come closer up, and on the big one.
+    &:not([data-close]) .mapPoint b {
+      display: none;
+    }
+  }
+
+  // Its pieces are placed by their middles; the sheet by its corner.
+  .sheet {
+    position: absolute;
+    max-inline-size: none;
+    opacity: 0.88;
+  }
+
+  .mapPoint {
+    position: absolute;
+    display: grid;
+    // Both: the column is as wide as the name, and its middle belongs on the point.
+    justify-content: center;
+    justify-items: center;
+    inline-size: 0;
+    block-size: 0;
+
+    svg {
+      box-sizing: border-box;
+      inline-size: hud(16);
+      block-size: hud(16);
+      margin-block-start: hud(-8);
+      padding: hud(2.5);
+      border: hud(1.5) solid currentcolor;
+      border-radius: 50%;
+      background: rgb(10 11 10 / 65%);
+    }
+
+    &[data-own] svg {
+      background: currentcolor;
+
+      path {
+        fill: $ink;
+      }
+    }
+
+    b {
+      font: 700 #{hud(10)}/1.1 #{$letters};
+      color: #fff;
+      white-space: nowrap;
+    }
+  }
+
+  .dot {
+    position: absolute;
+    inline-size: hud(7);
+    block-size: hud(7);
+    margin: hud(-3.5);
+    border-radius: 50%;
+    background: $mate;
+    box-shadow: 0 0 0 hud(1) #0c1a2c;
+
+    &[data-kind="grenade"] {
+      background: $low;
+      scale: 0.75;
+    }
+
+    &[data-kind="charge"] {
+      border-radius: hud(1);
+      background: $us;
+    }
+
+    &[data-kind="marker"] {
+      background: #fff;
+      scale: 0.75;
+    }
+  }
+
+  .us {
+    position: absolute;
+    inline-size: hud(16);
+    block-size: hud(16);
+    margin: hud(-8);
+    fill: $us;
+    stroke: #2a2000;
+    stroke-width: 1.4;
+  }
+
+  .wholeMap {
+    position: absolute;
+    inset-block-start: 53%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    inline-size: min(92cqw, 100cqh);
+    aspect-ratio: 4 / 3;
+    border-radius: hud(14);
+    background: rgb(12 14 12 / 72%);
+
+    .mapPoint svg {
+      inline-size: hud(26);
+      block-size: hud(26);
+      margin-block-start: hud(-13);
+      padding: hud(4);
+    }
+
+    .mapPoint b {
+      font-size: hud(15);
+    }
+
+    .dot {
+      inline-size: hud(10);
+      block-size: hud(10);
+      margin: hud(-5);
+    }
+
+    .us {
+      inline-size: hud(24);
+      block-size: hud(24);
+      margin: hud(-12);
+    }
+
+    > small {
+      position: absolute;
+      inset-inline-end: hud(14);
+      inset-block-end: hud(10);
+      font-size: hud(13);
+    }
+
+    > p {
+      margin: hud(40);
+      text-align: center;
+    }
+  }
+
+  .feed {
+    display: grid;
+    justify-items: end;
+    gap: hud(4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: hud(10);
+    }
+
+    [data-mine] {
+      margin-inline-end: hud(-8);
+      padding-inline: hud(8);
+      border-radius: hud(6);
+      background: rgb(12 14 12 / 62%);
+    }
+  }
+
+  .weapon {
+    max-inline-size: hud(84);
+    max-block-size: hud(20);
+    object-fit: contain;
+
+    @include edged;
+  }
+
+  // ---- No body ----
+  .grey {
+    position: absolute;
+    inset: 0;
+    background: rgb(20 22 20 / 34%);
+    backdrop-filter: grayscale(1);
+  }
+
+  .dead {
+    position: absolute;
+    inset-block-start: 31%;
+    inset-inline: hud(12);
+    display: grid;
+    justify-items: center;
+    gap: hud(8);
+    text-align: center;
+  }
+
+  .backIn {
+    font-size: hud(20);
+    font-weight: 500;
+  }
+
+  .countdown {
+    font: 400 #{hud(92)}/1 #{$letters};
+    font-variant-numeric: tabular-nums;
+  }
+
+  .killedBy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-block-start: hud(22);
+
+    > * + *::before {
+      content: "·";
+      margin-inline: hud(7);
+    }
+  }
+
+  .deadKeys {
+    position: absolute;
+    inset-block-end: hud(26);
+    inset-inline: hud(12);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: hud(6) hud(22);
+    font-weight: 500;
+  }
+
+  .vote {
+    position: absolute;
+    inset-block-end: hud(66);
+    inset-inline: 0;
+    display: grid;
+    justify-items: center;
+  }
+
+  .band {
+    inset-block-start: hud(96);
+  }
+
+  .won {
+    display: grid;
+    justify-items: center;
+    gap: hud(8);
+    margin-block-start: hud(56);
+    font-size: hud(17);
+    text-align: center;
+
+    h2 {
+      margin: 0;
+      font: 600 #{hud(52)}/1 #{$letters};
+    }
+  }
+
+  // ---- Menus and the scoreboard ----
+  .pane {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    box-sizing: border-box;
+    display: grid;
+    gap: hud(16);
+    inline-size: min(hud(900), 100cqw - #{hud(20)});
+    max-block-size: calc(100cqh - #{hud(20)});
+    padding: hud(22) hud(26);
+    overflow: auto;
+    border-radius: hud(14);
+    background: rgb(12 14 12 / 86%);
+    text-shadow: none;
+    pointer-events: auto;
+
+    &[data-wide] {
+      inline-size: min(hud(940), 100cqw - #{hud(20)});
+    }
+
+    h2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: hud(4) hud(20);
+      margin: 0;
+      font: 600 #{hud(26)}/1.1 #{$letters};
+
+      small {
+        font-size: hud(15);
+        font-weight: 500;
+      }
+    }
+  }
+
+  .paneCols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) hud(330);
+    gap: hud(28);
+  }
+
+  .picks {
+    display: grid;
+    align-content: start;
+    gap: hud(7);
+  }
+
+  .pick {
+    display: flex;
+    align-items: center;
+    gap: hud(12);
+    inline-size: 100%;
+    min-block-size: hud(44);
+    padding: hud(8) hud(14);
+    border: 0;
+    border-radius: hud(9);
+    background: rgb(255 255 255 / 9%);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    > b {
+      flex: 1;
+      font-size: hud(18);
+    }
+
+    > span:last-child {
+      font-weight: 500;
+    }
+
+    &:hover {
+      background: rgb(255 255 255 / 18%);
+    }
+
+    &:focus-visible {
+      outline: hud(2) solid #fff;
+      outline-offset: hud(2);
+    }
+
+    &[data-on] {
+      background: #fff;
+      color: $ink;
+
+      kbd {
+        background: rgb(20 22 15 / 14%);
+        color: $ink;
+      }
+
+      .pickSign {
+        color: $ink;
+      }
+
+      .weapon {
+        filter: invert(1);
+      }
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+
+      > :not(.pickCount) {
+        opacity: 0.5;
+      }
+
+      &:hover {
+        background: rgb(255 255 255 / 9%);
+      }
+    }
+  }
+
+  .pickSign svg,
+  .pickSign:empty {
+    display: block;
+    inline-size: hud(26);
+    block-size: hud(26);
+  }
+
+  .pickName {
+    flex: 1;
+    line-height: 1.2;
+
+    b,
+    small {
+      display: block;
+    }
+
+    small {
+      font-size: hud(13);
+      font-weight: 500;
+    }
+  }
+
+  .pickWeapon {
+    display: grid;
+    justify-items: end;
+    inline-size: hud(90);
+
+    .weapon {
+      filter: none;
+    }
+
+    > span {
+      display: none;
+    }
+  }
+
+  .pickCount {
+    min-inline-size: hud(56);
+    text-align: end;
+  }
+
+  .paneSide {
+    font-size: hud(15);
+    font-weight: 500;
+    line-height: 1.5;
+
+    p,
+    h3 {
+      margin: 0 0 hud(10);
+    }
+
+    h3 {
+      font: 600 #{hud(20)}/1.25 #{$letters};
+    }
+  }
+
+  .paneMap {
+    margin-block-end: hud(12);
+
+    .mapPoint b {
+      text-shadow: $edge;
+    }
+  }
+
+  .briefing {
+    max-block-size: hud(210);
+    overflow: auto;
+    white-space: pre-line;
+  }
+
+  .classPicture {
+    display: grid;
+    place-items: center;
+    block-size: hud(104);
+    margin-block-end: hud(12);
+
+    img {
+      max-inline-size: 100%;
+      max-block-size: 100%;
+      // The game's pictures stand on black.
+      mix-blend-mode: lighten;
+    }
+  }
+
+  .paneKeys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: hud(6) hud(18);
+    padding-block-start: hud(6);
+  }
+
+  .quiet {
+    padding: hud(4) hud(6);
+    margin-inline-start: hud(-6);
+    border: 0;
+    border-radius: hud(6);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: rgb(255 255 255 / 12%);
+    }
+
+    &:focus-visible {
+      outline: hud(2) solid #fff;
+    }
+  }
+
+  // The calls keep the picture clear: a list at its left edge, as the game's own.
+  .calls {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: hud(26);
+    translate: 0 -50%;
+    display: grid;
+    gap: hud(5);
+    text-shadow: $edge;
+    pointer-events: auto;
+
+    > b {
+      font-size: hud(18);
+    }
+
+    button {
+      padding: hud(1) 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 500;
+      text-align: start;
+      text-shadow: inherit;
+      cursor: pointer;
+    }
+  }
+
+  .board {
+    inline-size: min(hud(1080), 100cqw - #{hud(20)});
+  }
+
+  .boardTeams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: hud(26);
+
+    table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: hud(14);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+      padding: 0 hud(8) hud(6);
+      font-size: hud(22);
+      font-weight: 700;
+      text-align: start;
+
+      span {
+        float: inline-end;
+      }
+    }
+
+    :is(th, td) {
+      padding: hud(5) hud(8);
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    :is(th, td):nth-child(-n + 2) {
+      text-align: start;
+    }
+
+    td:first-child {
+      max-inline-size: hud(170);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    th {
+      font-size: hud(12);
+      font-weight: 600;
+      color: rgb(255 255 255 / 75%);
+    }
+
+    tbody tr {
+      border-block-start: 1px solid rgb(255 255 255 / 10%);
+    }
+
+    [data-dead] {
+      color: rgb(255 255 255 / 62%);
+    }
+
+    [data-me] {
+      background: rgb(255 211 77 / 20%);
+    }
+  }
+
+  // ---- Small pictures ----
+  @container (width < 760px) {
+    .paneCols,
+    .boardTeams {
+      grid-template-columns: minmax(0, 1fr);
+      gap: hud(16);
+    }
+
+    .pane {
+      padding: hud(14);
+      gap: hud(10);
+    }
+
+    .paneMap,
+    .pickWeapon {
+      display: none;
+    }
+
+    .score {
+      gap: hud(7);
+    }
+
+    .pip {
+      inline-size: hud(24);
+      block-size: hud(24);
+
+      > svg:first-child {
+        inline-size: hud(13);
+        block-size: hud(13);
+      }
+    }
+
+    .right {
+      inset-block-start: max(hud(74), var(--corner-taken, #{hud(74)}));
+      inset-inline-end: hud(12);
+    }
+
+    .smallMap {
+      inline-size: hud(130);
+
+      .mapPoint b {
+        display: none;
+      }
+    }
+
+    .corner {
+      inset-inline-start: hud(14);
+      inset-block-end: hud(14);
+    }
+
+    .vitals {
+      inline-size: hud(120);
+    }
+
+    .arms {
+      inset-inline-end: hud(14);
+      inset-block-end: hud(14);
+    }
+
+    .armsRow {
+      display: grid;
+      justify-items: end;
+      gap: hud(4);
+    }
+
+    .big {
+      font-size: hud(34);
+    }
+
+    .won {
+      margin-block-start: hud(150);
+
+      h2 {
+        font-size: hud(36);
+      }
+    }
+
+    .pick b {
+      white-space: nowrap;
+    }
+  }
+
+  @container (height < 520px) {
+    .pane {
+      gap: hud(8);
+      padding-block: hud(10);
+    }
+
+    .pick {
+      min-block-size: hud(30);
+      padding-block: hud(3);
+    }
+
+    .smallMap {
+      inline-size: hud(130);
+    }
+
+    .countdown {
+      font-size: hud(56);
+    }
+
+    .dead {
+      inset-block-start: 20%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mapPoint[data-busy] svg {
+      animation: front-busy 0.8s ease-in-out infinite alternate;
+    }
+
+    .rule > i {
+      transition: scale 0.1s linear;
+    }
+
+    .won h2 {
+      animation: front-won 0.4s ease-out;
+    }
+
+    @keyframes front-busy {
+      to {
+        opacity: 0.35;
+      }
+    }
+
+    @keyframes front-won {
+      from {
+        opacity: 0;
+        scale: 1.15;
+      }
+    }
+  }
+}

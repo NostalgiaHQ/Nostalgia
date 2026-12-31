@@ -5,6 +5,7 @@
 //                   and maps/, the map pictures for its loading screen (apps/site/public/maps)
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
+//   dod/            Day of Defeat's client build, likewise
 //   halflife/       Half-Life's client build, likewise, with Valve's SDK licence
 //   base-files.txt, base-files-valve.txt
 //                   game files any match of each game opens (packages/content)

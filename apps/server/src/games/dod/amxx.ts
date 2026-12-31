@@ -10,12 +10,15 @@ import { library } from './library.ts'
 import { catalog } from './plugins.ts'
 import type { DodSettings } from './settings.ts'
 
+/** Marks bots as bots, which YaPB doesn't: the play page's scoreboard shows it. */
+const BOT_MARKS = 'nostalgia_bots'
+
 const GAME: BuiltPlugins = {
   mod: 'dod',
   library,
   modules: ['engine', 'fakemeta', 'fun', 'hamsandwich'],
   catalog,
-  modePlugins: [],
+  modePlugins: [BOT_MARKS],
   sounds: KILL_SOUNDS,
   spots: dodSpots
 }
@@ -46,7 +49,8 @@ export function prepare(
   }
   if (!available(bundle))
     throw Error('Required AMX Mod X files are missing. Reinstall Nostalgia Server or run npm run build:amxx.')
-  const { addons, args } = installBuilt(root, bundle, GAME, settings, settings.amxx.plugins, maps, pictures)
+  const plugins = [BOT_MARKS, ...settings.amxx.plugins]
+  const { addons, args } = installBuilt(root, bundle, GAME, settings, plugins, maps, pictures)
   writeAmxxConfig(root, settings)
   return { args, bots: prepareBots(root, bundle, addons, settings.bots, settings.slots) }
 }

@@ -390,26 +390,33 @@ from two places:
 `packages/content/data/base-files-valve.txt` lists what the engine opens on any Half-Life map, as `base-files.txt` does for
 Counter-Strike. `packages/content/scripts/base-list.ts` makes both; give it `valve` for this one.
 
-### Building the client
+### Building the clients
 
-`tools/halflife-client` builds Half-Life's client from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable) at a pinned
-commit, with three functions of ours: one tells it to leave the HUD to the page, one says what the HUD can't learn from
-the server's messages (`native/nostalgia.cpp`), and one how long until the tau cannon can fire (`native/cannon.cpp`). It needs [emsdk](https://github.com/emscripten-core/emsdk) in
+`tools/goldsrc-client` builds two games' clients, each from sources at a pinned commit and a folder of our own files in
+`native/`. It needs [emsdk](https://github.com/emscripten-core/emsdk) in
 `.cache/emsdk`, at the version the engine was built with:
 
 ```sh
 git clone --depth 1 --branch 4.0.17 https://github.com/emscripten-core/emsdk .cache/emsdk
 .cache/emsdk/emsdk install 4.0.17 && .cache/emsdk/emsdk activate 4.0.17
-npm run client -w @nostalgia/halflife-client
+npm run client -w @nostalgia/goldsrc-client -- halflife
+npm run client -w @nostalgia/goldsrc-client -- dayofdefeat
 ```
+
+- **Half-Life's** comes from [hlsdk-portable](https://github.com/FWGS/hlsdk-portable), with three functions of ours: one
+  tells it to leave the HUD to the page, one says what the HUD can't learn from the server's messages
+  (`nostalgia.cpp`), and one how long until the tau cannon can fire (`cannon.cpp`).
+- **Day of Defeat's** comes from [dod13-client](https://github.com/whamemer/dod13-client), without the VGUI library it
+  draws its windows with: `novgui.h`, `viewport.cpp` and `saytext.cpp` stand in for what needs it. `nostalgia.cpp` leaves
+  the HUD and the menus to the page, and says what they show.
 
 Building again gives the same bytes (checked on macOS). A build that is the pinned one is put where the pages' builds look for it
 (`.cache/vendor`), so they work without its release. To change the client:
 
-1. Build it, and put the size and SHA-256 it prints in `HALFLIFE_CLIENT` (`packages/content/src/client.ts`), with a new
-   tag in `HALFLIFE_CLIENT_RELEASE`: `halflife-client-<date>` (`.2` after it for a second one that day), and in
-   `apps/server/scripts/backup.ts`. Build once more.
-2. Publish `.cache/halflife-client/client_emscripten_wasm32.wasm` as a release with that tag on this repository, with
+1. Build it, and put the size and SHA-256 it prints in `HALFLIFE_CLIENT` or `DOD_CLIENT` (`packages/content/src/client.ts`),
+   with a new tag in `HALFLIFE_CLIENT_RELEASE` or `DOD_CLIENT_RELEASE`: `halflife-client-<date>` or `dod-client-<date>`
+   (`.2` after it for a second one that day), and in `apps/server/scripts/backup.ts`. Build once more.
+2. Publish the `client_emscripten_wasm32.wasm` it made in `.cache/halflife-client` or `.cache/dayofdefeat-client` as a release with that tag on this repository, with
    `packages/content/data/halflife-sdk-license.txt` beside it. CI, and everyone else's builds, download it from there.
 3. Run `npm run backup --prefix apps/server`, and keep the older releases: old checkouts build with them.
 

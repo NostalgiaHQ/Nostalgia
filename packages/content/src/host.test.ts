@@ -329,7 +329,7 @@ describe("file lists", () => {
 
 describe("engine and client files", () => {
   it("are found in the engine package's folder and the client build's", () => {
-    const { engine, extras } = buildFiles({ engine: "/engine", client: "/client", halflife: "/halflife" });
+    const { engine, extras } = buildFiles({ engine: "/engine", client: "/client", halflife: "/halflife", dod: "/dod" });
     expect(engine).toEqual({
       xash: "/engine/xash.wasm",
       filesystem: "/engine/filesystem_stdio.wasm",
@@ -346,7 +346,10 @@ describe("engine and client files", () => {
 });
 
 it("runs Half-Life on the same engine with its own client, menu and library", () => {
-  const { engine, extras } = buildFiles({ engine: "/engine", client: "/client", halflife: "/halflife" }, "valve");
+  const { engine, extras } = buildFiles(
+    { engine: "/engine", client: "/client", halflife: "/halflife", dod: "/dod" },
+    "valve",
+  );
   expect(engine).toMatchObject({
     xash: "/engine/xash.wasm",
     menu: "/engine/libmenu.wasm",

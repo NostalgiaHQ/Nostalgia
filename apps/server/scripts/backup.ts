@@ -22,6 +22,8 @@ const BUCKET = 'nostalgia-downloads'
 const ZOMBIE_PLAGUE = 'zombie-plague-5.0.8'
 /** Our build of Half-Life's client, which packages/content/src/client.ts pins. */
 const HALFLIFE_CLIENT = 'halflife-client-2026-12-28.2'
+/** And of Day of Defeat's. */
+const DOD_CLIENT = 'dod-client-2026-12-30'
 /** Wrangler is a dependency of the registry's workspace. */
 const WRANGLER_HOME = path.join(import.meta.dirname, '../../registry')
 
@@ -37,7 +39,7 @@ export interface Asset extends PinnedFile {
   name: string
 }
 
-/** A release of this repository's, of an engine or of Half-Life's client. */
+/** A release of this repository's, of an engine or of a client. */
 export const engineRelease = (tag: string): Release => ({ repository: 'NostalgiaHQ/Nostalgia', tag, folder: tag })
 
 /** A release of our fork of ioquake3, whose tags are named as the Xash3D releases are: it has a folder of its own. */
@@ -153,6 +155,7 @@ export function pinnedReleases(): Release[] {
     engineRelease(ENGINE_PIN.release),
     quake3EngineRelease(QUAKE3_ENGINE_PIN.release),
     engineRelease(HALFLIFE_CLIENT),
+    engineRelease(DOD_CLIENT),
     packRelease(MAP_PACK.version),
     sourcesRelease(pins.release),
     sourcesRelease(ZOMBIE_PLAGUE)

@@ -244,9 +244,8 @@ Counter-Strike's.
 
 **Add a server** and pick Objectives, then **Download**: the game's files from Steam (anonymously, about 1 GB), in a
 folder of their own. If you already have them, mount the folder holding `valve/` and `dod/` at `/data/dod` instead.
-Players join with
-[dod13-client](https://github.com/whamemer/dod13-client) on Xash3D FWGS; Steam's Day of Defeat can't, and there is no
-play page for it.
+**Play** opens it in a browser tab, as for the other games. Players with the game installed join with
+[dod13-client](https://github.com/whamemer/dod13-client) on Xash3D FWGS; Steam's Day of Defeat can't.
 
 #### Make it public
 

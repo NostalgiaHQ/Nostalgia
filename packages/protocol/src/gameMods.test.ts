@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GamePath } from "./content";
-import { gameMods, inGameFolder, modeIn, modOf, modOfGame, MODS, webMods } from "./gameMods";
+import { gameMods, inGameFolder, modeIn, modOf, modOfGame, MODS, siteMods, webMods } from "./gameMods";
 import { GAME_MODES, HLDM_MODES } from "./modes";
-import { LISTED_GAMES } from "./registry";
+import { LISTED_GAMES, ReportedMode } from "./registry";
 
 describe("the games by their folder", () => {
   it("has each its own files first, and modes no other has", () => {
@@ -19,11 +19,11 @@ describe("the games by their folder", () => {
   });
 
   it("finds the folder of each game a browser can play, by the site's game and by its modes", () => {
-    for (const mod of webMods) {
-      const { game, modes } = MODS[mod];
+    for (const mod of webMods) for (const mode of MODS[mod].modes) expect(modOf(mode)).toBe(mod);
+    for (const mod of siteMods) {
+      const { game } = MODS[mod];
       expect(LISTED_GAMES).toContain(game);
       expect(modOfGame(game)).toBe(mod);
-      for (const mode of modes) expect(modOf(mode)).toBe(mod);
     }
   });
 
@@ -38,6 +38,11 @@ describe("the games by their folder", () => {
     expect(modeIn("cs16", undefined)).toBeUndefined();
     expect(modeIn("cs16", "unknown")).toBe("unknown");
     expect(modeIn("cs16", GAME_MODES[1])).toBe("zombie");
+  });
+
+  it("has a play page know every mode a browser can play", () => {
+    for (const mod of webMods) for (const mode of MODS[mod].modes) expect(ReportedMode.parse(mode)).toBe(mode);
+    expect(ReportedMode.parse("q3ffa")).toBe("unknown");
   });
 
   it("lets browsers write under every game's folder and nowhere else", () => {

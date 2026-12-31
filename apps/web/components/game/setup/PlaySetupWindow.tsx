@@ -75,7 +75,8 @@ export function PlaySetupWindow({
   const problem = nameProblem(setup.name) ? "Check name" : admin?.problem ? "Check admin password" : undefined;
   // A profile's settings outside a game are for every game these sections are about.
   const every = !server;
-  const crosshairs = every ? Object.values(CROSSHAIRS) : [CROSSHAIRS[client.crosshair]];
+  const own = client.crosshair && CROSSHAIRS[client.crosshair];
+  const crosshairs = every ? Object.values(CROSSHAIRS) : own ? [own] : [];
   const map = server && backdropOf(server.map, pictures);
   // A shortcut leaves the panel that contained the focused button. Move focus into the new one.
   const open = (next: Place) => {
@@ -119,6 +120,7 @@ export function PlaySetupWindow({
             onSwitch={onSwitch}
             other={other}
             radar={every || client.radar}
+            crosshair={crosshairs.length > 0}
           />
           <section className={css.pane} key={section} ref={pane} tabIndex={-1} aria-labelledby={id + "-section"}>
             <header>
@@ -132,7 +134,7 @@ export function PlaySetupWindow({
                 </button>
               )}
               {section === "Spray" && <small>{spraySummary(setup.spray)}</small>}
-              {section === "Crosshair" && !every && <small>{CROSSHAIRS[client.crosshair].summary(setup)}</small>}
+              {section === "Crosshair" && !every && own && <small>{own.summary(setup)}</small>}
               {section === "Radar" && <small>{radarStyleSummary(setup.radar)}</small>}
               {section === "Display" && <small>Graphics preset</small>}
               {section === "Effects" && <PresetLink profile={setup.profile} onDisplay={() => open("Display")} />}
