@@ -5,7 +5,7 @@ import { mapGroups } from './maps.ts'
 import { openArenaMode, type OpenArenaMode, teamsFor } from './modes.ts'
 import type { OpenArenaSettings } from './settings.ts'
 
-const mode = (id: OpenArenaMode, text: string): ModeInfo => ({ id, name: MODE_NAMES[id], text, picture: null })
+const mode = (id: OpenArenaMode, text: string): ModeInfo => ({ id, name: MODE_NAMES[id], text, picture: id })
 
 export const openarena = {
   id: 'openarena',

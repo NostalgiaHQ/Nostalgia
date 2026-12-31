@@ -3,7 +3,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import * as sass from 'sass'
-import { GAME_TYPES } from '../src/games/openarena/modes.ts'
 import { applyLook, DEFAULT_LOOK, parseLook } from '../src/renderer/look.ts'
 import { modeInfo } from '../src/shared/games.ts'
 import { GAME_MODES } from '../src/shared/modes.ts'
@@ -50,9 +49,8 @@ test("a mode's picture ships with the page, and a mode without one has a scene o
   }
 })
 
-test("only OpenArena's modes still wait for their pictures, and no two modes share one", () => {
-  const waiting = GAME_MODES.filter(mode => !modeInfo(mode).picture)
-  assert.deepEqual(waiting.toSorted(), Object.keys(GAME_TYPES).toSorted())
-  const pictures = GAME_MODES.map(mode => modeInfo(mode).picture).filter(picture => picture !== null)
+test('every mode has a picture of its own', () => {
+  const pictures = GAME_MODES.map(mode => modeInfo(mode).picture)
+  assert.ok(!pictures.includes(null))
   assert.equal(new Set(pictures).size, pictures.length)
 })

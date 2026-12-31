@@ -64,15 +64,6 @@
   }
 }
 
-// OpenArena's modes wait for their pictures: a light in the mode's accent until then.
-@each $mode in ("oaffa", "oaduel", "oatdm", "oactf", "oaelim") {
-  [data-mode="#{$mode}"] {
-    --scene:
-      radial-gradient(90% 85% at 72% 22%, color-mix(in oklab, var(--accent) 55%, transparent), transparent 70%),
-      radial-gradient(80% 90% at 10% 100%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 72%);
-  }
-}
-
 // On white, an accent has to be dark enough to see.
 [data-theme="light"] {
   @each $mode, $colors in palette.$accents {
