@@ -183,6 +183,53 @@
   --over-accent: #ff9b7d;
 }
 
+// A field radio (design/enemy-territory-site/radio.html): brass on dark enamel, with rounded corners.
+@mixin enemyterritory {
+  --round: 0.5;
+  --away: #{away("/play/et/art/etobj.webp")};
+  --bg: #0e1112;
+  --dusk: #0e1112;
+  --text: #f1e7cc;
+  --bright: #fff6de;
+  --text-2: #e3d8ba;
+  --muted: #bdb596;
+  --dim: #aaa38a;
+  --warn: #ffd98a;
+  --bad: #ff8d74;
+  --bad-text: #ffab97;
+  --bad-bg: rgb(185 32 15 / 22%);
+  --glass: #232929;
+  --window: radial-gradient(80% 60% at 52% 0, #3b423f, transparent 78%), linear-gradient(#2a3130, #232929 34%, #1a1f1f);
+  --window-full: #232929;
+  --solid: #232929;
+  --sheet: #232929;
+  --line: #6f5a34;
+  --row: #161b1c;
+  --row-hover: #30383a;
+  --on: rgb(210 166 86 / 26%);
+  --off: #0b0e0f;
+  --field: #0b0e0f;
+  --fill: #d9ab56;
+  --on-fill: #221504;
+  --accent: #f0c571;
+  --on-accent: #28190a;
+  --ui: "National Park", overpass, "Gill Sans", system-ui, sans-serif;
+  --head: "League Gothic", "Arial Narrow", sans-serif;
+  --head-weight: 400;
+  --head-spacing: 0.012em;
+  --head-scale: 1.45;
+  // A line of brass let into the edge, lit from above.
+  --raised: #a98549 #7d5f30 #6b5028 #93723c;
+  --sunken: #050707 #2b3130 #39413f #0a0d0e;
+  --deep: 0 0 0 1px #050707, 0 34px 70px rgb(0 0 0 / 80%), inset 0 1px 0 rgb(255 255 255 / 14%);
+  // Progress is the lit part of the radio's glass.
+  --meter: 18px;
+  --meter-border: 1px solid;
+  --meter-off: #22170b;
+  --meter-fill: linear-gradient(90deg, #d8a34d, #ffedb8 70%, #fffbe8);
+  --go-focus: #fff6de;
+}
+
 @mixin shared {
   color-scheme: dark;
   --round: 0;
@@ -212,5 +259,10 @@
   :root[data-costume="dayofdefeat"]#{$where} {
     @include shared;
     @include dayofdefeat;
+  }
+
+  :root[data-costume="enemyterritory"]#{$where} {
+    @include shared;
+    @include enemyterritory;
   }
 }
