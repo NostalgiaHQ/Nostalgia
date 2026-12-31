@@ -228,7 +228,7 @@ test('only a server set to be listed goes on the site, while it is online', asyn
   }
 })
 
-test('a listed server of a game the site does not have never asks for a place there', async () => {
+test('a listed Day of Defeat server asks for a place on the site', async () => {
   const registry = await fakeRegistry()
   const front = host({ registry: registry.url })
   fs.writeFileSync(
@@ -239,9 +239,8 @@ test('a listed server of a game the site does not have never asks for a place th
   try {
     assert.equal(controller.snapshot().settings.game, 'dod')
     controller.server.update('Online', { name: 'Anzio', map: 'dod_anzio', players: 0, bots: 0, slots: 16 })
-    await new Promise(resolve => setTimeout(resolve, 100))
-    assert.deepEqual(registry.methods, [], 'the list would refuse Day of Defeat')
-    assert.equal(controller.snapshot().listing, undefined, 'and the host has nothing to put right')
+    await until(() => controller.snapshot().listing?.status === 'listed')
+    assert.deepEqual(registry.methods, ['POST'])
   } finally {
     await controller.close()
     await registry.close()
