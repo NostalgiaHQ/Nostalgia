@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · OpenArena’s HUD</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<!-- Our own HUD for OpenArena. A, Dials, was picked from three looks and is drawn in every moment of the five modes; the other two are
+     kept at the end in the ten moments they were compared in. The pictures are OpenArena 0.8.8 in our browser
+     engine; they and the faces are the OpenArena team's, GPL version 2 or later (the map oa_thor: version 2 only). The weapon
+     drawings are ours, from quake3-hud.html. One template draws the large view and the small ones. #A-round-faces-dial-8 opens a view. -->
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--fill:rgb(255 255 255 / 8%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1400px;margin:0 auto;padding:clamp(20px,3vw,40px) max(3vw,16px) 64px}
+h1,h2,p,ul{margin:0;padding:0}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:20px;font-weight:600;letter-spacing:-.01em}
+main>p{color:var(--soft);max-width:78ch;margin-top:8px}
+button{font:500 14px/1.2 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 15px;cursor:pointer}
+button:hover{background:rgb(255 255 255 / 16%)}button[aria-pressed=true]{background:var(--ink);color:#141416;border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0 12px}
+.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.set>span{font-size:14px;color:var(--soft);margin-right:4px}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.looks button{display:block;padding:0;border-radius:14px;overflow:hidden;text-align:left}
+.looks button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.looks button>b{display:block;padding:11px 14px;font-size:15px;font-weight:600}
+.say{position:relative;min-height:3.1em;margin-top:12px;color:var(--soft);max-width:100ch}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px;margin-top:12px}
+.notes ul{list-style:none;color:var(--soft)}.notes li{padding:5px 0 5px 22px;position:relative}.notes li::before{content:"+";position:absolute;left:2px;color:#8fe0a5;font-weight:700}.notes .con li::before{content:"–";color:#ffb08a}
+.rec{margin-top:22px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--fill)}.rec p{color:var(--soft);max-width:100ch;margin-top:4px}
+main>p.credit{font-size:14px;margin-top:22px}
+.bar button.new::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffb347;margin-left:7px;vertical-align:middle}
+.key::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffb347;margin-right:8px}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}summary{font-size:20px;font-weight:600;cursor:pointer}summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}.looks{gap:6px}.looks button>b{padding:8px;font-size:12px}}
+
+/* The game. --u is one designed pixel: 1/1280 of the picture's width. */
+.game{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+#big{border-radius:clamp(8px,1.2vw,16px);box-shadow:0 0 0 1px var(--line),0 40px 90px -40px #000}
+.game>*{--u:calc(100cqw / 1280)}
+.game>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hud{position:absolute;inset:0;overflow:hidden;color:#fff;font:600 calc(15 * var(--u))/1.25 var(--n);font-variant-numeric:tabular-nums;--red:#ff4a3a;--blue:#4c9bff;--gold:#ffc93c;--good:#5fe07a}
+.hud svg{fill:currentColor;flex:none;overflow:visible;width:calc(var(--s,22) * var(--u));height:calc(var(--s,22) * var(--u))}
+.at{position:absolute;display:flex}.c{left:50%;transform:translateX(-50%)}.col{flex-direction:column}
+.w0{--w:#4fd8ee}.w1{--w:#ffe92e}.w2{--w:#ff8a1f}.w3{--w:#3fbf4a}.w4{--w:#ff4330}.w5{--w:#fff3b0}.w6{--w:#3df25a}.w7{--w:#c65cff}.w8{--w:#5b8dff}[class*=w]:is(.w0,.w1,.w2,.w3,.w4,.w5,.w6,.w7,.w8){color:var(--w)}
+.face{display:block;flex:none;width:calc(var(--s,40) * var(--u));height:calc(var(--s,40) * var(--u));background:url(openarena-hud/faces.webp) calc(var(--fx) * 100% / 14) calc(var(--fy) * 50%)/1500% 300%}
+.out .face{filter:grayscale(1) brightness(.55)}
+.t1{--team:var(--red)}.t2{--team:var(--blue)}
+.net{left:calc(14 * var(--u));top:calc(10 * var(--u));font-size:calc(12 * var(--u));gap:calc(10 * var(--u));opacity:.8;text-shadow:0 0 calc(3 * var(--u)) #000}
+.cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--s:26;fill:none!important;stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 calc(1.5 * var(--u)) #000)}
+.hurt{position:absolute;inset:0;background:radial-gradient(closest-side,transparent 72%,rgb(190 10 0 / 42%) 150%)}
+.quad{position:absolute;inset:0;box-shadow:inset 0 0 calc(60 * var(--u)) rgb(60 90 255 / 45%)}
+.feed{right:calc(16 * var(--u));top:calc(14 * var(--u));align-items:flex-end;gap:calc(4 * var(--u))}
+.feed>div{display:flex;align-items:center;gap:calc(8 * var(--u));padding:calc(3 * var(--u)) calc(10 * var(--u))}
+.feed .t1,.feed .t2,.board .t1 .who,.board .t2 .who{color:color-mix(in srgb,var(--team) 72%,#fff)}
+.chat{left:calc(18 * var(--u));gap:calc(2 * var(--u));font-weight:500;text-shadow:0 0 calc(3 * var(--u)) #000,0 calc(1 * var(--u)) calc(2 * var(--u)) #000}.chat b{color:#ffd76a}
+.msg{white-space:nowrap;align-items:center;text-align:center}
+kbd{font:700 calc(13 * var(--u))/1 system-ui,sans-serif;padding:calc(4 * var(--u)) calc(8 * var(--u));border-radius:calc(4 * var(--u));background:#fff;color:#111;text-shadow:none;margin-right:calc(6 * var(--u))}
+.board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(760 * var(--u));padding:calc(16 * var(--u)) calc(20 * var(--u))}
+.board header{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(23 * var(--u));font-weight:800}.board small{font-size:calc(14 * var(--u));font-weight:500}
+.board table{width:100%;border-collapse:collapse;margin-top:calc(6 * var(--u));font-size:calc(16 * var(--u))}
+.board th{font-size:calc(12 * var(--u));font-weight:500;opacity:.75;text-align:right;padding:calc(4 * var(--u))}.board td{text-align:right;padding:calc(3 * var(--u)) calc(5 * var(--u));border-top:calc(1 * var(--u)) solid #ffffff1f}
+.board :is(th,td):nth-child(-n+2){text-align:left}.board td:nth-child(2) span{display:flex;align-items:center;gap:calc(9 * var(--u))}.board td:nth-child(3){font-weight:800;font-size:calc(20 * var(--u))}
+@media (prefers-reduced-motion:no-preference){.low{animation:low .7s steps(2,jump-none) infinite}@keyframes low{to{opacity:.45}}}
+
+/* A: dials. Black gauge faces, cream marks, a vermilion needle. */
+.A{--n:"Avenir Next Condensed","DIN Condensed","Roboto Condensed","Arial Narrow",sans-serif;--cream:#f6ead2;--dark:rgb(14 12 11 / 78%);color:var(--cream);text-shadow:0 calc(1 * var(--u)) calc(3 * var(--u)) #000c}
+.dial{position:relative;display:grid;place-items:center;flex:none;width:calc(var(--d) * var(--u));height:calc(var(--d) * var(--u))}
+.dial>*{grid-area:1/1;position:relative;z-index:1}.dial>svg.g{z-index:0;position:absolute;inset:0;width:100%;height:100%;fill:none}.dial>.face{border-radius:50%}
+.dial .needle{fill:#ff5327}
+.A .left{left:calc(16 * var(--u));bottom:calc(12 * var(--u));align-items:flex-end;gap:calc(8 * var(--u))}.A .right{right:calc(16 * var(--u));bottom:calc(12 * var(--u));align-items:flex-end;gap:calc(8 * var(--u))}
+.A .nums{gap:calc(3 * var(--u));padding-bottom:calc(8 * var(--u))}
+.A .nums b{font-weight:800;font-size:calc(54 * var(--u));line-height:.85;letter-spacing:-.02em}.A .nums span{display:flex;align-items:center;gap:calc(5 * var(--u));font-size:calc(24 * var(--u));font-weight:700;line-height:1;color:var(--gold);--s:17}
+.A .shots{display:grid;justify-items:center;--s:25;line-height:1}.A .shots b{color:var(--cream);font-weight:800;font-size:calc(40 * var(--u));letter-spacing:-.02em;line-height:.95}
+.A .rack{right:calc(16 * var(--u));bottom:calc(150 * var(--u));gap:calc(4 * var(--u));padding:calc(7 * var(--u)) calc(9 * var(--u));background:var(--dark);border-radius:calc(12 * var(--u));--s:18}.A .rack div{display:flex;justify-content:flex-end;align-items:center;gap:calc(7 * var(--u))}.A .rack b{color:var(--cream);font-size:calc(15 * var(--u));line-height:1}.A .rack .on{display:none}
+.A .top{display:grid;grid-template-columns:1fr auto 1fr;width:max-content;top:calc(8 * var(--u));align-items:center;gap:calc(12 * var(--u))}.A .top>div:not(.dial){display:flex;align-items:center;gap:calc(5 * var(--u))}
+.A .top .n{font-size:calc(38 * var(--u));font-weight:800;line-height:1;min-width:calc(28 * var(--u));text-align:center}.A .top>div:not(.dial):first-child{justify-content:flex-end}.A .top .n{text-shadow:0 0 calc(3 * var(--u)) #000,0 0 calc(9 * var(--u)) #000c}.A .top .l{color:var(--team)}.A .top.only{display:flex;padding:calc(5 * var(--u)) calc(16 * var(--u));background:var(--dark);border-radius:calc(20 * var(--u))}.A .top .time{font-size:calc(21 * var(--u));font-weight:800}
+.A .side{left:calc(158 * var(--u));bottom:calc(116 * var(--u));gap:calc(12 * var(--u));--s:24;align-items:center;font-size:calc(22 * var(--u))}.A .side span{display:flex;align-items:center;gap:calc(5 * var(--u))}
+.A .feed>div{background:var(--dark);border-radius:calc(20 * var(--u))}.A .feed .mine{box-shadow:inset 0 0 0 calc(1.5 * var(--u)) var(--gold)}
+.A .chat{bottom:calc(166 * var(--u))}
+.A .note{padding:calc(6 * var(--u)) calc(20 * var(--u)) calc(6 * var(--u)) calc(8 * var(--u));background:var(--dark);border-radius:calc(40 * var(--u));flex-direction:row;gap:calc(12 * var(--u));text-align:left}
+.A .msg b{font-size:calc(26 * var(--u));line-height:1.1}.A .msg.huge b{font-size:calc(44 * var(--u))}
+.A .board{background:rgb(14 12 11 / 91%);border-radius:calc(26 * var(--u));box-shadow:inset 0 0 0 calc(2 * var(--u)) #f6ead240}.A .board .face{border-radius:50%}.A .board .me td{background:rgb(255 83 39 / 24%)}
+
+.dial>.held{position:absolute;bottom:calc(-3 * var(--u));left:50%;transform:translateX(-50%);line-height:0;filter:drop-shadow(0 0 calc(2 * var(--u)) #000)}
+.A .many{gap:calc(8 * var(--u))}.A .many>div:not(.dial){gap:calc(3 * var(--u))}
+.A .trouble{right:calc(50% + 48 * var(--u));top:calc(74 * var(--u));padding:calc(3 * var(--u)) calc(11 * var(--u));background:var(--dark);border-radius:calc(20 * var(--u));color:#ffb0a6;font-size:calc(15 * var(--u))}
+.A .who{font-size:calc(17 * var(--u))}
+.A .edge{position:absolute;inset:0 0 auto;height:calc(5 * var(--u));background:rgb(14 12 11 / 70%)}.A .edge i{position:absolute;top:0;bottom:0;left:0}.A .edge i.m{width:calc(4 * var(--u));margin-left:calc(-2 * var(--u));bottom:calc(-7 * var(--u));border-radius:0 0 calc(2 * var(--u)) calc(2 * var(--u))}
+.A .back{padding-right:calc(5 * var(--u))!important;font-size:calc(15 * var(--u))}.A .back b{font-size:calc(16 * var(--u))}
+.A .death{padding:calc(9 * var(--u)) calc(26 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u));background:var(--dark);border-radius:calc(70 * var(--u));gap:calc(15 * var(--u));align-items:center;text-align:left}.A .death p{display:flex;align-items:center;gap:calc(7 * var(--u));margin-top:calc(4 * var(--u));--s:20}
+.gone{position:absolute;inset:0;background:rgb(20 4 2 / 38%);backdrop-filter:saturate(.35)}
+.A .versus{gap:calc(26 * var(--u));align-items:flex-start;font-size:calc(16 * var(--u))}.A .versus>div:not(.dial){display:grid;justify-items:center;gap:calc(4 * var(--u));width:calc(170 * var(--u));text-align:center}.A .versus b{display:block;font-size:calc(26 * var(--u));line-height:1.1}
+.A .board.wide{width:calc(1060 * var(--u))}.A .board .sides{display:grid;grid-template-columns:1fr 1fr;gap:calc(28 * var(--u));margin-top:calc(10 * var(--u))}
+.A .board .cap{display:flex;align-items:center;gap:calc(12 * var(--u));font-size:calc(22 * var(--u));font-weight:800;color:color-mix(in srgb,var(--team) 72%,#fff)}.A .board .cap .dial b{color:var(--cream);font-size:calc(27 * var(--u));line-height:1}
+.A .board .sides :is(th,td):nth-child(2){text-align:right}.A .board .sides td:first-child span{display:flex;align-items:center;gap:calc(8 * var(--u))}.A .board .sides td{height:calc(var(--row,40) * var(--u));padding-block:0;font-size:calc(16 * var(--u));font-weight:600}.A .board .sides td:nth-child(2){font-weight:800;font-size:calc(20 * var(--u))}
+.A .board .sides .out td{color:#f6ead28c}.A .medals{display:inline-flex;gap:calc(3 * var(--u));align-items:center;--s:14;color:var(--gold);margin-left:calc(7 * var(--u))}
+.A .duel{display:grid;grid-template-columns:1fr auto 1fr;gap:calc(26 * var(--u));align-items:center;margin-top:calc(8 * var(--u))}.A .duel .one{display:grid;justify-items:center;gap:calc(5 * var(--u))}.A .duel .one>b{font-size:calc(24 * var(--u));line-height:1.1}
+.A .duel dl{display:grid;grid-template-columns:auto auto;gap:calc(2 * var(--u)) calc(14 * var(--u));margin:calc(4 * var(--u)) 0 0;font-size:calc(16 * var(--u))}.A .duel dt{font-weight:500;opacity:.75}.A .duel dd{margin:0;text-align:right}
+.A .duel .sum{font-size:calc(44 * var(--u));font-weight:800;line-height:1;text-align:center}.A .duel .sum small{display:block;margin-top:calc(3 * var(--u))}
+.A .board footer{display:flex;align-items:center;gap:calc(14 * var(--u));margin-top:calc(12 * var(--u));padding-top:calc(10 * var(--u));border-top:calc(1 * var(--u)) solid #ffffff1f;font-weight:500}.A .board footer span{display:flex;align-items:center;gap:calc(7 * var(--u))}
+
+/* B: ink. Flat colour, thick outlines, slanted slabs. */
+.B{--n:"Avenir Next","Arial Black","Segoe UI",system-ui,sans-serif;--k:#0b0b0e;--b:calc(3 * var(--u));font-weight:800;font-style:italic}
+.slab{display:flex;align-items:center;gap:calc(7 * var(--u));background:var(--f,#fff);color:var(--k);border:var(--b) solid var(--k);transform:skewX(-10deg);box-shadow:calc(4 * var(--u)) calc(4 * var(--u)) 0 rgb(0 0 0 / 55%)}.slab>*{transform:skewX(10deg)}
+.slab svg{stroke:var(--k);stroke-width:1.6;paint-order:stroke}
+.B .left{left:calc(20 * var(--u));bottom:calc(18 * var(--u));align-items:flex-end}.B .left .face{margin-right:calc(-14 * var(--u));z-index:1;filter:drop-shadow(calc(2 * var(--u)) 0 0 var(--k)) drop-shadow(calc(-2 * var(--u)) 0 0 var(--k)) drop-shadow(0 calc(-2 * var(--u)) 0 var(--k))}
+.B .hp{width:calc(172 * var(--u));height:calc(56 * var(--u));padding-left:calc(26 * var(--u));background:linear-gradient(90deg,var(--f) var(--v),#fff 0)}.B .hp b{font-size:calc(46 * var(--u));line-height:1;font-weight:900;letter-spacing:-.04em}
+.B .arm{width:calc(132 * var(--u));height:calc(29 * var(--u));margin:calc(-3 * var(--u)) 0 0 calc(5 * var(--u));padding-left:calc(24 * var(--u));background:linear-gradient(90deg,var(--gold) var(--v),#fff 0);font-size:calc(20 * var(--u));--s:15}
+.B .right{right:calc(24 * var(--u));bottom:calc(18 * var(--u));align-items:flex-end;gap:calc(7 * var(--u))}
+.B .ammo{height:calc(56 * var(--u));padding:0 calc(16 * var(--u));--s:36;background:#fff}.B .ammo b{font-size:calc(46 * var(--u));line-height:1;font-weight:900;letter-spacing:-.04em}
+.B .rack{gap:calc(3 * var(--u))}.B .rack .slab{--b:calc(2 * var(--u));flex-direction:column;gap:0;padding:calc(2 * var(--u)) calc(5 * var(--u));font-size:calc(12 * var(--u));line-height:1.1;--s:17;background:var(--w);box-shadow:none;color:var(--k)!important}.B .rack .on{outline:calc(2 * var(--u)) solid #fff}
+.B .top{top:calc(12 * var(--u));align-items:center;gap:calc(4 * var(--u))}
+.B .top .slab{height:calc(40 * var(--u));padding:0 calc(12 * var(--u));font-size:calc(16 * var(--u))}.B .top .n{font-size:calc(28 * var(--u));font-weight:900}.B .top .time{background:var(--k);color:#fff;font-size:calc(21 * var(--u))}.B .top .score{background:var(--team);color:#fff}
+.B .pane{position:relative;width:calc(48 * var(--u));height:calc(40 * var(--u));overflow:hidden;background:color-mix(in srgb,var(--team) 45%,#fff);border:var(--b) solid var(--k);transform:skewX(-10deg);display:grid;place-items:end center}.B .pane .face{transform:skewX(10deg);--s:42;grid-area:1/1}.B .pane>.life{position:absolute;inset:auto 0 0 0;height:calc(5 * var(--u));background:linear-gradient(90deg,var(--good) var(--v),#0b0b0e 0)}
+.B .pane.out{background:#55555c}.B .pane.out svg{grid-area:1/1;z-index:1;place-self:center;transform:skewX(10deg);--s:24;color:#fff;stroke:var(--k);stroke-width:2;paint-order:stroke}
+.B .side{left:calc(118 * var(--u));bottom:calc(108 * var(--u));gap:calc(6 * var(--u));--s:22}.B .side .slab{padding:calc(2 * var(--u)) calc(10 * var(--u));font-size:calc(19 * var(--u))}
+.B .feed .slab{--b:calc(2 * var(--u));background:#fff;padding-block:calc(1 * var(--u));box-shadow:none;--s:19}.B .feed .mine{background:var(--gold)}.B .feed :is(.t1,.t2){color:color-mix(in srgb,var(--team) 68%,#000)}
+.B .chat{bottom:calc(150 * var(--u));font-style:normal;font-weight:600}
+.B .word{font-size:calc(var(--z,34) * var(--u));font-weight:900;line-height:1;letter-spacing:-.03em;color:var(--f,var(--gold));-webkit-text-stroke:calc(7 * var(--u)) var(--k);paint-order:stroke fill;text-transform:uppercase}
+.B .burst{position:relative;display:grid;place-items:center}.B .burst>*{grid-area:1/1}.B .burst>svg{--s:150;color:#fff;stroke:var(--k);stroke-width:1.2;stroke-linejoin:round}.B .burst b{z-index:1}
+.B .cap{background:#fff;color:var(--k);padding:calc(3 * var(--u)) calc(14 * var(--u));font-size:calc(16 * var(--u));margin-top:calc(5 * var(--u))}
+.B .note{flex-direction:row;gap:calc(2 * var(--u));text-align:left}.B .note .col{align-items:flex-start}
+.B .board{background:#fff;color:var(--k);border:calc(4 * var(--u)) solid var(--k);box-shadow:calc(8 * var(--u)) calc(8 * var(--u)) 0 rgb(0 0 0 / 60%);font-style:normal;font-weight:700}.B .board td{border-top:calc(2 * var(--u)) solid var(--k)}.B .board .me td{background:var(--gold)}
+
+/* C: halo. Thin arcs round the crosshair, nothing in the corners. */
+.C{--n:"Avenir Next","Segoe UI",system-ui,sans-serif;text-shadow:0 0 calc(4 * var(--u)) #000,0 calc(1 * var(--u)) calc(2 * var(--u)) #000}
+.C .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--s:300;fill:none!important;stroke-linecap:round;filter:drop-shadow(0 0 calc(2 * var(--u)) #000a)}
+.C .num{top:50%;align-items:center;gap:calc(6 * var(--u));font-size:calc(29 * var(--u));font-weight:700;line-height:1;transform:translateY(calc(62 * var(--u)));--s:19}.C .num.l{right:calc(50% + 86 * var(--u))}.C .num.r{left:calc(50% + 86 * var(--u))}.C .num small{font-size:calc(18 * var(--u));color:var(--gold)}
+.C .rack{bottom:calc(16 * var(--u));gap:calc(16 * var(--u));--s:17;opacity:.88}.C .rack div{display:flex;gap:calc(5 * var(--u));align-items:center}.C .rack b{color:#fff;font-size:calc(14 * var(--u))}.C .rack .on{border-bottom:calc(2 * var(--u)) solid}
+.C .top{top:calc(12 * var(--u));align-items:center;gap:calc(14 * var(--u));font-size:calc(17 * var(--u))}.C .top>div{display:flex;align-items:center;gap:calc(5 * var(--u))}.C .top .n{font-size:calc(27 * var(--u));font-weight:700;line-height:1}.C .top .l{color:color-mix(in srgb,var(--team) 80%,#fff)}.C .top .time{font-size:calc(19 * var(--u));opacity:.95}
+.C .mate{position:relative;padding-bottom:calc(5 * var(--u));background:linear-gradient(90deg,var(--team) var(--v),#fff5 0) bottom/100% calc(3 * var(--u)) no-repeat;--s:28}
+.C .side{top:50%;transform:translate(-50%,calc(112 * var(--u)));gap:calc(16 * var(--u));--s:20}.C .side span{display:flex;align-items:center;gap:calc(5 * var(--u))}
+.C .feed>div{padding-inline:0}.C .feed .mine{border-right:calc(2 * var(--u)) solid var(--gold);padding-right:calc(7 * var(--u))}
+.C .chat{bottom:calc(20 * var(--u))}.C .msg b{font-size:calc(25 * var(--u));font-weight:700}.C .msg.huge b{font-size:calc(46 * var(--u));line-height:1.05}
+.C .board{background:rgb(8 10 14 / 82%);border-top:calc(2 * var(--u)) solid #fff}.C .board .me td{background:rgb(255 255 255 / 14%)}
+</style>
+</head>
+<body>
+<main>
+<h1>OpenArena’s HUD</h1>
+<p>The chosen look, Dials with faces, in all five modes. The players and scores are made up.</p>
+<p class="key">Added after the look was chosen, and confirmed on 31 December 2026.</p>
+<div class="bar">
+  <div class="set" role="group" aria-label="Free for All"><span>Free for All</span><button data-m="play">Playing</button><button data-m="frag">You frag someone</button><button data-m="low">In trouble</button><button data-m="dead" class="new">You die</button><button data-m="scores">Scoreboard</button></div>
+  <div class="set" role="group" aria-label="Tournament"><span>Tournament</span><button data-m="dready" class="new">Countdown</button><button data-m="dplay" class="new">Playing</button><button data-m="dsudden" class="new">Sudden death</button><button data-m="dscores" class="new">Scoreboard</button><button data-m="dline" class="new">In line, watching</button></div>
+  <div class="set" role="group" aria-label="Team Deathmatch"><span>Team Deathmatch</span><button data-m="tplay" class="new">Playing</button><button data-m="tdead" class="new">You die</button><button data-m="tscores" class="new">Scoreboard</button><button data-m="tover" class="new">Match over</button></div>
+  <div class="set" role="group" aria-label="Capture the Flag"><span>Capture the Flag</span><button data-m="flag">You have their flag</button><button data-m="cscores" class="new">Scoreboard</button></div>
+  <div class="set" role="group" aria-label="Elimination"><span>Elimination</span><button data-m="start">Round starts</button><button data-m="round">In the round</button><button data-m="last">Last one alive</button><button data-m="won">Round won</button><button data-m="watch">Out, watching</button><button data-m="escores" class="new">Scoreboard</button></div>
+  <div class="set" role="group" aria-label="Who still lives, in Elimination"><span>Who still lives</span><button data-a="faces">1 Faces</button><button data-a="count">2 Numbers</button></div>
+  <div class="set" role="group" aria-label="The match so far, in Tournament"><span>The match so far</span><button data-l="dial" class="new">1 Round the clock</button><button data-l="edge" class="new">2 Along the edge</button></div>
+  <div class="set" role="group" aria-label="Players a side, in the team modes"><span>Players a side</span><button data-n="4">4</button><button data-n="8" class="new">8</button></div>
+</div>
+<div class="game" id="big"></div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="rec"><h2>Confirmed on 31 December 2026: every moment as drawn, the match round the clock</h2><p>In Tournament, a mark for every frag stands round the clock where it happened: yours outside in gold, your opponent’s inside in red. It was picked over the line along the edge, which Quake 3 has already. As in Quake 3, Tournament has no kill feed, and the timers on the right are only for what you took yourself.</p></div>
+<details id="compare"><summary>The three looks it was chosen from</summary>
+<p style="color:var(--soft);margin-top:8px;max-width:100ch">Chosen on 31 December 2026: A, Dials, with faces. B, Ink, had been suggested. Pick one to see it large, in the moments that were compared.</p>
+<div class="looks" id="looks" role="group" aria-label="Look"></div>
+<div class="notes"><div><h2 id="name"></h2><ul id="pro"></ul></div><div class="con"><h2>What it costs</h2><ul id="con"></ul></div></div>
+</details>
+<p class="credit">Already settled for Quake 3 and kept here: kills shown as icons, and the frag message under the crosshair. Pictures and faces: OpenArena 0.8.8 by the OpenArena team and contributors, GPL version 2 (<a href="http://openarena.ws" style="color:inherit">openarena.ws</a>), taken in our browser engine. Some pictures come from a map that isn’t played in the mode shown. Weapon drawings: ours.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s)
+// Our own drawings, in the colours Quake gives its weapons.
+const P = {
+  w0: 'M31.0 16.0L25.8 19.6L28.6 24.1L22.3 24.4L22.2 29.6L16.8 26.5L13.9 30.8L11.0 25.2L6.2 27.3L6.8 21.1L1.6 20.2L5.5 15.3L1.6 11.8L7.6 9.7L6.2 4.7L12.3 6.2L13.9 1.2L18.2 5.7L22.2 2.4L23.4 8.6L28.6 7.9L26.3 13.7zM16 11.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z', w1: 'M3 5h17l8 3-8 3H3zm0 8h17l8 3-8 3H3zm0 8h17l8 3-8 3H3z',
+  w2: 'M3 3h7v19H3zm0 21h7v4H3zM12.500 3h7v19h-7zm0 21h7v4h-7zM22 3h7v19h-7zm0 21h7v4h-7z', w3: 'M11 3h8v3h4l5 6-2 1-4-4h-3v2a9.500 9.500 0 1 1-8 0z',
+  w4: 'M12 11h10q6 1 9 5-3 4-9 5H12zM10 11v10l-5 6H1l3-8v-6L1 5h4zM22 14v4h2v-4z', w5: 'M20 1 5 18h9l-5 13 18-19h-9l6-11z',
+  w6: 'M1.0 17.4L1.9 19.7L2.9 21.1L3.8 21.6L4.8 21.0L5.7 19.4L6.6 17.1L7.6 14.4L8.5 11.8L9.4 9.5L10.4 8.1L11.3 7.6L12.2 8.2L13.2 9.8L14.1 12.1L15.1 14.8L16.0 17.4L16.9 19.7L17.9 21.1L18.8 21.6L19.8 21.0L20.7 19.4L21.6 17.1L22.6 14.4L23.5 11.8L24.4 9.5L25.4 8.1L26.3 7.6L27.2 8.2L28.2 9.8L29.1 12.1L30.1 14.8L31.0 17.4L31.0 20.2L30.1 17.6L29.1 14.9L28.2 12.6L27.2 11.0L26.3 10.4L25.4 10.9L24.4 12.3L23.5 14.6L22.6 17.2L21.6 19.9L20.7 22.2L19.8 23.8L18.8 24.4L17.9 23.9L16.9 22.5L16.0 20.2L15.1 17.6L14.1 14.9L13.2 12.6L12.2 11.0L11.3 10.4L10.4 10.9L9.4 12.3L8.5 14.6L7.6 17.2L6.6 19.9L5.7 22.2L4.8 23.8L3.8 24.4L2.9 23.9L1.9 22.5L1.0 20.2zM1.0 11.8L1.9 9.5L2.9 8.1L3.8 7.6L4.8 8.2L5.7 9.8L6.6 12.1L7.6 14.8L8.5 17.4L9.4 19.7L10.4 21.1L11.3 21.6L12.2 21.0L13.2 19.4L14.1 17.1L15.1 14.4L16.0 11.8L16.9 9.5L17.9 8.1L18.8 7.6L19.8 8.2L20.7 9.8L21.6 12.1L22.6 14.8L23.5 17.4L24.4 19.7L25.4 21.1L26.3 21.6L27.2 21.0L28.2 19.4L29.1 17.1L30.1 14.4L31.0 11.8L31.0 14.6L30.1 17.2L29.1 19.9L28.2 22.2L27.2 23.8L26.3 24.4L25.4 23.9L24.4 22.5L23.5 20.2L22.6 17.6L21.6 14.9L20.7 12.6L19.8 11.0L18.8 10.4L17.9 10.9L16.9 12.3L16.0 14.6L15.1 17.2L14.1 19.9L13.2 22.2L12.2 23.8L11.3 24.4L10.4 23.9L9.4 22.5L8.5 20.2L7.6 17.6L6.6 14.9L5.7 12.6L4.8 11.0L3.8 10.4L2.9 10.9L1.9 12.3L1.0 14.6zM1 15h30v2H1z',
+  w7: 'm16 0 2.600 9.200L26 3.500 22.300 12 32 14.500l-9.400 3L28 26l-8.500-4L16 32l-3-9.800L4.500 27l5-8.500L0 15l9.800-2.600L6 4l7.600 5z',
+  w8: 'M16 1a15 15 0 0 1 13 7.500L20 13.700a4.600 4.600 0 0 0-8 0L3 8.500A15 15 0 0 1 16 1zM1.500 11.500 10.800 17a4.600 4.600 0 0 0 3.700 5.500V31A15 15 0 0 1 1.500 11.500zm29 0A15 15 0 0 1 17.500 31v-8.500a4.600 4.600 0 0 0 3.700-5.500zM16 14a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z',
+  hp: 'M11 2h10v9h9v10h-9v9H11v-9H2V11h9z', ar: 'M16 1q6 4 13 4 0 18-13 26Q3 23 3 5q7 0 13-4zm0 5.500V25q8-6 8.500-16-4.500-.500-8.500-2.500z',
+  skull: 'M16 2C8 2 3 7 3 14c0 5 2 7 5 9v6h4v-3h2v3h4v-3h2v3h4v-6c3-2 5-4 5-9C29 7 24 2 16 2zm-5.500 10a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zm11 0a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zM16 18l2 4h-4z',
+  lava: 'M16 1q2 7 7 11t5 9q-1 9-12 10Q5 30 4 21q0-6 5-10 1 4 3 5 1-9 4-15zm0 17q-5 4-5 8 1 3 5 3t5-3q0-4-5-8z',
+  quad: 'M16 1 31 16 16 31 1 16zm0 6-9 9 9 9 9-9zm0 4 5 5-5 5-5-5z', med: 'M10 6V2h12v4h8v22H2V6zm3 0h6V5h-6zm0 5v4H9v5h4v4h6v-4h4v-5h-4v-4z',
+}
+P.flag = 'M6 1h3v30H6zM11 3q6-3 10 0t9 0v14q-5 3-9 0t-10 0z'
+P.x = 'M7 2 16 11 25 2l5 5-9 9 9 9-5 5-9-9-9 9-5-5 9-9-9-9z'
+const icon = (n, cls = n) => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="${n === 'w6' ? 'nonzero' : 'evenodd'}" d="${P[n]}"/></svg>`
+const CAST = { You: 0, Sarge: 1, Kyonshi: 2, Liz: 3, Tony: 4, Skelebot: 5, Gargoyle: 6, Angelyss: 7, Penguin: 8, Beret: 9, Assassin: 10, Merman: 11, Sergei: 12, Smarine: 13, Neko: 14, Nova: 7 }
+const TEAM = { 1: ['Tony', 'Skelebot', 'Gargoyle', 'Angelyss', 'Penguin', 'Beret', 'Assassin', 'Merman'], 2: ['You', 'Sarge', 'Kyonshi', 'Liz', 'Sergei', 'Smarine', 'Neko', 'Nova'] }
+const teamOf = n => TEAM[2].includes(n) ? 2 : 1
+/** A player's face; team 1 is red, 2 blue, 0 neither. */
+const face = (n, team = 0, size = '') => `<i class="face" style="--fx:${CAST[n]};--fy:${team}${size && `;--s:${size}`}"></i>`
+
+const FFA = { mode: 'ffa', time: '6:42', left: .67, w: 2, max: 200, lead: 'Penguin', guns: { 0: '∞', 1: 88, 2: 14, 4: 9, 6: 5 } }
+const ALL = { 0: '∞', 1: 500, 2: 491, 3: 100, 4: 44, 5: 300, 6: 17, 7: 200 }
+const ELIM = { mode: 'elim', w: 2, guns: ALL, score: { 1: 3, 2: 4 }, round: 8 }
+// The match so far: seconds into its ten minutes, whose frag, with what.
+const STORY = [[41, 'l', 'w2'], [73, 'r', 'w6'], [118, 'r', 'w4'], [156, 'l', 'w6'], [201, 'l', 'w2'], [255, 'r', 'w5'], [309, 'l', 'w4'], [362, 'l', 'w6']]
+const EVEN = [[41, 'l', 'w2'], [73, 'r', 'w6'], [118, 'r', 'w4'], [156, 'l', 'w6'], [255, 'r', 'w5'], [309, 'l', 'w4'], [431, 'l', 'w6'], [548, 'r', 'w2']]
+const DUEL = { mode: 'duel', w: 4, hp: 118, ar: 72, guns: { 0: '∞', 1: 65, 2: 11, 4: 17, 6: 8 }, time: '3:40', left: .37, story: STORY, pair: ['You', 'Kyonshi'], pic: 'watch' }
+const TDM = { mode: 'tdm', pic: 'fight', w: 4, hp: 96, ar: 45, time: '4:12', left: .42, guns: { 0: '∞', 1: 90, 2: 6, 4: 13, 7: 40 } }
+// alive: health for our own side, which the game tells; only alive or not for the other, as on the original's scoreboard.
+const MOMENT = {
+  play: { ...FFA, pic: 'play', hp: 125, ar: 50, mine: 12, top: 13, place: '2nd', say: 'Free for All, second place, one frag behind.' },
+  frag: { ...FFA, pic: 'fight', hp: 84, ar: 31, mine: 14, top: 13, place: '1st', guns: { ...FFA.guns, 2: 12 }, say: 'The kill feed and the frag message, with a medal.' },
+  low: { ...FFA, pic: 'low', hp: 19, ar: 0, mine: 12, top: 15, place: '3rd', guns: { 0: '∞', 1: 40, 2: 2, 6: 0 }, quad: 14, say: 'Almost dead and nearly out of shells, with 14 seconds of quad damage and a medkit to use.' },
+  dead: { ...FFA, pic: 'low', hp: 0, ar: 0, mine: 12, top: 14, dead: ['Penguin', 'w6', 'the railgun'], say: 'Who fragged you and with what. The ring round their face fills in the 1.7 seconds the game makes you wait, then a click brings you back.' },
+  dready: { ...DUEL, pic: 'start', hp: 125, ar: 0, w: 2, guns: { 0: '∞', 2: 10, 1: 100 }, ready: 5, say: 'Both players, with their wins and losses on this server, for the last five seconds of the warm-up.' },
+  dplay: { ...DUEL, back: [['Red armour', 'ar', 14, 25, 'var(--gold)'], ['Mega health', 'hp', 27, 35, '#6cc4ff']], say: 'You lead 5 to 3. On the right, the armour and mega health you took yourself and the seconds until each is back.' },
+  dsudden: { ...DUEL, pic: 'play', hp: 61, ar: 12, time: '+0:24', left: 0, sudden: true, story: EVEN, say: 'Level when the time ran out, so the next frag wins. The clock counts up. The words leave after four seconds, the red gauge stays.' },
+  dscores: { ...DUEL, say: 'The clock’s gauge at full size, with the weapon of every frag, and who plays next.' },
+  dline: { ...DUEL, pic: 'play', who: 'Liz', pair: ['Liz', 'Tony'], hp: 88, ar: 20, say: 'While you wait for your turn you watch one of the two. Gold belongs to the player you watch.' },
+  tplay: { ...TDM, hold: { 2: [[96, 4], [130, 2], [22, 1], [75, 6], [100, 7], [51, 2], [160, 4], [88, 1]], 1: [1, 1, 0, 1, 1, 1, 0, 1] }, trouble: 'Kyonshi, Lower Hallway', say: 'Each teammate’s gauge shows health, with the weapon they hold in its gap. One in trouble has their place under the row. The other side only shows who was just fragged, in grey.' },
+  tdead: { ...TDM, pic: 'round', hp: 0, ar: 0, dead: ['Tony', 'w4', 'the rocket launcher'], hold: { 2: [[0, 0], [130, 2], [64, 1], [75, 6], [100, 7], [51, 2], [160, 4], [88, 1]], 1: [1, 1, 1, 1, 1, 1, 1, 1] }, say: 'The same card as in Free for All, with the other side’s colour. Capture the Flag has it too. In Elimination you are out instead.' },
+  tscores: { ...TDM, board: 'frags', hold: { 2: [[96, 4], [130, 2], [22, 1], [75, 6], [100, 7], [51, 2], [160, 4], [88, 1]], 1: [1, 1, 0, 1, 1, 1, 0, 1] }, say: 'Your team on the left, the best player first. The gauges fill towards the score that wins.' },
+  tover: { ...TDM, pic: 'won', board: 'frags', over: true, time: '0:00', left: 0, hold: { 2: Array(8).fill([100, 2]), 1: Array(8).fill(1) }, say: 'After the match the scoreboard stays, with the winner in its title.' },
+  scores: { ...FFA, pic: 'fight', hp: 84, ar: 31, mine: 14, top: 13, place: '1st', say: 'Held open with the scoreboard key.' },
+  flag: { ...FFA, mode: 'ctf', pic: 'flag', hp: 91, ar: 64, score: { 1: 2, 2: 3 }, flags: { 1: 'You', 2: 'home' }, say: 'You are blue and carry red’s flag. Yours is at home, so you can score.' },
+  cscores: { ...FFA, mode: 'ctf', pic: 'flag', hp: 91, ar: 64, score: { 1: 2, 2: 3 }, flags: { 1: 'You', 2: 'home' }, board: 'flags', say: 'With flags, what a player did for the team counts, so captures, defending and assists take the place of accuracy.' },
+  start: { ...ELIM, pic: 'start', hp: 200, ar: 150, w: 0, time: '2:00', left: 1, alive: { 1: [1, 1, 1, 1], 2: [200, 200, 200, 200] }, more: { 1: [1, 1, 1, 1], 2: [200, 200, 200, 200] }, guns: { ...ALL, 2: 500, 4: 50, 6: 20 }, say: 'Everyone starts with 200 health, 150 armour and every weapon. The guns unlock when the count ends.' },
+  round: { ...ELIM, pic: 'round', hp: 142, ar: 88, time: '1:17', left: .64, alive: { 1: [1, 0, 1, 0], 2: [142, 110, 60, 0] }, more: { 1: [1, 1, 0, 0], 2: [95, 0, 180, 44] }, say: ' Teammates show their health; the other side only shows who lives, as the original’s scoreboard does.' },
+  last: { ...ELIM, pic: 'last', hp: 57, ar: 0, time: '0:28', left: .23, hot: true, alive: { 1: [1, 0, 1, 0], 2: [57, 0, 0, 0] }, say: 'Only you are left, against two. When the time runs out, the team with more survivors wins the round, then the one with more health.' },
+  won: { ...ELIM, pic: 'won', hp: 34, ar: 0, w: 0, time: '0:09', left: .07, score: { 1: 3, 2: 5 }, alive: { 1: [0, 0, 0, 0], 2: [34, 0, 0, 0] }, say: 'The round ends when a team is gone. The next one starts by itself.' },
+  watch: { ...ELIM, pic: 'watch', w: 6, hp: 110, ar: 40, time: '0:51', left: .42, alive: { 1: [1, 0, 1, 1], 2: [0, 110, 60, 0] }, more: { 1: [1, 0, 0, 1], 2: [120, 0, 75, 0] }, who: 'Sarge', say: 'You are out until the next round and see what Sarge sees: Sarge’s face, health and weapon take the place of yours.' },
+}
+MOMENT.escores = { ...MOMENT.round, board: 'rounds', say: 'The gauges count the rounds won. Those who are out this round are grey, for both teams.' }
+// Killer, how, victim.
+const KILLS = {
+  play: [['Penguin', 'w6', 'Angelyss'], ['', 'lava', 'Skelebot'], ['Liz', 'w4', 'Penguin']], frag: [['Liz', 'w4', 'Penguin'], ['You', 'w2', 'Angelyss'], ['You', 'w2', 'Sarge']],
+  low: [['Penguin', 'w7', 'Angelyss'], ['Liz', 'w0', 'Skelebot']], flag: [['Sarge', 'w5', 'Tony'], ['You', 'w2', 'Gargoyle']], start: [],
+  round: [['Skelebot', 'w6', 'Liz'], ['You', 'w2', 'Skelebot'], ['Sarge', 'w4', 'Angelyss']], last: [['Tony', 'w4', 'Sarge'], ['Gargoyle', 'w5', 'Kyonshi']],
+  won: [['You', 'w0', 'Tony'], ['You', 'w0', 'Gargoyle']], watch: [['Sarge', 'w6', 'Skelebot'], ['Tony', 'w7', 'You']],
+}
+KILLS.scores = KILLS.frag
+KILLS.dead = [['Liz', 'w4', 'Angelyss'], ['Penguin', 'w6', 'You']]
+KILLS.tplay = KILLS.tscores = [['Sarge', 'w5', 'Beret'], ['You', 'w4', 'Assassin'], ['Liz', 'w6', 'Gargoyle']]
+KILLS.tdead = [['Liz', 'w6', 'Skelebot'], ['Tony', 'w4', 'You']]
+KILLS.cscores = KILLS.flag; KILLS.escores = KILLS.round
+// Frags, medals, accuracy, ping; then score, captures, defended and assists with flags. The first four play when it is 4 a side.
+const SHEET = {
+  You: [8, ['w6', 'skull'], 41, 24, 34, 2, 3, 1], Sarge: [6, ['skull'], 35, 31, 21, 0, 5, 1], Kyonshi: [3, [], 24, 52, 12, 0, 1, 2], Liz: [4, ['w6'], 38, 47, 26, 1, 0, 0],
+  Sergei: [5, [], 30, 40, 15, 0, 2, 0], Smarine: [4, [], 27, 0, 9, 0, 1, 0], Neko: [3, ['w0'], 22, 66, 8, 0, 0, 1], Nova: [1, [], 15, 38, 3, 0, 0, 0],
+  Tony: [7, ['skull', 'w6'], 39, 28, 25, 1, 2, 0], Skelebot: [5, [], 31, 0, 23, 1, 0, 1], Gargoyle: [2, [], 18, 71, 7, 0, 1, 0], Angelyss: [3, [], 27, 38, 10, 0, 2, 1],
+  Penguin: [4, ['w6'], 33, 31, 11, 0, 1, 0], Beret: [3, [], 25, 44, 8, 0, 0, 0], Assassin: [3, [], 29, 0, 6, 0, 0, 0], Merman: [1, [], 12, 58, 2, 0, 0, 0],
+}
+/** A moment with `n` players a side. */
+function at(m, n) {
+  const d = { ...MOMENT[m], team: { 1: TEAM[1].slice(0, n), 2: TEAM[2].slice(0, n) }, small: n > 5 ? 34 : 46 }
+  if (d.alive && n > 4) d.alive = Object.fromEntries([1, 2].map(t => [t, [...d.alive[t], ...(d.more?.[t] ?? [0, 0, 0, 0])]]))
+  if (d.mode === 'tdm') d.score = Object.fromEntries([1, 2].map(t => [t, d.team[t].reduce((sum, p) => sum + SHEET[p][0], 0)]))
+  return d
+}
+
+const teams = d => d.mode !== 'ffa' && d.mode !== 'duel'
+const ammo = d => d.guns[d.w]
+const health = d => d.hp <= 25 ? 'var(--red)' : 'var(--good)'
+const me = d => face(d.who ?? 'You', teams(d) ? 2 : 0)
+const lives = (d, t) => d.alive[t].filter(Boolean).length
+const feed = (m, d, slab = '') => `<div class="at col feed">${(KILLS[m] ?? []).map(([a, w, v]) => { const who = n => n && `<span class="${teams(d) ? `t${teamOf(n)}` : ''}">${n}</span>`; return `<div class="${slab} ${a === 'You' ? 'mine' : ''}">${who(a)}${icon(w, w === 'lava' ? 'w2' : w)}${who(v)}</div>` }).join('')}</div>`
+const guns = (d, slab = '') => Object.entries(d.guns).map(([w, n]) => `<div class="${slab} w${w} ${+w === d.w ? 'on' : ''}" ${n === 0 ? 'style="opacity:.45"' : ''}>${icon(`w${w}`, '')}<b>${n}</b></div>`).join('')
+const chat = m => m === 'play' ? '<div class="at col chat"><span><b>Liz</b>: who took the red armour</span><span><b>Penguin</b>: not me</span></div>' : ''
+const ROWS = [['You', 14, 38, 24, 9], ['Penguin', 13, 41, 31, 9], ['Liz', 11, 33, 47, 8], ['Angelyss', 7, 27, 38, 6], ['Skelebot', 3, 19, 0, 9]]
+const board = m => m !== 'scores' ? '' : `<div class="board"><header><span>Free for All</span><small>Think Twice Or Die, 6:42 left, first to 20</small></header><table><tr><th>#</th><th>Player</th><th>Frags</th><th>Accuracy</th><th>Minutes</th><th>Ping</th></tr>${ROWS.map(([n, s, a, p, t], i) => `<tr class="${n === 'You' ? 'me' : ''}"><td>${i + 1}</td><td><span>${face(n, 0, 34)}${n}</span></td><td>${s}</td><td>${a}%</td><td>${t}</td><td>${p || 'bot'}</td></tr>`).join('')}</table></div>`
+const flagState = (d, t) => d.flags[t] === 'home' ? 'at home' : `${d.flags[t]}`
+
+// A point on a circle, and an arc between two angles; 0 points up, clockwise.
+const pt = (c, r, a) => [c + r * Math.sin(a * Math.PI / 180), c - r * Math.cos(a * Math.PI / 180)].map(n => n.toFixed(2)).join(' ')
+const arc = (c, r, a, b) => `M${pt(c, r, a)}A${r} ${r} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${pt(c, r, b)}`
+
+/** A gauge from -135 to 135 degrees: `v` of 0 to 1 in `color`, a second thin ring for `v2`. */
+function dial(size, v, color, inside, { v2 = 0, marks = 10, needle = true } = {}) {
+  const at = f => -135 + 270 * Math.max(0, Math.min(1, f))
+  const ticks = marks ? Array.from({ length: marks + 1 }, (_, i) => `<path d="M${pt(60, 56, at(i / marks))}L${pt(60, i % 5 ? 52 : 49, at(i / marks))}"/>`).join('') : ''
+  return `<div class="dial" style="--d:${size}"><svg class="g" viewBox="0 0 120 120"><circle cx="60" cy="60" r="59" style="fill:var(--dark)"/><g stroke="#f6ead2" stroke-width="1.600" opacity=".8">${ticks}</g><path d="${arc(60, 44, -135, 135)}" stroke="#f6ead22e" stroke-width="7"/>${v > 0 ? `<path d="${arc(60, 44, -135, at(v))}" stroke="${color}" stroke-width="7"/>` : ''}${v2 > 0 ? `<path d="${arc(60, 37, -135, at(v2))}" stroke="var(--gold)" stroke-width="3.500"/>` : ''}${needle ? `<path class="needle" transform="rotate(${at(v)} 60 60)" d="M60 24l-4.500-22h9z"/>` : ''}</svg>${inside}</div>`
+}
+
+/** The match round a clock: a mark for each frag, ours outside the ring and theirs inside. `whole` has the weapons too. */
+function matchDial(size, d, inside, whole = false) {
+  const turn = sec => -135 + 270 * Math.min(1, sec / 600), r = whole ? 40 : 47, now = turn(600 * (1 - d.left))
+  const marks = d.story.map(([sec, who, w]) => {
+    const q = turn(sec), out = who === 'l' ? 1 : -1, color = who === 'l' ? 'var(--gold)' : 'var(--red)'
+    if (!whole) return `<path d="M${pt(60, r + out * 2, q)}L${pt(60, r + out * 10, q)}" stroke="${color}" stroke-width="4.200"/>`
+    const [x, y] = pt(60, r + out * 11, q).split(' ')
+    return `<path d="M${pt(60, r, q)}L${pt(60, r + out * 5, q)}" stroke="${color}" stroke-width="2"/><g transform="translate(${x - 4.5} ${y - 4.5}) scale(.281)"><path d="${P[w]}" fill-rule="${w === 'w6' ? 'nonzero' : 'evenodd'}" fill="${color}"/></g>`
+  }).join('')
+  return `<div class="dial" style="--d:${size}"><svg class="g" viewBox="0 0 120 120"><circle cx="60" cy="60" r="59" style="fill:var(--dark)"/><path d="${arc(60, r, -135, 135)}" stroke="#f6ead240" stroke-width="2.500"/><path d="${arc(60, r, -135, now)}" stroke="${d.sudden ? '#ff5327' : '#f6ead2'}" stroke-width="${d.sudden ? 4 : 2.5}"/>${marks}</svg>${inside}</div>`
+}
+const duelScore = (d, who) => d.story.filter(([, w]) => w === who).length
+const GOAL = { frags: 40, flags: 8, rounds: 8 }, TITLE = { frags: 'Team Deathmatch', flags: 'Capture the Flag', rounds: 'Elimination' }
+const PLACE = { frags: 'Open Fire', flags: 'Thor’s Temple', rounds: 'Czest’s Keep' }
+
+function teamBoard(d) {
+  const kind = d.board, out = (p, t) => kind === 'rounds' && !d.alive[t][TEAM[t].indexOf(p)]
+  const medals = l => l.length ? `<span class="medals" style="display:inline-flex">${l.map(k => icon(k, '')).join('')}</span>` : ''
+  const cols = kind === 'flags' ? [['Score', x => x[4]], ['Captures', x => x[5] || '–'], ['Defended', x => x[6] || '–'], ['Assists', x => x[7] || '–']] : [['Frags', x => x[0]], ['Medals', x => medals(x[1]) || '–'], ['Accuracy', x => `${x[2]}%`]]
+  cols.push(['Ping', x => x[3] || 'bot'])
+  const by = kind === 'flags' ? 4 : 0
+  const side = t => `<div class="t${t}"><div class="cap">${dial(64, d.score[t] / GOAL[kind], 'var(--team)', `<b>${d.score[t]}</b>`, { marks: 0, needle: false })}<span>${t === 2 ? 'Blue, your team' : 'Red'}</span></div>
+    <table><tr><th>Player</th>${cols.map(([n]) => `<th>${n}</th>`).join('')}</tr>${d.team[t].toSorted((p, q) => SHEET[q][by] - SHEET[p][by]).map(p => `<tr class="${p === 'You' ? 'me' : ''} ${out(p, t) ? 'out' : ''}"><td><span>${face(p, t, d.team[t].length > 5 ? 30 : 34)}${p}</span></td>${cols.map(([, f]) => `<td>${f(SHEET[p])}</td>`).join('')}</tr>`).join('')}</table></div>`
+  const won = d.score[2] > d.score[1] ? 'Blue wins' : 'Red wins'
+  return `<div class="board wide" style="--row:${d.team[1].length > 5 ? 36 : 42}${d.over ? '' : ';top:54%'}"><header><span>${d.over ? won : TITLE[kind]}</span><small>${PLACE[kind]}, ${d.over ? 'time ran out, the next map follows' : `${kind === 'rounds' ? `round ${d.round}, ` : ''}${d.time} left, first to ${GOAL[kind]}`}</small></header><div class="sides">${side(2)}${side(1)}</div></div>`
+}
+
+function duelBoard(d) {
+  const [l, r] = d.pair, one = (p, color, facts) => `<div class="one">${dial(104, 1, color, face(p, 0, 76), { marks: 0, needle: false })}<b>${p}</b><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`
+  return `<div class="board" style="top:54%"><header><span>Tournament</span><small>Open Fire, ten minutes, most frags wins</small></header><div class="duel">${one(l, 'var(--gold)', [['Accuracy', '41%'], ['Medals', '2'], ['Wins, losses', '3, 1'], ['Ping', '24']])}
+    ${matchDial(300, d, `<div class="sum">${duelScore(d, 'l')} : ${duelScore(d, 'r')}<small>${d.time} left</small></div>`, true)}
+    ${one(r, 'var(--red)', [['Accuracy', '33%'], ['Medals', '1'], ['Wins, losses', '5, 4'], ['Ping', '52']])}</div><footer>Next in line <span>${face('Penguin', 0, 32)}Penguin</span><span>${face('Liz', 0, 32)}Liz</span></footer></div>`
+}
+
+const A = (m, d, a, l) => {
+  const S = d.small, quiet = { marks: 0, needle: false }
+  const small = (n, t, v) => `<span class="${v ? '' : 'out'}">${dial(S, t === 2 ? v / 200 : v, t === 2 ? health({ hp: v }) : 'var(--red)', face(n, t, S * .74), quiet)}</span>`
+  const held = (n, t, v) => { const [hp, w] = t === 2 ? v : [v]; return `<span class="${hp ? '' : 'out'}">${dial(S, t === 2 ? hp / 125 : hp, t === 2 ? health({ hp }) : 'var(--red)', `${face(n, t, S * .74)}${w ? `<span class="held w${w}" style="--s:${S * .36}">${icon(`w${w}`, '')}</span>` : ''}`, quiet)}</span>` }
+  const clock = dial(66, d.left, d.hot ? 'var(--gold)' : '#f6ead2', `<span class="time" ${d.hot ? 'style="color:var(--gold)"' : ''}>${d.time}</span>`, { marks: 0 })
+  const side = t => { const n = `<span class="n l">${d.score[t]}</span>`, x = d.mode === 'ctf' ? `<span class="l" style="display:flex;align-items:center;gap:calc(5 * var(--u))">${icon('flag', '')}${flagState(d, t)}</span>` : d.hold ? d.team[t].map((p, i) => held(p, t, d.hold[t][i])).join('') : a === 'faces' ? d.team[t].map((p, i) => small(p, t, d.alive[t][i])).join('') : `<span class="l">${lives(d, t)} alive</span>`; return `<div class="t${t}">${t === 2 ? x + n : n + x}</div>` }
+  const duel = () => {
+    if (d.ready) return '<span class="who">Warm-up</span>'
+    const [us, them] = d.pair, name = p => d.who ? `<span class="who">${p}</span>` : ''
+    const time = `<span class="time" ${d.sudden ? 'style="color:#ff7a55"' : ''}>${d.time}</span>`
+    return `<div>${name(us)}${dial(46, 1, 'var(--gold)', face(us, 0, 34), quiet)}<span class="n">${duelScore(d, 'l')}</span></div>${l === 'edge' ? dial(66, d.sudden ? 1 : d.left, d.sudden ? '#ff5327' : '#f6ead2', time, { marks: 0, needle: !d.sudden }) : matchDial(98, d, time)}<div><span class="n">${duelScore(d, 'r')}</span>${dial(46, 1, 'var(--red)', face(them, 0, 34), quiet)}${name(them)}</div>`
+  }
+  const edge = d.mode === 'duel' && l === 'edge' && !d.ready ? `<div class="edge"><i style="right:${d.left * 100}%;background:#f6ead280"></i>${d.story.map(([sec, who]) => `<i class="m" style="left:${sec / 6}%;background:var(--${who === 'l' ? 'gold' : 'red'})"></i>`).join('')}</div>` : ''
+  const top = d.mode === 'duel' ? duel() : teams(d) ? side(2) + clock + side(1) : `<div>${dial(46, d.mine / 20, 'var(--gold)', face('You', 0, 34), quiet)}<span class="n">${d.mine}</span></div>${clock}<div><span class="n">${d.top}</span>${dial(46, d.top / 20, 'var(--red)', face(d.lead, 0, 34), quiet)}</div>`
+  const say = { start: ['3', 'Round 8. One life.'], last: ['Last one alive', '2 reds left'], won: ['Blue wins the round', 'Red team eliminated'], dsudden: ['Sudden death', 'The next frag wins'] }[m]
+  const board = m === 'scores' || d.board || m === 'dscores', full = d.mode === 'elim' ? { 2: 500, 6: 20 }[d.w] : 20
+  const vitals = `<div class="at left ${d.dead ? 'out' : ''}">${dial(132, d.hp / 200, health(d), me(d).replace('style="', 'style="--s:78;'), { v2: d.ar / 200 })}${d.dead ? '' : `<div class="at col nums" style="position:static"><b class="${d.hp <= 25 ? 'low' : ''}" ${d.hp <= 25 ? 'style="color:var(--red)"' : ''}>${d.hp}</b><span ${d.ar ? '' : 'style="opacity:.45"'}>${icon('ar', '')}${d.ar}</span></div>`}</div>`
+  const weapon = `<div class="at right">${dial(132, d.w ? Math.min(1, ammo(d) / full) : 1, 'currentColor', `<span class="shots">${icon(`w${d.w}`, '')}<b ${ammo(d) < 5 ? 'style="color:var(--red)"' : ''}>${ammo(d)}</b></span>`).replace('class="dial"', `class="dial w${d.w}"`)}</div><div class="at col rack">${guns(d)}</div>`
+  const right = d.mode !== 'duel' ? feed(m, d) : d.back ? `<div class="at col feed">${d.back.map(([n, k, sec, of, c]) => `<div class="back">${n}${dial(40, 1 - sec / of, c, `<b>${sec}</b>`, quiet)}</div>`).join('')}</div>` : ''
+  const [killer, how, gun] = d.dead ?? [], foe = teams(d) ? 1 : 0
+  const record = (p, w, n) => `<div>${dial(118, 1, p === 'You' ? 'var(--gold)' : 'var(--red)', face(p, 0, 88), quiet)}<span><b>${p}</b>${w} won, ${n} lost</span></div>`
+  return `${edge}<div class="at c top ${S < 46 && (d.alive || d.hold) ? 'many' : ''} ${d.ready ? 'only' : ''}" ${edge ? 'style="top:calc(14 * var(--u))"' : ''}>${top}</div>${d.over ? '' : right}${board ? '' : vitals + (d.dead ? '' : weapon)}
+    ${d.trouble ? `<div class="at trouble">${d.trouble}</div>` : ''}${d.board ? teamBoard(d) : ''}${m === 'dscores' ? duelBoard(d) : ''}
+    ${d.quad ? `<div class="at side"><span class="w8">${icon('quad', '')}${d.quad}</span><span class="w4">${icon('med', '')}</span></div>` : ''}${chat(m)}
+    ${d.dead ? `<div class="at c msg death" style="top:57%">${dial(92, 1, foe ? 'var(--red)' : '#f6ead2', face(killer, foe, 68), quiet)}<div><b>${foe ? `<span style="color:#ff9c90">${killer}</span>` : killer} fragged you</b><p>${icon(how)}with ${gun}</p><p><kbd>Click</kbd>to get back in</p></div></div>` : ''}
+    ${d.ready ? `<div class="at c msg versus" style="top:19%">${record('You', 3, 1)}${dial(128, d.ready / 20, '#ff5327', `<b style="font-size:calc(70 * var(--u));line-height:1">${d.ready}</b>`)}${record('Kyonshi', 5, 4)}</div>` : ''}
+    ${m === 'frag' ? `<div class="at c msg note" style="top:64%">${face('Sarge', 0, 48)}<div><b>Sarge</b><br>Excellent! 1st place with 14</div></div>` : ''}${m === 'flag' ? `<div class="at c msg note t1" style="top:66%;color:var(--red);padding-left:calc(18 * var(--u))">${icon('flag', '')}<b>You have the red flag</b></div>` : ''}
+    ${say ? `<div class="at c col msg ${m === 'start' ? 'huge' : ''}" style="top:${m === 'start' ? 24 : 63}%">${m === 'start' ? dial(120, .43, '#ff5327', `<b style="font-size:calc(66 * var(--u))">3</b>`) : `<b>${say[0]}</b>`}<span>${say[1]}</span></div>` : ''}${m === 'watch' ? `<div class="at c col msg" style="bottom:4%"><b>Watching Sarge</b><span><kbd>Click</kbd>next teammate</span></div>` : ''}${m === 'dline' ? `<div class="at c col msg" style="bottom:4%"><b>You play the winner</b><span><kbd>Click</kbd>see through Tony’s eyes</span></div>` : ''}`
+}
+
+const SPIKES = Array.from({ length: 28 }, (_, i) => pt(16, i % 2 ? 11.2 : 15.6 - (i % 3), i * 360 / 28)).join('L')
+const B = (m, d, a) => {
+  const pane = (n, t, v) => `<div class="pane t${t} ${v ? '' : 'out'}" style="--v:${v / 2}%">${face(n, t)}${v ? t === 2 ? '<b class="life"></b>' : '' : icon('x', '')}</div>`
+  const clock = `<div class="slab time"><span ${d.hot ? 'style="color:var(--gold)"' : ''}>${d.time}</span></div>`
+  const side = t => { const n = `<div class="slab score t${t}"><span class="n">${d.score[t]}</span></div>`, x = d.mode === 'ctf' ? `<div class="slab">${icon('flag', '').replace('<svg', `<svg style="color:var(--${t === 1 ? 'red' : 'blue'})"`)}<span>${flagState(d, t)}</span></div>` : a === 'faces' ? d.team[t].map((p, i) => pane(p, t, d.alive[t][i])).join('') : `<div class="slab"><span>${lives(d, t)} alive</span></div>`; return t === 2 ? x + n : n + x }
+  const one = (n, s, f) => `<div class="slab" style="background:${f}">${face(n, 0, 34)}<span class="n">${s}</span></div>`
+  const word = (t, z, f = 'var(--gold)') => `<b class="word" style="--z:${z};--f:${f}">${t}</b>`
+  const cap = t => `<div class="slab cap"><span>${t}</span></div>`
+  const say = { start: `<div class="burst"><svg viewBox="0 0 32 32"><path d="M${SPIKES}z"/></svg>${word('3', 84, 'var(--red)')}</div>${cap('Round 8. One life.')}`, last: word('Last one alive', 34) + cap('2 reds left'), won: word('Blue wins!', 46, 'var(--blue)') + cap('Red team eliminated') }[m]
+  return `<div class="at c top">${teams(d) ? side(2) + clock + side(1) : one('You', d.mine, 'var(--gold)') + clock + one(d.lead, d.top, '#fff')}</div>${feed(m, d, 'slab')}
+    ${m === 'scores' ? '' : `<div class="at left">${me(d).replace('style="', 'style="--s:96;')}<div><div class="slab hp" style="--f:${health(d)};--v:${d.hp / 2}%"><b class="${d.hp <= 25 ? 'low' : ''}">${d.hp}</b></div><div class="slab arm" style="--v:${d.ar / 2}%">${icon('ar', '')}<span>${d.ar}</span></div></div></div>
+    <div class="at col right"><div class="at rack" style="position:static">${guns(d, 'slab')}</div><div class="slab ammo">${icon(`w${d.w}`)}<b ${ammo(d) < 5 ? 'style="color:#d81e0c"' : ''}>${ammo(d)}</b></div></div>`}
+    ${d.quad ? `<div class="at side"><div class="slab" style="background:#8fb0ff">${icon('quad', 'w8')}<span>${d.quad}</span></div><div class="slab">${icon('med', 'w4')}</div></div>` : ''}${chat(m)}
+    ${m === 'frag' ? `<div class="at c msg note" style="top:62%">${face('Sarge', 0, 74)}<div class="at col" style="position:static;align-items:flex-start">${word('Sarge!', 34)}${cap('Excellent, 1st place with 14')}</div></div>` : ''}${m === 'flag' ? `<div class="at c msg" style="top:66%">${word('You have the red flag', 28, '#ff6a5c')}</div>` : ''}
+    ${say ? `<div class="at c col msg" style="top:${m === 'start' ? 20 : 62}%">${say}</div>` : ''}${m === 'watch' ? `<div class="at c col msg" style="bottom:4%">${word('Watching Sarge', 26, '#fff')}<div class="slab cap"><span><kbd style="background:#0b0b0e;color:#fff">Click</kbd>next teammate</span></div></div>` : ''}`
+}
+
+const C = (m, d, a) => {
+  const track = (r, x, y, w, k) => `<path d="${arc(150, r, x, y)}" stroke="#ffffff38" stroke-width="${w}"/>${k}`
+  const part = (r, x, y, w, v, c) => track(r, x, y, w, v > 0 ? `<path d="${arc(150, r, x, x + (y - x) * Math.min(1, v))}" stroke="${c}" stroke-width="${w}"/>` : '')
+  // One piece of the ring's top for each player: ours left, theirs right.
+  const pips = d.alive ? [2, 1].flatMap(t => d.alive[t].map((v, i) => { const s = t === 2 ? -1 : 1, x = s * (7 + i * 10); return `<path d="${arc(150, 96, x, x + s * 6)}" stroke="${v ? `var(--${t === 1 ? 'red' : 'blue'})` : '#ffffff3d'}" stroke-width="${v ? 5 : 2}"/>` })).join('') : ''
+  const full = d.mode === 'elim' ? { 2: 500, 6: 20 }[d.w] : 20
+  const mate = (n, t, v) => `<span class="mate t${t} ${v ? '' : 'out'}" style="--v:${t === 2 ? v / 2 : v * 100}%">${face(n, t, 28)}</span>`
+  const side = t => { const n = `<span class="n l">${d.score[t]}</span>`, x = d.mode === 'ctf' ? `<span class="l" style="display:flex;gap:calc(5 * var(--u))">${icon('flag', '')}${flagState(d, t)}</span>` : a === 'faces' ? d.team[t].map((p, i) => mate(p, t, d.alive[t][i])).join('') : `<span class="l">${lives(d, t)} alive</span>`; return `<div class="t${t}">${t === 2 ? x + n : n + x}</div>` }
+  const say = { start: ['3', 'Round 8. One life.'], last: ['Last one alive', '2 reds left'], won: ['Blue wins the round', 'Red team eliminated'], watch: ['Watching Sarge', '<kbd>Click</kbd>next teammate'] }[m]
+  return `<div class="at c top">${teams(d) ? `${side(2)}<span class="time" ${d.hot ? 'style="color:var(--gold)"' : ''}>${d.time}</span>${side(1)}` : `<div>${d.place} <span class="n">${d.mine}</span></div><span class="time">${d.time}</span><div><span class="n">${d.top}</span> ${d.lead}</div>`}</div>${feed(m, d)}
+    ${m === 'scores' ? '' : `<svg class="ring" viewBox="0 0 300 300">${part(96, 232, 308, 5, d.hp / 200, health(d))}${part(104, 232, 308, 2.5, d.ar / 200, 'var(--gold)')}${part(96, 128, 52, 5, d.w ? ammo(d) / full : 1, `var(--gun)`)}${pips}</svg>
+    <div class="at num l"><small ${d.ar ? '' : 'style="opacity:.45"'}>${d.ar}</small><b class="${d.hp <= 25 ? 'low' : ''}" ${d.hp <= 25 ? 'style="color:var(--red)"' : ''}>${d.hp}</b></div><div class="at num r"><b ${ammo(d) < 5 ? 'style="color:var(--red)"' : ''}>${ammo(d)}</b>${icon(`w${d.w}`)}</div><div class="at c rack">${guns(d)}</div>`}
+    ${d.quad ? `<div class="at c side"><span class="w8">${icon('quad', '')}${d.quad}</span><span class="w4">${icon('med', '')}</span></div>` : ''}${chat(m)}
+    ${m === 'frag' ? `<div class="at c col msg" style="top:67%"><b>Sarge</b><span>Excellent! 1st place with 14</span></div>` : ''}${m === 'flag' ? `<div class="at c col msg" style="top:67%;color:#ff7a6c"><b>You have the red flag</b></div>` : ''}
+    ${say ? `<div class="at c col msg ${m === 'start' ? 'huge' : ''}" style="top:${m === 'start' ? 16 : 67}%"><b>${say[0]}</b><span>${say[1]}</span></div>` : ''}`
+}
+
+const LOOK = { A, B, C }
+const CROSS = { A: '<circle cx="13" cy="13" r="8"/><path d="M13 1v6M13 19v6M1 13h6M19 13h6"/>', B: '<g stroke="#0b0b0e" stroke-width="6"><path d="M13 3v6M13 17v6M3 13h6M17 13h6"/></g><path stroke-width="3" d="M13 3v6M13 17v6M3 13h6M17 13h6"/>', C: '<circle cx="13" cy="13" r="1.600" fill="#fff" stroke="none"/><path d="M13 5v4M13 17v4M5 13h4M17 13h4"/>' }
+const GUN = ['#4fd8ee', '#ffe92e', '#ff8a1f', '#3fbf4a', '#ff4330', '#fff3b0', '#3df25a', '#c65cff', '#5b8dff']
+const INFO = {
+  A: ['A · Dials', ['Gauges you read by the needle, without reading the number', 'Your own face sits in the health gauge, and each teammate is a small gauge of their own', 'Health and ammo each have a fixed corner, as in most shooters'], ['Covers 5 to 6% of the view', 'Health and ammo are in opposite corners, away from the crosshair', 'In a small window the marks on the gauges get fine', 'With 8 players a side, the gauges along the top must shrink']],
+  B: ['B · Ink', ['The most character: OpenArena’s own faces, large and outlined, like a comic', 'Thick outlines and flat colour read on any background, dark or bright', 'Being out is unmistakable: a grey panel with a cross through it'], ['Covers the most, 7 to 8% of the view, in the boldest colours', 'White panels are bright on dark maps', 'Health and ammo are in opposite corners, away from the crosshair', 'Lettering needs a comic font with a free licence, which we would add']],
+  C: ['C · Halo', ['Covers the least, 1 to 2% of the view, and the lower corners stay empty', 'Health and ammo are where you already look, round the crosshair', 'In Elimination the top of the ring is the round itself: a piece goes dark for each player who falls'], ['Lines close to where you aim, which some players dislike', 'The least character, and the numbers are the smallest', 'Your own face isn’t shown', 'With 8 players a side, the ring’s pieces get short']],
+}
+const OLD = ['play', 'frag', 'low', 'scores', 'flag', 'start', 'round', 'last', 'won', 'watch'] // the moments all three looks have
+const state = { o: 'A', m: 'dplay', a: 'faces', l: 'dial', n: '4' }
+const game = ({ o, m, a, l, n }) => { const d = at(m, o === 'A' ? +n : 4), open = m === 'scores' || m === 'dscores' || d.board; return `<img src="openarena-hud/${d.pic}.jpg" alt=""><div class="hud ${o}" style="--gun:${GUN[d.w]}">${m === 'low' ? '<div class="quad"></div><div class="hurt"></div>' : ''}${d.dead ? '<div class="gone"></div>' : ''}<div class="at net" ${l === 'edge' && d.mode === 'duel' ? 'style="top:calc(18 * var(--u))"' : ''}><span>125 fps</span><span>24 ms</span></div>${open || d.dead ? '' : `<svg class="cross" viewBox="0 0 26 26">${CROSS[o]}</svg>`}${LOOK[o](m, d, a, l)}${board(m)}</div>` }
+function draw() {
+  $('#big').innerHTML = game(state)
+  const seen = { ...state, n: '4', m: OLD.includes(state.m) ? state.m : 'round' }
+  $('#looks').innerHTML = Object.keys(LOOK).map(o => `<button data-o="${o}" aria-pressed="${o === state.o}"><span class="game" style="display:block" aria-hidden="true">${game({ ...seen, o })}</span><b>${INFO[o][0]}</b></button>`).join('')
+  for (const k of ['m', 'a', 'l', 'n']) for (const b of document.querySelectorAll(`.bar [data-${k}]`)) b.setAttribute('aria-pressed', b.dataset[k] === state[k])
+  const [name, pro, con] = INFO[state.o], li = l => l.map(t => `<li>${t}</li>`).join('')
+  $('#say').textContent = MOMENT[state.m].say; $('#name').textContent = name; $('#pro').innerHTML = li(pro); $('#con').innerHTML = li(con)
+}
+const pick = v => Object.assign(state, Object.fromEntries(Object.entries(v).filter(([, x]) => x)))
+const parts = location.hash.slice(1).split('-'), known = (list, or) => parts.find(p => list.includes(p)) ?? or
+pick({ o: known(['A', 'B', 'C']), m: known(Object.keys(MOMENT)), a: known(['faces', 'count']), l: known(['dial', 'edge']), n: known(['4', '8']) })
+if (!OLD.includes(state.m)) state.o = 'A'
+$('#compare').open = state.o !== 'A'
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  const { o, m, a, l, n } = b.dataset; pick({ o, m, a, l, n })
+  // A choice goes to a moment that shows it, and the looks not chosen only have the moments they were compared in.
+  if (o && !OLD.includes(state.m)) state.m = 'round'
+  if (m && !OLD.includes(m)) state.o = 'A'
+  if (a && !MOMENT[state.m].alive) state.m = 'round'
+  if (l && (MOMENT[state.m].mode !== 'duel' || state.m === 'dready' || state.m === 'dscores')) state.m = 'dplay'
+  if (n && !MOMENT[state.m].alive && !MOMENT[state.m].hold && !MOMENT[state.m].board) state.m = 'tplay'
+  if (l || n) state.o = 'A'
+  history.replaceState(null, '', `#${state.o}-${state.m}-${state.a}-${state.l}-${state.n}`); draw()
+  if (o) { $(`#looks [data-o=${o}]`).focus({ preventScroll: true }); $('#big').scrollIntoView({ block: 'nearest' }) }
+})
+draw()
+</script>
+</body>
+</html>
