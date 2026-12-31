@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import { compile } from "sass";
@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { exitTo, inviteLink } from "../place";
 import { costumeOf, titleOf, wear } from "./costume";
 
-const { cstrike, quake, halflife, dayofdefeat, enemyterritory } = GAME_SITES;
+const { cstrike, quake, halflife, dayofdefeat, enemyterritory, openarena } = GAME_SITES;
 const root = join(import.meta.dirname, "../../../..");
 
 describe("the costume a play link asks for", () => {
@@ -16,6 +16,7 @@ describe("the costume a play link asks for", () => {
     expect(costumeOf("?from=dayofdefeat", ["cs16", "hldm", "dod"])).toBe(dayofdefeat);
     expect(costumeOf("?from=quake", ["quake3"])).toBe(quake);
     expect(costumeOf("?from=enemyterritory", ["et"])).toBe(enemyterritory);
+    expect(costumeOf("?from=openarena", ["openarena"])).toBe(openarena);
   });
 
   it("is none for the main site's visitors, another page's site or a made-up one", () => {
@@ -57,6 +58,8 @@ describe("the way back", () => {
 });
 
 describe("the costumes' styles", () => {
+  /** The sites with a costume here. OpenArena's is its own screen's: components/openarena/_costume.scss. */
+  const dressed = Object.keys(GAME_SITES).filter((id) => id !== "openarena");
   const sheet = (name: string) =>
     compile(join(import.meta.dirname, `${name}.scss`), { loadPaths: [join(root, "node_modules")] }).css;
   const looks = (css: string) =>
@@ -66,12 +69,20 @@ describe("the costumes' styles", () => {
 
   it("dress only the windows around a match on Xash3D's page, never the HUD", () => {
     const selectors = looks(sheet("page")).map(({ selector }) => selector);
-    expect(selectors).toEqual(Object.keys(GAME_SITES).map((id) => `:root[data-costume=${id}] .glass`));
+    expect(selectors).toEqual(dressed.map((id) => `:root[data-costume=${id}] .glass`));
   });
 
   it("dress only the cards and menus on Enemy Territory's page, never the HUD", () => {
     const selectors = looks(sheet("et")).map(({ selector }) => selector);
-    expect(selectors).toEqual(Object.keys(GAME_SITES).map((id) => `:root[data-costume=${id}] .et-window`));
+    expect(selectors).toEqual(dressed.map((id) => `:root[data-costume=${id}] .et-window`));
+  });
+
+  it("are the select screen's own for OpenArena's site", () => {
+    const own = readFileSync(join(root, "apps/web/components/openarena/_costume.scss"), "utf8");
+    expect(own).toContain(`[data-costume="${openarena.id}"]`);
+    // Its lettering is on the page too.
+    expect(own).toContain('"Anybody"');
+    expect(sheet("../openarena/fonts")).toMatch(/font-family: "?Anybody/);
   });
 
   it("find their fonts and pictures on the main site", () => {

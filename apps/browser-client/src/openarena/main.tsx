@@ -1,7 +1,7 @@
 // The site's page for playing an OpenArena server: the web client's screen for the game. The site supplies the page, the
 // engine and the characters' pictures; the server's own host supplies the packs of the maps that are played and carries the
-// game's packets, over one direct connection. scripts/page.ts bundles it, apart from the other games' pages. It has no
-// costume: the game has no site of its own.
+// game's packets, over one direct connection. scripts/page.ts bundles it, apart from the other games' pages. Its
+// costume, for players from the game's own site, is the screen's own (components/openarena/_costume.scss).
 import { createRoot } from "react-dom/client";
 import "../../../play/src/quake3/page.scss";
 import "./fonts.scss";
@@ -19,12 +19,15 @@ import { listPacks, loadPacks, openPackStore } from "@/lib/shared/packs";
 import { ART } from "../../../play/src/openarena/art";
 import { openarena } from "../../../server/src/games/openarena/game.ts";
 import { GPL } from "../../../server/src/games/openarena/licence.ts";
-import { titleOf } from "../costume/costume";
+import { brandOf } from "../costume/brand";
+import { costumeOf, titleOf, wear } from "../costume/costume";
 import { exitTo, inviteLink, isLocal } from "../place";
 import { type DirectPlace, directPlace, hostGet, loadPlace } from "../direct/join";
 import { pageStorage, tabStorage } from "../../../play/src/page/storage";
 
-const exit = exitTo();
+const site = costumeOf(location.search, ["openarena"]);
+wear(site, document.documentElement);
+const exit = exitTo(site);
 const root = createRoot(document.getElementById("root")!);
 const offline = (message: string) => root.render(<OpenArenaOffline message={message} exit={exit} />);
 
@@ -37,7 +40,7 @@ async function show(place: DirectPlace<"openarena">): Promise<void> {
   const mode = openarena.modes.find(({ id }) => id === server.mode);
   // On the root, beside the theme: the light theme has darker accents for each mode.
   document.documentElement.dataset.mode = server.mode;
-  document.title = titleOf(server.name);
+  document.title = titleOf(server.name, site);
   const storage = pageStorage();
   const get = hostGet(host.get, place);
   const store = openPackStore(typeof caches === "undefined" ? undefined : caches, "openarena");
@@ -76,8 +79,9 @@ async function show(place: DirectPlace<"openarena">): Promise<void> {
         const now = await loadPlace(loadServer, host.get, place);
         return now.kind === "ready" ? { map: now.server.map, players: now.server.players } : null;
       }}
-      invite={inviteLink(location.origin + location.pathname, place.address)}
+      invite={inviteLink(location.origin + location.pathname, place.address, site)}
       exit={exit}
+      brand={brandOf(site)}
     />,
   );
 }
