@@ -369,7 +369,8 @@ export function createController(host: Host) {
       }
       control.check(next)
       if (next.folder !== settings.folder) throw Error('A server keeps its game files where its host has them.')
-      if (next.folder) checkMaps(next)
+      // A container names the folder before the game is in it. Until it is, only starting needs the maps.
+      if (driver.hasData(next.folder)) checkMaps(next)
       const locked = !!settings.joinPassword
       settings = saveAndRefresh(file, root, next, !!server.run, pack())
       control.saved?.()
