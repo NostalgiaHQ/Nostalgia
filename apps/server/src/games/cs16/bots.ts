@@ -1,11 +1,13 @@
-// YaPB bots on the server: checking their settings, writing YaPB's configuration and loading it with the game.
+// YaPB bots on the server: checking their settings, writing YaPB's configuration and loading it with the game. They are
+// our own version of YaPB (native/yapb.py), or where a build lacks it, the one that comes with the engine.
 import fs from 'node:fs'
 import path from 'node:path'
 import tls from 'node:tls'
 import type { Bots, Cs16Settings as Settings } from './settings.ts'
 import { managedAddons } from '../goldsrc/addons.ts'
+import { inBundle } from '../goldsrc/amxx.ts'
 import { names, validateBots as validateCommon } from '../bots.ts'
-import { metamodPlatform } from '../goldsrc/libraries.ts'
+import { library, libraryNames, metamodPlatform } from '../goldsrc/libraries.ts'
 import { botPath, botsInstalled } from '../../main/runtime.ts'
 
 const teams = ['any', 'T', 'CT'] as const
@@ -69,6 +71,40 @@ Mods {
 
 const conf = (root: string, file: string) => path.join(root, 'cstrike', 'addons', 'yapb', 'conf', file)
 
+/** The bundle's folder for our bots: the library, and the settings that belong to it in yapb/. */
+const FOLDER = 'counterstrike'
+const SETTINGS = ['difficulty.cfg', 'gamedef.cfg', 'weapon.cfg']
+
+/** Whether this bundle has our own bots. */
+export const ownBots = (bundle: string | null): bundle is string =>
+  !!libraryNames() &&
+  inBundle(bundle, [`${FOLDER}/${library('yapb')}`, ...SETTINGS.map(file => `${FOLDER}/yapb/conf/${file}`)])
+
+/** Whether a server has bots: ours, or those that came with its engine. */
+export const botsReady = (root: string, bundle: string | null): boolean => ownBots(bundle) || botsInstalled(root)
+
+/**
+ * Puts our bots into the engine folder and returns their library's path there, or the engine's own YaPB where this
+ * build has none of ours. Its settings mean other things than ours, so ours go with it.
+ */
+function placeBots(root: string, bundle: string | null): string | undefined {
+  if (!ownBots(bundle)) {
+    for (const file of SETTINGS) fs.rmSync(conf(root, file), { force: true })
+    return botPath
+  }
+  const placed = `addons/yapb/bin/${library('yapb')}`
+  const target = path.join(root, 'cstrike', placed)
+  fs.mkdirSync(path.dirname(target), { recursive: true })
+  // Removed first: writing over a signed library that has run makes macOS kill the next server that loads it.
+  fs.rmSync(target, { force: true })
+  fs.copyFileSync(path.join(bundle, FOLDER, library('yapb')), target)
+  for (const file of SETTINGS) fs.copyFileSync(path.join(bundle, FOLDER, 'yapb/conf', file), conf(root, file))
+  return placed
+}
+
+/** Whether a launch has set bots up in this engine folder. */
+export const botsPrepared = (root: string): boolean => fs.existsSync(conf(root, 'yapb.cfg'))
+
 /** Rewrites yapb.cfg, so a running server's next map keeps the bot settings just saved. */
 export function writeBotConfig(root: string, bots: Bots): void {
   fs.writeFileSync(conf(root, 'yapb.cfg'), yapbConfig(bots))
@@ -79,8 +115,13 @@ export function writeBotConfig(root: string, bots: Bots): void {
  * so bots can be turned on while the server runs. With Metamod (AMX Mod X servers) it is a Metamod plugin; without, the
  * engine loads it as the game library and it loads the game.
  */
-export function prepareBots(root: string, { bots }: Pick<Settings, 'bots'>, metamod: boolean): string[] {
-  if (!botPath || !botsInstalled(root)) {
+export function prepareBots(
+  root: string,
+  { bots }: Pick<Settings, 'bots'>,
+  metamod: boolean,
+  bundle: string | null = null
+): string[] {
+  if (!botsReady(root, bundle)) {
     if (bots.enabled) throw Error('Bots need YaPB. Download it under Bots, or turn bots off.')
     return []
   }
@@ -91,7 +132,9 @@ export function prepareBots(root: string, { bots }: Pick<Settings, 'bots'>, meta
   fs.writeFileSync(conf(root, 'names.cfg'), ['raw Names {', ...names.map(name => '  ' + name), '}', ''].join('\n'))
   // YaPB verifies its HTTPS downloads with this bundle; without one it would not verify them at all.
   fs.writeFileSync(conf(root, 'extra/cacert.pem'), tls.rootCertificates.join('\n') + '\n')
-  if (!metamod) return ['-dll', botPath]
-  fs.appendFileSync(path.join(root, 'cstrike', 'addons', 'metamod', 'plugins.ini'), `${metamodPlatform()} ${botPath}\n`)
+  const bot = placeBots(root, bundle)
+  if (!bot) return []
+  if (!metamod) return ['-dll', bot]
+  fs.appendFileSync(path.join(root, 'cstrike', 'addons', 'metamod', 'plugins.ini'), `${metamodPlatform()} ${bot}\n`)
   return []
 }

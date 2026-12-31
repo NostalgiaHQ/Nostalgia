@@ -307,18 +307,27 @@ test("Day of Defeat's Windows library exports the function the engine starts it 
   assert.deepEqual(libraryFlags('halflife', false).link, [])
 })
 
+const yapb = (game: 'COUNTERSTRIKE' | 'DAYOFDEFEAT', call: 'link' | 'flags', argument: string): string =>
+  python(`import yapb; print(*yapb.${call}(yapb.${game}, sys.argv[2]), sep="\\n", end="")`, [argument])
+
 // Bots with an allocator of their own shared it with the whole server, which then crashed as it stopped.
-test("Day of Defeat's bots export only what the server looks for, and need nothing downloaded", () => {
-  const link = (system: string): string =>
-    python('import yapb; print(*yapb.link(sys.argv[2]), sep="\\n", end="")', [system])
-  const [mac, linux] = [link('Darwin'), link('Linux')]
-  for (const name of ['Meta_Query', 'Meta_Attach', 'Meta_Detach', 'GiveFnptrsToDll'])
-    assert.ok(mac.includes(`-Wl,-exported_symbol,_${name}`), name)
-  assert.ok(!/_Zn[wa]|_Zd[la]/.test(mac), 'no operator new or delete')
-  assert.match(linux, /--version-script=.*version\.lds/)
-  const flags = (machine: string): string => python('import yapb; print(*yapb.flags(sys.argv[2]), end="")', [machine])
-  assert.match(flags('x86_64'), /-msse3/)
-  assert.doesNotMatch(flags('arm64'), /-msse/)
+for (const game of ['COUNTERSTRIKE', 'DAYOFDEFEAT'] as const)
+  test(`YaPB for ${game} exports only what the server looks for`, () => {
+    const [mac, linux] = [yapb(game, 'link', 'Darwin'), yapb(game, 'link', 'Linux')]
+    for (const name of ['Meta_Query', 'Meta_Attach', 'Meta_Detach', 'GiveFnptrsToDll'])
+      assert.ok(mac.includes(`-Wl,-exported_symbol,_${name}`), name)
+    assert.ok(!/_Zn[wa]|_Zd[la]/.test(mac), 'no operator new or delete')
+    assert.match(linux, /--version-script=.*version\.lds/)
+    assert.match(yapb(game, 'flags', 'x86_64'), /-msse3/)
+    assert.doesNotMatch(yapb(game, 'flags', 'arm64'), /-msse/)
+  })
+
+// The pack has no graphs of the game's own maps: without HTTPS bots would not know their way round de_dust2.
+test("Counter-Strike's bots can download graphs, and Day of Defeat's have theirs with them", () => {
+  assert.match(yapb('COUNTERSTRIKE', 'flags', 'arm64'), /^-DYSTL_WITH_TLS$/m)
+  assert.match(yapb('COUNTERSTRIKE', 'link', 'Windows'), /^-lbcrypt$/m, 'where TLS gets its random numbers')
+  assert.doesNotMatch(yapb('DAYOFDEFEAT', 'flags', 'arm64'), /TLS/)
+  assert.doesNotMatch(yapb('DAYOFDEFEAT', 'link', 'Windows'), /bcrypt/)
 })
 
 // AMX Mod X refuses a message Metamod has not seen the game register, so a plugin can't register its own.

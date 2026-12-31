@@ -197,6 +197,23 @@ def compile_game(library, folder):
     library_gamedata.write(library, 'amxx/gamedata/common.games', folder / 'gamedata', TARGET.platform, flags)
 
 
+def compile_yapb(bots, folder):
+    """A game's version of YaPB in its folder of the bundle, with the files it reads beside it."""
+    name = 'yapb' + TARGET.library
+    build(name, yapb.sources(bots, TARGET.flags), TARGET.flags + yapb.flags(bots, platform.machine()),
+          TARGET.shared + yapb.link(bots, platform.system()))
+    shutil.move(name, folder / name)
+    yapb.install(bots, folder / 'yapb')
+
+
+def compile_counterstrike():
+    """Counter-Strike's bots. Its game library comes with the engine, and its plugins are at the bundle's top."""
+    folder = OUTPUT / 'counterstrike'
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    compile_yapb(yapb.COUNTERSTRIKE, folder)
+
+
 def compile_halflife():
     """Half-Life Deathmatch's game library, its bots and its plugins."""
     folder = OUTPUT / 'halflife'
@@ -213,11 +230,7 @@ def compile_dayofdefeat():
     """Day of Defeat's game library, its bots and its plugins."""
     folder = OUTPUT / 'dayofdefeat'
     compile_game(dayofdefeat.LIBRARY, folder)
-    bots = 'yapb' + TARGET.library
-    build(bots, yapb.sources(TARGET.flags), TARGET.flags + yapb.flags(platform.machine()),
-          TARGET.shared + yapb.link(platform.system()))
-    shutil.move(bots, folder / bots)
-    yapb.install(folder / 'yapb')
+    compile_yapb(yapb.DAYOFDEFEAT, folder)
     compile_for('DAYOFDEFEAT', SHARED_PLUGINS + DAYOFDEFEAT_ONLY, folder)
 
 
@@ -271,6 +284,7 @@ def main():
         compile_plugin(Path('amxx/plugins/cstrike/statsx.sma'))
         compile_plugin(Path('amxx/plugins/cstrike/csstats.sma'))
         OUTPUT.mkdir(parents=True, exist_ok=True)
+        compile_counterstrike()
         compile_halflife()
         compile_dayofdefeat()
         for source in sorted((HERE / 'plugins').glob('*.sma')):
@@ -358,8 +372,11 @@ def main():
         shutil.copy('hlsdk-portable/LICENSE', OUTPUT / 'licenses/hlsdk-portable.txt')
         shutil.copy('regamedll-dod/LICENSE', OUTPUT / 'licenses/regamedll-dod.txt')
         shutil.copy('jk_botti/jk_botti_license.txt', OUTPUT / 'licenses/jk_botti.txt')
+        shutil.copy('yapb-cs/UNLICENSE', OUTPUT / 'licenses/yapb.txt')
+        shutil.copy('mbedtls/LICENSE', OUTPUT / 'licenses/mbedtls.txt')
         shutil.copy('yapb/UNLICENSE', OUTPUT / 'licenses/yapb-dod.txt')
         for licence in ('GPL', 'MIT', 'SDK'):  # Its headers' own.
+            shutil.copy(f'yapb-cs/ext/linkage/LICENSE-{licence}.txt', OUTPUT / f'licenses/yapb-{licence}.txt')
             shutil.copy(f'yapb/ext/linkage/LICENSE-{licence}.txt', OUTPUT / f'licenses/yapb-dod-{licence}.txt')
         shutil.copy('yapb/ext/ystl/ext/printf/LICENSE', OUTPUT / 'licenses/yapb-dod-printf.txt')
         shutil.copy('yapb/maps/LICENSE', OUTPUT / 'licenses/yapb-dod-maps.txt')
@@ -369,7 +386,7 @@ def main():
         # A relative path: GNU tar on Windows reads the drive letter in an absolute one as a host name.
         run('tar', '-czf', os.path.relpath(OUTPUT / 'source/native-sources.tar.gz'),
             '--exclude=.git', '--exclude=war3ft/web', 'metamod-p', 'amxx', 'war3ft', 'zp/scripting', 'hlsdk-portable',
-            'regamedll-dod', 'jk_botti', 'yapb')
+            'regamedll-dod', 'jk_botti', 'yapb', 'yapb-cs', 'mbedtls')
 
 
 if __name__ == '__main__':

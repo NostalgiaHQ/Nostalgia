@@ -7,7 +7,7 @@ search: CS 1.6, Quake 3, Half-Life, DoD, ET and OpenArena server bots and rules
 
 ## Bots
 
-Counter-Strike's and Day of Defeat's bots are [YaPB](https://github.com/yapb/yapb), Quake III Arena's are the game's own, and Half-Life
+Counter-Strike's bots are [our version of YaPB](https://github.com/NostalgiaHQ/Nostalgia-yapb), Day of Defeat's are [YaPB](https://github.com/yapb/yapb), Quake III Arena's are the game's own, and Half-Life
 Deathmatch's are [jk_botti](https://github.com/Bots-United/jk_botti). They fill the server to the number you choose: with **Fill to 6** and 3
 people online, 3 bots play, and one leaves each time a person joins. One slot always stays free for the next person.
 An empty server has no bots: they come with the first person and leave with the last, unless **Play on an empty

@@ -4,12 +4,13 @@ import os from 'node:os'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
-import { botCvars, prepareBots, validateBots, yapbConfig } from '../src/games/cs16/bots.ts'
+import { botCvars, botsReady, prepareBots, validateBots, yapbConfig } from '../src/games/cs16/bots.ts'
 import { defaults } from '../src/main/config.ts'
 import { validate } from './cs16.ts'
 import { stdioLink } from '../src/main/console.ts'
 import { refreshConfig } from '../src/games/cs16/launch.ts'
 import { botPath } from '../src/main/runtime.ts'
+import { library, libraryNames, metamodPlatform } from '../src/games/goldsrc/libraries.ts'
 import { Server } from '../src/main/server.ts'
 import { notes } from '../src/games/cs16/run.ts'
 import { defaultBots } from '../src/games/cs16/options.ts'
@@ -151,6 +152,49 @@ test('without YaPB, bots must stay off', { skip: !botPath }, t => {
   const other = engine(t)
   fs.mkdirSync(path.join(other, 'cstrike/addons'))
   assert.throws(() => prepareBots(other, on(), true), /unmanaged/)
+})
+
+/** A bundle with our own bots, as native/build.py makes it. */
+function ownBundle(t: TestContext): string {
+  const bundle = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-own-bots-'))
+  t.after(() => fs.rmSync(bundle, { recursive: true, force: true }))
+  const folder = path.join(bundle, 'counterstrike')
+  fs.mkdirSync(path.join(folder, 'yapb/conf'), { recursive: true })
+  fs.writeFileSync(path.join(folder, library('yapb')), 'ours')
+  for (const file of ['difficulty.cfg', 'gamedef.cfg', 'weapon.cfg'])
+    fs.writeFileSync(path.join(folder, 'yapb/conf', file), 'our ' + file)
+  return bundle
+}
+
+test(
+  "our own bots play in place of the engine's, with the settings that belong to them",
+  { skip: !libraryNames() },
+  t => {
+    const root = engine(t)
+    const bundle = ownBundle(t)
+    const bots = `addons/yapb/bin/${library('yapb')}`
+    const read = (file: string) => fs.readFileSync(path.join(root, 'cstrike', file), 'utf8')
+    assert.deepEqual(prepareBots(root, on(), false, bundle), ['-dll', bots])
+    assert.equal(read(bots), 'ours')
+    assert.equal(read('addons/yapb/conf/difficulty.cfg'), 'our difficulty.cfg')
+    assert.match(read('addons/yapb/conf/yapb.cfg'), /^yb_quota 6$/m)
+    // With Metamod, and a newer build over the last one.
+    fs.writeFileSync(path.join(bundle, 'counterstrike', library('yapb')), 'newer')
+    fs.mkdirSync(path.join(root, 'cstrike/addons/metamod'))
+    assert.deepEqual(prepareBots(root, on(), true, bundle), [])
+    assert.equal(read(bots), 'newer')
+    assert.equal(read('addons/metamod/plugins.ini'), `${metamodPlatform()} ${bots}\n`)
+    // Without them the engine's play again, whose skill levels are other numbers.
+    if (!botPath) return
+    assert.deepEqual(prepareBots(root, on(), false, null), ['-dll', botPath])
+    assert.ok(!fs.existsSync(path.join(root, 'cstrike/addons/yapb/conf/difficulty.cfg')))
+  }
+)
+
+test('an engine without YaPB has bots where this build brings them', { skip: !libraryNames() }, t => {
+  const root = engine(t, false)
+  assert.equal(botsReady(root, null), false)
+  assert.equal(botsReady(root, ownBundle(t)), true)
 })
 
 test('bot changes reach a running server only when YaPB loaded with it', () => {

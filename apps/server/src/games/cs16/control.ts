@@ -6,8 +6,9 @@ import { adminControl } from '../goldsrc/admin-control.ts'
 import { advertControl } from '../goldsrc/advert-control.ts'
 import { advertSpots } from '../../main/advert.ts'
 import * as amxx from './amxx.ts'
+import { botsReady } from './bots.ts'
 import { extraMaps, PACK_FILES, runnable } from './map-pack.ts'
-import { botsInstalled, installBots } from '../../main/runtime.ts'
+import { installBots } from '../../main/runtime.ts'
 import { lockedPlugins } from '../goldsrc/plugin-settings.ts'
 import type { ControlHost, GameControl } from '../driver.ts'
 import { checkData, plan } from './launch.ts'
@@ -55,7 +56,7 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
       catalog: amxx.catalog,
       amxxAvailable: amxx.available(bundle),
       gamedataMismatch: amxx.gamedataMismatch(root, bundle),
-      botsInstalled: botsInstalled(root),
+      botsInstalled: botsReady(root, bundle),
       advertMaps: adverts.maps()
     }),
     ...lockedPlugins(host, amxx.required),
@@ -64,12 +65,12 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
       adverts.check(next)
       const plugins = pluginProblem(bundle, next)
       if (plugins) throw Error(plugins)
-      if (next.bots.enabled && !botsInstalled(root)) throw Error('Download YaPB to add bots.')
+      if (next.bots.enabled && !botsReady(root, bundle)) throw Error('Download YaPB to add bots.')
     },
     saved: () => adverts.pictures.clean(),
     state: admins.state,
     handlers: {
-      installBots: () => (botsInstalled(root) ? host.snapshot() : host.download(installBots)),
+      installBots: () => (botsReady(root, bundle) ? host.snapshot() : host.download(installBots)),
       ...admins.handlers,
       ...adverts.handlers
     }

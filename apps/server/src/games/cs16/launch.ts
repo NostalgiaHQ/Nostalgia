@@ -6,12 +6,12 @@ import type { AdvertStore } from '../../main/advert-store.ts'
 import { prepare, writeAmxxConfig } from './amxx.ts'
 import { isFile } from '../goldsrc/game-folder.ts'
 import { prepareLocalAdmin } from '../goldsrc/local-host.ts'
-import { prepareBots, writeBotConfig } from './bots.ts'
+import { botsPrepared, botsReady, prepareBots, writeBotConfig } from './bots.ts'
 import { validate } from './config.ts'
 import { gameFiles } from './game-folder.ts'
 import { extraMaps, installGraphs, packMap, placePack, removePack, runnable } from './map-pack.ts'
 import { ruleCvars } from './rules.ts'
-import { build, botsInstalled, installed } from '../../main/runtime.ts'
+import { build, installed } from '../../main/runtime.ts'
 import { commonConfig, engineProcess, serverArgs, writeJoinPassword } from '../goldsrc/launch.ts'
 import { inPack, mapsFor } from './maps.ts'
 import { modeOf } from './modes.ts'
@@ -45,7 +45,7 @@ export function writeConfig(
 export function refreshConfig(root: string, settings: Settings): void {
   writeConfig(root, settings)
   if (settings.amxx.enabled) writeAmxxConfig(root, settings.rules, settings.amxx, settings.localAdmin)
-  if (botsInstalled(root)) writeBotConfig(root, settings.bots)
+  if (botsPrepared(root)) writeBotConfig(root, settings.bots)
 }
 
 export function checkMaps({ folder, map, rotate, pool }: Settings, pack: string | null = null): void {
@@ -81,9 +81,10 @@ export function plan(
     settings.localAdmin
   )
   prepareLocalAdmin(root, 'cstrike', metamod.length > 0 && settings.localAdmin)
-  const bots = prepareBots(root, settings, metamod.length > 0)
+  const bots = prepareBots(root, settings, metamod.length > 0, bundle)
   // YaPB looks for a map's graph in its own folder before its database, which an offline server can't reach.
-  if (botsInstalled(root)) installGraphs(root, pack)
+  const ready = botsReady(root, bundle)
+  if (ready) installGraphs(root, pack)
   placePack(root, pack)
   const args = [...metamod, ...bots, ...serverArgs(settings, 'cstrike')]
   const { file, env, console } = engineProcess(root)
@@ -93,5 +94,5 @@ export function plan(
   if (symbols && fs.existsSync(symbols)) {
     env._NT_SYMBOL_PATH = [symbols, env._NT_SYMBOL_PATH].filter(Boolean).join(';')
   }
-  return { file, args, options: { cwd: root, env }, bots: botsInstalled(root), console }
+  return { file, args, options: { cwd: root, env }, bots: ready, console }
 }
