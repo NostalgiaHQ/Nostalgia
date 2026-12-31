@@ -7,7 +7,8 @@
 <link rel="icon" href="../apps/site/public/favicon.svg">
 <!-- The fighting HUD the owner chose for Enemy Territory on 31 December 2026: Corners, in brass (see hud.js). Earlier looks covered too much
      (A to C), showed too little (D to I) or were not picked (K to N). The match, the signs and the map are in enemy-territory/kit.js, the
-     faces in faces.js, the HUD in hud.js and hud.css, the page itself in shell.js and shell.css. The pictures of the game in
+     faces in faces.js, the HUD in hud.js and hud.css, the live map in radar.js, the page
+     itself in shell.js and shell.css. The pictures of the game in
      enemy-territory/local/ are not in git; without them the stage shows plain colours. #play-sand-1440-3 opens a view (moment, place,
      width, friends), &bare shows the stage alone, #signs every sign, #plan the map. -->
 <link rel="stylesheet" href="enemy-territory/shell.css">
@@ -26,6 +27,16 @@
     <div class="set" role="group" aria-label="Fireteam" id="pick-mates"></div>
   </nav>
   <div class="frame" id="frame"><div class="stage" id="stage"></div></div>
+  <section class="radar" id="radar" hidden aria-label="The map, live">
+    <div class="quiet" id="radar-large"></div>
+    <div>
+      <p id="radar-say" aria-live="off"></p>
+      <label>Turn around <input type="range" id="radar-turn" min="0" max="360" step="1"></label>
+      <label>Distance to the wall <input type="range" id="radar-away" min="8" max="105" step="1"></label>
+      <label class="tick"><input type="checkbox" id="radar-metres"> Metres beside the sign</label>
+      <button type="button" id="radar-play">Play</button>
+    </div>
+  </section>
   <p class="hint">Keys: <kbd>←</kbd> <kbd>→</kbd> the moment.</p>
 </main>
 <div id="sheet" hidden></div>
@@ -33,5 +44,6 @@
 <script src="enemy-territory/faces.js"></script>
 <script src="enemy-territory/hud.js"></script>
 <script src="enemy-territory/shell.js"></script>
+<script src="enemy-territory/radar.js"></script>
 </body>
 </html>

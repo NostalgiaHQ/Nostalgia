@@ -12,6 +12,8 @@
     play: { hp: 84, stamina: 62, charge: 45, clip: 22, spare: 60, away: 18, left: 1303, wave: [12, 19], at: you.at, heading: you.heading, fight: true },
     walk: { hp: 110, stamina: 100, charge: 100, clip: 30, spare: 60, away: 63, left: 1391, wave: [21, 28], at: [63, 76], heading: 82, looks: true },
     act: { hp: 84, stamina: 100, charge: 100, clip: 30, spare: 38, away: 0, left: 1284, wave: [23, 30], at: [122, 80], heading: 90, wall: true },
+    // The wall is far: the page turns you around and walks you to it (radar.js).
+    far: { hp: 110, stamina: 100, charge: 100, clip: 30, spare: 60, away: 90, left: 1391, wave: [21, 28], at: [36, 89], heading: 200, far: true },
     wounded: { hp: 0, stamina: 0, charge: 45, clip: 22, spare: 60, away: 18, left: 1303, wave: [12, 19], at: you.at, heading: you.heading, down: true },
   };
   // Where the wall stands in each picture, from the middle of 1440 x 900.
@@ -24,7 +26,8 @@
     { name: "Lindqvist", cls: "fieldops", health: 78, gun: "thompson" },
     { name: "Novak", cls: "engineer", health: 110, gun: "garand" },
   ];
-  const SKILLS = [["battlesense", 1], ["engineering", 1], ["lightweapons", 2]];
+  const PIN = 0.79; // how far out a far objective's sign waits, of the map's radius
+  const SKILLS = [["engineering", 1], ["battlesense", 1], ["lightweapons", 2]]; // the class's own first, as in the original
 
   const box = (html, cls) => `<div class="p ${cls}" data-c>${html}</div>`;
   const bar = (part, cls = "") => `<i class="bar ${cls}" style="--v:${Math.round(part * 100)}%"><b></b></i>`;
@@ -51,29 +54,53 @@
         `<svg class="ring" viewBox="0 0 60 60" width="60" height="60"><circle class="edge" cx="30" cy="30" r="26"/><circle class="track" cx="30" cy="30" r="26"/><circle class="on" cx="30" cy="30" r="26" pathLength="100" stroke-dasharray="${Math.round((m.health / 110) * 100)} 100"/></svg>` +
         `${m.wounded ? `<i class="help">${icon("medic", 26)}</i>` : ""}<i class="job">${icon(m.cls, 13)}</i></span><b>${m.name}</b>` +
         `<span class="more"><em>${m.wounded ? "down" : m.health}</em>${gun(10, m.gun)}</span></div>`).join("")}</div>`,
-    map(s, { zoom, ratio = 1, rim = "circle", px = 13 }) {
-      // Objectives beyond the map wait just inside its rim, clear of the compass letters on it.
-      const inside = (at) => {
+    // The round map, you in the middle, your heading up. What lies beyond it is told at its edge, at any distance: an objective's sign waits
+    // inside the ring and its point goes through the ring towards the place; a friend of the fireteam out there is a blue dot on the ring.
+    map(s, { zoom = 2.9, px = 13, metres = false } = {}) {
+      const radius = 120 / zoom; // metres
+      const look = (at) => {
         const [x, y] = [at[0] - s.at[0], at[1] - s.at[1]];
-        const a = (-s.heading * Math.PI) / 180;
-        const [u, v] = [(x * Math.cos(a) - y * Math.sin(a)) / (120 / zoom), (x * Math.sin(a) + y * Math.cos(a)) / (120 / zoom / ratio)];
-        const k = (rim === "circle" ? Math.hypot(u, v) : Math.max(Math.abs(u), Math.abs(v))) / 0.8;
-        return k > 1 ? [s.at[0] + x / k, s.at[1] + y / k] : at;
+        const away = Math.hypot(x, y);
+        const turn = (((Math.atan2(x, -y) * 180) / Math.PI - s.heading + 540) % 360) - 180; // from straight ahead, right is plus
+        return { away, turn, out: away > radius, pinned: away > PIN * radius };
       };
+      const at = (o, l) => (l.pinned ? [s.at[0] + ((o.at[0] - s.at[0]) * PIN * radius) / l.away, s.at[1] + ((o.at[1] - s.at[1]) * PIN * radius) / l.away] : o.at);
+
+      // The job first, then the others by distance. Two signs that would lie on each other are in one direction: the first tells it for both.
+      const goals = M.objectives
+        .filter((o) => (o === goal ? !s.wall : ["north", "south", "post"].includes(o.id)))
+        .map((o) => ({ o, l: look(o.at), main: o === goal }))
+        .sort((a, b) => b.main - a.main || a.l.away - b.l.away);
+      const apart = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+      const kept = [];
+      for (const g of goals) {
+        g.sign = !g.l.pinned || !kept.some((k) => k.l.pinned && apart(k.l.turn, g.l.turn) < 19);
+        if (g.sign) kept.push(g);
+      }
+      const friends = M.players.filter((p) => !p.you && p.team === "allies").map((p) => ({ p, l: look(p.at) }));
       const marks = [
-        ...M.objectives.filter((o) => ["north", "south", "post"].includes(o.id)).map((o) => ({ at: inside(o.at), cls: "later", html: `<span>${icon(o.sign, px - 1)}</span>` })),
-        ...M.players.filter((p) => !p.you && p.team === "allies").map((p) => ({ at: p.at, cls: "ally", html: p.wounded ? icon("medic", 13) : "<s></s>" })),
-        ...(s.wall ? [] : [{ at: inside(goal.at), cls: "aim", html: `<span>${icon("wall", px)}</span>` }]),
-        ...(s.fight ? M.players.filter((p) => p.seen).map((p) => ({ at: p.at, cls: "foe", html: "<s></s>" })) : []),
+        ...friends.filter((f) => !f.l.out).map(({ p }) => ({ at: p.at, cls: "ally", html: p.wounded ? icon("medic", 13) : "<s></s>" })),
+        ...goals.filter((g) => g.sign).reverse().map((g) => ({ at: at(g.o, g.l), cls: g.main ? "aim" : "later", html: `<span>${icon(g.o.sign, g.main ? px : px - 1)}</span>` })),
+        ...(s.fight ? M.players.filter((p) => p.seen && !look(p.at).out).map((p) => ({ at: p.at, cls: "foe", html: "<s></s>" })) : []),
         { at: s.at, turn: s.heading, sign: "me", px: px + 3, cls: "me" },
       ];
-      const letters = ["N", "E", "S", "W"].map((c, i) => {
-        const deg = ((i * 90 - s.heading + 540) % 360) - 180;
-        const [x, y] = [Math.sin((deg * Math.PI) / 180), -Math.cos((deg * Math.PI) / 180)];
-        const k = rim === "circle" ? 1 : 1 / Math.max(Math.abs(x), Math.abs(y));
-        return `<u class="${c === "N" ? "north" : ""}" style="left:${(50 + 50 * k * x).toFixed(1)}%;top:${(50 + 50 * k * y).toFixed(1)}%">${c}</u>`;
+
+      const point = (cls, l) => `<i class="${cls}" style="rotate:${l.turn.toFixed(1)}deg;opacity:${Math.min(1, (l.away / radius - 1) / 0.06).toFixed(2)}"><svg viewBox="0 0 20 20" width="20" height="20">${cls === "friend" ? '<circle cx="10" cy="10" r="8"/>' : '<path d="M10 1 18.5 18h-17z"/>'}</svg></i>`;
+      const beyond = goals.filter((g) => g.sign && g.l.out);
+      const told = beyond.map((g) => g.l.turn);
+      const points = [
+        ...friends.filter((f) => f.p.fireteam && f.l.out && !told.some((t) => apart(t, f.l.turn) < 11)).map((f) => point("friend", f.l)),
+        ...beyond.reverse().map((g) => point(g.main ? "aim" : "later", g.l)),
+      ];
+      const letters = ["N", "E", "S", "W"].map((c, n) => {
+        const turn = n * 90 - s.heading;
+        const [x, y] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)];
+        const hidden = told.some((t) => apart(t, turn) < 15); // a point goes before a letter
+        return `<u class="${c === "N" ? "north" : ""} ${hidden ? "is-off" : ""}" style="left:${(50 + 50 * x).toFixed(1)}%;top:${(50 + 50 * y).toFixed(1)}%">${c}</u>`;
       });
-      return `<div class="map ${rim}" data-c>${plan({ at: s.at, turn: s.heading, zoom, ratio, rim, marks })}<div class="winds">${letters.join("")}</div></div>`;
+      const main = goals.find((g) => g.main);
+      const far = metres && main?.l.out ? `<b class="metres" style="left:${(50 + 21 * Math.sin((main.l.turn * Math.PI) / 180)).toFixed(1)}%;top:${(50 - 21 * Math.cos((main.l.turn * Math.PI) / 180)).toFixed(1)}%">${Math.round(main.l.away)} m</b>` : "";
+      return `<div class="map circle" data-c>${plan({ at: s.at, turn: s.heading, zoom, ratio: 1, rim: "circle", marks })}<div class="winds">${letters.join("")}</div><div class="points">${points.join("")}</div>${far}</div>`;
     },
   };
 
@@ -101,10 +128,13 @@
     const you = (body) => `<div class="you ${s.down ? "is-away" : ""}" ${s.down ? "" : "data-c"}>${body}</div>`;
     const left = `<div class="p left">${P.talk(s)}${P.fireteam(size.mates)}${you(`${bar(s.hp / M.you.healthMax, `tall ${low(s)}`)}${bar(s.stamina / 100, "tall thin")}<div>${P.who(20)}<strong>${s.hp}</strong></div>${P.skills(16)}`)}</div>`;
     const right = s.down ? "" : box(`<div>${gun(25)}<span class="line">${P.grenades()}${P.ammo(s)}</span></div>${P.charge(s, 20, "tall")}`, "gun");
-    const corner = `<div class="p corner">${P.map(s, { zoom: 2.9 })}</div>${box(P.times(s), "top")}`;
+    const corner = `<div class="p corner">${P.map(s)}</div>${box(P.times(s), "top")}`;
     return (
-      `<div class="shade"></div>${s.down ? '<div class="hurt"></div>' : s.wall ? step() : cross() + inWorld(s, size)}` +
+      `<div class="shade"></div>${s.down ? '<div class="hurt"></div>' : s.wall ? step() : cross() + (s.far ? "" : inWorld(s, size))}` +
       `${left}${right}${corner}${s.fight ? feed() + gain() : ""}${s.looks ? friend() : ""}${s.down ? down() : ""}`
     );
   };
+
+  /** The map alone, for the page's live view. */
+  window.radarMap = (at, heading, metres) => P.map({ ...STATE.far, at, heading }, { metres });
 }

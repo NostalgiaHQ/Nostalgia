@@ -109,6 +109,16 @@
   .quiet .map .kit-plan { border-radius: inherit; }
   .quiet .map.circle { border-radius: 50%; }
   .quiet .winds u { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: rgb(var(--deep)); color: var(--ink); text-decoration: none; text-shadow: none; font: 700 11px/1 var(--type); }
+  .quiet .winds .is-off { opacity: 0; }
+  .quiet .points { position: absolute; inset: 0; pointer-events: none; }
+  .quiet .points i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .quiet .points svg { position: absolute; left: -10px; top: -87px; overflow: visible; }
+  .quiet .points :is(path, circle) { fill: var(--accent); stroke: rgb(var(--deep)); stroke-width: 2.5; paint-order: stroke; stroke-linejoin: round; }
+  .quiet .points .later svg { left: -6px; top: -82px; width: 12px; height: 12px; }
+  .quiet .points .later path { fill: var(--ink); stroke-width: 3.5; }
+  .quiet .points .friend svg { left: -5px; top: -79px; width: 10px; height: 10px; }
+  .quiet .points .friend circle { fill: var(--ally); stroke-width: 6; }
+  .quiet .metres { position: absolute; translate: -50% -50%; color: var(--accent); font: 600 13px/1 var(--figures); white-space: nowrap; text-shadow: 0 0 2px rgb(var(--deep)), 0 0 3px rgb(var(--deep)), 0 0 5px rgb(var(--deep)); }
   .quiet .winds .north { background: var(--ink); color: rgb(var(--deep)); }
   .quiet .kit-mark.later span { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 4px; background: rgb(var(--deep) / 88%); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent); }
   .quiet .kit-mark.later .kit-icon { filter: none; }

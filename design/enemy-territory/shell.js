@@ -2,7 +2,7 @@
 "use strict";
 
 const VIEW = {
-  moment: [["play", "Fighting"], ["walk", "Walking"], ["act", "At the wall"], ["wounded", "Wounded"]],
+  moment: [["play", "Fighting"], ["walk", "Walking"], ["far", "Far goal"], ["act", "At the wall"], ["wounded", "Wounded"]],
   bg: [["sand", "Sand"], ["snow", "Snow"], ["dark", "Dark"]],
   size: [["1440", "1440 × 900"], ["1024", "1024 × 640"], ["844", "Phone"]],
   mates: [["3", "3 friends"], ["5", "5 friends"]],
@@ -39,6 +39,7 @@ function readHash() {
     bg: has(VIEW.bg, bg),
     size: has(VIEW.size, size),
     mates: has(VIEW.mates, mates),
+    t: flags.some((f) => f.startsWith("t=")) ? Number(flags.find((f) => f.startsWith("t=")).slice(2)) : null, // stops the live map
     bare: flags.includes("bare"),
     plain: flags.includes("plain"),
     men: flags.includes("16") ? 16 : 8,
@@ -164,17 +165,18 @@ function show() {
   }
   draw(v);
   if (!v.bare) pickers(v);
+  radarView(v);
   fit();
 }
 
 addEventListener("hashchange", show);
 addEventListener("resize", fit);
 addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input")) return;
   const v = readHash();
   if (v.sheet) return;
   const moments = VIEW.moment.map(([k]) => k);
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (step) location.hash = hashOf({ ...v, moment: moments[(moments.indexOf(v.moment) + step + moments.length) % moments.length] });
 });
-show();
+addEventListener("DOMContentLoaded", show);
