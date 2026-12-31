@@ -1,4 +1,4 @@
-// The three games' sites, built together to static files: a folder each (/cstrike/, /quake/, /halflife/), which the
+// The games' sites, built together to static files: a folder each (/cstrike/, /quake/, /halflife/, /dayofdefeat/), which the
 // Worker (src/worker.ts) serves as the front page of that game's domain.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";

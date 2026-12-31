@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
-  "description": "The three games' own sites: each lists its game's servers from the main site and opens them in the browser.",
+  "description": "The games' own sites: each lists its game's servers from the main site and opens them in the browser.",
   "scripts": {
     "dev": "npm run build && wrangler dev --host localhost",
     "build": "astro build",
