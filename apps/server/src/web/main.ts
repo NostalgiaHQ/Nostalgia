@@ -1,7 +1,7 @@
 // The Docker image's entry: Nostalgia Server's servers (main/fleet.ts) and its web server. Bundled to dist-web/web.cjs,
 // next to the pages in dist-web/web/ and, when the image has them, the play pages in dist-web/play/ (apps/play). Quake III
-// Arena's and Enemy Territory's are folders of their own there, quake3/ and et/: the play/ of such a server serves its
-// page's files and what the page asks for (games/<game>/play.ts).
+// Arena's, OpenArena's and Enemy Territory's are folders of their own there, quake3/, openarena/ and et/: the play/ of such
+// a server serves its page's files and what the page asks for (games/<game>/play.ts).
 //   NOSTALGIA_DATA      the data volume: settings, the engine folders and each game's own files (default /data)
 //   NOSTALGIA_ENGINE    the engine the image was built with (default /opt/nostalgia-game-server/engine-v1)
 //   NOSTALGIA_AMXX      the AMX Mod X bundle (default /opt/nostalgia-game-server/<bundle name>)
@@ -27,6 +27,7 @@ import { hasGameData } from '../games/cs16/game-folder.ts'
 import type { GameId } from '../shared/games.ts'
 import { PACK_FILES, PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
 import { createEtPlay, playServer as etPlayServer } from '../games/et/play.ts'
+import { createOpenArenaPlay, playServer as openArenaPlayServer } from '../games/openarena/play.ts'
 import { createQuake3Play, playServer as quake3PlayServer } from '../games/quake3/play.ts'
 import { editionPlayed } from '../games/quake3/run.ts'
 import { volumeFolder } from '../main/game-folders.ts'
@@ -155,7 +156,23 @@ function etPlay(id: number, controller: Controller): PlayHost {
   })
 }
 
-/** How each game's play page is made. OpenArena has none. */
+/** OpenArena's play page: its own page, where the image has it, the server, and the packs a player's game needs. */
+function openArenaPlay(id: number, controller: Controller): PlayHost {
+  return createOpenArenaPlay({
+    page: path.join(__dirname, 'play', 'openarena'),
+    where: () => {
+      const { game, folder } = controller.settings()
+      // A server that changed its game has no players of this one left to send files to.
+      return { folder: game === 'openarena' ? folder : '', root: serverPaths(data, id).root }
+    },
+    running: () => {
+      const snapshot = controller.snapshot()
+      return snapshot.game === 'openarena' ? openArenaPlayServer(snapshot) : null
+    }
+  })
+}
+
+/** How each game's play page is made. */
 const PLAY: Readonly<
   Record<GameId, (id: number, controller: Controller, pack: string | null) => PlayHost | undefined>
 > = {
@@ -164,7 +181,7 @@ const PLAY: Readonly<
   hldm: goldSrcPlay,
   dod: goldSrcPlay,
   et: etPlay,
-  openarena: () => undefined
+  openarena: openArenaPlay
 }
 
 function play(id: number): PlayHost | undefined {
