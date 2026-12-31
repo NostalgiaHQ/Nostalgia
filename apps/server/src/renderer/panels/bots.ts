@@ -16,6 +16,7 @@ import {
   stepper,
   toggleSwitch
 } from '../controls.ts'
+import { botLimit as openArenaBotLimit } from '../../games/openarena/bots.ts'
 import { botLimit } from '../../games/quake3/bots.ts'
 import { $, element } from '../dom.ts'
 import { botSentence, botsBlocked, bundledBotsBlocked, slotCells, whenLabel } from '../settings-view.ts'
@@ -24,7 +25,13 @@ import { isActive } from '../view.ts'
 
 /** The bots being edited, saved values with the host's unsaved changes on top, and the slots the form holds. */
 export type Draft = { bots: BotSettings | Bots; slots: number }
-type Data = GameData<'cs16'> | GameData<'quake3'> | GameData<'hldm'> | GameData<'dod'> | GameData<'et'>
+type Data =
+  | GameData<'cs16'>
+  | GameData<'quake3'>
+  | GameData<'hldm'>
+  | GameData<'dod'>
+  | GameData<'et'>
+  | GameData<'openarena'>
 /** `most` is the most players bots fill this server to. */
 type View = { data: Data; draft: Draft; most: number; running: boolean; blocked: string | undefined }
 
@@ -38,8 +45,8 @@ function add(row: Row, update: (view: View) => void, className?: string): void {
 }
 
 /**
- * Quake III Arena's bots are in the game's own files and Enemy Territory's in its engine's library, so nothing keeps them
- * from a server that can start.
+ * Quake III Arena's and OpenArena's bots are in the games' own files and Enemy Territory's in its engine's library, so
+ * nothing keeps them from a server that can start.
  */
 function blockedReason(data: Data): string | undefined {
   if (data.game === 'cs16') return botsBlocked(data)
@@ -53,11 +60,19 @@ const PROGRAMS: Readonly<Record<Data['game'], string>> = {
   quake3: 'The game’s own',
   hldm: 'jk_botti',
   dod: 'YaPB',
-  et: 'Nostalgia’s own'
+  et: 'Nostalgia’s own',
+  openarena: 'The game’s own'
 }
 
-const mostFor = ({ game, settings }: Data, slots: number): number =>
-  game === 'quake3' && settings.game === 'quake3' ? botLimit(settings.mode, slots) : fillLimit(slots)
+function mostFor({ settings }: Data, slots: number): number {
+  if (settings.game === 'quake3') return botLimit(settings.mode, slots)
+  if (settings.game === 'openarena') return openArenaBotLimit(settings.mode, slots)
+  return fillLimit(slots)
+}
+
+const isDuel = ({ settings }: Data): boolean =>
+  (settings.game === 'quake3' && settings.mode === 'q3duel') ||
+  (settings.game === 'openarena' && settings.mode === 'oaduel')
 
 export function init(change: (patch: Partial<Bots>) => void): void {
   const tag = (key: keyof Bots, { running }: View) => whenLabel(botApplies[key], running)
@@ -86,8 +101,7 @@ export function init(change: (patch: Partial<Bots>) => void): void {
       { min: fill <= 1, max: fill >= most },
       !!view.blocked
     )
-    const duel = view.data.settings.game === 'quake3' && view.data.settings.mode === 'q3duel'
-    const hint = duel
+    const hint = isDuel(view.data)
       ? 'Tournament is one on one: with two, bots play each other until someone joins.'
       : 'Bots make up the rest and leave as people join.'
     setRow(fillRow, tag('fill', view), hint)
