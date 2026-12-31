@@ -14,6 +14,7 @@ import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
 import { listPacks, loadPacks, openPackStore } from "@/lib/shared/packs";
 import { openSession } from "@/lib/quake3/session";
+import { loadServer } from "@/lib/quake3/server";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
 import { ART } from "../../../play/src/quake3/art";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
@@ -21,28 +22,11 @@ import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
 import { brandOf } from "../costume/brand";
 import { costumeOf, titleOf, wear } from "../costume/costume";
 import { exitTo, inviteLink, isLocal } from "../place";
-import { hostGet, loadPlace, type Quake3Place, quake3Place } from "./join";
+import { type DirectPlace, directPlace, hostGet, loadPlace } from "../direct/join";
+import { pageStorage, tabStorage } from "../../../play/src/page/storage";
 
 /** How long the server has to list its packs before the page opens. It reads each once, the largest for a second. */
 const LIST_MS = 15_000;
-
-/** The page's storage, or null where the browser refuses it (some private windows throw on access). */
-function pageStorage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-/** This tab's own storage, likewise. */
-function tabStorage(): Storage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
 
 const site = costumeOf(location.search, ["quake3"]);
 wear(site, document.documentElement);
@@ -50,10 +34,10 @@ const exit = exitTo(site);
 const root = createRoot(document.getElementById("root")!);
 const offline = (message: string) => root.render(<Quake3Offline message={message} exit={exit} />);
 
-async function show(place: Quake3Place): Promise<void> {
+async function show(place: DirectPlace<"quake3">): Promise<void> {
   const host = hostConnection(place);
   window.addEventListener("pagehide", () => host.close());
-  const load = await loadPlace(host.get, place);
+  const load = await loadPlace(loadServer, host.get, place);
   if (load.kind === "offline") return offline(load.message);
   const { server } = load;
   const mode = quake3.modes.find(({ id }) => id === server.mode);
@@ -95,7 +79,7 @@ async function show(place: Quake3Place): Promise<void> {
         })
       }
       look={async () => {
-        const now = await loadPlace(host.get, place);
+        const now = await loadPlace(loadServer, host.get, place);
         return now.kind === "ready" ? { map: now.server.map, players: now.server.players } : null;
       }}
       invite={inviteLink(location.origin + location.pathname, place.address, site)}
@@ -109,7 +93,7 @@ if (typeof WebTransport === "undefined")
   offline("Web play needs a browser with WebTransport support. Update your browser, then try again.");
 else {
   const get = (url: string, init: RequestInit) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
-  const place = await quake3Place(location.search, get, isLocal(location.hostname)).catch(() => undefined);
+  const place = await directPlace("quake3", location.search, get, isLocal(location.hostname)).catch(() => undefined);
   if (place) await show(place);
   else offline("This server isn't listed for web play right now. Choose another server.");
 }

@@ -5,7 +5,8 @@
 //   build/         for each game (cstrike/, valve/) the engine's modules and the packs that ship with them, laid out as the content protocol's engine/
 //                  and files/: the page's script runs that engine, so they come from this build (apps/web content/plan
 //                  Builds). The map pictures are the site's own /maps/.
-// and Quake III Arena's is quake3/, with nothing of the other's (src/quake3):
+// and Quake III Arena's is quake3/, with nothing of the other's (src/quake3, and src/direct for a page that connects by
+// itself):
 //   index.html, play.js/.css, the browser build of ioquake3 with its licence, and the pictures of its modes (art/)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -44,13 +45,13 @@ const bundle = (page: Page, folder: string, define: Record<string, string> = {})
   plugins: [scss, plainLinks],
   logLevel: "warning",
 });
-const html = (page: Page) => pageHtml(readFileSync(join(app, "src", page, "index.html"), "utf8"));
+const html = (folder: "page" | "direct") => pageHtml(readFileSync(join(app, "src", folder, "index.html"), "utf8"));
 
 const builds = await publishBuildFiles(join(target, "build"));
 await Promise.all([
   build(bundle("page", target, { NOSTALGIA_BUILDS: JSON.stringify(builds) })),
   build(bundle("quake3", quake3)),
-  copyQuake3Page(repo, quake3, html("quake3")),
+  copyQuake3Page(repo, quake3, html("direct")),
 ]);
 writeFileSync(join(target, "index.html"), html("page"));
 console.log(`play pages built in ${target}`);

@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { inviteLink } from "../place";
-import { hostGet, loadPlace, quake3Place } from "./join";
+import { loadServer } from "@/lib/quake3/server";
+import { directPlace, hostGet, loadPlace } from "./join";
 
 const address = "85.12.34.56:27960";
 const pins = ["a".repeat(64), "b".repeat(64)];
@@ -29,29 +30,32 @@ const search = (server = address) =>
 
 it("finds an invite's server on the list of every game, and asks its host over the direct connection", async () => {
   const get = list({ ...entry, address: "85.12.34.56:27015", game: "cs16", mode: "zombie", edition: undefined }, entry);
-  const place = await quake3Place(search(), get);
+  const place = await directPlace("quake3", search(), get);
   expect(get).toHaveBeenCalledWith("/api/servers?games=all", expect.anything());
   expect(place).toMatchObject({ address, fingerprints: pins, base: "https://85.12.34.56:27023/servers/27960/" });
 
   const host = vi.fn(async () => Response.json(live));
-  expect(await loadPlace(host, place!)).toMatchObject({ kind: "ready", server: { mode: "q3tdm", players: 3 } });
+  expect(await loadPlace(loadServer, host, place!)).toMatchObject({
+    kind: "ready",
+    server: { mode: "q3tdm", players: 3 },
+  });
   expect(host).toHaveBeenCalledWith(`${place!.base}server.json`, expect.anything());
   await hostGet(host, place!)("files/pak0.pk3?v=1&at=0");
   expect(host).toHaveBeenLastCalledWith(`${place!.base}files/pak0.pk3?v=1&at=0`, expect.anything());
 });
 
 it("takes no other game's server, none the list doesn't have, and none without web play", async () => {
-  expect(await quake3Place(search(), list({ ...entry, game: "cs16", mode: "classic" }))).toBeUndefined();
-  expect(await quake3Place(search("1.2.3.4:27960"), list(entry))).toBeUndefined();
-  expect(await quake3Place(search("evil.test:27960"), list(entry))).toBeUndefined();
-  expect(await quake3Place(search(), list({ ...entry, fingerprints: undefined }))).toBeUndefined();
-  expect(await quake3Place(search(), async () => new Response(null, { status: 500 }))).toBeUndefined();
+  expect(await directPlace("quake3", search(), list({ ...entry, game: "cs16", mode: "classic" }))).toBeUndefined();
+  expect(await directPlace("quake3", search("1.2.3.4:27960"), list(entry))).toBeUndefined();
+  expect(await directPlace("quake3", search("evil.test:27960"), list(entry))).toBeUndefined();
+  expect(await directPlace("quake3", search(), list({ ...entry, fingerprints: undefined }))).toBeUndefined();
+  expect(await directPlace("quake3", search(), async () => new Response(null, { status: 500 }))).toBeUndefined();
 });
 
 it("tells a player, not a host, why a server can't be joined", async () => {
   const place = { base: "https://85.12.34.56:27023/servers/27960/", port: 27960 };
   const offline = async (get: () => Promise<Response>) => {
-    const load = await loadPlace(get, place);
+    const load = await loadPlace(loadServer, get, place);
     return load.kind === "offline" ? load.message : load.kind;
   };
   expect(await offline(() => Promise.reject(Error()))).toMatch(/didn't answer\. Try again/);
