@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LISTED_GAMES } from "./listedGames.ts";
 import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes.ts";
 
 // The server registry at the site: a public Nostalgia Server registers when it comes online and unregisters when it
@@ -29,8 +30,8 @@ export const Nonce = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 /** Add to REGISTRY_PATH for every game's servers. Without it the list has Counter-Strike's only (see ServerList). */
 export const ALL_GAMES_QUERY = "?games=all";
 
-/** The games a listed server can run, by the ids its status reply names them with. An id is never renamed or reused. */
-export const LISTED_GAMES = ["cs16", "quake3", "hldm", "dod"] as const;
+/** A game on the site's list. */
+export { LISTED_GAMES };
 export const ListedGame = z.enum(LISTED_GAMES);
 export type ListedGame = z.infer<typeof ListedGame>;
 

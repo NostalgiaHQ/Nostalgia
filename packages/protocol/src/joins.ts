@@ -1,7 +1,7 @@
 // How each game on the site's list is joined. The site, its play pages and the desktop client all ask here, so a new game
-// says once which way it goes, and the type check fails until it does. No dependencies, so the site's pages can read this
-// file alone.
-import type { ListedGame } from "./registry.ts";
+// says once which way it goes, and the type check fails until it does. No dependencies, so the site's pages and
+// Nostalgia Server can read this file alone.
+import type { ListedGame } from "./listedGames.ts";
 
 type Join = {
   /** The folder of the page that plays it, in the site's /play/. The games the Xash3D engine runs share /play/ itself. */
