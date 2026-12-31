@@ -52,7 +52,10 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   etobj: { src: etobj, alt: "Tents, trucks and a radio mast of a field headquarters in the desert at nightfall" },
   oaffa: { src: oaffa, alt: "A penguin on a rock firing a rocket launcher across a sunny ruined arena" },
   oaduel: { src: oaduel, alt: "A lizard and a woman in armour aiming at each other across a jungle pool" },
-  oatdm: { src: oatdm, alt: "A winged gargoyle leading the red team over a bridge above molten metal, against the blue" },
+  oatdm: {
+    src: oatdm,
+    alt: "A winged gargoyle leading the red team over a bridge above molten metal, against the blue",
+  },
   oactf: { src: oactf, alt: "A merman carrying a red flag down flooded steps while both teams shoot" },
   oaelim: { src: oaelim, alt: "A hooded figure on a rooftop at night, with three soldiers coming along the ridge" },
 };

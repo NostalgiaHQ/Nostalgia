@@ -11,24 +11,11 @@ import type {
   ListedOpenArenaMode,
   ListedQuake3Mode,
 } from "@nostalgia/protocol";
-import {
-  DOD_MODES,
-  ET_MODES,
-  GAME_MODES,
-  HLDM_MODES,
-  OPENARENA_MODES,
-  QUAKE3_MODES,
-} from "@nostalgia/protocol/modes";
+import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, OPENARENA_MODES, QUAKE3_MODES } from "@nostalgia/protocol/modes";
 
 type Server = ListedGameServer;
 /** A mode of any game on the list. */
-type ListedMode =
-  | Cs16Mode
-  | ListedQuake3Mode
-  | ListedHldmMode
-  | ListedDodMode
-  | ListedEtMode
-  | ListedOpenArenaMode;
+type ListedMode = Cs16Mode | ListedQuake3Mode | ListedHldmMode | ListedDodMode | ListedEtMode | ListedOpenArenaMode;
 
 /**
  * The games in the page's order. `mark` is the tag beside a game's name, `anchor` where its block is on the page, and

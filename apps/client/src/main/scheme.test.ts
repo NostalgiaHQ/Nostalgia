@@ -62,7 +62,8 @@ describe("app://nostalgia", () => {
   });
 
   it("lets only a page that connects by itself reach a host, and only those got ready for it", async () => {
-    for (const page of ["index.html", "game.html", "quake3.html", "et.html", "openarena.html"]) writeFileSync(join(ui, page), "");
+    for (const page of ["index.html", "game.html", "quake3.html", "et.html", "openarena.html"])
+      writeFileSync(join(ui, page), "");
     const handler = createAppScheme({ ui, content: () => undefined, reachable: () => ["https://203.0.113.9:27023"] });
     const policy = async (path: string) =>
       (await handler(new Request(APP_ORIGIN + path))).headers.get("content-security-policy");

@@ -109,7 +109,20 @@ describe("the playing-now panel", () => {
   });
 
   it("knows what a panel can be about", () => {
-    for (const value of ["all", "cs16", "quake3", "hldm", "dod", "et", "openarena", "zombie", "q3ctf", "dodrealism", "etobj", "oaelim"])
+    for (const value of [
+      "all",
+      "cs16",
+      "quake3",
+      "hldm",
+      "dod",
+      "et",
+      "openarena",
+      "zombie",
+      "q3ctf",
+      "dodrealism",
+      "etobj",
+      "oaelim",
+    ])
       expect(isPlaying(value)).toBe(true);
     for (const value of [null, "", "toString", "de_dust2"]) expect(isPlaying(value)).toBe(false);
   });

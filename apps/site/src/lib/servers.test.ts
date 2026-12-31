@@ -218,7 +218,14 @@ describe("a block for each game", () => {
     blocks(all, { ...none, ...filters }).map((block) => [block.game, ...block.servers.map((s) => s.name)]);
 
   it("keeps each game's servers together, with everyone online counted whatever the filters hide", () => {
-    expect(names({})).toEqual([["cs16", "Dust", "Night"], ["quake3", "Duels", "The Yard"], ["hldm"], ["dod"], ["et"], ["openarena"]]);
+    expect(names({})).toEqual([
+      ["cs16", "Dust", "Night"],
+      ["quake3", "Duels", "The Yard"],
+      ["hldm"],
+      ["dod"],
+      ["et"],
+      ["openarena"],
+    ]);
     expect(blocks(all, { ...none, query: "yard" }).map((block) => block.online)).toEqual([
       { servers: 2, people: 12 },
       { servers: 2, people: 10 },
