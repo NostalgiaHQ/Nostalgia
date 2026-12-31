@@ -1,10 +1,13 @@
 # Lints, format-checks, typechecks and tests the repo, and runs Nostalgia Server on Linux and Windows: its unit and desktop
 # tests, then a real server with bots on each. On both it also builds AMX Mod X and runs its checks in a server. Apple
-# Silicon is tested locally. It builds and checks Nostalgia Server's Docker image too. On main, once all of that passed, it
-# releases Nostalgia Server when the commits call for a new version (.releaserc.json): the desktop apps on a GitHub release
-# and the image, under one version, the image as latest too. Nostalgia's game client (apps/client) goes on the same
-# release, with the same version, for Windows, macOS and Linux. Without a new version nothing is published. On main it
-# also deploys the site once the checks pass.
+# Silicon is tested locally. It builds and checks Nostalgia Server's Docker image too.
+#
+# On develop, once all of that passed, it publishes a dev build: the image as dev, and the desktop apps on the one "dev"
+# pre-release, in place of the last build's. On main, which only gets releases (develop, merged) and urgent fixes, it
+# releases Nostalgia Server when the commits call for a new version (.releaserc.json): the desktop apps on a GitHub
+# release and the image, under one version, the image as latest too. Nostalgia's game client (apps/client) goes with the
+# server app on both, with the same version, for Windows, macOS and Linux. Last, main deploys the sites, also when
+# there was no new version.
 name: CI
 
 on:
@@ -18,10 +21,11 @@ on:
         type: boolean
         default: false
 
-# A newer push cancels a branch's run, but never main's: a release stopped half way would leave a draft behind.
+# A newer push cancels a branch's run, but never main's or develop's: a release stopped half way would leave a draft
+# behind, and a dev build an image and apps of two versions. Of the pushes that wait meanwhile, only the newest runs.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
 permissions:
   contents: read
@@ -69,61 +73,6 @@ jobs:
       - run: npm run build -w @nostalgia/game-sites
         env:
           ASTRO_TELEMETRY_DISABLED: 1
-
-  # The site, the registry Worker and the site it serves, is what main holds: every run on main deploys it once the
-  # checks pass, so no change is missed when a newer push takes a waiting run's place. Unchanged files aren't uploaded
-  # again. Running the workflow on main deploys it by hand.
-  site:
-    name: Deploy the site
-    needs: checks
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: nostalgia-games-server.download
-      url: https://nostalgia-games-server.download
-    env:
-      WRANGLER_SEND_METRICS: false
-      ASTRO_TELEMETRY_DISABLED: 1
-    steps:
-      - name: Check the Cloudflare credentials
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Set the CLOUDFLARE_API_TOKEN secret and the CLOUDFLARE_ACCOUNT_ID variable (docs/DEVELOPMENT.md, \"The server list\")."
-            exit 1
-          fi
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - uses: actions/cache@v6
-        with:
-          path: .cache/vendor
-          key: cs16-client-${{ hashFiles('packages/content/src/client.ts') }}
-      # Before the code that needs them. The old code keeps running until the deploy, so migrations only add.
-      - name: Apply new database migrations
-        run: npm run migrate -w @nostalgia/registry
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # Builds the site, then uploads it with the Worker. The commit names the Worker's version in the dashboard.
-      - name: Deploy
-        run: npm run deploy -w @nostalgia/registry -- --message "$GITHUB_SHA"
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # The three games' own sites, after the Worker they read the list from.
-      - name: Deploy the games' sites
-        run: npm run deploy -w @nostalgia/game-sites -- --message "$GITHUB_SHA"
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 
   server:
     name: Nostalgia Server on ${{ matrix.os }}
@@ -363,9 +312,9 @@ jobs:
       - name: Image checks
         run: node apps/server/tests/docker-smoke.ts nostalgia-game-server:ci "$GITHUB_WORKSPACE/.cache/game-data"
 
-  # The one check main's ruleset requires: it passes only when every check above passed, so a red live server or
-  # AMX Mod X check blocks a merge too. Matrix jobs have one name per system, and a skipped job counts as passed for
-  # a required check, so the ruleset names this job rather than them.
+  # The one check main's and develop's rulesets require: it passes only when every check above passed, so a red live
+  # server or AMX Mod X check blocks a merge too. Matrix jobs have one name per system, and a skipped job counts as
+  # passed for a required check, so the rulesets name this job rather than them.
   passed:
     name: CI passed
     needs: [checks, game-data, amxx, server, live, docker]
@@ -381,14 +330,15 @@ jobs:
             if [ "$result" != success ]; then exit 1; fi
           done
 
-  # Nostalgia Server's next version from the commits since the last release that change what it ships
-  # (scripts/server-release.ts): a v tag and a draft GitHub release with the notes. The desktop and publish jobs add
-  # the apps and the image, and finish publishes the release. No new version, no release, and the image stays as it
-  # was, so latest is always the newest release.
+  # The version to publish. On main, Nostalgia Server's next one, from the commits since the last release that change
+  # what it ships (scripts/server-release.ts): a v tag and a draft GitHub release with the notes. The desktop and publish
+  # jobs add the apps and the image, and finish publishes the release. No new version, no release, and the image stays
+  # as it was, so latest is always the newest release. On develop, every run has one (scripts/dev-version.ts), and
+  # nothing is tagged with it.
   release:
-    name: Release
+    name: Version
     needs: [checks, server, live, docker]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -403,18 +353,26 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - if: github.ref == 'refs/heads/main'
+        run: npm ci
         env:
           HUSKY: 0
-      - run: npx semantic-release
+      - if: github.ref == 'refs/heads/main'
+        run: npx semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # The version tagged on this commit: the one just released, or the one a re-run of this workflow finishes.
+      # On main, the version tagged on this commit: the one just released, or the one a re-run of this workflow finishes.
       - id: version
-        run: echo "version=$(git tag --points-at HEAD --list 'v*' | sed 's/^v//' | head -1)" >> "$GITHUB_OUTPUT"
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            version=$(git tag --points-at HEAD --list 'v*' | sed 's/^v//' | head -1)
+          else
+            version=$(node scripts/dev-version.ts)
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
-  # The desktop apps, built from the release's tag with its version, added to the draft release. On a manual run with
-  # "desktop" ticked they're built from the branch and kept as workflow artifacts instead.
+  # The desktop apps, with the version. On main they're added to the draft release. Everywhere else they're kept as
+  # workflow artifacts: on develop for the dev job, on another branch for a manual run with "desktop" ticked.
   desktop:
     name: Nostalgia Server for ${{ matrix.system }}
     needs: release
@@ -445,8 +403,6 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.VERSION != '' && format('v{0}', env.VERSION) || github.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -469,21 +425,20 @@ jobs:
       - run: npm run dist -- --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-      - if: env.VERSION != ''
+      - if: github.ref == 'refs/heads/main' && env.VERSION != ''
         run: gh release upload "v$VERSION" ${{ matrix.app }} --clobber
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: env.VERSION == ''
+      - if: github.ref != 'refs/heads/main' || env.VERSION == ''
         uses: actions/upload-artifact@v7
         with:
           name: nostalgia-game-server-${{ runner.os }}
           path: apps/server/${{ matrix.app }}
           retention-days: 7
 
-  # Nostalgia's game client, built from the release's tag with its version and added to the same draft release as the
-  # server apps, so releases/latest/download/ serves both. Its pages bundle the web app's game screen, so it needs the
-  # root's packages as well as its own. On a manual run with "desktop" ticked it's built from the branch and kept as
-  # workflow artifacts instead.
+  # Nostalgia's game client, with the same version and in the same places as the server apps, so
+  # releases/latest/download/ serves both. Its pages bundle the web app's game screen, so it needs the root's packages
+  # as well as its own.
   client:
     name: Game client for ${{ matrix.system }}
     needs: release
@@ -513,8 +468,6 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.VERSION != '' && format('v{0}', env.VERSION) || github.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -534,23 +487,23 @@ jobs:
       - run: npm run dist -- --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-      - if: env.VERSION != ''
+      - if: github.ref == 'refs/heads/main' && env.VERSION != ''
         run: gh release upload "v$VERSION" ${{ matrix.app }} --clobber
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: env.VERSION == ''
+      - if: github.ref != 'refs/heads/main' || env.VERSION == ''
         uses: actions/upload-artifact@v7
         with:
           name: nostalgia-client-${{ runner.os }}
           path: apps/client/${{ matrix.app }}
           retention-days: 7
 
-  # The image of a release: its version, its minor and major lines, and latest.
+  # The image. A release's is tagged with its version, its minor and major lines, and latest; develop's only dev.
   publish:
     name: Publish the Docker image
     needs: [checks, server, live, docker, release]
     if: >-
-      ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.release.outputs.version != '' &&
+      ${{ !cancelled() && needs.release.outputs.version != '' &&
       needs.checks.result == 'success' && needs.server.result == 'success' && needs.live.result == 'success' &&
       needs.docker.result == 'success' }}
     runs-on: ubuntu-latest
@@ -581,13 +534,17 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ steps.image.outputs.name }}
+          # latest is only what the list below says, never the action's own guess.
+          flavor: latest=false
           # No major line while it is 0: a 0.x minor may break things (semver), so :0 would mean nothing.
           tags: |
-            type=semver,pattern={{version}},value=${{ needs.release.outputs.version }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.version }}
-            type=semver,pattern={{major}},value=${{ needs.release.outputs.version }},enable=${{ !startsWith(needs.release.outputs.version, '0.') }}
-            type=raw,value=latest
+            type=semver,pattern={{version}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' }}
+            type=semver,pattern={{major}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && !startsWith(needs.release.outputs.version, '0.') }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/develop' }}
           labels: |
+            org.opencontainers.image.version=${{ needs.release.outputs.version }}
             org.opencontainers.image.title=Nostalgia Game Server
             org.opencontainers.image.licenses=AGPL-3.0-only
             org.opencontainers.image.description=Counter-Strike 1.6, Quake III Arena, Half-Life, Day of Defeat and Enemy Territory servers with a web page to run them
@@ -618,7 +575,7 @@ jobs:
   finish:
     name: Publish the release
     needs: [release, desktop, client, publish]
-    if: needs.release.outputs.version != ''
+    if: github.ref == 'refs/heads/main' && needs.release.outputs.version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -627,3 +584,96 @@ jobs:
       - run: gh release edit "v${{ needs.release.outputs.version }}" --draft=false --latest --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # Develop's apps, on one pre-release that every dev build updates, so its download links never change. A pre-release is
+  # never GitHub's latest, and the apps' version checks skip it. One rather than one per build: those checks read only
+  # the ten newest releases.
+  dev:
+    name: Publish the dev build
+    needs: [release, desktop, client, publish]
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: nostalgia-*
+          path: apps
+          merge-multiple: true
+      - name: Put the apps on the dev pre-release
+        run: |
+          cat > notes.md <<EOF
+          The newest build of \`develop\`, for trying what comes next: version $VERSION, from $GITHUB_SHA. It may be broken, and the next build replaces it. [What's new since the last release]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...develop).
+
+          For everyday use, get [the latest release]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest). The Docker image of this build is \`ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nostalgia-game-server:dev\`.
+          EOF
+          if gh release view dev > /dev/null 2>&1; then
+            gh release upload dev apps/* --clobber
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/dev" -f sha="$GITHUB_SHA" -F force=true --silent
+            gh release edit dev --prerelease --title "Dev build $VERSION" --notes-file notes.md
+          else
+            gh release create dev apps/* --prerelease --target "$GITHUB_SHA" --title "Dev build $VERSION" --notes-file notes.md
+          fi
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
+  # The sites, the registry Worker and the site it serves, are what main holds. Every run on main deploys them, after the
+  # release if it makes one, so they never offer what can't be downloaded yet; a release that failed keeps them as they
+  # were. Unchanged files aren't uploaded again. Running the workflow on main deploys them by hand.
+  site:
+    name: Deploy the site
+    needs: [release, finish]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.release.result == 'success' &&
+      (needs.release.outputs.version == '' || needs.finish.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: nostalgia-games-server.download
+      url: https://nostalgia-games-server.download
+    env:
+      WRANGLER_SEND_METRICS: false
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Check the Cloudflare credentials
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Set the CLOUDFLARE_API_TOKEN secret and the CLOUDFLARE_ACCOUNT_ID variable (docs/DEVELOPMENT.md, \"The server list\")."
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: .cache/vendor
+          key: cs16-client-${{ hashFiles('packages/content/src/client.ts') }}
+      # Before the code that needs them. The old code keeps running until the deploy, so migrations only add.
+      - name: Apply new database migrations
+        run: npm run migrate -w @nostalgia/registry
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # Builds the site, then uploads it with the Worker. The commit names the Worker's version in the dashboard.
+      - name: Deploy
+        run: npm run deploy -w @nostalgia/registry -- --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # The three games' own sites, after the Worker they read the list from.
+      - name: Deploy the games' sites
+        run: npm run deploy -w @nostalgia/game-sites -- --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

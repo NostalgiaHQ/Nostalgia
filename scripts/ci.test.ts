@@ -3,21 +3,33 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
-type Step = { uses?: string; run?: string; with?: Record<string, string> };
+type Step = { if?: string; uses?: string; run?: string; with?: Record<string, string> };
 type Job = { needs?: string[]; if?: string; steps: Step[]; strategy?: { matrix: { include: { app: string }[] } } };
 const ci = parse(readFileSync(join(import.meta.dirname, "..", ".github", "workflows", "ci.yml"), "utf8")) as {
+  concurrency: { "cancel-in-progress": string };
   jobs: Record<string, Job>;
 };
 const publish = ci.jobs.publish!;
 const step = (action: string) => publish.steps.find((s) => s.uses?.startsWith(action))!;
 
+const MAIN = "github.ref == 'refs/heads/main'";
+const DEVELOP = "github.ref == 'refs/heads/develop'";
+
 describe("Nostalgia Server's Docker image on GHCR", () => {
-  it("is published only with a release, so latest is always the newest release", () => {
+  it("is published only with a version, which only main and develop get", () => {
     expect(publish.needs).toContain("release");
     expect(publish.if).toContain("needs.release.outputs.version != ''");
+    expect(ci.jobs.release!.if).toBe(`${MAIN} || ${DEVELOP}`);
   });
 
-  it("is tagged with the release's version and latest, and nothing per commit", () => {
+  it("is latest and a version only from main, and dev only from develop", () => {
+    const { tags, flavor } = step("docker/metadata-action").with!;
+    expect(flavor).toBe("latest=false");
+    for (const tag of tags!.trim().split("\n"))
+      expect(tag).toContain(`,enable=\${{ ${tag.includes("value=dev,") ? DEVELOP : MAIN} `);
+  });
+
+  it("is tagged with the release's version and latest or dev, and nothing per commit", () => {
     const tags = step("docker/metadata-action").with!.tags!.trim().split("\n");
     const versions = tags.filter((tag) => tag.startsWith("type=semver"));
     expect(versions.every((tag) => tag.includes(",value=${{ needs.release.outputs.version }}"))).toBe(true);
@@ -26,6 +38,7 @@ describe("Nostalgia Server's Docker image on GHCR", () => {
       "pattern={{major}}.{{minor}}",
       "pattern={{major}}",
       "value=latest",
+      "value=dev",
     ]);
   });
 
@@ -33,7 +46,7 @@ describe("Nostalgia Server's Docker image on GHCR", () => {
     const major = step("docker/metadata-action")
       .with!.tags!.split("\n")
       .find((tag) => tag.includes("pattern={{major}},"));
-    expect(major).toContain("enable=${{ !startsWith(needs.release.outputs.version, '0.') }}");
+    expect(major).toContain("&& !startsWith(needs.release.outputs.version, '0.') }}");
   });
 
   it("is one image per release, without a separate attestation entry", () => {
@@ -57,5 +70,38 @@ describe("Nostalgia's game client", () => {
     expect(client.steps.some((s) => s.run?.includes('npm pkg set "version=$VERSION"'))).toBe(true);
     expect(client.steps.some((s) => s.run?.startsWith('gh release upload "v$VERSION"'))).toBe(true);
     expect(ci.jobs.finish!.needs).toContain("client");
+  });
+});
+
+describe("main and develop", () => {
+  const steps = (job: string) => ci.jobs[job]!.steps;
+
+  it("release only from main: develop makes no version tag and no release", () => {
+    expect(steps("release").find((s) => s.run === "npx semantic-release")!.if).toBe(MAIN);
+    expect(ci.jobs.finish!.if).toContain(MAIN);
+    for (const job of ["desktop", "client"])
+      expect(steps(job).find((s) => s.run?.startsWith("gh release upload"))!.if).toContain(MAIN);
+  });
+
+  it("put develop's apps on the one dev pre-release, once the apps and the image are there", () => {
+    const { dev } = ci.jobs;
+    expect(dev!.if).toBe(DEVELOP);
+    expect(dev!.needs).toEqual(["release", "desktop", "client", "publish"]);
+    const script = dev!.steps.at(-1)!.run!;
+    expect(script).toContain("gh release create dev apps/* --prerelease");
+    expect(script).toContain("gh release edit dev --prerelease");
+  });
+
+  it("deploy the sites only from main, after its release", () => {
+    const { site } = ci.jobs;
+    expect(site!.if).toContain(MAIN);
+    expect(site!.needs).toEqual(["release", "finish"]);
+    expect(site!.if).toContain("needs.finish.result == 'success'");
+  });
+
+  it("are never cancelled by a newer push", () => {
+    const cancel = ci.concurrency["cancel-in-progress"];
+    expect(cancel).toContain("github.ref != 'refs/heads/main'");
+    expect(cancel).toContain("github.ref != 'refs/heads/develop'");
   });
 });
