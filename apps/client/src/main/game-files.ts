@@ -1,20 +1,24 @@
-// Valve's game data and Nostalgia's map pack, which the game reads from this computer (content.ts). A folder the player
-// chose comes first, then Half-Life from Steam: the client looks in Steam's own folders and in every library they list,
-// and reads the game where it is, never changing it. Without either, the first run downloads SteamCMD from Valve and,
-// with it, the Half-Life dedicated server (app 90 with Counter-Strike, signed in anonymously) into the client's own
-// folder: the files a Nostalgia Server downloads, by the same code (apps/server games/cs16/steam.ts). A download stopped half way
-// carries on next time, as SteamCMD checks what it has. Then the map pack, the release this build pins
+// Valve's game data and Nostalgia's map pack, which the games read from this computer (content.ts). There are two sets of
+// data: Counter-Strike's with Half-Life's, and Day of Defeat's. For each, a folder the player chose comes first, then
+// Half-Life from Steam: the client looks in Steam's own folders and in every library they list, and reads the game where
+// it is, never changing it. Without either, the first run downloads SteamCMD from Valve and, with it, the Half-Life
+// dedicated server (app 90 with the set's mod, signed in anonymously) into a folder of the client's own: the files a
+// Nostalgia Server downloads, by the same code (apps/server games/*/steam.ts). A download stopped half way carries on next
+// time, as SteamCMD checks what it has. Then, for Counter-Strike's set, the map pack, the release this build pins
 // (apps/server scripts/fetch-maps.ts).
 import { execFile as execFileCallback, spawnSync } from "node:child_process";
 import { promises as fs, readFileSync } from "node:fs";
 import { join, posix, win32 } from "node:path";
 import { promisify } from "node:util";
 import { fetchPack, hasPack, MAP_PACK, type PackRelease } from "../../../server/scripts/fetch-maps.ts";
-import { hasGameData } from "../../../server/src/games/cs16/game-folder.ts";
+import { hasGameData as hasCs16 } from "../../../server/src/games/cs16/game-folder.ts";
+import { downloadGame as downloadCs16 } from "../../../server/src/games/cs16/steam.ts";
+import { hasGameData as hasDod } from "../../../server/src/games/dod/game-folder.ts";
+import { downloadGame as downloadDod } from "../../../server/src/games/dod/steam.ts";
 import { tar } from "../../../server/src/main/runtime.ts";
-import { downloadGame } from "../../../server/src/games/cs16/steam.ts";
 import type { LogLevel, Progress } from "../../../server/src/shared/types.ts";
 import type { ClientPaths } from "./paths";
+import type { ClientSettings } from "./settings";
 
 const execFile = promisify(execFileCallback);
 
@@ -80,7 +84,27 @@ export const STEAMCMD: Partial<Record<NodeJS.Platform, { archive: string; comman
 export const steamCommand = (file: string, platform: NodeJS.Platform): string[] =>
   platform === "darwin" ? [file, "+@sSteamCmdForcePlatformType", "linux"] : [file];
 
-/** Free space SteamCMD needs: the game data (about 600 MB), SteamCMD itself, then the map pack. */
+/** A set of game data: Counter-Strike's, with Half-Life's own under it, or Day of Defeat's, with the same. */
+export type GameSet = "cs16" | "dod";
+
+/** Each set: a check for its files in a folder, their download, and what a folder that has them holds. */
+export const GAME_SETS: Record<
+  GameSet,
+  {
+    has: (folder: string) => boolean;
+    download: typeof downloadCs16;
+    holds: string;
+    /** Its own folder's name among the client's (paths.ts), and among the settings when the player chose one. */
+    path: "game" | "dod";
+    setting: keyof ClientSettings;
+  }
+> = {
+  cs16: { has: hasCs16, download: downloadCs16, holds: "valve and cstrike", path: "game", setting: "gameFolder" },
+  dod: { has: hasDod, download: downloadDod, holds: "valve and dod", path: "dod", setting: "dodFolder" },
+};
+export const gameSets = Object.keys(GAME_SETS) as GameSet[];
+
+/** Free space SteamCMD needs: the game data (about 600 MB, or 1 GB with Day of Defeat), SteamCMD itself, then the map pack. */
 export const SPACE_FOR_GAME = 1_500_000_000;
 /** Free space the map pack needs on its own: its archive, and the maps unpacked beside the folder. */
 export const SPACE_FOR_PACK = 500_000_000;
@@ -99,22 +123,22 @@ export type GameSource = "chosen" | "steam" | "download";
 export type InstallStep = "steamcmd" | "game" | "maps";
 
 export type GameFilesStatus = {
-  /** Where Valve's game data is read from, or null while there's none. */
-  game: { folder: string; from: GameSource } | null;
+  /** Where each set of Valve's game data is read from, or null while there's none. */
+  games: Record<GameSet, { folder: string; from: GameSource } | null>;
   /** The map pack this build pins is installed. */
   mapPack: boolean;
   /** What a running install does now, with its progress where it has one. */
-  installing: { step: InstallStep; progress: Progress | null } | null;
+  installing: { set: GameSet; step: InstallStep; progress: Progress | null } | null;
   /** The install's last line worth showing: what it did, or why it stopped. */
-  note: { message: string; level: LogLevel } | null;
+  note: { set: GameSet; message: string; level: LogLevel } | null;
 };
 
 export type GameFilesOptions = {
   paths: ClientPaths;
   /** Steam's Half-Life folders to look in, in order (steamGameFolders). */
   steam: readonly string[];
-  /** The folder holding valve/ and cstrike/ the player chose, if any. */
-  chosen?: () => string | undefined;
+  /** The folders the player chose. One that holds both sets is read for both. */
+  chosen?: () => ClientSettings;
   changed?: (status: GameFilesStatus) => void;
   platform?: NodeJS.Platform;
   arch?: string;
@@ -123,7 +147,7 @@ export type GameFilesOptions = {
   /** The maps the pack must hold (fetch-maps.ts's default: every map of the pack). */
   maps?: readonly string[];
   freeBytes?: (folder: string) => Promise<number>;
-  download?: typeof downloadGame;
+  download?: Partial<Record<GameSet, typeof downloadCs16>>;
 };
 
 const freeSpace = async (folder: string): Promise<number> => {
@@ -138,7 +162,7 @@ export function createGameFiles(options: GameFilesOptions) {
   const {
     paths,
     steam,
-    chosen = () => undefined,
+    chosen = (): ClientSettings => ({}),
     changed = () => {},
     platform = process.platform,
     arch = process.arch,
@@ -146,7 +170,7 @@ export function createGameFiles(options: GameFilesOptions) {
     release = MAP_PACK,
     maps,
     freeBytes = freeSpace,
-    download = downloadGame,
+    download = {},
   } = options;
   let installing: GameFilesStatus["installing"] = null;
   let note: GameFilesStatus["note"] = null;
@@ -154,23 +178,25 @@ export function createGameFiles(options: GameFilesOptions) {
   let abort: AbortController | null = null;
   let reported = 0;
 
-  function game(): GameFilesStatus["game"] {
-    const picked = chosen();
-    if (picked && hasGameData(picked)) return { folder: picked, from: "chosen" };
-    const found = steam.find(hasGameData);
+  function game(set: GameSet): GameFilesStatus["games"][GameSet] {
+    const { has, path, setting } = GAME_SETS[set];
+    const settings = chosen();
+    const picked = [settings[setting], settings.gameFolder, settings.dodFolder].find((folder) => folder && has(folder));
+    if (picked) return { folder: picked, from: "chosen" };
+    const found = steam.find(has);
     if (found) return { folder: found, from: "steam" };
-    return hasGameData(paths.game) ? { folder: paths.game, from: "download" } : null;
+    return has(paths[path]) ? { folder: paths[path], from: "download" } : null;
   }
 
   const status = (): GameFilesStatus => ({
-    game: game(),
+    games: { cs16: game("cs16"), dod: game("dod") },
     mapPack: hasPack(paths.mapPack, release, maps),
     installing,
     note,
   });
 
-  function step(next: InstallStep | null): void {
-    installing = next && { step: next, progress: null };
+  function step(set: GameSet, next: InstallStep): void {
+    installing = { set, step: next, progress: null };
     changed(status());
   }
 
@@ -183,10 +209,12 @@ export function createGameFiles(options: GameFilesOptions) {
     changed(status());
   }
 
-  const log = (message: string, level: LogLevel = "info") => {
-    note = { message, level };
-    changed(status());
-  };
+  const logFor =
+    (set: GameSet) =>
+    (message: string, level: LogLevel = "info") => {
+      note = { set, message, level };
+      changed(status());
+    };
 
   async function needSpace(bytes: number): Promise<void> {
     const free = await freeBytes(paths.root);
@@ -195,9 +223,10 @@ export function createGameFiles(options: GameFilesOptions) {
   }
 
   /** SteamCMD in the client's folder, downloaded the first time: SteamCMD updates itself when it runs. */
-  async function steamCmd(signal: AbortSignal): Promise<string> {
+  async function steamCmd(set: GameSet, signal: AbortSignal): Promise<string> {
     const steamcmd = STEAMCMD[platform];
-    if (!steamcmd) throw Error(`SteamCMD doesn't run on ${platform}. Choose a folder that holds valve and cstrike.`);
+    if (!steamcmd)
+      throw Error(`SteamCMD doesn't run on ${platform}. Choose a folder that holds ${GAME_SETS[set].holds}.`);
     const file = join(paths.steamCmd, steamcmd.command);
     if (await fs.stat(file).catch(() => null)) return file;
     const response = await fetchFn(STEAMCMD_FROM + steamcmd.archive, { signal });
@@ -233,25 +262,29 @@ export function createGameFiles(options: GameFilesOptions) {
     return data.subarray(0, done);
   }
 
-  async function run(signal: AbortSignal): Promise<void> {
-    const found = game();
-    const packed = hasPack(paths.mapPack, release, maps);
+  async function run(set: GameSet, signal: AbortSignal): Promise<void> {
+    const log = logFor(set);
+    const found = game(set);
+    // The map pack is Counter-Strike's.
+    const packed = set !== "cs16" || hasPack(paths.mapPack, release, maps);
     if (found && packed) return;
     await fs.mkdir(paths.root, { recursive: true });
     await needSpace((found ? 0 : SPACE_FOR_GAME - SPACE_FOR_PACK) + (packed ? 0 : SPACE_FOR_PACK));
     if (!found) {
-      step("steamcmd");
-      const file = await steamCmd(signal);
-      step("game");
+      step(set, "steamcmd");
+      const file = await steamCmd(set, signal);
+      step(set, "game");
+      const { path } = GAME_SETS[set];
+      const fetchGame = download[set] ?? GAME_SETS[set].download;
       try {
-        await download(steamCommand(file, platform), paths.game, log, signal, progress);
+        await fetchGame(steamCommand(file, platform), paths[path], log, signal, progress);
       } catch (error) {
         if (signal.aborted) throw error;
         throw Error((error as Error).message + steamHint(platform, arch), { cause: error });
       }
     }
     if (!packed) {
-      step("maps");
+      step(set, "maps");
       log(`Downloading Nostalgia's map pack ${release.version}.`);
       await fetchPack(paths.mapPack, release, await packArchive(signal), maps);
       log(`Nostalgia's map pack ${release.version} is installed.`, "success");
@@ -260,22 +293,17 @@ export function createGameFiles(options: GameFilesOptions) {
 
   return {
     status,
-    /** Valve's game data and the map pack are both here. */
-    ready(): boolean {
-      const now = status();
-      return !!now.game && now.mapPack;
-    },
-    /** Installs what's missing, or waits for the install already running. Resolves with how it went, never throws. */
-    install(): Promise<GameFilesStatus> {
+    /** Installs what `set` is missing, or waits for the install already running. Resolves with how it went, never throws. */
+    install(set: GameSet): Promise<GameFilesStatus> {
       if (running) return running;
       abort = new AbortController();
       const { signal } = abort;
       note = null;
-      running = run(signal)
+      running = run(set, signal)
         .catch((error: unknown) => {
           note = signal.aborted
-            ? { message: "Stopped. The download carries on from here next time.", level: "info" }
-            : { message: (error as Error).message, level: "error" };
+            ? { set, message: "Stopped. The download carries on from here next time.", level: "info" }
+            : { set, message: (error as Error).message, level: "error" };
         })
         .then(() => {
           installing = null;

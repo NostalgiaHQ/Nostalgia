@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cs16Files, installLine, megabytes, pingLevel, pingText, playersText } from "./format";
+import { filesOf, installLine, megabytes, pingLevel, pingText, playersText } from "./format";
 
 describe("the launcher's words", () => {
   it("say sizes in megabytes", () => {
@@ -39,17 +39,27 @@ describe("the launcher's words", () => {
 
   it("say what of Counter-Strike's files is here", () => {
     const status = { installing: null, note: null, mapPack: true } as const;
-    expect(cs16Files({ ...status, game: null })).toMatchObject({
+    const files = (game: { from: "steam" | "chosen"; folder: string } | null, mapPack = true) =>
+      filesOf({ ...status, mapPack, games: { cs16: game, dod: null } }, "cs16");
+    expect(files(null)).toMatchObject({
       ready: false,
       text: expect.stringMatching(/^Free from Steam/),
     });
-    expect(cs16Files({ ...status, game: { from: "steam", folder: "/hl" } })).toEqual({
+    expect(files({ from: "steam", folder: "/hl" })).toEqual({
       ready: true,
       text: "Found in your Steam library",
     });
-    expect(cs16Files({ ...status, mapPack: false, game: { from: "chosen", folder: "/hl" } })).toEqual({
+    expect(files({ from: "chosen", folder: "/hl" }, false)).toEqual({
       ready: false,
       text: "In the folder you chose. Its map pack is to come, 106 MB.",
     });
+  });
+
+  it("say what of Day of Defeat's is, which needs no map pack", () => {
+    const status = { installing: null, note: null, mapPack: false } as const;
+    const files = (game: { from: "steam"; folder: string } | null) =>
+      filesOf({ ...status, games: { cs16: null, dod: game } }, "dod");
+    expect(files(null)).toMatchObject({ ready: false, text: expect.stringContaining("about 1 GB") });
+    expect(files({ from: "steam", folder: "/hl" })).toEqual({ ready: true, text: "Found in your Steam library" });
   });
 });

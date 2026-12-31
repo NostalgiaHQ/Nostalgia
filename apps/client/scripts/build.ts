@@ -8,7 +8,8 @@
 //                   small square ones in art/small; and ioquake3,
 //                   the engine quake3.html starts, with its licence
 //   engine/         the engine's files from xash3d-fwgs (npm)
-//   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins
+//   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins; halflife/ and
+//                   dod/, those of Half-Life and Day of Defeat, from this repository's releases
 //   skies/          Nostalgia's skies for Counter-Strike's maps (packages/content/skies), as the files the engine reads
 //   base-files.txt  game files any match opens (packages/content)
 import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";

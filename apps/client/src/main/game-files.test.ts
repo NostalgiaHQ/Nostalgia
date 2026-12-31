@@ -25,6 +25,15 @@ afterEach(() => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
 });
 
+function dodData(folder: string): string {
+  for (const mod of ["valve", "dod"]) {
+    mkdirSync(join(folder, mod), { recursive: true });
+    writeFileSync(join(folder, mod, "gfx.wad"), "wad");
+  }
+  writeFileSync(join(folder, "dod", "liblist.gam"), 'game "Day of Defeat"');
+  return folder;
+}
+
 function gameData(folder: string): string {
   mkdirSync(join(folder, "valve"), { recursive: true });
   mkdirSync(join(folder, "cstrike"), { recursive: true });
@@ -58,11 +67,13 @@ function setup(overrides: Partial<GameFilesOptions> = {}) {
   const paths = clientPaths(join(scratch(), "userData"));
   const fetched: string[] = [];
   const runs: { command: readonly string[]; folder: string }[] = [];
-  const download: typeof downloadGame = async (command, folder, log) => {
-    runs.push({ command, folder });
-    gameData(folder);
-    log("Counter-Strike 1.6 game files downloaded.", "success");
-  };
+  const download =
+    (fill: (folder: string) => string): typeof downloadGame =>
+    async (command, folder, log) => {
+      runs.push({ command, folder });
+      fill(folder);
+      log("The game files downloaded.", "success");
+    };
   const files = createGameFiles({
     paths,
     steam: [],
@@ -70,7 +81,7 @@ function setup(overrides: Partial<GameFilesOptions> = {}) {
     release,
     maps: ["fy_test"],
     freeBytes: async () => 10e9,
-    download,
+    download: { cs16: download(gameData), dod: download(dodData) },
     fetch: async (url) => {
       fetched.push(url);
       if (url === release.url) return new Response(new Uint8Array(pack));
@@ -123,30 +134,47 @@ describe("the game files", () => {
   it("uses Steam's Half-Life where it is, and fetches only the map pack", async () => {
     const steam = gameData(scratch());
     const { files, fetched, runs, paths } = setup({ steam: [join(scratch(), "none"), steam] });
-    expect(files.status()).toMatchObject({ game: { folder: steam, from: "steam" }, mapPack: false });
-    expect(files.ready()).toBe(false);
+    expect(files.status()).toMatchObject({ games: { cs16: { folder: steam, from: "steam" } }, mapPack: false });
 
-    const done = await files.install();
+    const done = await files.install("cs16");
     expect(done).toMatchObject({
-      game: { from: "steam" },
+      games: { cs16: { from: "steam" }, dod: null },
       mapPack: true,
       installing: null,
-      note: { level: "success" },
+      note: { set: "cs16", level: "success" },
     });
     expect(fetched).toEqual([release.url]);
     expect(runs).toEqual([]);
     expect(readFileSync(join(paths.mapPack, "cstrike", "maps", "fy_test.bsp"), "utf8")).toBe("bsp");
-    expect(files.ready()).toBe(true);
   });
 
   it("puts a folder the player chose above Steam's", () => {
     const steam = gameData(scratch());
     const mine = gameData(scratch());
-    expect(setup({ steam: [steam], chosen: () => mine }).files.status().game).toEqual({ folder: mine, from: "chosen" });
-    expect(setup({ steam: [steam], chosen: () => scratch() }).files.status().game).toEqual({
-      folder: steam,
-      from: "steam",
+    const found = (gameFolder: string) =>
+      setup({ steam: [steam], chosen: () => ({ gameFolder }) }).files.status().games.cs16;
+    expect(found(mine)).toEqual({ folder: mine, from: "chosen" });
+    expect(found(scratch())).toEqual({ folder: steam, from: "steam" });
+  });
+
+  it("reads Day of Defeat from Steam's Half-Life or a chosen folder that has it, and from its own otherwise", async () => {
+    const both = dodData(gameData(scratch()));
+    const { cs16, dod } = setup({ steam: [both] }).files.status().games;
+    expect([cs16?.folder, dod?.folder]).toEqual([both, both]);
+    expect(setup({ chosen: () => ({ gameFolder: both }) }).files.status().games.dod).toEqual({
+      folder: both,
+      from: "chosen",
     });
+
+    const { files, fetched, runs, paths } = setup({ steam: [gameData(scratch())] });
+    expect(files.status().games.dod).toBeNull();
+    const done = await files.install("dod");
+    expect(done).toMatchObject({ games: { dod: { folder: paths.dod, from: "download" } }, installing: null });
+    expect(runs.map((run) => run.folder)).toEqual([paths.dod]);
+    expect(paths.dod).not.toBe(paths.game);
+    // The map pack is Counter-Strike's: it isn't fetched for this one.
+    expect(fetched).toEqual([expect.stringContaining("steamcmd")]);
+    expect(done.mapPack).toBe(false);
   });
 
   it("without Steam's game, downloads SteamCMD and the game data with it into its own folder", async () => {
@@ -155,8 +183,8 @@ describe("the game files", () => {
       platform: "darwin",
       changed: (status) => steps.push(status.installing?.step),
     });
-    const done = await files.install();
-    expect(done.game).toEqual({ folder: paths.game, from: "download" });
+    const done = await files.install("cs16");
+    expect(done.games.cs16).toEqual({ folder: paths.game, from: "download" });
     expect(done.mapPack).toBe(true);
     expect(fetched).toEqual(["https://steamcdn-a.akamaihd.net/client/installer/steamcmd_osx.tar.gz", release.url]);
     const steamcmd = join(paths.steamCmd, "steamcmd.sh");
@@ -167,20 +195,24 @@ describe("the game files", () => {
 
     // Installed: a second install has nothing to do.
     fetched.length = 0;
-    await files.install();
+    await files.install("cs16");
     expect(fetched).toEqual([]);
   });
 
   it("says so, and downloads nothing, when the disk is short of space", async () => {
     const { files, fetched } = setup({ freeBytes: async () => SPACE_FOR_GAME / 2 });
-    const done = await files.install();
-    expect(done.note).toEqual({ level: "error", message: expect.stringMatching(/about 1\.5 GB free.*0\.8 GB/) });
+    const done = await files.install("cs16");
+    expect(done.note).toEqual({
+      set: "cs16",
+      level: "error",
+      message: expect.stringMatching(/about 1\.5 GB free.*0\.8 GB/),
+    });
     expect(fetched).toEqual([]);
   });
 
   it("refuses a map pack that isn't the release pinned, and installs nothing of it", async () => {
     const { files, paths } = setup({ steam: [gameData(scratch())], release: { ...release, sha256: "0".repeat(64) } });
-    const done = await files.install();
+    const done = await files.install("cs16");
     expect(done).toMatchObject({ mapPack: false, note: { level: "error" } });
     expect(existsSync(paths.mapPack)).toBe(false);
   });
@@ -188,18 +220,20 @@ describe("the game files", () => {
   it("runs one install at a time, and a stopped one says it carries on next time", async () => {
     let release_: () => void = () => {};
     const { files } = setup({
-      download: (_command, _folder, _log, signal) =>
-        new Promise((_resolve, reject) => {
-          release_ = () => reject(Error("Game data download stopped."));
-          signal.addEventListener("abort", () => release_());
-        }),
+      download: {
+        cs16: (_command, _folder, _log, signal) =>
+          new Promise((_resolve, reject) => {
+            release_ = () => reject(Error("Game data download stopped."));
+            signal.addEventListener("abort", () => release_());
+          }),
+      },
     });
-    const first = files.install();
-    expect(files.install()).toBe(first);
+    const first = files.install("cs16");
+    expect(files.install("cs16")).toBe(first);
     // SteamCMD is fetched and unpacked first; wait for the game step rather than a fixed time.
     await vi.waitFor(() => expect(files.status().installing?.step).toBe("game"));
     await files.stop();
-    expect((await first).note).toEqual({ level: "info", message: expect.stringMatching(/carries on/) });
+    expect((await first).note).toEqual({ set: "cs16", level: "info", message: expect.stringMatching(/carries on/) });
     expect(files.status().installing).toBeNull();
   });
 });

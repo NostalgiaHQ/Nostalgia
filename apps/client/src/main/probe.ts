@@ -2,7 +2,7 @@
 // browser can't send UDP, which is why the site's list shows no ping; the client can. Each game is asked in its own
 // words (a2s.ts, quake3.ts).
 import type { ListedGame } from "@nostalgia/protocol";
-import { cs16, goldSrc, hldm } from "./a2s";
+import { cs16, dod, goldSrc, hldm } from "./a2s";
 import * as quake3 from "./quake3";
 
 export type Probe = {
@@ -24,7 +24,7 @@ type Asks = {
   probe(host: string, port: number, timeout?: number): Promise<Probe | undefined>;
   probePlayers(host: string, port: number, timeout?: number): Promise<ProbedPlayer[] | undefined>;
 };
-const GAMES: Record<ListedGame, Asks> = { cs16, quake3, hldm };
+const GAMES: Record<ListedGame, Asks> = { cs16, quake3, hldm, dod };
 /** Each way to ask, once: a server whose game isn't known is asked in every one. */
 const WAYS: readonly Asks[] = [goldSrc, quake3];
 

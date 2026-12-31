@@ -1,6 +1,6 @@
 // The launcher (index.html; design/desktop-games.html, Stage): Who's playing?, then the servers of every game. A join gets
 // its server ready and opens its game's page, which comes back here on Servers when the match ends, with why in a toast.
-// The first Counter-Strike join gets the game's files first. A nostalgia:// link opens Who's playing? naming its server, and Next joins it.
+// The first join of a game that needs files on this computer gets them first. A nostalgia:// link opens Who's playing? naming its server, and Next joins it.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ListedGame } from "@nostalgia/protocol";
 import { openProfileBook } from "@/lib/game/setup/profileBook";
@@ -9,9 +9,9 @@ import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import type { ClientApi, GameFilesStatus } from "../../shared/api";
 import { GAME_PAGES, type JoinRequest, prepareJoin, takeNote, takePassedLink } from "../join";
 import { serverPasswordDoor } from "../serverPassword";
-import { FilesScreen } from "./FilesScreen";
+import { type FilesProblem, FilesScreen } from "./FilesScreen";
 import { JoinCard, type JoinPhase } from "./JoinCard";
-import { cs16Files } from "./format";
+import { filesOf, SET_FOR } from "./format";
 import css from "./Launcher.module.scss";
 import type { ServerRow } from "./list";
 import { readPins, togglePin } from "./pins";
@@ -63,18 +63,23 @@ export function Launcher({ api, local, session }: Props) {
   const [screen, setScreen] = useState<"who" | "servers" | "files">(() => (book.tab().chosen ? "servers" : "who"));
 
   const [files, setFiles] = useState<GameFilesStatus | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<FilesProblem | null>(null);
   useEffect(() => {
     void api.gameFiles.status().then(setFiles);
     return api.gameFiles.onChange(setFiles);
   }, [api]);
-  /** A Counter-Strike or Half-Life server picked before their files were here: it's joined once they are. */
+  /** A server picked before its game's files were here: it's joined once they are. */
   const [waiting, setWaiting] = useState<{ target: JoinTarget; who: PlayerProfile } | null>(null);
-  const ready = files !== null && cs16Files(files).ready;
+  const missing = (game: ListedGame) => {
+    const set = SET_FOR[game];
+    return set !== undefined && !(files && filesOf(files, set).ready);
+  };
+  const waits = waiting ? SET_FOR[waiting.target.game] : undefined;
+  const arrived = waiting !== null && !missing(waiting.target.game);
   // With the game here, only the map pack is missing, and a join that waits for it needs no more asking.
   useEffect(() => {
-    if (waiting && files?.game && !files.mapPack && !files.installing && !files.note) void api.gameFiles.install();
-  }, [api, files, waiting]);
+    if (waits && !arrived && files?.games[waits] && !files.installing && !files.note) void api.gameFiles.install(waits);
+  }, [api, files, waits, arrived]);
 
   const [pins, setPins] = useState(() => readPins(local));
   const togglePinned = useCallback((address: string) => setPins(togglePin(local, address)), [local]);
@@ -141,7 +146,7 @@ export function Launcher({ api, local, session }: Props) {
     // First of all: nothing is fetched for a server that won't let the player in.
     if (target.locked && !allowed) return setJoining({ target, who, phase: { kind: "serverPassword" } });
     setJoining(null);
-    if (target.game !== "quake3" && !ready) {
+    if (missing(target.game)) {
       setProblem(null);
       setWaiting({ target, who });
       return setScreen("files");
@@ -153,12 +158,12 @@ export function Launcher({ api, local, session }: Props) {
   const joinNow = useRef(join);
   joinNow.current = join;
   useEffect(() => {
-    if (!waiting || !ready) return;
+    if (!waiting || !arrived) return;
     setWaiting(null);
     setScreen("servers");
     // Its password was asked for before the wait.
     joinNow.current(waiting.target, waiting.who, true);
-  }, [waiting, ready]);
+  }, [waiting, arrived]);
   const joinRow = (row: ServerRow) =>
     join({
       address: row.address,

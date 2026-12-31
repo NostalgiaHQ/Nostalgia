@@ -91,14 +91,17 @@ describe("a join, from the launcher to the game page", () => {
     expect(await lockedBy({}, {})).toBeUndefined();
   });
 
-  it("leaves a Half-Life server's ticket for the page both games share", async () => {
+  it.each([
+    { game: "hldm", mode: "hltdm" },
+    { game: "dod", mode: "dodrealism" },
+  ] as const)("leaves a $game server's ticket for the page these games share", async ({ game, mode }) => {
     const session = memory();
-    const { api: client } = api({ ...prepared, game: "hldm" } as Prepared);
-    const listed = { name: "Listed", country: null, mode: "hltdm" as const };
+    const { api: client } = api({ ...prepared, game });
+    const listed = { name: "Listed", country: null, mode };
     await prepareJoin(client, session, { address: "play.example.com:27016", profile: "p1", listed });
     expect(readTicket(session, "cs16")).toBeUndefined();
-    expect(readGoldSrcTicket(session)).toMatchObject({ game: "hldm", server: { mode: "hltdm" } });
-    expect(GAME_PAGES.hldm).toBe(GAME_PAGES.cs16);
+    expect(readGoldSrcTicket(session)).toMatchObject({ game, server: { mode } });
+    expect(GAME_PAGES[game]).toBe(GAME_PAGES.cs16);
   });
 
   it("gives Quake III Arena's page the server's own connection", async () => {

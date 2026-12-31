@@ -1,13 +1,13 @@
 // What the preload (src/preload/preload.ts) gives the window as `window.nostalgia`, and the IPC channels behind it. The
 // window asks; the main process (src/main/main.ts) answers from the computer: game files, the site's list, UDP to
 // game servers. Nothing here lets the page reach any other file, address or program.
-import type { JoinCheck, ListedGameServer } from "@nostalgia/protocol";
-import type { GameFilesStatus } from "../main/game-files";
+import type { GoldSrcGame, JoinCheck, ListedGameServer } from "@nostalgia/protocol";
+import type { GameFilesStatus, GameSet } from "../main/game-files";
 import type { Probe, ProbedPlayer } from "../main/probe";
 import type { SyncProgress } from "../main/server-files";
 import type { ClientUpdates } from "./updates";
 
-export type { ClientUpdates, GameFilesStatus, JoinCheck, ListedGameServer, Probe, ProbedPlayer, SyncProgress };
+export type { ClientUpdates, GameFilesStatus, GameSet, JoinCheck, ListedGameServer, Probe, ProbedPlayer, SyncProgress };
 
 /** The site's list as the client last fetched it. */
 export type ServerListView = {
@@ -28,9 +28,9 @@ export type Prepared = {
   probe: Probe | null;
 } & (PreparedGoldSrc | PreparedQuake3);
 
-/** Counter-Strike and Half-Life: the server's own files are here, and the game page's link opens `address`. */
+/** A game Xash3D runs: the server's own files are here, and the game page's link opens `address`. */
 type PreparedGoldSrc = {
-  game: "cs16" | "hldm";
+  game: GoldSrcGame;
   /** Where the game page reads the server's content (the content protocol), relative to the page. */
   contentBase: string;
   /**
@@ -51,11 +51,11 @@ export type ClientApi = {
   version: string;
   gameFiles: {
     status(): Promise<GameFilesStatus>;
-    /** Installs what's missing, or waits for the install already running. */
-    install(): Promise<GameFilesStatus>;
+    /** Installs what `set` is missing, or waits for the install already running. */
+    install(set: GameSet): Promise<GameFilesStatus>;
     stop(): Promise<void>;
-    /** Asks for a folder that holds valve/ and cstrike/; a folder without them is refused with a reason. */
-    choose(): Promise<GameFilesStatus>;
+    /** Asks for a folder that holds the set's files; a folder without them is refused with a reason. */
+    choose(set: GameSet): Promise<GameFilesStatus>;
     onChange: Subscribe<[GameFilesStatus]>;
   };
   servers: {
@@ -76,7 +76,7 @@ export type ClientApi = {
     /** Gets the server at `address` ready to join, in its game's way. */
     prepare(address: string): Promise<Prepared>;
     onPrepare: Subscribe<[SyncProgress]>;
-    /** Opens a UDP link to the Counter-Strike or Half-Life server at `address` (ip:port, as prepare gave it). Resolves with its id once it can send. */
+    /** Opens a UDP link to the server of a game Xash3D runs at `address` (ip:port, as prepare gave it). Resolves with its id once it can send. */
     open(address: string): Promise<number>;
     send(id: number, datagram: Uint8Array): void;
     close(id: number): void;

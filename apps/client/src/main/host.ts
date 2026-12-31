@@ -1,6 +1,6 @@
 // What the window asks of the main process (src/shared/api.ts), answered from this computer: the site's list, each
-// server's ping and players, and a join made ready: a Counter-Strike or Half-Life server's own files fetched and its content served
-// to the game, or a Quake III Arena server's direct connection found for its page to use.
+// server's ping and players, and a join made ready: a server's own files fetched and its content served to the
+// game it runs on Xash3D, or a Quake III Arena server's direct connection found for its page to use.
 // Electron stays out of it: main.ts gives it Electron's fetch and folders, and wires its answers to IPC.
 import { join } from "node:path";
 import { type BuildFile, buildFiles, GAME_CONTENT } from "@nostalgia/content/node";
@@ -9,7 +9,7 @@ import { type WebMod, type GoldSrcGame, type ListedGameServer, modOfGame, servic
 import type { JoinCheck, Prepared, ServerListView } from "../shared/api";
 import { type Probe, type ProbedPlayer, probePlayers, probeServer } from "./probe";
 import { type ClientContent, createClientContent, type ServerContent } from "./content";
-import type { GameFiles } from "./game-files";
+import type { GameFiles, GameSet } from "./game-files";
 import { formatAddress, type Lookup, parseAddress, resolveAddress, type ServerAddress } from "./link";
 import { type ClientPaths, serverFolder } from "./paths";
 import { type SyncProgress, syncServerFiles } from "./server-files";
@@ -21,6 +21,9 @@ type Fetch = (url: string, init: RequestInit & { signal: AbortSignal }) => Promi
 /** The content without a server, under app://nostalgia/content/local/: the game data and the map pack, which the
  * launcher's spray picker reads Half-Life's logos from. */
 export const LOCAL_CONTENT = "local";
+
+/** The set of game data each game plays from. */
+export const SET_OF: Record<GoldSrcGame, GameSet> = { cs16: "cs16", hldm: "cs16", dod: "dod" };
 
 /** Probes out at once: a long list is asked in turns, not with a socket per server at the same moment. */
 export const PROBES_AT_ONCE = 16;
@@ -64,22 +67,23 @@ export function createClientHost(options: ClientHostOptions) {
   const limited = inLimit(PROBES_AT_ONCE);
   /** Each prepared server's content, by its folder's name. */
   const contents = new Map<string, ServerContent>();
-  let made: { game: string; contents: Partial<Record<WebMod, ClientContent>> } | undefined;
+  const made: Partial<Record<WebMod, { game: string; content: ClientContent }>> = {};
 
   /** The content for Valve's game data in `game`: made again when the game data moves (a folder chosen, say). */
-  function clientContent(game: string, mod: WebMod = "cstrike"): ClientContent {
-    if (made?.game !== game) {
-      contents.clear();
-      made = { game, contents: {} };
-    }
-    return (made.contents[mod] ??= createClientContent({
+  function clientContent(game: string, mod: WebMod): ClientContent {
+    const kept = made[mod];
+    if (kept?.game === game) return kept.content;
+    if (kept) contents.clear();
+    const content = createClientContent({
       mod,
       game,
       // The skies and the map pack are Counter-Strike's.
       ...(mod === "cstrike" ? { skies: build.skies, mapPack: join(paths.mapPack, PACK_FILES) } : {}),
       ...buildFiles(build, mod),
       baseList: join(build.lists, GAME_CONTENT[mod].baseList),
-    }));
+    });
+    made[mod] = { game, content };
+    return content;
   }
 
   function address(text: unknown): ServerAddress {
@@ -96,8 +100,10 @@ export function createClientHost(options: ClientHostOptions) {
     probing: Promise<Probe | undefined>,
     onProgress?: (progress: SyncProgress) => void,
   ): Promise<Prepared & { server: ServerAddress }> {
-    const { game, mapPack } = gameFiles.status();
-    if (!game || !mapPack) throw Error("The game files aren't installed yet.");
+    const { games, mapPack } = gameFiles.status();
+    const set = SET_OF[plays];
+    const game = games[set];
+    if (!game || (set === "cs16" && !mapPack)) throw Error("The game files aren't installed yet.");
     const folder = serverFolder(paths, server);
     const servicePort = listed ? listed.servicePort : "discover";
     const [files, answer] = await Promise.all([
@@ -151,9 +157,11 @@ export function createClientHost(options: ClientHostOptions) {
     /** The content of the prepared server whose folder is named `name`, for app://nostalgia/content/<name>/. */
     content(name: string): ServerContent | undefined {
       if (name !== LOCAL_CONTENT) return contents.get(name);
-      const { game } = gameFiles.status();
+      const { cs16, dod } = gameFiles.status().games;
+      // Half-Life's logos are in either set.
+      const own = cs16 ? clientContent(cs16.folder, "cstrike") : dod && clientContent(dod.folder, "dod");
       // No server's folder: a name that can't be a server's, as theirs are <ip>_<port>.
-      return game ? clientContent(game.folder).forServer(join(paths.servers, LOCAL_CONTENT)) : undefined;
+      return own?.forServer(join(paths.servers, LOCAL_CONTENT));
     },
 
     async list(refresh: boolean): Promise<ServerListView> {

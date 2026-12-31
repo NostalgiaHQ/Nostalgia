@@ -8,7 +8,7 @@ const art = (src: string) => join(import.meta.dirname, "../../../../server/src/a
 describe("the modes' pictures", () => {
   it("are there for every mode, each its own", () => {
     const modes = GAME_DOCK.flatMap((game) => game.modes);
-    expect(modes).toHaveLength(14);
+    expect(modes).toHaveLength(18);
     const thumbs = modes.map(modeThumb).filter((src) => src !== null);
     expect(new Set(thumbs).size).toBe(modes.length);
     for (const src of [...thumbs, HOME_PICTURE]) expect(existsSync(art(src)), src).toBe(true);
@@ -23,6 +23,7 @@ describe("the modes' pictures", () => {
     expect(scenePictures({ game: "quake3", mode: "unknown", map: "" })).toEqual(["art/q3ffa.webp"]);
     expect(modeThumb("hltdm")).toBe("art/small/hltdm.webp");
     expect(scenePictures({ game: "hldm", mode: "hltdm", map: "crossfire" })).toEqual(["art/hltdm.webp"]);
+    expect(scenePictures({ game: "dod", mode: "dodrealism", map: "dod_caen" })).toEqual(["art/dodrealism.webp"]);
     expect(rowThumb({ game: "cs16", mode: "unknown" })).toBe("art/small/classic.webp");
   });
 });

@@ -4,6 +4,7 @@
 // own leaves why for the launcher, as the play page does for its list (apps/play back.ts).
 import {
   siteMods,
+  ListedDodMode,
   type ListedGameServer,
   ListedHldmMode,
   ListedMode,
@@ -32,7 +33,7 @@ const ticketOf = <M extends z.ZodType>(mode: M) => ({
   /** Players need the server's password. What the player typed isn't here (serverPassword.ts). */
   locked: z.boolean().optional(),
 });
-/** What the page of the games on Counter-Strike's engine needs besides. */
+/** What the page of the games Xash3D runs needs besides. */
 const goldSrc = {
   contentBase: z.string().regex(/^content\/[\w.-]+\/$/),
   /** The profile's password, for a profile that asks for it each time. */
@@ -42,6 +43,7 @@ const goldSrc = {
 };
 const Cs16Ticket = z.object({ game: z.literal("cs16"), ...ticketOf(ListedMode), ...goldSrc });
 const HldmTicket = z.object({ game: z.literal("hldm"), ...ticketOf(ListedHldmMode), ...goldSrc });
+const DodTicket = z.object({ game: z.literal("dod"), ...ticketOf(ListedDodMode), ...goldSrc });
 const Quake3Ticket = z.object({
   game: z.literal("quake3"),
   ...ticketOf(ListedQuake3Mode),
@@ -49,15 +51,16 @@ const Quake3Ticket = z.object({
   base: z.string().regex(/^https:\/\/[\d.]+:\d{4,5}\/servers\/\d{4,5}\/$/),
   fingerprints: z.array(z.string().regex(/^[a-f0-9]{64}$/)).min(1),
 });
-const Ticket = z.discriminatedUnion("game", [Cs16Ticket, HldmTicket, Quake3Ticket]);
+const Ticket = z.discriminatedUnion("game", [Cs16Ticket, HldmTicket, DodTicket, Quake3Ticket]);
 export type JoinTicket = z.infer<typeof Ticket>;
-export type GoldSrcTicket = z.infer<typeof Cs16Ticket> | z.infer<typeof HldmTicket>;
+export type GoldSrcTicket = z.infer<typeof Cs16Ticket> | z.infer<typeof HldmTicket> | z.infer<typeof DodTicket>;
 export type Quake3Ticket = z.infer<typeof Quake3Ticket>;
 
 /** The page that plays each game. */
 export const GAME_PAGES: Record<JoinTicket["game"], string> = {
   cs16: "game.html",
   hldm: "game.html",
+  dod: "game.html",
   quake3: "quake3.html",
 };
 
@@ -80,7 +83,7 @@ export function readTicket<G extends JoinTicket["game"]>(
   }
 }
 
-/** The ticket for the page the games on Counter-Strike's engine share. */
+/** The ticket for the page the games Xash3D runs share. */
 export const readGoldSrcTicket = (storage: Session | null): GoldSrcTicket | undefined =>
   siteMods.map((mod) => readTicket(storage, MODS[mod].game)).find((ticket) => ticket !== undefined);
 
@@ -187,11 +190,17 @@ export async function prepareJoin(
       const { game } = prepared;
       if (game === "cs16")
         writeTicket(storage, { ...ticket, game, server: { ...server, mode: ListedMode.safeParse(listed?.mode).data } });
-      else
+      else if (game === "hldm")
         writeTicket(storage, {
           ...ticket,
           game,
           server: { ...server, mode: ListedHldmMode.safeParse(listed?.mode).data },
+        });
+      else
+        writeTicket(storage, {
+          ...ticket,
+          game,
+          server: { ...server, mode: ListedDodMode.safeParse(listed?.mode).data },
         });
     }
     return prepared;
