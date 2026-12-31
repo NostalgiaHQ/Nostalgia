@@ -491,3 +491,10 @@ tbody tr {
     font-size: 24px;
   }
 }
+
+// The narrowest phones have no room for the map beside the players' numbers, which would run off the window.
+@media (max-width: 359px) {
+  :is(th, td).map {
+    display: none;
+  }
+}
