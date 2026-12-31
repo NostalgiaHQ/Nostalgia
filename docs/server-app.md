@@ -1,7 +1,7 @@
 # Nostalgia Server app
 
 Nostalgia Game Server as a desktop app for Windows, macOS and Linux: real Counter-Strike 1.6, Quake III Arena,
-Half-Life, Day of Defeat and Enemy Territory servers on the computer it's installed on, up to 8 at once, with the same
+Half-Life, Day of Defeat, Enemy Territory and OpenArena servers on the computer it's installed on, up to 8 at once, with the same
 controls as the Docker image's control page.
 Close its window and it keeps hosting from the menu bar or the system tray. It's free and needs no account.
 
@@ -46,7 +46,7 @@ the first time:
 ## Add servers
 
 The strip on the left has your servers, by game, each with a lamp that shows whether it's online. **Add server** makes
-another: pick a game mode of any of the five games, and its name, port and players. Each server has its own settings,
+another: pick a game mode of any of the six games, and its name, port and players. Each server has its own settings,
 admins and engine; servers of one game share its files, and Half-Life's come with Counter-Strike's.
 
 For the first Quake III Arena server, choose **Download the demo**: id Software's free demo, with four maps, about
@@ -57,6 +57,9 @@ For the first Enemy Territory server, choose **Download the game** and accept it
 276 MB, straight from Splash Damage, who made it. If you already have it, choose the folder that holds its `etmain`
 folder instead.
 
+For the first OpenArena server, choose **Download OpenArena**: the whole game with 52 maps, about 308 MB. It is free software,
+so there is no licence to accept.
+
 **General** has **Duplicate** and **Delete** for the server you're on. Servers don't start by themselves when you open
 the app.
 
@@ -64,8 +67,8 @@ the app.
 
 The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock
 opens its sections: **Players**, **Chat** (read the game's chat and answer as the server), **Console**, **Maps** (the
-rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin and game mode), **Admins** and **General**. Quake
-and Enemy Territory servers have no plugins to set, and Enemy Territory has **Bans** in place of **Admins**: nobody runs
+rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin and game mode), **Admins** and **General**. Quake,
+Enemy Territory and OpenArena servers have no plugins to set, and Enemy Territory has **Bans** in place of **Admins**: nobody runs
 a server from inside that game, so you kick, ban and move its players here. **Change mode** switches to another mode of
 the same game. The [features](FEATURES.md) cover what each one does.
 
@@ -84,13 +87,16 @@ the same game. The [features](FEATURES.md) cover what each one does.
 - **Local network (LAN)**: players on your network, at this computer's local address. Use it on a network you trust.
 - **Internet, listed publicly**: anyone. While it's online the server is on
   [Nostalgia's server list](https://nostalgia-games-server.download/servers/) and in Xash3D's internet server list, once the site can
-  reach it. Forward each server's UDP port (27015 for the first, 27960 for the first Quake or Enemy Territory one) and **TCP and UDP
+  reach it. Forward each server's UDP port (27015 for the first, 27960 for the first Quake, Enemy Territory or OpenArena one) and **TCP and UDP
   27023**, which they share, to this computer and allow them through the computer's firewall. The line under the address says whether it's listed, or what to fix.
 
 An Enemy Territory server is on Nostalgia's list only. Those who would rather play it in [ET:
 Legacy](https://www.etlegacy.com/), which is free too, need a copy of the server's `legacy_nostalgia.pk3` in its
 `legacy` folder: the server doesn't send that file. It is in the server's engine folder, under `home/legacy`. They then
 type `connect <address>:27960` in the game's console.
+
+An OpenArena server is on Nostalgia's list only too. OpenArena's own program can't join it: people play it in their browser
+or in Nostalgia's game client.
 
 Players on the site press **Play** on your server to play it in their browser or in
 [Nostalgia's game client](client-app.md). With another [Xash3D FWGS client](https://github.com/FWGS/cs16-client#installation),

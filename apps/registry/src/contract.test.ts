@@ -12,7 +12,6 @@ import {
   OPENARENA_MODES,
   QUAKE3_MODES,
   ServerList,
-  UNKNOWN_MODE,
 } from "@nostalgia/protocol";
 import { listenOnGamePort } from "../../server/src/main/game-port";
 import { createRegistry, type Status } from "../../server/src/main/registry";
@@ -22,6 +21,7 @@ import {
   ET_MODES as TERRITORY_MODES,
   GAME_MODES as SERVER_MODES,
   HLDM_MODES as HALFLIFE_MODES,
+  OPENARENA_MODES as FREE_ARENA_MODES,
   QUAKE3_MODES as ARENA_MODES,
 } from "../../server/src/shared/modes";
 import { type Deps, handle } from "./api";
@@ -102,16 +102,15 @@ describe("server app and registry", () => {
     expect(HALFLIFE_MODES).toEqual(HLDM_MODES);
     expect(DEFEAT_MODES).toEqual(DOD_MODES);
     expect(TERRITORY_MODES).toEqual(ET_MODES);
+    expect(FREE_ARENA_MODES).toEqual(OPENARENA_MODES);
     const port = await freePort();
     let mode: Status["mode"] = "classic";
     const listener = await listenForStatus(port, () => ({ ...status, mode }));
     cleanups.push(() => listener.close());
-    // A game the list doesn't have is never announced, so its modes mean nothing here.
-    const unlisted: readonly string[] = OPENARENA_MODES;
     for (const next of SERVER_MODES) {
       mode = next;
       const result = await probe(nodeDial, "127.0.0.1", port, "abcdefghijklmnopqrstuvwx");
-      expect(result).toMatchObject({ ok: true, status: { mode: unlisted.includes(next) ? UNKNOWN_MODE : next } });
+      expect(result).toMatchObject({ ok: true, status: { mode: next } });
     }
   });
 

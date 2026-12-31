@@ -36,14 +36,14 @@ const sections = [
 ---
 
 <Site
-  title="How to host a CS, Quake, Half-Life, DoD or ET server"
+  title="How to host a CS, Quake, HL, DoD, ET or OpenArena server"
   crumb="Host a server"
   section="host"
-  description="Set up a CS 1.6, Quake 3, Half-Life, Day of Defeat or Enemy Territory server with Docker or a desktop app. Forward the ports and get it listed."
+  description="Set up a CS 1.6, Quake 3, Half-Life, DoD, Enemy Territory or OpenArena server with Docker or a desktop app. Forward the ports and get it listed."
 >
   <Band
     slot="hero"
-    title="How to host a CS 1.6, Quake 3, Half-Life, Day of Defeat or Enemy Territory server"
+    title="How to host a CS 1.6, Quake 3, Half-Life, Day of Defeat, Enemy Territory or OpenArena server"
     crumb="Host a server"
     lead="With Docker on a home server or a small VPS, or as a desktop app on the computer you play on."
   />
@@ -58,8 +58,8 @@ const sections = [
         <div class="panel-body prose">
           <p>
             Nostalgia Game Server runs real Counter-Strike 1.6 servers (Xash3D FWGS with ReGameDLL, Metamod-P, AMX Mod X
-            and YaPB bots), Quake III Arena servers (ioquake3), Half-Life Deathmatch and Day of Defeat servers (Xash3D FWGS), and
-            Enemy Territory servers (ET: Legacy), with one control page for all of them. Run one Docker container, with up to 8 servers in it, on a home server or a
+            and YaPB bots), Quake III Arena servers (ioquake3), Half-Life Deathmatch and Day of Defeat servers (Xash3D FWGS),
+            Enemy Territory servers (ET: Legacy) and OpenArena servers (ioquake3), with one control page for all of them. Run one Docker container, with up to 8 servers in it, on a home server or a
             small VPS, or install the desktop app on the computer you play on. Both are free and need no account.
           </p>
         </div>
@@ -139,6 +139,11 @@ const sections = [
             free, about 276 MB, and comes straight from Splash Damage. <a href="/docs/enemy-territory/">Host Enemy
             Territory</a> has the steps.
           </p>
+          <h3>OpenArena</h3>
+          <p>
+            <b>Add a server</b> and pick one of its five modes, then <b>Download OpenArena</b>: the whole game is free software,
+            about 308 MB, with 52 maps. <a href="/docs/openarena/">Host OpenArena</a> has the steps.
+          </p>
         </div>
       </section>
 
@@ -146,7 +151,7 @@ const sections = [
         <div class="panel-head"><h2 id="desktop-title">The desktop app</h2><small>Windows · macOS · Linux</small></div>
         <div class="panel-body prose">
           <p>
-            The app runs up to 8 servers of the five games on the computer it's installed on, and keeps hosting from the menu bar or system tray when you close its window. On the first run, <b>Install</b>
+            The app runs up to 8 servers of the six games on the computer it's installed on, and keeps hosting from the menu bar or system tray when you close its window. On the first run, <b>Install</b>
             downloads the engine; point it at your own Counter-Strike 1.6 game files (a folder holding
             <code>valve/</code> and <code>cstrike/</code>).
           </p>

@@ -1,0 +1,4 @@
+// The HUD's lettering, from the site's own /fonts/.
+@use "@nostalgia/theme/scss/game-fonts";
+
+@include game-fonts.face("Barlow Condensed", "barlow-condensed", 600, 800);

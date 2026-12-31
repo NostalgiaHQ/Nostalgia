@@ -19,7 +19,7 @@ No one can act on another admin in the game, and every action is announced in ch
 2. Within 10 minutes, type `/admin` and the code in the game's chat. No one else sees it.
 
 The same page lists the admins, cancels invite codes, adds desktop players by name and password, and lifts bans. Quake III Arena
-servers have no names and passwords. On the **Players** tab, each player's ⋯ menu gives them a role, moves them to a team, kicks or bans them. Changes apply at
+and OpenArena servers have no names and passwords. On the **Players** tab, each player's ⋯ menu gives them a role, moves them to a team, kicks or bans them. Changes apply at
 once, while the server runs or not.
 
 ## In the game
@@ -27,12 +27,12 @@ once, while the server runs or not.
 Admins open their menu with <kbd>~</kbd> or <kbd>F2</kbd> to kick, ban, slap, change the map and start votes. While they
 are dead or spectating, the browser and desktop clients show a hint with both keys in the bottom-right corner.
 
-On a Quake III Arena server the menu opens with the same keys in the browser and Nostalgia's app. It has no slap and no
+On a Quake III Arena or OpenArena server the menu opens with the same keys in the browser and Nostalgia's app. It has no slap and no
 rounds, a map vote is a yes or no on one map, and in Tournament a player can only be sent to the end of the line. While a
 vote is on, <kbd>F2</kbd> votes no; <kbd>~</kbd> still opens the menu.
 
 On a Half-Life or Day of Defeat server, admins use the game's console instead: the commands start with `oa_`, such as `oa_kick` and
-`oa_team`. The host's **Players** tab works the same for all five games. Enemy Territory has no admins inside the game, so the
+`oa_team`. The host's **Players** tab works the same for all six games. Enemy Territory has no admins inside the game, so the
 **Players** tab is where its host kicks, moves and bans.
 
 ## Without Steam

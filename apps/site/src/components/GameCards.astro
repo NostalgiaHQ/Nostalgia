@@ -2,11 +2,10 @@
 // The games one under another (design/day-of-defeat-site.html, part 3, C), each with its modes beside it, so it is plain
 // which modes are whose. Pointing at a mode, or moving to it with the keyboard, shows its picture at the top of its game's card
 // (scripts/cards.ts).
-import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import { MARKS } from "@nostalgia/theme/src/gameMarks";
 import { getImage, Image } from "astro:assets";
 import { ART } from "../art";
-import { MODE_TILES, thumbSrc } from "../lib/games";
+import { labelsOf, MODE_TILES, thumbSrc } from "../lib/games";
 import { GAME_ORDER, GAMES } from "../lib/servers";
 import css from "../styles/cards.module.scss";
 
@@ -20,7 +19,7 @@ const cards = await Promise.all(
   GAME_ORDER.map(async (game) => ({
     game,
     ...GAMES[game],
-    site: Object.values(GAME_SITES).find((site) => site.game === game)!,
+    short: labelsOf(game).short,
     modes: await Promise.all(
       MODE_TILES.filter((tile) => tile.game === game).map(async (tile) => {
         const { src } = await getImage({ src: ART[tile.art].src, width: 960, format: "webp", quality: 62 });
@@ -33,7 +32,7 @@ const cards = await Promise.all(
 
 <ul class={css.cards}>
   {
-    cards.map(({ game, name, anchor, site, modes }) => (
+    cards.map(({ game, name, anchor, short, modes }) => (
       <li class={css.card} data-card={game}>
         <div class={css.top} data-card-art>
           <Image
@@ -45,7 +44,7 @@ const cards = await Promise.all(
             loading="lazy"
           />
           <div>
-            <svg viewBox={MARKS[site.id].box} width="44" height="44" aria-hidden="true" set:html={MARKS[site.id].paths} />
+            <svg viewBox={MARKS[game].box} width="44" height="44" aria-hidden="true" set:html={MARKS[game].paths} />
             <h3>
               {name} <small>{modes.length === 1 ? "1 mode" : `${modes.length} modes`}</small>
             </h3>
@@ -66,7 +65,7 @@ const cards = await Promise.all(
           {servers && (
             <li>
               <a class={css.more} href={`/servers/#${anchor}`}>
-                {site.short} servers
+                {short} servers
               </a>
             </li>
           )}

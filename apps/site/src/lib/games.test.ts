@@ -1,8 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GAME_SITES } from "@nostalgia/protocol/gameSites";
-import { ART_NAMES, artOf, gameHref, MODE_TILES } from "./games";
+import { ART_NAMES, artOf, gameHref, labelsOf, MODE_TILES } from "./games";
 import { GAME_ORDER, GAMES, gameOfMode, MODES } from "./servers";
 
 const PAGES = join(import.meta.dirname, "..", "content", "games");
@@ -12,6 +11,7 @@ describe("the games' tiles", () => {
   it("lead to a game's one page, or to its part of the Games page", () => {
     expect(gameHref("quake3")).toBe("/games/quake-3/");
     expect(gameHref("et")).toBe("/games/enemy-territory/");
+    expect(gameHref("openarena")).toBe("/games/openarena/");
     expect(gameHref("cs16")).toBe("/games/#counter-strike");
   });
 
@@ -33,16 +33,20 @@ describe("the games' tiles", () => {
     for (const file of readdirSync(PAGES)) expect(linked, file).toContain(file.replace(/\.md$/, ""));
   });
 
-  it("stand game by game: every mode on the list, in five games and nineteen modes as the home page says", () => {
-    expect(GAME_ORDER).toHaveLength(5);
+  it("stand game by game: every mode on the list, in six games and twenty-four modes as the home page says", () => {
+    expect(GAME_ORDER).toHaveLength(6);
     expect(MODE_TILES.map(({ mode }) => mode)).toEqual(Object.keys(MODES).filter((mode) => mode !== "unknown"));
-    expect(MODE_TILES).toHaveLength(19);
+    expect(MODE_TILES).toHaveLength(24);
     for (const game of GAME_ORDER) {
       const names = MODE_TILES.filter((tile) => tile.game === game).map(({ name }) => name);
       expect(new Set(names).size, game).toBe(names.length);
-      // Its card takes its mark and short name from its own site.
-      expect(Object.values(GAME_SITES).filter((site) => site.game === game)).toHaveLength(1);
     }
+  });
+
+  it("go by the game's name on its own site, or by its full name while it has none", () => {
+    expect(labelsOf("quake3")).toMatchObject({ name: "Quake III Arena", short: "Quake" });
+    expect(labelsOf("et").name).toBe("Enemy Territory");
+    expect(labelsOf("openarena")).toEqual({ name: "OpenArena", short: "OpenArena" });
   });
 
   it("leave the game's name to the heading over them", () => {

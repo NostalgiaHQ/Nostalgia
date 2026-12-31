@@ -5,7 +5,7 @@ import type { Brand } from "@/components/game/Brand";
 
 export function brandOf(site: GameSite | undefined): Brand | undefined {
   if (!site) return undefined;
-  const { box, paths } = MARKS[site.id];
+  const { box, paths } = MARKS[site.game];
   return {
     name: site.host,
     mark: <svg viewBox={box} aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths }} />,

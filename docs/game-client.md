@@ -37,9 +37,9 @@ a browser, without the site. **Play** in the image's page header opens it while 
 - **Map pictures:** the build copies the stock maps' pictures from `apps/site/public/maps` into the page's `maps/`
   folder (`scripts/pictures.ts`, every file the manifest lists, or the build fails), and the page passes that folder to
   the game screen as `pictures`. They ship in the image, so the loading screen needs no internet.
-- **Quake III Arena and Enemy Territory** have pages of their own (`src/quake3`, `src/et`), each built into a folder beside
+- **Quake III Arena, Enemy Territory and OpenArena** have pages of their own (`src/quake3`, `src/et`, `src/openarena`), each built into a folder beside
   Counter-Strike's: `play.js` and `play.css`, the browser build of its engine with the licence, and the picture of each mode
-  (`scripts/quake3.ts`, `scripts/et.ts`). `scripts/webEngine.ts` takes that engine from the release the server pins and checks
+  (`scripts/quake3.ts`, `scripts/et.ts`, `scripts/openarena.ts`). `scripts/webEngine.ts` takes that engine from the release the server pins and checks
   that it has all the page calls, or is called by. The game's own files come from the server (`files.json`, `files/<pack>`).
 
 ### The loading screen (`components/game/LoadingView.tsx`, `lib/game/loadingArt.ts`)

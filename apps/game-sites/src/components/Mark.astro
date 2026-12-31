@@ -1,8 +1,9 @@
 ---
-import type { GameSiteId } from "@nostalgia/protocol/gameSites";
+import { GAME_SITES, type GameSiteId } from "@nostalgia/protocol/gameSites";
 import { MARKS } from "@nostalgia/theme/src/gameMarks";
 
 const { id } = Astro.props as { id: GameSiteId };
+const { box, paths } = MARKS[GAME_SITES[id].game];
 ---
 
-<svg class="mark" viewBox={MARKS[id].box} aria-hidden="true" set:html={MARKS[id].paths} />
+<svg class="mark" viewBox={box} aria-hidden="true" set:html={paths} />

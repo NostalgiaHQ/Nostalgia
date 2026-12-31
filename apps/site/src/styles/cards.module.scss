@@ -41,6 +41,10 @@
   &[data-card="et"] {
     --game: var(--et);
   }
+
+  &[data-card="openarena"] {
+    --game: var(--oa);
+  }
 }
 
 .top {

@@ -11,6 +11,7 @@ Everything Nostalgia does, in more detail. The [README](../README.md#features) p
 - [Half-Life Deathmatch](#half-life-deathmatch)
 - [Day of Defeat](#day-of-defeat)
 - [Wolfenstein: Enemy Territory](#wolfenstein-enemy-territory)
+- [OpenArena](#openarena)
 - [Plugins](#plugins)
 - [Bots and game rules](#bots-and-game-rules)
 - [Maps](#maps)
@@ -45,7 +46,7 @@ One page for everything, in Docker (a web page on port 8080) and in the desktop 
 - **Rules** and **Bots**: each change says when it applies.
 - **Plugins**: a switch for each plugin and game mode, and a cog for the ones with settings.
 - **Admins** and **General**: who runs the server; its name, starting map, players and network, and a **password** for a
-  match among people you choose: only those who type it can join, in any of the five games.
+  match among people you choose: only those who type it can join, in any of the six games.
 - **Play**: the game in a browser tab, after choosing a name, spray, crosshair and graphics.
 
 It fits a phone as well as a desktop. Under **Appearance** you choose the mode's picture, or dark or light with a
@@ -210,6 +211,22 @@ Each switch saves at once and applies at the next start. The plugin list is in
 - 18 sharper skies of our own, for players in the browser and in our game client. A server's own sky still wins.
 - Our own pictures of every stock and map pack map, on Nostalgia's server list and the loading screen.
 
+## OpenArena
+
+Docker and the desktop app run [OpenArena](https://openarena.ws/) servers beside the others, on ioquake3 with
+[our build](https://github.com/NostalgiaHQ/Nostalgia-openarena) of the game's code.
+
+- **Free for All**, **Tournament** (one against one), **Team Deathmatch**, **Capture the Flag** and **Elimination**, where
+  every round starts with all the weapons and nobody comes back before it ends.
+- **The whole game, free**, with one button: about 308 MB, with 52 maps. It is free software, with no licence to accept.
+- **Bots that make room**: the game's own, set up as [Counter-Strike's](#bots-and-game-rules) are. Tournament has two at most.
+- **Rules**: the frag, time and capture limits, and the rounds to win in Elimination.
+- **In the browser** or in Nostalgia's game client: choose one of 14 characters, then play with our own HUD for each mode.
+- **Small downloads**: about 80 MB once, then up to 11 MB for each map you haven't played.
+- **Admins, invite codes and a menu in the game**, as on Quake III Arena servers.
+- **On Nostalgia's server list** like the others. OpenArena's own program can't join, as the servers run a changed version
+  of the game.
+
 ## Admins without Steam
 
 - Three roles: **moderators** slap, slay, move, kick, ban for up to a day and start map votes; **admins** also change
@@ -219,7 +236,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
 - In the game, <kbd>~</kbd> or <kbd>F2</kbd> opens the admin menu, and a hint shows admins the keys while they are dead
   or spectating. Every action is announced in chat, and no one can act on another
   admin.
-- Quake III Arena servers have the same roles, invite codes and menu; a map vote there is on one map, yes or no.
+- Quake III Arena and OpenArena servers have the same roles, invite codes and menu; a map vote there is on one map, yes or no.
 - Enemy Territory servers have bans alone: the host kicks, bans and moves players from the control page.
 - No Steam accounts: browser players are known by a secret of their own for each server, kept only as a hash; desktop
   players sign in by name and password.
@@ -238,15 +255,15 @@ Each switch saves at once and applies at the next start. The plugin list is in
 ## Nostalgia's game client
 
 A desktop app for Windows, macOS and Linux that plays every server on Nostalgia's server list, Counter-Strike 1.6, Quake III
-Arena, Half-Life, Day of Defeat and Enemy Territory ([guide](client-app.md)):
+Arena, Half-Life, Day of Defeat, Enemy Territory and OpenArena ([guide](client-app.md)):
 
 - **Counter-Strike's and Half-Life's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
   600 MB), then Nostalgia's map pack, the first time you join one of their servers.
 - **Day of Defeat's files** in the same way, about 1 GB in a folder of their own, the first time you join one of its servers.
-- **Nothing to install for Quake III Arena and Enemy Territory**: each server sends the files its game needs, kept for
+- **Nothing to install for Quake III Arena, Enemy Territory and OpenArena**: each server sends the files its game needs, kept for
   next time.
 - **Who's playing?**: a profile for each player on the computer, with their name, avatar, spray, crosshair, controls,
-  graphics and admin password, and settings of their own for Quake III Arena and Enemy Territory.
+  graphics and admin password, and settings of their own for Quake III Arena, Enemy Territory and OpenArena.
 - **Servers**: every game in one list with each server's ping and players, a search, a filter by game or mode, and pins
   that keep a server at the top.
 - **nostalgia:// links**: **Play › Play on downloaded client** on the site opens the server in the client.

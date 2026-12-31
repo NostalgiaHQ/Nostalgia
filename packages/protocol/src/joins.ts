@@ -20,6 +20,7 @@ export const JOINS = {
   hldm: { page: "", direct: false },
   dod: { page: "", direct: false },
   et: { page: "et/", direct: true },
+  openarena: { page: "openarena/", direct: true },
 } as const satisfies Readonly<Record<ListedGame, Join>>;
 
 /** Whether the site's list takes servers of `game`, by its id. */
