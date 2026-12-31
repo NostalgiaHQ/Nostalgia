@@ -9,10 +9,19 @@ export function portraitPath(head: string): string | null {
 
 export type Portraits = (head: string) => Promise<string | null>;
 
+/** Who the game draws for a character it doesn't have (cg_local.h, DEFAULT_MODEL). */
+const STAND_IN = "sarge";
+
+/** Whose picture to show for a head, the best first: its own, its character's plain one, then the stand-in's. */
+const facesFor = (head: string): string[] => {
+  const [character, skin] = head.split("/");
+  return [...new Set([head, character!, ...(skin ? [`${STAND_IN}/${skin}`] : []), STAND_IN])];
+};
+
 /**
  * The pictures of heads, as addresses `show` makes of them, each made once. The engine reads a later pack's files
- * before an earlier one's, so this does too. A skin without a picture has its character's plain one, as some of
- * OpenArena's bots need, and a head with neither has none.
+ * before an earlier one's, so this does too. Some of OpenArena's bots wear a skin without a picture, or are a character
+ * its packs lack: they get the face of whom the game draws.
  */
 export function openPortraits(
   packs: readonly PackFile[],
@@ -30,18 +39,20 @@ export function openPortraits(
     }
     return null;
   };
-  const faceOf = (head: string): Promise<string | null> => {
+  const own = (head: string): Promise<string | null> => {
     const known = made.get(head);
     if (known) return known;
-    const next = make(head).catch(() => null);
+    const path = portraitPath(head);
+    const next = path ? read(path).catch(() => null) : Promise.resolve(null);
     made.set(head, next);
     return next;
   };
-  const make = async (head: string) => {
-    const path = portraitPath(head);
-    if (!path) return null;
-    const plain = head.split("/")[0]!;
-    return (await read(path)) ?? (plain === head ? null : faceOf(plain));
+  return async (head) => {
+    if (!portraitPath(head)) return null;
+    for (const face of facesFor(head)) {
+      const url = await own(face);
+      if (url) return url;
+    }
+    return null;
   };
-  return faceOf;
 }

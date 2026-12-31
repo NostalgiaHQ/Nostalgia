@@ -24,7 +24,6 @@ describe("faces", () => {
     expect(await faces("sarge")).toBe("blob:face");
     expect(show).toHaveBeenCalledTimes(1);
     expect(await faces("visor")).toBe("blob:face");
-    expect(await faces("nobody")).toBeNull();
   });
 
   it("are the character's plain one for a skin without a picture", async () => {
@@ -36,6 +35,17 @@ describe("faces", () => {
     expect(await faces("angelyss")).toBe("blob:face");
     expect(show).toHaveBeenCalledTimes(1);
     expect(await faces("nobody/dark")).toBeNull();
+  });
+
+  it("are those of the character the game draws for one it doesn't have, in the team's colour", async () => {
+    // Told apart by the blue in the bottom left corner.
+    const at = (icon: string, blue: number) => ({ [`models/players/sarge/icon_${icon}.tga`]: PLAIN.with(18, blue) });
+    const show = async ({ pixels }: { pixels: Uint8ClampedArray }) => `blob:${pixels[10]}`;
+    const faces = openPortraits([zip({ ...at("default", 1), ...at("red", 2) }, true)], show);
+    expect(await faces("ayumi/red")).toBe("blob:2");
+    expect(await faces("ayumi/pink")).toBe("blob:1");
+    expect(await faces("arachna")).toBe("blob:1");
+    expect(await faces("*james")).toBeNull();
   });
 
   it("are missing from what isn't a pack, without an error", async () => {
