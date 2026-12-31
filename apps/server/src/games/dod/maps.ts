@@ -1,6 +1,7 @@
 // Day of Defeat's maps: the 22 the game comes with. Pure, so pages may import it.
 import type { MapGroup } from '../game.ts'
 import { firstMaps, fitPool, type MapPool } from '../map-pool.ts'
+import type { DodMode } from './modes.ts'
 import type { DodSettings } from './settings.ts'
 
 /** The maps both teams take flags on, the most played first. */
@@ -36,6 +37,9 @@ export const MISSION_MAPS: readonly string[] = [
 /** Every map a Day of Defeat server can be saved with. */
 export const ALL_MAPS: readonly string[] = [...FLAG_MAPS, ...MISSION_MAPS]
 
+/** The maps a server running `mode` offers. A mission opens its doors as it goes, which Team Deathmatch never starts. */
+export const mapsFor = (mode: DodMode): readonly string[] => (mode === 'dodtdm' ? FLAG_MAPS : ALL_MAPS)
+
 /** `maps` in the groups the map selectors show, each map in one. Empty groups are left out. */
 export const mapGroups = (maps: readonly string[]): MapGroup[] =>
   [
@@ -46,9 +50,9 @@ export const mapGroups = (maps: readonly string[]): MapGroup[] =>
 /** Minutes a map plays in a rotation the app makes. */
 const MINUTES = 20
 
-/** A new server's map and rotation. */
-export const startingMaps = (): MapPool => firstMaps(ALL_MAPS, MINUTES, 'dod_anzio')
+/** A new server's map and rotation in `mode`. */
+export const startingMaps = (mode: DodMode): MapPool => firstMaps(mapsFor(mode), MINUTES, 'dod_anzio')
 
-/** The settings with a map and rotation the game offers. */
-export const fitMaps = <T extends Pick<DodSettings, 'map' | 'pool' | 'rotate'>>(settings: T): T =>
-  fitPool(settings, ALL_MAPS, startingMaps())
+/** The settings with a map and rotation their mode offers, as after the mode changes. */
+export const fitMaps = <T extends Pick<DodSettings, 'mode' | 'map' | 'pool' | 'rotate'>>(settings: T): T =>
+  fitPool(settings, mapsFor(settings.mode), startingMaps(settings.mode))

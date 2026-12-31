@@ -65,6 +65,8 @@ export function FrontDead({ link }: { link: FrontLink }) {
   const { front, players } = link;
   const watched = useStore(front, (f) => (f.numbers.observing !== 0 ? f.numbers.watched : 0));
   const us = useStore(front, (f) => f.numbers.team);
+  // In Realism the fallen see nothing to watch.
+  const realism = useStore(front, (f) => f.realism);
   const name = watched > 0 ? players?.read().find((p) => p.index === watched)?.name : undefined;
   return (
     <>
@@ -73,7 +75,7 @@ export function FrontDead({ link }: { link: FrontLink }) {
         {isSide(us) && <KilledBy link={link} />}
       </div>
       <div className={css.deadKeys}>
-        {name && (
+        {name && !(realism && isSide(us)) && (
           <span>
             Watching <b>{name}</b>
           </span>
@@ -87,9 +89,11 @@ export function FrontDead({ link }: { link: FrontLink }) {
             <kbd>.</kbd> Choose a side
           </span>
         )}
-        <span>
-          <kbd>Space</kbd> Watch the next man
-        </span>
+        {!(realism && isSide(us)) && (
+          <span>
+            <kbd>Space</kbd> Watch the next man
+          </span>
+        )}
       </div>
     </>
   );

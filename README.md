@@ -242,8 +242,8 @@ Counter-Strike's.
 
 #### Host Day of Defeat
 
-**Add a server** and pick Objectives, then **Download**: the game's files from Steam (anonymously, about 1 GB), in a
-folder of their own. If you already have them, mount the folder holding `valve/` and `dod/` at `/data/dod` instead.
+**Add a server** and pick Objectives, Team Deathmatch, Snipers Only or Realism, then **Download**: the game's files from
+Steam (anonymously, about 1 GB), in a folder of their own. If you already have them, mount the folder holding `valve/` and `dod/` at `/data/dod` instead.
 **Play** opens it in a browser tab, as for the other games. Players with the game installed join with
 [dod13-client](https://github.com/whamemer/dod13-client) on Xash3D FWGS; Steam's Day of Defeat can't.
 

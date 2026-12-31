@@ -178,8 +178,8 @@ def compile_native():
 # Defeat with DAYOFDEFEAT (plugins/nostalgia_game.inc). Then what one of the two has alone.
 SHARED_PLUGINS = ['nostalgia_admin', 'nostalgia_advert', 'ping_kicker', 'ultimate_sounds', 'votekick', 'welcome']
 HALFLIFE_ONLY = ['nostalgia_ctf', 'nostalgia_instagib', 'nostalgia_lastman']
-# jk_botti marks its own bots as bots; YaPB leaves that to this plugin, on Day of Defeat as on Counter-Strike.
-DAYOFDEFEAT_ONLY = ['nostalgia_bots']
+# jk_botti marks its own bots as bots; YaPB leaves that to nostalgia_bots, on Day of Defeat as on Counter-Strike.
+DAYOFDEFEAT_ONLY = ['nostalgia_bots', 'nostalgia_dodtdm', 'nostalgia_realism']
 HALFLIFE_PLUGINS = SHARED_PLUGINS + HALFLIFE_ONLY
 
 
@@ -330,6 +330,9 @@ def main():
             # A Day of Defeat server, which has its own too.
             'dayofdefeat': [],
             'dayofdefeat_plugins': [HERE / 'plugins'],
+            'dayofdefeat_tdm': [HERE / 'plugins'],
+            'dayofdefeat_snipers': [HERE / 'plugins'],
+            'dayofdefeat_realism': [HERE / 'plugins'],
             # The map change's freeze, in a game with rounds and in one without.
             'mapchange': [],
             'mapchange_csdm': [],

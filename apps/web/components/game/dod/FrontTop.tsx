@@ -1,7 +1,7 @@
 "use client";
 
 // The top of Day of Defeat's screen: both sides' scores around the map's points, each filled in its owner's colour, and
-// the clock under them.
+// the clock under them. In Team Deathmatch, which has no points, the kills that win stand there.
 import type { FrontLink } from "@/lib/game/dod/attach";
 import { isSide } from "@/lib/game/dod/classes";
 import { done, type Point, type PointName } from "@/lib/game/dod/flags";
@@ -43,6 +43,7 @@ export function FrontTop({ link }: { link: FrontLink }) {
   const teams = useMatch(store, (s) => s.teams);
   const clock = useStore(front, (f) => f.clock);
   const numbers = useStore(front, (f) => f.numbers);
+  const killLimit = useStore(front, (f) => f.killLimit);
   const now = useTick(clock?.runs === true || points.some((it) => it.taking), 200);
   const names = link.names();
   const seconds = clockSeconds({ ...front.get(), clock, numbers }, now);
@@ -57,6 +58,7 @@ export function FrontTop({ link }: { link: FrontLink }) {
           .map((it) => (
             <Pip key={it.id} point={it} name={names.get(it.id)} now={now} />
           ))}
+        {killLimit !== null && <span className={css.goal}>{killLimit > 0 ? `first to ${killLimit}` : "kills"}</span>}
         <span className={css.axis} aria-label={`Axis: ${teams.CT}`}>
           {teams.CT}
         </span>

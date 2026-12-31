@@ -2,7 +2,7 @@
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import type { Game } from '../game.ts'
 import { mapGroups } from './maps.ts'
-import { dodMode } from './modes.ts'
+import { dodMode, rulesFor } from './modes.ts'
 import { TEAMS } from './options.ts'
 import type { DodSettings } from './settings.ts'
 
@@ -24,10 +24,31 @@ export const dod = {
     }
   },
   modes: [
-    { id: 'dodobj', name: MODE_NAMES.dodobj, text: 'Flags, charges and tanks, as each map has them', picture: 'dodobj' }
+    {
+      id: 'dodobj',
+      name: MODE_NAMES.dodobj,
+      text: 'Flags, charges and tanks, as each map has them',
+      picture: 'dodobj'
+    },
+    { id: 'dodtdm', name: MODE_NAMES.dodtdm, text: 'No flags, quick returns, kills win', picture: 'dodtdm' },
+    {
+      id: 'dodsnipers',
+      name: MODE_NAMES.dodsnipers,
+      text: 'The maps’ flags, scoped rifles only',
+      picture: 'dodsnipers'
+    },
+    {
+      id: 'dodrealism',
+      name: MODE_NAMES.dodrealism,
+      text: 'Friendly fire, no crosshair, black when you fall',
+      picture: 'dodrealism'
+    }
   ],
   teams: () => TEAMS,
   mapGroups: (maps: readonly string[]) => mapGroups(maps),
   modeOf: (settings: DodSettings) => settings.mode,
-  withMode: (settings: DodSettings, next: GameMode) => ({ ...settings, mode: dodMode(next) })
+  withMode: (settings: DodSettings, next: GameMode) => {
+    const mode = dodMode(next)
+    return { ...settings, mode, rules: rulesFor(settings.rules, settings.mode, mode) }
+  }
 } as const satisfies Game<'dod', DodSettings>

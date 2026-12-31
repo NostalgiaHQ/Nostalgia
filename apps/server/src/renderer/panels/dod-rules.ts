@@ -1,10 +1,13 @@
 // Day of Defeat's Rules section: when a map ends, the rules that are on or off, and how many players each kind of class
-// may have. Its controls are built once, then set from the settings form's draft on every render. A change goes back to
+// may have. Team Deathmatch alone has a kill limit, and Snipers Only no choice of classes. Its controls are built once, then set from the settings form's draft on every render. A change goes back to
 // that draft.
 import {
   CLASS_STEPS,
   formatClass,
+  formatKills,
   formatMinutes,
+  KILL_STEPS,
+  limitsClasses,
   MINUTE_STEPS,
   ROLES,
   stepThrough,
@@ -35,15 +38,18 @@ type Stepped = {
   format(value: number): string
   read(rules: DodRules): number
   write(value: number): DodChange
+  /** Whether the server's mode has this limit. */
+  shown?(data: GameData<'dod'>): boolean
 }
 
 export function init(change: (patch: DodChange) => void): void {
-  const addStepper = (rows: string, { label, hint, steps, format, read, write }: Stepped) => {
+  const addStepper = (rows: string, { label, hint, steps, format, read, write, shown: has }: Stepped) => {
     let shown = 0
     const control = stepper(label, direction => change(write(stepThrough(steps, shown, direction))))
     const row = settingRow(label, control.root)
     $(rows).append(row.root)
     updates.push((data, draft) => {
+      row.root.hidden = !(has?.(data) ?? true)
       shown = read(draft)
       const ends = { min: stepThrough(steps, shown, -1) === shown, max: stepThrough(steps, shown, 1) === shown }
       setStepper(control, format(shown), ends, false)
@@ -56,6 +62,15 @@ export function init(change: (patch: DodChange) => void): void {
     format: formatMinutes,
     read: rules => rules.minutes,
     write: minutes => ({ minutes })
+  })
+  addStepper('#dodLimitRows', {
+    label: 'Kill limit',
+    hint: 'The first side with this many kills wins the map.',
+    steps: KILL_STEPS,
+    format: formatKills,
+    read: rules => rules.kills,
+    write: kills => ({ kills }),
+    shown: ({ settings }) => settings.mode === 'dodtdm'
   })
   for (const { rule, label, hint } of SWITCHES) {
     const control = toggleSwitch(label, on => change({ [rule]: on }))
@@ -79,4 +94,5 @@ export function init(change: (patch: DodChange) => void): void {
 
 export function render(data: GameData<'dod'>, draft: DodRules): void {
   for (const update of updates) update(data, draft)
+  $('#dodClassGroup').hidden = !limitsClasses(data.settings.mode)
 }

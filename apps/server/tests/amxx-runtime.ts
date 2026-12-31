@@ -510,6 +510,26 @@ test(
   }
 )
 
+// Day of Defeat's other modes, each on a server of its own that Nostalgia Server starts, with the rules it has there.
+for (const [name, mode, folder, ready] of [
+  ['Team Deathmatch', 'dodtdm', 'dayofdefeat_tdm', '[Nostalgia] Team Deathmatch ready'],
+  ['Snipers Only', 'dodsnipers', 'dayofdefeat_snipers', ''],
+  ['Realism', 'dodrealism', 'dayofdefeat_realism', '[Nostalgia] Realism ready']
+] as const) {
+  test(`${name} runs on Day of Defeat`, { skip: skipDod, timeout: TIMEOUT + 15_000 }, async () => {
+    const made = dodDefaults(mode)
+    const rules = { ...made.rules, kills: 3 }
+    const map = process.env.DOD_MAP ?? 'dod_anzio'
+    const run = await runGame(
+      'dod',
+      root => planDod({ ...made, rules, map, slots: 4, port: PORT, folder: DOD }, root, BUNDLE),
+      path.join(CHECKS, folder)
+    )
+    if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.${folder.replace('_', '-')}`, run.log)
+    assertChecks(run, modeProblems(run.log, name, ready))
+  })
+}
+
 /** One of a Pawn source's number arrays, `new name[11] = {0,150,…}`, as numbers. */
 export function pawnArray(source: string, name: string): number[] {
   const found = new RegExp(String.raw`\b${name}\[\d*\]\s*=\s*\{([^}]*)\}`).exec(source)

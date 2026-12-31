@@ -85,6 +85,27 @@ const scenes = {
     lettering: ["Object", "ives"],
     tagline: "Day of Defeat",
   },
+  dodtdm: {
+    name: "Team Deathmatch",
+    image: "burning-river.webp",
+    frame: null,
+    lettering: ["Team ", "Deathmatch"],
+    tagline: "Day of Defeat",
+  },
+  dodsnipers: {
+    name: "Snipers Only",
+    image: "lone-shot.webp",
+    frame: null,
+    lettering: ["Snipers ", "Only"],
+    tagline: "Day of Defeat",
+  },
+  dodrealism: {
+    name: "Realism",
+    image: "grey-beach.webp",
+    frame: null,
+    lettering: ["Real", "ism"],
+    tagline: "Day of Defeat",
+  },
 } satisfies Record<string, Scene>;
 
 type SceneMode = keyof typeof scenes;
