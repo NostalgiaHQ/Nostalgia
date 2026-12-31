@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenArena’s play page</title>
+<!-- One working mockup for all looks: page.html?look=a|b|c&step=setup|wait|map|side|menu&as=liz. The figures are OpenArena's own models,
+     drawn by our script; they, the icons and the scenes are the OpenArena team's, GPL version 2 or later. Fonts: SIL Open Font Licence. -->
+<style>
+@font-face{font-family:Dial;src:url(fonts/nunito-sans.woff2);font-weight:200 1000;font-stretch:75% 125%}
+@font-face{font-family:Fighter;src:url(fonts/anybody-italic.woff2);font-weight:100 900;font-stretch:50% 150%;font-style:italic}
+@font-face{font-family:Bill;src:url(fonts/archivo-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Wood;src:url(fonts/alfa-slab-one.woff2)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:#000;-webkit-font-smoothing:antialiased}
+h1,h2,p,ol,fieldset,dl,dd{margin:0;padding:0;border:0}ol{list-style:none}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}legend{padding:0}
+svg{fill:currentColor;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible,label:has(:focus-visible){outline:3px solid var(--focus,#fff);outline-offset:3px}label:has(:focus-visible) :focus-visible{outline:0}
+.page{font:16px/1.4 var(--ui);color:var(--ink);position:relative;height:100%;overflow:hidden;isolation:isolate}
+.wall{position:absolute;inset:0;z-index:-1;background:#000 center/cover}
+.face{display:block;background:url(../openarena-hud/faces.webp) calc(var(--f) * 100% / 14) 0/1500% 300%}
+.top{display:flex;align-items:center;gap:10px;font-weight:700}.top svg{width:28px;height:28px}.top nav{margin-left:auto;display:flex;gap:22px}.top nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.cast{display:flex;flex-wrap:wrap;gap:6px}.cast input,.stops input,.sw input{position:absolute;opacity:0;pointer-events:none}.cast label{cursor:pointer;display:block;position:relative}
+.stops label{cursor:pointer}
+.big{display:block;height:100%;width:auto}
+.fit{white-space:nowrap;display:block;width:max-content}
+output{font-variant-numeric:tabular-nums}
+.name input{width:100%}
+
+/* ---------- A: Dials. The HUD's gauges, grown to a whole dashboard. ---------- */
+.a{--ui:Dial,"Avenir Next",system-ui,sans-serif;--ink:#f6ead2;--soft:#d3c7ae;--panel:#15110f;--line:rgb(246 234 210 / 22%);--needle:#ff5327;--gold:#ffc93c;--good:#5fe07a;--focus:#ffc93c}
+.a .wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(8 6 5 / 72%),rgb(8 6 5 / 10%) 60%),linear-gradient(0deg,rgb(8 6 5 / 80%),transparent 55%)}
+.a .top{padding:18px 32px;font-size:16px}.a .top nav{font-weight:600}
+.a .hero{position:absolute;left:36px;top:92px;width:560px;text-shadow:0 2px 14px #000}
+.a .hero p{font-weight:600;color:var(--soft);font-size:17px}.a h1{font-size:62px;line-height:1;font-weight:900;letter-spacing:-.025em;margin:6px 0 16px;text-wrap:balance}
+.a .facts{display:flex;gap:30px;font-size:18px;font-weight:700}.a .facts span{color:var(--soft);font-weight:500}
+.a .stand{position:absolute;right:150px;bottom:150px;height:510px;filter:drop-shadow(0 20px 30px #000)}
+.a .dash{position:absolute;inset:auto 24px 22px;padding:16px 24px 18px;border-radius:46px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 20px 60px rgb(0 0 0 / 60%);display:grid;grid-template-columns:236px 1fr 212px 154px;gap:10px 30px;align-items:center}
+.a .cast{grid-column:1/-1;justify-content:space-between;flex-wrap:nowrap;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.a .cast .face{width:46px;height:46px;border-radius:50%;background-color:#2b2420;box-shadow:0 0 0 2px var(--line)}.a .cast label:hover .face{box-shadow:0 0 0 2px var(--ink)}.a .cast :checked+.face{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--needle)}.a .cast label{border-radius:50%}
+.a .who{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}.a .who .dial{width:92px}.a .who .face{width:62px;height:62px;border-radius:50%}
+.a .name span{display:block;font-size:13px;font-weight:600;color:var(--soft)}.a .name input{background:none;border:0;border-bottom:2px solid var(--line);height:38px;font-size:22px;font-weight:800;border-radius:0;outline-offset:6px}
+.a .who p{font-size:14px;color:var(--soft);margin-top:4px}
+.dial{position:relative;display:grid;place-items:center;aspect-ratio:1}.dial>*{grid-area:1/1;position:relative;z-index:1}.dial>svg{z-index:0;position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible}
+.a .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.a .gauge{display:grid;justify-items:center;gap:4px;font-weight:700;font-size:14.5px;position:relative;text-align:center}.a .gauge .dial{width:118px}.a .gauge output{font-size:26px;font-weight:900;letter-spacing:-.02em;line-height:1}.a .gauge input[type=range]{position:absolute;inset:0 0 24px;width:100%;height:auto;opacity:0;cursor:ew-resize;margin:0}
+.a .gauge:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:4px;border-radius:20px}.a .gauge:hover .needle{fill:#ff7a55}
+.a .stops{display:contents}.a .gauges .stops output{font-size:15px;line-height:1.2;font-weight:800;letter-spacing:0}.a .stops .dial label{position:absolute;z-index:2;font-size:12.5px;font-weight:800;color:var(--soft);padding:4px;border-radius:8px}.a .stops label:has(:checked){color:var(--ink)}.a .stops label:hover{color:#fff}
+.a .stops label:nth-of-type(1){left:-26px;top:60%}.a .stops label:nth-of-type(2){top:-20px}.a .stops label:nth-of-type(3){right:-34px;top:60%}
+.a .sws{display:grid;gap:9px;font-size:15px;font-weight:600}.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.a .sw i{width:44px;height:24px;border-radius:12px;background:#3a322b;position:relative;flex:none}.a .sw i::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:var(--soft);transition:translate .15s}.a .sw :checked+i{background:var(--good)}.a .sw :checked+i::after{translate:20px;background:#0f2214}
+.a .play{width:154px;height:154px;border-radius:50%;background:var(--needle);color:#1d0701;font-size:31px;font-weight:900;letter-spacing:-.02em;box-shadow:inset 0 0 0 5px var(--panel),0 0 0 4px var(--needle);display:grid;place-content:center;justify-items:center;line-height:1}.a .play:hover{background:#ff7048}.a .play small{font-size:13px;font-weight:700;letter-spacing:0;margin-top:5px}
+.a .more{font-size:14.5px;font-weight:700;color:var(--gold);justify-self:start}
+.a .box{position:absolute;right:40px;top:50%;translate:0 -50%;width:430px;padding:26px 28px;border-radius:46px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line),0 20px 60px rgb(0 0 0 / 60%);display:grid;gap:16px}
+.a .box h2{font-size:23px;font-weight:900;letter-spacing:-.015em;line-height:1.15}.a .box .load{width:236px;margin:0 auto}.a .load b{display:block;font-size:62px;font-weight:900;line-height:.95;letter-spacing:-.03em;text-align:center}.a .load span{display:block;text-align:center;font-weight:700;color:var(--soft)}
+.a .steps li{display:flex;gap:11px;align-items:center;min-height:32px;font-weight:600;color:var(--soft)}.a .steps li::before{content:"";width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft)}.a .steps .done::before{background:var(--good);box-shadow:none}.a .steps .now{color:var(--ink);font-weight:800}.a .steps .now::before{background:var(--gold);box-shadow:0 0 10px var(--gold)}.a .steps span{margin-left:auto}
+.a .foot,.b .foot,.c .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14.5px}
+.a .foot{color:var(--soft)}.a .btn{min-height:42px;padding:0 20px;border-radius:21px;background:#352d26;font-weight:700;color:var(--ink)}.a .btn:hover{background:#4a4036}
+.a.wait .stand,.a.map .stand{right:540px;bottom:-60px;height:600px}
+.a.map .hero,.a.wait .hero{width:470px}
+.a .menu{right:auto;left:50%;translate:-50% -50%;width:470px}.a .meters{display:flex;gap:18px;align-items:center}.a .meters .dial{width:78px}.a .meters .dial b{font-size:19px;font-weight:900;line-height:1;text-align:center}.a .meters .dial small{display:block;font-size:10.5px;font-weight:700;color:var(--soft)}.a .meters div:first-child{flex:1}.a .meters p{color:var(--soft);font-weight:600;font-size:15px}
+.a .items{display:grid;gap:6px}.a .items button{display:flex;align-items:center;min-height:46px;padding:0 18px;border-radius:23px;background:#241d19;font-weight:700;text-align:left}.a .items button:hover{background:#3b3129}.a .items small{margin-left:auto;font-size:14px;font-weight:500;color:var(--soft)}.a .items .go{background:var(--needle);color:#1d0701;font-weight:900;font-size:19px;min-height:56px;border-radius:28px}.a .items .go:hover{background:#ff7048}.a .items .go small{color:inherit;font-weight:700}.a .items .out{color:#ffa894}
+.a .sides{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-content:end}
+.a .pick{position:relative;height:720px;text-align:center}.a .pick .stand{right:auto;left:50%;translate:-50%;bottom:170px;height:460px}
+.a .plate{position:absolute;left:50%;translate:-50%;bottom:34px;width:440px;display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center;text-align:left;padding:12px 26px 12px 12px;border-radius:66px;background:var(--panel);box-shadow:inset 0 0 0 3px var(--side)}.a .plate b{font-size:28px;font-weight:900;line-height:1.1;display:block}.a .plate .dial b{font-size:40px;text-align:center}.a .plate p{color:var(--soft);font-size:14.5px}.a .pick:hover .plate{background:#2a211c}
+.a .sides h2{position:absolute;top:70px;left:0;right:0;text-align:center;font-size:40px;font-weight:900;letter-spacing:-.02em}.a .auto{z-index:2;position:absolute;left:50%;translate:-50%;top:132px;display:flex;gap:10px}
+.red{--side:#ff4a3a}.blue{--side:#4c9bff}
+
+/* ---------- B: Select screen. The page takes the colour of the character you play. ---------- */
+.b{--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ink:#fff;--dark:#101014;--soft:#c9c9d3;--focus:#fff;background:var(--c)}
+.b h1,.b h2,.b .play,.b .giant,.b .pct,.b .items button,.b .pick b{font-family:Fighter,Impact,sans-serif;font-style:italic;font-weight:900}
+.b .wall{background:radial-gradient(circle at 34% 46%,color-mix(in srgb,var(--c) 70%,#fff) 0,transparent 46%),repeating-linear-gradient(104deg,transparent 0 58px,rgb(0 0 0 / 7%) 58px 116px),var(--c)!important}
+.b .top{position:relative;z-index:3;padding:16px 28px;color:var(--on)}.b .top nav{font-weight:600}
+.b.setup .top nav{color:#fff}
+.b .giant{position:absolute;left:24px;bottom:182px;color:#fff;line-height:.74;font-stretch:150%;z-index:2;text-shadow:0 5px 0 rgb(0 0 0 / 45%);letter-spacing:-.03em;transform-origin:0 100%}
+.b .hero{position:absolute;left:30px;top:68px;color:var(--on);z-index:2;width:300px}.b.wait .hero{width:520px}.b h1{font-size:34px;line-height:1;font-stretch:112%;letter-spacing:-.02em;margin-bottom:7px;text-wrap:balance}.b .hero p{font-weight:600;font-size:16px}
+.b .stand{position:absolute;left:486px;translate:-50%;bottom:-196px;height:calc(850px * var(--h));z-index:1;filter:drop-shadow(14px 10px 0 rgb(0 0 0 / 28%))}
+.b .cast{position:absolute;left:24px;bottom:20px;width:690px;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;z-index:3;padding-right:16px}
+.b .cast label{transform:skewX(-10deg);overflow:hidden;background:var(--dark);height:66px;box-shadow:0 0 0 3px var(--dark)}.b .cast .face{width:112px;height:112px;margin:-14px 0 0 -8px;transform:skewX(10deg);filter:brightness(1.1)}.b .cast label:hover{box-shadow:0 0 0 3px #fff}.b .cast label:has(:checked){box-shadow:0 0 0 3px var(--dark),0 0 0 7px #fff;z-index:1;background:color-mix(in srgb,var(--c) 60%,#000)}
+.b .slab{position:absolute;right:0;top:0;bottom:0;width:548px;background:var(--dark);clip-path:polygon(110px 0,100% 0,100% 100%,0 100%);padding:78px 34px 26px 122px;display:flex;flex-direction:column;gap:13px;z-index:2}
+.b .slab h2{font-size:26px;font-stretch:125%;line-height:1}
+.b .name span{font-size:14px;font-weight:600;color:var(--soft)}.b .name input{height:46px;border:0;background:#fff;color:#101014;font-size:20px;font-weight:700;padding:0 14px;border-radius:0}
+.b .row{display:grid;gap:7px;font-weight:600}.b .row>span{display:flex;justify-content:space-between}.b input[type=range]{width:100%;margin:0;height:22px;accent-color:var(--c2)}
+.b .stops{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.b .stops label{text-align:center;padding:9px;background:#2a2a32;font-weight:700}.b .stops label:hover{background:#3b3b46}.b .stops label:has(:checked){background:var(--c2);color:#101014}
+.b .row small,.b .foot{color:var(--soft);font-weight:400;font-size:14px}
+.b .sws{display:grid;gap:9px;font-weight:600}.b .sw i{width:50px;height:24px;background:#2a2a32;transform:skewX(-14deg);position:relative}.b .sw i::after{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;background:#8b8b97;transition:translate .15s}.b .sw :checked+i{background:var(--c2)}.b .sw :checked+i::after{translate:24px;background:#101014}
+.b .more{font-weight:600;color:var(--c2);text-align:left}
+.b .play{margin-top:auto;height:82px;background:var(--c2);color:#101014;font-size:46px;font-stretch:150%;letter-spacing:-.02em;clip-path:polygon(20px 0,100% 0,calc(100% - 20px) 100%,0 100%);margin-left:-34px}.b .play:hover{background:#fff}.b .play:focus-visible{outline-color:#101014;outline-offset:-8px}.b .play small{display:none}
+.b .btn{min-height:42px;padding:0 18px;background:#2a2a32;font-weight:700;color:#fff}.b .btn:hover{background:#3b3b46}
+.b .low{position:absolute;inset:auto 0 0;background:var(--dark);clip-path:polygon(0 34px,100% 0,100% 100%,0 100%);padding:54px 36px 24px;z-index:2;display:grid;grid-template-columns:auto 1fr;gap:12px 40px;align-items:end}
+.b .pct{font-size:138px;line-height:.74;font-stretch:125%;letter-spacing:-.04em;color:var(--c2);font-variant-numeric:tabular-nums}.b .meter{height:26px;background:#2a2a32;transform:skewX(-20deg)}.b .meter i{display:block;height:100%;background:var(--c2)}
+.b .low h2{font-size:27px;font-stretch:120%;margin-bottom:12px}.b .low .foot{margin-top:12px}.b .steps{display:flex;gap:8px 26px;flex-wrap:wrap;font-weight:600;color:var(--soft);font-size:15px;margin-top:12px}.b .steps .now{color:#fff}.b .steps .done::before{content:"✓ ";color:var(--c2)}.b .steps .now::before{content:"▸ ";color:var(--c2)}.b .steps span{margin-left:5px;font-weight:400}
+.b.wait .stand,.b.map .stand{left:auto;right:90px;translate:none;height:780px;bottom:-170px}.b.wait .giant,.b.map .giant{bottom:300px}
+.b .menu{position:absolute;left:0;top:0;bottom:0;width:640px;background:var(--dark);clip-path:polygon(0 0,100% 0,calc(100% - 130px) 100%,0 100%);padding:52px 150px 40px 48px;display:flex;flex-direction:column;gap:20px}.b .menu h2{font-size:38px;font-stretch:120%;line-height:.95}.b .menu p{color:var(--soft);font-weight:600;margin-top:8px}
+.b .items{display:grid;gap:4px}.b .items button{display:flex;align-items:baseline;gap:14px;text-align:left;font-size:25px;font-stretch:115%;line-height:1;padding:12px 14px;margin-left:-14px;transform-origin:0}.b .items button:hover{background:var(--c2);color:#101014}.b .items small{font:500 14px var(--ui);color:var(--soft)}.b .items button:hover small{color:#101014}.b .items .go{font-size:54px;font-stretch:150%;background:var(--c2);color:#101014;padding:16px 14px}.b .items .go:hover{background:#fff}.b .items .go small{color:#101014}.b .items .out{color:#ff9a86}
+.b.menu-step .wall,.a.menu-step .wall,.c.menu-step .wall{background:url(game.jpg) center/cover!important}.b.menu-step .stand{left:auto;right:60px;translate:none;height:760px;bottom:-190px}
+.b.side .top{color:#fff}.b.side{background:#101014}.b.side .wall{display:none}.b .sides{position:absolute;inset:0}.b .pick{position:absolute;inset:0;text-align:left;color:#fff;background:var(--side)}.b .pick.blue{--side:#1463d6;clip-path:polygon(0 0,57% 0,43% 100%,0 100%)}.b .pick.red{--side:#d52a1a;clip-path:polygon(57.4% 0,100% 0,100% 100%,43.4% 100%)}.b .pick:hover{filter:brightness(1.14)}.b .pick .stand{height:700px;bottom:-90px;left:27%}.b .pick.red .stand{left:73%}
+.b .pick b{position:absolute;bottom:92px;font-size:150px;font-stretch:150%;line-height:.74;letter-spacing:-.04em;z-index:2;left:26px;text-shadow:0 4px 0 rgb(0 0 0 / 35%)}.b .pick.red b{left:auto;right:36px}.b .pick p{position:absolute;bottom:26px;left:32px;z-index:2;font-weight:600;text-align:left;background:var(--dark);padding:7px 14px}.b .pick.red p{left:auto;right:36px;text-align:right}
+.b .sides h2{position:absolute;z-index:3;left:30px;top:66px;font-size:32px;font-stretch:120%}.b .auto{position:absolute;z-index:3;right:28px;top:64px;display:flex;gap:8px}
+
+/* ---------- C: Fight bill. A poster from the print shop: one black ink on a rainbow roll. ---------- */
+.c{--ui:Bill,"Arial Narrow",system-ui,sans-serif;--ink:#120d08;--roll:linear-gradient(180deg,#ff5c8d,#ff8a4a 26%,#ffd21f 55%,#c9e534 78%,#3fd2a0);--stub:#fbf6e8;--soft:#4c443a;--focus:#120d08}
+.c .wall::after{content:"";position:absolute;inset:0;background:rgb(10 8 7 / 62%)}
+.c .top{padding:14px 32px;color:#fff;--focus:#fff}.c .top nav{font-weight:600}
+.c .bill{position:absolute;left:32px;top:62px;bottom:-14px;width:640px;background:var(--roll);padding:20px 24px;box-shadow:0 20px 50px rgb(0 0 0 / 60%);overflow:hidden}
+.c .bill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgb(255 255 255 / 5%) 0 1px,transparent 1px 5px);pointer-events:none}
+.c h1{font:400 60px/1 Wood,Rockwell,serif;letter-spacing:-.01em}.c .line{font-weight:900;font-stretch:62%;line-height:.86;letter-spacing:-.01em}
+.c .rule{display:flex;justify-content:space-between;align-items:center;border-block:4px solid;margin:10px 0;padding:5px 0;font-weight:800;font-size:19px;font-stretch:90%;line-height:1.15}
+.c .stand{position:absolute;bottom:-190px;left:50%;translate:-50%;height:590px}.c .stand .big{mix-blend-mode:multiply}
+.c .ringer{position:absolute;left:24px;bottom:34px;font:400 25px/1.05 Wood,serif;max-width:150px;overflow-wrap:break-word}.c .ringer small,.c .seats small{display:block;font:700 15px/1.2 var(--ui)}.c .seats{position:absolute;right:24px;bottom:34px;text-align:right;font:400 25px/1.05 Wood,serif;max-width:160px}
+.c .ticket{position:absolute;right:36px;top:62px;bottom:22px;width:500px;background:var(--stub);display:flex;flex-direction:column;gap:15px;padding:22px 24px 0;box-shadow:0 20px 50px rgb(0 0 0 / 55%);--r:9px;mask:radial-gradient(circle var(--r) at 0 calc(100% - 96px),#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle var(--r) at 100% calc(100% - 96px),#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.c .ticket h2{font:400 24px/1 Wood,serif}.c .cast{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.c .cast label{background:var(--roll) fixed;height:64px;overflow:hidden}.c .cast .face{width:100%;aspect-ratio:1;filter:grayscale(1) contrast(1.5) brightness(1.15);mix-blend-mode:multiply}.c .cast label:hover{box-shadow:0 0 0 2px var(--ink)}.c .cast label:has(:checked){box-shadow:0 0 0 4px var(--ink)}
+.c .name{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:baseline;font-weight:700}.c .name input{border:0;border-bottom:3px solid;background:none;font-size:25px;font-weight:800;height:38px;border-radius:0}
+.c .row{display:grid;grid-template-columns:142px 1fr;gap:4px 14px;align-items:center;font-weight:700}.c .row small{grid-column:2;font-weight:500;color:var(--soft);font-size:14px;line-height:1.3}.c .row>div{display:flex;gap:12px;align-items:center}.c input[type=range]{flex:1;accent-color:#120d08}.c .row output{min-width:44px;text-align:right}
+.c .stops{border:3px solid;gap:0!important;width:100%}.c .stops label{flex:1;text-align:center;padding:5px;font-weight:800}.c .stops label+label{border-left:3px solid}.c .stops label:hover{background:#ffe57a}.c .stops label:has(:checked){background:var(--ink);color:var(--stub)}
+.c .sws{display:grid;grid-template-columns:1fr 1fr;gap:9px 26px;font-weight:700}.c .sw i{width:26px;height:26px;border:3px solid;position:relative}.c .sw :checked+i::after{content:"";position:absolute;inset:-7px -6px -2px 1px;background:var(--ink);clip-path:polygon(0 58%,14% 44%,36% 68%,86% 0,100% 12%,38% 100%)}
+.c .more{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-align:left}
+.c .play{margin:auto -24px 0;height:96px;background:var(--ink);color:#ffd21f;font:400 50px/1 Wood,serif;position:relative;flex:none}.c .play::before{content:"";position:absolute;inset:-2px 14px auto;border-top:4px dotted var(--stub)}.c .play:hover{background:#352816}.c .play:focus-visible{outline-color:#ffd21f;outline-offset:-10px}.c .play small{display:none}
+.c .btn{min-height:42px;padding:0 18px;border:3px solid;font-weight:800;background:none}.c .btn:hover{background:var(--ink);color:var(--stub)}
+.c .stand.dry{opacity:.16}.c .count{font:400 84px/.9 Wood,serif;letter-spacing:-.02em}.c .count span{font:800 22px var(--ui);letter-spacing:0}
+.c .meter{height:24px;border:3px solid}.c .meter i{display:block;height:100%;background:var(--ink)}
+.c .steps li{display:flex;padding:9px 0;border-top:3px solid;font-weight:700;font-size:17px;color:var(--soft)}.c .steps .now{color:var(--ink);font-weight:900}.c .steps .done::before{content:"✓";margin-right:9px}.c .steps .now::before{content:"☛";margin-right:9px}.c .steps span{margin-left:auto;font-weight:600}
+.c .plain{mask:none;bottom:auto;top:50%;translate:0 -50%;padding-bottom:22px;gap:16px;margin-top:20px}
+.c .bill.menu{left:50%;translate:-50%;top:50%;translate:-50% -50%;bottom:auto;width:520px;padding-bottom:10px;display:flex;flex-direction:column}.c .items{display:grid;margin-top:6px}.c .items button{position:relative;z-index:1;display:flex;align-items:baseline;border-top:4px solid;padding:10px 4px;font-weight:900;font-stretch:78%;font-size:27px;line-height:1.1;text-align:left}.c .items button:hover{background:var(--ink);color:#ffd21f}.c .items small{margin-left:auto;font-weight:700;font-stretch:100%;font-size:15px}.c .items .go{background:var(--ink);color:#ffd21f;font:400 46px/1 Wood,serif;padding:17px 16px;margin-bottom:14px;border:0}.c .items .go:hover{background:#352816}
+.c .bill.menu p{font-weight:800;font-size:18px}
+.c .sides{position:absolute;inset:66px 0 0;display:flex;justify-content:center;gap:34px}.c .sides h2{position:absolute;top:0;font:400 36px/1 Wood,serif;color:#fff}.c .auto{position:absolute;top:50px;display:flex;gap:10px;color:#fff}.c .auto .btn:hover{background:#fff;color:#120d08}
+.c .pick{position:relative;width:450px;margin-top:112px;overflow:hidden;text-align:left;padding:14px 18px;background:var(--side);--focus:#fff}.c .pick.red{--side:linear-gradient(#ff5b4a,#ff9d86)}.c .pick.blue{--side:linear-gradient(#4aa0ff,#a5d4ff)}.c .pick:hover{outline:5px solid #fff}.c .pick .stand{height:540px;bottom:-160px}.c .pick b{position:absolute;top:16px;left:18px;font:400 96px/.86 Wood,serif;letter-spacing:-.02em}.c .pick p{position:absolute;inset:auto 0 0;background:var(--ink);color:#fff;padding:10px 18px;font-weight:700;z-index:1}
+
+/* ---------- Phones ---------- */
+@media(max-width:700px){
+body{overflow:auto}.page{height:auto;min-height:100%;overflow:hidden}.top nav a:first-child{display:none}
+.a .top,.b .top,.c .top{padding:12px 16px}
+.a .hero{position:relative;inset:auto;width:auto;padding:4px 18px 0}.a h1{font-size:40px;margin:3px 0 8px;max-width:5em}.a .facts{gap:18px;font-size:16px;flex-direction:column;gap:0}
+.a .stand{right:8px;top:62px;bottom:auto;height:330px}.a .dash{position:relative;inset:auto;margin:84px 8px 8px;border-radius:34px;padding:14px 16px 18px;grid-template-columns:1fr 1fr;gap:16px}
+.a .cast label{flex:none}.a .cast{overflow-x:auto;gap:12px;padding:6px 6px 14px}.a .cast .face{width:50px;height:50px}.a .who,.a .gauges{grid-column:1/-1}.a .gauges{gap:6px;padding-top:14px}.a .gauge .dial{width:92px}.a .gauge output{font-size:21px}.a .stops label:nth-of-type(1){left:-14px;top:78%}.a .stops label:nth-of-type(3){right:-18px;top:78%}.a .play{justify-self:end;width:136px;height:136px}.a .sws{font-size:14px}
+.b .hero{position:relative;inset:auto;width:auto;padding:0 18px}.b h1{font-size:27px}.b .stand{left:50%;top:104px;bottom:auto;height:520px}.b .giant{bottom:auto;top:320px;left:14px}
+.b .cast{position:relative;left:auto;bottom:auto;width:auto;margin:318px 14px 0;padding:0 8px;grid-template-columns:repeat(7,1fr);gap:5px}.b .cast label{height:48px}.b .cast .face{width:74px;height:74px;margin:-8px 0 0 -8px}
+.b .slab{position:relative;width:auto;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);padding:46px 18px 18px;margin-top:-12px}.b .play{margin:8px 0 0;height:70px;font-size:38px}.b.setup .top nav{color:var(--on)}
+.c .bill{position:relative;inset:auto;width:auto;margin:2px 12px 0;height:470px;padding:14px 16px}.c .stand{height:480px;bottom:-190px}.c .rule{font-size:16px}.c .ringer,.c .seats{bottom:14px;font-size:19px;left:14px;max-width:110px}.c .seats{left:auto;right:14px}
+.c .ticket{position:relative;inset:auto;width:auto;margin:10px 12px 14px;padding:16px 16px 0}.c .play{margin:6px -16px 0}.c .row{grid-template-columns:112px 1fr}.c .row small{grid-column:1/-1}.c .cast label{height:44px}.c .sws{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<script type="module">
+const q = new URLSearchParams(location.search), look = q.get('look') ?? 'a', step = q.get('step') ?? 'setup'
+// id, name, its column in the sheet of faces, the page's colour in B, a lighter one for B's controls, the ink on it, its height in the figure's frame
+const CAST = [
+  ['liz', 'Liz', 3, '#18a957', '#4be68c', '#04210f', 1], ['penguin', 'Penguin', 8, '#ffb51f', '#ffc64a', '#251600', 1], ['gargoyle', 'Gargoyle', 6, '#f0592b', '#ff9a6e', '#260a00', .87],
+  ['merman', 'Merman', 11, '#1f78e8', '#74b3ff', '#fff', 1], ['skelebot', 'Skelebot', 5, '#5a55e0', '#a9a6ff', '#fff', 1], ['sarge', 'Sarge', 1, '#0f9a8c', '#46dccb', '#fff', 1],
+  ['kyonshi', 'Kyonshi', 2, '#d6a02c', '#f2c65c', '#1d1400', 1], ['assassin', 'Assassin', 10, '#8d86a8', '#c9c2e8', '#14111f', 1], ['smarine', 'S_Marine', 13, '#c2459b', '#ff92d8', '#fff', .95],
+  ['sergei', 'Sergei', 12, '#e07a1c', '#ffae5e', '#231000', 1], ['neko', 'Neko', 14, '#1aa6cf', '#74dcf7', '#00202b', 1], ['major', 'Major', 0, '#b23a48', '#ff8f9c', '#fff', 1],
+  ['beret', 'Beret', 9, '#5f8f2e', '#b0e06f', '#0d1a00', 1], ['tony', 'Tony', 4, '#86765f', '#d8c7ab', '#fff', 1],
+]
+const server = { name: 'Rocket Kitchen', mode: 'Elimination', map: 'Strange House', on: 5, of: 12 }
+const next = { map: 'Thor’s Valhalla', size: 10.3, got: 6.4 }
+const load = { got: 38, total: 82 }
+let who = CAST.find(c => c[0] === (q.get('as') ?? (step === 'menu' ? 'major' : 'liz'))), fov = 100, mouse = 5, size = '1080p'
+const mark = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1a15 15 0 1 0 0 30 15 15 0 0 0 0-30Zm0 4a11 11 0 1 1 0 22 11 11 0 0 1 0-22Z"/><path d="M14.2 17.8 24 7.5l-6.6 12.3a2.3 2.3 0 1 1-3.2-2Z"/></svg>'
+const top = `<header class="top">${mark}browser-openarena.win<nav><a href="#">Licence and credits</a><a href="#">Back</a></nav></header>`
+const fig = (id = who[0], extra = '') => `<div class="stand ${extra}"><img class="big" alt="" src="${look === 'c' ? 'print' : 'figures'}/${id}.${'webp'}"></div>`
+const cast = () => `<fieldset class="cast"><legend class="sr">Your character</legend>${CAST.map(c => `<label title="${c[1]}"><input type="radio" name="who" value="${c[0]}" ${c === who ? 'checked' : ''}><span class="face" style="--f:${c[2]}"></span><span class="sr">${c[1]}</span></label>`).join('')}</fieldset>`
+const name = '<label class="name"><span>Your name</span><input value="Tomas" maxlength="20" autocomplete="off" spellcheck="false"></label>'
+const stops = () => ['720p', '1080p', 'Native'].map(s => `<label><input type="radio" name="size" value="${s}" ${s === size ? 'checked' : ''}>${s}</label>`).join('')
+const NOTE = { '720p': 'Draws 1280 × 720, for the most frames.', '1080p': 'Draws 1920 × 1080, for more frames.', Native: 'Draws every pixel of your screen.' }
+const sw = (t, on = true) => `<label class="sw">${t}<input type="checkbox" ${on ? 'checked' : ''}><i></i></label>`
+const range = (id, min, max, stepBy, v, label) => `<input type="range" id="${id}" aria-label="${label}" min="${min}" max="${max}" step="${stepBy}" value="${v}">`
+const more = '<button type="button" class="more">HUD and chat settings</button>'
+// A gauge as the HUD's: 270 degrees, a value's arc, a needle on the rim.
+const P = (r, d) => [50 + r * Math.sin(d * Math.PI / 180), 50 - r * Math.cos(d * Math.PI / 180)].map(n => n.toFixed(2)).join(' ')
+const arc = (r, a, b) => `M${P(r, a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${P(r, b)}`
+const gauge = (v, colour = 'var(--ink)', { ticks = 9, inner = '', needle = true, width = 7 } = {}) => { const at = -135 + 270 * v
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#0d0a09"/><path d="${arc(41, -135, 135)}" stroke="#f6ead22b" stroke-width="${width}"/>${v > .004 ? `<path d="${arc(41, -135, at)}" stroke="${colour}" stroke-width="${width}"/>` : ''}${Array.from({ length: ticks }, (_, i) => -135 + 270 * i / (ticks - 1)).map(d => `<path d="M${P(46.5, d)}L${P(49, d)}" stroke="#f6ead2b0" stroke-width="1.4"/>`).join('')}${inner}${needle ? `<path class="needle" fill="#ff5327" d="M${P(33, at)}L${P(50, at - 6)}L${P(50, at + 6)}Z"/>` : ''}</svg>` }
+// The field of view is drawn as what it is: an angle.
+const wedge = v => `<path d="M50 74L${P(30, -v / 2)}A30 30 0 0 1 ${P(30, v / 2)}Z" fill="#ffc93c40"/>`
+const dials = {
+  size: () => `<div class="gauge stops"><div class="gauge"><div class="dial">${gauge({ '720p': .16, '1080p': .5, Native: .84 }[size], 'transparent', { ticks: 3 })}${stops()}<output>${{ '720p': '1280<br>× 720', '1080p': '1920<br>× 1080', Native: 'every<br>pixel' }[size]}</output></div>Picture size</div></div>`,
+  fov: () => `<div class="gauge"><div class="dial">${gauge((fov - 80) / 50, 'var(--gold)', { inner: wedge(fov) })}<output>${fov}°</output></div>Field of view${range('fov', 80, 130, 1, fov, 'Field of view')}</div>`,
+  mouse: () => `<div class="gauge"><div class="dial">${gauge((mouse - 1) / 14, 'var(--good)')}<output>${mouse.toFixed(1)}</output></div>Mouse speed${range('mouse', 1, 15, .1, mouse, 'Mouse speed')}</div>`,
+}
+const rows = () => `<div class="row"><span>Picture size</span><div class="stops">${stops()}</div><small>${NOTE[size]}</small></div>
+  <div class="row"><span>Field of view${look === 'b' ? `<output>${fov}°</output>` : ''}</span><div>${range('fov', 80, 130, 1, fov, 'Field of view')}${look === 'c' ? `<output>${fov}°</output>` : ''}</div></div>
+  <div class="row"><span>Mouse speed${look === 'b' ? `<output>${mouse.toFixed(1)}</output>` : ''}</span><div>${range('mouse', 1, 15, .1, mouse, 'Mouse speed')}${look === 'c' ? `<output>${mouse.toFixed(1)}</output>` : ''}</div></div>`
+const switches = `<div class="sws">${sw('Show my weapon')}${sw('Our HUD')}</div>`
+const steps = again => `<ol class="steps">${again ? '' : `<li class="done">Engine</li><li class="now">Game files<span>${load.total - 2} MB, once</span></li>`}<li class="${again ? 'now' : ''}">Map ${again ? next.map : server.map}<span>${again ? next.size : 2.3} MB</span></li><li>Join ${server.name}</li></ol>`
+const kept = again => again ? 'The match goes on when it’s here.' : 'Kept on this computer, so next time starts in seconds.'
+const foot = again => `<div class="foot"><p>${kept(again)}</p><button class="btn">${again ? 'Leave' : 'Cancel'}</button></div>`
+const items = `<div class="items"><button class="go">Resume<small>Esc</small></button><button>Change side<small>You’re on blue</small></button><button>Change character<small>${who[1]}</small></button><button>Settings<small>Picture, mouse, HUD</small></button><button>Full screen<small>F11</small></button><button>Copy invite link</button><button class="out">Leave server</button></div>`
+const sides = `<div class="auto"><button class="btn">Where I’m needed: red</button><button class="btn">Just watch</button></div>`
+const SIDE = { blue: ['Blue', 'sarge-blue', 3, 4, 'Kestrel, Moth, Vilte, Oskar'], red: ['Red', 'liz-red', 2, 3, 'Bram, Juno, Pixel'] }
+const wall = { setup: 'watch', wait: 'watch', map: 'flag', side: 'flag' }[step]
+const share = again => again ? next.got / next.size : load.got / load.total
+
+const LOOKS = {
+  a: {
+    setup: () => `${top}<div class="hero"><p>OpenArena, ${server.mode}</p><h1>${server.name}</h1><div class="facts"><div><span>Map</span> ${server.map}</div><div><span>Players</span> ${server.on} of ${server.of}</div></div></div>${fig()}
+      <form class="dash">${cast()}<div class="who"><div class="dial">${gauge(1, 'var(--good)', { needle: false, ticks: 7 })}<span class="face" style="--f:${who[2]}"></span></div><div>${name}<p>Playing as ${who[1]}</p></div></div>
+      <div class="gauges">${dials.size()}${dials.fov()}${dials.mouse()}</div><div><div class="sws">${sw('Show my weapon')}${sw('Our HUD')}${more}</div></div><button class="play">Play<small>Enter</small></button></form>`,
+    wait: again => `${top}<div class="hero"><p>${again ? 'Next map' : 'Joining as Tomas'}</p><h1>${again ? next.map : server.name}</h1><div class="facts"><div><span>${again ? 'Server' : 'Map'}</span> ${again ? server.name : server.map}</div></div></div>${fig()}
+      <section class="box"><h2>${again ? 'Downloading the next map' : 'Downloading the game'}</h2><div class="dial load" role="progressbar" aria-valuenow="${Math.round(share(again) * 100)}">${gauge(share(again), 'var(--gold)', { ticks: 11 })}<div><b>${again ? next.got : load.got}</b><span>of ${again ? next.size : load.total} MB</span></div></div>${steps(again)}${foot(again)}</section>`,
+    side: () => `${top}<div class="sides"><h2>Choose a side</h2>${sides}${['blue', 'red'].map(k => { const [n, f, s, c, p] = SIDE[k]; return `<button class="pick ${k}">${fig(f)}<span class="plate"><span class="dial">${gauge(s / 5, 'var(--side)', { ticks: 6 })}<b>${s}</b></span><span><b>${n}</b><p>${c} players: ${p}</p></span></span></button>` }).join('')}</div>`,
+    menu: () => `<section class="box menu"><div class="meters"><div><h2>${server.name}</h2><p>${server.map}</p></div><div class="dial">${gauge(.8, 'var(--good)', { ticks: 5, width: 9 })}<b>120<small>FPS</small></b></div><div class="dial">${gauge(.15, 'var(--gold)', { ticks: 5, width: 9 })}<b>24<small>ms</small></b></div></div>${items}</section>`,
+  },
+  b: {
+    setup: () => `${top}<div class="hero"><h1>${server.name}</h1><p>${server.mode} on ${server.map}</p><p>${server.on} of ${server.of} players</p></div><div class="giant fit" data-width="${innerWidth < 700 ? innerWidth - 28 : 700}" aria-hidden="true">${who[1]}</div>${fig()}${cast()}
+      <form class="slab"><h2>Before you play</h2>${name}${rows()}${switches}${more}<button class="play">Play<small>Enter</small></button></form>`,
+    wait: again => `${top}<div class="hero"><h1>${again ? next.map : server.name}</h1><p>${again ? `The next map on ${server.name}` : `${server.mode} on ${server.map}`}</p></div><div class="giant fit" data-width="800" aria-hidden="true">${who[1]}</div>${fig()}
+      <section class="low"><div class="pct" role="progressbar" aria-valuenow="${Math.round(share(again) * 100)}">${Math.round(share(again) * 100)}%</div><div><h2>${again ? 'Downloading the next map' : 'Downloading the game'}: ${again ? next.got : load.got} of ${again ? next.size : load.total} MB</h2><div class="meter"><i style="width:${share(again) * 100}%"></i></div>${steps(again)}${foot(again)}</div></section>`,
+    side: () => `${top}<div class="sides"><h2>Choose a side</h2>${sides}${['blue', 'red'].map(k => { const [n, f, s, c, p] = SIDE[k]; return `<button class="pick ${k}">${fig(f)}<b>${n}</b><p>${s} points, ${c} players: ${p}</p></button>` }).join('')}</div>`,
+    menu: () => `${fig()}<section class="menu"><div><h2>${server.name}</h2><p>${server.map}, 120 FPS, 24 ms</p></div>${items}</section>`,
+  },
+  c: {
+    setup: () => `${top}<section class="bill"><h1 class="fit">${server.name}</h1><div class="rule"><span>OpenArena</span><span>${server.map}</span></div><div class="line fit">${server.mode}</div>${fig()}<p class="ringer"><small>Playing as</small>${who[1]}</p><p class="seats"><small>Players</small>${server.on} of ${server.of}</p></section>
+      <form class="ticket"><h2>Before you play</h2>${name}${cast()}${rows()}${switches}${more}<button class="play">Play<small>Enter</small></button></form>`,
+    wait: again => `${top}<section class="bill"><h1 class="fit">${again ? next.map : server.name}</h1><div class="rule"><span>${again ? 'Next map' : 'OpenArena'}</span><span>${again ? server.name : server.map}</span></div><div class="line fit">${server.mode}</div>${fig(who[0], 'dry')}<div class="stand" style="clip-path:inset(${(1 - share(again)) * 72}% 0 0)"><img class="big" alt="" src="print/${who[0]}.webp"></div></section>
+      <section class="ticket plain"><h2>${again ? 'Downloading the next map' : 'Downloading the game'}</h2><p class="count">${again ? next.got : load.got}<span> of ${again ? next.size : load.total} MB</span></p><div class="meter" role="progressbar" aria-valuenow="${Math.round(share(again) * 100)}"><i style="width:${share(again) * 100}%"></i></div>${steps(again)}${foot(again)}</section>`,
+    side: () => `${top}<div class="sides"><h2>Choose a side</h2>${sides}${['blue', 'red'].map(k => { const [n, f, s, c, p] = SIDE[k]; return `<button class="pick ${k}"><b>${n}</b>${fig(f)}<p>${s} points, ${c} players: ${p}</p></button>` }).join('')}</div>`,
+    menu: () => `<section class="bill menu"><h1 class="fit">${server.name}</h1><div class="rule"><span>${server.map}</span><span>120 FPS, 24 ms</span></div>${items}</section>`,
+  },
+}
+const fit = () => { for (const el of document.querySelectorAll('.fit')) { el.style.fontSize = '100px'; const box = el.dataset.width ? +el.dataset.width : el.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(el.parentElement).paddingLeft); el.style.fontSize = Math.min(el.matches('.giant') ? (innerWidth < 700 ? 96 : 170) : 190, 100 * box / el.getBoundingClientRect().width) + 'px' } }
+const draw = () => {
+  const focus = document.activeElement?.id || (document.activeElement?.name && `${document.activeElement.name}=${document.activeElement.value}`), y = document.querySelector('.cast')?.scrollLeft
+  document.body.innerHTML = `<main class="page ${look} ${step === 'map' ? 'wait map' : step} ${step === 'menu' ? 'menu-step' : ''}" style="--c:${who[3]};--c2:${who[4]};--on:${who[5]};--h:${who[6]}"><div class="wall" style="background-image:url(../openarena-hud/${wall}.jpg)"></div>${step === 'map' ? LOOKS[look].wait(true) : LOOKS[look][step]()}</main>`
+  fit(); if (y) document.querySelector('.cast').scrollLeft = y
+  if (focus) (document.getElementById(focus) ?? document.querySelector(`[name="${focus.split('=')[0]}"][value="${focus.split('=')[1]}"]`))?.focus({ preventScroll: true })
+}
+draw(); document.fonts.ready.then(fit); document.fonts.load('900 italic 40px Fighter').then(fit); document.fonts.load('40px Wood').then(fit); addEventListener('resize', draw)
+document.addEventListener('input', e => { const t = e.target; if (t.name === 'who') { who = CAST.find(c => c[0] === t.value); draw() } else if (t.name === 'size') { size = t.value; draw() } else if (t.type === 'range') {
+  t.id === 'fov' ? fov = +t.value : mouse = +t.value
+  if (look !== 'a') { t.closest('.row').querySelector('output').textContent = t.id === 'fov' ? `${fov}°` : mouse.toFixed(1); return }
+  const g = t.closest('.gauge'), made = document.createElement('div'); made.innerHTML = dials[t.id](); g.querySelector('.dial').replaceWith(made.querySelector('.dial')) } })
+document.addEventListener('submit', e => e.preventDefault()); document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); if (e.target.closest('.play')) parent.postMessage({ play: look }, '*') })
+</script>
+</body>
+</html>
