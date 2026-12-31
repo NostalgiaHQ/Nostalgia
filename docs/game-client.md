@@ -123,7 +123,7 @@ in the player profile, read back with Zod part by part.
   512 bytes to 256 KB (`HPAK_ENTRY_MIN_SIZE`, `HPAK_ENTRY_MAX_SIZE`); the join leaves out one outside them.
 - **Crosshair:** cs16-client's `cl_crosshair_color`, `cl_crosshair_size`, `cl_crosshair_translucent` and
   `cl_dynamiccrosshair`. Half-Life's is ours (`setup/suitCrosshair.ts`; see [Half-Life's HUD](#half-lifes-hud)), and the
-  game client's launcher, whose profiles play both games, shows both.
+  game client's launcher, whose profiles play every game, shows both.
 - **Mouse, brightness and frame rate** (`setup/picture.ts`): cs16-client's `sensitivity` (0.5 to 10, Half-Life's 3 to
   start), the engine's `gamma` (1.8 to 3, 3 to start; higher is brighter, and it lifts the dark and middle tones) and `brightness` (0 to 1, 1 to start; by Half-Life's formula a value above 1 gives the same light as 1, so older saved values above 1 read back as 1; the engine's source wasn't checked; it rebuilds the lightmaps once, so it lights the world's
   shadows and not the HUD, and costs nothing per frame), and the frame rate: with the screen (`gl_vsync 1`) or unlimited (see Frame
@@ -133,7 +133,7 @@ in the player profile, read back with Zod part by part.
   `cl_bob`; `cl_bobcycle` is only how long one bob takes, and cs16-client divides by it. Taste, so a preset leaves
   them as they are.
 - **FPS counter:** ours, a tag under the radar (`overlay/FpsCounter.tsx`; `design/hud-fps.html`, option A), not the
-  engine's `cl_showfps` text, which sat over the kill feed: every join sets `cl_showfps 0`. Shift+F or F8 turns it on or
+  engine's `cl_showfps` text, which sat over the kill feed: every join sets `cl_showfps 0`, in every game. Shift+F or F8 turns it on or
   off in game, kept in the player profile. It counts the ticks of the engine's main loop (`Module.postMainLoop`) in
   which the engine drew, which its WebGL context's `clear` tells (`engine/display.ts`, `engine/frames.ts`): with an
   unlimited frame rate (`gl_vsync 0`), a tick that comes sooner than `fps_max` allows draws nothing (see Frame rate).
@@ -593,7 +593,7 @@ any server, because they read what the server already sends every client:
   runs `say "…"` or `say_team "…"`, with double quotes made single and control characters dropped so the line
   stays one argument, cut to the game's 127 bytes; Esc drops it.
 - **Emoticons** (`packages/theme/src/emotes`, which Nostalgia Server's page shares, and `components/game/emotes`;
-  `design/chat-emotes.html`, B with the row), in all three games' chats: `:)` or `:bomb:` in what a player says shows as
+  `design/chat-emotes.html`, B with the row), in every game's chat: `:)` or `:bomb:` in what a player says shows as
   a picture. Each of the fourteen modes has its own character for the ten moods and four named pictures; a name of
   another mode stays text. The line itself is sent as typed, so other clients read `:)`. Only whole words turn into
   pictures, never part of an address, a path, a time or a score, and never the game's, a plugin's or a radio line. What

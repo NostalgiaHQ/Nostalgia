@@ -10,7 +10,7 @@ for changing the code are in [AGENTS.md](../AGENTS.md).
 | Path | What it is |
 | --- | --- |
 | `apps/server` | Nostalgia Game Server: the Electron desktop app that runs CS 1.6 dedicated servers with AMX Mod X, and the Docker image with its web page. Own `package.json` and lockfile; not an npm workspace yet. See [apps/server/README.md](../apps/server/README.md). |
-| `apps/client` | Nostalgia's game client: an Electron app that plays on Nostalgia's servers with the web client's screens: Counter-Strike and Half-Life over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
+| `apps/client` | Nostalgia's game client: an Electron app that plays on Nostalgia's servers with the web client's screens: Counter-Strike, Half-Life and Day of Defeat over UDP from its main process, Quake III Arena over WebTransport. It opens `nostalgia://` links. Own `package.json` and lockfile. See [apps/client/README.md](../apps/client/README.md). |
 | `apps/web` | The browser game client (`components/game`, `lib/game`), which the play page builds, and its development pages on Next.js 16. |
 | `apps/play` | The play page the Docker image serves at `/play/`: the web client's game screen joining the image's server, and its server side (content and WebTransport access). |
 | `apps/browser-client` | The site’s `/play/` pages, one for each game, and their engine builds. The browser connects directly to the selected game host. |
@@ -201,7 +201,7 @@ deploy, so a migration may only add tables and columns. The job needs two reposi
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
   Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
-  the three games' sites;
+  the four games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
@@ -212,7 +212,8 @@ checks 40 servers a minute.
 
 ## The games' own sites
 
-browser-cstrike.win, browser-quake.win and browser-halflife.win (`apps/game-sites`, `design/browser-sites.html`) each list
+browser-cstrike.win, browser-quake.win, browser-halflife.win and browser-dayofdefeat.win (`apps/game-sites`,
+`design/browser-sites.html` and `design/day-of-defeat-site.html`) each list
 one game's servers in that game's own kind of menu, and open them on the main site's play page. One Astro build makes a
 folder for each, and one Worker, `nostalgia-game-sites`, serves the folder of the domain it's asked at with the servers
 written in. It reads the list from the main site's Worker over a service binding, so it has no database, and shows only
@@ -229,8 +230,8 @@ files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.
 `/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
 a server leaves the app for the main site's play page.
 
-CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all three at `/cstrike/`, `/quake/` and
-`/halflife/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all four at `/cstrike/`, `/quake/`,
+`/halflife/` and `/dayofdefeat/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 
 ## The site
