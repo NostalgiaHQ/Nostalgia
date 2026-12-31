@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Enemy Territory’s HUD</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<!-- The fighting HUD the owner chose for Enemy Territory on 31 December 2026: Corners, in brass (see hud.js). Earlier looks covered too much
+     (A to C), showed too little (D to I) or were not picked (K to N). The match, the signs and the map are in enemy-territory/kit.js, the
+     faces in faces.js, the HUD in hud.js and hud.css, the page itself in shell.js and shell.css. The pictures of the game in
+     enemy-territory/local/ are not in git; without them the stage shows plain colours. #play-sand-1440-3 opens a view (moment, place,
+     width, friends), &bare shows the stage alone, #signs every sign, #plan the map. -->
+<link rel="stylesheet" href="enemy-territory/shell.css">
+<link rel="stylesheet" href="enemy-territory/hud.css">
+</head>
+<body>
+<main id="page">
+  <header>
+    <h1>Enemy Territory: the HUD in a fight</h1>
+    <p>Corners, in brass: map at the top left, time in the middle, the fireteam above your health, your weapon on the right.</p>
+  </header>
+  <nav class="pickers" aria-label="What to show">
+    <div class="set" role="group" aria-label="Moment" id="pick-moment"></div>
+    <div class="set" role="group" aria-label="Picture behind" id="pick-bg"></div>
+    <div class="set" role="group" aria-label="Size" id="pick-size"></div>
+    <div class="set" role="group" aria-label="Fireteam" id="pick-mates"></div>
+  </nav>
+  <div class="frame" id="frame"><div class="stage" id="stage"></div></div>
+  <p class="hint">Keys: <kbd>←</kbd> <kbd>→</kbd> the moment.</p>
+</main>
+<div id="sheet" hidden></div>
+<script src="enemy-territory/kit.js"></script>
+<script src="enemy-territory/faces.js"></script>
+<script src="enemy-territory/hud.js"></script>
+<script src="enemy-territory/shell.js"></script>
+</body>
+</html>

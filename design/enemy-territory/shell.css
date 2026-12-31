@@ -1,0 +1,421 @@
+/* The page around the stage, the stage's picture, and the few styles the kit's pieces need. The looks have their own files. */
+@layer shell {
+  :root {
+    color-scheme: dark;
+    --page: #101113;
+    --ink: #f4f4f2;
+    --soft: #b4b6b8;
+    --line: rgb(255 255 255 / 13%);
+  }
+
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #page {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px 0 56px;
+    width: calc(100% - 48px);
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    color: var(--soft);
+  }
+
+  .pickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin: 18px 0 14px;
+  }
+
+  .set {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 7%);
+  }
+
+  .set button {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--soft);
+    font: 500 14px/1 system-ui, sans-serif;
+    white-space: pre;
+    cursor: pointer;
+  }
+
+  .set button:hover {
+    color: var(--ink);
+    background: rgb(255 255 255 / 8%);
+  }
+
+  .set button[aria-pressed="true"] {
+    background: var(--ink);
+    color: #16171a;
+  }
+
+  .set button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .look button {
+    padding: 0 16px;
+    font-weight: 600;
+  }
+
+  .frame {
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #000;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .hint {
+    margin: 28px 0 0;
+    color: var(--soft);
+    font-size: 14px;
+  }
+
+  .hint kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: 500 12px/1.4 system-ui, sans-serif;
+  }
+
+  @media (max-width: 820px) {
+    #page {
+      width: calc(100% - 24px);
+    }
+  }
+
+  /* ---- The stage: the game's window at its own size ---- */
+  .stage {
+    position: relative;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: #000;
+  }
+
+  .is-bare #page {
+    display: contents;
+  }
+
+  .is-bare :is(header, .pickers, .hint) {
+    display: none;
+  }
+
+  .is-bare .frame {
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+  }
+
+  .opt {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* The pictures are 1440 x 900. The world covers the stage and keeps its middle, where the crosshair is. */
+  .world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 900px;
+    margin: -450px 0 0 -720px;
+    overflow: hidden;
+  }
+
+  .s-1024 > .world {
+    transform: scale(0.7112);
+  }
+
+  .s-844 > .world {
+    transform: scale(0.5862);
+  }
+
+  .bg-sand > .world {
+    background: linear-gradient(#77839a 0 26%, #a39a86 44%, #8a7a5c 62%, #6d5f46);
+  }
+
+  .bg-snow > .world {
+    background: linear-gradient(#b3b5b8 0 34%, #8f9194 46%, #c9cfda 62%, #a9b1c0);
+  }
+
+  .bg-dark > .world {
+    background: linear-gradient(#3f474c 0 30%, #5b646a 60%, #3b342d 72%, #29241f);
+  }
+
+  .camera {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+
+  .camera > img {
+    position: absolute;
+    inset: 0;
+    width: 1440px;
+    height: 900px;
+  }
+
+  .camera > i {
+    --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg fill='none' stroke='%23000' stroke-width='8'%3E%3Ccircle cx='50' cy='50' r='26.5'/%3E%3Cpath d='M50 9v28M50 63v28M9 50h28M63 50h28'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='6'/%3E%3C/svg%3E");
+
+    position: absolute;
+    -webkit-mask: var(--cross) var(--part);
+    mask: var(--cross) var(--part);
+  }
+
+  .bg-sand > .world i {
+    background-image: url("local/sand.jpg");
+  }
+
+  .bg-snow > .world i {
+    background-image: url("local/snow.jpg");
+  }
+
+  .bg-dark > .world i {
+    background-image: url("local/dark.jpg");
+  }
+
+  /* Nostalgia's own buttons, as the play page draws them. */
+  .chips {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+  }
+
+  .chips span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 10px 0 8px;
+    border-radius: 6px;
+    background: rgb(14 16 12 / 72%);
+    color: #f2f4ee;
+    font: bold 12px system-ui, sans-serif;
+    opacity: 0.6;
+  }
+
+  .chips svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chips b {
+    font: inherit;
+  }
+
+  .chips kbd {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 14%);
+    font: bold 11px ui-monospace, Menlo, monospace;
+  }
+
+  .s-844 .chips :is(b, kbd) {
+    display: none;
+  }
+
+  .s-844 .chips span {
+    width: 34px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* ---- The kit's pieces. Looks may change any of it ---- */
+  .kit-icon {
+    flex: none;
+    display: block;
+    overflow: visible;
+  }
+
+  .kit-key {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+    font: 700 13px/1 system-ui, sans-serif;
+    text-shadow: none;
+  }
+
+  .kit-plan {
+    --rock: #1b1c1b;
+    --ground: #3a3a35;
+    --bed: #454438;
+    --road: #504e43;
+    --house: #7c7869;
+    --yard: #a09a85;
+    --wall: #d8d2bd;
+    --shade: rgb(0 0 0 / 32%);
+    --water: #4c6675;
+    --green: #56604a;
+    --grid: rgb(255 255 255 / 14%);
+
+    position: relative;
+    width: 100%;
+    color: #fff;
+  }
+
+  .kit-plan > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .kit-mark {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 0;
+    height: 0;
+    font-style: normal;
+  }
+
+  .kit-mark > span {
+    display: block;
+  }
+
+  .kit-mark > b {
+    position: absolute;
+    top: 12px;
+    white-space: nowrap;
+    font: 600 14px/1.2 system-ui, sans-serif;
+  }
+
+  .kit-mark em {
+    font: 500 15px/1 system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0.8;
+  }
+
+  .kit-plan > u {
+    position: absolute;
+    translate: -50% 4px;
+    font: 500 14px/1 system-ui, sans-serif;
+    text-decoration: none;
+    opacity: 0.55;
+  }
+
+  .kit-plan > u.row {
+    translate: 6px -50%;
+  }
+
+  /* ---- The sheets ---- */
+  #sheet {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+  }
+
+  .signs {
+    padding: 24px;
+  }
+
+  .on-dark {
+    background: #1b1d1e;
+    color: #fff;
+  }
+
+  .on-light {
+    background: #d9d3c2;
+    color: #14161a;
+  }
+
+  .signs > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+    gap: 14px 10px;
+  }
+
+  .signs > .weapons {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    margin-bottom: 20px;
+  }
+
+  .signs figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin: 0;
+  }
+
+  .signs figcaption {
+    width: 100%;
+    font-size: 13px;
+    opacity: 0.75;
+  }
+
+  .plans {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .plans > div:last-child {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .plans .round .kit-plan {
+    border-radius: 50%;
+  }
+
+  .plans .blue {
+    color: #9cc8ff;
+  }
+
+  .plans .red {
+    color: #ff9d8c;
+  }
+}

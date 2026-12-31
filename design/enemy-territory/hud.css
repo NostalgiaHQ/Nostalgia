@@ -1,0 +1,170 @@
+/* The fighting HUD in the look J Corners, in brass (hud.js). */
+@layer looks {
+  .quiet { --ink: #f5ead0; --soft: #d8c79d; --accent: #f0b441; --ally: #a9cbe6; --axis: #f09a7e; --low: #ff7a55; --deep: 34 26 14; }
+
+  .quiet {
+    --k: 1;
+    --shadow: 0 0 1px rgb(var(--deep) / 95%), 0 1px 2px rgb(var(--deep) / 85%), 0 0 10px rgb(var(--deep) / 55%);
+    --cast: drop-shadow(0 0 0.6px rgb(var(--deep) / 95%)) drop-shadow(0 1px 1.5px rgb(var(--deep) / 80%)) drop-shadow(0 0 5px rgb(var(--deep) / 40%));
+
+    color: var(--ink);
+    text-shadow: var(--shadow);
+    font: 500 17px/1.25 var(--type);
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Small coloured words need a darker edge than large light ones: names of both sides must stay readable on snow. */
+  .quiet :is(.feed, .talk, .target, .gain, .step, .down, .time, .goal, .top) { --shadow: 0 0 2px rgb(var(--deep)), 0 0 3px rgb(var(--deep) / 95%), 0 0 5px rgb(var(--deep) / 75%), 0 0 14px rgb(var(--deep) / 50%); --cast: drop-shadow(0 0 1px rgb(var(--deep))) drop-shadow(0 0 1.5px rgb(var(--deep) / 90%)) drop-shadow(0 0 6px rgb(var(--deep) / 55%)); text-shadow: var(--shadow); }
+  .quiet.s-1024 { --k: 0.92; }
+  .quiet.s-844 { --k: 0.74; }
+
+  .quiet :is(p, strong, em) { margin: 0; font-style: normal; font-weight: inherit; }
+  .quiet .p { position: absolute; zoom: var(--k); width: max-content; }
+  .quiet .kit-icon { filter: var(--cast); }
+  .quiet .allies { color: var(--ally); }
+  .quiet .axis { color: var(--axis); }
+  .quiet b { font-weight: 600; }
+
+  /* Bars: a dark track that shows on snow, inside a light hairline that shows at night. */
+  .quiet .bar { display: block; position: relative; height: 5px; border-radius: 1px; background: rgb(var(--deep) / 62%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), 0 0 0 2px rgb(var(--deep) / 40%); }
+  .quiet .bar b { position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: inherit; background: var(--ink); }
+  .quiet .bar.thin { height: 3px; }
+  .quiet .bar.thin b { background: var(--soft); }
+  .quiet .bar.is-low b { background: var(--low); }
+
+  .quiet .bar.tall { width: 8px; height: 84px; }
+  .quiet .bar.tall.thin { width: 5px; }
+  .quiet .bar.tall b { inset: auto 0 0 0; width: auto; height: var(--v); }
+
+  /* ---- Shared ---- */
+  .quiet .cross { position: absolute; left: 50%; top: 50%; }
+  .quiet .cross u { position: absolute; width: 9px; height: 2px; margin: -1px 0 0 -4.5px; background: var(--ink); box-shadow: 0 0 0 0.75px rgb(var(--deep) / 75%); }
+  .quiet .cross u:nth-child(1) { translate: -12px 0; }
+  .quiet .cross u:nth-child(2) { translate: 12px 0; }
+  .quiet .cross u:nth-child(3) { translate: 0 -12px; rotate: 90deg; }
+  .quiet .cross u:nth-child(4) { translate: 0 12px; rotate: 90deg; }
+
+  .quiet .target { position: absolute; }
+  .quiet .target span { position: absolute; translate: -50% -100%; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--accent); font-size: calc(16px * var(--k)); white-space: nowrap; }
+  .quiet .target b { color: var(--ink); }
+
+  /* Lines that come and go lie on a shade that runs in from the edge of the screen. */
+  .quiet .feed { right: 0; top: 62px; display: grid; justify-items: end; gap: 2px; font-size: 17px; }
+  .quiet .feed p { display: flex; align-items: center; gap: 8px; height: 27px; padding: 0 28px 0 60px; background: linear-gradient(270deg, rgb(var(--deep) / 62%) 45%, transparent); }
+  .quiet .feed .kit-weapon { opacity: 0.9; }
+  .quiet .talk { font-size: 17px; }
+  .quiet .talk p { display: flex; align-items: center; gap: 7px; height: 27px; padding: 0 60px 0 28px; background: linear-gradient(90deg, rgb(var(--deep) / 62%) 45%, transparent); }
+  .quiet .gain { left: 50%; top: calc(50% + 34px); translate: -50% 0; color: var(--accent); font-weight: 600; font-size: 17px; }
+
+  .quiet .step { left: 50%; top: 50%; translate: -50% -32px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+  .quiet .step svg:first-child { filter: var(--cast); }
+  .quiet .step circle { fill: none; stroke: rgb(var(--deep) / 60%); stroke-width: 6; }
+  .quiet .step circle.on { stroke: var(--accent); stroke-width: 4; rotate: -90deg; transform-origin: 50% 50%; stroke-linecap: butt; }
+  .quiet .step > i { position: absolute; top: 19px; }
+  .quiet .step p { display: grid; gap: 5px; font-size: 18px; }
+  .quiet .step span { display: flex; justify-content: center; align-items: center; gap: 7px; font-size: 16px; }
+
+  .quiet .hurt { position: absolute; inset: 0; background: radial-gradient(ellipse 72% 72% at 50% 46%, transparent 45%, rgb(60 8 4 / 62%)); }
+  .quiet .down { left: 50%; bottom: 78px; translate: -50% 0; display: grid; justify-items: center; gap: 11px; font-size: 18px; white-space: nowrap; }
+  .quiet .down p { display: flex; align-items: center; gap: 8px; }
+  .quiet .down .by { font-size: 16px; }
+  .quiet .down .help { font-size: 23px; }
+  .quiet .down .help .kit-key { margin-left: 12px; }
+  .quiet .down .help .kit-icon { color: var(--ally); }
+  .quiet .down .give b { font-size: 20px; }
+
+  .quiet .time { left: 50%; top: 14px; translate: -50% 0; font-size: 20px; font-weight: 600; }
+
+  .quiet .kit-plan { --rock: rgb(var(--deep) / 60%); --ground: rgb(var(--deep) / 35%); --bed: rgb(var(--deep) / 25%); --road: color-mix(in srgb, var(--soft) 24%, transparent); --house: color-mix(in srgb, var(--soft) 46%, transparent); --yard: color-mix(in srgb, var(--soft) 30%, transparent); --wall: var(--ink); --shade: transparent; --water: color-mix(in srgb, var(--ally) 45%, transparent); --green: transparent; }
+  .quiet .kit-mark s { width: 8px; height: 8px; border-radius: 50%; background: var(--ally); box-shadow: 0 0 0 1.5px rgb(var(--deep) / 85%); }
+  .quiet .kit-mark.ally { color: var(--ally); }
+  .quiet .kit-mark.foe s { width: 10px; height: 10px; border-radius: 1px; rotate: 45deg; background: var(--axis); }
+  .quiet .kit-mark.aim span { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 4px; background: var(--accent); color: rgb(var(--deep)); }
+  .quiet .kit-mark.aim .kit-icon { filter: none; }
+
+  /* ---- The pieces every look has (P in hud.js) ---- */
+  .quiet .shade { position: absolute; inset: 0; background: var(--under, none); }
+  .quiet :is(.who, .times, .skills, .skills > span, .ammo, .nades, .line, .charge) { display: flex; align-items: center; }
+  .quiet .who { gap: 7px; font-size: 16px; }
+  .quiet .who .kit-icon + .kit-icon { color: var(--accent); }
+  .quiet .skills { gap: 10px; }
+  .quiet .skills > span { gap: 5px; }
+  .quiet .skills i { display: grid; grid-template-columns: repeat(2, 6px); gap: 2px; }
+  .quiet .skills u { height: 5px; border-radius: 1px; background: rgb(var(--deep) / 55%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent); }
+  .quiet .skills u.on { background: var(--accent); box-shadow: 0 0 0 1px rgb(var(--deep) / 60%); }
+  .quiet .ammo { align-items: baseline; gap: 7px; }
+  .quiet .nades { gap: 3px; font-size: 17px; font-weight: 600; }
+  .quiet .line { gap: 14px; }
+  .quiet .charge { gap: 7px; color: var(--soft); }
+  .quiet .charge .bar b { background: var(--soft); }
+  .quiet .charge.is-ready { color: var(--accent); }
+  .quiet .charge.is-ready .bar b { background: var(--accent); }
+  .quiet .times { gap: 12px; font-size: 17px; font-weight: 600; }
+  .quiet .times b { font-size: 22px; line-height: 1; }
+  .quiet .times span { display: flex; align-items: center; gap: 5px; }
+  .quiet :is(.you, .gun, .corner, .team, .friend) { --shadow: 0 0 2px rgb(var(--deep)), 0 0 4px rgb(var(--deep) / 85%), 0 0 12px rgb(var(--deep) / 50%); --cast: drop-shadow(0 0 1px rgb(var(--deep))) drop-shadow(0 0 2px rgb(var(--deep) / 80%)); text-shadow: var(--shadow); }
+
+
+  .quiet .map { position: relative; }
+  .quiet .map .kit-plan { border-radius: inherit; }
+  .quiet .map.circle { border-radius: 50%; }
+  .quiet .winds u { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: rgb(var(--deep)); color: var(--ink); text-decoration: none; text-shadow: none; font: 700 11px/1 var(--type); }
+  .quiet .winds .north { background: var(--ink); color: rgb(var(--deep)); }
+  .quiet .kit-mark.later span { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 4px; background: rgb(var(--deep) / 88%); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent); }
+  .quiet .kit-mark.later .kit-icon { filter: none; }
+
+  .quiet .friend { left: 50%; top: calc(50% + 40px); translate: -50% 0; }
+  .quiet .friend span { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 4px 7px; color: var(--ally); font-size: 17px; }
+  .quiet .friend .bar { grid-column: 1 / -1; width: 96px; height: 4px; }
+
+  /* ---- Where things stand. One margin all around ---- */
+  .quiet {
+    --edge: 24px;
+    --type: "Gill Sans", "Gill Sans MT", Cabin, sans-serif;
+    --figures: Optima, Candara, Cabin, sans-serif; /* Gill's own 1 is a bare stroke */
+    --under: radial-gradient(ellipse 420px 330px at 0 100%, rgb(var(--deep) / 58%), rgb(var(--deep) / 30%) 55%, transparent), radial-gradient(ellipse 280px 190px at 100% 100%, rgb(var(--deep) / 52%), transparent), radial-gradient(ellipse 220px 70px at 50% 0, rgb(var(--deep) / 46%), transparent);
+  }
+  .quiet :is(strong, em, .times, .nades, .who b, .target b, .down b) { font-family: var(--figures); font-weight: 600; }
+  .quiet .left { left: var(--edge); bottom: var(--edge); display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .quiet .you { display: flex; align-items: flex-end; gap: 7px; }
+  .quiet .you.is-away { visibility: hidden; }
+  .quiet .you > div { display: grid; gap: 15px; margin: 0 6px 0 9px; }
+  .quiet strong { font-size: 52px; line-height: 0.74; }
+  .quiet .you .skills { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 1px 10px; padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+  .quiet .gun { right: var(--edge); bottom: var(--edge); display: flex; align-items: flex-end; gap: 18px; }
+  .quiet .gun > div { display: grid; justify-items: end; gap: 15px; }
+  .quiet .gun .line { align-items: baseline; }
+  .quiet .gun em { font-size: 25px; line-height: 0.74; }
+  .quiet .charge { flex-direction: column; gap: 5px; }
+  .quiet .charge .bar.tall { height: 59px; }
+  .quiet .corner { left: var(--edge); top: var(--edge); display: grid; gap: 14px; }
+  .quiet .top { left: 50%; top: 16px; translate: -50% 0; }
+  .quiet .map { width: 148px; height: 148px; box-shadow: 0 0 0 2.5px var(--soft), 0 0 0 4.5px rgb(var(--deep) / 75%), 0 2px 12px rgb(var(--deep) / 60%); }
+  .quiet .feed { top: 60px; } /* under Nostalgia's two buttons */
+  .quiet .feed p { padding-right: var(--edge); }
+  .quiet .talk { margin: 0 0 -6px calc(-1 * var(--edge)); }
+  .quiet .talk p { padding-left: var(--edge); }
+
+  /* ---- The fireteam as round health bars ---- */
+  .quiet .team { display: flex; gap: 6px; margin-left: -4px; }
+  .quiet .mate { display: grid; justify-items: center; width: 66px; font-size: 15px; line-height: 1; }
+  .quiet .mate > b { max-width: 100%; margin-top: 5px; padding-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .quiet .disc { position: relative; display: grid; place-items: center; width: 60px; height: 60px; }
+  .quiet .face { border-radius: 50%; }
+  .quiet .ring { position: absolute; inset: 0; rotate: -90deg; fill: none; filter: drop-shadow(0 1px 3px rgb(var(--deep) / 60%)); }
+  .quiet .ring .edge { stroke: rgb(var(--deep)); stroke-width: 7.5; }
+  .quiet .ring .track { stroke: color-mix(in srgb, var(--ink) 26%, rgb(var(--deep))); stroke-width: 4.5; }
+  .quiet .ring .on { stroke: var(--ink); stroke-width: 4.5; }
+  .quiet .mate.is-low .on { stroke: var(--low); }
+  .quiet .job { position: absolute; right: 1px; bottom: 1px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--deep)); box-shadow: 0 0 0 1px var(--soft); color: var(--ink); }
+  .quiet .disc i .kit-icon { filter: none; }
+  .quiet .disc .help { position: absolute; color: var(--ally); filter: drop-shadow(0 0 3px rgb(var(--deep))) drop-shadow(0 0 2px rgb(var(--deep))); }
+  .quiet .is-down .face { filter: grayscale(0.8) brightness(0.5); }
+  .quiet .is-down .on { display: none; }
+  .quiet .mate.is-down > b { color: var(--soft); }
+  .quiet .more { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+  .quiet .more em { font-size: 15px; line-height: 1; }
+  .quiet .is-low .more em { color: var(--low); }
+  .quiet .is-down .more em { font-family: var(--type); font-weight: 500; color: var(--ally); }
+  .quiet .more .kit-weapon { opacity: 0.8; }
+}
