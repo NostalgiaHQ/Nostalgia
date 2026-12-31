@@ -5,7 +5,7 @@
 import { modOf } from "@nostalgia/protocol";
 import Link from "next/link";
 import { type Dispatch, Fragment, type SetStateAction, useId, useRef, useState } from "react";
-import { GAME_CLIENTS } from "@/lib/game/gameClients";
+import { GAME_CLIENTS, showsRadar } from "@/lib/game/gameClients";
 import type { LogoSource } from "@/lib/game/setup/join";
 import type { PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem, type PlaySetup } from "@/lib/game/setup/setup";
@@ -119,7 +119,7 @@ export function PlaySetupWindow({
             onEdit={onEdit}
             onSwitch={onSwitch}
             other={other}
-            radar={every || client.radar}
+            radar={every || showsRadar(mod, server.mode)}
             crosshair={crosshairs.length > 0}
           />
           <section className={css.pane} key={section} ref={pane} tabIndex={-1} aria-labelledby={id + "-section"}>
@@ -169,9 +169,10 @@ export function PlaySetupWindow({
                   {picker(setup, setSetup)}
                 </Fragment>
               ))}
-            {section === "Radar" && every && <h3 className={css.group}>Counter-Strike 1.6</h3>}
+            {section === "Radar" && every && <h3 className={css.group}>Counter-Strike 1.6 and Day of Defeat</h3>}
             {section === "Radar" && (
               <RadarPicker
+                hud={client.hud}
                 radar={setup.radar}
                 pictures={pictures}
                 fps={setup.fps}

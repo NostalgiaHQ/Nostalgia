@@ -63,7 +63,7 @@ export type Front = {
   killer: Killer | null;
   /** Team Deathmatch: the kills that win a map for a side, 0 without a limit. Null in the other modes. */
   killLimit: number | null;
-  /** Realism: no crosshair and no small map, and the fallen see nothing. */
+  /** Realism: no crosshair and no radar, and the fallen see nothing. */
   realism: boolean;
 };
 export type Killer = { player: number; weapon: number; metres: number | null; health: number | null };

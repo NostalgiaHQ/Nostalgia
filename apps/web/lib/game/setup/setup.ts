@@ -23,7 +23,7 @@ export type PlaySetup = {
   crosshair: Crosshair;
   /** Half-Life's (suitCrosshair.ts). */
   suitCrosshair: SuitCrosshair;
-  /** Counter-Strike's radar: its size and shape (radarStyle.ts). */
+  /** The radar's size and shape, in the games that have ours (radarStyle.ts). */
   radar: RadarStyle;
   profile: Profile;
   /** The settings in use: a profile's, or the player's own. */

@@ -43,10 +43,14 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
   dod: {
     hud: "front",
     crosshair: null,
-    radar: false,
+    radar: true,
     flags: true,
     leftHand: false,
     effects: false,
     roulette: false,
   },
 };
+
+/** Whether a server's mode shows our radar: its game has it, and the mode doesn't take it away, as Realism does. */
+export const showsRadar = (mod: WebMod, mode: string | undefined): boolean =>
+  GAME_CLIENTS[mod].radar && mode !== "dodrealism";

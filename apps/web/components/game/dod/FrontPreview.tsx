@@ -15,6 +15,8 @@ import {
   type FrontMoment,
   previewFront,
 } from "@/lib/game/dod/preview";
+import { DEV_MAPS } from "@/lib/game/devMaps";
+import { DEFAULT_RADAR_STYLE } from "@/lib/game/setup/radarStyle";
 import { initialFront } from "@/lib/game/dod/state";
 import { MatchStore, Store } from "@/lib/game/match/store";
 import { blobUrl, picturesFrom } from "@/lib/game/model/pictures";
@@ -102,6 +104,8 @@ export function FrontPreview({ initial, scene: first, content }: Props) {
             fps={false}
             onFps={() => {}}
             emotes="dodobj"
+            pictures={DEV_MAPS}
+            radarStyle={DEFAULT_RADAR_STYLE}
           />
         )}
       </div>

@@ -42,7 +42,7 @@ matters more than how fast you shoot.
 
 ### Realism
 
-No crosshair, no small map and no list of who killed whom. You can hit your own side, most soldiers carry a rifle, and
+No crosshair, no radar and no list of who killed whom. You can hit your own side, most soldiers carry a rifle, and
 once you fall the screen stays black until the next wave.
 
 ## Host a Day of Defeat server

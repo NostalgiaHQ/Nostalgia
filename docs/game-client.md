@@ -463,7 +463,7 @@ any server, because they read what the server already sends every client:
   (BombDrop), and the radar jolts; the map stays warm round a scorch until the next life (3C). Without motion only the
   warmth and the scorch show.
   Its size and shape are the player's (`setup/radarStyle.ts`; `design/radar-size-shape.html`): Large, Medium
-  at 80% (the default) or Small at 60%, all reaching as far (2A, 3A), and rectangular or round (the default), with a
+  at 80% (the default) or Small at 60%, all reaching as far (2A, 3A), and square (`rectangular` in what is kept) or round (the default), with a
   dark compass ring whose ticks turn with the map and north always on it (1B); what is out of a round one's reach sits
   on the circle inside the ring. They are picked in the settings window's Radar section (4A) or, live, in the Esc menu's
   Radar panel, and kept in the player's profile. The size goes on the overlay as `--radar-scale` (`useRadarScale.ts`),
@@ -684,15 +684,20 @@ its own (`state.ts`): the flags, who takes them, the round, the classes.
   (`flags.ts`): the server numbers points from 0, and in an order of its own where a map repeats a number.
 - **Who takes a flag** shows as a ring round it at the top for everyone. The bar under the crosshair is for those at the
   flag, and for one we are losing.
-- **The map** (`overview.ts`, `FrontMap.tsx`) is the game's own picture from above, without the ground around it. L sets how
-  close the small one is and M opens the whole one, where every flag has its name.
+- **The radar** (`radar.ts`, `FrontRadar.tsx`) turns with you, round or square in Counter-Strike's three sizes: one setting
+  for both games. A flag too far to be on it keeps its sign on the rim, in its owner's colour, with a tip towards it; signs
+  in the same direction make room for each other. L sets how far it reaches: 1,500 units, 3,000 or 750. It is drawn as
+  Counter-Strike's is: React has the marks and a frame loop moves them, from the client's own numbers.
+- **The maps from above** (`FrontMap.tsx`, `@nostalgia/protocol/fieldMaps`) are our own field maps, drawn from the map files
+  (`tools/map-pictures`): under the radar, on M with every flag's name, and beside the sides to choose from. A map without
+  one has the game's picture (`overview.ts`), without the ground around it.
 - **The killer's distance and health** come from our plugin (`nostalgia_killer.inc`, slots 160 and 161 of `NosStatus`), which
   tells only the player who died. Elsewhere the line has the killer's name and weapon.
 - **Weapons in death messages** have numbers of their own from 32 up (`weapons.ts`).
 - **The menus** of sides and classes open when the server asks (`VGUIMenu`), which also says which classes are full. X, V and
   B open the three menus of calls.
 - **The modes** differ by what their plugins say (`NosStatus` slots 162 and 163). A kill limit puts "first to N" where the
-  flags stand. Realism leaves out the crosshair and the small map (`design/day-of-defeat-realism.html`, B), and who one
+  flags stand. Realism leaves out the crosshair and the radar (`design/day-of-defeat-realism.html`, B), and who one
   watches, since the server keeps the fallen in the dark.
 - **Without a server:** `/dev/front?moment=…` in development shows each moment of a match, at dusk or on snow.
 

@@ -16,7 +16,7 @@ describe("the radar's size and shape", () => {
     expect(parseSetup(before, "Rook").radar).toEqual(DEFAULT_RADAR_STYLE);
   });
 
-  it("stay large and rectangular for a player who kept them so", () => {
+  it("stay large and square for a player who kept them so, before the square had that name", () => {
     const large: RadarStyle = { size: "large", shape: "rectangular" };
     const setup = { ...defaultSetup("Rook"), radar: large };
     expect(parseSetup(JSON.parse(JSON.stringify(storedSetup(setup))), "Rook").radar).toEqual(large);
@@ -39,5 +39,6 @@ describe("the radar's size and shape", () => {
   it("are summed up in a few words", () => {
     expect(radarStyleSummary(DEFAULT_RADAR_STYLE)).toBe("Medium, round");
     expect(radarStyleSummary(mine)).toBe("Small, round");
+    expect(radarStyleSummary({ size: "large", shape: "rectangular" })).toBe("Large, square");
   });
 });

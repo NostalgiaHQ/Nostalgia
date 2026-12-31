@@ -178,7 +178,7 @@ export const MODE_TILES: readonly ModeTile[] = [
     mode: "dodrealism",
     game: "dod",
     name: "Realism",
-    text: "No crosshair, no small map, and you can hit your own side.",
+    text: "No crosshair, no radar, and you can hit your own side.",
     href: `${DOD_PAGE}#realism`,
     art: "dodrealism",
   },

@@ -3,14 +3,14 @@
 import type { Picture } from "../model/picture";
 import type { MapView, Spot } from "./client";
 
-/** The world is 8192 units across. */
-const WORLD = 8192;
-const ASPECT = 4 / 3;
+/** The world is 8192 units across, and a picture of a map four by three. */
+export const WORLD = 8192;
+export const SHEET_ASPECT = 4 / 3;
 
 /** Where a spot is on the picture, in shares of its width and height; beyond 0 to 1 it is off it. */
 export function placeOn({ x, y, zoom, rotated }: MapView["picture"], spot: Pick<Spot, "x" | "y">) {
   const wide = WORLD / (zoom || 1);
-  const high = wide / ASPECT;
+  const high = wide / SHEET_ASPECT;
   return rotated
     ? { left: 0.5 + (spot.x - x) / wide, top: 0.5 - (spot.y - y) / high }
     : { left: 0.5 - (spot.y - y) / wide, top: 0.5 - (spot.x - x) / high };
