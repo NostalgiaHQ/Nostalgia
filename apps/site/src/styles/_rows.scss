@@ -418,8 +418,10 @@ button.srv-country {
 }
 
 .now-play {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 34px;
   padding: 0 14px;
   background: var(--on);
@@ -432,6 +434,7 @@ button.srv-country {
   &:hover {
     background: var(--fill);
     color: var(--on-fill);
+  white-space: nowrap;
   }
 
   @include phone {
