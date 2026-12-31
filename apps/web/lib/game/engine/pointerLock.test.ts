@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { catchPointerLockRefusals, freeMouse, keepMouseFree } from "./pointerLock";
+import { catchPointerLockRefusals, freeMouse, mouseKeeper } from "./pointerLock";
 
 describe("pointer lock", () => {
   const unhandled: unknown[] = [];
@@ -48,22 +48,37 @@ describe("pointer lock", () => {
     expect(exits).toBe(1);
   });
 
-  it("keeps it free while a menu is open, also from a lock the browser grants late", () => {
-    const doc = Object.assign(new EventTarget(), {
-      pointerLockElement: null as Element | null,
-      exitPointerLock: () => {
-        doc.pointerLockElement = null;
-      },
-    });
-    const grant = () => {
-      doc.pointerLockElement = {} as Element;
-      doc.dispatchEvent(new Event("pointerlockchange"));
+  describe("with a menu", () => {
+    const page = () => {
+      const doc = Object.assign(new EventTarget(), {
+        pointerLockElement: null as Element | null,
+        exitPointerLock: () => {
+          doc.pointerLockElement = null;
+        },
+      });
+      const grant = () => {
+        doc.pointerLockElement = {} as Element;
+        doc.dispatchEvent(new Event("pointerlockchange"));
+      };
+      return { doc, grant };
     };
-    const stop = keepMouseFree(doc);
-    grant();
-    expect(doc.pointerLockElement).toBeNull();
-    stop();
-    grant();
-    expect(doc.pointerLockElement).not.toBeNull();
+
+    it("keeps it free while the menu is open, also from a lock the browser grants late", () => {
+      const { doc, grant } = page();
+      const stop = mouseKeeper(doc).keepFree();
+      grant();
+      expect(doc.pointerLockElement).toBeNull();
+      stop();
+      grant();
+      expect(doc.pointerLockElement).not.toBeNull();
+    });
+
+    it("lets the game have it back before the menu is gone", () => {
+      const { doc, grant } = page();
+      const mouse = mouseKeeper(doc);
+      mouse.keepFree();
+      mouse.give({ requestPointerLock: async () => grant() });
+      expect(doc.pointerLockElement).not.toBeNull();
+    });
   });
 });

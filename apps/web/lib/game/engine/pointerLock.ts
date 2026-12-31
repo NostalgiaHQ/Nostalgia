@@ -28,13 +28,28 @@ export function freeMouse(doc: Locked): void {
   if (doc.pointerLockElement) doc.exitPointerLock();
 }
 
-/**
- * Keeps the mouse free while such a screen is open. The browser grants a lock some time after it was asked for, so the
- * game can get the mouse once the screen is there already, and then no click reaches it. Returns the way to stop.
- */
-export function keepMouseFree(doc: Watched): () => void {
+export type MouseKeeper = {
+  /**
+   * Keeps the mouse free while such a screen is open. The browser grants a lock some time after it was asked for, so the
+   * game can get the mouse once the screen is there already, and then no click reaches it. Returns the way to stop.
+   */
+  keepFree(): () => void;
+  /** Asks for the mouse for the game, and stops keeping it free even if the screen is still about to go. */
+  give(canvas: Pick<HTMLCanvasElement, "requestPointerLock"> | null): void;
+};
+
+export function mouseKeeper(doc: Watched): MouseKeeper {
   const free = () => freeMouse(doc);
-  free();
-  doc.addEventListener("pointerlockchange", free);
-  return () => doc.removeEventListener("pointerlockchange", free);
+  const stop = () => doc.removeEventListener("pointerlockchange", free);
+  return {
+    keepFree() {
+      free();
+      doc.addEventListener("pointerlockchange", free);
+      return stop;
+    },
+    give(canvas) {
+      stop();
+      void canvas?.requestPointerLock?.();
+    },
+  };
 }
