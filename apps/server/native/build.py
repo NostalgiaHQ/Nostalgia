@@ -294,7 +294,7 @@ def main():
         shutil.copy2(HERE / 'sprites/nostalgia_smoke.spr', OUTPUT / 'sprites/nostalgia_smoke.spr')
         shutil.copy2(HERE / 'sprites/nostalgia_advert.spr', OUTPUT / 'sprites/nostalgia_advert.spr')
         (OUTPUT / 'adverts').mkdir(parents=True, exist_ok=True)
-        for spots in ('spots.ini', 'halflife.ini', 'quake3.ini', 'dod.ini'):
+        for spots in ('spots.ini', 'halflife.ini', 'quake3.ini', 'dod.ini', 'et.ini'):
             shutil.copy2(HERE / 'adverts' / spots, OUTPUT / 'adverts' / spots)
         shutil.copy('amxx/plugins/lang/statsx.txt', OUTPUT)
         shutil.copy('war3ft/data/lang/war3FT.txt', OUTPUT)

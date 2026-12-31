@@ -4,8 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { advertSprite, quake3Spots } from '../src/main/advert.ts'
-import { MAX_SIGNS, packSigns, SIGNS_PACK, signsPack, signsText } from '../src/games/quake3/advert-pack.ts'
-import { tga } from '../src/games/quake3/tga.ts'
+import { MAX_SIGNS, packSigns, SIGNS_PACK, signsPack, signsText } from '../src/games/idtech3/advert-pack.ts'
+import { tga } from '../src/games/idtech3/tga.ts'
 import { parseSpots } from '../src/shared/advert-spots.ts'
 import { writeSprite } from '../src/shared/sprite.ts'
 import { unpacked } from './unpacked.ts'
@@ -64,7 +64,7 @@ test('a map has no more signs than the game code hangs', () => {
 })
 
 test('the signs of the app are packed where the server reads them, written again only when they change', () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-quake3-signs-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-signs-'))
   const [bundle, folder] = [path.join(temp, 'bundle'), path.join(temp, 'home', 'demoq3')]
   const put = (name: string, data: string | Uint8Array) => {
     fs.mkdirSync(path.dirname(path.join(bundle, name)), { recursive: true })
@@ -72,21 +72,21 @@ test('the signs of the app are packed where the server reads them, written again
   }
   const file = path.join(folder, SIGNS_PACK)
   put(advertSprite, sprite())
-  packSigns(folder, bundle)
+  packSigns(folder, bundle, quake3Spots)
   assert.ok(!fs.existsSync(file), 'a bundle from before the signs has no spots')
 
   put(quake3Spots, SPOTS)
-  packSigns(folder, bundle)
+  packSigns(folder, bundle, quake3Spots)
   const old = new Date(Date.UTC(2020, 0, 1))
   fs.utimesSync(file, old, old)
-  packSigns(folder, bundle)
+  packSigns(folder, bundle, quake3Spots)
   assert.equal(fs.statSync(file).mtimeMs, old.getTime(), 'the same signs')
   put(advertSprite, sprite('alphatest'))
-  packSigns(folder, bundle)
+  packSigns(folder, bundle, quake3Spots)
   assert.notEqual(fs.statSync(file).mtimeMs, old.getTime(), 'another picture')
 
-  packSigns(folder, null)
+  packSigns(folder, null, quake3Spots)
   assert.ok(!fs.existsSync(file), 'an app without the bundle has no signs')
-  packSigns(folder, null)
+  packSigns(folder, null, quake3Spots)
   fs.rmSync(temp, { recursive: true, force: true })
 })

@@ -1,8 +1,9 @@
-// A Quake III Arena map (IBSP version 46), as the tools for the advertisement signs need it: its flat faces, its curved
-// surfaces and models as triangles, its brushes and its lightmaps.
+// A Quake III Arena map (IBSP version 46), or one of Enemy Territory's (47, laid out the same), as the tools for the
+// advertisement signs need it: its flat faces, its curved surfaces and models as triangles, its brushes and its
+// lightmaps, which Enemy Territory keeps in pictures beside the map.
 import type { Vec3 } from "../vector";
 
-const VERSION = 46;
+const VERSIONS: readonly number[] = [46, 47];
 const LUMP = {
   entities: 0,
   shaders: 1,
@@ -114,8 +115,12 @@ export function tessellate(points: readonly Vertex[], width: number): Triangle[]
 
 export function readQuake3Map(bsp: Uint8Array): Quake3Map {
   const view = new DataView(bsp.buffer, bsp.byteOffset, bsp.byteLength);
-  if (bsp.length < 8 + LUMPS * 8 || latin1.decode(bsp.subarray(0, 4)) !== "IBSP" || view.getInt32(4, true) !== VERSION)
-    throw new Error("not a Quake III Arena map");
+  if (
+    bsp.length < 8 + LUMPS * 8 ||
+    latin1.decode(bsp.subarray(0, 4)) !== "IBSP" ||
+    !VERSIONS.includes(view.getInt32(4, true))
+  )
+    throw new Error("not a map of an id Tech 3 game");
   const int = (at: number) => view.getInt32(at, true);
   const float = (at: number) => view.getFloat32(at, true);
   const vec = (at: number): Vec3 => [float(at), float(at + 4), float(at + 8)];

@@ -60,10 +60,10 @@ export function crosses([p, q, r]: Triangle, a: Vec3, b: Vec3): boolean {
   return t > 0 && t < 1;
 }
 
-const boxOf = (points: readonly Vec3[]): Box => ({
-  mins: [0, 1, 2].map((k) => Math.min(...points.map((p) => p[k]!))) as unknown as Vec3,
-  maxs: [0, 1, 2].map((k) => Math.max(...points.map((p) => p[k]!))) as unknown as Vec3,
-});
+/** One by one: a large map has more points than a function takes arguments. */
+const most = (points: readonly Vec3[], of: (a: number, b: number) => number): Vec3 =>
+  points.reduce((a, b) => [of(a[0], b[0]), of(a[1], b[1]), of(a[2], b[2])]);
+const boxOf = (points: readonly Vec3[]): Box => ({ mins: most(points, Math.min), maxs: most(points, Math.max) });
 
 type Shaped = { triangle: Triangle; box: Box };
 /** Triangles in halves of halves, each with the box around it, so that a search leaves most of them out at once. */

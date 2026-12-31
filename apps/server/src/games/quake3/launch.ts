@@ -1,9 +1,10 @@
 // How a Quake III Arena server starts: the check of its files, and ioquake3's command line.
 import path from 'node:path'
 import type { Launch } from '../driver.ts'
+import { quake3Spots } from '../../main/advert.ts'
+import { packSigns } from '../idtech3/advert-pack.ts'
 import type { AdminDesk } from '../idtech3/desk.ts'
 import { PASSWORD_FILE, writePassword } from '../password-file.ts'
-import { packSigns } from './advert-pack.ts'
 import { validate } from './config.ts'
 import { installed, packCode, serverFile } from './engine.ts'
 import { BASE_GAME, editionIn, missingPacks, PACK } from './game-folder.ts'
@@ -106,7 +107,7 @@ export function plan(data: unknown, root: string, desk?: AdminDesk, bundle: stri
   const base = BASE_GAME[editionIn(settings.folder) ?? 'full']
   // The demo's own game code doesn't fit ioquake3, and the full game's is older: the engine's goes first.
   packCode(root, ownFolder(root, settings.folder))
-  packSigns(ownFolder(root, settings.folder), bundle)
+  packSigns(ownFolder(root, settings.folder), bundle, quake3Spots)
   refreshConfig(root, settings)
   const relay: [string, string][] = desk ? [['nostalgia_relay', desk.secret]] : []
   const args = [

@@ -1,7 +1,7 @@
 // The match as the HUD shows it, from what the engine tells the page: each snapshot of the game, its deaths, the
 // match's settings and the server's lines. Pure, so it is unit tested: every change gives a new state, and a part that
 // didn't change stays the same object, so that only what shows it draws again. Times called `at` are the page's clock.
-import { type AdminSeen, NO_ADMIN, withAdminLine } from "./admin";
+import { type AdminSeen, NO_ADMIN, withAdminLine } from "../../shared/adminSeen";
 import { bothHome, type FlagNews, flagNews, type Flags, flagsIn, isFlagGame, wantsTaker, withTaker } from "./flags";
 import {
   type Cause,

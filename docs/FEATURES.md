@@ -160,7 +160,7 @@ Docker and the desktop app run Enemy Territory servers beside the others, on
 - **Rules**: the time limit (each map has its own unless you set one), the warm-up, friendly fire, even teams, players'
   votes, and how many rocket launchers, mortars, machine guns and flamethrowers a team may carry.
 - **A rotation that waits for the match**: the map changes when the match under way is over. It goes by the clock only when nobody is playing.
-- **Kick, ban and move** from the control page. The game has no admins inside it, so no one else can.
+- **Admins** with roles, invite codes and a menu in the game on <kbd>~</kbd>, as in the other games.
 - **In the browser**, with our own HUD: a round map, the match's clock with your side's next reinforcements, your
   fireteam with their faces and health, and a mark on whoever calls for a medic or ammunition.
 - **Joining in four steps**: the side, the class, the weapon and the starting place, picked with the mouse or a digit each.
@@ -237,7 +237,7 @@ Docker and the desktop app run [OpenArena](https://openarena.ws/) servers beside
   or spectating. Every action is announced in chat, and no one can act on another
   admin.
 - Quake III Arena and OpenArena servers have the same roles, invite codes and menu; a map vote there is on one map, yes or no.
-- Enemy Territory servers have bans alone: the host kicks, bans and moves players from the control page.
+- Enemy Territory servers have them too, with the menu in the game's own look.
 - No Steam accounts: browser players are known by a secret of their own for each server, kept only as a hash; desktop
   players sign in by name and password.
 

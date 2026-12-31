@@ -1,0 +1,31 @@
+// The admins' bar over Enemy Territory, in brass. The overlay it was made for has these lengths and colours, and this
+// page has no such overlay.
+@use "../game/overlay/kit" as *;
+@use "brass" as *;
+
+.layer {
+  @include brass;
+
+  --hud-px: calc(var(--hud-size, 1) * 1px);
+  --hud-base: var(--hud-px);
+  --ui: var(--type);
+  --team-t: var(--axis);
+  --team-ct: var(--ally);
+
+  position: absolute;
+  inset: 0;
+  // Over the game's own menus.
+  z-index: 4;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+
+  > [data-admin-bar] {
+    border-radius: hud(3);
+    background: rgb(var(--deep) / 88%);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+      0 hud(10) hud(30) rgb(0 0 0 / 45%);
+    color: var(--ink);
+  }
+}

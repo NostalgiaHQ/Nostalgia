@@ -2,7 +2,7 @@
 
 // The keys of a menu. `onKey` says whether the key is the menu's: then nothing else gets it, neither the HUD nor the page
 // nor the game (lib/et/input.ts). The menu that opened last hears it first. What somebody types into a field stays there,
-// and with a window of the page's open (the Esc menu, a `<dialog>`) every key is that one's.
+// and with a window of the page's open (the Esc menu, a `<dialog>`, or the admins' bar) every key is that one's.
 import { useEffect, useRef } from "react";
 import { menuKey } from "@/lib/et/menus/keys";
 
@@ -12,7 +12,7 @@ const isField = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && (target.isContentEditable || /^(?:input|textarea|select)$/i.test(target.tagName));
 
 /** A window of the page's is over the menus. */
-export const windowOpen = (): boolean => document.querySelector("dialog[open]") !== null;
+export const windowOpen = (): boolean => document.querySelector("dialog[open], [data-admin-bar]") !== null;
 
 /** The open menus, the last one on top. */
 const open: { readonly current: OnMenuKey }[] = [];

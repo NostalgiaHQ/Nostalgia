@@ -43,6 +43,9 @@ const CODE_TRIES = 10
 /** Where an admin can move a player, with the word the game's `forceteam` has for it. */
 export type DeskTeam = TeamInfo & { command: string }
 
+/** Someone on the server, as their slot is looked up (AdminDesk.at). */
+export type Seat = Pick<Player, 'userid' | 'bot' | 'role'>
+
 /** What differs from game to game: its name, as the pages have it, its teams, and what its console calls things. */
 export type DeskGame<Mode> = {
   name: string
@@ -50,6 +53,9 @@ export type DeskGame<Mode> = {
   teams(mode: Mode): readonly DeskTeam[]
   /** The console line that starts the match again. */
   newMatch: string
+  /** The console lines that move someone and that start their vote on a map, for a game whose own differ from Quake's. */
+  moveLine?(slot: number, team: string): string
+  voteLine?(slot: number, map: string): string
 }
 
 /** What the desk needs of the server it is for. */
@@ -133,6 +139,8 @@ export type AdminDesk = {
   heard(line: string): boolean
   /** A server starts: whoever was on the last one is gone. */
   start(): void
+  /** Who is in a slot, for a game whose own lines say which slot each player has, or undefined while the desk has not heard. */
+  at(slot: number): Seat | undefined
   /** The server's answer to who is on, with what is known of each. */
   roster(players: readonly Player[]): Player[]
   /** The server is on this map now. */
@@ -146,7 +154,13 @@ export type AdminDesk = {
 
 export function openDesk<Mode>(
   secret: string,
-  { name: gameName, teams, newMatch }: DeskGame<Mode>,
+  {
+    name: gameName,
+    teams,
+    newMatch,
+    moveLine = (slot, team) => `forceteam ${slot} ${team}`,
+    voteLine = (slot, map) => `oa_vote ${slot} ${map}`
+  }: DeskGame<Mode>,
   host: DeskHost<Mode>
 ): AdminDesk {
   const now = () => host.now?.() ?? Date.now()
@@ -174,6 +188,10 @@ export function openDesk<Mode>(
   function rankOf(visit: Visit): Rank {
     const found = entries().find(entry => entry.type === 'admin' && isTheirs(visit, entry))
     return found?.role || 'none'
+  }
+  function seatOf(visit: Visit): Seat {
+    const rank = rankOf(visit)
+    return { userid: visit.userid, bot: visit.bot, ...(rank === 'none' ? {} : { role: rank }) }
   }
   /** The ban that keeps a player out. */
   const banOf = ({ bot, key, name }: Visit) =>
@@ -255,6 +273,12 @@ export function openDesk<Mode>(
     }
   }
 
+  /** Sends a player away who is banned. */
+  function turnAway(visit: Visit): void {
+    const found = isLeaving(visit) ? undefined : banOf(visit)
+    if (found) drop(visit, `is banned${found.until ? `, ${leftText(found.until * 1000, now())}` : ''}`)
+  }
+
   function kick(actor: Actor, userid: number): void {
     const visit = target(userid)
     allow(actor, 'kick', visit)
@@ -269,6 +293,8 @@ export function openDesk<Mode>(
       throw new Refused('Moderators ban for a day at most.')
     save(withBan(entries(), bannedAs(visit.key, visit.name), { name: visit.name, by: actor.name, minutes }, now()))
     drop(visit, `was banned by ${actor.name} ${banText(minutes)}`)
+    // They may be on twice.
+    for (const other of visits.values()) turnAway(other)
   }
 
   function move(actor: Actor, userid: number, team: Team): void {
@@ -276,7 +302,7 @@ export function openDesk<Mode>(
     allow(actor, 'team', visit)
     const to = teams(host.mode()).find(({ id }) => id === team)
     if (!to) throw new Refused("This mode doesn't have that team.")
-    host.send(`forceteam ${visit.slot} ${to.command}`)
+    host.send(moveLine(visit.slot, to.command))
     announce(`${actor.name} moved ${visit.name} to the ${teamWord(to)}.`)
   }
 
@@ -371,7 +397,7 @@ export function openDesk<Mode>(
       case 'oa_vote':
         allow(actor, 'vote')
         if (!host.maps().includes(first)) throw new Refused("This server doesn't offer that map.")
-        return host.send(`oa_vote ${visit.slot} ${first}`)
+        return host.send(voteLine(visit.slot, first))
       case 'oa_newgame':
         allow(actor, 'newgame')
         host.send(newMatch)
@@ -397,8 +423,7 @@ export function openDesk<Mode>(
     }
     visit.name = name
     visits.set(slot, visit)
-    const found = isLeaving(visit) ? undefined : banOf(visit)
-    if (found) drop(visit, `is banned${found.until ? `, ${leftText(found.until * 1000, now())}` : ''}`)
+    turnAway(visit)
   }
 
   return {
@@ -430,15 +455,17 @@ export function openDesk<Mode>(
       visits = new Map()
       start()
     },
+    at(slot) {
+      const visit = visits.get(slot)
+      return visit && seatOf(visit)
+    },
     roster(players) {
       // Both are in the order of the slots, and two players may have one name.
       const left = [...visits.values()].sort((a, b) => a.slot - b.slot)
       return players.map(player => {
         const index = left.findIndex(({ name }) => name === relayed(player.name))
         const visit = index < 0 ? undefined : left.splice(index, 1)[0]
-        if (!visit) return player
-        const rank = rankOf(visit)
-        return { ...player, userid: visit.userid, bot: visit.bot, ...(rank === 'none' ? {} : { role: rank }) }
+        return visit ? { ...player, ...seatOf(visit) } : player
       })
     },
     on: map => void played.set(map, now()),

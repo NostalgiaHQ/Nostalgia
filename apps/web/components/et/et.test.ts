@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readAddress } from "@/lib/et/hud/preview/address";
+import { withAdminPreview } from "@/lib/et/hud/preview/admin";
 import { previewHud } from "@/lib/et/hud/preview/hud";
 import { sceneOf } from "@/lib/et/hud/preview/moments";
 import { type EtSetup, startSetup } from "@/lib/et/setup";
@@ -140,6 +141,7 @@ describe("the Esc menu", () => {
         over: false,
         onChange: nothing,
         onAsk: nothing,
+        onAdmin: nothing,
         onRead: nothing,
         onResume: nothing,
         onLeave: nothing,
@@ -163,6 +165,12 @@ describe("the Esc menu", () => {
     const { match } = sceneOf(readAddress({ view: "ask", is: "vote" }));
     const hud = previewHud({ ...match, rules: { ...match.rules, voteflags: "0" } });
     expect(menu("ask", "vote", { hud })).toMatch(/<button[^>]*disabled=""[^>]*>.*?Call a vote<small>One is on now/s);
+  });
+
+  it("has the admins' bar for those with a role", () => {
+    expect(menu("scores", "now")).not.toContain("Admin menu");
+    const hud = previewHud(withAdminPreview(sceneOf(readAddress({ view: "scores", is: "now" })).match));
+    expect(menu("scores", "now", { hud })).toContain("Admin menu<kbd>~</kbd>");
   });
 
   it("has nothing to join or to count once the match is over", () => {

@@ -4,14 +4,16 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Launch } from '../driver.ts'
+import { etSpots } from '../../main/advert.ts'
+import { packSigns } from '../idtech3/advert-pack.ts'
+import type { AdminDesk } from '../idtech3/desk.ts'
 import { PASSWORD_FILE, writePassword } from '../password-file.ts'
-import type { Bans } from './bans.ts'
 import { validate } from './config.ts'
 import { HOME, installed, MOD, modFolder, serverFile } from './engine.ts'
 import { checkData } from './game-folder.ts'
 import { GAME_TYPES } from './modes.ts'
 import type { Variable } from './options.ts'
-import { SERVER_FILE, serverConfig } from './server-config.ts'
+import { type Secrets, SERVER_FILE, serverConfig } from './server-config.ts'
 import type { EtSettings } from './settings.ts'
 
 /** The longest command line the engine reads, in bytes. It cuts off the rest without a word. */
@@ -52,19 +54,22 @@ export const refreshConfig = (root: string, { joinPassword }: EtSettings): void 
   writePassword(modFolder(root), `set g_password "${joinPassword}"`)
 
 /** Writes the settings file, for this user only: whoever has the console's password runs the server. */
-function writeConfig(root: string, settings: EtSettings, rconPassword: string): void {
+function writeConfig(root: string, settings: EtSettings, secrets: Secrets): void {
   const file = path.join(modFolder(root), SERVER_FILE)
   fs.mkdirSync(modFolder(root), { recursive: true })
   // A file from before keeps the rights it had, and would hold the password with them for a moment.
   fs.rmSync(file, { force: true })
-  fs.writeFileSync(file, serverConfig(settings, rconPassword), { mode: 0o600 })
+  fs.writeFileSync(file, serverConfig(settings, secrets), { mode: 0o600 })
 }
 
-/** A start with those who keep the server's bans (bans.ts). */
-export type EtLaunch = Launch & { bans?: Bans }
+/** A start with the server's admins (idtech3/desk.ts). */
+export type EtLaunch = Launch & { desk?: AdminDesk }
 
-/** Checks the settings, writes the files the server reads and returns the command that starts it. */
-export function plan(data: unknown, root: string, bans?: Bans): EtLaunch {
+/**
+ * Checks the settings, writes the files the server reads and returns the command that starts it. `bundle` is what the app
+ * ships beside the engine, with Nostalgia's signs.
+ */
+export function plan(data: unknown, root: string, desk?: AdminDesk, bundle: string | null = null): EtLaunch {
   const settings = validate((data ?? {}) as Record<string, unknown>)
   checkData(settings.folder)
   checkFolders([settings.folder, root])
@@ -82,13 +87,14 @@ export function plan(data: unknown, root: string, bans?: Bans): EtLaunch {
   const length = args.reduce((sum, arg) => sum + Buffer.byteLength(arg) + (arg.includes(' ') ? 3 : 1), 0)
   if (length > LINE_MAX) throw Error("The game's folder has too long a path for Enemy Territory's server. Move it.")
   const password = crypto.randomBytes(24).toString('hex')
-  writeConfig(root, settings, password)
+  writeConfig(root, settings, { rconPassword: password, relay: desk?.secret })
   refreshConfig(root, settings)
+  packSigns(modFolder(root), bundle, etSpots)
   return {
     file: serverFile(root),
     args,
     options: { cwd: root, env: { ...process.env } },
     console: { kind: 'rcon', password },
-    bans
+    desk
   }
 }

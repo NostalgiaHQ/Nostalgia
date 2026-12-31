@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { pinnedEngine } from '../pinned-engine.ts'
 import { QUAKE3_ENGINE_PIN, QUAKE3_ENGINE_RELEASES, quake3BackupFolder } from './engine-pin.ts'
-import { pk3 } from './pk3.ts'
+import { pk3 } from '../idtech3/pk3.ts'
 
 /** The release's file for each system. The macOS one runs on both of Apple's processors. */
 export const builds: Readonly<Record<string, string>> = {

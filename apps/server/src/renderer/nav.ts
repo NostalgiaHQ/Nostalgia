@@ -26,9 +26,6 @@ const listeners = new Set<(section: Section) => void>()
 let strips: readonly [HTMLElement, (readonly Section[])?][] = []
 let all: readonly Section[] = []
 let selected: Section = 'roster'
-/** What the server's game calls a section of its own way. */
-let names: Partial<Record<Section, string>> = {}
-const nameOf = (section: Section): string => names[section] ?? SECTIONS[section].name
 /** What is new in a section, as its tabs show it. */
 const counts = new Map<Section, number>()
 
@@ -58,7 +55,7 @@ export function select(section: Section, focus = false): void {
   for (const id of all) $('#' + id).hidden = id !== section
   $('#settings').hidden = !FORM.includes(section)
   $('#settings > .actions').hidden = section === 'admins'
-  $('#sectionTitle').textContent = nameOf(section)
+  $('#sectionTitle').textContent = SECTIONS[section].name
   for (const listener of listeners) listener(section)
   if (focus) focusTab()
 }
@@ -90,14 +87,15 @@ function showCount(tab: HTMLButtonElement): void {
 function fill(strip: HTMLElement, sections: readonly Section[]): void {
   strip.replaceChildren(
     ...sections.map(section => {
+      const { name, icon: iconId } = SECTIONS[section]
       const tab = element('button')
       tab.type = 'button'
       tab.dataset.section = section
       tab.setAttribute('role', 'tab')
       tab.setAttribute('aria-controls', section)
       const pic = element('span', undefined, 'pic')
-      pic.append(icon(SECTIONS[section].icon))
-      tab.append(pic, element('span', nameOf(section), 'label'))
+      pic.append(icon(iconId))
+      tab.append(pic, element('span', name, 'label'))
       showCount(tab)
       tab.addEventListener('click', () => select(section))
       return tab
@@ -124,18 +122,13 @@ function keys(strip: HTMLElement): void {
 
 /**
  * Shows a game's sections in the strips: each strip its own share of them, or all of them. The section that was open
- * stays open where the game has it; otherwise its first one opens. `own` has the names that are the game's own.
+ * stays open where the game has it; otherwise its first one opens.
  */
-export function showSections(sections: readonly Section[], own: Partial<Record<Section, string>> = {}): void {
+export function showSections(sections: readonly Section[]): void {
   all = sections
-  names = own
   for (const [strip, share] of strips) fill(strip, share?.filter(section => sections.includes(section)) ?? sections)
-  // Panels of sections this game lacks never show. A panel is called what its tab is.
-  for (const id of Object.keys(SECTIONS) as Section[]) {
-    const panel = $('#' + id)
-    panel.hidden = true
-    panel.setAttribute('aria-label', nameOf(id))
-  }
+  // Panels of sections this game lacks never show.
+  for (const id of Object.keys(SECTIONS)) $('#' + id).hidden = true
   select(sections.includes(selected) ? selected : (sections[0] ?? 'general'))
 }
 

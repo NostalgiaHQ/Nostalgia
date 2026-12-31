@@ -4,15 +4,15 @@
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, RunTools } from '../driver.ts'
 import { plainName } from '../idtech3/query.ts'
+import type { AdminDesk } from '../idtech3/desk.ts'
 import { type Seen, sinceSeen } from '../idtech3/roster.ts'
 import { READ_PASSWORD } from '../password-file.ts'
 import type { Due } from '../rotation.ts'
-import type { Bans } from './bans.ts'
 import { type BotNotes, fill } from './bots.ts'
 import { NEW_MAP } from './chat.ts'
 import { checkData } from './game-folder.ts'
 import type { EtLaunch } from './launch.ts'
-import { type Clients, follow, newRoster } from './lines.ts'
+import { follow, newRoster } from './lines.ts'
 import { ALL_MAPS, matchMinutes } from './maps.ts'
 import { changedLines } from './server-config.ts'
 import type { EtSettings } from './settings.ts'
@@ -20,8 +20,8 @@ import type { EtSettings } from './settings.ts'
 /** What Enemy Territory remembers about a running server. */
 export type EtNotes = BotNotes &
   Seen & {
-    /** Whom the host moves, sends away and keeps out. */
-    bans?: Bans
+    /** Who its admins are and what they do. */
+    desk?: AdminDesk
     /**
      * What the game was told to do once the match is over. Nobody knows as a map loads: the game then forgets it, or
      * after a passed vote for a map keeps what it had.
@@ -33,9 +33,9 @@ export type EtNotes = BotNotes &
 
 export type EtRun = GameRun<EtSettings, EtNotes>
 
-export function begin({ bans }: Pick<EtLaunch, 'args' | 'bans'>): EtNotes {
-  bans?.start()
-  return { ...newRoster(), seen: new Map(), bans }
+export function begin({ desk }: Pick<EtLaunch, 'args' | 'desk'>): EtNotes {
+  desk?.start()
+  return { ...newRoster(), seen: new Map(), desk }
 }
 
 /** What the game does after a match unless it is told something else: the same map again. */
@@ -45,7 +45,6 @@ const nextLine = (command: string): string => `set nextmap "${command}"`
 /** The game was told of a next map, which comes when the match under way is over. */
 const leaves = ({ next }: Pick<EtNotes, 'next'>): boolean => next !== undefined && next !== AGAIN
 
-const BEGAN = /^ClientBegin: (\d+)$/
 const OVER = /^Exit: /
 /** The answer to a command that only this sends. */
 const CLEARED = 'Cleared all temporary bans.'
@@ -53,10 +52,8 @@ const CLEARED = 'Cleared all temporary bans.'
 /** Takes a line of the server's. True keeps it out of the log: nobody may read it, or it is only an answer to this. */
 export function heard(run: EtRun, line: string, now = Date.now()): boolean {
   const { notes } = run
-  const { hidden, joined, left } = follow(notes, line)
-  if (joined) notes.bans?.joined(joined)
-  const [, began] = BEGAN.exec(line) ?? []
-  if (began) notes.bans?.began(Number(began))
+  if (notes.desk?.heard(line)) return true
+  const { hidden, left } = follow(notes, line)
   // The game bans the address of someone it sends away itself, as after a passed vote. Everyone who plays in a browser
   // has the same one.
   if (left !== undefined) run.link?.send('cleartempbans')
@@ -82,6 +79,7 @@ export function configure(run: EtRun, next: EtSettings, rotationChanged: boolean
     run.notes.next = AGAIN
     lines.push(nextLine(AGAIN))
   }
+  if (JSON.stringify(run.settings.bots) !== JSON.stringify(next.bots)) run.notes.asked = undefined
   return lines
 }
 
@@ -113,12 +111,14 @@ const comparable = (name: string): string =>
  * no ping for a bot, as someone who plays in a browser on this computer has none. Both are in the order of the slots, and two
  * may have one name.
  */
-function known(clients: Clients, players: readonly Player[]): Player[] {
+function known({ clients, desk }: Pick<EtNotes, 'clients' | 'desk'>, players: readonly Player[]): Player[] {
   const left = [...clients.values()].sort((a, b) => a.slot - b.slot)
   return players.map(player => {
     const index = left.findIndex(({ name }) => comparable(name) === comparable(player.name))
     const client = index < 0 ? undefined : left.splice(index, 1)[0]
-    return client ? { ...player, name: plainName(client.name), userid: client.userid, bot: client.bot } : player
+    if (!client) return player
+    const { name, userid, bot, slot } = client
+    return { ...player, name: plainName(name), userid, bot, ...desk?.at(slot) }
   })
 }
 
@@ -126,13 +126,14 @@ function known(clients: Clients, players: readonly Player[]): Player[] {
 export function online(run: EtRun, players: Player[] | undefined, now = Date.now()): Partial<ServerState> {
   const { notes } = run
   for (const line of fill(run)) run.link?.send(line)
-  const roster = known(notes.clients, sinceSeen(notes, players ?? [], now))
+  if (run.map) notes.desk?.on(run.map)
+  const roster = known(notes, sinceSeen(notes, players ?? [], now))
   return {
     roster,
     // The match that is on is the last one here, and nobody knows when it is over.
     ...(leaves(notes) ? { until: undefined } : {}),
     ...(players ? { bots: roster.filter(({ bot }) => bot).length } : {}),
-    ...(notes.bans ? { adminsChanged: notes.bans.changedAt() } : {})
+    ...(notes.desk ? { adminsChanged: notes.desk.changedAt() } : {})
   }
 }
 

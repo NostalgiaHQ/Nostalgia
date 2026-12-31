@@ -119,8 +119,14 @@ describe("a Quake III Arena map", () => {
     expect(map.brushes.every((brush) => brush.sides.length === 6)).toBe(true);
   });
 
+  it("may be Enemy Territory's, whose maps are laid out the same", () => {
+    const bsp = mapFile(WALLS, [EAST], [], START);
+    new DataView(bsp.buffer, bsp.byteOffset).setInt32(4, 47, true);
+    expect(readQuake3Map(bsp).brushes).toHaveLength(6);
+  });
+
   it("is refused when it is another game's", () => {
-    expect(() => readQuake3Map(new Uint8Array(400))).toThrow(/not a Quake III Arena map/);
+    expect(() => readQuake3Map(new Uint8Array(400))).toThrow(/not a map of an id Tech 3 game/);
   });
 
   it("stops a player at its solids and at what only players bump into, and the eye at the solids alone", () => {

@@ -846,6 +846,11 @@ HUD and sends the orders.
 - **The voice menu and the fireteam's** (V, Z) take only their own keys: one walks on with a key that was held before.
 - **A vote** is called from the Esc menu, in a list like the voice menu's (`lib/et/hud/votes.ts`). It offers what the server
   allows now by its rule `voteFlags`, and never to send somebody away. The maps are those in the player's own packs.
+- **Admins** (`lib/et/hud/admin.ts`, `components/et/AdminMenu.tsx`): Counter-Strike's command bar in brass, with what every
+  id Tech 3 page does around it (`components/shared/useAdminMenu.ts`). ~ opens it for admins, and F2 for anyone, unless the
+  game asks something F2 says no to. It lies over the game's own menus, which hear no key while it is open. The server's
+  answers come as the command `oa`, which only a browser that sent its `_oa` secret gets, and the game's code only passes
+  things on (`admins/relay.c` in the fork).
 - **The keys** come to the menu that was opened last (`useMenuKeys.ts`), before the HUD and the game. A menu that covers the
   game keeps the focus inside (`useFocusInside.ts`).
 - **Sizes** are the design's at 1440×900, scaled as a whole; `size.ts` picks one of three layouts by the window.

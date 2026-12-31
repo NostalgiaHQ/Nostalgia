@@ -15,7 +15,7 @@ describe("the list of keys", () => {
 
   it("has no key twice, and none that does nothing", () => {
     expect(new Set(told).size).toBe(told.length);
-    const known = [...Object.keys(BINDS), ...Object.values(PAGE_KEYS), "Escape"];
+    const known = [...Object.keys(BINDS), ...Object.values(PAGE_KEYS), "Backquote", "Escape"];
     expect(told.filter((code) => !known.includes(code))).toEqual([]);
     expect(UNTOLD).toHaveLength(3);
   });

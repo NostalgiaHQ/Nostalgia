@@ -91,6 +91,7 @@ export const KEY_LIST: readonly KeyGroup[] = [
       page("Only the side, the class, or the starting place", "side", "class", "start"),
       page("Answer yes, or no", "yes", "no"),
       game("Say that you are ready to begin, or not", "ready", "notready"),
+      { keys: ["Backquote"], does: "The admins’ menu, for those with a role" },
       { keys: ["Escape"], does: "The menu" },
     ],
   },

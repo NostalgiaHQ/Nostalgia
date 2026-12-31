@@ -110,8 +110,6 @@ export type Game<Id extends string = string, S extends CommonSettings = CommonSe
   publicList: string | null
   files: GameFiles
   modes: readonly ModeInfo[]
-  /** Its servers have no admins: the host alone moves, kicks and bans, and the Admins section holds the bans. */
-  bansOnly?: true
   /** Where an admin can move the players of a server running `mode`, for a game with admins. */
   teams?(mode: GameMode): readonly TeamInfo[]
   /** `maps` (those a server running `mode` offers) in the groups the map selectors show, each map in one. */

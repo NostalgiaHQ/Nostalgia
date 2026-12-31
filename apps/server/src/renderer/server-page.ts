@@ -2,7 +2,6 @@
 // store. Each page adds its own windows around them.
 import * as changeMode from './change-mode.ts'
 import { type GameId, gameOf, type Section } from '../shared/games.ts'
-import { sectionNames } from './admins-view.ts'
 import type { Snapshot } from '../shared/types.ts'
 import { $$ } from './dom.ts'
 import { LEFT_TOAST_MS, tabStorage, takeLeftNote } from './left-note.ts'
@@ -31,8 +30,7 @@ function showGame(snapshot: Snapshot): void {
   shown = snapshot.game
   // Parts of a section that belong to one game show for its servers only.
   for (const part of $$('[data-game]')) part.hidden = part.dataset.game !== shown
-  const game = gameOf(snapshot.settings)
-  showSections(game.sections, sectionNames(game))
+  showSections(gameOf(snapshot.settings).sections)
 }
 
 /** Starts every part with the first snapshot. `strips` are the page's lists of sections (nav.ts). */
