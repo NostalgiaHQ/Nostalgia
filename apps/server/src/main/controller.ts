@@ -176,13 +176,14 @@ export function createController(host: Host) {
     )
   /** This controller’s game on the shared listener. */
   let serving: number | undefined
-  async function serve({ port, lan, listed }: Settings): Promise<void> {
+  async function serve({ port, lan, listed: isPublic }: Settings): Promise<void> {
     serving = port
+    // The site's list refuses a game the site doesn't have, and would tell the host their port answered wrongly.
+    const mod = siteMod(driver.mod)
+    const listed = isPublic && (!driver.mod || !!mod)
     const { own, packFiles } = served()
     // Only a listed server has anything for the site's play page.
     const dir = listed && host.registry ? host.directDir : undefined
-    // One of a game that page doesn't play has none either.
-    const mod = siteMod(driver.mod)
     const folders = dir &&
       mod && { dir, mod, game: running().folder, server: own, pack: packFiles, skies: path.join(dir, SKIES) }
     const goldSrc =

@@ -228,6 +228,26 @@ test('only a server set to be listed goes on the site, while it is online', asyn
   }
 })
 
+test('a listed server of a game the site does not have never asks for a place there', async () => {
+  const registry = await fakeRegistry()
+  const front = host({ registry: registry.url })
+  fs.writeFileSync(
+    front.file,
+    JSON.stringify({ ...defaults('dodobj'), lan: true, listed: true, port: await freePort() })
+  )
+  const controller = createController(front)
+  try {
+    assert.equal(controller.snapshot().settings.game, 'dod')
+    controller.server.update('Online', { name: 'Anzio', map: 'dod_anzio', players: 0, bots: 0, slots: 16 })
+    await new Promise(resolve => setTimeout(resolve, 100))
+    assert.deepEqual(registry.methods, [], 'the list would refuse Day of Defeat')
+    assert.equal(controller.snapshot().listing, undefined, 'and the host has nothing to put right')
+  } finally {
+    await controller.close()
+    await registry.close()
+  }
+})
+
 test('a Quake III Arena server is listed with its game, but offers the site no play page of its own', async () => {
   const registry = await fakeRegistry()
   // The shared listener, as the controller calls it: it keeps what it was given.
