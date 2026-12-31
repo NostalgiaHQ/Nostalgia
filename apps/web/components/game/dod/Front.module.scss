@@ -872,7 +872,8 @@ $edge:
   .paneMap {
     margin-block-end: hud(12);
 
-    .mapPoint b {
+    // The game's own picture is dark; on paper the names keep the paper's light edge.
+    &:not([data-paper]) .mapPoint b {
       text-shadow: $edge;
     }
   }
