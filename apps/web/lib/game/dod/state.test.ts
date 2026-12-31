@@ -13,6 +13,7 @@ import {
   grenades,
   headcount,
   initialFront,
+  MODE_SLOTS,
   playing,
   rounds,
   sideName,
@@ -47,6 +48,22 @@ describe("weapons", () => {
     const numbers = { ...NO_NUMBERS, weaponBits: 1 << 31, weaponBits2: 1 << 4 };
     expect([31, 36].map((id) => carries(numbers, id))).toEqual([true, true]);
     expect([0, 4, 32, 35].some((id) => carries(numbers, id))).toBe(false);
+  });
+});
+
+describe("a mode of our own", () => {
+  const told = (index: number, value: number) => hear(initialFront(), { name: "NosStatus", data: { index, value } });
+
+  it("tells its kill limit, and Objectives has none", () => {
+    expect(initialFront().killLimit).toBeNull();
+    expect(told(MODE_SLOTS.killLimit, 100).killLimit).toBe(100);
+    expect(told(MODE_SLOTS.killLimit, 0).killLimit).toBe(0);
+  });
+
+  it("is Realism only where the server says so", () => {
+    expect(initialFront().realism).toBe(false);
+    expect(told(MODE_SLOTS.realism, 1).realism).toBe(true);
+    expect(previewFront("fallen", 0).front.realism).toBe(true);
   });
 });
 
@@ -147,7 +164,7 @@ describe("what changes nothing", () => {
 it("has a preview of every moment", () => {
   for (const moment of Object.keys(FRONT_MOMENTS) as FrontMoment[]) {
     const { front, match: state } = previewFront(moment, 1_000_000);
-    expect(front.points, moment).toHaveLength(5);
+    expect(front.points, moment).toHaveLength(moment === "deathmatch" ? 0 : 5);
     expect(state.chat, moment).toHaveLength(2);
   }
   expect(previewFront("dead", 0).front.killer).toMatchObject({ metres: 41, health: 22 });

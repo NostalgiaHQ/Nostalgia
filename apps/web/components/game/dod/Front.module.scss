@@ -142,6 +142,11 @@ $edge:
     stroke-width: 3;
   }
 
+  .goal {
+    font-size: hud(14);
+    font-weight: 500;
+  }
+
   .clock {
     font-weight: 500;
     font-variant-numeric: tabular-nums;

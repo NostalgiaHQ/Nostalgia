@@ -12,6 +12,7 @@ import {
   type Front,
   initialFront,
   KILLER_SLOTS,
+  MODE_SLOTS,
   sideName,
   withDeath,
   withNumbers,
@@ -31,6 +32,9 @@ export const FRONT_MOMENTS = {
   paratrooper: "Ten classes",
   scores: "Scoreboard",
   won: "Round won",
+  deathmatch: "Team Deathmatch",
+  realism: "Realism",
+  fallen: "Dead in Realism",
 } as const;
 export type FrontMoment = keyof typeof FRONT_MOMENTS;
 export const isFrontMoment = (value: unknown): value is FrontMoment =>
@@ -180,6 +184,20 @@ export function previewFront(moment: FrontMoment, now: number): { front: Front; 
       break;
     case "select":
       numbers({ selecting: 3 });
+      break;
+    case "deathmatch":
+      front = { ...front, points: [] };
+      hear({ name: "NosStatus", data: { index: MODE_SLOTS.killLimit, value: 100 } });
+      break;
+    case "realism":
+    case "fallen":
+      match = { ...match, kills: [] };
+      hear({ name: "NosStatus", data: { index: MODE_SLOTS.realism, value: 1 } });
+      if (moment === "realism") break;
+      match = { ...match, hud: { ...match.hud, health: 0 } };
+      hear({ name: "PStatus", data: { player: ME, status: 1 } });
+      hear({ name: "WaveTime", data: { seconds: 7 } });
+      numbers({ deadFlag: 2, observing: 4, watched: 2 });
       break;
     case "dead":
       match = { ...match, hud: { ...match.hud, health: 0 } };

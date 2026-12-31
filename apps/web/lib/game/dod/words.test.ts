@@ -1,6 +1,6 @@
 // What is said and read: the chat's lines, the maps' briefings and the weapons' names.
 import { describe, expect, it } from "vitest";
-import { briefingOf } from "./briefing";
+import { briefingOf, killsBriefing } from "./briefing";
 import { readLine } from "./client";
 import { saidDraft } from "./say";
 import { deathBy, isThrown, pictureName, weaponName, weaponPicture } from "./weapons";
@@ -51,6 +51,11 @@ describe("a briefing", () => {
   it("is none when nothing is written", () => {
     expect(briefingOf("\r\n \n----\n")).toBeUndefined();
     expect(briefingOf("word ".repeat(2000))!.length).toBeLessThanOrEqual(4000);
+  });
+
+  it("tells of kills in Team Deathmatch, not of the map's flags", () => {
+    expect(killsBriefing(100)).toContain("The first side to 100 kills wins");
+    expect(killsBriefing(0)).toContain("most kills when the time is up");
   });
 });
 

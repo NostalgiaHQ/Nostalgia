@@ -4,6 +4,7 @@
 // which are full; and the calls to one's own side. Their keys are lib/game/dod/keys'; each row can be clicked too.
 import { type ReactNode, useEffect, useState } from "react";
 import type { FrontLink } from "@/lib/game/dod/attach";
+import { killsBriefing } from "@/lib/game/dod/briefing";
 import { SIDE_NAMES } from "@/lib/game/dod/board";
 import { type ClassPicker, otherSide, TEAM } from "@/lib/game/dod/classes";
 import type { FrontMenu } from "@/lib/game/dod/keys";
@@ -58,7 +59,8 @@ function TeamMenu({ link, map, pick }: { link: FrontLink; map: string; pick: Pic
     },
     { key: 4, sign: null, name: "Watch", text: men(watching), on: own === TEAM.spectators },
   ];
-  const briefing = link.briefing(map);
+  const killLimit = useStore(link.front, (f) => f.killLimit);
+  const briefing = killLimit === null ? link.briefing(map) : killsBriefing(killLimit);
   return (
     <Pane title={`${mapTitle(map)}: choose your side`}>
       <div className={css.paneCols}>

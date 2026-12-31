@@ -61,6 +61,10 @@ export type Front = {
   aimedHealth: number;
   /** Who killed us last and with what, and what our server adds: how far off they were and how much health they had. */
   killer: Killer | null;
+  /** Team Deathmatch: the kills that win a map for a side, 0 without a limit. Null in the other modes. */
+  killLimit: number | null;
+  /** Realism: no crosshair and no small map, and the fallen see nothing. */
+  realism: boolean;
 };
 export type Killer = { player: number; weapon: number; metres: number | null; health: number | null };
 
@@ -82,10 +86,14 @@ export const initialFront = (): Front => ({
   areas: {},
   aimedHealth: 0,
   killer: null,
+  killLimit: null,
+  realism: false,
 });
 
 /** What Ultimate Sounds tells the one who died (ultimate_sounds.sma), by its slots. */
 export const KILLER_SLOTS = { metres: 160, health: 161 } as const;
+/** What a mode's own plugin tells the HUD (nostalgia_dodtdm.sma, nostalgia_realism.sma), by its slots. */
+export const MODE_SLOTS = { killLimit: 162, realism: 163 } as const;
 
 const NOBODY: Standing = { team: 0, playerClass: 0, flags: 0, status: 0 };
 
@@ -174,6 +182,8 @@ export function applyFront(front: Front, message: FrontMessage, state: MatchStat
       return picker ? { ...front, asks: { kind: "class", picker } } : front;
     }
     case "NosStatus": {
+      if (data.index === MODE_SLOTS.killLimit) return { ...front, killLimit: data.value };
+      if (data.index === MODE_SLOTS.realism) return { ...front, realism: data.value !== 0 };
       if (!front.killer) return front;
       if (data.index === KILLER_SLOTS.metres) return { ...front, killer: { ...front.killer, metres: data.value } };
       if (data.index === KILLER_SLOTS.health) return { ...front, killer: { ...front.killer, health: data.value } };

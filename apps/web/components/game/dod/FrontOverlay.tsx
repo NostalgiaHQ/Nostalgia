@@ -85,6 +85,7 @@ export function FrontOverlay(props: Props) {
   const scoped = useStore(front, (f) => f.numbers.scoped);
   const team = useStore(front, (f) => f.numbers.team);
   const won = useStore(front, (f) => f.won);
+  const realism = useStore(front, (f) => f.realism);
   const health = useMatch(store, (s) => s.hud.health > 0);
   const alive = useStore(front, (f) => isAlive(store.get(), f)) && health;
   const role = useMatch(store, (s) => s.admin?.role ?? null);
@@ -230,7 +231,7 @@ export function FrontOverlay(props: Props) {
           <div className={overlay.topLeft}>{fps && <FpsTag frames={link.frames} />}</div>
           {!pane && (
             <div className={css.right}>
-              {isSide(team) && !mapOpen && <SmallMap link={link} map={map} zoom={zoom} />}
+              {isSide(team) && !mapOpen && !realism && <SmallMap link={link} map={map} zoom={zoom} />}
               <FrontFeed link={link} me={me} />
             </div>
           )}
@@ -245,7 +246,7 @@ export function FrontOverlay(props: Props) {
             )}
             {alive && !clicked && <FrontVitals link={link} />}
           </div>
-          {alive && !pane && !scoped && !mapOpen && <FrontAim link={link} />}
+          {alive && !pane && !scoped && !mapOpen && !realism && <FrontAim link={link} />}
           {alive && !pane && !mapOpen && (
             <div className={css.centre}>
               <AimedAt link={link} />
