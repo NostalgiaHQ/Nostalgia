@@ -22,6 +22,7 @@ import { validDownloadUrl } from './downloads.ts'
 import { type GameLog, openLog } from './game-log.ts'
 import { driverOf } from './games.ts'
 import { checkRconPassword, rconLink } from './rcon.ts'
+import { schedule } from './rotation.ts'
 import type { GameId } from '../shared/games.ts'
 
 /**
@@ -55,18 +56,6 @@ const STOP_LIMIT = 2000
 
 /** A console line that says something to everyone on the server. */
 const SAY = /^say (?:"([^"]*)"|(.*))$/
-
-export function schedule(
-  { rotate, pool }: Pick<Settings, 'rotate' | 'pool'>,
-  current: string,
-  started: number
-): { next?: string; until?: number } {
-  if (!rotate) return {}
-  const index = pool.findIndex(item => item.map === current)
-  // A manually selected guest map runs for 20 minutes, then rejoins the pool.
-  const minutes = pool[index]?.minutes ?? 20
-  return { next: pool[(index + 1) % pool.length]?.map, until: started + minutes * 60000 }
-}
 
 /**
  * Runs one game server: starts its process, reads its console, asks it who is playing and stops it. What the console's

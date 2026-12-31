@@ -3,7 +3,7 @@
 // every id Tech 3 game's: idtech3/play.ts for the server's own play/, and idtech3/site.ts for the site. The page itself is
 // built apart (apps/play, its openarena folder).
 import path from 'node:path'
-import { schedule } from '../../main/server.ts'
+import { schedule } from '../../main/rotation.ts'
 import type { Content } from '../../main/web-content.ts'
 import type { SnapshotOf } from '../../shared/types.ts'
 import type { PlayHost } from '../../web/play.ts'
