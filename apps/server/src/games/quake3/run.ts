@@ -3,9 +3,10 @@
 // which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
+import type { BotNotes } from '../idtech3/bots.ts'
 import type { AdminDesk } from '../idtech3/desk.ts'
 import { type Seen, sinceSeen } from '../idtech3/roster.ts'
-import { type BotNotes, fill } from './bots.ts'
+import { fill } from './bots.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
 import { READ_PASSWORD } from '../password-file.ts'
 import { checkData, type Quake3Launch } from './launch.ts'
