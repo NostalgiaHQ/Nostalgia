@@ -51,6 +51,11 @@ const SENT: readonly { name: string; mode: Mode; text: string }[] = [
     mode: "etobj",
     text: "Nothing to install. The first server you join sends the game, 247 MB, kept for next time.",
   },
+  {
+    name: GAMES.openarena.name,
+    mode: "oaffa",
+    text: "Nothing to install. The first server you join sends about 80 MB, and each new map up to 11 MB more.",
+  },
 ];
 
 const Words = ({ name, mode, text }: { name: string; mode: Mode; text: string }) => (

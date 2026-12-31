@@ -195,6 +195,7 @@ describe("the client host", () => {
 describe.each([
   ["quake3", "q3dm17", "Quake III"],
   ["et", "goldrush", "Wolfenstein: Enemy Territory"],
+  ["openarena", "oa_dm1", "OpenArena"],
 ] as const)("a server of %s, whose page connects by itself", (game, map, name) => {
   const pins = ["a".repeat(64)];
   const listed = {

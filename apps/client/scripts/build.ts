@@ -3,10 +3,11 @@
 //                   (apps/server/scripts/fetch-maps.ts) awaits at its top level, which CommonJS can't hold
 //   preload.cjs     the preload (src/preload), CommonJS, as sandboxed preloads require
 //   ui/             the pages: index.html (the launcher), game.html (the page of the games Xash3D runs), quake3.html
-//                   (Quake III Arena's) and et.html (Enemy Territory's), their scripts and styles, with the bundled packages' licences in *.LEGAL.txt; maps/, the
-//                   map pictures (apps/site/public/maps); art/, the modes' (apps/server/src/assets/art), with
-//                   small square ones in art/small; and the
-//                   engines quake3.html and et.html start (ioquake3 and etjs), with their licences
+//                   (Quake III Arena's), et.html (Enemy Territory's) and openarena.html (OpenArena's), their scripts and
+//                   styles, with the bundled packages' licences in *.LEGAL.txt; maps/, the map pictures
+//                   (apps/site/public/maps); art/, the modes' (apps/server/src/assets/art), with small square ones in
+//                   art/small, and OpenArena's characters with whose they are; and the engines those three pages
+//                   start (ioquake3, which two share, and etjs), with their licences
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins; halflife/ and
 //                   dod/, those of Half-Life and Day of Defeat, from this repository's releases
@@ -29,6 +30,7 @@ import {
 } from "@nostalgia/content/node";
 import { copyMapPictures } from "../../play/scripts/pictures";
 import { copyEtEngine } from "../../play/scripts/et";
+import { characterArt } from "../../play/scripts/openarena";
 import { copyQuake3Engine } from "../../play/scripts/quake3";
 import { ART_NAMES, THUMB_SIZE } from "../../site/src/lib/games";
 import { ART, PICTURES } from "../src/renderer/pictures";
@@ -94,6 +96,7 @@ const pages = [
   ["game/main.tsx", "game.js", "game.html"],
   ["quake3/main.tsx", "quake3.js", "quake3.html"],
   ["et/main.tsx", "et.js", "et.html"],
+  ["openarena/main.tsx", "openarena.js", "openarena.html"],
 ] as const;
 await Promise.all([
   build({
@@ -116,6 +119,7 @@ for (const [, , html] of pages) copyFileSync(join(app, "src", "renderer", html),
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(ui, PICTURES));
 const art = join(repo, "apps", "server", "src", "assets", "art");
 cpSync(art, join(ui, ART), { recursive: true });
+cpSync(characterArt(repo), join(ui, ART), { recursive: true });
 // Cut as the site's are (apps/site/src/pages/art).
 mkdirSync(join(ui, ART, "small"));
 await Promise.all(

@@ -26,7 +26,7 @@ describe("the dock", () => {
 describe("the modes' pictures", () => {
   it("are there for every mode, each its own", () => {
     const modes = GAME_DOCK.flatMap((game) => game.modes);
-    expect(modes).toHaveLength(19);
+    expect(modes).toHaveLength(24);
     const thumbs = modes.map(modeThumb).filter((src) => src !== null);
     expect(new Set(thumbs).size).toBe(modes.length);
     for (const src of [...thumbs, HOME_PICTURE]) expect(existsSync(art(src)), src).toBe(true);
@@ -43,6 +43,7 @@ describe("the modes' pictures", () => {
     expect(scenePictures({ game: "hldm", mode: "hltdm", map: "crossfire" })).toEqual(["art/hltdm.webp"]);
     expect(scenePictures({ game: "dod", mode: "dodrealism", map: "dod_caen" })).toEqual(["art/dodrealism.webp"]);
     expect(scenePictures({ game: "et", mode: "unknown", map: "oasis" })).toEqual(["art/etobj.webp"]);
+    expect(scenePictures({ game: "openarena", mode: "oaelim", map: "oa_dm1" })).toEqual(["art/oaelim.webp"]);
     expect(rowThumb({ game: "cs16", mode: "unknown" })).toBe("art/small/classic.webp");
   });
 });

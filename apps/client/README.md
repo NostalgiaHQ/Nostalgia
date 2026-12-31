@@ -1,10 +1,10 @@
 # Nostalgia game client
 
 A desktop app (Electron) for playing on the servers in Nostalgia's server list, Counter-Strike 1.6, Quake III Arena,
-Half-Life Deathmatch, Day of Defeat and Wolfenstein: Enemy Territory. Counter-Strike, Half-Life and Day of Defeat share an
-engine and a page; Quake III Arena and Enemy Territory have their own. Each page has the web app's screen for its game
-(`apps/web`: `components/game`, `components/quake3` and `components/et`). The shared page's datagrams go straight to the server over UDP from the main
-process, so it joins any server in the list across the internet. The other two games' go over WebTransport from the page to
+Half-Life Deathmatch, Day of Defeat, Wolfenstein: Enemy Territory and OpenArena. Counter-Strike, Half-Life and Day of Defeat share an
+engine and a page; Quake III Arena, Enemy Territory and OpenArena have their own. Each page has the web app's screen for its game
+(`apps/web`: `components/game`, `components/quake3`, `components/et` and `components/openarena`). The shared page's datagrams go straight to the server over UDP from the main
+process, so it joins any server in the list across the internet. The other three games' go over WebTransport from the page to
 the server's host, as in the browser.
 
 ## Download
@@ -37,6 +37,8 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
   send the full game asks for the player's own `pak0.pk3`.
 - **Enemy Territory's files.** Nothing to install either: the server's host sends the whole game, about 247 MB, on the
   first join, and Cache Storage keeps it (`src/renderer/et/main.tsx`).
+- **OpenArena's files.** Nothing to install: the host sends the packs every map needs, about 80 MB, and the map's own pack, and
+  Cache Storage keeps them (`src/renderer/openarena/main.tsx`).
 - **Servers.** Nostalgia's server list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
   each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/idtech3.ts`), as a
   game's server browser does.
@@ -47,14 +49,14 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
   too (`apps/web/lib/game/engine/downloads.ts`). The game opens in full screen, Esc kept for the game; leaving it brings the
   launcher back in its window. The client keeps the display awake during a match (`src/main/awake.ts`) and asks
   Chromium to use the faster GPU on machines with two (`src/main/chromium.ts`).
-- **Joining Quake III Arena and Enemy Territory.** The list has the fingerprints of the certificate the host serves WebTransport with, and
-  the join asks for the list again so they're current. Only `quake3.html` and `et.html` may connect anywhere, and only to
+- **Joining Quake III Arena, Enemy Territory and OpenArena.** The list has the fingerprints of the certificate the host serves WebTransport with, and
+  the join asks for the list again so they're current. Only `quake3.html`, `et.html` and `openarena.html` may connect anywhere, and only to
   hosts a join got ready (`src/main/scheme.ts`, `pagePolicy`). A Nostalgia Server takes the app's origin, `app://nostalgia`, beside the
   site's (`packages/protocol/src/webPlay.ts`).
 - **nostalgia:// links.** The site's **Play on downloaded client** opens `nostalgia://<address>:<port>`. The link opens the app on
   that server; the player still presses Join.
 - **Profiles.** The player profiles the play page has, kept in the app: each holds its name, spray, crosshair, mouse,
-  graphics and admin password, and its Quake III Arena settings (`src/renderer/quake3/settings.ts`). **Who's playing?** shows them as tiles: pick yours, then Next. A new profile opens in
+  graphics and admin password, and its settings for Quake III Arena, Enemy Territory and OpenArena (`src/renderer/<game>/settings.ts`). **Who's playing?** shows them as tiles: pick yours, then Next. A new profile opens in
   its settings, to set it up before it plays.
 - **Pins.** A server's pin keeps it at the top of the list, even when it leaves the list.
 
@@ -64,7 +66,7 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
 |---|---|
 | `src/main` | The main process: game files, the server list and probes, a join's files and content, UDP links, `app://`, the update check |
 | `src/preload` | The sandboxed preload: `window.nostalgia` (`src/shared/api.ts`) |
-| `src/renderer` | The pages: the launcher (`index.html`), Counter-Strike, Half-Life and Day of Defeat (`game.html`), Quake III Arena (`quake3.html`) and Enemy Territory (`et.html`) |
+| `src/renderer` | The pages: the launcher (`index.html`), Counter-Strike, Half-Life and Day of Defeat (`game.html`), Quake III Arena (`quake3.html`), Enemy Territory (`et.html`) and OpenArena (`openarena.html`) |
 | `scripts/build.ts` | Bundles everything into `dist/`, with the engines, the client build and the maps' and modes' pictures |
 
 The main process reads some of Nostalgia Server's own modules directly (SteamCMD, the map pack, A2S parsing), as

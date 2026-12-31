@@ -9,6 +9,7 @@ import {
   type ListedGameServer,
   ListedHldmMode,
   ListedMode,
+  ListedOpenArenaMode,
   ListedQuake3Mode,
   MODS,
 } from "@nostalgia/protocol";
@@ -54,11 +55,20 @@ const direct = {
 };
 const Quake3Ticket = z.object({ game: z.literal("quake3"), ...ticketOf(ListedQuake3Mode), ...direct });
 const EtTicket = z.object({ game: z.literal("et"), ...ticketOf(ListedEtMode), ...direct });
-const Ticket = z.discriminatedUnion("game", [Cs16Ticket, HldmTicket, DodTicket, Quake3Ticket, EtTicket]);
+const OpenArenaTicket = z.object({ game: z.literal("openarena"), ...ticketOf(ListedOpenArenaMode), ...direct });
+const Ticket = z.discriminatedUnion("game", [
+  Cs16Ticket,
+  HldmTicket,
+  DodTicket,
+  Quake3Ticket,
+  EtTicket,
+  OpenArenaTicket,
+]);
 export type JoinTicket = z.infer<typeof Ticket>;
 export type GoldSrcTicket = z.infer<typeof Cs16Ticket> | z.infer<typeof HldmTicket> | z.infer<typeof DodTicket>;
 export type Quake3Ticket = z.infer<typeof Quake3Ticket>;
 export type EtTicket = z.infer<typeof EtTicket>;
+export type OpenArenaTicket = z.infer<typeof OpenArenaTicket>;
 
 type Session = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -173,11 +183,17 @@ export async function prepareJoin(
           game,
           server: { ...server, mode: ListedQuake3Mode.safeParse(listed?.mode).data },
         });
-      else
+      else if (game === "et")
         writeTicket(storage, {
           ...ticket,
           game,
           server: { ...server, mode: ListedEtMode.safeParse(listed?.mode).data },
+        });
+      else
+        writeTicket(storage, {
+          ...ticket,
+          game,
+          server: { ...server, mode: ListedOpenArenaMode.safeParse(listed?.mode).data },
         });
     } else {
       const ticket = {

@@ -1,6 +1,5 @@
 // The dock under the servers (design/home-dock.html, B): every game by its mark, and All. Pressing a game shows its servers
 // alone and opens its modes, each of which narrows the list further. A game with one mode has nothing to open.
-import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import type { ListedGame } from "@nostalgia/protocol";
 import { MARKS } from "@nostalgia/theme/src/gameMarks";
 import { GridIcon } from "./Icons";
@@ -11,7 +10,7 @@ import { GAME_DOCK, modeName, modeThumb, press } from "./modes";
 type Props = { shown: Shown; onShow: (shown: Shown) => void };
 
 function Mark({ game }: { game: ListedGame }) {
-  const { box, paths } = MARKS[Object.values(GAME_SITES).find((site) => site.game === game)!.id];
+  const { box, paths } = MARKS[game];
   return <svg className={css.mark} viewBox={box} aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths }} />;
 }
 

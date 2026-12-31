@@ -8,4 +8,5 @@ export const GAME_PAGES: Record<ListedGame, string> = {
   dod: "game.html",
   quake3: "quake3.html",
   et: "et.html",
+  openarena: "openarena.html",
 };

@@ -6,27 +6,32 @@ import { draftPassword, type ProfileDraft } from "../../../../web/lib/game/setup
 import type { PlayerProfile } from "../../../../web/lib/game/setup/profiles";
 import type { PlaySetup } from "../../../../web/lib/game/setup/setup";
 import type { EtSetup } from "../../../../web/lib/et/setup";
+import type { OpenArenaSetup } from "../../../../web/lib/openarena/setup";
 import type { Quake3Setup } from "../../../../web/lib/quake3/setup";
 import { forgetEt, keepEt, readEt } from "../et/settings";
+import { forgetOpenArena, keepOpenArena, readOpenArena } from "../openarena/settings";
 import { forgetQuake3, keepQuake3, readQuake3 } from "../quake3/settings";
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 /** A profile's settings of the games that have their own, apart from its setup for the games Xash3D runs. */
-type OwnSettings = { quake3: Quake3Setup; et: EtSetup };
+type OwnSettings = { quake3: Quake3Setup; et: EtSetup; openarena: OpenArenaSetup };
 
 const readOwn = (local: Store, id: string, name: string): OwnSettings => ({
   quake3: readQuake3(local, id, name),
   et: readEt(local, id, name),
+  openarena: readOpenArena(local, id, name),
 });
-function keepOwn(local: Store, id: string, { quake3, et }: OwnSettings): void {
+function keepOwn(local: Store, id: string, { quake3, et, openarena }: OwnSettings): void {
   keepQuake3(local, id, quake3);
   keepEt(local, id, et);
+  keepOpenArena(local, id, openarena);
 }
 /** Forgets a removed profile's. */
 export function forgetOwn(local: Store, id: string): void {
   forgetQuake3(local, id);
   forgetEt(local, id);
+  forgetOpenArena(local, id);
 }
 
 /** A profile's settings window, with what it changed so far. */
