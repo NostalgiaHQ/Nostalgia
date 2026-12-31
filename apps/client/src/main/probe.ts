@@ -1,9 +1,9 @@
 // What a game server says about itself over UDP, and how long the answer took, which the list shows as its ping. The
 // browser can't send UDP, which is why the site's list shows no ping; the client can. Each game is asked in its own
-// words (a2s.ts, quake3.ts).
+// words (a2s.ts, idtech3.ts).
 import type { ListedGame } from "@nostalgia/protocol";
 import { cs16, dod, goldSrc, hldm } from "./a2s";
-import * as quake3 from "./quake3";
+import { et, idTech3, quake3 } from "./idtech3";
 
 export type Probe = {
   game: ListedGame;
@@ -24,9 +24,9 @@ type Asks = {
   probe(host: string, port: number, timeout?: number): Promise<Probe | undefined>;
   probePlayers(host: string, port: number, timeout?: number): Promise<ProbedPlayer[] | undefined>;
 };
-const GAMES: Record<ListedGame, Asks> = { cs16, quake3, hldm, dod };
+const GAMES: Record<ListedGame, Asks> = { cs16, quake3, hldm, dod, et };
 /** Each way to ask, once: a server whose game isn't known is asked in every one. */
-const WAYS: readonly Asks[] = [goldSrc, quake3];
+const WAYS: readonly Asks[] = [goldSrc, idTech3];
 
 /** The first answer of those that come; undefined once none has. */
 async function first<T>(asked: Promise<T | undefined>[]): Promise<T | undefined> {

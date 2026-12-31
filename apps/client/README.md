@@ -35,7 +35,7 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
   the game then plays on, and Chromium's Cache Storage keeps them (`src/renderer/quake3/main.tsx`). A host that may not
   send the full game asks for the player's own `pak0.pk3`.
 - **Servers.** Nostalgia's server list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
-  each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/quake3.ts`), as a
+  each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/idtech3.ts`), as a
   game's server browser does.
 - **Joining Counter-Strike, Half-Life and Day of Defeat.** Before a join it fetches the server's own files (sounds, models, maps of its plugins) from a Nostalgia
   Server's game port (`GET /nostalgia/files`), checked by SHA-256. The game then reads every file from this computer
