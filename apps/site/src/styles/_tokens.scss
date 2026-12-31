@@ -53,6 +53,8 @@
   color-scheme: dark;
   @include palette.dark;
   --accent: #{palette.accent("classic", dark)};
+  // The page's own has the page's accent, which in light mode is too dark for a picture.
+  --accent-text: var(--accent);
   --on-accent: #141210;
   color: var(--text);
 
