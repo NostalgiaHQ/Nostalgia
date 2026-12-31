@@ -26,7 +26,7 @@ export type ServerRow = {
   locked: boolean;
 };
 
-/** What the list shows: every server, one game's, or one mode's. A game has its modes, so picking either drops the other. */
+/** What the list shows: every server, one game's, or those of one of its modes. */
 export type Shown = { game?: ListedGame; mode?: Mode };
 export type RowFilter = Shown & { query: string };
 

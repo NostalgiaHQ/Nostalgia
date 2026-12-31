@@ -10,7 +10,7 @@ import { Backdrop } from "./Backdrop";
 import { pingLevel, pingText, playersText } from "./format";
 import css from "./Launcher.module.scss";
 import { filterRows, type ServerRow, serverRows, type Shown, stepRow } from "./list";
-import { ModeDock } from "./ModeDock";
+import { GameDock } from "./GameDock";
 import { HOME_PICTURE, modeName, rowThumb, scenePictures } from "./modes";
 import { useServers } from "./useServers";
 
@@ -23,14 +23,6 @@ type Props = {
   /** A window is open over the screen: its keys wait. */
   busy: boolean;
 };
-
-const GAME_TABS = [
-  { game: undefined, name: "All" },
-  { game: "cs16", name: "Counter-Strike" },
-  { game: "quake3", name: "Quake III" },
-  { game: "hldm", name: "Half-Life" },
-  { game: "dod", name: "Day of Defeat" },
-] as const;
 
 export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }: Props) {
   const { view, probes, loading, refresh } = useServers(api, pins);
@@ -154,18 +146,6 @@ export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }
               spellCheck={false}
             />
           </label>
-          <div className={css.games} role="group" aria-label="Game">
-            {GAME_TABS.map(({ game, name }) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={shown.game === game && (game !== undefined || !shown.mode)}
-                onClick={() => setShown(game ? { game } : {})}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
           <div className={css.rows}>
             {pinned.length > 0 && (
               <>
@@ -181,7 +161,7 @@ export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }
                   ? view.error
                   : loading && !view
                     ? "Asking for servers…"
-                    : query || shown.game || shown.mode
+                    : query || shown.game
                       ? "No server matches."
                       : "No servers online right now."}
               </p>
@@ -202,7 +182,7 @@ export function ServersScreen({ api, pins, onTogglePin, onSwitch, onJoin, busy }
           </footer>
         </section>
       </div>
-      <ModeDock shown={shown} onShow={setShown} />
+      <GameDock shown={shown} onShow={setShown} />
     </>
   );
 }

@@ -1,19 +1,24 @@
 // The game modes as the launcher shows them: their names, their pictures (Nostalgia Server's own), and the picture behind
 // a picked server.
-import { DOD_MODES, GAME_MODES, HLDM_MODES, type ListedGame, QUAKE3_MODES } from "@nostalgia/protocol";
+import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, type ListedGame, QUAKE3_MODES } from "@nostalgia/protocol";
 import { mapPicture } from "@nostalgia/protocol/maps";
 import { artOf, MODE_TILES } from "../../../../site/src/lib/games";
 import { MODES } from "../../../../site/src/lib/servers";
 import { ART, PICTURES } from "../pictures";
-import type { Mode, ServerRow } from "./list";
+import type { Mode, ServerRow, Shown } from "./list";
 
-/** Each game's modes, in the dock's order. */
-export const GAME_DOCK: readonly { game: ListedGame; modes: readonly Mode[] }[] = [
-  { game: "cs16", modes: GAME_MODES },
-  { game: "quake3", modes: QUAKE3_MODES },
-  { game: "hldm", modes: HLDM_MODES },
-  { game: "dod", modes: DOD_MODES },
+/** Each game with its modes, in the dock's order. */
+export const GAME_DOCK: readonly { game: ListedGame; name: string; modes: readonly Mode[] }[] = [
+  { game: "cs16", name: "Counter-Strike", modes: GAME_MODES },
+  { game: "quake3", name: "Quake III", modes: QUAKE3_MODES },
+  { game: "hldm", name: "Half-Life", modes: HLDM_MODES },
+  { game: "dod", name: "Day of Defeat", modes: DOD_MODES },
+  { game: "et", name: "Enemy Territory", modes: ET_MODES },
 ];
+
+/** What the list shows once `game` is pressed, or `mode` of it: pressing the mode that shows goes back to all of its game's. */
+export const press = (shown: Shown, game: ListedGame, mode?: Mode): Shown =>
+  mode && shown.mode !== mode ? { game, mode } : { game };
 
 const tileOf = (mode: Mode) => MODE_TILES.find((tile) => tile.mode === mode);
 const small = (art: string) => `${ART}/small/${art}.webp`;
