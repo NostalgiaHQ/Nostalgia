@@ -18,6 +18,7 @@ export const getStaticPaths = () =>
 const { site } = Astro.props;
 const modes = modesOf(site);
 const others = Object.values(GAME_SITES).filter(({ id }) => id !== site.id);
+const otherNames = new Intl.ListFormat("en-GB").format(others.map(({ short }) => short));
 const title = titleOf(site);
 const description = descriptionOf(site);
 const own = files(site);
@@ -95,7 +96,7 @@ const owner = site.id === "quake" ? "id Software" : "Valve";
                 Host your own<small>Free, on your own computer</small>
               </a>
               <a href="#other">
-                Other games<small>{others.map(({ short }) => short).join(" and ")}</small>
+                Other games<small>{otherNames}</small>
               </a>
             </nav>
           )

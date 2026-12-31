@@ -6,13 +6,14 @@ import { describe, expect, it } from "vitest";
 import { exitTo, inviteLink } from "../place";
 import { costumeOf, titleOf, wear } from "./costume";
 
-const { cstrike, quake, halflife } = GAME_SITES;
+const { cstrike, quake, halflife, dayofdefeat } = GAME_SITES;
 const root = join(import.meta.dirname, "../../../..");
 
 describe("the costume a play link asks for", () => {
   it("is its site's, on the page that plays the site's game", () => {
     expect(costumeOf("?server=203.0.113.7:27015&from=cstrike", ["cs16", "hldm"])).toBe(cstrike);
     expect(costumeOf("?from=halflife", ["cs16", "hldm"])).toBe(halflife);
+    expect(costumeOf("?from=dayofdefeat", ["cs16", "hldm", "dod"])).toBe(dayofdefeat);
     expect(costumeOf("?from=quake", ["quake3"])).toBe(quake);
   });
 
@@ -62,7 +63,7 @@ describe("the costumes' styles", () => {
       .map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }))
       .filter(({ selector }) => !selector.endsWith("@font-face"));
 
-  it("dress only the windows around Counter-Strike's and Half-Life's match, never the HUD", () => {
+  it("dress only the windows around a match on Xash3D's page, never the HUD", () => {
     const selectors = looks(sheet("page")).map(({ selector }) => selector);
     expect(selectors).toEqual(Object.keys(GAME_SITES).map((id) => `:root[data-costume=${id}] .glass`));
   });

@@ -7,7 +7,7 @@ export type Route =
   | { kind: "list" }
   | { kind: "text"; type: string; body: string }
   | { kind: "redirect"; to: string }
-  /** A file: the one asked for, or `path`, one of the site's own at an address all three share. */
+  /** A file: the one asked for, or `path`, one of the site's own at an address they all share. */
   | { kind: "file"; path?: string };
 
 const LOCAL = new Set(["localhost", "127.0.0.1"]);

@@ -30,7 +30,7 @@ export const Nonce = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 export const ALL_GAMES_QUERY = "?games=all";
 
 /** The games a listed server can run, by the ids its status reply names them with. An id is never renamed or reused. */
-export const LISTED_GAMES = ["cs16", "quake3", "hldm"] as const;
+export const LISTED_GAMES = ["cs16", "quake3", "hldm", "dod"] as const;
 export const ListedGame = z.enum(LISTED_GAMES);
 export type ListedGame = z.infer<typeof ListedGame>;
 
@@ -52,8 +52,12 @@ export type ListedQuake3Mode = z.infer<typeof ListedQuake3Mode>;
 export const ListedHldmMode = z.enum([...HLDM_MODES, UNKNOWN_MODE]);
 export type ListedHldmMode = z.infer<typeof ListedHldmMode>;
 
-/** A mode of a game the Xash3D engine runs, Counter-Strike's or Half-Life's: one play page plays both. */
-export type GoldSrcMode = ListedMode | ListedHldmMode;
+/** Day of Defeat's. */
+export const ListedDodMode = z.enum([...DOD_MODES, UNKNOWN_MODE]);
+export type ListedDodMode = z.infer<typeof ListedDodMode>;
+
+/** A mode of a game the Xash3D engine runs: one play page plays them all. */
+export type GoldSrcMode = ListedMode | ListedHldmMode | ListedDodMode;
 
 /** Which of Quake III Arena's files a server runs on: the free demo's, or the full game's. */
 export const Edition = z.enum(["demo", "full"]);
@@ -168,6 +172,7 @@ export const ListedGameServer = z.discriminatedUnion("game", [
   ListedServer.extend({ game: z.literal("cs16") }),
   ListedServer.extend({ game: z.literal("quake3"), mode: ListedQuake3Mode, edition: Edition.optional() }),
   ListedServer.extend({ game: z.literal("hldm"), mode: ListedHldmMode }),
+  ListedServer.extend({ game: z.literal("dod"), mode: ListedDodMode }),
 ]);
 export type ListedGameServer = z.infer<typeof ListedGameServer>;
 

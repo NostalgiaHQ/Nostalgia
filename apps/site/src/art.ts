@@ -1,6 +1,10 @@
 // The game modes' pictures, from Nostalgia Server's own (apps/server/src/assets/art), with what each shows.
 import classic from "../../server/src/assets/art/classic.webp";
 import csdm from "../../server/src/assets/art/csdm.webp";
+import dodobj from "../../server/src/assets/art/dodobj.webp";
+import dodrealism from "../../server/src/assets/art/dodrealism.webp";
+import dodsnipers from "../../server/src/assets/art/dodsnipers.webp";
+import dodtdm from "../../server/src/assets/art/dodtdm.webp";
 import gungame from "../../server/src/assets/art/gungame.webp";
 import home from "../../server/src/assets/art/home.webp";
 import hlctf from "../../server/src/assets/art/hlctf.webp";
@@ -35,4 +39,8 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   },
   hllms: { src: hllms, alt: "A guard with a lowered revolver faces the last opponent in a flooded tunnel lit red" },
   hlctf: { src: hlctf, alt: "A player pulling a red flag from its stand in a bunker while a guard takes aim behind" },
+  dodobj: { src: dodobj, alt: "Soldiers running through a ruined town square in the rain, a church tower behind it" },
+  dodtdm: { src: dodtdm, alt: "Soldiers fighting over a bridge at night" },
+  dodsnipers: { src: dodsnipers, alt: "A sniper dressed in white, lying in the snow behind a scoped rifle" },
+  dodrealism: { src: dodrealism, alt: "Soldiers wading ashore on a grey beach" },
 };

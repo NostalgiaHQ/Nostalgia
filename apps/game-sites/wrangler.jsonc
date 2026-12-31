@@ -1,4 +1,4 @@
-// The three games' sites, one Worker for all: it serves the page of the domain it is asked at, with that game's servers
+// The games' sites, one Worker for all: it serves the page of the domain it is asked at, with that game's servers
 // written into it. CI deploys it from main, after the main site (docs/DEVELOPMENT.md, "The games' own sites").
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -7,7 +7,7 @@
   "compatibility_date": "2026-12-01",
   // The main site's Worker, which holds the server list.
   "services": [{ "binding": "REGISTRY", "service": "nostalgia" }],
-  // Only the front pages, the list and the addresses the three share run the Worker, and count towards the free plan's requests.
+  // Only the front pages, the list and the addresses they share run the Worker, and count towards the free plan's requests.
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
@@ -17,6 +17,7 @@
       "/cstrike/*",
       "/quake/*",
       "/halflife/*",
+      "/dayofdefeat/*",
       "/robots.txt",
       "/sitemap.xml",
       "/favicon.ico",
@@ -28,6 +29,7 @@
     { "pattern": "browser-cstrike.win", "custom_domain": true },
     { "pattern": "browser-quake.win", "custom_domain": true },
     { "pattern": "browser-halflife.win", "custom_domain": true },
+    { "pattern": "browser-dayofdefeat.win", "custom_domain": true },
   ],
   "observability": { "enabled": true },
 }

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import { ART_NAMES, artOf, MODE_TILES } from "./games";
-import { GAME_ORDER, GAMES, MODES } from "./servers";
+import { GAME_ORDER, GAMES, gameOfMode, MODES } from "./servers";
 
 const PAGES = join(import.meta.dirname, "..", "content", "games");
 const ART = join(import.meta.dirname, "..", "..", "..", "server", "src", "assets", "art");
@@ -27,10 +27,10 @@ describe("the games' tiles", () => {
     for (const file of readdirSync(PAGES)) expect(linked, file).toContain(file.replace(/\.md$/, ""));
   });
 
-  it("stand game by game: every mode on the list, in three games and fourteen modes as the home page says", () => {
-    expect(GAME_ORDER).toHaveLength(3);
+  it("stand game by game: every mode on the list, in four games and eighteen modes as the home page says", () => {
+    expect(GAME_ORDER).toHaveLength(4);
     expect(MODE_TILES.map(({ mode }) => mode)).toEqual(Object.keys(MODES).filter((mode) => mode !== "unknown"));
-    expect(MODE_TILES).toHaveLength(14);
+    expect(MODE_TILES).toHaveLength(18);
     for (const game of GAME_ORDER) {
       const names = MODE_TILES.filter((tile) => tile.game === game).map(({ name }) => name);
       expect(new Set(names).size, game).toBe(names.length);
@@ -50,7 +50,7 @@ describe("the games' tiles", () => {
 
   it("give every mode on the list a picture of its own game", () => {
     for (const mode of Object.keys(MODES) as (keyof typeof MODES)[]) {
-      const game = mode.startsWith("q3") ? "quake3" : mode.startsWith("hl") ? "hldm" : "cs16";
+      const game = gameOfMode(mode) ?? "cs16";
       const art = artOf({ game, mode } as Parameters<typeof artOf>[0]);
       expect(MODE_TILES.find((tile) => tile.art === art)?.game, mode).toBe(game);
     }

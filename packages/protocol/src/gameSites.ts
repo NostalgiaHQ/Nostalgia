@@ -1,9 +1,9 @@
-// The three games' own sites, each a themed way to that game's servers (apps/game-sites). They list the servers of the
+// The games' own sites, each a themed way to that game's servers (apps/game-sites). They list the servers of the
 // main site and send players to its play page, which then wears the site's look and leads back to it. No dependencies,
 // so the play page can read this file alone.
 import type { ListedGame } from "./registry";
 
-export type GameSiteId = "cstrike" | "quake" | "halflife";
+export type GameSiteId = "cstrike" | "quake" | "halflife" | "dayofdefeat";
 export type GameSite = {
   id: GameSiteId;
   host: string;
@@ -38,6 +38,14 @@ export const GAME_SITES: Record<GameSiteId, GameSite> = {
     game: "hldm",
     name: "Half-Life Deathmatch",
     short: "Half-Life",
+    play: "Play",
+  },
+  dayofdefeat: {
+    id: "dayofdefeat",
+    host: "browser-dayofdefeat.win",
+    game: "dod",
+    name: "Day of Defeat",
+    short: "Day of Defeat",
     play: "Play",
   },
 };

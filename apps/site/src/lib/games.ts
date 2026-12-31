@@ -1,4 +1,4 @@
-// The games' pages: one for each of Counter-Strike's modes, one for Quake III Arena and one for Half-Life (their text is in content/games),
+// The games' pages: one for each of Counter-Strike's modes, and one for each other game (their text is in content/games),
 // the tiles that lead to them, and the picture each mode shows.
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
 import type { ModeFilter } from "./servers";
@@ -20,6 +20,10 @@ export const ART_NAMES = [
   "hlinstagib",
   "hllms",
   "hlctf",
+  "dodobj",
+  "dodtdm",
+  "dodsnipers",
+  "dodrealism",
 ] as const;
 export type ArtName = (typeof ART_NAMES)[number];
 
@@ -30,8 +34,9 @@ export type ModeTile = { mode: Mode; game: ListedGame; name: string; text: strin
 const page = (slug: string): string => `/games/${slug}/`;
 export const QUAKE3_PAGE = page("quake-3");
 export const HALFLIFE_PAGE = page("half-life");
+export const DOD_PAGE = page("day-of-defeat");
 
-/** Every mode, in the list's order. Quake III Arena's share a page, each at its own heading, and so do Half-Life's. */
+/** Every mode, in the list's order. Each game but Counter-Strike has one page for its modes, each at its own heading. */
 export const MODE_TILES: readonly ModeTile[] = [
   {
     mode: "classic",
@@ -144,6 +149,38 @@ export const MODE_TILES: readonly ModeTile[] = [
     text: "Steal their flag and bring it to your own.",
     href: `${HALFLIFE_PAGE}#capture-the-flag`,
     art: "hlctf",
+  },
+  {
+    mode: "dodobj",
+    game: "dod",
+    name: "Objectives",
+    text: "Allies against Axis: take every flag, or blow up what the other side guards.",
+    href: `${DOD_PAGE}#objectives`,
+    art: "dodobj",
+  },
+  {
+    mode: "dodtdm",
+    game: "dod",
+    name: "Team Deathmatch",
+    text: "No flags. The first side to 100 kills wins.",
+    href: `${DOD_PAGE}#team-deathmatch`,
+    art: "dodtdm",
+  },
+  {
+    mode: "dodsnipers",
+    game: "dod",
+    name: "Snipers Only",
+    text: "Every class but the snipers is closed.",
+    href: `${DOD_PAGE}#snipers-only`,
+    art: "dodsnipers",
+  },
+  {
+    mode: "dodrealism",
+    game: "dod",
+    name: "Realism",
+    text: "No crosshair, no small map, and you can hit your own side.",
+    href: `${DOD_PAGE}#realism`,
+    art: "dodrealism",
   },
 ];
 

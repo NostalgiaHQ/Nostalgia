@@ -1,4 +1,4 @@
-// The headings' fonts of the three games' looks, which their sites and the play page wear. Served at /fonts/ by each
+// The fonts of the games' own looks, which their sites and the play page wear. Served at /fonts/ by each
 // site that uses them (packages/theme/fonts holds the files and their SIL Open Font Licences).
 $ranges: (
   "latin-ext":
@@ -25,4 +25,5 @@ $ranges: (
   @include face("Big Shoulders Stencil", "big-shoulders-stencil", 800);
   @include face("Grenze Gotisch", "grenze-gotisch", 600, 800);
   @include face("Chakra Petch", "chakra-petch", 600, 700);
+  @include face("Courier Prime", "courier-prime", 400, 700);
 }

@@ -1,10 +1,15 @@
 // How each site shows itself outside its own page: in search results, in links to it, and as an app on a computer or
-// phone. Everything is named after the site, since one build serves all three. Pure, for the Worker and the build.
+// phone. Everything is named after the site, since one build serves them all. Pure, for the Worker and the build.
 import { type GameSite, type GameSiteId, siteUrl } from "@nostalgia/protocol/gameSites";
 import { WEBSITE } from "@nostalgia/protocol/website";
 
 /** The page's background (src/styles/_tokens.scss), which the icons stand on and the installed app's frame takes. */
-const COLOURS: Record<GameSiteId, string> = { cstrike: "#15170f", quake: "#120605", halflife: "#14110d" };
+const COLOURS: Record<GameSiteId, string> = {
+  cstrike: "#15170f",
+  quake: "#120605",
+  halflife: "#14110d",
+  dayofdefeat: "#1b1a14",
+};
 export const colourOf = ({ id }: Pick<GameSite, "id">): string => COLOURS[id];
 
 /** The game as it looks in a browser: a picture of the main site's (apps/site/src/assets/shots/game). */
@@ -12,6 +17,7 @@ export const SHOTS: Record<GameSiteId, string> = {
   cstrike: "classic-bomb-planted",
   quake: "quake3-ready",
   halflife: "halflife-crossfire",
+  dayofdefeat: "dayofdefeat-anzio",
 };
 export const SHOT_SIZE = { width: 1280, height: 720 };
 export const SHARE_SIZE = { width: 1200, height: 630 };

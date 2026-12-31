@@ -2,6 +2,7 @@
 import classicBomb from "./assets/shots/game/classic-bomb-planted.webp";
 import classicMega from "./assets/shots/game/classic-mega-kill.webp";
 import classicMulti from "./assets/shots/game/classic-multi-kill.webp";
+import dayofdefeatAnzio from "./assets/shots/game/dayofdefeat-anzio.webp";
 import halflifeCrossfire from "./assets/shots/game/halflife-crossfire.webp";
 import quake3Ready from "./assets/shots/game/quake3-ready.webp";
 import war3Race from "./assets/shots/game/war3-select-race.webp";
@@ -9,7 +10,11 @@ import war3Spree from "./assets/shots/game/war3-killing-spree.webp";
 import zombieInfected from "./assets/shots/game/zombie-infected.webp";
 import zombieNight from "./assets/shots/game/zombie-night-vision.webp";
 
-export type Shot = { mode: "classic" | "zombie" | "war3" | "q3ffa" | "hlffa"; src: ImageMetadata; alt: string };
+export type Shot = {
+  mode: "classic" | "zombie" | "war3" | "q3ffa" | "hlffa" | "dodobj";
+  src: ImageMetadata;
+  alt: string;
+};
 
 /** In the slideshow's order. */
 export const SHOTS: Record<string, Shot> = {
@@ -57,5 +62,10 @@ export const SHOTS: Record<string, Shot> = {
     mode: "hlffa",
     src: halflifeCrossfire,
     alt: "Half-Life Deathmatch: over the yard on crossfire, with a pistol",
+  },
+  "dayofdefeat-anzio": {
+    mode: "dodobj",
+    src: dayofdefeatAnzio,
+    alt: "Day of Defeat: a street in Anzio at dusk, a teammate by the flag the Allies just took",
   },
 };

@@ -24,7 +24,7 @@ describe.each(sites)("$host", (site) => {
     expect(/--bg: (#[0-9a-f]+);/.exec(look)?.[1]).toBe(colourOf(site));
   });
 
-  it("answers for the addresses all three share with its own files", () => {
+  it("answers for the addresses they all share with its own files", () => {
     const at = (path: string) => route(new URL(path, siteUrl(site)));
     expect(at("/favicon.ico")).toEqual({ kind: "file", path: `/${site.id}.ico` });
     expect(at("/apple-touch-icon.png")).toEqual({ kind: "file", path: `/${site.id}-touch-180.png` });

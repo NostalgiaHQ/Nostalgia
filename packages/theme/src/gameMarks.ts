@@ -14,6 +14,11 @@ export const MARKS: Record<GameSiteId, { box: string; paths: string }> = {
     box: "0 0 32 32",
     paths: `<path d="M5 1h22l4 4v22l-4 4H5l-4-4V5z" fill="var(--a, #ff9d1c)"/><path d="M8 26 20.500 9.500c1.600-2.200 4.600-1.200 4.200 1.400l-.4 2.600M8 26l-1.400-2.600M8 26l2.900.3" fill="none" stroke="var(--on-a, #1d1000)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
+  // A soldier's helmet, in a colour of its own: the site's accent is a red pencil's.
+  dayofdefeat: {
+    box: "0 0 32 32",
+    paths: `<path d="M4 19C4 10 9 5 16 5s12 5 12 14l3 2.500v2.500H1v-2.500z" fill="#a9b06a"/><path d="M7 24c1 5 5 6.500 9 6.500s8-1.500 9-6.500" fill="none" stroke="#a9b06a" stroke-width="2.400"/><path d="M8 17c0-5 3-8 6.500-8.700" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>`,
+  },
 };
 
 export const markSvg = (id: GameSiteId): string =>

@@ -1,5 +1,5 @@
 // The site supplies the page and engine. The chosen host supplies the game data and socket.
-import { modOf } from "@nostalgia/protocol";
+import { MODS, modOf, siteMods } from "@nostalgia/protocol";
 import { createRoot } from "react-dom/client";
 import "@/app/globals.scss";
 import "../costume/page.scss";
@@ -24,7 +24,10 @@ function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
   }
 }
 
-const site = costumeOf(location.search, ["cs16", "hldm"]);
+const site = costumeOf(
+  location.search,
+  siteMods.map((mod) => MODS[mod].game),
+);
 wear(site, document.documentElement);
 const brand = brandOf(site);
 const exit = exitTo(site);

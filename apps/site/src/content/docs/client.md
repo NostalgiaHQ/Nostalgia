@@ -1,12 +1,12 @@
 ---
 title: Play with Nostalgia's client
-description: "Nostalgia's game client plays Counter-Strike 1.6, Quake III Arena and Half-Life servers on Windows, macOS and Linux: installing it, game files, profiles, the server list and nostalgia:// links."
+description: "Nostalgia's game client plays Counter-Strike 1.6, Quake III Arena, Half-Life and Day of Defeat servers on Windows, macOS and Linux: installing it, game files, profiles, the server list and nostalgia:// links."
 order: 2
-search: CS 1.6, Quake 3 and Half-Life game client for Windows, macOS and Linux
+search: CS 1.6, Quake 3, Half-Life and Day of Defeat client for Windows, macOS, Linux
 ---
 
-The game client plays every server on Nostalgia's server list: Counter-Strike 1.6 and Half-Life Deathmatch, each with
-Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows, macOS and Linux: free, with no
+The game client plays every server on Nostalgia's server list: Counter-Strike 1.6, Quake III Arena, Half-Life
+Deathmatch and Day of Defeat, each with Nostalgia's own HUD and scoreboard. It's a desktop app for Windows, macOS and Linux: free, with no
 account.
 
 ## Install it
@@ -37,6 +37,10 @@ first join one of their servers, or from **Game files**, the folder in the top b
 
 Then it fetches Nostalgia's map pack, about 106 MB, and joins the server you picked. You need about 1.5 GB free in all.
 
+**Day of Defeat** is a download of its own, because Steam gives one game's files at a time. The client asks for it when you
+first join one of its servers: about 1 GB from Steam, again with no account. If Day of Defeat is installed in your Steam
+library, or in the folder you chose, the client uses it from there.
+
 ## Who's playing?
 
 Each player on the computer has a profile for every game: a name, an avatar, a spray, a crosshair, mouse and graphics
@@ -53,7 +57,7 @@ or owner on servers that share badges.
 
 ## Servers
 
-The list is Nostalgia's, with all three games in it and each server's ping and players asked from the server itself. The
+The list is Nostalgia's, with all four games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top of the list, even when it leaves the list. Press **Join**,
 or <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and
@@ -71,6 +75,6 @@ example through AppImageLauncher.
 
 ## Where it keeps its files
 
-Both games' files, the map pack and each server's own files are in the client's folder: `~/Library/Application
+The games' files, the map pack and each server's own files are in the client's folder: `~/Library/Application
 Support/Nostalgia` on macOS, `%APPDATA%\Nostalgia` on Windows and `~/.config/Nostalgia` on Linux. Deleting the folder removes
 them, and your profiles with them.

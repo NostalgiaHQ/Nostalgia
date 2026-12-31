@@ -1,5 +1,6 @@
-// What the play page wears for players from the three games' own sites (design/browser-sites/play.html, option C): the
-// glass look's tokens and shapes, redefined to match each site. Always dark, as the sites are. No output of its own: the
+// What the play page wears for players from the games' own sites (design/browser-sites/play.html, option C): the glass
+// look's tokens and shapes, redefined to match each site. Always dark, as the sites are, but for Day of Defeat's windows,
+// which are paper on a dark picture (design/day-of-defeat-site.html, A). No output of its own: the
 // page that wears them includes `wear` where its windows are.
 
 /// What's behind the window when there is no server to join: a picture from the page's own site.
@@ -134,6 +135,54 @@
   --go-focus-offset: -5px;
 }
 
+@mixin dayofdefeat {
+  color-scheme: light;
+  --away: #{away("/maps/town-square.webp")};
+  --bg: #1b1a14;
+  --dusk: #1b1a14;
+  --text: #29271f;
+  --bright: #17150f;
+  --text-2: #35321f;
+  --muted: #4c4634;
+  --dim: #544d39;
+  --good: #2f6b2a;
+  --good-text: #24541f;
+  --warn: #7a4c00;
+  --bad: #a81f16;
+  --bad-text: #981910;
+  --bad-bg: rgb(168 31 22 / 12%);
+  --glass: #e0d3ac;
+  --window:
+    radial-gradient(130% 90% at 12% 0, rgb(255 255 255 / 50%), transparent 55%),
+    repeating-linear-gradient(0deg, transparent 0 47px, rgb(90 116 98 / 17%) 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgb(90 116 98 / 17%) 47px 48px),
+    linear-gradient(160deg, #e9ddbb, #d6c79b);
+  --solid: #e0d3ac;
+  --sheet: #e0d3ac;
+  --line: #8d8059;
+  --row: rgb(255 255 255 / 26%);
+  --row-hover: rgb(255 255 255 / 55%);
+  --on: rgb(41 39 31 / 16%);
+  --off: rgb(41 39 31 / 24%);
+  --field: rgb(255 255 255 / 38%);
+  --fill: #b3241a;
+  --on-fill: #fff4dc;
+  --accent: #b3241a;
+  --on-accent: #fff4dc;
+  --ui: "Courier Prime", "Courier New", monospace;
+  --head: "Courier Prime", "Courier New", monospace;
+  --head-weight: 700;
+  --head-spacing: -0.045em;
+  --deep: 0 24px 60px rgb(0 0 0 / 65%), inset 0 0 60px rgb(139 109 58 / 28%);
+  --meter: 14px;
+  --meter-fill: repeating-linear-gradient(115deg, #b3241a 0 4px, transparent 4px 5.5px);
+  --go-focus: #17150f;
+  // On the picture itself the words are light, as the site's are.
+  --over: #f4ead0;
+  --over-2: #cfc4a6;
+  --over-accent: #ff9b7d;
+}
+
 @mixin shared {
   color-scheme: dark;
   --round: 0;
@@ -142,7 +191,7 @@
   --veil: rgb(0 0 0 / 38%);
 }
 
-/// The three costumes on `$where`, an element of the page or the page itself (""), while the page's root names one in
+/// The costumes on `$where`, an element of the page or the page itself (""), while the page's root names one in
 /// `data-costume`.
 @mixin wear($where: "") {
   :root[data-costume="cstrike"]#{$where} {
@@ -158,5 +207,10 @@
   :root[data-costume="halflife"]#{$where} {
     @include shared;
     @include halflife;
+  }
+
+  :root[data-costume="dayofdefeat"]#{$where} {
+    @include shared;
+    @include dayofdefeat;
   }
 }

@@ -14,6 +14,10 @@
   --game: var(--halflife);
 }
 
+[data-game="dod"] {
+  --game: var(--dod);
+}
+
 // A game's tag, in its own colour, before its name.
 .mark {
   display: inline-grid;

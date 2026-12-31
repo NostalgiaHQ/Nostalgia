@@ -35,11 +35,8 @@ export const MODS = {
 /** What a server the browser plays can say it runs; "unknown" is one of a newer release. */
 export type WebMode = (typeof MODS)[WebMod]["modes"][number] | "unknown";
 
-/**
- * Those of them on the site's list, which its pages and the desktop client join from. Day of Defeat isn't on it: its
- * servers are played from their own page.
- */
-export const siteMods = ["cstrike", "valve"] as const satisfies readonly WebMod[];
+/** Those of them on the site's list, which its pages and the desktop client join from. */
+export const siteMods = ["cstrike", "valve", "dod"] as const satisfies readonly WebMod[];
 export type SiteMod = (typeof siteMods)[number];
 
 /** The games on the site's list that this engine runs. */

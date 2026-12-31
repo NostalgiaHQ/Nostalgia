@@ -169,6 +169,10 @@ button.srv-country {
     --grid: rgb(255 176 58 / 30%);
   }
 
+  &[data-kind="dod"] {
+    --grid: rgb(195 207 122 / 30%);
+  }
+
   // Long names get smaller type, from the name's length (`--chars`), down to a size that still reads.
   b {
     max-width: 100%;
@@ -430,11 +434,11 @@ button.srv-country {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 
   &:hover {
     background: var(--fill);
     color: var(--on-fill);
-  white-space: nowrap;
   }
 
   @include phone {

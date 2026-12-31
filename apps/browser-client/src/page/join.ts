@@ -1,4 +1,4 @@
-// Counter-Strike's or Half-Life's server for the site's page: from the site's list, then as its host says it is now.
+// A server of a game Xash3D runs, for the site's page: from the site's list, then as its host says it is now.
 import { ALL_GAMES_QUERY, type GoldSrcMode, readGameServers, REGISTRY_PATH } from "@nostalgia/protocol";
 import type { GameServerInfo } from "@/components/game/GameScreen";
 import type { SlotCount } from "../../../web/lib/game/slotWait";

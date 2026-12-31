@@ -1,5 +1,7 @@
 // What makes each site its game's: Counter-Strike's olive windows with raised edges, Quake's burning frame, Half-Life's
-// orange lines.
+// orange lines, Day of Defeat's map paper.
+@use "list";
+
 @mixin raised {
   border: 1px solid;
   border-color: var(--raised);
@@ -312,10 +314,197 @@ $phone: "(max-width: 760px)";
   }
 }
 
+.dayofdefeat {
+  @media not all and #{$phone} {
+    .hero {
+      grid-template-columns: minmax(180px, 230px) minmax(0, 1040px);
+      column-gap: 34px;
+      justify-content: space-between;
+    }
+  }
+
+  h1 {
+    font-size: clamp(36px, 4.3vw, 62px);
+  }
+
+  .scene i {
+    filter: sepia(0.55) saturate(0.6) brightness(0.85);
+  }
+
+  .menu a {
+    font: 700 20px/1.15 var(--head);
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline 2px var(--a);
+      text-underline-offset: 6px;
+    }
+  }
+
+  .menu small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font: 400 15px/1.35 var(--ui);
+    letter-spacing: 0;
+  }
+
+  // A sheet of map paper with the map's grid, taped over the picture.
+  .shell {
+    --text: var(--ink);
+    --muted: var(--ink-2);
+    --line: var(--rule);
+
+    position: relative;
+    padding: 12px 14px 14px;
+    background:
+      radial-gradient(130% 90% at 12% 0, rgb(255 255 255 / 50%), transparent 55%),
+      repeating-linear-gradient(0deg, transparent 0 47px, rgb(90 116 98 / 17%) 47px 48px),
+      repeating-linear-gradient(90deg, transparent 0 47px, rgb(90 116 98 / 17%) 47px 48px),
+      linear-gradient(160deg, #e9ddbb, #d6c79b);
+    box-shadow:
+      0 24px 60px rgb(0 0 0 / 65%),
+      inset 0 0 60px rgb(139 109 58 / 28%);
+    color: var(--ink);
+    color-scheme: light;
+
+    &::before {
+      position: absolute;
+      inset: -13px auto auto calc(50% - 46px);
+      width: 92px;
+      height: 26px;
+      background: rgb(244 235 203 / 72%);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+      content: "";
+      transform: rotate(-1.5deg);
+    }
+
+    :focus-visible {
+      outline-color: var(--ink);
+    }
+  }
+
+  .cap {
+    display: none;
+  }
+
+  .tabs {
+    gap: 0 22px;
+    color: var(--ink-2);
+
+    button {
+      padding-block: 11px;
+    }
+
+    [aria-pressed="true"] {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: underline 3px var(--a);
+      text-underline-offset: 7px;
+    }
+
+    small {
+      display: inline-block;
+      opacity: 1;
+    }
+  }
+
+  .tools input[type="search"] {
+    background: rgb(255 255 255 / 32%);
+  }
+
+  .well {
+    scrollbar-color: var(--rule) transparent;
+  }
+
+  // A typewriter's letters are wide, so they stand closer in the list.
+  table {
+    letter-spacing: -0.045em;
+
+    @media (max-width: 900px) {
+      font-size: 13.5px;
+    }
+  }
+
+  @include list.narrower(140px);
+
+  // The rows go by under it.
+  th {
+    background: #e2d6b0;
+
+    button,
+    &.play {
+      border-bottom: 2px solid var(--ink);
+      color: var(--ink-2);
+    }
+
+    &[aria-sort] button {
+      color: var(--ink);
+      font-weight: 700;
+    }
+  }
+
+  td {
+    border-bottom: 1px dashed rgb(107 97 71 / 47%);
+  }
+
+  tbody tr:hover {
+    background: rgb(255 255 255 / 28%);
+  }
+
+  // Circled in red pencil.
+  [aria-selected="true"] {
+    border-radius: 26px / 20px;
+    outline: 3px solid rgb(201 52 42 / 80%);
+    outline-offset: -3px;
+
+    td {
+      color: var(--pencil);
+      font-weight: 700;
+    }
+
+    .row-play {
+      border-color: var(--a);
+      background: var(--a);
+      color: var(--on-a);
+    }
+  }
+
+  .plain {
+    background: rgb(255 255 255 / 22%);
+
+    &:hover {
+      background: rgb(255 255 255 / 55%);
+      filter: none;
+    }
+  }
+
+  .bar img {
+    border: 4px solid #f7f0dc;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 38%);
+    filter: sepia(0.5);
+  }
+
+  // A rubber stamp.
+  .go {
+    border: 4px double currentcolor;
+    background: transparent;
+    color: var(--pencil);
+    transform: rotate(-2deg);
+
+    &:not(.is-full):hover {
+      background: var(--a);
+      color: var(--on-a);
+      filter: none;
+    }
+  }
+}
+
 @media #{$phone} {
   .cstrike .shell,
   .quake .shell,
-  .halflife .shell {
+  .halflife .shell,
+  .dayofdefeat .shell {
     padding-inline: 10px;
   }
 
@@ -356,6 +545,26 @@ $phone: "(max-width: 760px)";
 
     .bar {
       background: #1c160e;
+    }
+  }
+
+  .dayofdefeat {
+    .id {
+      font-size: 18px;
+    }
+
+    h1 {
+      margin-bottom: 26px;
+      font-size: 34px;
+    }
+
+    table {
+      font-size: 13.5px;
+      letter-spacing: -0.06em;
+    }
+
+    .bar {
+      background: #dccfa5;
     }
   }
 }
