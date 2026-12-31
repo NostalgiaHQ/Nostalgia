@@ -1,8 +1,8 @@
 # Nostalgia game client
 
 Nostalgia's game client plays every server listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/): Counter-Strike 1.6,
-Half-Life Deathmatch and Day of Defeat, each with Nostalgia's own HUD and scoreboard, and Quake III Arena. It's a desktop app for Windows,
-macOS and Linux: free, with no account, and it reaches each server directly.
+Quake III Arena, Half-Life Deathmatch, Day of Defeat and Wolfenstein: Enemy Territory, each with Nostalgia's own HUD
+and scoreboard. It's a desktop app for Windows, macOS and Linux: free, with no account, and it reaches each server directly.
 
 <p align="center">
   <a href="https://github.com/NostalgiaHQ/Nostalgia/releases/latest/download/nostalgia-client-windows-x64.exe"><img src="assets/readme/download-client-windows.png" width="196" alt="Download Nostalgia's game client for Windows (x64 installer)"></a>
@@ -37,6 +37,9 @@ Nostalgia Server. The installers aren't signed, so the first time:
 **Quake III Arena** has nothing to install. The first time you join a server it sends the files its maps need, and the
 client keeps them for next time. For maps of the full game, a server may ask for your own copy's `pak0.pk3`.
 
+**Enemy Territory** has nothing to install either. The first server you join sends the whole game, about 247 MB, and the
+client keeps it for next time.
+
 **Counter-Strike 1.6** and **Half-Life** play with Valve's own files, one set for both, fetched once for every server. The client asks for them when you
 first join one of their servers, or from **Game files**, the folder in the top bar, before that.
 
@@ -60,10 +63,10 @@ pencil edits a profile, and **Add profile** makes another.
 
 ## Servers
 
-The list is Nostalgia's, with all four games in it and each server's ping and players asked from the server itself. The
+The list is Nostalgia's, with all five games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top, even when it leaves the list. Press **Join**, or
-<kbd>Enter</kbd>. Before a server of any game but Quake III Arena, the client fetches the server's own files (its sounds, models and
+<kbd>Enter</kbd>. Before a Counter-Strike, Half-Life or Day of Defeat server, the client fetches the server's own files (its sounds, models and
 maps), so the game loads everything from your computer. The game opens in full screen, and **Leave server** in its Esc
 menu brings the list back.
 

@@ -39,6 +39,20 @@ const SETS: readonly { set: GameSet; name: string; mode: Mode }[] = [
   { set: "dod", name: GAMES.dod.name, mode: "dodobj" },
 ];
 
+/** The games whose servers send their files. */
+const SENT: readonly { name: string; mode: Mode; text: string }[] = [
+  {
+    name: GAMES.quake3.name,
+    mode: "q3ffa",
+    text: "Nothing to install. Each server sends what its maps need, kept for next time.",
+  },
+  {
+    name: GAMES.et.name,
+    mode: "etobj",
+    text: "Nothing to install. The first server you join sends the game, 247 MB, kept for next time.",
+  },
+];
+
 const Words = ({ name, mode, text }: { name: string; mode: Mode; text: string }) => (
   <>
     <span className={css.icon}>
@@ -132,14 +146,12 @@ export function FilesScreen({ api, status, waiting, problem, onProblem, onBack }
           {SETS.map((one) => (
             <SetSection key={one.set} {...{ api, status, problem, onProblem }} {...one} />
           ))}
-          <section aria-label={GAMES.quake3.name}>
-            <Words
-              name={GAMES.quake3.name}
-              mode="q3ffa"
-              text="Nothing to install. Each server sends what its maps need, kept for next time."
-            />
-            <Ready />
-          </section>
+          {SENT.map(({ name, mode, text }) => (
+            <section key={name} aria-label={name}>
+              <Words {...{ name, mode, text }} />
+              <Ready />
+            </section>
+          ))}
         </div>
         <button type="button" className={waiting ? "btn lg" : "btn primary lg"} onClick={onBack}>
           {waiting ? "Back to servers" : "Continue"}

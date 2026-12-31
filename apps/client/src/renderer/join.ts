@@ -1,10 +1,11 @@
-// A join, handed from the launcher (index.html) to the game's page (game.html, or quake3.html for Quake III Arena) in the
+// A join, handed from the launcher (index.html) to the game's page (game.html, or the own page of a game that connects by itself) in the
 // window's session storage: which server, how the page reaches it and its files, who's playing and what the list said about the server. The engine starts once a page,
 // so each join is a page of its own; a reload of that page joins again from the same ticket. A match that ends on its
 // own leaves why for the launcher, as the play page does for its list (apps/play back.ts).
 import {
   siteMods,
   ListedDodMode,
+  ListedEtMode,
   type ListedGameServer,
   ListedHldmMode,
   ListedMode,
@@ -45,17 +46,19 @@ const goldSrc = {
 const Cs16Ticket = z.object({ game: z.literal("cs16"), ...ticketOf(ListedMode), ...goldSrc });
 const HldmTicket = z.object({ game: z.literal("hldm"), ...ticketOf(ListedHldmMode), ...goldSrc });
 const DodTicket = z.object({ game: z.literal("dod"), ...ticketOf(ListedDodMode), ...goldSrc });
-const Quake3Ticket = z.object({
-  game: z.literal("quake3"),
-  ...ticketOf(ListedQuake3Mode),
+/** What a page that connects by itself needs besides. */
+const direct = {
   /** Where the server's host takes the page's connection, and the certificates it may have. */
   base: z.string().regex(/^https:\/\/[\d.]+:\d{4,5}\/servers\/\d{4,5}\/$/),
   fingerprints: z.array(z.string().regex(/^[a-f0-9]{64}$/)).min(1),
-});
-const Ticket = z.discriminatedUnion("game", [Cs16Ticket, HldmTicket, DodTicket, Quake3Ticket]);
+};
+const Quake3Ticket = z.object({ game: z.literal("quake3"), ...ticketOf(ListedQuake3Mode), ...direct });
+const EtTicket = z.object({ game: z.literal("et"), ...ticketOf(ListedEtMode), ...direct });
+const Ticket = z.discriminatedUnion("game", [Cs16Ticket, HldmTicket, DodTicket, Quake3Ticket, EtTicket]);
 export type JoinTicket = z.infer<typeof Ticket>;
 export type GoldSrcTicket = z.infer<typeof Cs16Ticket> | z.infer<typeof HldmTicket> | z.infer<typeof DodTicket>;
 export type Quake3Ticket = z.infer<typeof Quake3Ticket>;
+export type EtTicket = z.infer<typeof EtTicket>;
 
 type Session = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -161,17 +164,22 @@ export async function prepareJoin(
       region: listed?.country ?? null,
     };
     // A mode of the other game would mean the list and the server disagree: the page then goes without.
-    if ("base" in prepared)
-      writeTicket(storage, {
-        game: prepared.game,
-        address,
-        profile,
-        locked,
-        base: prepared.base,
-        fingerprints: prepared.fingerprints,
-        server: { ...server, mode: ListedQuake3Mode.safeParse(listed?.mode).data },
-      });
-    else {
+    if ("base" in prepared) {
+      const { game, base, fingerprints } = prepared;
+      const ticket = { address, profile, locked, base, fingerprints };
+      if (game === "quake3")
+        writeTicket(storage, {
+          ...ticket,
+          game,
+          server: { ...server, mode: ListedQuake3Mode.safeParse(listed?.mode).data },
+        });
+      else
+        writeTicket(storage, {
+          ...ticket,
+          game,
+          server: { ...server, mode: ListedEtMode.safeParse(listed?.mode).data },
+        });
+    } else {
       const ticket = {
         address,
         profile,

@@ -1,12 +1,12 @@
 ---
 title: Play with Nostalgia's client
-description: "Nostalgia's game client plays Counter-Strike 1.6, Quake III Arena, Half-Life and Day of Defeat servers on Windows, macOS and Linux: installing it, game files, profiles, the server list and nostalgia:// links."
+description: "Nostalgia's game client plays Counter-Strike 1.6, Quake III Arena, Half-Life, Day of Defeat and Enemy Territory servers on Windows, macOS and Linux: installing it, game files, profiles, the server list and nostalgia:// links."
 order: 2
-search: CS 1.6, Quake 3, Half-Life and Day of Defeat client for Windows, macOS, Linux
+search: CS 1.6, Quake 3, Half-Life, Day of Defeat and Enemy Territory client for Windows, macOS, Linux
 ---
 
 The game client plays every server on Nostalgia's server list: Counter-Strike 1.6, Quake III Arena, Half-Life
-Deathmatch and Day of Defeat, each with Nostalgia's own HUD and scoreboard. It's a desktop app for Windows, macOS and Linux: free, with no
+Deathmatch, Day of Defeat and Wolfenstein: Enemy Territory, each with Nostalgia's own HUD and scoreboard. It's a desktop app for Windows, macOS and Linux: free, with no
 account.
 
 ## Install it
@@ -24,6 +24,9 @@ Nostalgia Server.
 
 **Quake III Arena** has nothing to install. The first time you join a server it sends the files its maps need, and the
 client keeps them for next time. For maps of the full game, a server may ask for your own copy's `pak0.pk3`.
+
+**Enemy Territory** has nothing to install either. The first server you join sends the whole game, about 247 MB, and the
+client keeps it for next time.
 
 **Counter-Strike 1.6** and **Half-Life** play with Valve's own files, one set for both, fetched once for every server. The client asks for them when you
 first join one of their servers, or from **Game files**, the folder in the top bar, before that.
@@ -57,7 +60,7 @@ or owner on servers that share badges.
 
 ## Servers
 
-The list is Nostalgia's, with all four games in it and each server's ping and players asked from the server itself. The
+The list is Nostalgia's, with all five games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top of the list, even when it leaves the list. Press **Join**,
 or <kbd>Enter</kbd>. Before a Counter-Strike server the client fetches the server's own files (its sounds, models and

@@ -62,11 +62,12 @@ describe("app://nostalgia", () => {
   });
 
   it("lets only a page that connects by itself reach a host, and only those got ready for it", async () => {
-    for (const page of ["index.html", "game.html", "quake3.html"]) writeFileSync(join(ui, page), "");
+    for (const page of ["index.html", "game.html", "quake3.html", "et.html"]) writeFileSync(join(ui, page), "");
     const handler = createAppScheme({ ui, content: () => undefined, reachable: () => ["https://203.0.113.9:27023"] });
     const policy = async (path: string) =>
       (await handler(new Request(APP_ORIGIN + path))).headers.get("content-security-policy");
-    expect(await policy("/quake3.html")).toContain("connect-src 'self' blob: data: https://203.0.113.9:27023;");
+    for (const path of ["/quake3.html", "/et.html"])
+      expect(await policy(path)).toContain("connect-src 'self' blob: data: https://203.0.113.9:27023;");
     for (const path of ["/", "/index.html", "/game.html"]) expect(await policy(path)).toBe(pagePolicy());
     expect(pagePolicy()).toContain("connect-src 'self' blob: data:;");
   });
@@ -96,10 +97,11 @@ describe("app://nostalgia", () => {
 });
 
 describe("a game's page", () => {
-  it("is game.html or quake3.html of the app's own origin, whatever its query or hash", () => {
+  it("is a game's own page of the app's own origin, whatever its query or hash", () => {
     expect(isGamePage("app://nostalgia/game.html")).toBe(true);
     expect(isGamePage("app://nostalgia/game.html?x=1#y")).toBe(true);
     expect(isGamePage("app://nostalgia/quake3.html")).toBe(true);
+    expect(isGamePage("app://nostalgia/et.html")).toBe(true);
     expect(isGamePage(`${APP_ORIGIN}/index.html`)).toBe(false);
     expect(isGamePage("app://nostalgia/game.html.evil")).toBe(false);
     expect(isGamePage("https://nostalgia-games-server.download/game.html")).toBe(false);

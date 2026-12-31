@@ -104,26 +104,30 @@ describe("a join, from the launcher to the game page", () => {
     expect(GAME_PAGES[game]).toBe(GAME_PAGES.cs16);
   });
 
-  it("gives Quake III Arena's page the server's own connection", async () => {
+  it.each([
+    ["quake3", "q3duel"],
+    ["et", "etobj"],
+  ] as const)("gives %s's page the server's own connection", async (game, mode) => {
     const session = memory();
-    const quake: Prepared = {
-      game: "quake3",
+    const prepared: Prepared = {
+      game,
       address: "198.51.100.7:27960",
       probe: null,
       base: "https://198.51.100.7:27023/servers/27960/",
       fingerprints: ["a".repeat(64)],
     };
-    const listed = { name: "Railguns", country: "LT", mode: "q3duel" as const };
-    await prepareJoin(api(quake).api, session, { address: quake.address, profile: "p1", listed });
-    const ticket = readTicket(session, "quake3");
+    const listed = { name: "Railguns", country: "LT", mode };
+    await prepareJoin(api(prepared).api, session, { address: prepared.address, profile: "p1", listed });
+    const ticket = readTicket(session, game);
     expect(ticket).toMatchObject({
-      base: quake.base,
-      fingerprints: quake.fingerprints,
-      server: { name: "Railguns", mode: "q3duel", region: "LT" },
+      base: prepared.base,
+      fingerprints: prepared.fingerprints,
+      server: { name: "Railguns", mode, region: "LT" },
     });
-    expect(inviteLink(ticket!)).toBe("https://nostalgia-games-server.download/play/quake3/?server=198.51.100.7:27960");
+    expect(readTicket(session, game === "et" ? "quake3" : "et")).toBeUndefined();
+    expect(inviteLink(ticket!)).toBe(`https://nostalgia-games-server.download/play/${game}/?server=198.51.100.7:27960`);
     session.setItem(JOIN_KEY, JSON.stringify({ ...ticket, base: "https://evil.test/servers/27960/" }));
-    expect(readTicket(session, "quake3")).toBeUndefined();
+    expect(readTicket(session, game)).toBeUndefined();
   });
 
   it("names a server that didn't answer by the list's name, or else its address", async () => {

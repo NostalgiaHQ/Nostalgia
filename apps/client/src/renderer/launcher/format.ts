@@ -38,12 +38,13 @@ export function playersText({ players, bots, slots }: Pick<ServerRow, "players" 
   return `${players - playing}${more} of ${slots}`;
 }
 
-/** The set of files a game needs on this computer; Quake III Arena's servers send its own. */
+/** The set of files a game needs on this computer; none for a game whose servers send its files. */
 export const SET_FOR: Record<ListedGame, GameSet | undefined> = {
   cs16: "cs16",
   quake3: undefined,
   hldm: "cs16",
   dod: "dod",
+  et: undefined,
 };
 
 const SIZES: Record<GameSet, string> = { cs16: "about 700 MB", dod: "about 1 GB" };

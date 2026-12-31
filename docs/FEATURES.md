@@ -238,14 +238,15 @@ Each switch saves at once and applies at the next start. The plugin list is in
 ## Nostalgia's game client
 
 A desktop app for Windows, macOS and Linux that plays every server on Nostalgia's server list, Counter-Strike 1.6, Quake III
-Arena, Half-Life and Day of Defeat ([guide](client-app.md)):
+Arena, Half-Life, Day of Defeat and Enemy Territory ([guide](client-app.md)):
 
 - **Counter-Strike's and Half-Life's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
   600 MB), then Nostalgia's map pack, the first time you join one of their servers.
 - **Day of Defeat's files** in the same way, about 1 GB in a folder of their own, the first time you join one of its servers.
-- **Nothing to install for Quake III Arena**: each server sends the files its maps need, kept for next time.
+- **Nothing to install for Quake III Arena and Enemy Territory**: each server sends the files its game needs, kept for
+  next time.
 - **Who's playing?**: a profile for each player on the computer, with their name, avatar, spray, crosshair, controls,
-  graphics and admin password, and settings of their own for Quake III Arena.
+  graphics and admin password, and settings of their own for Quake III Arena and Enemy Territory.
 - **Servers**: every game in one list with each server's ping and players, a search, a filter by game or mode, and pins
   that keep a server at the top.
 - **nostalgia:// links**: **Play › Play on downloaded client** on the site opens the server in the client.
