@@ -17,6 +17,65 @@ $fills: (
   "blue": #3f9bff,
 );
 
+// What the drawings are coloured by, `data-kind`, in the colours the game gives its weapons.
+$kinds: (
+  gauntlet: #4fd8ee,
+  machinegun: #ffe92e,
+  shotgun: #ff8a1f,
+  grenade: #4fcf5a,
+  rocket: #ff4330,
+  lightning: #fff3b0,
+  railgun: #3df25a,
+  plasma: #c65cff,
+  bfg: #5b8dff,
+  hook: #cfd3ff,
+  nailgun: #ffb27a,
+  mines: #d6e04a,
+  chaingun: #ffd23c,
+  health: #5fe07a,
+  armour: #ffc93c,
+  telefrag: #6fe0ff,
+  lava: #ff8a1f,
+  slime: #a6e03c,
+  water: #6fb6ff,
+  quad: #6f92ff,
+  suit: #ffd76a,
+  haste: #ffb02e,
+  invisible: #cfd3ff,
+  regeneration: #ff6a55,
+  flight: #d08bff,
+  teleporter: #6fb6ff,
+  medkit: #ff5a45,
+);
+$medals: (
+  excellent: $gold,
+  impressive: #37e6f2,
+  humiliation: #ff5a45,
+  capture: $gold,
+  assist: #7fe795,
+  defence: #7fb6ff,
+);
+
+@mixin colours {
+  @each $kind, $colour in $kinds {
+    [data-kind="#{$kind}"] {
+      color: $colour;
+    }
+  }
+
+  @each $medal, $colour in $medals {
+    [data-medal="#{$medal}"] {
+      color: $colour;
+    }
+  }
+
+  @each $side, $colour in $sides {
+    [data-side="#{$side}"] {
+      color: $colour;
+    }
+  }
+}
+
 @mixin number($size) {
   font: 800 #{hud($size)} / 0.9 #{$letters};
 }

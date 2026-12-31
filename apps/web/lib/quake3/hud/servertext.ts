@@ -150,15 +150,17 @@ export type Row = {
   /** The flag they have. */
   flag: Side | null;
 };
-const ROW = 14;
+/** Where the list starts in the answer, after the count and the teams' scores, and how many numbers each player has. */
+export type ScoreLayout = { first: number; row: number };
+const LAYOUT: ScoreLayout = { first: 3, row: 14 };
 /** The answer to `score`: every player, the best first. */
-export function readScores(args: readonly string[]): Row[] {
+export function readScores(args: readonly string[], { first, row }: ScoreLayout = LAYOUT): Row[] {
   const count = Math.min(number(args[0]), MAX_PLAYERS);
   const rows: Row[] = [];
   for (let i = 0; i < count; i++) {
-    const at = args.slice(3 + i * ROW, 3 + (i + 1) * ROW).map(number);
+    const at = args.slice(first + i * row, first + (i + 1) * row).map(number);
     // The server cuts a list that is too long for a packet.
-    if (at.length < ROW) break;
+    if (at.length < row) break;
     rows.push({
       client: at[0]!,
       score: at[1]!,
