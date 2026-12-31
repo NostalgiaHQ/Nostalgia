@@ -62,9 +62,14 @@ This is a request to agents, not a term of the licence. It takes away none of th
 
 - Conventional Commits (`feat|fix|refactor|docs|style|test|chore|perf|build|ci|revert(scope): subject`), with no
   AI attribution lines. The owner's git hooks reject commits that break either rule. Never use `--no-verify`.
-- Commit types set Nostalgia Game Server's next version (`.releaserc.json`): on main, a `feat` releases a minor
-  version, a `fix` or `perf` a patch, and `!` or `BREAKING CHANGE:` a major one, but only for commits that change what
-  the server app ships (`SHIPPED` in `scripts/server-release.ts`). Pick the type for what the commit does to its users.
+- **Branch from `develop` and open pull requests against `develop`.** Each merge publishes a dev build: the Docker
+  image `:dev` and the apps on the `dev` pre-release. `main` holds what is released: merging to it publishes `:latest`
+  and deploys the sites. Only the owner decides when: never open or merge a pull request into `main` unless they asked
+  for a release or a hotfix (`docs/DEVELOPMENT.md`, "Releases").
+- Commit types set Nostalgia Game Server's next version (`.releaserc.json`) when develop is merged into main: a `feat`
+  makes it a minor version, a `fix` or `perf` a patch, and `!` or `BREAKING CHANGE:` a major one, but only for commits
+  that change what the server app ships (`SHIPPED` in `scripts/server-release.ts`). Pick the type for what the commit
+  does to its users.
 - Related work can share a pull request; keep each commit to one concern. Chain PRs (base one on another) only
   when the later one needs the earlier one's code.
 

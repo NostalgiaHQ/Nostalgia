@@ -143,7 +143,7 @@ test("the update check: current on the newest release or a newer build, otherwis
 test("the update check couldn't check without releases, and can't compare a build that isn't a release", () => {
   assert.deepEqual(checkForUpdate("0.3.1", null), { status: "unknown", reason: "unreachable" });
   assert.deepEqual(checkForUpdate("0.3.1", []), { status: "unknown", reason: "unreachable" });
-  for (const running of ["dev", "0.0.0", undefined])
+  for (const running of ["dev", "0.0.0", "0.3.2-dev.4", undefined])
     assert.deepEqual(checkForUpdate(running, list("0.3.1")), { status: "unknown", reason: "development" });
 });
 

@@ -64,7 +64,7 @@ test('the version line in each state', () => {
     tone: 'dim'
   })
   assert.deepEqual(cellView(updates({ status: 'development', running: 'dev' })), {
-    text: 'Nostalgia dev · Local build',
+    text: 'Nostalgia dev · Dev build',
     tone: 'dim'
   })
   assert.equal(bellLabel(0), "Updates and what's new")

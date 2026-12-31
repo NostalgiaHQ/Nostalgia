@@ -143,6 +143,28 @@ them side by side and is the default test task. A new part goes in both the list
 
 ## Releases
 
+Work goes to `develop`, the default branch, and `main` holds what is released.
+
+| | `develop` | `main` |
+| --- | --- | --- |
+| Gets | every pull request | `develop` when it's time for a release, and hotfixes |
+| Docker image | `:dev` | `:latest`, `:2.30.0`, `:2.30`, `:2` |
+| Desktop apps and game client | the [`dev` pre-release](https://github.com/NostalgiaHQ/Nostalgia/releases/tag/dev), replaced by each build | a release of their own |
+| Version | the last release's next patch and the commits since, `2.30.1-dev.4` (`scripts/dev-version.ts`) | from the commits |
+| The sites and the server list | no deploy | deployed after the release |
+
+**To release**, open a pull request from `develop` to `main` and merge it with a merge commit. Never squash it: the
+version and the notes come from develop's commits, and a squash would also make the next release conflict. `develop`
+stays, and needs nothing merged back.
+
+**For a hotfix**, branch from `main`, open the pull request against `main`, and once it's released merge `main` into
+`develop` through a pull request, again with a merge commit.
+
+A dev build may be broken. Try one beside your own server, on a volume of its own, as settings a newer build wrote may not
+suit an older one, and with `NOSTALGIA_LISTED=0` unless it should be on the public list, which knows only released
+games. The apps call it a dev build and don't look for updates. Pushes that arrive while develop builds wait, and only the
+newest of them is built.
+
 The server app's version comes from the commits on `main` (semantic-release, `.releaserc.json`), and only from those
 that change what it ships: `apps/server`, the play page (`apps/play`) and the browser client it builds from
 (`apps/web/lib/game`, `apps/web/components/game`, the web app's icons and global styles, and the stock maps'
@@ -195,7 +217,7 @@ curl "http://127.0.0.1:8787/__scheduled?cron=*+*+*+*+*"   # runs the checks once
 
 Then start the server app with `NOSTALGIA_REGISTRY=http://127.0.0.1:8787/api/servers`.
 
-CI deploys it: each run on main, once the checks pass, applies new migrations to the D1 database, then builds the
+CI deploys it: each run on main, after the release if there is one, applies new migrations to the D1 database, then builds the
 site and deploys it with the Worker (the `site` job in `.github/workflows/ci.yml`). The old Worker serves until the
 deploy, so a migration may only add tables and columns. The job needs two repository settings:
 

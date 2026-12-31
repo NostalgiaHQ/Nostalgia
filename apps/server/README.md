@@ -219,7 +219,7 @@ Each server is on Nostalgia's server list and Xash3D's master servers unless you
 | `NOSTALGIA_LISTED` | listed | `0` keeps every server off Nostalgia's server list and the master servers |
 | `NOSTALGIA_REGISTRY` | `https://nostalgia-games-server.download/api/servers` | The server list a listed server registers with; `0` keeps it off Nostalgia's server list only. The desktop app reads it too |
 | `NOSTALGIA_ADDRESS` | unset | The address players reach the host at (an IP address or a name), where their games download a map's files from the shared TCP port. Unset, a listed server uses the address the site saw, and an unlisted one leaves downloads to the engine, as the container's own address isn't one players reach |
-| `NOSTALGIA_VERSION` | the image's release | The version Nostalgia's server list shows, and the one the version check compares |
+| `NOSTALGIA_VERSION` | the image's version | The version Nostalgia's server list shows, and the one the version check compares |
 | `NOSTALGIA_GAME_DATA` | unset | `steam` downloads missing game data at start, for hosts that never open the page |
 | `NOSTALGIA_STEAM_TOOL` | `/opt/depotdownloader/DepotDownloader` | The program that brings a game the host owns from Steam. Without it the page offers the upload alone |
 | `NOSTALGIA_SERVICES_PORT` | `27023` | WebTransport on UDP, status and native downloads on TCP |

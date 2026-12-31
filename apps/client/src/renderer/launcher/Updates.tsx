@@ -99,8 +99,8 @@ function VersionCard({ view, onCheck, now }: { view: ClientUpdates; onCheck: () 
   if (view.status === "development")
     return (
       <section className={css.card}>
-        <p className={css.title}>A local build</p>
-        <p className={css.sub}>It has no version to compare, so it doesn't check for new ones.</p>
+        <p className={css.title}>A dev build</p>
+        <p className={css.sub}>This build ({view.running}) isn't a release, so it doesn't check for new versions.</p>
       </section>
     );
   const said =
@@ -133,7 +133,7 @@ function WhatsNew({ view }: { view: ClientUpdates }) {
   if (!view.releases.length)
     return (
       <p className={css.sub}>
-        {view.status === "development" ? "Nothing to show in a local build." : "Shows once GitHub has answered."}
+        {view.status === "development" ? "Nothing to show in a dev build." : "Shows once GitHub has answered."}
       </p>
     );
   return (
