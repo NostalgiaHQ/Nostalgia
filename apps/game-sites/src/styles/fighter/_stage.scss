@@ -1,0 +1,126 @@
+// The first screen: the fighter at the left with the game's name over it, and the slab with the servers at the right.
+@use "parts" as *;
+
+.stage {
+  // The slab's width at its foot. Its other edge leans in by --lean.
+  --slab: clamp(580px, 60vw, 1080px);
+  --lean: 90px;
+  --free: calc(100vw - var(--slab));
+
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 660px;
+  max-height: 1000px;
+  background: repeating-linear-gradient(104deg, transparent 0 58px, rgb(0 0 0 / 7%) 58px 116px), var(--c);
+  overflow: clip;
+  transition: background-color 0.25s;
+}
+
+.figure {
+  @include cut(12px, 9px);
+
+  position: absolute;
+  bottom: -37%;
+  left: calc(var(--free) * 0.44);
+  z-index: 1;
+  width: auto;
+  height: 120%;
+  max-width: none;
+  translate: -50%;
+  pointer-events: none;
+}
+
+h1 {
+  position: absolute;
+  bottom: 112px;
+  left: 26px;
+  z-index: 2;
+  // As wide as the stage beside the slab leaves room for.
+  font-size: calc(var(--free) * 0.077);
+  font-stretch: 140%;
+  line-height: 0.86;
+  text-shadow: 0 5px 0 rgb(0 0 0 / 45%);
+
+  small {
+    display: block;
+    margin-top: 12px;
+    font-size: clamp(17px, calc(var(--free) * 0.043), 30px);
+    font-stretch: 112%;
+    line-height: 1;
+    text-shadow: 0 3px 0 rgb(0 0 0 / 45%);
+  }
+}
+
+.cast {
+  position: absolute;
+  bottom: 26px;
+  left: 32px;
+  z-index: 3;
+  display: flex;
+  gap: 7px;
+
+  button {
+    width: clamp(48px, calc(var(--free) * 0.122), 82px);
+    aspect-ratio: 1.2;
+    background: $dark;
+    box-shadow: 0 0 0 3px $dark;
+    overflow: hidden;
+    transform: skewx(-10deg);
+
+    &:hover {
+      box-shadow: 0 0 0 3px #fff;
+    }
+  }
+
+  .face {
+    @include face;
+
+    width: 136%;
+    aspect-ratio: 1;
+    margin: -16% 0 0 -13%;
+    transform: skewx(10deg);
+  }
+}
+
+@media #{$phone} {
+  .stage {
+    // The name's margin stays inside.
+    display: flow-root;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .figure {
+    top: 48px;
+    bottom: auto;
+    left: 50%;
+    height: 520px;
+  }
+
+  h1 {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 268px 14px 16px;
+    font-size: min(10.2vw, 76px);
+
+    small {
+      font-size: 19px;
+    }
+  }
+
+  .cast {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    max-width: 460px;
+    margin: 0 20px 18px;
+
+    button {
+      flex: 1;
+      width: auto;
+    }
+  }
+}

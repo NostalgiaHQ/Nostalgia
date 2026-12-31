@@ -3,7 +3,7 @@
 // so the play page can read this file alone.
 import type { ListedGame } from "./registry";
 
-export type GameSiteId = "cstrike" | "quake" | "halflife" | "dayofdefeat" | "enemyterritory";
+export type GameSiteId = "cstrike" | "quake" | "halflife" | "dayofdefeat" | "enemyterritory" | "openarena";
 export type GameSite = {
   id: GameSiteId;
   host: string;
@@ -54,6 +54,14 @@ export const GAME_SITES: Record<GameSiteId, GameSite> = {
     game: "et",
     name: "Enemy Territory",
     short: "Enemy Territory",
+    play: "Play",
+  },
+  openarena: {
+    id: "openarena",
+    host: "browser-openarena.win",
+    game: "openarena",
+    name: "OpenArena",
+    short: "OpenArena",
     play: "Play",
   },
 };

@@ -1,0 +1,52 @@
+// The colours of the modes: the page takes those of the mode its stage shows (`data-look`).
+@use "sass:list";
+@use "parts" as *;
+
+// The stage, a light one for controls on the dark slab, and the ink for words on the stage.
+$looks: (
+  "oaffa": (
+    #ffb51f,
+    #ffc64a,
+    #251600,
+  ),
+  "oaduel": (
+    #18a957,
+    #4be68c,
+    #04210f,
+  ),
+  "oatdm": (
+    #f0592b,
+    #ff9a6e,
+    #260a00,
+  ),
+  "oactf": (
+    #1f78e8,
+    #74b3ff,
+    #fff,
+  ),
+  "oaelim": (
+    #8067c4,
+    #c3b2f5,
+    #fff,
+  ),
+);
+
+@each $mode, $colours in $looks {
+  body:has([data-look="#{$mode}"]) {
+    --c: #{list.nth($colours, 1)};
+    --a: #{list.nth($colours, 2)};
+    --on-c: #{list.nth($colours, 3)};
+  }
+
+  // The face of the fighter on the stage.
+  [data-look="#{$mode}"] .cast [data-mode="#{$mode}"] {
+    z-index: 1;
+    box-shadow:
+      0 0 0 3px $dark,
+      0 0 0 6px #fff;
+  }
+
+  .modes [data-mode="#{$mode}"] {
+    --own: #{list.nth($colours, 1)};
+  }
+}

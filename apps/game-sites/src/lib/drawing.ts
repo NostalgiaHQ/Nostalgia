@@ -1,4 +1,5 @@
-// How a site draws its list: as the games' own menus do (rows.ts), or as Enemy Territory's radio (radio.ts).
+// How a site draws its list: as the games' own menus do (rows.ts), as Enemy Territory's radio (radio.ts), or beside OpenArena's
+// fighter (fighter.ts).
 import type { GameSite } from "@nostalgia/protocol/gameSites";
 import type { Html } from "@nostalgia/site/src/lib/html";
 import type { Server, View } from "./view";

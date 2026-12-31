@@ -1,0 +1,127 @@
+// The page around the stage: the links at its top and the footer.
+@use "parts" as *;
+
+body {
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+  font-style: italic;
+  font-stretch: 125%;
+}
+
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 10px $edge;
+  font-weight: 600;
+
+  > a:not(.id) {
+    padding-block: 10px;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+  }
+}
+
+.id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
+  padding-block: 4px;
+  color: var(--on-c);
+  font-weight: 700;
+
+  .mark {
+    flex: none;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+// On the stage's colour the light accent would not show.
+.id:focus-visible,
+.cast :focus-visible {
+  outline: 3px solid $dark;
+  outline-offset: 2px;
+}
+
+.foot {
+  margin-top: 64px;
+  padding: 30px max(#{$edge}, (100% - 1184px) / 2) 36px;
+  border-top: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+
+  .groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 26px 54px;
+
+    > p {
+      flex: 1 1 280px;
+    }
+  }
+
+  b {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  nav a {
+    display: block;
+    padding-block: 5px;
+
+    &:hover {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+  }
+
+  img {
+    display: block;
+  }
+}
+
+.fine {
+  max-width: 96ch;
+  margin-top: 24px;
+  font-size: 14px;
+
+  a {
+    margin-inline-start: 10px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+@media #{$phone} {
+  .top {
+    padding: 8px 14px;
+
+    > a:not(.id) {
+      display: none;
+    }
+  }
+
+  .foot {
+    padding-inline: 16px;
+  }
+}

@@ -46,7 +46,7 @@ describe("the games' tiles", () => {
   it("go by the game's name on its own site, or by its full name while it has none", () => {
     expect(labelsOf("quake3")).toMatchObject({ name: "Quake III Arena", short: "Quake" });
     expect(labelsOf("et").name).toBe("Enemy Territory");
-    expect(labelsOf("openarena")).toEqual({ name: "OpenArena", short: "OpenArena" });
+    expect(labelsOf("openarena")).toMatchObject({ name: "OpenArena", short: "OpenArena" });
   });
 
   it("leave the game's name to the heading over them", () => {

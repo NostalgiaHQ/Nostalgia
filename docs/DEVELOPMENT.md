@@ -212,20 +212,23 @@ checks 40 servers a minute.
 
 ## The games' own sites
 
-browser-cstrike.win, browser-quake.win, browser-halflife.win, browser-dayofdefeat.win and browser-enemy-territory.win
-(`apps/game-sites`, `design/browser-sites.html`, `design/day-of-defeat-site.html` and `design/enemy-territory-site.html`)
-each list one game's servers in that game's own kind of menu, and open them on the main site's play page. One Astro build makes a
+browser-cstrike.win, browser-quake.win, browser-halflife.win, browser-dayofdefeat.win, browser-enemy-territory.win and
+browser-openarena.win (`apps/game-sites`, `design/browser-sites.html`, `design/day-of-defeat-site.html`,
+`design/enemy-territory-site.html` and `design/openarena-site.html`) each list one game's servers in that game's own kind of menu, and open them on the main site's play page. One Astro build makes a
 folder for each, and one Worker, `nostalgia-game-sites`, serves the folder of the domain it's asked at with the servers
 written in. It reads the list from the main site's Worker over a service binding, so it has no database, and shows only
 servers a browser can join. The sites are named once, in `packages/protocol/src/gameSites.ts`. The links they make end in
 `&from=<site>`.
 
 Enemy Territory's is a field radio and no menu, so it has a page (`src/pages/enemyterritory`), styles (`styles/radio.scss`)
-and a script (`scripts/radio.ts`) of its own. What all five share is the page's frame (`components/Page.astro`), the list's
+and a script (`scripts/radio.ts`) of its own. So has OpenArena's (`src/pages/openarena`, `styles/fighter.scss`,
+`scripts/fighter.ts`): a character of the game's beside the list, and a colour, for the mode of the chosen server
+(`lib/fighter.ts`). Its pictures are the play page's (`apps/play/src/openarena/art`). What all six share is the page's frame (`components/Page.astro`), the list's
 logic (`lib/view.ts`) and the script that runs it (`scripts/list.ts`). Where a server stands on the radio's scale, and which
 names have room there, is worked out in `lib/scale.ts`. That site shows no picture of the game, only our own.
 
-The play page wears that site's costume (`apps/browser-client/src/costume`): its windows, lettering and mark, always
+The play page wears that site's costume (`apps/browser-client/src/costume`; OpenArena's is its screen's own select screen,
+`apps/web/components/openarena/_costume.scss`): its windows, lettering and mark, always
 dark, with every way out leading back to the site. The match and its HUD look the same for everyone. A costume only sets
 custom properties, which the windows read through `packages/theme/scss/glass/_shape.scss`, so without one they look as
 they always did. The invite link keeps `from`, so an invited friend sees the same page.
@@ -235,8 +238,8 @@ files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.
 `/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
 a server leaves the app for the main site's play page.
 
-CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all five at `/cstrike/`, `/quake/`,
-`/halflife/`, `/dayofdefeat/` and `/enemyterritory/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all six at `/cstrike/`, `/quake/`,
+`/halflife/`, `/dayofdefeat/`, `/enemyterritory/` and `/openarena/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 
 ## The site
