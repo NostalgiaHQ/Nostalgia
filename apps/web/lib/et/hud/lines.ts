@@ -99,7 +99,9 @@ export type Line =
   | { is: "question"; about: Question; client: number; by: number }
   | { is: "answer"; about: Question; answer: Answer }
   | { is: "start"; chosen: number; place: number; real: number }
-  | { is: "restart" };
+  | { is: "restart" }
+  /** What Nostalgia Server tells an admin's page (admin.ts). */
+  | { is: "admin"; text: string };
 
 /**
  * What is said to everybody comes with its sender, "^7name^7: ^2text". A name may have a colon in it too, so a plain one
@@ -298,6 +300,8 @@ export function readLine(command: string): Line | null {
       return { is: "start", chosen: whole(first), place: whole(rest[1], -1), real: whole(rest[2], -1) };
     case "map_restart":
       return { is: "restart" };
+    case "oa":
+      return { is: "admin", text: first };
     default:
       return null;
   }

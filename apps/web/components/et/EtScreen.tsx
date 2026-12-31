@@ -22,6 +22,7 @@ import { type Licence, LicenceWindow } from "../shared/LicenceWindow";
 import page from "../shared/Page.module.scss";
 import { SetupForm } from "../shared/SetupForm";
 import { useGameScreen } from "../shared/useGameScreen";
+import { AdminMenu } from "./AdminMenu";
 import css from "./Et.module.scss";
 import { EtMatch } from "./EtMatch";
 import { GameMenu } from "./GameMenu";
@@ -111,6 +112,20 @@ export function EtScreen(props: EtScreenProps) {
     <main className={css.game}>
       {/* The engine finds the canvas by this id. */}
       <canvas ref={canvas} id="canvas" className={css.canvas} aria-label="Enemy Territory" />
+      {/* Before the HUD, whose keys must come after the bar's. */}
+      {playing && session && (
+        <AdminMenu
+          hud={session.hud}
+          paused={menu}
+          ask={screen.adminAsk}
+          typing={screen.typing}
+          onOpen={screen.onBar}
+          onResume={() => {
+            // A menu of the game's under it keeps the mouse.
+            if (!layers.busy) screen.takeMouse();
+          }}
+        />
+      )}
       {playing && session && (
         <EtMatch
           session={session}
@@ -185,6 +200,7 @@ export function EtScreen(props: EtScreenProps) {
               over={layers.facts.over}
               onChange={screen.change}
               onAsk={open}
+              onAdmin={screen.openAdmin}
               onFullscreen={screen.toggleFullscreen}
               quit={client?.quit}
               onRead={read}

@@ -33,8 +33,9 @@ A map rotation waits for the match to end. It goes by the clock only when nobody
 
 ## Kick, move and ban
 
-Under **Players** you can kick someone, move them to the other side or ban them, and **Bans** lifts a ban again. The game
-has no admins inside it, so only the control page can do this.
+Under **Players** you can kick someone, move them to the other side or ban them, and **Admins** lifts a ban again. Players
+you give a role there can do the same inside the game: <kbd>~</kbd> opens their menu. [Admins](/docs/admins/) has the roles
+and how to become the owner.
 
 ## What your players need
 

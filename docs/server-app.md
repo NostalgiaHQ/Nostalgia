@@ -68,8 +68,7 @@ the app.
 The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock
 opens its sections: **Players**, **Chat** (read the game's chat and answer as the server), **Console**, **Maps** (the
 rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin and game mode), **Admins** and **General**. Quake,
-Enemy Territory and OpenArena servers have no plugins to set, and Enemy Territory has **Bans** in place of **Admins**: nobody runs
-a server from inside that game, so you kick, ban and move its players here. **Change mode** switches to another mode of
+Enemy Territory and OpenArena servers have no plugins to set. **Change mode** switches to another mode of
 the same game. The [features](FEATURES.md) cover what each one does.
 
 - The map changes live for everyone. An Enemy Territory server lets the match under way finish before it goes on to the

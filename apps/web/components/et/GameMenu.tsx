@@ -12,6 +12,7 @@ import { derived } from "@/lib/et/hud/source";
 import { useSource } from "@/lib/et/hud/useSource";
 import { voteState } from "@/lib/et/hud/votes";
 import { CheckIcon, KeyboardIcon, ListIcon, PageIcon, UserIcon } from "../Icons";
+import { AdminRow } from "../shared/AdminRow";
 import { EscMenu, type EscMenuProps } from "../shared/EscMenu";
 import type { Reading } from "../shared/useGameScreen";
 import { SetupRows, type SetupRowsProps } from "./SetupRows";
@@ -23,6 +24,7 @@ export type GameMenuProps = SetupRowsProps &
     over: boolean;
     /** Opens one of the game's own menus in place of this one. */
     onAsk: (what: "join" | "scores" | "vote") => void;
+    onAdmin: () => void;
     /** Opens a window of text over this one. */
     onRead: (what: Reading) => void;
   };
@@ -33,10 +35,11 @@ const roleOf = (state: Match): string => {
   return side ? `${SIDE_NAMES[side]}, ${CLASSES[firstPicks(state).cls].name}` : "You watch";
 };
 
-export function GameMenu({ setup, box, onChange, hud, over, onAsk, onRead, ...menu }: GameMenuProps) {
+export function GameMenu({ setup, box, onChange, hud, over, onAsk, onAdmin, onRead, ...menu }: GameMenuProps) {
   const still = useMemo(() => steady(hud.match), [hud]);
   const role = useSource(useMemo(() => derived(still, roleOf), [still]));
   const votes = useSource(useMemo(() => derived(still, voteState), [still]));
+  const admin = useSource(useMemo(() => derived(still, (state) => state.admin.role), [still]));
   useReturn();
   return (
     <EscMenu
@@ -70,6 +73,7 @@ export function GameMenu({ setup, box, onChange, hud, over, onAsk, onRead, ...me
               <small>{votes === "on" ? "One is on now" : "Map, sides, a new start"}</small>
             </button>
           )}
+          <AdminRow role={admin} onOpen={onAdmin} />
           <button type="button" onClick={() => onRead("keys")}>
             <KeyboardIcon />
             Keys

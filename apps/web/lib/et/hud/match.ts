@@ -1,5 +1,6 @@
 // The match as the page knows it, from what the engine tells: pure steps from one state to the next, each for one of the
 // engine's hooks (link.ts). The parts of the HUD are made out of it (own.ts, radar.ts, goals.ts …).
+import { type AdminSeen, NO_ADMIN, withAdminLine } from "../../shared/adminSeen";
 import { type Side, sideOf, startGrenades } from "./classes";
 import {
   CS,
@@ -141,6 +142,8 @@ export interface Match {
   voices: VoiceLists | null;
   /** The maps in the player's packs, for a vote. */
   maps: readonly MapName[];
+  /** The player's role among the server's admins, and the lists for their bar. */
+  admin: AdminSeen;
   /** How many things have happened, for their keys. */
   count: number;
 }
@@ -186,6 +189,7 @@ export const initialMatch = (): Match => ({
   grenades: null,
   voices: null,
   maps: [],
+  admin: NO_ADMIN,
   count: 0,
 });
 
@@ -367,10 +371,11 @@ const readFireteams = (state: Match): Fireteam[] =>
   fireteams(state.strings, (client) => sideOf(state.players.get(client)?.team ?? 3));
 
 /** What was said on the maps before stays in the list of all talk only (allTalk in talk.ts). */
-const nextMap = ({ voices, maps, count, talk }: Match): Match => ({
+const nextMap = ({ voices, maps, admin, count, talk }: Match): Match => ({
   ...initialMatch(),
   voices,
   maps,
+  admin,
   count,
   talk: talk.map((one) => ({ ...one, at: LONG_AGO })),
 });
@@ -492,6 +497,8 @@ export function withLine(state: Match, line: Line): Match {
       return { ...state, start: { chosen: line.chosen, real: line.real + 1 } };
     case "restart":
       return { ...state, ...FRESH, began: beganNow(state) };
+    case "admin":
+      return { ...state, admin: withAdminLine(state.admin, line.text) };
   }
 }
 const beganNow = (state: Match): ReadonlyMap<number, Levels> =>
