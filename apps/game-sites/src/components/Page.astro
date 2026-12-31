@@ -16,8 +16,8 @@ type Props = {
   first: { href: string; label: string };
   /** Who the site is for, after "for everyone who". */
   who: string;
-  /** Who made the game. */
-  owner: string;
+  /** Who made the game, for the words at the foot. A page with words of its own there fills the slot "fine". */
+  owner?: string;
 };
 const { site, first, who, owner } = Astro.props;
 const modes = modesOf(site);
@@ -92,7 +92,9 @@ const share = { url: new URL(own.share, siteUrl(site)), alt: ART[modes[0]!.art].
         </a>
       </div>
       <p class="fine">
-        Unofficial fan site, not affiliated with or endorsed by {owner}. {site.name} is a trademark of its owner.
+        <slot name="fine">
+          Unofficial fan site, not affiliated with or endorsed by {owner}. {site.name} is a trademark of its owner.
+        </slot>
       </p>
     </footer>
   </body>

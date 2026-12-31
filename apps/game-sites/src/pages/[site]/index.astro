@@ -1,7 +1,8 @@
 ---
 // A game's site: its servers in the game's own kind of menu (design/browser-sites/menu.html, B), its modes and how it
 // works. The Worker writes the servers into the marked places (src/lib/fill.ts); src/scripts/menu.ts keeps them
-// fresh, and sorts and filters them. Enemy Territory's is a page of its own (../enemyterritory): it is no menu.
+// fresh, and sorts and filters them. Enemy Territory's and OpenArena's are pages of their own (../enemyterritory,
+// ../openarena): they are no menus.
 import "../../styles/global.scss";
 import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import How from "../../components/How.astro";
@@ -14,7 +15,7 @@ import { modesOf } from "../../lib/view";
 
 export const getStaticPaths = () =>
   Object.values(GAME_SITES)
-    .filter(({ id }) => id !== "enemyterritory")
+    .filter(({ id }) => id !== "enemyterritory" && id !== "openarena")
     .map((site) => ({ params: { site: site.id }, props: { site } }));
 
 const { site } = Astro.props;

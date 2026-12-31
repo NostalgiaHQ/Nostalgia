@@ -19,6 +19,7 @@
       "/halflife/*",
       "/dayofdefeat/*",
       "/enemyterritory/*",
+      "/openarena/*",
       "/robots.txt",
       "/sitemap.xml",
       "/favicon.ico",
@@ -32,6 +33,7 @@
     { "pattern": "browser-halflife.win", "custom_domain": true },
     { "pattern": "browser-dayofdefeat.win", "custom_domain": true },
     { "pattern": "browser-enemy-territory.win", "custom_domain": true },
+    { "pattern": "browser-openarena.win", "custom_domain": true },
   ],
   "observability": { "enabled": true },
 }

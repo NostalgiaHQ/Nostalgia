@@ -1,0 +1,41 @@
+// What the page is made of: slanted lettering and slanted plates. No output of its own.
+$phone: "(max-width: 900px)";
+$narrow: "(min-width: 901px) and (max-width: 1240px)";
+$edge: 28px;
+
+$dark: #101014;
+$step: #2a2a32;
+$step-hover: #3b3b46;
+
+/// The game's lettering. $stretch is its width: 50% to 150%.
+@mixin letters($size, $stretch: 125%) {
+  font: italic var(--head-weight) #{$size} / 1 var(--head);
+  font-stretch: $stretch;
+  letter-spacing: var(--head-spacing);
+}
+
+/// The slanted ground of a button, behind its words, which stay upright.
+@mixin plate($ground, $slant: -12deg) {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: $ground;
+    transform: skewx($slant);
+    content: "";
+  }
+}
+
+/// A shadow with an edge, as the figures have.
+@mixin cut($x, $y) {
+  filter: drop-shadow($x $y 0 rgb(0 0 0 / 28%));
+}
+
+/// One face of the sheet: fifteen in a row.
+@mixin face {
+  display: block;
+  background: url("/fighters/faces.webp") calc(var(--face) * 100% / 14) 0 / 1500% 100%;
+}
