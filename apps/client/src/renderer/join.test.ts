@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
+import { GAME_PAGES } from "../shared/pages";
 import { parseLink } from "../main/link";
 import {
-  GAME_PAGES,
   inviteLink,
   JOIN_KEY,
   leaveNote,

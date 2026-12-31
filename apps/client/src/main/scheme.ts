@@ -6,19 +6,21 @@ import { createReadStream, promises as fs } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
 import type { ContentReply } from "@nostalgia/content/node";
-import { CLIENT_ORIGIN, COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
+import { CLIENT_ORIGIN, COUNTRY_PATH, CountryReply, LISTED_GAMES } from "@nostalgia/protocol";
+import { isDirect } from "@nostalgia/protocol/joins";
+import { GAME_PAGES } from "../shared/pages";
 import type { ServerContent } from "./content";
 import { WEBSITE } from "@nostalgia/protocol/website";
 
 export const APP_ORIGIN = CLIENT_ORIGIN;
 export const [APP_SCHEME, APP_HOST] = CLIENT_ORIGIN.split("://") as [string, string];
-/** Quake III Arena's page, the one page that connects to a server itself. */
-const QUAKE3_PAGE = "quake3.html";
-/** The pages that play a game, full screen; the launcher is index.html. */
-const GAME_PAGES = ["game.html", QUAKE3_PAGE].map((page) => `${APP_ORIGIN}/${page}`);
+/** The pages that connect to a server themselves, such as Quake III Arena's. */
+const DIRECT_PAGES = LISTED_GAMES.filter(isDirect).map((game) => GAME_PAGES[game]);
+/** The pages that play a game, full screen. */
+const GAME_URLS = Object.values(GAME_PAGES).map((page) => `${APP_ORIGIN}/${page}`);
 
 /** Whether the window is on a game's page at `url`, whatever its query or hash. */
-export const isGamePage = (url: string): boolean => GAME_PAGES.includes(url.split(/[?#]/, 1)[0]!);
+export const isGamePage = (url: string): boolean => GAME_URLS.includes(url.split(/[?#]/, 1)[0]!);
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -38,8 +40,8 @@ const TYPES: Record<string, string> = {
 /**
  * The pages' policy. The engine evaluates the JavaScript its WebAssembly side modules carry (Emscripten's EM_ASM), so
  * scripts need 'unsafe-eval'; they still come from this origin alone. A page reaches nothing outside it but the hosts in
- * `reach`: the site and Counter-Strike's servers are the main process's to reach, and Quake III Arena's page connects
- * to the hosts of the servers got ready for it (host.ts), no other.
+ * `reach`: the site and Counter-Strike's servers are the main process's to reach, and a page that connects by itself, such
+ * as Quake III Arena's, does so to the hosts of the servers got ready for it (host.ts), no other.
  */
 export const pagePolicy = (reach: readonly string[] = []): string =>
   [
@@ -106,7 +108,7 @@ export type SchemeOptions = {
   fetchCountry?: (url: string, init: RequestInit) => Promise<Response>;
   /** The pages' folder. */
   ui: string;
-  /** The hosts Quake III Arena's page may connect to. */
+  /** The hosts a page that connects by itself may reach. */
   reachable?: () => readonly string[];
   /** The content of the server whose folder is named `server` (paths.ts serverFolder), once a join prepared it. */
   content: (server: string) => ServerContent | undefined;
@@ -152,7 +154,7 @@ export function createAppScheme({
     const file = pageFile(ui, path);
     if (!file) return plain(404, "Not found");
     if (!file.endsWith(".html")) return fileResponse(file);
-    const reach = path === QUAKE3_PAGE ? reachable() : [];
+    const reach = DIRECT_PAGES.includes(path) ? reachable() : [];
     return fileResponse(file, { "Content-Security-Policy": pagePolicy(reach) });
   };
 }

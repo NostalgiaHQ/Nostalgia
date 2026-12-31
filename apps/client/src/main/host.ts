@@ -1,11 +1,13 @@
 // What the window asks of the main process (src/shared/api.ts), answered from this computer: the site's list, each
 // server's ping and players, and a join made ready: a server's own files fetched and its content served to the
-// game it runs on Xash3D, or a Quake III Arena server's direct connection found for its page to use.
+// game it runs on Xash3D, or its host's direct connection found for a page that connects by itself (Quake III Arena's).
 // Electron stays out of it: main.ts gives it Electron's fetch and folders, and wires its answers to IPC.
 import { join } from "node:path";
 import { type BuildFile, buildFiles, GAME_CONTENT } from "@nostalgia/content/node";
 import { PACK_FILES } from "../../../server/src/games/cs16/map-pack.ts";
 import { type WebMod, type GoldSrcGame, type ListedGameServer, modOfGame, servicePath } from "@nostalgia/protocol";
+import { type DirectGame, isDirect } from "@nostalgia/protocol/joins";
+import { GAMES } from "../../../site/src/lib/servers";
 import type { JoinCheck, Prepared, ServerListView } from "../shared/api";
 import { type Probe, type ProbedPlayer, probePlayers, probeServer } from "./probe";
 import { type ClientContent, createClientContent, type ServerContent } from "./content";
@@ -61,7 +63,7 @@ export type ClientHostOptions = {
 
 export function createClientHost(options: ClientHostOptions) {
   const { paths, build, gameFiles, list, fetch, lookup, probe = probeServer, players = probePlayers } = options;
-  /** The hosts Quake III Arena's page may connect to: those of the servers got ready for it. */
+  /** The hosts a page that connects by itself may reach: those of the servers got ready for it. */
   const reachable = new Set<string>();
   const sync = options.sync ?? syncServerFiles;
   const limited = inLimit(PROBES_AT_ONCE);
@@ -126,17 +128,18 @@ export function createClientHost(options: ClientHostOptions) {
   }
 
   /**
-   * Quake III Arena: the page plays over the direct connection its host gives the site's list, and gets the game's
-   * files over it too, so only a listed server can be joined.
+   * A game whose page plays over the direct connection its host gives the site's list, and gets the game's files over it
+   * too, so only a listed server can be joined.
    */
-  function prepareQuake3(
+  function prepareDirect(
+    game: DirectGame,
     server: ServerAddress,
     listed: ListedGameServer | undefined,
     answer: Probe | null,
   ): Prepared & { server: ServerAddress } {
     if (!listed)
       throw Error(
-        "Nostalgia's server list doesn't have this Quake III Arena server right now, so Nostalgia can't join it.",
+        `Nostalgia's server list doesn't have this ${GAMES[game].name} server right now, so Nostalgia can't join it.`,
       );
     const { servicePort, fingerprints } = listed;
     if (!servicePort || !fingerprints?.length)
@@ -144,7 +147,7 @@ export function createClientHost(options: ClientHostOptions) {
     const origin = `https://${server.host}:${servicePort}`;
     reachable.add(origin);
     return {
-      game: "quake3",
+      game,
       server,
       address: formatAddress(server),
       base: origin + servicePath(server.port),
@@ -189,7 +192,7 @@ export function createClientHost(options: ClientHostOptions) {
       return checkServerPassword(server, listed ? listed.servicePort : "discover", password, fetch);
     },
 
-    /** The origins Quake III Arena's page may connect to, for its policy (scheme.ts). */
+    /** The origins a page that connects by itself may reach, for its policy (scheme.ts). */
     reachable: (): readonly string[] => [...reachable],
 
     /**
@@ -205,8 +208,8 @@ export function createClientHost(options: ClientHostOptions) {
       const listed = servers.find((entry) => entry.address === formatAddress(server));
       const probing = probe(server.host, server.port, listed?.game);
       const game = listed?.game ?? (await probing)?.game ?? "cs16";
-      return game === "quake3"
-        ? prepareQuake3(server, listed, (await probing) ?? null)
+      return isDirect(game)
+        ? prepareDirect(game, server, listed, (await probing) ?? null)
         : prepareGoldSrc(game, server, listed, probing, onProgress);
     },
   };

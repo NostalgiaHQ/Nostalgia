@@ -2,6 +2,7 @@
 // window asks; the main process (src/main/main.ts) answers from the computer: game files, the site's list, UDP to
 // game servers. Nothing here lets the page reach any other file, address or program.
 import type { GoldSrcGame, JoinCheck, ListedGameServer } from "@nostalgia/protocol";
+import type { DirectGame } from "@nostalgia/protocol/joins";
 import type { GameFilesStatus, GameSet } from "../main/game-files";
 import type { Probe, ProbedPlayer } from "../main/probe";
 import type { SyncProgress } from "../main/server-files";
@@ -26,7 +27,7 @@ export type Prepared = {
   address: string;
   /** What the server said when asked just now, or null when it didn't answer. */
   probe: Probe | null;
-} & (PreparedGoldSrc | PreparedQuake3);
+} & (PreparedGoldSrc | PreparedDirect);
 
 /** A game Xash3D runs: the server's own files are here, and the game page's link opens `address`. */
 type PreparedGoldSrc = {
@@ -40,8 +41,8 @@ type PreparedGoldSrc = {
   files: { kind: "synced" | "unlisted" } | { kind: "failed"; message: string };
 };
 
-/** Quake III Arena: where the server's host takes the page's connection (WebTransport), and its certificates. */
-type PreparedQuake3 = { game: "quake3"; base: string; fingerprints: string[] };
+/** A game whose page connects by itself: where the server's host takes the connection (WebTransport), and its certificates. */
+type PreparedDirect = { game: DirectGame; base: string; fingerprints: string[] };
 
 /** Calls `callback` for each event, until the function returned is called. */
 type Subscribe<T extends unknown[]> = (callback: (...args: T) => void) => () => void;

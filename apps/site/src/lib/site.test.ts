@@ -35,7 +35,8 @@ describe("Play on web", () => {
   it("opens the play page with the server's address and port", () => {
     expect(webLink("203.0.113.7:27015")).toBe("/play/?server=203.0.113.7:27015");
     expect(webLink("203.0.113.7:27960", "quake3")).toBe("/play/quake3/?server=203.0.113.7:27960");
-    expect(webLink("203.0.113.7:27015", "hldm")).toBe("/play/?server=203.0.113.7:27015");
+    for (const game of ["hldm", "dod"] as const)
+      expect(webLink("203.0.113.7:27015", game)).toBe("/play/?server=203.0.113.7:27015");
     expect(webLink("a&b=c:1")).toBe("/play/?server=a%26b%3Dc:1");
   });
 });
@@ -53,5 +54,6 @@ it("offers the ways in that a listed server has", () => {
   expect(waysIn({ game: "cs16" })).toEqual({ web: false, client: true });
   expect(waysIn({ game: "quake3", fingerprints })).toEqual({ web: true, client: true });
   expect(waysIn({ game: "quake3", fingerprints: [] })).toEqual({ web: false, client: false });
-  expect(waysIn({ game: "hldm", fingerprints: [] })).toEqual({ web: false, client: true });
+  for (const game of ["hldm", "dod"] as const)
+    expect(waysIn({ game, fingerprints: [] })).toEqual({ web: false, client: true });
 });

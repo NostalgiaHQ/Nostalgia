@@ -11,6 +11,7 @@ import {
   ListedQuake3Mode,
   MODS,
 } from "@nostalgia/protocol";
+import { JOINS } from "@nostalgia/protocol/joins";
 import { z } from "zod";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
 import { WEBSITE } from "@nostalgia/protocol/website";
@@ -55,14 +56,6 @@ const Ticket = z.discriminatedUnion("game", [Cs16Ticket, HldmTicket, DodTicket, 
 export type JoinTicket = z.infer<typeof Ticket>;
 export type GoldSrcTicket = z.infer<typeof Cs16Ticket> | z.infer<typeof HldmTicket> | z.infer<typeof DodTicket>;
 export type Quake3Ticket = z.infer<typeof Quake3Ticket>;
-
-/** The page that plays each game. */
-export const GAME_PAGES: Record<JoinTicket["game"], string> = {
-  cs16: "game.html",
-  hldm: "game.html",
-  dod: "game.html",
-  quake3: "quake3.html",
-};
 
 type Session = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -168,9 +161,9 @@ export async function prepareJoin(
       region: listed?.country ?? null,
     };
     // A mode of the other game would mean the list and the server disagree: the page then goes without.
-    if (prepared.game === "quake3")
+    if ("base" in prepared)
       writeTicket(storage, {
-        game: "quake3",
+        game: prepared.game,
         address,
         profile,
         locked,
@@ -216,9 +209,12 @@ export const WEB_PLAY = `${WEBSITE}/play/`;
  * The link the Esc menu's Copy invite link copies: the site's web play for a server the site lists, which anyone
  * can open in a browser; otherwise a nostalgia:// link, which opens the server in this app.
  */
-export function inviteLink(
-  ticket: Pick<GoldSrcTicket, "game" | "address" | "listed"> | Pick<Quake3Ticket, "game" | "address">,
-): string {
-  if (ticket.game === "quake3") return `${WEB_PLAY}quake3/?server=${ticket.address}`;
-  return ticket.listed ? `${WEB_PLAY}?server=${ticket.address}` : `nostalgia://${ticket.address}`;
+export function inviteLink({
+  game,
+  address,
+  listed,
+}: Pick<JoinTicket, "game" | "address"> & Pick<GoldSrcTicket, "listed">): string {
+  const { page, direct } = JOINS[game];
+  // A server whose page connects by itself is only ever joined from the list.
+  return direct || listed ? `${WEB_PLAY}${page}?server=${address}` : `nostalgia://${address}`;
 }

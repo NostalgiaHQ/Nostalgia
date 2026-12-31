@@ -17,6 +17,7 @@ import {
 } from "electron";
 import { SKIES } from "@nostalgia/content/node";
 import { GITHUB_RELEASES } from "@nostalgia/protocol/githubReleases";
+import { isDirect } from "@nostalgia/protocol/joins";
 import { type Answer, EVENTS, INVOKE, SEND } from "../shared/api";
 import { screenAwake } from "./awake";
 import { CHROMIUM_SWITCHES } from "./chromium";
@@ -180,7 +181,7 @@ function wire(): void {
   handle(INVOKE.gameCheckPassword, (address, password) => host.checkPassword(address, password));
   handle(INVOKE.gamePrepare, async (address) => {
     const { server, ...prepared } = await host.prepare(address, (progress) => send(EVENTS.prepare, progress));
-    if (prepared.game !== "quake3") links.allow(server);
+    if (!isDirect(prepared.game)) links.allow(server);
     return prepared;
   });
   handle(INVOKE.gameOpen, (address) => {

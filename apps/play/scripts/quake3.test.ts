@@ -3,8 +3,9 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
+import { JOINS } from "@nostalgia/protocol/joins";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkEngine, ENGINE_FILES, licenceText, pinnedEngine } from "./quake3";
+import { checkEngine, ENGINE_FILES, licenceText, pinnedEngine, QUAKE3_PAGE } from "./quake3";
 
 const folder = (script: string, files: readonly string[] = ENGINE_FILES) => {
   const at = mkdtempSync(join(tmpdir(), "nostalgia-quake3-engine-"));
@@ -15,6 +16,10 @@ const folder = (script: string, files: readonly string[] = ENGINE_FILES) => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+it("puts the page in the folder the site's links to Quake III Arena servers name", () => {
+  expect(JOINS.quake3.page).toBe(`${QUAKE3_PAGE}/`);
 });
 
 describe("the browser engine the page is built with", () => {
