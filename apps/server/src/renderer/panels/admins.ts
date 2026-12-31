@@ -1,9 +1,9 @@
 // The Admins section (design/admin-menu.html, option E): the saved admins, invite codes waiting to be used, and bans.
 // Its changes apply at once, apart from the settings form: while the server runs they go through the admin plugin, or
-// in Quake III Arena, which has no plugins, through Nostalgia Server itself. Enemy Territory has the bans alone.
+// in a game without plugins, through Nostalgia Server itself.
 import type { AdminAction, AdminResult, AdminView, Role } from '../../shared/types.ts'
 import { setSwitch, toggleSwitch } from '../controls.ts'
-import { adminCount, noBans, roleNames, timeLeft, viaText } from '../admins-view.ts'
+import { adminCount, roleNames, timeLeft, viaText } from '../admins-view.ts'
 import { $, copyText, element, errorMessage, on } from '../dom.ts'
 import { plural } from '../format.ts'
 import { notify } from '../notify.ts'
@@ -97,7 +97,7 @@ function draw(): void {
         `${ban.name} can join again.`
       )
     ),
-    ...(bans.length ? [] : [none(noBans(gameOf(current().settings)))])
+    ...(bans.length ? [] : [none('No one is banned. Admins ban from the game, you from Players.')])
   )
 }
 
@@ -229,9 +229,7 @@ export function reset(): void {
 }
 
 export function render(data: AppData): void {
-  const game = gameOf(data.settings)
-  if (!game.sections.includes('admins')) return
-  $('#adminGroup').hidden = !!game.bansOnly
+  if (!gameOf(data.settings).sections.includes('admins')) return
   const { state, updates } = data
   const plugins = hasPlugins(data)
   // A game without plugins asks for nothing else, and knows its admins by their game's key alone.

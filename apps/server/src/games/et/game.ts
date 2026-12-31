@@ -12,7 +12,6 @@ export const et = {
   port: PORT,
   slots: SLOTS,
   sections: ['roster', 'chat', 'terminal', 'rotation', 'rules', 'bots', 'admins', 'general'],
-  bansOnly: true,
   publicList: null,
   files: {
     own: 'a folder that holds etmain',

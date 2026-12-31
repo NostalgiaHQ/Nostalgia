@@ -29,10 +29,9 @@ const PASSWORD = 'made-up-password-for-a-test'
 /** What a server's file sets, by name. */
 const inFile = (of: EtSettings) =>
   new Map(
-    [...serverConfig(of, PASSWORD).matchAll(/^set (\S+) "([^"]*)"$/gm)].map(([, name = '', value = '']) => [
-      name,
-      value
-    ])
+    [...serverConfig(of, { rconPassword: PASSWORD }).matchAll(/^set (\S+) "([^"]*)"$/gm)].map(
+      ([, name = '', value = '']) => [name, value]
+    )
   )
 
 test('a new server passes its own check unchanged, on Oasis for sixteen players', () => {
@@ -154,7 +153,10 @@ test('players vote for nothing unless the host lets them, and never to kick some
 })
 
 test("a server's file has every setting, each on one line and once", () => {
-  const text = serverConfig(settings({}, { name: 'Oasis (LT) [24/7]'.replace('/', '-') }), PASSWORD)
+  const text = serverConfig(settings({}, { name: 'Oasis (LT) [24/7]'.replace('/', '-') }), {
+    rconPassword: PASSWORD,
+    relay: 'f00d'
+  })
   const lines = text.trimEnd().split('\n')
   assert.match(lines[0] ?? '', /^\/\/ [^"]+$/)
   for (const line of lines.slice(1)) assert.match(line, /^set [A-Za-z]\w* "[^"\n]*"$/)

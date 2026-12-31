@@ -49,8 +49,6 @@ export const newRoster = (): Roster => ({ clients: new Map(), visits: 0 })
 export type Heard = {
   /** Nobody may read it. */
   hidden: boolean
-  /** Someone joined, or is known by a key from now on: a ban may be theirs. */
-  joined?: Client
   /** The slot someone left. */
   left?: number
 }
@@ -108,15 +106,13 @@ const sameName = (sent: string, kept: string): boolean => {
 const isAnother = (known: Client, info: Info): boolean =>
   known.bot !== info.bot || (!!known.key && !!info.key && known.key.value !== info.key.value)
 
-function change(roster: Roster, slot: number, name: string, side: Client['side'], sent?: Info): Client | undefined {
+function change(roster: Roster, slot: number, name: string, side: Client['side'], sent?: Info): void {
   const before = roster.clients.get(slot)
   // Lines of the server's output and of its remote console can come in between each other.
   const info = sent && sameName(sent.name, name) ? sent : undefined
   if (before && !(info && isAnother(before, info))) {
-    const key = before.key ?? info?.key ?? null
-    const client = { ...before, name, side, key }
-    roster.clients.set(slot, client)
-    return key && !before.key ? client : undefined
+    roster.clients.set(slot, { ...before, name, side, key: before.key ?? info?.key ?? null })
+    return
   }
   const client: Client = {
     slot,
@@ -129,7 +125,6 @@ function change(roster: Roster, slot: number, name: string, side: Client['side']
   // At the end: they came last.
   roster.clients.delete(slot)
   roster.clients.set(slot, client)
-  return client
 }
 
 /** Takes a line of the server's into its roster, and says what it was. A new map keeps everyone in their slots. */
@@ -141,7 +136,10 @@ export function follow(roster: Roster, line: string): Heard {
     return { hidden: true }
   }
   const [, slot, name = '', side = ''] = CHANGED.exec(line) ?? []
-  if (slot) return { hidden: false, joined: change(roster, Number(slot), name, SIDES[side] ?? 'SPEC', info) }
+  if (slot) {
+    change(roster, Number(slot), name, SIDES[side] ?? 'SPEC', info)
+    return { hidden: false }
+  }
   const left = LEFT.exec(line)
   if (!left) return { hidden: false }
   roster.clients.delete(Number(left[1]))

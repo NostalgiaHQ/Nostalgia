@@ -111,29 +111,29 @@ test('everything else shows, also what players say and call themselves', () => {
 
 test('a person is on from the line that names them, with their side and the key a ban has', () => {
   const { joins, on, roster, says } = server()
-  const joined = joins(0, 'Rasa')
-  assert.deepEqual(joined, {
-    hidden: false,
-    joined: { slot: 0, userid: 1, name: 'Rasa', side: 'SPEC', bot: false, key: { match: 'id', value: sha256(KEY) } }
-  })
-  assert.equal(joins(0, 'Rasa', 2)?.joined, undefined, 'the same visit')
+  joins(0, 'Rasa')
+  const key = { match: 'id', value: sha256(KEY) }
+  assert.deepEqual(on(0), { slot: 0, userid: 1, name: 'Rasa', side: 'SPEC', bot: false, key })
+  joins(0, 'Rasa', 2)
   assert.deepEqual([on(0)?.side, on(0)?.userid], ['Allies', 1])
   joins(0, '^1Rasa', 1)
   assert.deepEqual([on(0)?.name, on(0)?.side], ['^1Rasa', 'Axis'])
   assert.deepEqual(says('ClientDisconnect: 0'), [{ hidden: false, left: 0 }])
   assert.equal(roster.clients.size, 0)
-  assert.equal(joins(0, 'Rasa')?.joined?.userid, 2, 'they came back')
+  joins(0, 'Rasa')
+  assert.equal(on(0)?.userid, 2, 'they came back')
 })
 
 test("a browser's own key counts before the game's, and a player without either has none", () => {
-  const { joins } = server()
-  assert.deepEqual(joins(0, 'Rasa', 3, { extra: `\\_oa\\${BROWSER}` })?.joined?.key, {
-    match: 'key',
-    value: sha256(BROWSER)
-  })
-  assert.deepEqual(joins(1, 'Jonas', 3, { extra: '\\_oa\\short' })?.joined?.key, { match: 'id', value: sha256(KEY) })
-  assert.deepEqual(joins(2, 'Ona', 3, { key: KEY.toLowerCase() })?.joined?.key, { match: 'id', value: sha256(KEY) })
-  assert.equal(joins(3, 'Petras', 3, { key: 'unknown' })?.joined?.key, null)
+  const { joins, on } = server()
+  joins(0, 'Rasa', 3, { extra: `\\_oa\\${BROWSER}` })
+  assert.deepEqual(on(0)?.key, { match: 'key', value: sha256(BROWSER) })
+  joins(1, 'Jonas', 3, { extra: '\\_oa\\short' })
+  assert.deepEqual(on(1)?.key, { match: 'id', value: sha256(KEY) })
+  joins(2, 'Ona', 3, { key: KEY.toLowerCase() })
+  assert.deepEqual(on(2)?.key, { match: 'id', value: sha256(KEY) })
+  joins(3, 'Petras', 3, { key: 'unknown' })
+  assert.equal(on(3)?.key, null)
 })
 
 test('no key is kept as it came', () => {
@@ -155,7 +155,8 @@ test("a bot is known by the address the server gives it, which a player's game c
 test('someone else in the slot is another visit, also when the line that said who left was lost', () => {
   const { botJoins, joins, on } = server()
   joins(0, 'Rasa')
-  assert.equal(joins(0, 'Rasa', 3, { key: OTHER_KEY })?.joined?.userid, 2)
+  joins(0, 'Rasa', 3, { key: OTHER_KEY })
+  assert.equal(on(0)?.userid, 2)
   botJoins(0, 'Heath')
   assert.deepEqual([on(0)?.userid, on(0)?.bot], [3, true])
 })
@@ -167,11 +168,11 @@ test('a line that was cut names nobody by a wrong key, and takes no key away', (
   joins(0, 'Rasa', 3, { extra: `\\_oa\\${BROWSER}` })
   says(cut(info('Rasa')), changed(0, 'Rasa', 1))
   assert.deepEqual([on(0)?.side, on(0)?.key?.value, on(0)?.userid], ['Axis', sha256(BROWSER), 1])
-  // Someone whose first line was cut gets their key with the next whole one, and a ban can be theirs from then on.
+  // Someone whose first line was cut gets their key with the next whole one.
   says(cut(info('Jonas', { key: OTHER_KEY })), changed(1, 'Jonas'))
   assert.equal(on(1)?.key, null)
-  const [, known] = says(info('Jonas', { key: OTHER_KEY }), changed(1, 'Jonas', 1))
-  assert.deepEqual([known?.joined?.userid, known?.joined?.key?.value], [2, sha256(OTHER_KEY)])
+  says(info('Jonas', { key: OTHER_KEY }), changed(1, 'Jonas', 1))
+  assert.deepEqual([on(1)?.userid, on(1)?.key?.value], [2, sha256(OTHER_KEY)])
   assert.equal(roster.clients.size, 2)
 })
 

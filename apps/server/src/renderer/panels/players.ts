@@ -1,11 +1,11 @@
 // The Players section: who is on, their role, and for each a menu of what the host can do to them (design/admin-menu.html,
 // option E). The menu goes a level deeper for a role, a team or a ban length; Esc goes back up, then closes it.
 import type { AdminAction, Player } from '../../shared/types.ts'
-import { actionNote, canAct, type MenuLevel, menuBack, playerMenu, standing } from '../admins-view.ts'
+import { actionNote, canAct, type MenuLevel, menuBack, playerMenu, roleNames } from '../admins-view.ts'
 import { $, $$, element, errorMessage } from '../dom.ts'
 import { duration } from '../format.ts'
 import { notify } from '../notify.ts'
-import { type Game, gameOf, modeOf } from '../../shared/games.ts'
+import { gameOf, modeOf } from '../../shared/games.ts'
 import { type AppData, current } from '../store.ts'
 import { onSelect } from '../nav.ts'
 import { slotStrip } from '../settings-view.ts'
@@ -50,7 +50,7 @@ function items(): HTMLButtonElement[] {
 function draw(focus = true): void {
   if (!open) return
   const { player, level } = open
-  const { title, items: entries, back } = playerMenu(player, level, teams(), !gameOf(current().settings).bansOnly)
+  const { title, items: entries, back } = playerMenu(player, level, teams())
   const heading = element('div', undefined, 'menu-title')
   heading.id = 'playerMenuTitle'
   if (back) {
@@ -151,15 +151,11 @@ export function init(): void {
   })
 }
 
-function row(player: Player, online: boolean, game: Game): HTMLTableRowElement {
+function row(player: Player, online: boolean): HTMLTableRowElement {
   const node = element('tr')
-  const { mark, role: said } = standing(player, game)
-  const name = element('td', player.name)
-  if (mark) name.append(' ', element('span', mark, 'muted'))
-  // A column that isn't shown keeps its place among the others: the page's styles count them.
   const role = element('td', undefined, 'role')
-  role.hidden = said === null
-  role.append(element('span', said ?? '', player.role ? `badge role-${player.role}` : 'muted'))
+  if (player.role) role.append(element('span', roleNames[player.role], `badge role-${player.role}`))
+  else role.append(element('span', player.bot || player.seconds < 0 ? 'Bot' : '', 'muted'))
   const actions = element('td', undefined, 'more')
   if (online && canAct(player)) {
     const more = element('button', '⋯', 'btn sm more')
@@ -173,7 +169,7 @@ function row(player: Player, online: boolean, game: Game): HTMLTableRowElement {
     actions.append(more)
   }
   node.append(
-    name,
+    element('td', player.name),
     role,
     element('td', player.score, 'num'),
     element('td', player.seconds < 0 ? 'Bot' : duration(player.seconds), 'num'),
@@ -192,11 +188,9 @@ export function render({ state, settings }: AppData): void {
   empty.hidden = roster.length > 0
   empty.textContent = rosterEmpty(state)
   $('#roster table').hidden = !roster.length
-  const game = gameOf(settings)
-  $('#roster th.role').hidden = !!game.bansOnly
   // The focused ⋯ button keeps its focus across the rebuild.
   const focused = (document.activeElement as HTMLElement | null)?.dataset?.userid
-  $('#roster tbody').replaceChildren(...roster.map(player => row(player, online, game)))
+  $('#roster tbody').replaceChildren(...roster.map(player => row(player, online)))
   if (focused) trigger(Number(focused))?.focus()
   if (open) {
     const still = roster.find(player => player.userid === open?.player.userid)

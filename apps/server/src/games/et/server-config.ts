@@ -69,10 +69,18 @@ const hostVariables = ({ name, rules }: Pick<EtSettings, 'name' | 'rules'>): Var
   ...ruleVariables(rules)
 ]
 
-/** The file's text. `rconPassword` is what the server's console is reached with, new at each start. */
-export function serverConfig(settings: EtSettings, rconPassword: string): string {
+export type Secrets = {
+  /** What the server's console is reached with, new at each start. */
+  rconPassword: string
+  /** What the game's code starts its lines for the admins' desk with (idtech3/desk.ts). */
+  relay?: string
+}
+
+/** The file's text. */
+export function serverConfig(settings: EtSettings, { rconPassword, relay }: Secrets): string {
   const variables: Variable[] = [
     ['rconPassword', rconPassword],
+    ...(relay ? [['nostalgia_relay', relay] satisfies Variable] : []),
     ...FIXED,
     ...hostVariables(settings),
     // Nobody is on as it starts.

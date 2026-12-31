@@ -38,22 +38,26 @@ const OWNER: Entry = {
 }
 
 /** A desk for that game with its owner in slot 0 and a player in slot 1, and what the server was told since. */
-function setUp(mode: Mode) {
+function setUp(mode: Mode, more: Partial<DeskGame<Mode>> = {}) {
   const sent: string[] = []
-  const desk = openDesk('f00d', GAME, {
-    read: () => [OWNER],
-    write: () => {},
-    running: () => true,
-    send: line => void sent.push(line),
-    log: () => {},
-    mode: () => mode,
-    map: () => 'keep',
-    maps: () => ['keep'],
-    changeMap: () => {},
-    bots: () => {},
-    changed: () => {},
-    later: run => run()
-  })
+  const desk = openDesk(
+    'f00d',
+    { ...GAME, ...more },
+    {
+      read: () => [OWNER],
+      write: () => {},
+      running: () => true,
+      send: line => void sent.push(line),
+      log: () => {},
+      mode: () => mode,
+      map: () => 'keep',
+      maps: () => ['keep'],
+      changeMap: () => {},
+      bots: () => {},
+      changed: () => {},
+      later: run => run()
+    }
+  )
   desk.heard(`f00d player 0 0 "${'o'.repeat(22)}" "" "Boss"`)
   desk.heard('f00d player 1 0 "" "" "Bob"')
   const said = (text: string) => {
@@ -79,6 +83,44 @@ test("a player is moved to one of the game's own teams, by its console's word fo
     'each mode has its own'
   )
   assert.throws(() => race.desk.act({ kind: 'team', userid: 2, team: 'T' }))
+})
+
+test('a game whose console moves players and starts votes in its own way has its own lines', () => {
+  const { said } = setUp('siege', {
+    moveLine: (slot, team) => `march ${team} ${slot}`,
+    voteLine: (slot, map) => `ask ${map} ${slot}`
+  })
+  assert.deepEqual(said('oa_team 2 T'), ['march outside 1', 'say "Boss moved Bob to the attackers."'])
+  assert.deepEqual(said('oa_vote keep'), ['ask keep 0'])
+  assert.deepEqual(setUp('siege').said('oa_vote keep'), ['oa_vote 0 keep'])
+})
+
+test('a slot tells who is in it, with their role, until they leave', () => {
+  const { desk } = setUp('siege')
+  assert.deepEqual(desk.at(0), { userid: 1, bot: false, role: 'owner' })
+  assert.equal(desk.at(1)?.role, undefined)
+  assert.equal(desk.at(1)?.userid, 2)
+  desk.heard('f00d leave 1')
+  assert.equal(desk.at(1), undefined)
+})
+
+test('a ban sends away everyone who plays with the same key', () => {
+  const { desk, sent } = setUp('siege')
+  const key = 'b'.repeat(22)
+  for (const [slot, name] of [
+    [2, 'Ann'],
+    [3, 'Ann again'],
+    [4, 'Cat']
+  ] as const) {
+    desk.heard(`f00d player ${slot} 0 "${name === 'Cat' ? 'c'.repeat(22) : key}" "" "${name}"`)
+    desk.heard(`f00d begin ${slot}`)
+  }
+  sent.length = 0
+  desk.act({ kind: 'ban', userid: 3, minutes: 0 })
+  assert.deepEqual(
+    sent.filter(line => line.startsWith('oa_drop')).map(line => line.split(' ')[1]),
+    ['2', '3']
+  )
 })
 
 test("a new match starts by the game's own line, and what it has no way for is refused in its name", () => {

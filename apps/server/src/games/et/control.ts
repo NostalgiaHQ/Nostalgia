@@ -1,12 +1,15 @@
-// Wolfenstein: Enemy Territory's part of a server's controller: its maps, those the host keeps out, and what a page that plays
-// on it is told.
+// Wolfenstein: Enemy Territory's part of a server's controller: its maps, its admins, and what a page that plays on it is
+// told.
+import crypto from 'node:crypto'
 import path from 'node:path'
 import type { ControlHost, GameControl } from '../driver.ts'
 import { deskFile } from '../idtech3/desk-file.ts'
-import { openBans } from './bans.ts'
+import { openDesk } from '../idtech3/desk.ts'
+import { ask } from './bots.ts'
 import { checkData } from './game-folder.ts'
 import { plan } from './launch.ts'
 import { ALL_MAPS } from './maps.ts'
+import { type EtMode, TEAMS } from './modes.ts'
 import { playServer } from './play.ts'
 import type { EtRun } from './run.ts'
 import type { EtSettings } from './settings.ts'
@@ -22,17 +25,35 @@ export function control(host: ControlHost<EtSettings>): GameControl<EtSettings> 
   }
   /** The settings the server runs with: saved ones reach some of it only at its next start. */
   const running = (): EtSettings => run()?.settings ?? host.settings()
-  const bans = openBans({
-    ...deskFile(root),
-    running: () => !!run()?.link,
-    send: line => run()?.link?.send(line),
-    log: message => host.server.log(message),
-    // A server has no notes until its command line is made.
-    clients: () => (run()?.notes as EtRun['notes'] | undefined)?.clients ?? new Map(),
-    changed: () => host.changed()
-  })
+  const desk = openDesk<EtMode>(
+    crypto.randomBytes(16).toString('hex'),
+    {
+      name: 'Enemy Territory',
+      teams: () => TEAMS,
+      newMatch: 'reset_match',
+      // The game's own looks for somebody with that number for a name first.
+      moveLine: (slot, team) => `oa_team ${slot} ${team}`,
+      // The game reads what a vote is on from the command itself.
+      voteLine: (slot, map) => `oa_vote map ${map} ${slot}`
+    },
+    {
+      ...deskFile(root),
+      running: () => !!run()?.link,
+      send: line => run()?.link?.send(line),
+      log: message => host.server.log(message),
+      mode: () => running().mode,
+      map: () => host.server.run?.map ?? running().map,
+      maps: () => ALL_MAPS,
+      changeMap: map => host.server.changeMap(map),
+      bots(what) {
+        const now = run()
+        if (now) for (const line of ask(now, what)) now.link?.send(line)
+      },
+      changed: () => host.changed()
+    }
+  )
   return {
-    plan: settings => plan(settings, root, bans),
+    plan: settings => plan(settings, root, desk),
     maps: () => [...ALL_MAPS],
     checkMap: ({ folder }) => checkData(folder),
     served: () => ({ own: path.join(root, SERVED), pack: null }),
@@ -47,6 +68,6 @@ export function control(host: ControlHost<EtSettings>): GameControl<EtSettings> 
     // The mode is the game type, which the server reads as it starts.
     startup: settings => settings.mode,
     check: () => {},
-    handlers: { admins: () => bans.view(), adminAction: input => bans.act(input) }
+    handlers: { admins: () => desk.view(), adminAction: input => desk.act(input) }
   }
 }
