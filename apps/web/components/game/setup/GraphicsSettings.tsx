@@ -84,7 +84,8 @@ const NONE: ReadonlySet<keyof Graphics> = new Set();
 
 type Props = { setup: PlaySetup; onChange: (setup: PlaySetup) => void };
 
-export function GraphicsSettings({ setup, onChange }: Props) {
+/** `every`: the profile's settings for every game, as the desktop app shows them, so what is one game's says so. */
+export function GraphicsSettings({ mod, every, setup, onChange }: Props & { mod: WebMod; every?: boolean }) {
   // The rows a preset just changed, lit for a moment.
   const [flash, setFlash] = useState(NONE);
   const timer = useRef(0);
@@ -165,6 +166,15 @@ export function GraphicsSettings({ setup, onChange }: Props) {
             onChange={(v) => set("anisotropy", v)}
           />
         </Setting>
+        {(every || GAME_CLIENTS[mod].effects.includes("turbo")) && (
+          <Setting
+            label="Turbo FPS (worse graphics)"
+            hint={`${every ? "In Day of Defeat: " : ""}Many more frames in big views. Walls near you lose their fine texture, and bullets leave no holes in them`}
+            changed={lit("turbo")}
+          >
+            <Switch label="Turbo FPS (worse graphics)" on={g.turbo} onChange={(v) => set("turbo", v)} />
+          </Setting>
+        )}
         <Setting label="Frame rate" hint="Unlimited: less delay, but uneven frames and more heat">
           <Pick
             label="Frame rate"

@@ -207,7 +207,8 @@ Each switch saves at once and applies at the next start. The plugin list is in
   with web play ready. Each listed host sets up WebTransport and rotates its own certificate automatically.
 - The first join downloads the game's files (100 to 150 MB); the browser keeps them for next time.
 - A profile for each player on the computer: name, avatar, spray, crosshair, mouse and graphics presets
-  (Recommended, Performance, Best graphics or your own).
+  (Recommended, Performance, Best graphics or your own). In Day of Defeat, **Turbo FPS** gives many more frames in big
+  views for a plainer picture; it's off unless you turn it on or pick Performance.
 - On the site, the Esc menu's **Copy invite link** gives a link that joins the same server.
 
 ## Nostalgia's game client

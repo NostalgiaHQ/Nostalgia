@@ -180,7 +180,7 @@ export function PlaySetupWindow({
               />
             )}
             {section === "Controls" && <ControlSettings mod={mod} setup={setup} setSetup={setSetup} />}
-            {section === "Display" && <GraphicsSettings setup={setup} onChange={setSetup} />}
+            {section === "Display" && <GraphicsSettings mod={mod} every={every} setup={setup} onChange={setSetup} />}
             {section === "Effects" && <EffectsSettings mod={mod} setup={setup} onChange={setSetup} />}
             {section === "other" && other?.panel}
           </section>

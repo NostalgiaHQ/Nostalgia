@@ -420,7 +420,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
   const stopWatchingMaps = watchMapLoads(engine.em!.FS, (map) => {
     if (playing && !changing) return;
     queueMicrotask(() => {
-      for (const command of mapCommands(map)) engine.Cmd_ExecuteString(command);
+      for (const command of mapCommands(map, mod)) engine.Cmd_ExecuteString(command);
     });
   });
   signal.addEventListener("abort", stopWatchingMaps, { once: true });
@@ -468,7 +468,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
       const map = await ready(abort);
       preparing = undefined;
       progressed("connect", 0.1, "Reconnecting to the server");
-      for (const command of mapCommands(map)) engine.Cmd_ExecuteString(command);
+      for (const command of mapCommands(map, mod)) engine.Cmd_ExecuteString(command);
       engine.Cmd_ExecuteString(`connect ${address}`);
     };
     void reconnect().catch((error: unknown) => {
@@ -585,7 +585,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
         serverPassword: setup.serverPassword,
         hasGameConfig: written.has(`${mod}/config.cfg`),
         // The map's needs win over the player's settings, and are set before the map loads, so it loads as it needs.
-        settings: [...(setup.commands ?? []), ...mapCommands(opts.map)],
+        settings: [...(setup.commands ?? []), ...mapCommands(opts.map, mod)],
       }),
     );
   } catch (error) {

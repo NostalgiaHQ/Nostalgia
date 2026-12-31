@@ -35,6 +35,8 @@ export const Graphics = z.object({
   bodies: oneOf(BODIES),
   /** cl_minmodels: every player in their team's stock model. Settings kept before it had this read it as on. */
   minModels: z.boolean().catch(true),
+  /** Turbo FPS: Day of Defeat's worlds drawn from vertex buffers. Settings kept before it had this read it as off. */
+  turbo: z.boolean().catch(false),
   /** The userinfo _blood (bloodCommand). Settings kept before it had this read it as the server's choice. */
   blood: z.enum(BLOOD).catch("server"),
 });
@@ -58,6 +60,7 @@ export const PROFILES = {
     decals: 50,
     bodies: 10,
     minModels: false,
+    turbo: false,
     blood: "server",
   },
   /** The smoothest crowded fights: 720p, and every effect that grows with the fight off. */
@@ -73,6 +76,7 @@ export const PROFILES = {
     decals: 50,
     bodies: 10,
     minModels: true,
+    turbo: true,
     blood: "server",
   },
   best: {
@@ -90,6 +94,7 @@ export const PROFILES = {
     decals: 4096,
     bodies: 600,
     minModels: false,
+    turbo: false,
     blood: "server",
   },
 } as const satisfies Record<string, Graphics>;
@@ -110,6 +115,7 @@ export const CUSTOM_START: Graphics = {
   decals: 300,
   bodies: 600,
   minModels: true,
+  turbo: false,
   blood: "server",
 };
 
@@ -170,6 +176,11 @@ export function graphicsCommands(g: Graphics, mod: WebMod = "cstrike"): string[]
 function effectCommands(effect: Effect, g: Graphics, mod: WebMod): string[] {
   const dod = mod === "dod";
   switch (effect) {
+    // The world from vertex buffers, in a tenth of the draws: two to three times the frames in Day of Defeat's big
+    // views. The renderer then leaves out the fine texture on what is close, and bullet holes (docs/game-client.md,
+    // Frame rate). Counter-Strike's heavy maps turn it on themselves (mapSettings.ts).
+    case "turbo":
+      return [`gl_vbo ${flag(g.turbo)}`];
     // cs16-client traces the ground under every player, every frame, for their shadow.
     case "shadows":
       return [`cl_shadows ${flag(g.shadows)}`];

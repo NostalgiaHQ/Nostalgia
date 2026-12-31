@@ -2,9 +2,9 @@
 // something to it. By the game's folder; the settings window, the join's commands and the game screen all ask here.
 import type { WebMod } from "@nostalgia/protocol";
 
-/** The effects settings (setup/graphics) a client may have, beside the ones the engine draws itself. */
+/** cs16-client's effects settings (setup/graphics), beside the ones the engine draws itself. */
 export const EFFECTS = ["shadows", "impacts", "smoke", "weather", "bodies", "minModels", "blood"] as const;
-export type Effect = (typeof EFFECTS)[number];
+export type Effect = (typeof EFFECTS)[number] | "turbo";
 
 export type GameClient = {
   /** Our screens over the game: Counter-Strike's match (match/attach), Half-Life's suit (halflife/attach) or Day of
@@ -50,7 +50,7 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     radar: true,
     flags: true,
     leftHand: false,
-    effects: ["impacts", "weather", "bodies"],
+    effects: ["turbo", "impacts", "weather", "bodies"],
     roulette: false,
   },
 };

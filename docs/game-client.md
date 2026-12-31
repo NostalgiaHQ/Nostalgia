@@ -93,7 +93,7 @@ in the player profile, read back with Zod part by part.
   Anyone using this browser can play as any profile.
 - **Presets:** Recommended, where a new profile starts (Performance's effects off at 1080p, anti-aliased, 16× texture filtering, every
   player in their own model), Performance (720p, no anti-aliasing or texture filtering, every effect that grows with a
-  fight off) and Best graphics (native resolution, every effect on, anti-aliasing on: see Frame rate). Changing any
+  fight off, Day of Defeat's Turbo FPS on) and Best graphics (native resolution, every effect on, anti-aliasing on: see Frame rate). Changing any
   setting makes the settings Custom, which is kept for the next time Custom is picked. A new profile also starts at
   the brightest brightness with an unlimited frame rate, which the presets leave alone.
 - **Resolution:** set by answering the engine's `emscripten_get_device_pixel_ratio` import (`engine/display.ts`),
@@ -109,6 +109,8 @@ in the player profile, read back with Zod part by part.
   `cl_numshotrubble` (up to five pieces of rubble from a bullet's mark), `cl_corpsestay` and `cl_particlefx`, where 1
   leaves out the rain, the snow and the smoke a map sends up. We never set that one to 0: it takes the smoke of blasts too,
   and a player would see through it. `cl_fog` stays as the server's players have it, for the same reason.
+- **Turbo FPS** (Display, Day of Defeat alone): the engine's `gl_vbo`, off unless the player picks it or the Performance
+  preset. It costs some of the picture: see [Frame rate](#frame-rate), Day of Defeat's maps.
 - **What a mode needs** (`match/modeSettings.ts`): once the client sees the server's mode, it overrides the player's
   settings that would break it. Zombie Plague turns on `r_dynamic`, which its flares and flashlights light the dark
   maps with, and both Zombie Plague and War3FT turn off `cl_minmodels`: it would draw zombies as plain terrorists,
@@ -857,6 +859,28 @@ What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl
   cs_italy and de_inferno keep their bullet holes, as they stay above 120 without it. gg_adrenalin's two columns are the same view,
   since GunGame picks its own spawns. No fight was measured. Check that a spot can be reached:
   rooftops outside a player's reach made de_inferno look twice as heavy as it is.
+- **Day of Defeat's maps** (2026-12-31, Chrome on Apple M1, 1280 × 800 on a Retina screen, Recommended, Unlimited, two
+  samples per setting). The same worst and typical views, without bots; the setting is the player's here (Turbo FPS), not
+  the map's.
+
+  | Map | Worst view, off → on (FPS) | Typical view, off → on (FPS) |
+  |---|---|---|
+  | dod_anzio | 48–61 → 166–167 | 73–80 → 116 |
+  | dod_caen | 44–60 → 164–165 | 71–92 → 166–168 |
+  | dod_charlie | 51–57 → 161–167 | 67–91 → 167–169 |
+  | dod_chemille | 45–58 → 166–167 | 57–88 → 168 |
+  | dod_donner | 47–67 → 163–165 | 107–116 → 168 |
+  | dod_escape | 48 → 149–161 | 63–80 → 167–169 |
+  | dod_jagd | 50–68 → 163–165 | 115–140 → 168 |
+  | dod_sturm | 63–77 → 158–161 | 128–135 → 166–168 |
+  | dod_avalanche | 127–140 → 166–167 | 131–142 → 168–169 |
+
+  These maps have a fine texture over their walls and ground (`r_detailtextures`), which the renderer leaves out with
+  `gl_vbo 1`, beside the bullet holes; fog, water, trees and what is further away look the same. `gl_vbo_detail` is no way
+  round it: 1 draws the walls far too dark and halves the gain, and 2 crashes the page. So the player chooses.
+  The other 13 weren't timed. Ten of them were counted in software: their worst views take 2,258 to 3,190 draws a frame,
+  like the slow maps above (dod_sturm's 2,382) and not like dod_avalanche (1,700). The three with snow (dod_kalt,
+  dod_northbound, dod_zalec) were neither timed nor counted.
 - **Developer mode stays on** (`-dev 1`): the loading screen waits for lines only that mode prints
   (`client connected at`, `SKY:`), at every map change too. `scr_drawversion 0` hides the build printed in the
   bottom corner on focus and restore.

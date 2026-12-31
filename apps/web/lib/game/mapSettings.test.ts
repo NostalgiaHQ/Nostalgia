@@ -13,16 +13,20 @@ describe("what a map needs from the engine's settings", () => {
     "ffa_mongs",
     "gg_adrenalin",
   ])("draws %s from vertex buffers", (map) => {
-    expect(mapCommands(map)).toEqual(["gl_vbo 1"]);
+    expect(mapCommands(map, "cstrike")).toEqual(["gl_vbo 1"]);
   });
 
   it("turns them back off for any other map, so the one before doesn't carry over", () => {
-    expect(mapCommands("de_dust2")).toEqual(["gl_vbo 0"]);
-    expect(mapCommands("cs_office")).toEqual(["gl_vbo 0"]);
+    expect(mapCommands("de_dust2", "cstrike")).toEqual(["gl_vbo 0"]);
+    expect(mapCommands("cs_office", "cstrike")).toEqual(["gl_vbo 0"]);
+  });
+
+  it("leaves Day of Defeat's maps to the player's Turbo FPS switch", () => {
+    expect(mapCommands("dod_anzio", "dod")).toEqual([]);
   });
 
   it("knows a map whatever the case of its name", () => {
-    expect(mapCommands("De_Dust2_Extra")).toEqual(["gl_vbo 1"]);
+    expect(mapCommands("De_Dust2_Extra", "cstrike")).toEqual(["gl_vbo 1"]);
   });
 
   it("lists each map once, in lower case, as the names are looked up", () => {
