@@ -691,6 +691,9 @@ its own (`state.ts`): the flags, who takes them, the round, the classes.
 - **Weapons in death messages** have numbers of their own from 32 up (`weapons.ts`).
 - **The menus** of sides and classes open when the server asks (`VGUIMenu`), which also says which classes are full. X, V and
   B open the three menus of calls.
+- **The modes** differ by what their plugins say (`NosStatus` slots 162 and 163). A kill limit puts "first to N" where the
+  flags stand. Realism leaves out the crosshair and the small map (`design/day-of-defeat-realism.html`, B), and who one
+  watches, since the server keeps the fallen in the dark.
 - **Without a server:** `/dev/front?moment=…` in development shows each moment of a match, at dusk or on snow.
 
 ### Quake III Arena's HUD

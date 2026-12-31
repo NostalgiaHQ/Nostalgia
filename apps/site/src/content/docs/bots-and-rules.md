@@ -27,7 +27,7 @@ Half-Life's bots join the smaller team, and a new skill applies to bots that joi
 classic maps. On the seven from the anniversary update they learn their way from the people who play.
 
 Day of Defeat's bots take flags, keep to the server's class limits and know all 22 maps the game comes with. They join
-the smaller side.
+the smaller side, and play all four modes.
 
 ## Game rules
 
