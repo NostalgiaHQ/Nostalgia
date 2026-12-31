@@ -12,10 +12,10 @@ describe("a player's name", () => {
     ['a"; quit; "b', "a quit b"],
     ["back\\slash %s", "backslash s"],
     ["^1Red^7Dot", "^1Red^7Dot"],
-    ["Žaibas", "aibas"],
+    ["Žaibas", "Zaibas"],
     ["x".repeat(40), "x".repeat(20)],
   ])("%j is %j in the game", (typed, name) => expect(gameName(typed)).toBe(name));
-  it.each(["", "   ", '";\\', "^1^2", "Ž"])("%j leaves no name", (typed) => expect(gameName(typed)).toBeNull());
+  it.each(["", "   ", '";\\', "^1^2", "Я"])("%j leaves no name", (typed) => expect(gameName(typed)).toBeNull());
 });
 
 describe("the setup kept in the browser", () => {

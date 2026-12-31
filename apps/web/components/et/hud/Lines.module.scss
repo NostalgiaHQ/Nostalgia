@@ -1,0 +1,223 @@
+// Lines that come and go lie on a shade that runs in from an edge of the picture, so that they are readable on snow.
+@use "../brass" as *;
+
+@mixin lines {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include edged("far");
+}
+
+@mixin line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 27px;
+  white-space: nowrap;
+}
+
+/* ---- Who died by what ---- */
+
+.kills {
+  @include lines;
+
+  justify-items: end;
+
+  > li {
+    @include line;
+
+    padding-inline: 60px var(--edge);
+
+    @include strip("end");
+  }
+
+  em {
+    color: var(--low);
+    font-size: 15px;
+    font-style: normal;
+  }
+}
+
+.with {
+  opacity: 0.9;
+}
+
+/* ---- News ---- */
+
+.news {
+  @include lines;
+
+  justify-items: start;
+  inline-size: max-content;
+  max-inline-size: 420px;
+  font-size: 16px;
+
+  > li {
+    @include line;
+
+    padding-inline: var(--edge) 60px;
+    white-space: normal;
+
+    @include strip("start");
+  }
+
+  [data-big] {
+    font-size: 17px;
+    font-weight: 600;
+
+    > svg {
+      color: var(--accent);
+    }
+  }
+}
+
+/* ---- What is said ---- */
+
+.talk {
+  @include lines;
+
+  justify-items: start;
+  // It ends before what is under the crosshair: the XP one wins.
+  max-inline-size: min(560px, var(--wide) / 2 - 110px);
+
+  @include edged("far");
+}
+
+// Long lines take two or three: then the older ones go out at the top.
+.log {
+  @include lines;
+
+  grid-auto-rows: max-content;
+  align-content: end;
+  justify-items: start;
+  max-block-size: var(--chat);
+  overflow: hidden;
+
+  > li {
+    min-block-size: 27px;
+    padding: 2.5px 60px 2.5px var(--edge);
+    line-height: 22px;
+    overflow-wrap: anywhere;
+
+    @include strip("start");
+
+    > :not(:last-child) {
+      margin-inline-end: 7px;
+    }
+
+    > svg {
+      display: inline-block;
+      vertical-align: -3px;
+    }
+  }
+
+  small {
+    color: var(--soft);
+    font-size: 14px;
+  }
+}
+
+/* ---- The line one types ---- */
+
+.say {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  inline-size: 470px;
+  margin-block-start: 2px;
+  padding: 5px 14px 7px var(--edge);
+  background: linear-gradient(90deg, rgb(var(--deep) / 82%) 82%, rgb(var(--deep) / 40%));
+
+  > b {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  > input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 3px 0;
+    border: 0;
+    border-block-end: 1.5px solid var(--accent);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+
+    // It keeps the focus as long as it is there: its amber line and its caret show it.
+    &:focus {
+      outline: none;
+    }
+  }
+
+  > small {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 6px;
+    color: var(--soft);
+    font-size: 14px;
+
+    > span {
+      margin-inline-end: 8px;
+    }
+  }
+}
+
+.emotes {
+  padding-inline-start: var(--edge);
+}
+
+/* ---- A question ---- */
+
+.ask {
+  inline-size: max-content;
+  padding: 6px 90px 8px var(--edge);
+  background: linear-gradient(90deg, rgb(var(--deep) / 78%) 82%, transparent);
+
+  > p {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    block-size: 29px;
+    margin: 0;
+    white-space: pre;
+  }
+
+  &[data-news] {
+    padding-block: 2px;
+  }
+
+  b {
+    font-weight: 600;
+
+    @include sides;
+  }
+
+  em {
+    font-style: normal;
+
+    > b {
+      @include figures;
+    }
+  }
+}
+
+.answers {
+  > em,
+  > span {
+    margin-inline-end: 12px;
+  }
+
+  > [data-said] {
+    color: var(--accent);
+  }
+
+  > i {
+    font-family: var(--figures);
+    font-style: normal;
+  }
+}

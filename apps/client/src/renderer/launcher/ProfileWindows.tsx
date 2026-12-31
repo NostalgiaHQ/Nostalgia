@@ -1,19 +1,19 @@
 // The windows over the launcher that change a profile: its settings (the play page's setup window, with Done, and a part
-// for Quake III Arena), and the editor for its name, avatar and password. A new profile opens in its settings as soon as
+// for each game with settings of its own), and the editor for its name, avatar and password. A new profile opens in its settings as soon as
 // it's made (profileSettings.ts).
 import { type ReactNode, useState } from "react";
 import { PlaySetupWindow } from "@/components/game/setup/PlaySetupWindow";
 import { ProfileEditor } from "@/components/game/setup/ProfileEditor";
-import { SetupRows } from "@/components/quake3/SetupRows";
+import { SetupRows as EtRows } from "@/components/et/SetupRows";
+import { SetupRows as Quake3Rows } from "@/components/quake3/SetupRows";
 import type { ProfileBook } from "@/lib/game/setup/profileBook";
 import { draftPassword, editDraft, newDraft, type ProfileDraft } from "@/lib/game/setup/profileDraft";
 import { nameTaken, type PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem } from "@/lib/game/setup/setup";
 import { GAMES } from "../../../../site/src/lib/servers";
 import { PICTURES } from "../pictures";
-import { forgetQuake3 } from "../quake3/settings";
 import css from "./Launcher.module.scss";
-import { keepSettings, makeProfile, openSettings, type Settings } from "./profileSettings";
+import { forgetOwn, keepSettings, makeProfile, openSettings, type Settings } from "./profileSettings";
 
 /** The content the spray picker reads Half-Life's logos from (src/main/host.ts LOCAL_CONTENT). */
 const LOCAL_CONTENT = "content/local/";
@@ -85,7 +85,7 @@ export function useProfileWindows({ book, local, profiles, onChanged, picked, on
     const id = editing?.id;
     if (id === undefined) return;
     book.remove(id);
-    forgetQuake3(local, id);
+    forgetOwn(local, id);
     setEditing(undefined);
     if (settings?.id === id) setSettings(undefined);
     onChanged();
@@ -118,19 +118,34 @@ export function useProfileWindows({ book, local, profiles, onChanged, picked, on
             onEdit={() => openEditor(settings.id)}
             onPlay={saveSettings}
             onCancel={() => setSettings(undefined)}
-            other={{
+            others={{
               own: "CS 1.6, Half-Life and Day of Defeat",
-              name: GAMES.quake3.name,
-              section: "Game settings",
-              panel: (
-                <div className={css.quake3}>
-                  <SetupRows
-                    setup={settings.quake3}
-                    box={box}
-                    onChange={(quake3) => setSettings((s) => s && { ...s, quake3 })}
-                  />
-                </div>
-              ),
+              games: [
+                {
+                  place: "game:quake3",
+                  name: GAMES.quake3.name,
+                  section: "Game settings",
+                  panel: (
+                    <div className={css.own}>
+                      <Quake3Rows
+                        setup={settings.quake3}
+                        box={box}
+                        onChange={(quake3) => setSettings((s) => s && { ...s, quake3 })}
+                      />
+                    </div>
+                  ),
+                },
+                {
+                  place: "game:et",
+                  name: GAMES.et.name,
+                  section: "Game settings",
+                  panel: (
+                    <div className={css.own}>
+                      <EtRows setup={settings.et} box={box} onChange={(et) => setSettings((s) => s && { ...s, et })} />
+                    </div>
+                  ),
+                },
+              ],
             }}
           />
         )}

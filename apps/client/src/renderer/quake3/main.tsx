@@ -12,8 +12,9 @@ import { hostConnection } from "@/lib/game/transport/webTransport";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
 import { listPacks, loadPacks, openPackStore } from "@/lib/shared/packs";
+import { loadServer } from "@/lib/quake3/server";
 import { openSession } from "@/lib/quake3/session";
-import { hostGet, loadPlace } from "../../../../browser-client/src/quake3/join";
+import { hostGet, loadPlace } from "../../../../browser-client/src/direct/join";
 import { quake3 } from "../../../../server/src/games/quake3/game.ts";
 import { ID_LICENCE } from "../../../../server/src/games/quake3/licence.ts";
 import { inviteLink, passLink, type Quake3Ticket, readTicket } from "../join";
@@ -36,7 +37,7 @@ async function show({ address, base, fingerprints, profile, locked, server: list
   const place = { address, base, fingerprints, port: Number(address.split(":")[1]) };
   const host = hostConnection(place);
   window.addEventListener("pagehide", () => host.close());
-  const load = await loadPlace(host.get, place);
+  const load = await loadPlace(loadServer, host.get, place);
   if (load.kind === "offline") return root.render(<Quake3Offline message={load.message} exit={EXIT} />);
   const { server } = load;
   const mode = quake3.modes.find(({ id }) => id === server.mode);
@@ -72,7 +73,7 @@ async function show({ address, base, fingerprints, profile, locked, server: list
         })
       }
       look={async () => {
-        const now = await loadPlace(host.get, place);
+        const now = await loadPlace(loadServer, host.get, place);
         return now.kind === "ready" ? { map: now.server.map, players: now.server.players } : null;
       }}
       invite={inviteLink({ game: "quake3", address })}

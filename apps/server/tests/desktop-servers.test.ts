@@ -12,11 +12,11 @@ import { createTarget, Superseded } from '../src/renderer/server-target.ts'
 
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-desktop-'))
 
-test('Counter-Strike reads the folder its host chose, and Quake one of the app’s own', () => {
+test('Counter-Strike reads the folder its host chose, and the games any host can download one of the app’s own', () => {
   const data = temp()
   const folders = createGameFolders(data)
   assert.equal(folders.of('cs16'), '')
-  assert.equal(folders.of('quake3'), path.join(data, 'quake3'))
+  for (const game of ['quake3', 'et'] as const) assert.equal(folders.of(game), path.join(data, game))
   folders.keep('cs16', '/games/hl')
   assert.equal(folders.of('cs16'), '/games/hl')
   assert.equal(createGameFolders(data, os.tmpdir()).of('cs16'), '/games/hl', 'also at the next start')
@@ -70,7 +70,7 @@ test('the window opens on the server it showed last, or the first once that is g
 test("no game's folder holds another's, unless its files come with that one's", () => {
   assert.equal(volumeFolder('/data', 'cs16'), path.join('/data', 'game'))
   assert.equal(volumeFolder('/data', 'hldm'), path.join('/data', 'game'))
-  assert.equal(volumeFolder('/data', 'dod'), path.join('/data', 'dod'))
+  for (const game of ['dod', 'et'] as const) assert.equal(volumeFolder('/data', game), path.join('/data', game))
   const owners = GAME_IDS.filter(game => filesOf(game) === game)
   const folders = owners.map(game => volumeFolder('/data', game) + path.sep)
   for (const folder of folders) assert.equal(folders.filter(other => other.startsWith(folder)).length, 1, folder)

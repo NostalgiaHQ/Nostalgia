@@ -6,6 +6,7 @@ import { download, downloading } from '../downloads.ts'
 import type { Bots, Rules } from '../../games/cs16/settings.ts'
 import type { BotSettings } from '../../games/bots.ts'
 import type { DodRules } from '../../games/dod/settings.ts'
+import type { EtRules } from '../../games/et/settings.ts'
 import type { HldmRules } from '../../games/hldm/settings.ts'
 import type { Limits, PlayerFiles } from '../../games/quake3/settings.ts'
 import type { CommonSettings, Settings } from '../../shared/types.ts'
@@ -14,10 +15,11 @@ import { notify } from '../notify.ts'
 import { savingNote } from '../settings-view.ts'
 import { onSelect } from '../nav.ts'
 import { type AppData, apply, current } from '../store.ts'
-import { accessNote, accessOf, isActive, isBusy, networkOf, passwordNote } from '../view.ts'
+import { accessNote, accessOf, internetLabel, isActive, isBusy, networkOf, passwordNote } from '../view.ts'
 import * as game from './game.ts'
 import * as botRows from './bots.ts'
 import * as dodRuleRows from './dod-rules.ts'
+import * as etRuleRows from './et-rules.ts'
 import * as hldmRuleRows from './hldm-rules.ts'
 import * as joinPassword from './join-password.ts'
 import * as limitRows from './limits.ts'
@@ -47,7 +49,7 @@ const edited = new Map<string, number>()
 /** Counter-Strike's Rules and Bots sections' values: saved ones, or the host's unsaved changes once edited. */
 let rules: Rules
 let bots: Bots
-/** Quake III Arena's or Half-Life Deathmatch's bots, likewise: only Counter-Strike's have a team. */
+/** The other games' bots, likewise: only Counter-Strike's have a team. */
 let plainBots: BotSettings
 /** Quake III Arena's Rules section's values, kept the same way. */
 let limits: Limits
@@ -57,6 +59,8 @@ let playerFiles: PlayerFiles
 let hldmRules: HldmRules
 /** Day of Defeat's Rules section's values, kept the same way. */
 let dodRules: DodRules
+/** Enemy Territory's Rules section's values, kept the same way. */
+let etRules: EtRules
 
 function showError(message = ''): void {
   const box = $('#error')
@@ -90,6 +94,10 @@ function fill(keep = false): void {
   set('joinPassword', () => {
     input('joinPassword').value = settings.joinPassword
   })
+  const internet = $('#access option[value="internet"]')
+  const label = internetLabel(gameOf(settings))
+  // Written only when it is another: the list may be open.
+  if (internet.textContent !== label) internet.textContent = label
   set('lan', () => {
     choice('access').value = accessOf(settings)
   })
@@ -124,6 +132,14 @@ function fill(keep = false): void {
     case 'dod':
       set('rules', () => {
         dodRules = settings.rules
+      })
+      set('bots', () => {
+        plainBots = settings.bots
+      })
+      break
+    case 'et':
+      set('rules', () => {
+        etRules = settings.rules
       })
       set('bots', () => {
         plainBots = settings.bots
@@ -166,6 +182,9 @@ function drawGame(data: AppData): void {
   } else if (data.game === 'dod') {
     dodRuleRows.render(data, dodRules)
     botRows.render(data, { bots: plainBots, slots: slots() }, false)
+  } else if (data.game === 'et') {
+    etRuleRows.render(data, etRules)
+    botRows.render(data, { bots: plainBots, slots: slots() }, false)
   } else {
     limitRows.render(data, limits)
     playerFilesChoice.render(data, playerFiles)
@@ -205,6 +224,14 @@ function changeDodRules({ classes, ...patch }: dodRuleRows.DodChange): void {
   drawGame(current())
 }
 
+/** Takes a change from Enemy Territory's Rules section into the draft. */
+function changeEtRules({ weapons, ...patch }: etRuleRows.EtChange): void {
+  edits++
+  etRules = { ...etRules, ...patch, weapons: { ...etRules.weapons, ...weapons } }
+  edited.set('rules', edits)
+  drawGame(current())
+}
+
 /** The settings as the form has them: the common ones, and those of the server's game. */
 function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'game'>>): Settings {
   switch (saved.game) {
@@ -216,6 +243,8 @@ function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'gam
       return { ...saved, ...common, rules: hldmRules, bots: plainBots }
     case 'dod':
       return { ...saved, ...common, rules: dodRules, bots: plainBots }
+    case 'et':
+      return { ...saved, ...common, rules: etRules, bots: plainBots }
   }
 }
 
@@ -259,6 +288,7 @@ export function init(): void {
   limitRows.init(changeLimits)
   hldmRuleRows.init(changeHldmRules)
   dodRuleRows.init(changeDodRules)
+  etRuleRows.init(changeEtRules)
   playerFilesChoice.init(changePlayerFiles)
   joinPassword.init()
   fill()

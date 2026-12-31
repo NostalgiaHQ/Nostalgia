@@ -37,6 +37,10 @@
   &[data-card="dod"] {
     --game: var(--dod);
   }
+
+  &[data-card="et"] {
+    --game: var(--et);
+  }
 }
 
 .top {

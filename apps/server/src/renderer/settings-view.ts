@@ -1,6 +1,7 @@
 // Pure view logic for the Rules and Bots sections, kept free of the DOM so it is unit tested
 // (tests/renderer.test.ts).
-import { type Applies, setByMode } from '../games/cs16/options.ts'
+import { setByMode } from '../games/cs16/options.ts'
+import type { Applies } from '../games/game.ts'
 import type { Rules } from '../games/cs16/settings.ts'
 import { botCount, fillLimit } from '../games/bots.ts'
 import type { BotSettings } from '../games/bots.ts'

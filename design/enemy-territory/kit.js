@@ -371,6 +371,7 @@ window.MATCH = {
   },
   left: 1303, // seconds: 21:43
   wave: { allies: 12, axis: 19 }, // seconds to the next reinforcements
+  warmup: 25, // seconds until the match starts, before it
   job: "Blow up the Old City wall: put dynamite at it, then arm it with the pliers.",
   jobShort: "Blow up the Old City wall",
   needs: [
@@ -388,11 +389,11 @@ window.MATCH = {
     { id: "pump2", sign: "pump", name: "Oasis water pump", does: "Build it", state: "side", status: "Not built", owner: null, at: [46, 42], who: "engineer", with: ["pliers"] },
     { id: "post", sign: "post", name: "Command post", does: "Blow it up, then build ours", state: "side", status: "Held by the Axis", owner: "axis", at: [115, 35], who: "engineer", with: ["satchel", "dynamite"] },
   ],
-  // Where you can come back. The Axis' own are for the map only.
+  // Where you can come back. men: how many others of the side would come back there. The Axis' own are for the map only.
   spawns: [
-    { id: "camp", name: "Allied camp", team: "allies", at: [17, 91], men: 1, metres: 92 },
-    { id: "city", name: "Old City", team: "allies", at: [66, 66], men: 3, metres: 47, best: true },
-    { id: "garrison", name: "Garrison", team: "axis", at: [222, 74], men: 5 },
+    { id: "camp", name: "Allied camp", team: "allies", at: [17, 91], men: 2, metres: 92 },
+    { id: "city", name: "Old City", team: "allies", at: [66, 66], men: 5, metres: 47, best: true },
+    { id: "garrison", name: "Garrison", team: "axis", at: [222, 74], men: 8 },
   ],
   fireteam: {
     name: "Able",
@@ -415,7 +416,7 @@ window.MATCH = {
     man("Brandt", "axis", "soldier", 2, [137, 71], nums(66, 12, 5, 27), nums(108, 23, 11, 27), { seen: true }),
     man("Weber", "axis", "fieldops", 2, [139, 86], nums(55, 9, 6, 33), nums(89, 17, 12, 33), { seen: true }),
     man("Vogel", "axis", "engineer", 1, [150, 60], nums(41, 5, 7, 41), nums(72, 9, 14, 41)),
-    man("Kruse", "axis", "covertops", 1, [165, 80], nums(36, 4, 5, 38), nums(66, 8, 10, 38)),
+    man("Kruse", "axis", "covertops", 1, [173, 82], nums(36, 4, 5, 38), nums(66, 8, 10, 38)),
     man("Lang", "axis", "soldier", 1, [184, 46], nums(28, 6, 6, 57), nums(52, 11, 13, 57)),
     man("Huber", "axis", "engineer", 1, [186, 100], nums(24, 3, 4, 44), nums(49, 6, 9, 44)),
     man("Seidel", "axis", "covertops", 0, [142, 104], nums(15, 3, 5, 71), nums(33, 7, 11, 71)),
@@ -452,18 +453,18 @@ window.MATCH = {
   ],
   weaponLimits: { mortar: [1, 1], mg: [0, 2] }, // taken, allowed. Classes have theirs in men and limit
   weaponNotes: { thompson: "30 rounds, close and middle range", garand: "8 rounds, and grenades from the muzzle" },
-  // Voice menu: V, then the group's key, then the call's. Requests has all of the game's, the others too.
+  // Voice menu: V, then the group's key, then the call's. The groups have all of the game's calls; more: those behind a second G.
   voice: [
     { key: "S", name: "Statements", to: "Your side", calls: [["P", "Path cleared"], ["W", "The enemy is weak"], ["C", "All clear"], ["I", "Incoming"], ["F", "Fire in the hole"], ["D", "I am defending"], ["A", "I am attacking"], ["T", "Taking fire"], ["M", "Mines cleared"], ["E", "Enemy in disguise"]] },
     { key: "R", name: "Requests", to: "Your side", open: true, calls: [["M", "Medic", "medic"], ["A", "Ammo", "ammo"], ["B", "Backup", "team"], ["E", "Engineer", "engineer"], ["C", "Cover me", "soldier"], ["H", "Hold fire", "lost"], ["W", "Where to", "flag"], ["O", "Covert Ops", "covertops"]] },
     { key: "C", name: "Commands", to: "Your side", calls: [["F", "Follow me"], ["G", "Let's go"], ["M", "Move"], ["C", "Clear the path"], ["O", "Defend our objective"], ["D", "Defuse the dynamite"], ["N", "Clear the mines"], ["R", "Reinforce the attack"], ["E", "Reinforce the defence"]] },
     { key: "T", name: "Talk", to: "Your side", calls: [["Y", "Yes"], ["N", "No"], ["T", "Thanks"], ["W", "You are welcome"], ["S", "Sorry"], ["O", "Oops"]] },
-    { key: "G", name: "To all", to: "Both sides", calls: [["Y", "Yes"], ["N", "No"], ["H", "Hi"], ["B", "Bye"], ["S", "Great shot"], ["C", "Cheer"], ["G", "Good game"]] },
+    { key: "G", name: "To all", to: "Both sides", calls: [["Y", "Yes"], ["N", "No"], ["W", "The enemy is weak"], ["H", "Hi"], ["B", "Bye"], ["S", "Great shot"], ["C", "Cheer"]], more: [["T", "Thanks"], ["W", "You are welcome"], ["O", "Oops"], ["S", "Sorry"], ["H", "Hold your fire"], ["G", "Good game"]] },
     { key: "F", name: "My class", to: "Your side", calls: [["F", "I am an engineer"]] },
     { key: "O", name: "Objectives", to: "Your side", calls: [["A", "On it"], ["D", "Can't do it"], ["C", "Done"], ["P", "Destroy the main objective"], ["S", "Destroy the second objective"], ["X", "Destroy what they built"], ["M", "I am building"], ["R", "Repair the vehicle"], ["V", "Stop the vehicle"], ["E", "Escort the vehicle"]] },
   ],
   end: {
-    winner: "allies", title: "The Allies win", played: 1040, next: "Gold Rush", nextIn: 38, ready: [5, 8],
+    winner: "allies", title: "The Allies win", said: "The Allies blew up the South gun.", played: 1040, next: "Gold Rush", nextIn: 38, ready: [5, 8],
     you: { kills: 11, deaths: 9, xp: 74, skill: "Engineering", from: 1, to: 3, did: ["Old City wall blown up", "1 gun blown up"] },
     awards: [
       { sign: "medal", name: "Most experience", who: "Kowalski", value: "112", team: "allies" },

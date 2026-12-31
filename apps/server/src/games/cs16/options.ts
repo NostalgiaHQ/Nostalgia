@@ -1,6 +1,6 @@
 // Counter-Strike 1.6's rules and bots: defaults, the values each one may take and when a change reaches a running server. Shared by
 // the main process, which checks and applies them, and the renderer, which draws their controls.
-import type { TeamInfo } from '../game.ts'
+import type { Applies, TeamInfo } from '../game.ts'
 import { defaultBots as commonBots } from '../bots.ts'
 import type { Bots, Rules } from './settings.ts'
 
@@ -11,10 +11,10 @@ export const TEAMS: readonly TeamInfo[] = [
   { id: 'SPEC', name: 'Spectators' }
 ]
 
-/** When a change saved while the server runs takes effect. */
-export type Applies = 'now' | 'next round' | 'next map' | 'new players' | 'new bots'
+/** When a change takes effect here. A map is one match, so none waits for the next. */
+type Cs16Applies = Exclude<Applies, 'next match'>
 
-export const ruleApplies: Record<keyof Rules, Applies> = {
+export const ruleApplies: Record<keyof Rules, Cs16Applies> = {
   friendlyFire: 'now',
   shield: 'now',
   bombTimer: 'now',
@@ -92,7 +92,7 @@ export function formatMinutes(minutes: number): string {
 
 export const formatMoney = (amount: number): string => '$' + amount.toLocaleString('en-US')
 
-export const botApplies: Record<keyof Bots, Applies> = {
+export const botApplies: Record<keyof Bots, Cs16Applies> = {
   enabled: 'now',
   fill: 'now',
   skill: 'now',

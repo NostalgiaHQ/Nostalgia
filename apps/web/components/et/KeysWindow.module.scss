@@ -1,0 +1,37 @@
+// The list of the keys (KeysWindow.tsx).
+.groups {
+  columns: 2 330px;
+  column-gap: 28px;
+}
+
+.group {
+  break-inside: avoid;
+  padding-block-end: 14px;
+
+  dl {
+    display: grid;
+    gap: 5px;
+    padding-block-start: 6px;
+  }
+
+  div {
+    display: grid;
+    grid-template-columns: 132px 1fr;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  kbd {
+    display: inline-block;
+    min-inline-size: 11px;
+    text-align: center;
+    color: var(--text);
+  }
+}

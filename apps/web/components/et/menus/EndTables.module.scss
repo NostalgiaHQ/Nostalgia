@@ -1,0 +1,62 @@
+@use "parts" as *;
+
+.tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--soft) transparent;
+
+  > * {
+    min-inline-size: 0;
+  }
+}
+
+.table {
+  --tall: 34px;
+
+  @include room("low") {
+    --tall: 25px;
+  }
+
+  tbody tr {
+    position: relative;
+
+    &:hover td {
+      background: color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+
+    &[data-you]:hover td {
+      background: color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+
+    // Whose numbers show, if they are not one's own.
+    &[data-looked]:not([data-you]) td {
+      background: color-mix(in srgb, var(--ink) 14%, transparent);
+    }
+
+    &:has(button:focus-visible) {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+  }
+}
+
+button.line {
+  @include bare-button;
+
+  display: flex;
+  inline-size: 100%;
+
+  &:focus-visible {
+    outline: none; // the line has it
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+}

@@ -4,8 +4,8 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { createInterface } from 'node:readline'
 import type { LogLevel, Progress } from '../../shared/types.ts'
-import { readLines } from '../../main/console.ts'
 import type { Mod } from './query.ts'
 
 type Log = (message: string, level?: LogLevel) => void
@@ -77,12 +77,14 @@ function run(
     const stop = () => child.kill()
     signal.addEventListener('abort', stop, { once: true })
     child.stdin.end()
-    readLines(child, text => {
+    const read = (text: string) => {
       const line = text.trim()
       const value = steamProgress(line)
       if (value) progress(value)
       else if (verdictLine.test(line)) log('Steam: ' + line, line.startsWith('Success') ? 'success' : 'error')
-    })
+    }
+    // A carriage return ends a line here too, as before a newer progress.
+    for (const input of [child.stdout, child.stderr]) createInterface({ input }).on('line', read)
     child.once('error', error => log('Could not run SteamCMD. ' + error.message, 'error'))
     child.once('close', () => {
       signal.removeEventListener('abort', stop)

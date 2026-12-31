@@ -1,0 +1,193 @@
+@use "parts" as *;
+
+.chart {
+  --bottom: 150px; // the numbers and the weapon stay in their corners
+  --beside: 320px;
+
+  padding: 64px var(--edge) var(--bottom);
+
+  @include room("middle") {
+    --bottom: 128px;
+    --beside: 280px;
+
+    padding-block-start: 54px;
+  }
+
+  @include room("low") {
+    --bottom: 10px;
+    --beside: 250px;
+
+    padding-block-start: 44px;
+  }
+}
+
+.sheet {
+  display: flex;
+  align-items: flex-start;
+  block-size: 100%;
+}
+
+// As large as there is room both ways, whatever the map's shape is.
+.board {
+  --top: 64px;
+
+  flex: none;
+  inline-size: min(
+    calc(var(--page-width) - 2 * var(--edge) - var(--beside)),
+    calc((var(--page-height) - var(--top) - var(--bottom)) * var(--ratio))
+  );
+
+  @include room("middle") {
+    --top: 54px;
+  }
+
+  @include room("low") {
+    --top: 44px;
+  }
+}
+
+p.none {
+  padding: 24px;
+  background: var(--back);
+  font-size: var(--t3);
+}
+
+/* ---- The squares: their letters and numbers have a dark strip of their own along the top and the left edge ---- */
+.grid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--soft);
+
+  &::before {
+    --strip: linear-gradient(rgb(var(--deep) / 70%) 0 0);
+
+    position: absolute;
+    inset: 0;
+    background:
+      var(--strip) 0 0 / 100% 20px no-repeat,
+      var(--strip) 0 20px / 20px 100% no-repeat;
+    content: "";
+  }
+
+  > i {
+    position: absolute;
+    background: color-mix(in srgb, var(--ink) 13%, transparent);
+
+    &[data-line="column"] {
+      inset-block: 0;
+      inline-size: 1px;
+    }
+
+    &[data-line="row"] {
+      inset-inline: 0;
+      block-size: 1px;
+    }
+  }
+
+  > b {
+    position: absolute;
+    font-weight: 500;
+    line-height: 1;
+
+    &[data-of="column"] {
+      inset-block-start: 3px;
+      translate: -50% 0;
+    }
+
+    &[data-of="row"] {
+      inset-inline-start: 6px;
+      translate: 0 -50%;
+    }
+  }
+}
+
+.sign {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+.me {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  > span {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    background: rgb(var(--deep) / 82%);
+    box-shadow: 0 0 0 1.5px var(--ink);
+    color: var(--ink);
+    translate: -50% -50%;
+  }
+}
+
+/* ---- What the signs are, and the zoom: on a dark strip too, as the maps are as light as paper ---- */
+p.legend {
+  position: absolute;
+  inset: auto 0 0 20px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 5px 10px 6px 8px;
+  border-end-end-radius: inherit;
+  background: rgb(var(--deep) / 70%);
+
+  @include room("low") {
+    display: none;
+  }
+
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  [data-of="own"] svg {
+    color: var(--ally);
+  }
+
+  [data-of="foe"] svg {
+    color: var(--axis);
+  }
+}
+
+.foe {
+  inline-size: 11px;
+  block-size: 11px;
+  rotate: 45deg;
+  border-radius: 1px;
+  background: var(--axis);
+}
+
+.said {
+  display: grid;
+  place-items: center;
+  inline-size: 19px;
+  block-size: 17px;
+  border-radius: 4px 4px 4px 0;
+  background: var(--ink);
+  color: rgb(var(--deep));
+}
+
+.zoom {
+  margin-inline-start: auto;
+}
+
+// For a screen reader: what the signs say to everybody else.
+ul.words {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

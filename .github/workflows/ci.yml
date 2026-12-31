@@ -330,8 +330,9 @@ jobs:
           key: ${{ env.GAME_DATA_KEY }}
           enableCrossOsArchive: true
           fail-on-cache-miss: true
-      # The image takes the engine and the map pack from the cache and AMX Mod X from the amxx job, in place of its own
-      # download and build stages, so the build fetches nothing from GitHub.
+      # The image takes Xash3D's engine and the map pack from the cache and AMX Mod X from the amxx job, in place of
+      # its own download and build stages. It still downloads Quake's and Enemy Territory's engines from our forks'
+      # releases.
       - uses: ./.github/actions/engine
         with:
           path: ${{ runner.temp }}/engine
@@ -589,7 +590,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=Nostalgia Game Server
             org.opencontainers.image.licenses=AGPL-3.0-only
-            org.opencontainers.image.description=A Counter-Strike 1.6 server (Xash3D FWGS, AMX Mod X, YaPB) with a web page to run it
+            org.opencontainers.image.description=Counter-Strike 1.6, Quake III Arena, Half-Life, Day of Defeat and Enemy Territory servers with a web page to run them
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:

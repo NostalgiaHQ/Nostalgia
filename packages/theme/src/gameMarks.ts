@@ -19,6 +19,11 @@ export const MARKS: Record<GameSiteId, { box: string; paths: string }> = {
     box: "0 0 32 32",
     paths: `<path d="M4 19C4 10 9 5 16 5s12 5 12 14l3 2.500v2.500H1v-2.500z" fill="#a9b06a"/><path d="M7 24c1 5 5 6.500 9 6.500s8-1.500 9-6.500" fill="none" stroke="#a9b06a" stroke-width="2.400"/><path d="M8 17c0-5 3-8 6.500-8.700" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>`,
   },
+  // A portable radio with its aerial out, in brass (design/enemy-territory-site/radio.html).
+  enemyterritory: {
+    box: "0 0 32 32",
+    paths: `<path d="M7.5 11 4.2 1.5" stroke="#f3d898" stroke-width="2" stroke-linecap="round"/><path d="M11.8 6.8a6 6 0 0 0-2.2-4.9M16.2 6.6A11 11 0 0 0 13.6.9" fill="none" stroke="#d2a656" stroke-width="1.9" stroke-linecap="round"/><rect x="1.5" y="10" width="29" height="20" rx="3.5" fill="#d2a656"/><rect x="4.5" y="13" width="23" height="7.6" rx="1.2" fill="#1a1207"/><rect x="5.7" y="14.2" width="20.6" height="5.2" rx=".5" fill="#ffe6a8"/><path d="M19 13.2v7.2" stroke="#b9200f" stroke-width="2"/><circle cx="8.5" cy="25.3" r="2.7" fill="#1a1207"/><circle cx="23.5" cy="25.3" r="2.7" fill="#1a1207"/><path d="M13.2 24h5.6M13.2 26.8h5.6" stroke="#1a1207" stroke-width="1.5"/>`,
+  },
 };
 
 export const markSvg = (id: GameSiteId): string =>

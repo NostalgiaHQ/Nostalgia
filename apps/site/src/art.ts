@@ -5,6 +5,7 @@ import dodobj from "../../server/src/assets/art/dodobj.webp";
 import dodrealism from "../../server/src/assets/art/dodrealism.webp";
 import dodsnipers from "../../server/src/assets/art/dodsnipers.webp";
 import dodtdm from "../../server/src/assets/art/dodtdm.webp";
+import etobj from "../../server/src/assets/art/etobj.webp";
 import gungame from "../../server/src/assets/art/gungame.webp";
 import home from "../../server/src/assets/art/home.webp";
 import hlctf from "../../server/src/assets/art/hlctf.webp";
@@ -43,4 +44,5 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   dodtdm: { src: dodtdm, alt: "Soldiers fighting over a bridge at night" },
   dodsnipers: { src: dodsnipers, alt: "A sniper dressed in white, lying in the snow behind a scoped rifle" },
   dodrealism: { src: dodrealism, alt: "Soldiers wading ashore on a grey beach" },
+  etobj: { src: etobj, alt: "Tents, trucks and a radio mast of a field headquarters in the desert at nightfall" },
 };

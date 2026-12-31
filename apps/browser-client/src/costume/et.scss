@@ -1,0 +1,6 @@
+// The costume on Enemy Territory's page: on its cards and menus alone, since the HUD over the match keeps its own brass.
+@use "@nostalgia/theme/scss/game-fonts";
+@use "looks";
+
+@include game-fonts.faces;
+@include looks.wear(" .et-window");

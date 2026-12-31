@@ -1,6 +1,7 @@
 // The Docker image's entry: Nostalgia Server's servers (main/fleet.ts) and its web server. Bundled to dist-web/web.cjs,
-// next to the pages in dist-web/web/ and, when the image has it, Counter-Strike's play page in dist-web/play/
-// (apps/play). A Quake III Arena server's play/ serves what a page that plays on it asks for (games/quake3/play.ts).
+// next to the pages in dist-web/web/ and, when the image has them, the play pages in dist-web/play/ (apps/play). Quake III
+// Arena's and Enemy Territory's are folders of their own there, quake3/ and et/: the play/ of such a server serves its
+// page's files and what the page asks for (games/<game>/play.ts).
 //   NOSTALGIA_DATA      the data volume: settings, the engine folders and each game's own files (default /data)
 //   NOSTALGIA_ENGINE    the engine the image was built with (default /opt/nostalgia-game-server/engine-v1)
 //   NOSTALGIA_AMXX      the AMX Mod X bundle (default /opt/nostalgia-game-server/<bundle name>)
@@ -25,6 +26,7 @@ import { GITHUB_RELEASES } from '../../../../packages/protocol/src/githubRelease
 import { hasGameData } from '../games/cs16/game-folder.ts'
 import type { GameId } from '../shared/games.ts'
 import { PACK_FILES, PACK_FOLDER, packAt } from '../games/cs16/map-pack.ts'
+import { createEtPlay, playServer as etPlayServer } from '../games/et/play.ts'
 import { createQuake3Play, playServer as quake3PlayServer } from '../games/quake3/play.ts'
 import { editionPlayed } from '../games/quake3/run.ts'
 import { volumeFolder } from '../main/game-folders.ts'
@@ -41,6 +43,7 @@ const admin = createAdminLock(data)
 const folder = (id: GameId): string => volumeFolder(data, id)
 const seed = process.env.NOSTALGIA_ENGINE ?? '/opt/nostalgia-game-server/engine-v1'
 const quake3Seed = process.env.NOSTALGIA_QUAKE3_SEED ?? '/opt/nostalgia-game-server/quake3-engine-v1'
+const etSeed = process.env.NOSTALGIA_ET_SEED ?? '/opt/nostalgia-game-server/et-engine-v1'
 const port = Number(process.env.NOSTALGIA_WEB_PORT ?? 8080)
 if (port === servicesPort()) throw Error('Use different ports for NOSTALGIA_SERVICES_PORT and NOSTALGIA_WEB_PORT.')
 const steamcmd = process.env.NOSTALGIA_STEAMCMD ?? '/opt/steamcmd/steamcmd.sh'
@@ -84,7 +87,7 @@ const fleet = createFleet({
   // Each server writes into its engine folder (configs, AMX Mod X, plugin data), so each has its own copy of the
   // image's engine in the volume, copied again when the image's engine changes.
   seed: (root, id) => {
-    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed, hldm: seed, dod: seed })
+    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed, hldm: seed, dod: seed, et: etSeed })
     if (from && seedEngine(from, root)) console.log(`Nostalgia Server: copied the image's engine to ${root}.`)
   },
   attach,
@@ -132,10 +135,22 @@ function quake3Play(id: number, controller: Controller): PlayHost {
   })
 }
 
+/** Enemy Territory's play page, likewise: its own page, where the image has it, the server and its packs. */
+function etPlay(id: number, controller: Controller): PlayHost {
+  return createEtPlay({
+    page: path.join(__dirname, 'play', 'et'),
+    where: () => ({ folder: controller.settings().folder, root: serverPaths(data, id).root }),
+    running: () => {
+      const snapshot = controller.snapshot()
+      return snapshot.game === 'et' ? etPlayServer(snapshot) : null
+    }
+  })
+}
+
 /** How each game's play page is made. */
 const PLAY: Readonly<
   Record<GameId, (id: number, controller: Controller, pack: string | null) => PlayHost | undefined>
-> = { cs16: goldSrcPlay, quake3: quake3Play, hldm: goldSrcPlay, dod: goldSrcPlay }
+> = { cs16: goldSrcPlay, quake3: quake3Play, hldm: goldSrcPlay, dod: goldSrcPlay, et: etPlay }
 
 function play(id: number): PlayHost | undefined {
   const controller = fleet.get(id)

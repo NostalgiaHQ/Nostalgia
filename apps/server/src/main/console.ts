@@ -2,20 +2,29 @@
 // input and prints to its standard output. On Windows it does neither: its dedicated console reads only keyboard
 // events from a console window of its own (engine/platform/win32/con_win.c). There Nostalgia Server reads the engine's log
 // file, which gets every console line, and sends commands over XRCON, the engine's TCP console, on loopback.
+// A game may choose its server's own remote console instead, on every system (rcon.ts).
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import dgram from 'node:dgram'
 import fs from 'node:fs'
 import net from 'node:net'
-import { createInterface } from 'node:readline'
 
 /** Which way a server's console is reached. */
 export type ConsoleKind = 'stdio' | 'xrcon'
+
+/**
+ * A console reached over the game's own port with the remote console of id Tech 3 (rcon.ts). The server's output is
+ * still read from its process. The game's driver makes up `password` for each start, long and random as anyone who
+ * reaches the port can try one, without spaces or quotes, and gives it to the server in a file only its user can read.
+ */
+export type RemoteConsole = { kind: 'rcon'; password: string }
 
 /** The console of a running server: commands go in, and each output line goes to the `line` callback given. */
 export type ConsoleLink = {
   send(command: string): void
   /** Sends a last command, if any, and closes the link. */
   close(last?: string): void
+  /** The server printed this line only to say it took a command from here. It is not for the page. */
+  own?(line: string): boolean
 }
 
 export const consoleKind: ConsoleKind = process.platform === 'win32' ? 'xrcon' : 'stdio'
@@ -47,9 +56,29 @@ export function stdioLink(child: ChildProcessWithoutNullStreams): ConsoleLink {
   }
 }
 
-/** Calls `line` for each line the child prints, on either stream. */
-export function readLines(child: ChildProcessWithoutNullStreams, line: (text: string) => void): void {
-  for (const stream of [child.stdout, child.stderr]) createInterface({ input: stream }).on('line', line)
+/**
+ * Calls `line` for each line the child prints, on either stream. Only a line break ends one. Node's readline also ends
+ * one at a lone carriage return and at Unicode's own line separators (U+2028, U+2029), which a player can send in a
+ * message: whole lines of theirs would pass for the server's.
+ */
+export function readLines(
+  child: Pick<ChildProcessWithoutNullStreams, 'stdout' | 'stderr'>,
+  line: (text: string) => void
+): void {
+  for (const stream of [child.stdout, child.stderr]) {
+    let partial = ''
+    // The stream keeps the bytes of a letter that comes in two parts.
+    stream.setEncoding('utf8')
+    stream.on('data', (text: string) => {
+      const lines = (partial + text).split('\n')
+      partial = lines.pop() ?? ''
+      for (const each of lines) line(each.replace(/\r$/, ''))
+    })
+    stream.on('end', () => {
+      if (partial) line(partial)
+      partial = ''
+    })
+  }
 }
 
 // XRCON frames: a 12-byte header (type as four ASCII letters, version, whole length, handle; big-endian), then the

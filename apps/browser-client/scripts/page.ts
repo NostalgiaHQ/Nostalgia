@@ -5,12 +5,14 @@
 //   build/         for each game (cstrike/, valve/) the engine's modules and the packs that ship with them, laid out as the content protocol's engine/
 //                  and files/: the page's script runs that engine, so they come from this build (apps/web content/plan
 //                  Builds). The map pictures are the site's own /maps/.
-// and Quake III Arena's is quake3/, with nothing of the other's (src/quake3):
-//   index.html, play.js/.css, the browser build of ioquake3 with its licence, and the pictures of its modes (art/)
+// and the games whose pages connect by themselves have theirs, with nothing of the others': quake3/ (src/quake3) and et/
+// (src/et), each with
+//   index.html, play.js/.css, the browser build of its engine with its licence, and the pictures of its modes (art/)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { build, type BuildOptions } from "esbuild";
 import { type Page, plainLinks, scss } from "../../play/scripts/page";
+import { copyEtPage, ET_PAGE } from "../../play/scripts/et";
 import { copyQuake3Page, QUAKE3_PAGE } from "../../play/scripts/quake3";
 import { app, publishBuildFiles, repo } from "./builds";
 import { pageHtml } from "./pageHtml";
@@ -22,7 +24,8 @@ rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 
 const quake3 = join(target, QUAKE3_PAGE);
-mkdirSync(quake3);
+const et = join(target, ET_PAGE);
+for (const folder of [quake3, et]) mkdirSync(folder);
 
 const bundle = (page: Page, folder: string, define: Record<string, string> = {}): BuildOptions => ({
   entryPoints: [join(app, "src", page, "main.tsx")],
@@ -30,7 +33,7 @@ const bundle = (page: Page, folder: string, define: Record<string, string> = {})
   bundle: true,
   format: "esm",
   platform: "browser",
-  loader: { ".svg": "file", ".webp": "file" },
+  loader: { ".svg": "file", ".webp": "file", ".woff2": "file" },
   // The costumes' fonts and pictures, at the site's own addresses.
   external: ["/fonts/*", "/maps/*", "/play/*"],
   target: ["chrome120", "firefox120", "safari17"],
@@ -44,13 +47,15 @@ const bundle = (page: Page, folder: string, define: Record<string, string> = {})
   plugins: [scss, plainLinks],
   logLevel: "warning",
 });
-const html = (page: Page) => pageHtml(readFileSync(join(app, "src", page, "index.html"), "utf8"));
+const html = (folder: "page" | "direct") => pageHtml(readFileSync(join(app, "src", folder, "index.html"), "utf8"));
 
 const builds = await publishBuildFiles(join(target, "build"));
 await Promise.all([
   build(bundle("page", target, { NOSTALGIA_BUILDS: JSON.stringify(builds) })),
   build(bundle("quake3", quake3)),
-  copyQuake3Page(repo, quake3, html("quake3")),
+  copyQuake3Page(repo, quake3, html("direct")),
+  build(bundle("et", et)),
+  copyEtPage(repo, et, html("direct")),
 ]);
 writeFileSync(join(target, "index.html"), html("page"));
 console.log(`play pages built in ${target}`);

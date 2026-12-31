@@ -1,0 +1,45 @@
+// A window of text over the page (TextWindow.tsx).
+@use "@nostalgia/theme/scss/glass/shape";
+@use "parts";
+
+.window {
+  @include parts.window;
+
+  inline-size: min(640px, 100vi - 20px);
+
+  &[data-wide] {
+    inline-size: min(920px, 100vi - 20px);
+  }
+
+  &[open] {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+}
+
+.reason {
+  @include parts.reason;
+}
+
+.words {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: shape.round(12px);
+  background: var(--row);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow: auto;
+  overflow-wrap: anywhere;
+
+  h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+  }
+}
+
+.done {
+  @include parts.large-button;
+}

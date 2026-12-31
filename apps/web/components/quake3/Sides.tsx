@@ -5,6 +5,7 @@ import type { HudLink } from "@/lib/quake3/hud/link";
 import { isTeamGame, type Side, SIDE_NAMES } from "@/lib/quake3/hud/servertext";
 import { membersOf, neededSide, scoreOf } from "@/lib/quake3/hud/team";
 import { ChevIcon, UserIcon } from "../Icons";
+import page from "../shared/Page.module.scss";
 import css from "./Quake3.module.scss";
 
 type Choice = Side | "auto" | "spectator";
@@ -33,9 +34,9 @@ export function Sides({ link, onBack, onChosen }: Props) {
   };
   return (
     <>
-      <header className={css.back}>
+      <header className={page.back}>
         {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the button that opened this view is gone */}
-        <button type="button" autoFocus className={css.round} aria-label="Back to the menu" onClick={onBack}>
+        <button type="button" autoFocus className={page.round} aria-label="Back to the menu" onClick={onBack}>
           <ChevIcon />
         </button>
         <h2>Choose a side</h2>
@@ -44,7 +45,7 @@ export function Sides({ link, onBack, onChosen }: Props) {
         <SideCard link={link} side="blue" own={own === "blue"} onChoose={choose} />
         <SideCard link={link} side="red" own={own === "red"} onChoose={choose} />
       </div>
-      <div className={css.list}>
+      <div className={page.list}>
         {(own === null || own !== needed) && (
           <button type="button" onClick={() => choose("auto")}>
             Where I’m needed<small>{SIDE_NAMES[needed]}</small>

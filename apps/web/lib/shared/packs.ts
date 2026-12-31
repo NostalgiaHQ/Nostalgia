@@ -1,10 +1,9 @@
 // The packs (.pk3) a player's id Tech 3 game needs, as the server lists them (files.json), and their way to the engine:
-// from this device where it has them, else from the server, kept for the next game. Quake III Arena's largest pack is
-// 479 MB, so a pack is held once: it is read into one buffer of its size, which the engine's file system then takes as it
-// is.
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
+// from this device where it has them, else from the server (packDownload.ts), kept for the next game. Quake III Arena's
+// largest pack is 479 MB, so a pack is held once: it is read into one buffer of its size, which the engine's file system
+// then takes as it is.
 import { z } from "zod";
+import { download, type DownloadDeps, type Fetch } from "./packDownload";
 
 const Folder = z.string().regex(/^[a-z0-9_-]{1,32}$/i);
 
@@ -39,7 +38,7 @@ export type PackProgress = {
   total: number;
   /** Bytes this game has to download: 0 when every pack was here. */
   download: number;
-  /** The pack on its way now, or null between them and when all are ready. */
+  /** The pack on its way from the server now, or null while this device reads or keeps one, and when all are ready. */
   name: string | null;
 };
 
@@ -137,63 +136,20 @@ export async function openPackStore(
   };
 }
 
-type Fetch = (url: string, init: RequestInit) => Promise<Response>;
-
 /** The server's list of packs. */
 export async function listPacks(fetch: Fetch, signal: AbortSignal): Promise<PackList> {
-  const answer = await fetch("files.json", { cache: "no-store", signal });
+  const answer = await fetch("files.json", { cache: "no-store", signal }).catch((cause: unknown) => {
+    signal.throwIfAborted();
+    throw Error("The server doesn't answer. Check your connection, then play again.", { cause });
+  });
   const list = answer.ok ? PackList.safeParse(await answer.json().catch(() => null)) : undefined;
   if (!list?.success) throw Error("The server couldn't say which game files it runs on.");
   return list.data;
 }
 
-async function download(
-  { fetch, signal, parts }: Pick<PackDeps, "fetch" | "signal" | "parts">,
-  pack: Pack,
-  arrived: (bytes: number) => void,
-): Promise<Uint8Array<ArrayBuffer>> {
-  const failed = (why: string) => Error(`${pack.name} didn't download: ${why}.`);
-  const address = `files/${encodeURIComponent(pack.name)}?v=${encodeURIComponent(pack.tag)}`;
-  const data = new Uint8Array(pack.size);
-  // Hashed as it arrives: the browser's own digest would need the whole pack in memory twice.
-  const hash = sha256.create();
-  let at = 0;
-  for (;;) {
-    const from = at;
-    // The page keeps the pack itself: the browser's own cache would hold a second copy.
-    const answer = await fetch(parts ? `${address}&at=${at}` : address, { cache: "no-store", signal });
-    if (!answer.ok || !answer.body) throw failed(`the server answered ${answer.status}`);
-    const reader = answer.body.getReader();
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (at + value.length > data.length) {
-        await reader.cancel();
-        throw failed("it is larger than the server said");
-      }
-      data.set(value, at);
-      hash.update(value);
-      at += value.length;
-      arrived(value.length);
-    }
-    // An empty part ends it too: the server has no more.
-    if (!parts || at === from || at === data.length) break;
-  }
-  if (at !== data.length) throw failed("the connection ended early");
-  if (bytesToHex(hash.digest()) !== pack.tag) throw failed("it isn't the file the server listed");
-  return data;
-}
-
-export type PackDeps = {
-  fetch: Fetch;
+export type PackDeps = DownloadDeps & {
   store: PackStore;
-  signal: AbortSignal;
   progress: (progress: PackProgress) => void;
-  /**
-   * The server sends a pack in parts, each asked for from where the last one ended (over the direct connection:
-   * apps/server/src/games/idtech3/site.ts). Without it one answer is the whole pack.
-   */
-  parts?: boolean;
 };
 
 /** The server never sends such a pack, so asking for it would only fail later. */
@@ -216,7 +172,7 @@ export async function loadPacks(
   const tell = (name: string | null) => progress({ received, total, download: missing, name });
   for (const [i, pack] of packs.entries()) {
     signal.throwIfAborted();
-    tell(pack.name);
+    tell(here[i] ? null : pack.name);
     let data = here[i] ? await store.get(folderOf(list, pack), pack) : undefined;
     if (data) received += pack.size;
     else {
@@ -227,6 +183,8 @@ export async function loadPacks(
         received += bytes;
         tell(pack.name);
       });
+      // A large one takes the device a while, and the server has no part in it.
+      tell(null);
       await store.put(folderOf(list, pack), pack, data);
     }
     signal.throwIfAborted();

@@ -3,25 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nostalgia · Enemy Territory’s HUD</title>
+<title>Nostalgia · Enemy Territory’s HUD and menus</title>
 <link rel="icon" href="../apps/site/public/favicon.svg">
 <!-- The fighting HUD the owner chose for Enemy Territory on 31 December 2026: Corners, in brass (see hud.js). Earlier looks covered too much
-     (A to C), showed too little (D to I) or were not picked (K to N). The match, the signs and the map are in enemy-territory/kit.js, the
-     faces in faces.js, the HUD in hud.js and hud.css, the live map in radar.js, the page
-     itself in shell.js and shell.css. The pictures of the game in
-     enemy-territory/local/ are not in git; without them the stage shows plain colours. #play-sand-1440-3 opens a view (moment, place,
-     width, friends), &bare shows the stage alone, #signs every sign, #plan the map. -->
+     (A to C), showed too little (D to I) or were not picked (K to N). The menus are out of the same hand; joining has two layouts to pick
+     from. The match, the signs and the map are in enemy-territory/kit.js, the faces in faces.js, the HUD in hud.js and hud.css, the live map
+     in radar.js, the menus in menus.js (what they share), join.js, chart.js, scores.js, calls.js and sights.js with styles of the same names,
+     their data in menus-data.js, the page itself in shell.js and shell.css. The pictures of the game in enemy-territory/local/ are not in
+     git; without them the stage shows plain colours. #play-sand-1440-3 opens a view (moment, place, width, friends), &is=class a menu's
+     state, &bare shows the stage alone, #signs every sign, #plan the map. -->
 <link rel="stylesheet" href="enemy-territory/shell.css">
 <link rel="stylesheet" href="enemy-territory/hud.css">
+<link rel="stylesheet" href="enemy-territory/menus.css">
+<link rel="stylesheet" href="enemy-territory/join.css">
+<link rel="stylesheet" href="enemy-territory/chart.css">
+<link rel="stylesheet" href="enemy-territory/scores.css">
+<link rel="stylesheet" href="enemy-territory/calls.css">
+<link rel="stylesheet" href="enemy-territory/sights.css">
 </head>
 <body>
 <main id="page">
   <header>
-    <h1>Enemy Territory: the HUD in a fight</h1>
+    <h1>Enemy Territory: the HUD and the menus</h1>
     <p>Corners, in brass: map at the top left, time in the middle, the fireteam above your health, your weapon on the right.</p>
   </header>
   <nav class="pickers" aria-label="What to show">
-    <div class="set" role="group" aria-label="Moment" id="pick-moment"></div>
+    <div class="group">Playing <div class="set" role="group" aria-label="Playing" id="pick-moment"></div></div>
+    <div class="group">Menus <div class="set" role="group" aria-label="Menus" id="pick-menu"></div></div>
+  </nav>
+  <nav class="pickers second" aria-label="How to show it">
+    <div class="set" role="group" id="pick-is"></div>
+    <div class="set" role="group" id="pick-step"></div>
     <div class="set" role="group" aria-label="Picture behind" id="pick-bg"></div>
     <div class="set" role="group" aria-label="Size" id="pick-size"></div>
     <div class="set" role="group" aria-label="Fireteam" id="pick-mates"></div>
@@ -37,12 +49,20 @@
       <button type="button" id="radar-play">Play</button>
     </div>
   </section>
-  <p class="hint">Keys: <kbd>←</kbd> <kbd>→</kbd> the moment.</p>
+  <p id="about"></p>
+  <p class="hint">Keys: <kbd>←</kbd> <kbd>→</kbd> the moment. In a menu the keys drawn on it work too: digits, <kbd>Enter</kbd>, <kbd>Backspace</kbd>; <kbd>Tab</kbd> goes from row to row and the arrows move inside one. <kbd>Esc</kbd> opens Nostalgia’s own menu, the glass window of all our games. It stays as it is, so it is not drawn here.</p>
 </main>
 <div id="sheet" hidden></div>
 <script src="enemy-territory/kit.js"></script>
 <script src="enemy-territory/faces.js"></script>
 <script src="enemy-territory/hud.js"></script>
+<script src="enemy-territory/menus-data.js"></script>
+<script src="enemy-territory/menus.js"></script>
+<script src="enemy-territory/join.js"></script>
+<script src="enemy-territory/chart.js"></script>
+<script src="enemy-territory/scores.js"></script>
+<script src="enemy-territory/calls.js"></script>
+<script src="enemy-territory/sights.js"></script>
 <script src="enemy-territory/shell.js"></script>
 <script src="enemy-territory/radar.js"></script>
 </body>

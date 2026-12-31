@@ -319,41 +319,6 @@
   }
 }
 
-.games {
-  display: flex;
-  flex: none;
-  gap: 2px;
-  margin: 0 14px 8px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--field);
-  // Five games fit the smallest window; more would scroll here, not take the list with them.
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  button {
-    @include bare;
-
-    flex: 1 1 auto;
-    padding: 6px 3px;
-    border-radius: 8px;
-    font-size: clamp(11.5px, 1.18vi, 14px);
-    font-weight: 500;
-    color: var(--muted);
-    white-space: nowrap;
-
-    &:hover {
-      color: var(--text);
-    }
-
-    &[aria-pressed="true"] {
-      background: var(--on);
-      color: var(--text);
-    }
-  }
-}
-
 .rows {
   flex: 1;
   min-block-size: 0;
@@ -498,79 +463,80 @@
   color: var(--bad-text);
 }
 
-// All eighteen modes are in sight from the window's first size up; a smaller one scrolls to the game that shows.
+// Every game, and the modes of the one that is open: twelve at most, which fit the smallest window.
 .dock {
   @include glass;
-
-  // The window without the lines between games, the gaps and the dock's own edges.
-  --item: clamp(52px, calc((100vi - 166px) / 19), 76px);
-  --picture: clamp(38px, 3.5vi, 46px);
 
   display: flex;
   justify-self: center;
   gap: 2px;
   max-inline-size: calc(100% - 32px);
   margin: 0 16px 18px;
-  padding: 10px 12px 8px;
+  padding: 8px;
   border-radius: 22px;
   text-shadow: none;
   overflow-x: auto;
   scrollbar-width: none;
 
+  div {
+    display: flex;
+    border-radius: 14px;
+
+    &[data-open] {
+      background: var(--on);
+    }
+  }
+
   button {
     @include bare;
 
     display: grid;
-    flex: 0 0 var(--item);
+    flex: none;
+    align-content: start;
     justify-items: center;
     gap: 6px;
-    padding: 3px 0;
+    inline-size: clamp(70px, 7.2vi, 92px);
+    padding: 8px 3px 6px;
+    border-radius: 14px;
     font-size: clamp(11px, 0.95vi, 12px);
     font-weight: 500;
+    line-height: 1.25;
     color: var(--text-2);
 
-    .icon {
-      inline-size: var(--picture);
-      block-size: var(--picture);
-    }
-
-    &:hover .icon {
-      border-color: rgb(255 255 255 / 40%);
+    &:hover {
+      color: var(--text);
     }
 
     &:focus-visible {
-      outline-offset: -1px;
-      border-radius: 12px;
+      outline-offset: -2px;
     }
 
     &[aria-pressed="true"] {
       color: var(--text);
+      font-weight: 600;
 
       .icon {
         outline: 2px solid var(--text);
         outline-offset: 2px;
       }
-
-      .icon[data-symbol] {
-        outline: 0;
-        background: var(--fill);
-        color: var(--on-fill);
-      }
     }
+  }
+
+  // All has no game around it to light up.
+  > button[aria-pressed="true"] {
+    background: var(--on);
   }
 }
 
-.label {
-  @include ellipsis;
-
-  max-inline-size: 100%;
+.mark {
+  inline-size: 32px;
+  block-size: 32px;
+  margin: 6px;
 }
 
-.cut {
-  flex: none;
-  inline-size: 1px;
-  margin: 6px 6px 22px;
-  background: var(--line);
+.label {
+  text-align: center;
+  text-wrap: balance;
 }
 
 // ---------- Who's playing?, Game files ----------
@@ -750,7 +716,7 @@
 }
 
 // ---------- Windows ----------
-.quake3 {
+.own {
   display: grid;
   gap: 16px;
 

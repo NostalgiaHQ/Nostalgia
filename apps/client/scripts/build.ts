@@ -2,11 +2,11 @@
 //   main.mjs        the main process (src/main), ES modules: the map pack's fetcher it shares with Nostalgia Server
 //                   (apps/server/scripts/fetch-maps.ts) awaits at its top level, which CommonJS can't hold
 //   preload.cjs     the preload (src/preload), CommonJS, as sandboxed preloads require
-//   ui/             the pages: index.html (the launcher), game.html (Counter-Strike's page) and quake3.html (Quake III
-//                   Arena's), their scripts and styles, with the bundled packages' licences in *.LEGAL.txt; maps/, the
+//   ui/             the pages: index.html (the launcher), game.html (the page of the games Xash3D runs), quake3.html
+//                   (Quake III Arena's) and et.html (Enemy Territory's), their scripts and styles, with the bundled packages' licences in *.LEGAL.txt; maps/, the
 //                   map pictures (apps/site/public/maps); art/, the modes' (apps/server/src/assets/art), with
-//                   small square ones in art/small; and ioquake3,
-//                   the engine quake3.html starts, with its licence
+//                   small square ones in art/small; and the
+//                   engines quake3.html and et.html start (ioquake3 and etjs), with their licences
 //   engine/         the engine's files from xash3d-fwgs (npm)
 //   client/         the Counter-Strike client build, downloaded from jsDelivr and checked against its pins; halflife/ and
 //                   dod/, those of Half-Life and Day of Defeat, from this repository's releases
@@ -28,6 +28,7 @@ import {
   skySources,
 } from "@nostalgia/content/node";
 import { copyMapPictures } from "../../play/scripts/pictures";
+import { copyEtEngine } from "../../play/scripts/et";
 import { copyQuake3Engine } from "../../play/scripts/quake3";
 import { ART_NAMES, THUMB_SIZE } from "../../site/src/lib/games";
 import { ART, PICTURES } from "../src/renderer/pictures";
@@ -76,7 +77,7 @@ const page = (entry: string, outfile: string): BuildOptions => ({
   outfile,
   format: "esm",
   platform: "browser",
-  loader: { ".svg": "file", ".webp": "file" },
+  loader: { ".svg": "file", ".webp": "file", ".woff2": "file" },
   target: "chrome140",
   minify: true,
   legalComments: "linked",
@@ -92,6 +93,7 @@ const pages = [
   ["launcher/main.tsx", "launcher.js", "index.html"],
   ["game/main.tsx", "game.js", "game.html"],
   ["quake3/main.tsx", "quake3.js", "quake3.html"],
+  ["et/main.tsx", "et.js", "et.html"],
 ] as const;
 await Promise.all([
   build({
@@ -124,7 +126,7 @@ await Promise.all(
       .toFile(join(ui, ART, "small", `${name}.webp`)),
   ),
 );
-await copyQuake3Engine(repo, ui);
+await Promise.all([copyQuake3Engine(repo, ui), copyEtEngine(repo, ui)]);
 await buildSkies(skySources(repo), join(dist, SKIES), sharp);
 const data = join(repo, "packages", "content", "data");
 for (const { baseList } of Object.values(GAME_CONTENT)) copyFileSync(join(data, baseList), join(dist, baseList));

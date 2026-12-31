@@ -3,11 +3,21 @@ import http from "node:http";
 import net, { type AddressInfo } from "node:net";
 import { Duplex } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { GAME_MODES, GameServerList, HLDM_MODES, QUAKE3_MODES, ServerList } from "@nostalgia/protocol";
+import {
+  DOD_MODES,
+  ET_MODES,
+  GAME_MODES,
+  GameServerList,
+  HLDM_MODES,
+  QUAKE3_MODES,
+  ServerList,
+} from "@nostalgia/protocol";
 import { listenOnGamePort } from "../../server/src/main/game-port";
 import { createRegistry, type Status } from "../../server/src/main/registry";
 import {
   CS16_MODES,
+  DOD_MODES as DEFEAT_MODES,
+  ET_MODES as TERRITORY_MODES,
   GAME_MODES as SERVER_MODES,
   HLDM_MODES as HALFLIFE_MODES,
   QUAKE3_MODES as ARENA_MODES,
@@ -88,6 +98,8 @@ describe("server app and registry", () => {
     expect(CS16_MODES).toEqual(GAME_MODES);
     expect(ARENA_MODES).toEqual(QUAKE3_MODES);
     expect(HALFLIFE_MODES).toEqual(HLDM_MODES);
+    expect(DEFEAT_MODES).toEqual(DOD_MODES);
+    expect(TERRITORY_MODES).toEqual(ET_MODES);
     const port = await freePort();
     let mode: Status["mode"] = "classic";
     const listener = await listenForStatus(port, () => ({ ...status, mode }));

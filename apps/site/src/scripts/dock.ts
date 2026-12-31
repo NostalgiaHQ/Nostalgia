@@ -1,4 +1,4 @@
-// The home page's dock: the picture behind the page follows the mode pointed at.
+// The home page's dock: the picture behind the page follows the game pointed at.
 import { followPicture } from "./picture";
 
 const dock = document.querySelector<HTMLElement>("[data-dock]");

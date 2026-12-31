@@ -1,0 +1,461 @@
+// The scale: every server of the list as a station on lit glass, in the list's order, with the needle on the chosen one.
+// `--at` is how far along something stands, 0 to 1.
+@use "parts" as *;
+
+.dial {
+  --at: 0;
+
+  grid-area: dial;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 104px;
+  gap: 18px;
+  align-items: center;
+}
+
+@function along($at: var(--at)) {
+  @return calc(var(--pad) + (100% - 2 * var(--pad)) * #{$at});
+}
+
+.glass {
+  --pad: 22px;
+
+  position: relative;
+  height: 116px;
+  border: 5px solid;
+  border-color: #dcb56b #8b6630 #a97f3e #c89c54;
+  border-radius: 9px;
+  // Two lamps behind its lower edge.
+  background:
+    radial-gradient(34% 125% at 24% 104%, #fffbe8 4%, #ffedb8 38%, rgb(255 217 130 / 0%) 100%),
+    radial-gradient(34% 125% at 76% 104%, #fffbe8 4%, #ffedb8 38%, rgb(255 217 130 / 0%) 100%),
+    linear-gradient(90deg, #d8a34d, #f0c571 16% 84%, #d8a34d);
+  background-origin: padding-box;
+  box-shadow:
+    0 0 0 1px #070909,
+    0 0 18px rgb(255 194 90 / 24%),
+    0 4px 60px rgb(255 194 90 / 23%);
+  color: var(--ink);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  transition: filter 0.5s;
+  // The lamps warm up once.
+  animation: lamps 0.9s ease-out backwards;
+
+  // The edge's shade falls on the glass; a window across the room lies faintly on it.
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 4px;
+    background: linear-gradient(
+      104deg,
+      transparent 58%,
+      rgb(255 255 255 / 14%) 58.2% 66%,
+      transparent 66.3% 68%,
+      rgb(255 255 255 / 9%) 68.2% 71%,
+      transparent 71.2%
+    );
+    box-shadow:
+      inset 0 5px 8px rgb(42 22 2 / 69%),
+      inset 0 0 22px rgb(122 67 6 / 50%),
+      inset 0 0 2px 1px rgb(29 16 3 / 85%);
+    content: "";
+    pointer-events: none;
+  }
+
+  // The line the stations stand on.
+  &::after {
+    position: absolute;
+    inset: 82px 14px auto;
+    height: 1.5px;
+    background: var(--ink);
+    content: "";
+  }
+
+  &:focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+@keyframes lamps {
+  from {
+    filter: brightness(0.35) saturate(0.7);
+  }
+
+  38% {
+    filter: brightness(0.6);
+  }
+
+  46% {
+    filter: brightness(0.5);
+  }
+}
+
+.stations,
+.units {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.stations {
+  overflow: clip;
+}
+
+.st {
+  --tall: calc(4px + 13px * var(--full));
+
+  position: absolute;
+  inset: 0 auto 24px along();
+  width: 0;
+  transition: left 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+
+  &::after {
+    position: absolute;
+    inset: auto auto 0 -0.75px;
+    width: 1.5px;
+    height: var(--tall);
+    background: var(--ink);
+    content: "";
+  }
+
+  // The thin line from its name down to it.
+  u {
+    position: absolute;
+    inset: calc(var(--row) * 16px + 13px) auto var(--tall) -0.5px;
+    width: 1px;
+    background: rgb(40 25 10 / 50%);
+  }
+
+  b {
+    position: absolute;
+    top: calc(var(--row) * 16px + 4px);
+    left: 4px;
+    font: 600 13px/16px var(--ui);
+    white-space: nowrap;
+    transition: opacity 0.3s 0.3s;
+  }
+
+  &.back b {
+    right: 4px;
+    left: auto;
+  }
+
+  &:not(.named) :is(b, u) {
+    opacity: 0;
+    transition: none;
+  }
+
+  &.on b {
+    color: #7a0e03;
+  }
+}
+
+.unit {
+  position: absolute;
+  top: 86px;
+  font: 600 13px/18px var(--ui);
+  white-space: nowrap;
+
+  &:not(.mid)::before {
+    position: absolute;
+    top: -3px;
+    left: var(--tick, 0);
+    width: 1.5px;
+    height: 5px;
+    background: var(--ink);
+    content: "";
+  }
+}
+
+.cut {
+  position: absolute;
+  top: 84px;
+  width: 1.5px;
+  height: 18px;
+  background: rgb(40 25 10 / 60%);
+}
+
+// The part of the scale the list shows now.
+.rail {
+  position: absolute;
+  bottom: 2px;
+  height: 5px;
+  border: 1.5px solid rgb(40 25 10 / 72%);
+  border-top: 0;
+}
+
+// It runs behind the lettered glass.
+.needle {
+  position: absolute;
+  inset: 0 auto 0 along();
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--needle);
+  box-shadow:
+    5px 2px 3px rgb(58 28 0 / 35%),
+    0 0 0 0.5px #7c1206;
+  transition: left 0.7s cubic-bezier(0.3, 1.35, 0.5, 1);
+
+  &::before,
+  &::after {
+    position: absolute;
+    left: -4px;
+    border: 5px solid transparent;
+    content: "";
+  }
+
+  &::before {
+    top: 0;
+    border-top: 7px solid var(--needle);
+    border-bottom: 0;
+  }
+
+  &::after {
+    bottom: 0;
+    border-top: 0;
+    border-bottom: 7px solid var(--needle);
+  }
+
+  .live & {
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+  }
+}
+
+.hint {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  z-index: 5;
+  padding: 6px 11px;
+  border-radius: 5px;
+  background: #0c1011;
+  box-shadow:
+    0 0 0 1px rgb(210 166 86 / 60%),
+    0 6px 16px rgb(0 0 0 / 67%);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+// The counters: digits on drums behind a slot.
+.count {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 12px;
+  align-items: center;
+  padding-inline-start: 12px;
+
+  p {
+    text-shadow: var(--cut);
+  }
+}
+
+.drums {
+  position: relative;
+  display: flex;
+  padding: 3px;
+  border-radius: 5px;
+  background: #050606;
+  box-shadow:
+    var(--recess),
+    0 0 0 2px #0a0d0e,
+    0 0 0 3px #b58b46;
+
+  &::after {
+    position: absolute;
+    inset: 3px;
+    background: linear-gradient(rgb(0 0 0 / 87%), transparent 34% 62%, rgb(0 0 0 / 80%));
+    content: "";
+  }
+
+  span {
+    width: 23px;
+    height: 32px;
+    overflow: hidden;
+    background: #f1e7cc;
+    color: #17130b;
+
+    + span {
+      border-inline-start: 1px solid #000;
+    }
+  }
+
+  b {
+    display: block;
+    font: 700 22px/32px var(--ui);
+    text-align: center;
+    translate: 0 calc(var(--n) * -32px);
+    transition: translate 0.7s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+}
+
+// The tuning knob: it turns with the needle, and the needle with it.
+.knob {
+  --turn: calc(-144deg + 288deg * var(--at));
+
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  // The marks around it.
+  &::before {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from -0.6deg, #dfd5b6 0 1.3deg, transparent 1.3deg 12deg);
+    content: "";
+    mask:
+      radial-gradient(circle, transparent 46.5px, #000 47px 51.5px, transparent 52px),
+      conic-gradient(from -144deg, #000 288deg, transparent 0);
+    mask-composite: intersect;
+  }
+
+  i,
+  .skirt::after {
+    position: absolute;
+    border-radius: 50%;
+    transition: rotate 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+}
+
+.skirt {
+  inset: 9px;
+  background: repeating-conic-gradient(#5a3f16 0 2.4deg, #e6c27a 3.6deg 4.8deg, #5a3f16 6deg);
+  box-shadow:
+    0 7px 12px rgb(0 0 0 / 87%),
+    0 2px 3px #000,
+    0 0 0 1px #000;
+  rotate: var(--turn);
+
+  // The light stays where it is.
+  &::after {
+    inset: 0;
+    background: linear-gradient(155deg, rgb(255 255 255 / 40%), transparent 40%, rgb(0 0 0 / 67%) 85%);
+    content: "";
+    rotate: calc(var(--turn) * -1);
+  }
+}
+
+.cap {
+  inset: 17px;
+  background: conic-gradient(
+    from 15deg,
+    #1c1e1e,
+    #5b5d58 7%,
+    #232625 19%,
+    #151717 46%,
+    #4a4c48 57%,
+    #1d2020 70%,
+    #1c1e1e
+  );
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 1px 1px rgb(255 255 255 / 33%),
+    inset 0 -2px 4px #000;
+
+  &::after {
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 28%, #3c403e, #171a1a 70%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 17%),
+      0 0 0 1px rgb(0 0 0 / 47%);
+    content: "";
+  }
+}
+
+.grip {
+  inset: 17px;
+  rotate: var(--turn);
+
+  &::before {
+    position: absolute;
+    inset: 3px auto auto calc(50% - 1.5px);
+    width: 3px;
+    height: 19px;
+    border-radius: 2px;
+    background: #f7edd0;
+    box-shadow: 0 0 2px #000;
+    content: "";
+  }
+}
+
+@media #{$narrow} {
+  .dial {
+    grid-template-columns: 208px minmax(0, 1fr) 104px;
+  }
+}
+
+@media #{$tight} {
+  .dial {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
+
+  .count {
+    display: none;
+  }
+}
+
+@media #{$phone} {
+  .count,
+  .knob,
+  .hint {
+    display: none;
+  }
+
+  // The scale stays in sight above the list, and the chosen server below it.
+  .dial {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: block;
+    margin-inline: -10px;
+    padding: 10px 10px 8px;
+    background: linear-gradient(#262d2f, #1b2123);
+    box-shadow: 0 6px 12px rgb(0 0 0 / 67%);
+
+    .set:not([data-servers="one"], [data-servers="list"]) & {
+      position: static;
+    }
+  }
+
+  .glass {
+    --pad: 13px;
+
+    height: 98px;
+    border-width: 4px;
+
+    &::after {
+      inset: 66px 8px auto;
+    }
+  }
+
+  .unit {
+    top: 69px;
+  }
+
+  .cut {
+    top: 68px;
+    height: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  .needle {
+    forced-color-adjust: none;
+  }
+}

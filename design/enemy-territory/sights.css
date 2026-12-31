@@ -1,0 +1,131 @@
+/* Scope, binoculars, mortar (sights.js). The lines are the crosshair's: light, with a dark edge, so that they show on snow and at night. */
+@layer menus {
+  .quiet .sight {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .quiet .sight path,
+  .quiet .sight circle {
+    fill: none;
+  }
+
+  .quiet .sight .dark {
+    fill: #0d0a05;
+  }
+
+  .quiet .sight circle[fill] {
+    fill: url("#glass");
+  }
+
+  .quiet .sight .under {
+    fill: url("#under");
+  }
+
+  .quiet .sight .rim {
+    stroke: color-mix(in srgb, var(--soft) 46%, rgb(var(--deep)));
+    stroke-width: 2;
+  }
+
+  .quiet .sight .edge {
+    stroke: rgb(var(--deep) / 75%);
+    stroke-width: 3;
+  }
+
+  .quiet .sight .hair {
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  .quiet .sight .post {
+    stroke: rgb(13 10 5 / 88%);
+    stroke-width: 6;
+  }
+
+  .quiet .sight .track-edge {
+    stroke: rgb(var(--deep) / 75%);
+    stroke-width: 8;
+  }
+
+  .quiet .sight .track {
+    stroke: color-mix(in srgb, var(--ink) 22%, rgb(var(--deep)));
+    stroke-width: 5;
+  }
+
+  .quiet .sight .steady {
+    stroke: var(--ink);
+    stroke-width: 5;
+  }
+
+  /* ---- Mortar ---- */
+  /* Dark behind a scale, without an edge, as under the HUD's corners. */
+  .quiet .sight .back {
+    fill: rgb(var(--deep) / 58%);
+    filter: blur(16px);
+  }
+
+  .quiet .sight .scale {
+    filter: drop-shadow(0 0 0.7px rgb(var(--deep))) drop-shadow(0 0 1.5px rgb(var(--deep) / 80%));
+  }
+
+  .quiet .sight :is(.line, .tick) {
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  .quiet .sight .is-out {
+    opacity: 0.6;
+  }
+
+  .quiet .sight .end {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+
+  .quiet .sight .last {
+    stroke: var(--low);
+    stroke-width: 4;
+  }
+
+  .quiet .sight .points {
+    fill: var(--ink);
+  }
+
+  .quiet .sight .asks {
+    fill: var(--accent);
+  }
+
+  .quiet .sight text {
+    fill: var(--ink);
+    font: 600 15px var(--figures);
+  }
+
+  .quiet .sight .value {
+    fill: var(--ink);
+    font-size: 24px;
+  }
+
+  .quiet .sight .asks-by {
+    fill: var(--accent);
+    font: 600 15px var(--type);
+  }
+
+  .quiet .kit-mark.ask-here span {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: rgb(var(--deep));
+  }
+
+  .quiet .kit-mark.ask-here .kit-icon {
+    filter: none;
+  }
+
+  .quiet .kit-mark.fell {
+    color: var(--low);
+  }
+}

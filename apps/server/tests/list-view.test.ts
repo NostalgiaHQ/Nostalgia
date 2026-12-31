@@ -45,7 +45,8 @@ const fleet = (servers: FleetServer[], extra: Partial<Fleet> = {}): Fleet => ({
     cs16: { found: true, steam: true, downloading: false, folder: '/data/game' },
     quake3: { found: false, steam: true, downloading: false, folder: '/data/quake3' },
     hldm: { found: true, steam: true, downloading: false, folder: '/data/game' },
-    dod: { found: false, steam: true, downloading: false, folder: '/data/dod' }
+    dod: { found: false, steam: true, downloading: false, folder: '/data/dod' },
+    et: { found: false, steam: true, downloading: false, folder: '/data/et' }
   },
   mapPack: { version: null, available: null, pending: false, downloading: false },
   updates: {} as Fleet['updates'],

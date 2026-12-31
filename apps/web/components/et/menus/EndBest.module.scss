@@ -1,0 +1,84 @@
+@use "parts" as *;
+
+.best {
+  grid-column: 1 / -1;
+  min-block-size: 0;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--hair);
+
+  @include room("middle", "low") {
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+  }
+
+  h3 {
+    margin-block-end: 7px;
+    color: var(--soft);
+    line-height: 1.3;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px 12px;
+
+    @include room("middle") {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px 16px;
+    }
+
+    @include room("low") {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px 16px;
+    }
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    min-inline-size: 0;
+    line-height: 1.2;
+
+    > i {
+      color: var(--soft);
+    }
+
+    > div {
+      min-inline-size: 0;
+    }
+
+    &[data-you] {
+      b,
+      > i {
+        color: var(--accent);
+      }
+    }
+  }
+
+  small {
+    display: block;
+    color: var(--soft);
+    font-size: var(--t2);
+    white-space: nowrap;
+  }
+
+  p {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    white-space: nowrap;
+
+    > b {
+      @include ellipsis;
+
+      padding-block-end: 2px;
+    }
+
+    > i {
+      flex: none;
+      font-family: var(--figures);
+    }
+  }
+}

@@ -1,7 +1,9 @@
 // The Add a server window: the mode as pictures, the name, the port with its check as the host types, the
 // players, and where the rules, bots and maps start from. Then the check before a server is deleted.
+import { gameOfMode } from '../../shared/games.ts'
 import type { GameMode } from '../../shared/modes.ts'
 import type { FleetServer, ServerDraft } from '../../shared/types.ts'
+import { goesToo } from '../admins-view.ts'
 import { $, element, errorMessage } from '../dom.ts'
 import { modeTiles, type ModeTiles } from '../mode-tiles.ts'
 import { notify } from '../notify.ts'
@@ -123,6 +125,7 @@ export function confirmDelete(server: FleetServer): void {
   box.dataset.id = String(server.id)
   $('#deleteTitle').textContent = `Delete ${server.name}?`
   $('#deleteText').textContent = `${server.name} and its folder go, and port ${server.port} is free again.`
+  $('#deleteToo').textContent = `${goesToo(gameOfMode(server.mode))} The game files stay, for the other servers.`
   box.returnValue = ''
   box.showModal()
 }

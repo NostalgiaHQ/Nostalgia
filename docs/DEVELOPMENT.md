@@ -201,7 +201,7 @@ deploy, so a migration may only add tables and columns. The job needs two reposi
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
   Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
-  the four games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
+  the five games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
@@ -212,13 +212,18 @@ checks 40 servers a minute.
 
 ## The games' own sites
 
-browser-cstrike.win, browser-quake.win, browser-halflife.win and browser-dayofdefeat.win (`apps/game-sites`,
-`design/browser-sites.html` and `design/day-of-defeat-site.html`) each list
-one game's servers in that game's own kind of menu, and open them on the main site's play page. One Astro build makes a
+browser-cstrike.win, browser-quake.win, browser-halflife.win, browser-dayofdefeat.win and browser-enemy-territory.win
+(`apps/game-sites`, `design/browser-sites.html`, `design/day-of-defeat-site.html` and `design/enemy-territory-site.html`)
+each list one game's servers in that game's own kind of menu, and open them on the main site's play page. One Astro build makes a
 folder for each, and one Worker, `nostalgia-game-sites`, serves the folder of the domain it's asked at with the servers
 written in. It reads the list from the main site's Worker over a service binding, so it has no database, and shows only
 servers a browser can join. The sites are named once, in `packages/protocol/src/gameSites.ts`. The links they make end in
 `&from=<site>`.
+
+Enemy Territory's is a field radio and no menu, so it has a page (`src/pages/enemyterritory`), styles (`styles/radio.scss`)
+and a script (`scripts/radio.ts`) of its own. What all five share is the page's frame (`components/Page.astro`), the list's
+logic (`lib/view.ts`) and the script that runs it (`scripts/list.ts`). Where a server stands on the radio's scale, and which
+names have room there, is worked out in `lib/scale.ts`. That site shows no picture of the game, only our own.
 
 The play page wears that site's costume (`apps/browser-client/src/costume`): its windows, lettering and mark, always
 dark, with every way out leading back to the site. The match and its HUD look the same for everyone. A costume only sets
@@ -230,8 +235,8 @@ files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.
 `/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
 a server leaves the app for the main site's play page.
 
-CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all four at `/cstrike/`, `/quake/`,
-`/halflife/` and `/dayofdefeat/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all five at `/cstrike/`, `/quake/`,
+`/halflife/`, `/dayofdefeat/` and `/enemyterritory/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 
 ## The site
@@ -454,6 +459,24 @@ for each system and the browser client, and a tag there that starts with `engine
 Never change or delete a release a version of Nostalgia Server names. The Docker image carries the pinned build and copies
 it into each Quake III Arena server's engine folder; the desktop app downloads it. `NOSTALGIA_QUAKE3_ENGINE` names a build
 folder on this computer (`ioq3ded` and `baseq3/vm/*.qvm`) to install from instead, for work on the engine itself.
+The play page's build (`apps/play/scripts/webEngine.ts`) takes the browser client from the same release and stops when it
+lacks something the page needs; `NOSTALGIA_QUAKE3_WEB_ENGINE` names a folder with a build of it to use instead.
+
+## Updating the Enemy Territory engine
+
+Enemy Territory's servers run ET: Legacy, built from [our fork of it](https://github.com/NostalgiaHQ/Nostalgia-etlegacy):
+upstream plus our bots and a few changes, listed in the fork's `NOSTALGIA.md`. It works as ioquake3's does: the
+fork's CI builds each system's server, a tag there that starts with `engine-` publishes them as a release, and
+`apps/server/src/games/et/engine-pin.ts` names that release and each file's size and SHA-256. To move to newer code:
+
+1. In the fork, merge the changes, wait for its workflow to pass, then tag that commit `engine-<yyyy-mm-dd>` and push the tag.
+2. Here, on a new branch, run `npm run pin:et-engine --prefix apps/server -- engine-<yyyy-mm-dd>`. It needs `gh` signed
+   in, and Wrangler for [the backup](#the-backup-of-our-downloads); `--no-backup` writes the pin alone.
+3. Run an Enemy Territory server on the new build, and open a pull request with the pin.
+
+The Docker image carries the pinned build in `et-engine-v1` and copies it into each Enemy Territory server's engine folder;
+the desktop app downloads it. `NOSTALGIA_ET_ENGINE` names a build folder on this computer to install from instead, and
+`NOSTALGIA_ET_WEB_ENGINE` one with the browser client (`etjs.js` and `etjs.wasm`) for the play page's build.
 
 ## Updating the plugins' source code
 
@@ -480,7 +503,7 @@ reached or has another file than the pinned one, the app's engine install and up
 uses GitHub only, since only GitHub says which map pack is the latest.
 
 Files are at `<folder>/<file>`: the folder is the release's tag (`engine-<date>`, `plugin-sources-<date>`,
-`zombie-plague-<version>`), or `map-pack-<version>`, or `ioquake3-engine-<date>` for a release of the ioquake3 fork. The bucket is locked with no end date, so files can't be changed or
+`zombie-plague-<version>`), or `map-pack-<version>`, or `ioquake3-engine-<date>` and `etlegacy-engine-<date>` for a release of the ioquake3 and ET: Legacy forks. The bucket is locked with no end date, so files can't be changed or
 deleted, and released versions can count on them.
 
 `npm run backup --prefix apps/server` copies what the current pins need and the bucket lacks, and `-- --dry-run` only

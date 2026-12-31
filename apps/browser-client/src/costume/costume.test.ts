@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { exitTo, inviteLink } from "../place";
 import { costumeOf, titleOf, wear } from "./costume";
 
-const { cstrike, quake, halflife, dayofdefeat } = GAME_SITES;
+const { cstrike, quake, halflife, dayofdefeat, enemyterritory } = GAME_SITES;
 const root = join(import.meta.dirname, "../../../..");
 
 describe("the costume a play link asks for", () => {
@@ -15,6 +15,7 @@ describe("the costume a play link asks for", () => {
     expect(costumeOf("?from=halflife", ["cs16", "hldm"])).toBe(halflife);
     expect(costumeOf("?from=dayofdefeat", ["cs16", "hldm", "dod"])).toBe(dayofdefeat);
     expect(costumeOf("?from=quake", ["quake3"])).toBe(quake);
+    expect(costumeOf("?from=enemyterritory", ["et"])).toBe(enemyterritory);
   });
 
   it("is none for the main site's visitors, another page's site or a made-up one", () => {
@@ -68,13 +69,21 @@ describe("the costumes' styles", () => {
     expect(selectors).toEqual(Object.keys(GAME_SITES).map((id) => `:root[data-costume=${id}] .glass`));
   });
 
+  it("dress only the cards and menus on Enemy Territory's page, never the HUD", () => {
+    const selectors = looks(sheet("et")).map(({ selector }) => selector);
+    expect(selectors).toEqual(Object.keys(GAME_SITES).map((id) => `:root[data-costume=${id}] .et-window`));
+  });
+
   it("find their fonts and pictures on the main site", () => {
-    const addresses = [...`${sheet("page")}${sheet("quake3")}`.matchAll(/url\("([^"]+)"\)/g)].map(([, url]) => url!);
+    const addresses = [...`${sheet("page")}${sheet("quake3")}${sheet("et")}`.matchAll(/url\("([^"]+)"\)/g)].map(
+      ([, url]) => url!,
+    );
     expect(addresses.length).toBeGreaterThan(10);
     const places: [string, string][] = [
       ["/fonts/", "packages/theme/fonts"],
       ["/maps/", "apps/site/public/maps"],
       ["/play/quake3/art/", "apps/server/src/assets/art"],
+      ["/play/et/art/", "apps/server/src/assets/art"],
     ];
     for (const address of addresses) {
       const [at, folder] = places.find(([start]) => address.startsWith(start))!;

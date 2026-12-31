@@ -4,6 +4,7 @@
 import { guestNick } from "@nostalgia/protocol";
 import { z } from "zod";
 import { type Range, snap } from "../game/setup/picture";
+import { nameInGame } from "../shared/gameName";
 import { keep, readKept } from "../shared/keptSetup";
 import { PICTURE_SIZES } from "../shared/pictureSize";
 
@@ -15,19 +16,8 @@ export const SENSITIVITY: Range = { min: 1, max: 15, step: 0.5, start: 5 };
 /** The longest name the game's scoreboard shows whole. */
 export const NAME_LENGTH = 20;
 
-/**
- * A name as the game takes it, or null when nothing is left of it. The game sends it between backslashes and the
- * console reads it between quotes, so neither can be in it; its fonts have only ASCII. Colours (^1) are fine.
- */
-export function gameName(text: string): string | null {
-  const name = text
-    .replace(/[^\x20-\x7e]|[\\";%]/g, "")
-    .replace(/ +/g, " ")
-    .trim()
-    .slice(0, NAME_LENGTH)
-    .trim();
-  return name.replace(/\^[0-9]/g, "") ? name : null;
-}
+/** A name as the game takes it, or null when nothing is left of it. Colours (^1) are fine. */
+export const gameName = (text: string): string | null => nameInGame(text, NAME_LENGTH, /\^[0-9]/g);
 
 const onStep = (range: Range) => z.number().transform((value) => snap(range, value));
 

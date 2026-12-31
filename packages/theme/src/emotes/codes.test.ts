@@ -58,7 +58,7 @@ describe("emoticons in a line", () => {
 
 describe("the sets", () => {
   it("are one for each mode, with ten moods and four names of its own, or Day of Defeat's eight", () => {
-    expect(EMOTE_MODES).toHaveLength(18);
+    expect(EMOTE_MODES).toHaveLength(19);
     for (const mode of EMOTE_MODES) {
       expect(new Set(emotesOf(mode)).size, mode).toBe(mode.startsWith("dod") ? 18 : 14);
       for (const name of NAMED[mode]) expect(name).toMatch(/^[a-z]+$/);

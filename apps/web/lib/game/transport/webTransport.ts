@@ -63,6 +63,18 @@ function fileBody(
   });
 }
 
+/** More packets than a frame of any game sends. */
+const ON_THEIR_WAY = 64;
+/**
+ * Has the browser take each packet as it is sent. Else it takes one, and the next only after the page's scripts heard that
+ * the one before has gone. A page that closes hears nothing more, so the game's goodbye would stay in it.
+ */
+function neverWait(datagrams: WebTransportDatagramDuplexStream): void {
+  // Its name in browsers so far, and in the standard now.
+  for (const name of ["outgoingHighWaterMark", "outgoingMaxBufferedDatagrams"])
+    if (name in datagrams) Object.assign(datagrams, { [name]: ON_THEIR_WAY });
+}
+
 /** Pin the host certificate. Local pages already serve files and only need datagrams. */
 export function connect({ base, fingerprints, ticket }: Endpoint, onIdle?: () => void) {
   if (!fingerprints.length || fingerprints.some((pin) => !/^[a-f0-9]{64}$/.test(pin)))
@@ -106,6 +118,7 @@ export function connect({ base, fingerprints, ticket }: Endpoint, onIdle?: () =>
   async function start() {
     await session.ready;
     const datagrams = session.datagrams;
+    neverWait(datagrams);
     const output =
       "createWritable" in datagrams && typeof datagrams.createWritable === "function"
         ? (datagrams.createWritable() as WritableStream<Uint8Array>)
@@ -238,9 +251,13 @@ export function hostConnection(place: Endpoint) {
       clearTimeout(idle);
       return connection().link;
     },
+    /**
+     * For a page on its way out. The game in it says goodbye in the same event, and maybe after this is called, so the
+     * connection closes once all of that has run. What a page leaves open as it goes, the browser closes itself.
+     */
     close() {
       clearTimeout(idle);
-      current?.link.close();
+      setTimeout(() => current?.link.close(), 0);
     },
   };
 }

@@ -127,3 +127,51 @@ it("closes the session on a truncated stream instead of reusing its lane", async
   await expect((await get()).arrayBuffer()).rejects.toThrow("Incomplete file stream");
   expect(close).toHaveBeenCalledOnce();
 });
+
+it.each(["outgoingHighWaterMark", "outgoingMaxBufferedDatagrams"])(
+  "hands the browser every packet of a page that closes, by %s",
+  async (name) => {
+    // As Chrome does it: a packet counts as sent at once while fewer than so many are on their way.
+    const taken: Uint8Array[] = [];
+    const datagrams: Record<string, unknown> = {
+      readable: new ReadableStream(),
+      [name]: 1,
+      writable: new WritableStream<Uint8Array>({
+        write(part): Promise<void> | undefined {
+          taken.push(part);
+          return taken.length < Number(datagrams[name]) ? undefined : new Promise<void>(() => {});
+        },
+      }),
+    };
+    vi.stubGlobal(
+      "WebTransport",
+      class {
+        ready = Promise.resolve();
+        closed = new Promise<void>(() => {});
+        datagrams = datagrams;
+        close() {}
+      },
+    );
+    const link = hostConnection({ base, fingerprints: ["a".repeat(64)], ticket: "t" }).open();
+    await link.ready;
+    for (const _ of [1, 2, 3, 4]) link.send(Uint8Array.of(1));
+    // What still runs of a page then: the promises, and nothing that is told from outside.
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+    expect(taken).toHaveLength(4);
+  },
+);
+
+it("lets the game say goodbye when the page closes the connection in the same event", async () => {
+  const { host, sent, close } = setup();
+  const link = host.open();
+  await vi.advanceTimersByTimeAsync(0);
+  // The page has listened for its end since it loaded, and the game since it began.
+  const page = new EventTarget();
+  page.addEventListener("pagehide", () => host.close());
+  page.addEventListener("pagehide", () => link.send(Uint8Array.of(1)));
+  page.dispatchEvent(new Event("pagehide"));
+  expect(sent).toHaveLength(1);
+  expect(close).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(close).toHaveBeenCalledOnce();
+});

@@ -36,6 +36,17 @@ export function sayCommand(text: string, audience: ChatAudience): string | null 
   return `${audience === "team" ? "say_team" : "say"} "${said}"`;
 }
 
+/** Who can hear a line, in the order Tab goes through them, and the command that says it to them. */
+export interface Hearers<A extends string> {
+  all: readonly A[];
+  say: (text: string, to: A) => string | null;
+}
+/** Counter-Strike's, Half-Life's and Quake's. */
+export const HEARERS: Hearers<ChatAudience> = { all: ["all", "team"], say: sayCommand };
+/** Who hears it after the next Tab. */
+export const nextHearer = <A extends string>({ all }: Hearers<A>, now: A): A =>
+  all[(all.indexOf(now) + 1) % all.length]!;
+
 /** What a key press does while the box is open: anything else types in it, and never reaches the game. */
 export type ChatBoxAction = "send" | "close" | "switch" | "type" | "pick" | "next" | "back";
 

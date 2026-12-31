@@ -108,15 +108,16 @@ describe("the playing-now panel", () => {
   });
 
   it("knows what a panel can be about", () => {
-    for (const value of ["all", "cs16", "quake3", "hldm", "dod", "zombie", "q3ctf", "dodrealism"])
+    for (const value of ["all", "cs16", "quake3", "hldm", "dod", "et", "zombie", "q3ctf", "dodrealism", "etobj"])
       expect(isPlaying(value)).toBe(true);
     for (const value of [null, "", "toString", "de_dust2"]) expect(isPlaying(value)).toBe(false);
   });
 });
 
 describe("the guide to hosting what a page is about", () => {
-  it("is Quake III Arena's own, and the Host page for the other games, by the game or one of its modes", () => {
+  it("is Quake III Arena's and Enemy Territory's own, and the Host page for the other games, by the game or one of its modes", () => {
     for (const playing of ["quake3", "q3ctf"] as const) expect(guideTo(playing)).toBe("/docs/quake3/");
+    for (const playing of ["et", "etobj"] as const) expect(guideTo(playing)).toBe("/docs/enemy-territory/");
     for (const playing of ["cs16", "classic", "zombie", "hldm", "hllms", "dod", "dodtdm", "all"] as const)
       expect(guideTo(playing)).toBe("/host/");
   });

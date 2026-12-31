@@ -1,9 +1,10 @@
 # Nostalgia game client
 
 A desktop app (Electron) for playing on the servers in Nostalgia's server list, Counter-Strike 1.6, Quake III Arena,
-Half-Life Deathmatch and Day of Defeat. All but Quake III Arena share an engine and a page, and it has its own, each with the web app's screen for it (`apps/web`
-`components/game` and `components/quake3`). The shared page's datagrams go straight to the server over UDP from the main
-process, so it joins any server in the list across the internet. Quake III Arena's go over WebTransport from the page to
+Half-Life Deathmatch, Day of Defeat and Wolfenstein: Enemy Territory. Counter-Strike, Half-Life and Day of Defeat share an
+engine and a page; Quake III Arena and Enemy Territory have their own. Each page has the web app's screen for its game
+(`apps/web`: `components/game`, `components/quake3` and `components/et`). The shared page's datagrams go straight to the server over UDP from the main
+process, so it joins any server in the list across the internet. The other two games' go over WebTransport from the page to
 the server's host, as in the browser.
 
 ## Download
@@ -34,8 +35,10 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
 - **Quake III Arena's files.** Nothing to install: the server's host sends the packs its maps need over the connection
   the game then plays on, and Chromium's Cache Storage keeps them (`src/renderer/quake3/main.tsx`). A host that may not
   send the full game asks for the player's own `pak0.pk3`.
+- **Enemy Territory's files.** Nothing to install either: the server's host sends the whole game, about 247 MB, on the
+  first join, and Cache Storage keeps it (`src/renderer/et/main.tsx`).
 - **Servers.** Nostalgia's server list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
-  each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/quake3.ts`), as a
+  each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/idtech3.ts`), as a
   game's server browser does.
 - **Joining Counter-Strike, Half-Life and Day of Defeat.** Before a join it fetches the server's own files (sounds, models, maps of its plugins) from a Nostalgia
   Server's game port (`GET /nostalgia/files`), checked by SHA-256. The game then reads every file from this computer
@@ -44,9 +47,9 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
   too (`apps/web/lib/game/engine/downloads.ts`). The game opens in full screen, Esc kept for the game; leaving it brings the
   launcher back in its window. The client keeps the display awake during a match (`src/main/awake.ts`) and asks
   Chromium to use the faster GPU on machines with two (`src/main/chromium.ts`).
-- **Joining Quake III Arena.** The list has the fingerprints of the certificate the host serves WebTransport with, and
-  the join asks for the list again so they're current. Only `quake3.html` may connect anywhere, and only to hosts a join
-  got ready (`src/main/scheme.ts`, `pagePolicy`). A Nostalgia Server takes the app's origin, `app://nostalgia`, beside the
+- **Joining Quake III Arena and Enemy Territory.** The list has the fingerprints of the certificate the host serves WebTransport with, and
+  the join asks for the list again so they're current. Only `quake3.html` and `et.html` may connect anywhere, and only to
+  hosts a join got ready (`src/main/scheme.ts`, `pagePolicy`). A Nostalgia Server takes the app's origin, `app://nostalgia`, beside the
   site's (`packages/protocol/src/webPlay.ts`).
 - **nostalgia:// links.** The site's **Play on downloaded client** opens `nostalgia://<address>:<port>`. The link opens the app on
   that server; the player still presses Join.
@@ -61,7 +64,7 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
 |---|---|
 | `src/main` | The main process: game files, the server list and probes, a join's files and content, UDP links, `app://`, the update check |
 | `src/preload` | The sandboxed preload: `window.nostalgia` (`src/shared/api.ts`) |
-| `src/renderer` | The pages: the launcher (`index.html`), Counter-Strike, Half-Life and Day of Defeat (`game.html`) and Quake III Arena (`quake3.html`) |
+| `src/renderer` | The pages: the launcher (`index.html`), Counter-Strike, Half-Life and Day of Defeat (`game.html`), Quake III Arena (`quake3.html`) and Enemy Territory (`et.html`) |
 | `scripts/build.ts` | Bundles everything into `dist/`, with the engines, the client build and the maps' and modes' pictures |
 
 The main process reads some of Nostalgia Server's own modules directly (SteamCMD, the map pack, A2S parsing), as

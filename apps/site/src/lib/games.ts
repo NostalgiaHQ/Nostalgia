@@ -1,7 +1,7 @@
 // The games' pages: one for each of Counter-Strike's modes, and one for each other game (their text is in content/games),
 // the tiles that lead to them, and the picture each mode shows.
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
-import type { ModeFilter } from "./servers";
+import { GAMES, type ModeFilter } from "./servers";
 
 /** The mode pictures, by file name in apps/server/src/assets/art. `home` is for pages about no one mode. */
 export const ART_NAMES = [
@@ -24,6 +24,7 @@ export const ART_NAMES = [
   "dodtdm",
   "dodsnipers",
   "dodrealism",
+  "etobj",
 ] as const;
 export type ArtName = (typeof ART_NAMES)[number];
 
@@ -35,6 +36,7 @@ const page = (slug: string): string => `/games/${slug}/`;
 export const QUAKE3_PAGE = page("quake-3");
 export const HALFLIFE_PAGE = page("half-life");
 export const DOD_PAGE = page("day-of-defeat");
+export const ET_PAGE = page("enemy-territory");
 
 /** Every mode, in the list's order. Each game but Counter-Strike has one page for its modes, each at its own heading. */
 export const MODE_TILES: readonly ModeTile[] = [
@@ -182,7 +184,22 @@ export const MODE_TILES: readonly ModeTile[] = [
     href: `${DOD_PAGE}#realism`,
     art: "dodrealism",
   },
+  {
+    mode: "etobj",
+    game: "et",
+    name: "Objective",
+    text: "One side attacks, the other defends, and five classes need each other to win.",
+    href: `${ET_PAGE}#objective`,
+    art: "etobj",
+  },
 ];
+
+/** A game's own page; for one whose modes each have theirs, its part of the Games page. */
+export function gameHref(game: ListedGame): string {
+  const pages = new Set(MODE_TILES.filter((tile) => tile.game === game).map(({ href }) => href.split("#", 1)[0]!));
+  const [only] = pages;
+  return only && pages.size === 1 ? only : `/games/#${GAMES[game].anchor}`;
+}
 
 /** A mode's picture; a mode without one takes its game's first. */
 export const artOf = ({ game, mode }: Pick<ListedGameServer, "game" | "mode">): ArtName =>

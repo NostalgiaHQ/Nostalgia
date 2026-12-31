@@ -3,17 +3,18 @@
 // block for each game (design/site-games.html, C).
 import type {
   ListedDodMode,
+  ListedEtMode,
   ListedGame,
   ListedGameServer,
   ListedHldmMode,
   ListedMode as Cs16Mode,
   ListedQuake3Mode,
 } from "@nostalgia/protocol";
-import { DOD_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "@nostalgia/protocol/modes";
+import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "@nostalgia/protocol/modes";
 
 type Server = ListedGameServer;
 /** A mode of any game on the list. */
-type ListedMode = Cs16Mode | ListedQuake3Mode | ListedHldmMode | ListedDodMode;
+type ListedMode = Cs16Mode | ListedQuake3Mode | ListedHldmMode | ListedDodMode | ListedEtMode;
 
 /**
  * The games in the page's order. `mark` is the tag beside a game's name, `anchor` where its block is on the page, and
@@ -24,6 +25,12 @@ export const GAMES: Record<ListedGame, { name: string; mark: string; anchor: str
   quake3: { name: "Quake III Arena", mark: "Q3", anchor: "quake3", guide: "/docs/quake3/" },
   hldm: { name: "Half-Life Deathmatch", mark: "HL", anchor: "half-life", guide: "/host/" },
   dod: { name: "Day of Defeat", mark: "DoD", anchor: "day-of-defeat", guide: "/host/" },
+  et: {
+    name: "Wolfenstein: Enemy Territory",
+    mark: "ET",
+    anchor: "enemy-territory",
+    guide: "/docs/enemy-territory/",
+  },
 };
 export const GAME_ORDER = Object.keys(GAMES) as ListedGame[];
 
@@ -47,6 +54,7 @@ export const MODES: Record<ListedMode, string> = {
   dodtdm: "Team Deathmatch",
   dodsnipers: "Snipers Only",
   dodrealism: "Realism",
+  etobj: "Objective",
   unknown: "Other mode",
 };
 const MODE_ORDER = Object.keys(MODES) as ListedMode[];
@@ -57,6 +65,7 @@ const MODES_OF: Record<ListedGame, readonly ListedMode[]> = {
   quake3: QUAKE3_MODES,
   hldm: HLDM_MODES,
   dod: DOD_MODES,
+  et: ET_MODES,
 };
 
 /** A row's mode: its name, and for Quake III Arena which of the game's files a player needs. */

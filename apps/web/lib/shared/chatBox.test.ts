@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { chatBoxKey, fitSay, SAY_MAX_BYTES, sayCommand } from "./chatBox";
+import { chatBoxKey, fitSay, HEARERS, nextHearer, SAY_MAX_BYTES, sayCommand } from "./chatBox";
 
 describe("the chat box", () => {
+  it("goes from everyone to the team and back", () => {
+    expect([nextHearer(HEARERS, "all"), nextHearer(HEARERS, "team")]).toEqual(["team", "all"]);
+  });
+
   it("says to everyone or to the team, as one quoted argument", () => {
     expect(sayCommand("gg wp", "all")).toBe('say "gg wp"');
     expect(sayCommand("  rush B  ", "team")).toBe('say_team "rush B"');

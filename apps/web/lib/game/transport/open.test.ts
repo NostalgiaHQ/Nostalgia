@@ -55,6 +55,13 @@ describe("game transports", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 
+  it("says in its own words that the server doesn't answer", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(openTransport(target).ready).rejects.toThrow("Web play is unavailable. Check that the server is");
+  });
+
   it.each([{ ticket: "../other" }, { fingerprints: [] }, { servicePort: 65536 }, { gamePort: 0 }])(
     "rejects malformed connection data %j",
     async (bad) => {

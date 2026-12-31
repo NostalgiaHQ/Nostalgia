@@ -192,15 +192,18 @@ describe("the client host", () => {
   });
 });
 
-describe("a Quake III Arena server", () => {
+describe.each([
+  ["quake3", "q3dm17", "Quake III"],
+  ["et", "goldrush", "Wolfenstein: Enemy Territory"],
+] as const)("a server of %s, whose page connects by itself", (game, map, name) => {
   const pins = ["a".repeat(64)];
   const listed = {
-    game: "quake3",
+    game,
     address: "203.0.113.9:27960",
     servicePort: 27023,
     fingerprints: pins,
   } as ListedGameServer;
-  const said: Probe = { ...answer, game: "quake3", map: "q3dm17" };
+  const said: Probe = { ...answer, game, map };
   const listing = (...servers: ListedGameServer[]): Partial<ClientHostOptions> => ({
     // No game files here: the server sends what its maps need.
     gameFiles: { status: () => ready },
@@ -209,14 +212,14 @@ describe("a Quake III Arena server", () => {
       refreshAt: () => 0,
       find: (address) => servers.find((server) => server.address === address),
     },
-    probe: async (_host, _port, game) => (game === "cs16" ? undefined : said),
+    probe: async (_host, _port, asked) => (asked === "cs16" ? undefined : said),
   });
 
   it("is ready with its host's direct connection, the only place its page may reach", async () => {
     const { host, synced } = setup(listing(listed));
     expect(host.reachable()).toEqual([]);
     expect(await host.prepare("203.0.113.9:27960")).toEqual({
-      game: "quake3",
+      game,
       server: { host: "203.0.113.9", port: 27960 },
       address: "203.0.113.9:27960",
       base: "https://203.0.113.9:27023/servers/27960/",
@@ -231,18 +234,18 @@ describe("a Quake III Arena server", () => {
     const asked: unknown[] = [];
     const { host } = setup({
       ...listing(listed),
-      probe: async (_host, port, game) => void asked.push([port, game]) as undefined,
+      probe: async (_host, port, as) => void asked.push([port, as]) as undefined,
     });
     await host.probe("203.0.113.9:27960");
     await host.probe("203.0.113.9:27961");
     expect(asked).toEqual([
-      [27960, "quake3"],
+      [27960, game],
       [27961, undefined],
     ]);
   });
 
   it("can't be joined when nobody lists it, or when it takes no connections from pages", async () => {
-    await expect(setup(listing()).host.prepare("203.0.113.9:27960")).rejects.toThrow("doesn't have this Quake III");
+    await expect(setup(listing()).host.prepare("203.0.113.9:27960")).rejects.toThrow(`doesn't have this ${name}`);
     const closed = { ...listed, fingerprints: undefined };
     await expect(setup(listing(closed)).host.prepare("203.0.113.9:27960")).rejects.toThrow("takes no players");
   });

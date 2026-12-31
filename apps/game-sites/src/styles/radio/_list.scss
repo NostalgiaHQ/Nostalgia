@@ -1,0 +1,558 @@
+// The list: a key for each map, and a row for each server.
+@use "parts" as *;
+
+.list {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+// The key that is down has its lamp lit.
+.tabs {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 9px;
+  padding: 3px;
+  border-radius: 6px;
+  background: #080a0b;
+  box-shadow: var(--recess);
+
+  button {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 5px 8px 0;
+    border-radius: 3px;
+    background: linear-gradient(#3a4244, #262d2f 80%, #191e20);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 20%),
+      inset 0 -3px 0 #0f1314,
+      0 1px 2px #000;
+    text-align: center;
+    text-shadow: var(--cut);
+    white-space: nowrap;
+
+    &::before {
+      position: absolute;
+      inset: 5px auto auto calc(50% - 10px);
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
+      background: #0b0808;
+      box-shadow: 0 1px 0 rgb(255 255 255 / 12%);
+      content: "";
+    }
+
+    &:hover {
+      background: linear-gradient(#465053, #2d3537 80%, #1c2224);
+    }
+
+    &[aria-pressed="true"] {
+      padding-top: 7px;
+      background: linear-gradient(#101415, #1c2224);
+      box-shadow:
+        inset 0 3px 5px #000,
+        inset 0 -1px 0 rgb(255 255 255 / 8%);
+      color: #fff3cf;
+
+      &::before {
+        top: 6px;
+        background: #ffd480;
+        box-shadow:
+          0 0 9px 1px #ffb03c,
+          0 0 2px #fff;
+      }
+    }
+  }
+
+  small {
+    margin-inline-start: 6px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+}
+
+.shade {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 -12px 12px -8px rgb(0 0 0 / 80%),
+      inset 0 0 0 1px rgb(0 0 0 / 60%);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+.well {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 6px;
+  background: linear-gradient(#0c1011, #101516);
+  box-shadow:
+    0 0 0 1px #000,
+    0 1px 0 1px rgb(255 255 255 / 11%);
+  scrollbar-color: #8f6d37 #0c1011;
+
+  &:has(> [data-no-match]:not([hidden])) table {
+    display: none;
+  }
+}
+
+table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 46px;
+  padding: 0;
+  background: linear-gradient(#2f3739, #20272a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 15%),
+    inset 0 -1px 0 #000,
+    0 3px 6px rgb(0 0 0 / 60%);
+  font-weight: 600;
+  text-align: start;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    padding-inline: 12px;
+    line-height: 1.12;
+    text-shadow: var(--cut);
+    white-space: nowrap;
+
+    &:hover {
+      background: rgb(255 255 255 / 7%);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  small {
+    display: block;
+    color: var(--brass-text);
+    font-weight: 500;
+    font-size: 13px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &.players button {
+    justify-content: flex-end;
+  }
+}
+
+// A toggle switch: up, down, or straight at you. The scale takes it through the middle.
+.toggle {
+  flex: none;
+  width: 21px;
+  height: 40px;
+  overflow: visible;
+
+  .lever {
+    transform: scaleY(var(--way, 0));
+    transform-origin: 9px 17px;
+    transition: transform 0.16s ease-in;
+  }
+
+  .ball {
+    transform: translateY(calc(var(--way, 0) * -14px));
+    transition: transform 0.16s ease-in;
+  }
+
+  [aria-sort="ascending"] & {
+    --way: 1;
+  }
+
+  [aria-sort="descending"] & {
+    --way: -1;
+  }
+}
+
+td {
+  height: 37px;
+  padding: 0 12px;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 53%);
+  white-space: nowrap;
+
+  &.name {
+    max-width: 300px;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+
+  .lock {
+    width: 12px;
+    height: 14px;
+    margin-inline-start: 9px;
+    color: var(--brass);
+    vertical-align: -2px;
+  }
+
+  &.map {
+    color: #d9d0b3;
+  }
+
+  &.country {
+    color: var(--muted);
+  }
+
+  &.players {
+    width: 1%;
+    text-align: end;
+  }
+
+  &.play {
+    width: 1%;
+    padding-inline: 4px 7px;
+    text-align: center;
+  }
+}
+
+// How full it is.
+.level {
+  display: inline-block;
+  width: 58px;
+  height: 7px;
+  margin-inline-start: 11px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--brass) var(--v), #2b3032 0);
+  box-shadow:
+    0 0 0 1px #000,
+    0 1px 0 1px rgb(255 255 255 / 8%);
+  vertical-align: 1px;
+}
+
+tbody tr {
+  cursor: default;
+  scroll-margin: 48px 0 8px;
+
+  &:hover {
+    background: rgb(255 213 138 / 10%);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &.full td {
+    color: #aaa38a;
+  }
+
+  &.full .level {
+    opacity: 0.75;
+  }
+
+  &[aria-selected="true"] {
+    background: linear-gradient(#f3dba4, #e3c07c);
+    color: var(--ink);
+
+    // Light on light would not show, so its ring is dark, and inside.
+    &:focus-visible {
+      outline: 2.5px solid var(--ink);
+      outline-offset: -5px;
+    }
+
+    td {
+      border-color: #fff0c4;
+      color: inherit;
+    }
+
+    .name {
+      box-shadow:
+        inset 5px 0 0 var(--needle),
+        inset 0 -1px 0 rgb(0 0 0 / 53%);
+    }
+
+    .lock {
+      color: inherit;
+    }
+
+    .level {
+      background: linear-gradient(90deg, #4a2f0c var(--v), #b18f53 0);
+      box-shadow: 0 0 0 1px #6a4a1b;
+    }
+  }
+}
+
+.row-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 78px;
+  min-height: 29px;
+  padding: 0 11px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(210 166 86 / 50%);
+  font-weight: 600;
+
+  &.ask {
+    padding-inline: 8px;
+  }
+
+  &:not(.ask)::before {
+    @include arrow(5px, 9px);
+  }
+
+  &:hover {
+    background: var(--brass);
+    color: var(--ink);
+  }
+
+  [aria-selected="true"] & {
+    background: #22170a;
+    box-shadow: none;
+    color: #ffeec5;
+
+    &:hover {
+      background: #000;
+    }
+  }
+}
+
+// What the list says when it has nothing to show.
+.nil {
+  max-width: 620px;
+  padding: 40px 34px;
+
+  h2 {
+    margin-bottom: 11px;
+    font-size: 37px;
+  }
+
+  p {
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 17px;
+  }
+
+  .plate {
+    min-height: 46px;
+    padding: 0 20px;
+  }
+
+  .go {
+    min-width: 0;
+    min-height: 54px;
+    font-size: 21px;
+  }
+}
+
+// A valve that glows while the list is asked for.
+.warm {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  p {
+    margin: 0;
+  }
+
+  svg {
+    flex: none;
+    width: 58px;
+    height: 96px;
+    overflow: visible;
+  }
+
+  .heat {
+    animation: heat 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes heat {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@media #{$narrow} {
+  :is(th, td).play,
+  .tabs small {
+    display: none;
+  }
+}
+
+@media #{$tight} {
+  .tabs button {
+    padding-inline: 4px;
+    font-size: 15px;
+  }
+
+  td,
+  th button {
+    padding-inline: 10px;
+  }
+
+  td.name {
+    width: 100%;
+    max-width: 0;
+  }
+
+  // The strip below names the chosen server's country.
+  .level,
+  :is(th, td).country {
+    display: none;
+  }
+}
+
+@media #{$phone} {
+  .tabs {
+    margin: 4px -10px 10px;
+    padding-inline: 10px;
+    border-radius: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    button {
+      flex: none;
+      min-height: 46px;
+      padding-inline: 13px;
+    }
+  }
+
+  .well {
+    overflow: visible;
+  }
+
+  .shade::after {
+    display: none;
+  }
+
+  table,
+  tbody {
+    display: block;
+  }
+
+  // The heads stand under the scale, which is as high as this is far from the top.
+  thead {
+    position: sticky;
+    top: 116px;
+    z-index: 3;
+    display: block;
+
+    tr {
+      display: grid;
+      grid-template-columns: 1.1fr 0.95fr 1.05fr 1.1fr;
+    }
+  }
+
+  th {
+    position: static;
+    height: 50px;
+
+    &.play {
+      display: none;
+    }
+
+    button {
+      justify-content: start;
+      gap: 6px;
+      height: 50px;
+      padding-inline: 7px;
+      font-size: 15px;
+    }
+
+    &.players button {
+      justify-content: start;
+    }
+
+    small {
+      font-size: 12.5px;
+    }
+  }
+
+  .toggle {
+    width: 16px;
+    height: 30px;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template: "name players" auto "map country" auto / minmax(0, 1fr) auto;
+    gap: 1px 12px;
+    padding: 9px 12px 9px 14px;
+    border-top: 1px solid rgb(255 255 255 / 8%);
+    scroll-margin: 176px 0 92px;
+
+    &[aria-selected="true"] {
+      box-shadow: inset 5px 0 0 var(--needle);
+
+      .name {
+        box-shadow: none;
+      }
+    }
+  }
+
+  td {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    line-height: 1.35;
+
+    &.name {
+      grid-area: name;
+      max-width: none;
+      font-size: 17px;
+    }
+
+    &.map {
+      grid-area: map;
+      color: var(--muted);
+    }
+
+    &.players {
+      grid-area: players;
+      width: auto;
+    }
+
+    &.country {
+      grid-area: country;
+      text-align: end;
+    }
+
+    &.play {
+      display: none;
+    }
+  }
+
+  .nil {
+    padding: 26px 16px 30px;
+  }
+}
+
+@media (forced-colors: active) {
+  tbody tr[aria-selected="true"],
+  .tabs [aria-pressed="true"] {
+    outline: 2px solid highlight;
+  }
+}

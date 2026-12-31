@@ -145,6 +145,7 @@
                 <div class="hdr"><span>Rotation</span><span class="lbl">Order and minutes per map</span></div>
                 <ol id="pool"></ol>
               </div>
+              <p class="muted hint" data-game="et" hidden>A match is always played to its end, so a map changes after the match closest to its minutes. An empty server changes on time.</p>
               <div class="actions">
                 <label class="chk"><input id="rotate" type="checkbox">Auto-rotate</label>
                 <span class="sp"></span>
@@ -189,7 +190,7 @@
                 </div>
                 <div class="group rows" id="serverActions">
                   <div class="setting"><span class="name">Duplicate<small>A new server with these settings, on the next free port.</small></span><button class="btn" id="duplicate" type="button">Duplicate</button></div>
-                  <div class="setting"><span class="name">Delete<small id="deleteNote">Its settings, maps and admins go with it.</small></span><button class="btn danger" id="deleteServer" type="button">Delete</button></div>
+                  <div class="setting"><span class="name">Delete<small id="deleteNote"></small></span><button class="btn danger" id="deleteServer" type="button">Delete</button></div>
                 </div>
               </div>
 
@@ -226,6 +227,18 @@
                   <div class="hdr"><span id="dod-classes-title">Most of each class in a team</span></div>
                   <div class="rows" id="dodClassRows"></div>
                 </section>
+                <section class="group" data-game="et" aria-labelledby="et-match-title" hidden>
+                  <div class="hdr"><span id="et-match-title">A match</span></div>
+                  <div class="rows" id="etMatchRows"></div>
+                </section>
+                <section class="group" data-game="et" aria-labelledby="et-rules-title" hidden>
+                  <div class="hdr"><span id="et-rules-title">Rules</span></div>
+                  <div class="rows" id="etRuleRows"></div>
+                </section>
+                <section class="group" data-game="et" aria-labelledby="et-weapons-title" hidden>
+                  <div class="hdr"><span id="et-weapons-title">Heavy weapons</span></div>
+                  <div class="rows" id="etWeaponRows"></div>
+                </section>
               </div>
 
               <div class="game-page" id="bots" role="tabpanel" aria-label="Bots" hidden>
@@ -246,7 +259,7 @@
 
               <div class="game-page" id="admins" role="tabpanel" aria-label="Admins" hidden>
                 <div class="blocked" id="adminsBlocked" hidden><p>Admins need AMX Mod X, which this build of Nostalgia Server doesn't have.</p></div>
-                <section class="group" aria-labelledby="admins-title">
+                <section class="group" id="adminGroup" aria-labelledby="admins-title">
                   <div class="hdr"><span id="admins-title"><svg><use href="#i-shield"/></svg>Admins</span><span class="lbl" id="adminCount"></span></div>
                   <ul class="entries" id="adminList" aria-labelledby="admins-title"></ul>
                   <div class="admin-add">
@@ -407,7 +420,7 @@
     <form method="dialog">
       <h2 id="deleteTitle">Delete server</h2>
       <p id="deleteText"></p>
-      <p class="muted">Its settings, maps, plugins and admins go with it. The game files stay, for the other servers.</p>
+      <p class="muted" id="deleteToo"></p>
       <div class="actions"><span class="sp"></span><button class="btn" value="cancel" autofocus>Keep it</button><button class="btn danger" value="delete">Delete</button></div>
     </form>
   </dialog>

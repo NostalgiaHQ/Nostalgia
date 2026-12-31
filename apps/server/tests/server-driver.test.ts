@@ -146,3 +146,18 @@ test('a game that names no download address is sent no line for one', () => {
   assert.deepEqual(sent, [])
   assert.equal(run.downloadUrl, 'http://203.0.113.7:27015/', 'the address is still noted, so it is not asked again')
 })
+
+test('a game that reads its lines with its own colour codes can keep those off the page', () => {
+  const { server, run, notes } = running([], {}, { shownLine: line => line.replace(/\^./g, '') })
+  server.heard(run, '^2Rasa^7 joined')
+  server.heard(run, '^7')
+  assert.deepEqual(notes.heard, ['^2Rasa^7 joined', '^7'])
+  assert.equal(server.logs.at(-1)?.message, 'Rasa joined', 'a line of nothing but codes is not shown')
+})
+
+test('what a game puts in front of its lines is off before anything reads them', () => {
+  const { server, run, notes } = running([], {}, { plainLine: line => line.replace(/^ *\d+ /, '') })
+  server.heard(run, '\u001b[32m   32300 7 bots play\u001b[0m')
+  assert.deepEqual(notes.heard, ['7 bots play'])
+  assert.equal(server.logs.at(-1)?.message, '7 bots play')
+})

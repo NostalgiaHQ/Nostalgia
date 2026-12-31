@@ -1,10 +1,32 @@
 // What the Players section's row menu and the Admins section show, as pure functions of the data.
-import type { TeamInfo } from '../shared/games.ts'
+import { type Game, teamWord } from '../games/game.ts'
+import type { Section, TeamInfo } from '../shared/games.ts'
 import type { AdminAction, Player, Role } from '../shared/types.ts'
 import { plural } from './format.ts'
 
 export const roleNames: Record<Role, string> = { owner: 'Owner', admin: 'Admin', moderator: 'Moderator' }
 const roleOrder: readonly Role[] = ['owner', 'admin', 'moderator']
+
+/** What a game calls its sections, where that differs: without admins, the Admins section has its bans alone. */
+export const sectionNames = ({ bansOnly }: Pick<Game, 'bansOnly'>): Partial<Record<Section, string>> =>
+  bansOnly ? { admins: 'Bans' } : {}
+
+/** What someone on the server is, in the Role column or, where a game has no roles (null), beside their name. */
+export function standing(
+  { role, bot, seconds }: Player,
+  { bansOnly }: Pick<Game, 'bansOnly'>
+): { mark: string; role: string | null } {
+  const kind = role ? roleNames[role] : bot || seconds < 0 ? 'Bot' : ''
+  return bansOnly ? { mark: kind, role: null } : { mark: '', role: kind }
+}
+
+/** What goes with a server that is deleted. */
+export const goesToo = ({ sections, bansOnly }: Pick<Game, 'sections' | 'bansOnly'>): string =>
+  `Its settings, maps${sections.includes('plugins') ? ', plugins' : ''} and ${bansOnly ? 'bans' : 'admins'} go with it.`
+
+/** The Admins section's line for a server no one is banned from. */
+export const noBans = ({ bansOnly }: Pick<Game, 'bansOnly'>): string =>
+  bansOnly ? 'No one is banned. You ban from Players.' : 'No one is banned. Admins ban from the game, you from Players.'
 
 /** A row menu's levels: the first, then a choice the first leads to. Esc goes back up a level. */
 export type MenuLevel = 'root' | 'role' | 'team' | 'ban'
@@ -23,8 +45,16 @@ export const banLengths: readonly { label: string; minutes: number }[] = [
 /** A player can be acted on once the admin plugin has given their user ID. */
 export const canAct = (player: Player): player is Player & { userid: number } => player.userid !== undefined
 
-/** The row menu for a player, at a level, on a server with these teams. Bots only move; people also get roles and bans. */
-export function playerMenu(player: Player & { userid: number }, level: MenuLevel, teams: readonly TeamInfo[]): Menu {
+/**
+ * The row menu for a player, at a level, on a server with these teams. Bots only move; people also get bans, and roles
+ * where the game has `admins`.
+ */
+export function playerMenu(
+  player: Player & { userid: number },
+  level: MenuLevel,
+  teams: readonly TeamInfo[],
+  admins = true
+): Menu {
   const { userid } = player
   switch (level) {
     case 'role':
@@ -64,7 +94,7 @@ export function playerMenu(player: Player & { userid: number }, level: MenuLevel
         items: player.bot
           ? [{ label: 'Move to…', open: 'team' }]
           : [
-              { label: player.role ? 'Change role…' : 'Make admin…', open: 'role' },
+              ...(admins ? [{ label: player.role ? 'Change role…' : 'Make admin…', open: 'role' } as const] : []),
               { label: 'Move to…', open: 'team' },
               { label: 'Kick', action: { kind: 'kick', userid }, danger: true },
               { label: 'Ban…', open: 'ban', danger: true }
@@ -83,8 +113,10 @@ export function actionNote(action: AdminAction, name: string, teams: readonly Te
       return `${name} is now ${action.role === 'moderator' ? 'a' : 'an'} ${action.role}.`
     case 'revoke':
       return `${name} no longer has a role.`
-    case 'team':
-      return `Moved ${name} to the ${teams.find(team => team.id === action.team)?.name.toLowerCase() ?? action.team}.`
+    case 'team': {
+      const team = teams.find(({ id }) => id === action.team)
+      return `Moved ${name} to the ${team ? teamWord(team) : action.team}.`
+    }
     case 'kick':
       return `Kicked ${name}.`
     case 'ban':

@@ -10,6 +10,7 @@ Everything Nostalgia does, in more detail. The [README](../README.md#features) p
 - [Quake III Arena](#quake-iii-arena)
 - [Half-Life Deathmatch](#half-life-deathmatch)
 - [Day of Defeat](#day-of-defeat)
+- [Wolfenstein: Enemy Territory](#wolfenstein-enemy-territory)
 - [Plugins](#plugins)
 - [Bots and game rules](#bots-and-game-rules)
 - [Maps](#maps)
@@ -44,7 +45,7 @@ One page for everything, in Docker (a web page on port 8080) and in the desktop 
 - **Rules** and **Bots**: each change says when it applies.
 - **Plugins**: a switch for each plugin and game mode, and a cog for the ones with settings.
 - **Admins** and **General**: who runs the server; its name, starting map, players and network, and a **password** for a
-  match among people you choose: only those who type it can join, in any of the four games.
+  match among people you choose: only those who type it can join, in any of the five games.
 - **Play**: the game in a browser tab, after choosing a name, spray, crosshair and graphics.
 
 It fits a phone as well as a desktop. Under **Appearance** you choose the mode's picture, or dark or light with a
@@ -146,6 +147,28 @@ library built from [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD).
   side may have.
 - **Admins and vote kick** on every server, with a welcome message, a high ping kicker and Ultimate Sounds to switch on.
 
+## Wolfenstein: Enemy Territory
+
+Docker and the desktop app run Enemy Territory servers beside the others, on
+[our build](https://github.com/NostalgiaHQ/Nostalgia-etlegacy) of [ET: Legacy](https://github.com/etlegacy/etlegacy).
+
+- **Objective** is the game itself: one team attacks and the other holds, until the map's last objective is done or the time
+  is up, on the six maps the game comes with.
+- **The whole game, free**, with one button: about 276 MB, straight from Splash Damage, once you accept its licence.
+- **Bots that make room**: our own, built into the game library, with five skills. You set how many players the server fills to.
+- **Rules**: the time limit (each map has its own unless you set one), the warm-up, friendly fire, even teams, players'
+  votes, and how many rocket launchers, mortars, machine guns and flamethrowers a team may carry.
+- **A rotation that waits for the match**: the map changes when the match under way is over. It goes by the clock only when nobody is playing.
+- **Kick, ban and move** from the control page. The game has no admins inside it, so no one else can.
+- **In the browser**, with our own HUD: a round map, the match's clock with your side's next reinforcements, your
+  fireteam with their faces and health, and a mark on whoever calls for a medic or ammunition.
+- **Joining in four steps**: the side, the class, the weapon and the starting place, picked with the mouse or a digit each.
+- **Every key in one list**, before the game and in the Esc menu, by the names your keyboard has for them.
+- **The rest of the game in our own menus**: the large map with the objectives, the scores, the voice calls, fireteams,
+  votes, and the match's end with everyone's awards, weapons and skills.
+- **On Nostalgia's server list** like the others. Players with [ET: Legacy](https://www.etlegacy.com/) can join its address
+  too, as the [server app's guide](server-app.md#who-can-join) says.
+
 ## Plugins
 
 | Plugin | Default | What it does |
@@ -197,6 +220,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
   or spectating. Every action is announced in chat, and no one can act on another
   admin.
 - Quake III Arena servers have the same roles, invite codes and menu; a map vote there is on one map, yes or no.
+- Enemy Territory servers have bans alone: the host kicks, bans and moves players from the control page.
 - No Steam accounts: browser players are known by a secret of their own for each server, kept only as a hash; desktop
   players sign in by name and password.
 
@@ -214,14 +238,15 @@ Each switch saves at once and applies at the next start. The plugin list is in
 ## Nostalgia's game client
 
 A desktop app for Windows, macOS and Linux that plays every server on Nostalgia's server list, Counter-Strike 1.6, Quake III
-Arena, Half-Life and Day of Defeat ([guide](client-app.md)):
+Arena, Half-Life, Day of Defeat and Enemy Territory ([guide](client-app.md)):
 
 - **Counter-Strike's and Half-Life's files from Steam**: Half-Life in your Steam library, or a download with no Steam account (about
   600 MB), then Nostalgia's map pack, the first time you join one of their servers.
 - **Day of Defeat's files** in the same way, about 1 GB in a folder of their own, the first time you join one of its servers.
-- **Nothing to install for Quake III Arena**: each server sends the files its maps need, kept for next time.
+- **Nothing to install for Quake III Arena and Enemy Territory**: each server sends the files its game needs, kept for
+  next time.
 - **Who's playing?**: a profile for each player on the computer, with their name, avatar, spray, crosshair, controls,
-  graphics and admin password, and settings of their own for Quake III Arena.
+  graphics and admin password, and settings of their own for Quake III Arena and Enemy Territory.
 - **Servers**: every game in one list with each server's ping and players, a search, a filter by game or mode, and pins
   that keep a server at the top.
 - **nostalgia:// links**: **Play › Play on downloaded client** on the site opens the server in the client.

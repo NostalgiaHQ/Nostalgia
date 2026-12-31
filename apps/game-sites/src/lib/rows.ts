@@ -9,6 +9,7 @@ import { type Html, markup } from "@nostalgia/site/src/lib/html";
 import { LOCK } from "@nostalgia/site/src/lib/rows";
 import { count, isFull, people, playersText, totals } from "@nostalgia/site/src/lib/servers";
 import { webLink } from "@nostalgia/site/src/lib/site";
+import type { Drawing } from "./drawing";
 import { countryName, modeName, modesOf, type Server, type SortKey, type View } from "./view";
 
 /** The main site's play page for a server, told which site the player comes from. */
@@ -32,7 +33,7 @@ export const COLUMNS: readonly { key: SortKey; label: string; className: string 
 ];
 
 /** What joins a server: the site's own word, or for one with a password that it asks for it. */
-const joinWords = (site: GameSite, { locked }: Server): string => (locked ? "Enter password" : site.play);
+export const joinWords = (site: GameSite, { locked }: Server): string => (locked ? "Enter password" : site.play);
 
 function row(site: GameSite, server: Server, chosen: boolean): Html {
   const full = isFull(server);
@@ -79,8 +80,15 @@ export function countText(servers: readonly Server[], list: readonly Server[]): 
   return `${count(servers.length, "server")}, ${servers.reduce((sum, server) => sum + people(server), 0)} playing`;
 }
 
-/** "3 servers" on a mode's card. */
-export function modeCount(servers: readonly Server[], mode: string): string {
-  const n = servers.filter((server) => server.mode === mode).length;
-  return n === 0 ? "No servers now" : count(n, "server");
-}
+/** "3 servers" on a card. */
+export const serverCount = (n: number): string => (n === 0 ? "No servers now" : count(n, "server"));
+export const modeCount = (servers: readonly Server[], mode: string): string =>
+  serverCount(servers.filter((server) => server.mode === mode).length);
+
+/** The list as the games' own menus have it: tabs for the modes, and the mode's picture beside the chosen server. */
+export const MENU: Drawing = {
+  rows,
+  tabs: (site, servers, { mode }) => tabs(site, servers, mode),
+  narrows: "mode",
+  bar,
+};

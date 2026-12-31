@@ -1,0 +1,43 @@
+// The letters of Enemy Territory's HUD and menus where a computer has no Gill Sans or no Optima: Cabin, under the SIL Open
+// Font Licence, from the page's own folder. A browser fetches a file of it only once it has something to draw with it,
+// so a Mac, which has both, never does.
+@use "@nostalgia/theme/scss/game-fonts";
+
+// From this file, where the builds look for it (apps/play/scripts/page.ts, and Next.js for /dev/et).
+$cabin: "../../../../packages/theme/fonts/cabin";
+
+@each $weight in 500, 600, 700 {
+  @each $set, $range in game-fonts.$ranges {
+    @font-face {
+      font-family: cabin;
+      font-weight: $weight;
+      font-display: swap;
+      src: url("#{$cabin}-#{$set}-#{$weight}-normal.woff2") format("woff2");
+      unicode-range: #{$range};
+    }
+  }
+}
+
+// Gill Sans draws the 1 as a bare stroke, so the digits in the menus' text are Optima's, as in the figures
+// (menus/_parts.scss).
+@font-face {
+  font-family: "ET digits";
+  font-weight: 100 599;
+  font-display: swap;
+  src:
+    local("Optima-Regular"),
+    local("Optima"),
+    url("#{$cabin}-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: "ET digits";
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local("Optima-Bold"),
+    local("Optima Bold"),
+    url("#{$cabin}-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+30-39;
+}

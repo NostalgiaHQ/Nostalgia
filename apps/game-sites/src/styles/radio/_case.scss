@@ -1,0 +1,131 @@
+// The set itself: a case of dark enamel with a line of brass let into its edge and a screw in each corner.
+@use "parts" as *;
+
+.case {
+  position: relative;
+  border-radius: 12px;
+  background:
+    $wrinkle, radial-gradient(80% 60% at 52% 0, #434a47, transparent 78%),
+    linear-gradient(#2d3433, #232929 34%, #1a1f1f);
+  background-blend-mode: multiply, normal, normal;
+  box-shadow:
+    0 0 0 1px #050707,
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 -2px 3px rgb(0 0 0 / 60%),
+    0 34px 70px rgb(0 0 0 / 87%),
+    0 6px 14px rgb(0 0 0 / 67%);
+
+  &::before {
+    position: absolute;
+    inset: 5px;
+    border: 1.5px solid;
+    border-color: #e4bf78 #a57b3a #8a6530 #c79b54;
+    border-radius: 8px;
+    content: "";
+    opacity: 0.8;
+    pointer-events: none;
+  }
+}
+
+.screw {
+  position: absolute;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  margin: 9px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--turn), transparent 42%, rgb(32 21 6 / 50%) 42% 58%, transparent 58%),
+    radial-gradient(circle at 38% 28%, #ffeab6, #c29448 48%, #65471b);
+  box-shadow:
+    0 0 0 1.5px #0a0d0e,
+    0 1px 2px 1px rgb(0 0 0 / 73%);
+
+  &:nth-of-type(1) {
+    --turn: 118deg;
+
+    inset: 0 auto auto 0;
+  }
+
+  &:nth-of-type(2) {
+    --turn: 41deg;
+
+    inset: 0 0 auto auto;
+  }
+
+  &:nth-of-type(3) {
+    --turn: 74deg;
+
+    inset: auto auto 0 0;
+  }
+
+  &:nth-of-type(4) {
+    --turn: 157deg;
+
+    inset: auto 0 0 auto;
+  }
+}
+
+.set {
+  display: grid;
+  grid-template: "dial dial" auto "side list" minmax(0, 1fr) "strip strip" auto / 236px minmax(0, 1fr);
+  gap: 14px 18px;
+  min-height: 0;
+  padding: 18px 20px 16px;
+}
+
+// How many servers there are, in words: on a phone, which has no drums.
+.tally {
+  display: none;
+}
+
+// What the set shows without servers: `wait` until the list is first read, `silent` when it can't be, and `none`.
+.set:is([data-servers="none"], [data-servers="wait"], [data-servers="silent"]) {
+  grid-template-rows: auto minmax(330px, auto);
+  align-self: start;
+
+  :is(.tabs, .strip, table, [data-no-match]) {
+    display: none;
+  }
+}
+
+@each $state, $place in ("none": "empty", "wait": "wait", "silent": "silent") {
+  .set:not([data-servers="#{$state}"]) [data-#{$place}] {
+    display: none;
+  }
+}
+
+.set:is([data-servers="wait"], [data-servers="silent"]) .glass {
+  box-shadow: none;
+  filter: brightness(0.42) saturate(0.8);
+}
+
+@media #{$narrow} {
+  .set {
+    grid-template-columns: 208px minmax(0, 1fr);
+  }
+}
+
+@media #{$phone} {
+  .set {
+    display: block;
+    padding: 0 10px;
+    border-radius: 0;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%);
+
+    &::before,
+    > .screw {
+      display: none;
+    }
+  }
+
+  .tally {
+    display: block;
+    padding: 13px 6px 3px;
+    color: #d9d0b3;
+
+    &:empty {
+      padding: 4px;
+    }
+  }
+}

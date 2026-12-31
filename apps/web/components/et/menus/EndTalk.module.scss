@@ -1,0 +1,74 @@
+@use "parts" as *;
+
+.talk {
+  display: flex;
+  flex: none;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-inline: 10px;
+
+  > div {
+    display: grid;
+    flex: 1;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+
+  // A long line goes on in a second one. The last lines keep their room, and what is older goes out at the top.
+  ol {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-block-size: calc(var(--lines) * 1lh);
+    overflow: hidden;
+    font-size: var(--t3);
+    line-height: 1.5;
+  }
+
+  li {
+    display: -webkit-box;
+    flex: none;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    > :is(b, small) {
+      margin-inline-end: 9px;
+    }
+
+    > b {
+      font-weight: 600;
+    }
+  }
+
+  [data-one] > li {
+    -webkit-line-clamp: 1;
+  }
+
+  small {
+    color: var(--soft);
+    font-size: var(--t2);
+  }
+
+  > p {
+    display: flex;
+    flex: none;
+    gap: 6px 16px;
+    white-space: nowrap;
+  }
+
+  button {
+    @include bare-button;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+}

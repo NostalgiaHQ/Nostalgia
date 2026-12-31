@@ -3,7 +3,7 @@
 // controller. Each game's own folder (games/<id>/driver.ts) holds its driver; main/games.ts collects them.
 import type { SpawnOptions } from 'node:child_process'
 import type { AdvertStore } from '../main/advert-store.ts'
-import type { ConsoleKind } from '../main/console.ts'
+import type { ConsoleKind, RemoteConsole } from '../main/console.ts'
 import type { GameStatus } from '../main/registry.ts'
 import type { Server } from '../main/server.ts'
 import type { SteamDownload } from '../main/steam-download.ts'
@@ -34,7 +34,7 @@ export type Launch = {
   args: string[]
   options: SpawnOptions & { cwd: string; env: NodeJS.ProcessEnv }
   bots?: boolean
-  console?: ConsoleKind
+  console?: ConsoleKind | RemoteConsole
 }
 
 /**
@@ -218,6 +218,13 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
 
   /** The game's notes on a server that starts with `launch`. */
   begin(launch: Launch): N
+  /**
+   * Takes off what the server puts in front of each line it prints, as its time, before anything reads the line. Colours
+   * are off already. What a remote console answers has nothing in front, and does not come here.
+   */
+  plainLine?(line: string): string
+  /** A line as the page and the log show it, for a game whose lines still have its own codes for colours as they are read. */
+  shownLine?(line: string): string
   /** Its chat, which the server's page shows and answers. */
   chat: GameChat<S, N>
   /** One line the server's console printed, without colours or its time. True keeps a line for the driver out of the log. */
@@ -231,6 +238,11 @@ export type GameDriver<S extends CommonSettings = CommonSettings, N = unknown> =
   downloadFrom(url: string): string
   /** Checks the server can change to `map` now, and returns the line that changes it. */
   changeMap(run: GameRun<S, N>, map: string, pack: string | null): string
+  /**
+   * How long its server may take to stop by itself once told to, in milliseconds, before it is killed: 2 seconds unless
+   * given. All of a host's servers stop at once, and Docker gives them 10 seconds.
+   */
+  stopLimit?: number
   /** The commands a host may type into its console as they are, besides say, changelevel, clear and help. */
   commands(run: GameRun<S, N>): string[]
   /** The server answered from another map than at its last answer, or for the first time. */

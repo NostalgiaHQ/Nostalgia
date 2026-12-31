@@ -5,9 +5,11 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { type Entry, sha256 } from '../src/games/admin-entries.ts'
+import { type Entry, isFor, sha256, withBan } from '../src/games/admin-entries.ts'
 import { ADMINS, deskFile } from '../src/games/idtech3/desk-file.ts'
 import { type DeskGame, openDesk } from '../src/games/idtech3/desk.ts'
+import { departures } from '../src/games/idtech3/departures.ts'
+import { bannedAs, playerKey } from '../src/games/idtech3/player-key.ts'
 
 type Mode = 'siege' | 'race'
 
@@ -98,4 +100,70 @@ test("the desk's file is in the engine folder, for its user only, and is written
   if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(root, ADMINS)).mode & 0o777, 0o600)
   write([])
   assert.deepEqual(read(), [])
+})
+
+test("a player is known by their browser's key, or by their game's, and a ban goes by the name only without either", () => {
+  const [browser, game] = ['made-up_browser_key-22', '0123456789abcdef0123456789ABCDEF']
+  assert.deepEqual(playerKey(browser, game), { match: 'key', value: sha256(browser) })
+  assert.deepEqual(playerKey('short', game), { match: 'id', value: sha256(game.toUpperCase()) })
+  assert.equal(playerKey('', 'unknown'), null)
+  assert.deepEqual(bannedAs(playerKey(browser, ''), 'Bob'), { match: 'key', value: sha256(browser) })
+  assert.deepEqual(bannedAs(null, 'Bob'), { match: 'name', value: 'bob' })
+})
+
+test('a new ban takes the place of the one the same player had, under another id', () => {
+  const now = Date.UTC(2026, 11, 31, 12)
+  const known = bannedAs(null, 'Bob')
+  const first = withBan([OWNER], known, { name: 'Bob', by: 'Boss', minutes: 0 }, now)
+  assert.deepEqual(first, [
+    OWNER,
+    { type: 'ban', id: 2, role: '', ...known, secret: '', until: 0, name: 'Bob', by: 'Boss' }
+  ])
+  const second = withBan(first, known, { name: 'BOB', by: 'the host', minutes: 30 }, now)
+  assert.deepEqual(
+    second.map(({ id, until, name }) => [id, until, name]),
+    [
+      [1, 0, 'Boss'],
+      [3, now / 1000 + 1800, 'BOB']
+    ],
+    'a page that still shows the old one cannot lift the new one'
+  )
+  // A role is not a ban, also for someone known the same way.
+  assert.equal(withBan([OWNER], OWNER, { name: 'Boss', by: 'the host', minutes: 0 }).length, 2)
+  assert.ok(isFor(second[1]!, known))
+})
+
+test('someone goes once their game listens, or at once when told to again, and a bot has no game to wait for', () => {
+  const on = [
+    { userid: 1, bot: false },
+    { userid: 2, bot: false },
+    { userid: 3, bot: true }
+  ]
+  const [slow, gone, bot] = on as [(typeof on)[0], (typeof on)[0], (typeof on)[0]]
+  const waiting: (() => void)[] = []
+  const sent: string[] = []
+  const { start, began, drop, isLeaving } = departures<(typeof on)[0]>({
+    find: userid => on.find(player => player.userid === userid),
+    send: ({ userid }, why) => void sent.push(`${userid} ${why}`),
+    later: run => void waiting.push(run)
+  })
+  drop(bot, 'kicked')
+  assert.deepEqual(sent.splice(0), ['3 kicked'])
+  drop(slow, 'kicked')
+  drop(gone, 'kicked')
+  began(slow)
+  began(gone)
+  assert.deepEqual([sent, isLeaving(slow)], [[], true])
+  on.splice(1, 1)
+  for (const run of waiting.splice(0)) run()
+  assert.deepEqual(sent.splice(0), ['1 kicked'], 'the other left by themselves')
+  began(slow)
+  assert.equal(waiting.length, 0, 'a new map is no reason to wait again')
+  drop(slow, 'banned')
+  assert.deepEqual(sent.splice(0), ['1 banned'])
+  start()
+  assert.equal(isLeaving(slow), false)
+  drop(slow, 'kicked')
+  drop(slow, 'banned')
+  assert.deepEqual(sent, ['1 banned'])
 })

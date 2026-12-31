@@ -24,7 +24,7 @@ it("each profile keeps its own settings, and plays under its own name", () => {
 
 it("writes the name as the game can, and gives a guest's to one it can't", () => {
   const { store } = memory();
-  expect(readQuake3(store, "a", "Šarūnas; quit").name).toBe("arnas quit");
-  expect(readQuake3(store, "a", "Žėū", () => 0).name).toBe(readQuake3(null, "b", "", () => 0).name);
+  expect(readQuake3(store, "a", "Šarūnas; quit").name).toBe("Sarunas quit");
+  expect(readQuake3(store, "a", "玩家", () => 0).name).toBe(readQuake3(null, "b", "", () => 0).name);
   expect(readQuake3(null, "b", "", () => 0).name).not.toBe("");
 });

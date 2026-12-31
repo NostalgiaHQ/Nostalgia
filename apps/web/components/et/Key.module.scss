@@ -1,0 +1,25 @@
+@use "brass" as *;
+
+// The menus' keys are a little smaller, with a finer line (menus/_parts.scss).
+.key {
+  --size: var(--key, 22px);
+
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: var(--size);
+  block-size: var(--size);
+  padding-inline: calc(var(--size) / 4);
+  border: var(--key-line, 1.5px solid currentcolor);
+  border-radius: 4px;
+  font:
+    700 calc(var(--size) * 0.6) / 1 system-ui,
+    sans-serif;
+  text-shadow: none;
+
+  &[data-filled] {
+    border-color: transparent;
+    background: var(--accent);
+    color: rgb(var(--deep));
+  }
+}

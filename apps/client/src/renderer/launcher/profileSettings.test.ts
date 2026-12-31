@@ -3,13 +3,16 @@ import { memoryStorage, openProfileBook } from "../../../../web/lib/game/setup/p
 import { newDraft } from "../../../../web/lib/game/setup/profileDraft";
 import { MAX_PROFILES } from "../../../../web/lib/game/setup/profiles";
 import { defaultSetup, withProfile } from "../../../../web/lib/game/setup/setup";
+import { startSetup as startEt } from "../../../../web/lib/et/setup";
 import { startSetup } from "../../../../web/lib/quake3/setup";
-import { keepSettings, makeProfile, openSettings } from "./profileSettings";
+import { forgetOwn, keepSettings, makeProfile, openSettings } from "./profileSettings";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgo=";
 
 /** Quake III Arena's settings before anyone changed them. */
 const quake3 = (name: string) => ({ ...startSetup(), name });
+/** And Enemy Territory's. */
+const et = (name: string) => ({ ...startEt(), name });
 
 const openBook = () => openProfileBook({ local: memoryStorage(), session: memoryStorage(), server: "client" });
 
@@ -18,7 +21,13 @@ describe("a profile's settings window", () => {
     const book = openBook();
     const opened = makeProfile(book, memoryStorage(), { ...newDraft([]), name: "  Ana ", ask: true }, undefined);
     const [made] = book.list();
-    expect(opened).toEqual({ id: made!.id, setup: defaultSetup("Ana"), picture: null, quake3: quake3("Ana") });
+    expect(opened).toEqual({
+      id: made!.id,
+      setup: defaultSetup("Ana"),
+      picture: null,
+      quake3: quake3("Ana"),
+      et: et("Ana"),
+    });
     expect(made!.password).toEqual({ kind: "ask" });
   });
 
@@ -32,7 +41,7 @@ describe("a profile's settings window", () => {
     expect(opened!.id).not.toBe(dad.id);
   });
 
-  it("keeps both games' settings on Done, and copies both to a copy", () => {
+  it("keeps every game's settings on Done, copies them to a copy, and forgets them with the profile", () => {
     const book = openBook();
     const local = memoryStorage();
     const dad = makeProfile(book, local, { ...newDraft([]), name: "Dad" }, undefined)!;
@@ -40,16 +49,22 @@ describe("a profile's settings window", () => {
       ...dad,
       setup: withProfile(dad.setup, "best"),
       quake3: { ...dad.quake3, fieldOfView: 110 },
+      et: { ...dad.et, fieldOfView: 105 },
     });
     expect(openSettings(book, local, dad.id)).toMatchObject({
       setup: withProfile(defaultSetup("Dad"), "best"),
       quake3: { fieldOfView: 110 },
+      et: { fieldOfView: 105 },
     });
     const draft = { ...newDraft(book.list()), name: "Twin" };
     const twin = makeProfile(book, local, { ...draft, copy: true }, book.list()[0]);
     expect(twin?.quake3).toEqual({ ...quake3("Twin"), fieldOfView: 110 });
+    expect(twin?.et).toEqual({ ...et("Twin"), fieldOfView: 105 });
     const kid = makeProfile(book, local, { ...draft, name: "Kid" }, book.list()[0]);
     expect(kid?.quake3).toEqual(quake3("Kid"));
+    expect(kid?.et).toEqual(et("Kid"));
+    forgetOwn(local, dad.id);
+    expect(openSettings(book, local, dad.id)).toMatchObject({ quake3: quake3("Dad"), et: et("Dad") });
   });
 
   it("starts from the defaults when the draft doesn't ask to copy", () => {
@@ -78,6 +93,7 @@ describe("a profile's settings window", () => {
       setup: defaultSetup("Ana"),
       picture: null,
       quake3: quake3("Ana"),
+      et: et("Ana"),
     });
     expect(openSettings(book, memoryStorage(), "gone")).toBeUndefined();
   });

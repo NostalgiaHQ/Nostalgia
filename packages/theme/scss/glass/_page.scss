@@ -1,0 +1,17 @@
+// The stylesheet of a page that is glass throughout: the look's tokens, and what the page as a whole needs. The Retro
+// Panel's globals stay out: the two looks name their tokens alike.
+@use "tokens";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.45 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}

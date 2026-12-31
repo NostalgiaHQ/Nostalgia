@@ -1,0 +1,59 @@
+@use "parts" as *;
+
+.tasks {
+  margin-block-start: 14px;
+
+  @include room("low") {
+    display: none;
+  }
+
+  > p {
+    margin-block-start: 7px;
+  }
+}
+
+.list {
+  display: grid;
+  margin-inline: -7px;
+}
+
+button.task {
+  gap: 8px;
+  min-block-size: 32px;
+  padding: 3px 7px;
+  background: none;
+  box-shadow: none;
+  font-size: var(--t2);
+  font-weight: 600;
+
+  @include room("middle") {
+    min-block-size: 28px;
+    padding-block: 2px;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    box-shadow: none;
+  }
+
+  &[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+    box-shadow: none;
+  }
+}
+
+// `small`: a choice has its own small letters.
+small.state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  color: var(--soft);
+  font-size: var(--t2);
+  font-weight: 500;
+  white-space: nowrap;
+
+  &[data-now] {
+    color: var(--accent);
+  }
+}

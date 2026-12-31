@@ -1,0 +1,97 @@
+// The lines are the crosshair's: light, with a dark edge, so that they show on snow and at night.
+@use "../brass" as *;
+
+.sight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  path,
+  .rim {
+    fill: none;
+  }
+
+  > .dark {
+    fill: #0d0a05;
+  }
+}
+
+.rim {
+  stroke: color-mix(in srgb, var(--soft) 46%, rgb(var(--deep)));
+  stroke-width: 2;
+}
+
+.edge {
+  stroke: rgb(var(--deep) / 75%);
+  stroke-width: 3;
+}
+
+.hair {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.post {
+  stroke: rgb(13 10 5 / 88%);
+  stroke-width: 6;
+}
+
+.trackEdge {
+  stroke: rgb(var(--deep) / 75%);
+  stroke-width: 8;
+}
+
+.track {
+  stroke: color-mix(in srgb, var(--ink) 22%, rgb(var(--deep)));
+  stroke-width: 5;
+}
+
+.steady {
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+/* ---- The mortar's scales: sizes and middles as in optics.ts and mortarPainter.ts ---- */
+
+.mortar {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  zoom: var(--k);
+
+  canvas {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
+
+// Dark behind a scale, without an edge.
+@mixin behind($inset) {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: $inset;
+    background: rgb(var(--deep) / 58%);
+    filter: blur(16px);
+  }
+}
+
+.flat {
+  position: absolute;
+  inset-block-start: 120px; // the scale is 162 px under the middle
+  block-size: 88px;
+
+  @include behind(18px 30px 8px);
+}
+
+.high {
+  position: absolute;
+  inset-inline-start: 168px; // the scale is 190 px beside the middle
+  inset-block-start: -152px;
+  inline-size: 96px;
+  block-size: 284px;
+
+  @include behind(18px 14px 18px 8px);
+}

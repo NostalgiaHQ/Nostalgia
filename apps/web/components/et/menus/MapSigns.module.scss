@@ -1,0 +1,223 @@
+@use "parts" as *;
+
+@mixin centred($size) {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: $size;
+  block-size: $size;
+  translate: -50% -50%;
+}
+
+@mixin of-side {
+  --of: var(--ally);
+
+  &[data-side="axis"] {
+    --of: var(--axis);
+  }
+}
+
+.man,
+.foe {
+  @include centred(19px);
+  @include of-side;
+
+  color: rgb(var(--deep));
+}
+
+.man {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--of) 78%, rgb(var(--deep)));
+  box-shadow: 0 0 0 1.5px rgb(var(--deep));
+
+  &[data-mate] {
+    background: var(--of);
+  }
+
+  &[data-down] {
+    background: rgb(var(--deep));
+    color: var(--of);
+  }
+
+  &[data-carries] {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+// An enemy: the round map's diamond.
+.foe {
+  isolation: isolate;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    rotate: 45deg;
+    border-radius: 2px;
+    background: var(--of);
+    box-shadow: 0 0 0 1.5px rgb(var(--deep));
+    content: "";
+  }
+
+  &[data-carries]::before {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.looks {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  inline-size: 0;
+  block-size: 0;
+
+  &::before {
+    position: absolute;
+    left: -5px;
+    top: -18px;
+    width: 10px;
+    height: 7px;
+    background: var(--of);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    content: "";
+
+    :is(.foe, .man[data-carries]) & {
+      top: -22px;
+    }
+
+    .foe[data-carries] & {
+      top: -26px;
+    }
+  }
+}
+
+.said {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 21px;
+  block-size: 19px;
+  border-radius: 4px 4px 4px 0;
+  background: var(--ink);
+  color: rgb(var(--deep));
+  translate: calc(-50% + 15px) calc(-50% - 20px);
+}
+
+.goal {
+  @include tile(23px);
+
+  position: absolute;
+  translate: -50% -50%;
+
+  &[data-main] {
+    @include tile-now;
+
+    inline-size: 29px;
+    block-size: 29px;
+  }
+
+  &[data-open] {
+    outline: 1.5px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+.start {
+  @include centred(26px);
+
+  border-radius: 50%;
+  background: rgb(var(--deep) / 90%);
+  box-shadow: 0 0 0 1.5px currentcolor;
+
+  &[data-yours] {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}
+
+.place {
+  @include centred(13px);
+
+  color: var(--soft);
+}
+
+.mine {
+  @include centred(14px);
+
+  color: var(--ally);
+
+  &[data-found] {
+    color: var(--axis);
+  }
+}
+
+.request {
+  @include centred(25px);
+
+  border-radius: 50%;
+  background: rgb(var(--deep) / 82%);
+  box-shadow: 0 0 0 1.5px var(--accent);
+  color: var(--accent);
+}
+
+.shell {
+  @include centred(17px);
+
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+}
+
+.dot {
+  @include centred(10px);
+  @include of-side;
+
+  border-radius: 50%;
+  background: var(--of);
+  box-shadow: 0 0 0 1.5px rgb(var(--deep));
+
+  &[data-foe] {
+    border-radius: 1px;
+    rotate: 45deg;
+  }
+}
+
+.name {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font: 600 var(--t2) / 1 var(--type);
+  text-shadow:
+    0 0 2px rgb(var(--deep)),
+    0 0 3px rgb(var(--deep)),
+    0 0 5px rgb(var(--deep)),
+    0 0 8px rgb(var(--deep));
+  white-space: nowrap;
+
+  i {
+    font-family: var(--figures);
+  }
+
+  &[data-down] {
+    color: var(--soft);
+  }
+
+  // The gap is lib/et/menus/labels.ts's, from the edge of the sign (--half).
+  &[data-beside="under"] {
+    translate: calc(-50% + var(--shift)) calc(var(--half) + 3px);
+  }
+
+  &[data-beside="over"] {
+    translate: calc(-50% + var(--shift)) calc(-100% - var(--half) - 3px);
+  }
+
+  &[data-beside="left"] {
+    translate: calc(-100% - var(--half) - 4px) -50%;
+  }
+
+  &[data-beside="right"] {
+    translate: calc(var(--half) + 4px) -50%;
+  }
+}

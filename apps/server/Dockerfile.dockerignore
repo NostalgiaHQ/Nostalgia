@@ -15,10 +15,12 @@
 !apps/web/tsconfig.json
 !apps/web/app/globals.scss
 !apps/web/components/Icons.tsx
+!apps/web/components/et
 !apps/web/components/game
 !apps/web/components/join
 !apps/web/components/quake3
 !apps/web/components/shared
+!apps/web/lib/et
 !apps/web/lib/game
 !apps/web/lib/quake3
 !apps/web/lib/shared

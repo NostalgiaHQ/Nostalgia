@@ -1,10 +1,12 @@
-// Runs the Docker image the way a host would and checks it end to end. It exposes the game ports on UDP and shared services on UDP and TCP, and
-// SteamCMD runs. With no game data, the list and the first server's page offer the download and the server would be
-// listed. With game data in the volume (and unlisted, for a check), a second server can be added beside the first on
-// a port of its own, and none on a port taken; a Half-Life one starts with the image's own library and its play page
-// lists its map's files; a Day of Defeat one starts on files of its own; the first, started from its page's API, answers queries with AMX Mod X
-// loaded, its play page lists the map's files, serves the map pictures and WebTransport reaches the server, the server
-// stops cleanly, and the container stops on SIGTERM. CI runs it on the image it built.
+// Runs the Docker image the way a host would and checks it end to end. It exposes the game ports on UDP and shared
+// services on UDP and TCP, and SteamCMD runs. With no game data, the list and the first server's page offer the
+// download and the server would be listed. With game data in the volume (and unlisted, for a check), a second server
+// can be added beside the first on a port of its own, and none on a port taken; a Half-Life one starts with the image's
+// own library and its play page lists its map's files; a Day of Defeat one starts on files of its own; an Enemy
+// Territory one has its engine and its play page, and isn't started, as its files aren't here; the first, started from
+// its page's API, answers queries with AMX Mod X loaded, its play page lists the map's files, serves the map pictures and
+// WebTransport reaches the server, the server stops cleanly, and the container stops on SIGTERM. CI runs it on the image
+// it built.
 //   node tests/docker-smoke.ts <image> <folder holding valve, cstrike and dod, with de_dust2, crossfire and dod_anzio>
 import assert from 'node:assert/strict'
 import { execFile as execFileCallback } from 'node:child_process'
@@ -176,6 +178,60 @@ async function checkDayOfDefeat(): Promise<void> {
   console.log('A Day of Defeat server runs and changes its map.')
 }
 
+/** Enemy Territory's engine, where the image keeps it: the server's program, its library and its pack. */
+const ET_ENGINE = '/opt/nostalgia-game-server/et-engine-v1'
+const ET_FILES = ['etlded', 'home/legacy/qagame.mp.x86_64.so', 'home/legacy/legacy_nostalgia.pk3']
+
+/** An Enemy Territory server's play page: all its files are in the image, and its script runs in a browser. */
+async function checkEtPage(play: string): Promise<void> {
+  const html = await (await fetch(play)).text()
+  for (const file of ['play.js', 'play.css']) {
+    assert.ok(html.includes(file), `the page asks for ${file}`)
+    assert.equal((await fetch(play + file)).status, 200, `the image has ${file}`)
+  }
+  for (const [file, type] of [
+    ['etjs.js', 'text/javascript; charset=utf-8'],
+    ['etjs.wasm', 'application/wasm'],
+    ['etjs.LICENSE.txt', 'text/plain; charset=utf-8'],
+    ['art/etobj.webp', 'image/webp']
+  ] as const)
+    assert.equal((await fetch(play + file, { method: 'HEAD' })).headers.get('content-type'), type, file)
+  assert.equal((await fetch(play + 'server.json')).status, 503, 'nobody can join a stopped server')
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    const page = await browser.newPage()
+    await page.goto(play)
+    // What it says depends on the machine: one without a mouse is told so first.
+    await page.getByRole('heading', { name: /^(Nothing to join|Not on this device)$/ }).waitFor({ timeout: 10_000 })
+  } finally {
+    await browser.close()
+  }
+}
+
+/**
+ * An Enemy Territory server beside the first: the image has its engine, and the server a copy of it. Its files are not
+ * in the volume, so it isn't started; the system does find every library its engine needs, and its play page opens.
+ */
+async function checkEnemyTerritory(name: string): Promise<void> {
+  const [program, library, pack] = ET_FILES.map(file => `${ET_ENGINE}/${file}`)
+  await docker('exec', name, 'test', '-s', pack!)
+  const needs = await docker('exec', name, 'sh', '-c', `ldd ${program} ${library} 2>&1`)
+  assert.doesNotMatch(needs, /not found/, "the image has what Enemy Territory's engine needs")
+  const { servers } = await call<Fleet>(
+    'addServer',
+    { name: 'Siwa', mode: 'etobj', port: PORT + 1, slots: 16, from: null },
+    '/'
+  )
+  const id = servers.at(-1)!.id
+  const snapshot = await call<Snapshot>('snapshot', undefined, `/servers/${id}/`)
+  assert.equal(snapshot.settings.game, 'et')
+  assert.equal(snapshot.installed, true, "the image's engine was copied into the volume")
+  assert.equal(snapshot.gameData.found, false, 'the page offers the download')
+  await checkEtPage(`http://127.0.0.1:${WEB}/servers/${id}/play/`)
+  await call('removeServer', id, '/')
+  console.log('An Enemy Territory server has its engine, and its play page opens.')
+}
+
 /** A data volume the container's user (uid 1000) can write, with the game data in it or not. */
 function volume(withGame: boolean): string {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-docker-'))
@@ -327,6 +383,7 @@ async function main(): Promise<void> {
     console.log('A second server is added on a port of its own, and deleted.')
     await checkHalfLife()
     await checkDayOfDefeat()
+    await checkEnemyTerritory('nostalgia-game-server-smoke')
     await call('start')
     await until(
       'the server to come online',

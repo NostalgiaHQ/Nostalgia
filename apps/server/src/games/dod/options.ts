@@ -10,8 +10,8 @@ export type DodSwitch = Named<boolean>
 
 /** Where an admin can move players. The British play as the Allies. The ids are the admin plugin's (cmd_team). */
 export const TEAMS: readonly TeamInfo[] = [
-  { id: 'Allies', name: 'Allies' },
-  { id: 'Axis', name: 'Axis' },
+  { id: 'Allies', name: 'Allies', proper: true },
+  { id: 'Axis', name: 'Axis', proper: true },
   { id: 'SPEC', name: 'Spectators' }
 ]
 

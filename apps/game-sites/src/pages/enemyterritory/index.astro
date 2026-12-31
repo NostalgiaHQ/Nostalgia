@@ -1,0 +1,116 @@
+---
+// Enemy Territory's site: a field radio that tunes in to the game's servers (design/enemy-territory-site/radio.html). A page
+// of its own, so that its styles and script stay apart from the other sites'. The Worker writes the servers into the
+// marked places (src/lib/fill.ts); src/scripts/radio.ts keeps them fresh and tunes.
+import "../../styles/radio.scss";
+import { GAME_SITES } from "@nostalgia/protocol/gameSites";
+import Page from "../../components/Page.astro";
+import Below from "../../components/radio/Below.astro";
+import Dial from "../../components/radio/Dial.astro";
+import Metals from "../../components/radio/Metals.astro";
+import Toggle from "../../components/radio/Toggle.astro";
+import Valve from "../../components/radio/Valve.astro";
+import { title } from "../../lib/identity";
+import { HOST_GUIDE } from "../../lib/links";
+import { RADIO_COLUMNS, SORT_WORDS } from "../../lib/radio";
+import { FIRST_VIEW } from "../../lib/view";
+
+const site = GAME_SITES.enemyterritory;
+const others = Object.keys(GAME_SITES).length - 1;
+---
+
+<Page
+  site={site}
+  first={{ href: "#maps", label: "Maps" }}
+  who="still knows where the dynamite goes"
+  owner="the game's makers"
+>
+  <Metals />
+  <section class="hero">
+    <div class="scene"><i></i></div>
+    <h1>{title(site)}</h1>
+    <section class="case set" id="servers" aria-label="Servers" data-servers="wait">
+      <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+      <p class="tally" data-count></p>
+      <Dial />
+      <div class="side">
+        <form class="find" data-tools role="search">
+          <input type="search" name="query" placeholder="Find a server" aria-label="Search by name, map or country" autocomplete="off" />
+          <label>Free places<input class="switch" type="checkbox" role="switch" name="free" /></label>
+          <label>Someone playing<input class="switch" type="checkbox" role="switch" name="busy" /></label>
+        </form>
+        <nav class="menu" aria-label="Menu">
+          <a href="#servers" data-quick hidden>
+            Quick play<small>Fullest with a free place</small>
+          </a>
+          <a href="#how">
+            How it works<small>And the first minute</small>
+          </a>
+          <a href={HOST_GUIDE}>
+            Host your own<small>Free, on your computer</small>
+          </a>
+          <a href="#other">
+            Other games<small>{others} more to play</small>
+          </a>
+        </nav>
+      </div>
+      <div class="list">
+        <div class="tabs" data-tabs role="group" aria-label="Map"></div>
+        <div class="shade">
+          <div class="well" data-well>
+            <table role="grid" aria-label="Servers">
+              <thead>
+                <tr>
+                  {
+                    RADIO_COLUMNS.map(({ key, label, className }) => (
+                      <th class={className} scope="col" aria-sort={key === FIRST_VIEW.by ? FIRST_VIEW.dir : undefined}>
+                        <button type="button" data-by={key}>
+                          <Toggle />
+                          <span>
+                            {label}
+                            <small>{key === FIRST_VIEW.by && SORT_WORDS[key][FIRST_VIEW.dir]}</small>
+                          </span>
+                        </button>
+                      </th>
+                    ))
+                  }
+                  <th class="play" scope="col"><span class="sr-only">{site.play}</span></th>
+                </tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+            <div class="nil" data-no-match hidden>
+              <h2>Nothing on this wave</h2>
+              <p>No server has all of that right now.</p>
+              <button type="button" class="plate" data-clear>Show every server</button>
+            </div>
+            <div class="nil" data-empty>
+              <h2>No servers online right now</h2>
+              <p>
+                {site.name} servers show up here the minute someone starts one. Nostalgia is free, and runs one on your own
+                computer.
+              </p>
+              <a class="go ask" href={HOST_GUIDE}>Host a server</a>
+            </div>
+            <div class="nil warm" data-wait role="status">
+              <Valve />
+              <div>
+                <h2>Warming up</h2>
+                <p>Asking for the servers. It takes a second or two.</p>
+              </div>
+            </div>
+            <div class="nil" data-silent role="status">
+              <h2>Only static</h2>
+              <p>The server list doesn't answer. This page asks again every half minute.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="strip" data-bar></div>
+    </section>
+  </section>
+  <Below site={site} />
+  <script>
+    import "../../scripts/radio";
+  </script>
+</Page>

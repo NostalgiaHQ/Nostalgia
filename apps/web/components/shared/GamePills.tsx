@@ -11,6 +11,8 @@ type Props = {
   hidden: boolean;
   /** Our HUD shows, which has the bottom of the picture. */
   ours: boolean;
+  /** The frames and the ping show, at the top left. Not where our HUD has that corner. */
+  counts?: boolean;
   corner: boolean;
   /** The game has the mouse. */
   taken: boolean;
@@ -18,14 +20,16 @@ type Props = {
   onMenu: () => void;
 };
 
-export function GamePills({ fps, ping, hidden, ours, corner, taken, hint, onMenu }: Props) {
+export function GamePills({ fps, ping, hidden, ours, counts = true, corner, taken, hint, onMenu }: Props) {
   return (
     <div className={css.hud} hidden={hidden} data-ours={ours || undefined}>
-      <p className={css.pill}>
-        {fps} fps
-        <i />
-        {ping} ms
-      </p>
+      {counts && (
+        <p className={css.pill}>
+          {fps} fps
+          <i />
+          {ping} ms
+        </p>
+      )}
       {corner && (
         <div className={css.rounds}>
           <button type="button" aria-label="Menu" title="Menu (Esc)" onClick={onMenu}>

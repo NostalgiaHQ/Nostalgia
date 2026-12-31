@@ -1,0 +1,170 @@
+// Below the radio: the maps, the classes and how it works.
+@use "parts" as *;
+
+.more {
+  max-width: calc(#{$wide} + 2 * #{$edge});
+  margin-inline: auto;
+  padding: 64px $edge 0;
+
+  > h2 {
+    margin-bottom: 10px;
+    font-size: clamp(38px, 4.35vw, 54px);
+    scroll-margin-top: 24px;
+  }
+
+  > p {
+    max-width: 66ch;
+    margin-bottom: 24px;
+    color: var(--muted);
+    font-size: 17px;
+  }
+}
+
+.maps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 68px;
+
+  button {
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    gap: 0 16px;
+    align-items: center;
+    padding: 15px 18px 15px 15px;
+    border-radius: 8px;
+    background: $wrinkle, linear-gradient(#333a39, #232929);
+    background-blend-mode: multiply;
+    box-shadow:
+      0 0 0 1px #000,
+      inset 0 1px 0 rgb(255 255 255 / 15%),
+      0 8px 18px rgb(0 0 0 / 47%);
+
+    &:hover {
+      box-shadow:
+        0 0 0 1px #000,
+        inset 0 0 0 1.5px var(--brass),
+        0 8px 18px rgb(0 0 0 / 47%);
+
+      svg {
+        color: #ffe0a0;
+      }
+    }
+  }
+
+  svg {
+    width: 118px;
+    height: 82px;
+    border-radius: 5px;
+    background: #0b0f10;
+    box-shadow: var(--recess);
+    color: var(--brass);
+  }
+
+  b {
+    display: block;
+    font-weight: 700;
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  span span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    line-height: 1.32;
+  }
+
+  small {
+    display: block;
+    min-height: 1.4em;
+    margin-top: 5px;
+    color: var(--brass-text);
+    font-size: 14.5px;
+  }
+}
+
+.men {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin: 0 0 68px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+
+  svg {
+    @include brass-ring(5px);
+
+    display: block;
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 13px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px #000,
+      0 6px 14px rgb(0 0 0 / 67%);
+  }
+
+  b {
+    display: block;
+    font-size: 19px;
+  }
+
+  span {
+    display: block;
+    max-width: 21ch;
+    margin-inline: auto;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+}
+
+.how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 34px;
+
+  h3 {
+    margin-bottom: 9px;
+    color: var(--brass-text);
+    font-size: 27px;
+  }
+
+  p {
+    color: var(--muted);
+  }
+}
+
+// Six maps: three by two, then two by three.
+@media #{$narrow} {
+  .maps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media #{$phone} {
+  .more {
+    padding-inline: 16px;
+  }
+
+  .maps {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 54px;
+  }
+
+  .men {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 14px;
+    margin-bottom: 54px;
+
+    li:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}

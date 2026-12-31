@@ -10,6 +10,8 @@ export const SORT_KEYS = ["name", "mode", "map", "country", "players"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 export type View = {
   mode: ModeFilter;
+  /** Only servers on this map; "" for any. */
+  map: string;
   query: string;
   /** Only servers with a free place. */
   free: boolean;
@@ -18,7 +20,9 @@ export type View = {
   by: SortKey;
   dir: "ascending" | "descending";
 };
-export const FIRST_VIEW: View = { mode: "all", query: "", free: false, busy: false, by: "players", dir: "descending" };
+/** Every server. */
+export const NO_FILTER = { mode: "all", map: "", query: "", free: false, busy: false } as const;
+export const FIRST_VIEW: View = { ...NO_FILTER, by: "players", dir: "descending" };
 
 /** The game's modes, in the main site's order. */
 export const modesOf = ({ game }: Pick<GameSite, "game">): ModeTile[] =>
@@ -51,6 +55,7 @@ export function shown(servers: readonly Server[], view: View): Server[] {
   return servers
     .filter((server) => {
       if (view.mode !== "all" && server.mode !== view.mode) return false;
+      if (view.map && server.map !== view.map) return false;
       if (view.free && isFull(server)) return false;
       if (view.busy && people(server) === 0) return false;
       const text = `${server.name} ${server.map} ${modeName(server)} ${countryName(server)}`.toLowerCase();

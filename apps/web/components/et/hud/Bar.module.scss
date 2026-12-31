@@ -1,0 +1,57 @@
+@use "../brass" as *;
+
+.bar {
+  display: block;
+  position: relative;
+  block-size: 5px;
+
+  @include track;
+
+  > b {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ink);
+    transform-origin: 0 50%;
+  }
+
+  &[data-thin] {
+    block-size: 3px;
+  }
+
+  &[data-upright] {
+    inline-size: 8px;
+    block-size: var(--long, 84px);
+
+    > b {
+      transform-origin: 50% 100%;
+    }
+
+    &[data-thin] {
+      inline-size: 5px;
+    }
+  }
+
+  &[data-tone="soft"] > b {
+    background: var(--soft);
+  }
+
+  &[data-tone="low"] > b {
+    background: var(--low);
+  }
+
+  &[data-tone="ready"] > b {
+    background: var(--accent);
+  }
+
+  &[data-tone="air"] > b {
+    background: var(--ally);
+  }
+
+  // Nothing hurts for a moment after a start.
+  &[data-tone="shield"] {
+    box-shadow:
+      0 0 0 1.5px var(--accent),
+      0 0 0 2.5px rgb(var(--deep) / 40%);
+  }
+}

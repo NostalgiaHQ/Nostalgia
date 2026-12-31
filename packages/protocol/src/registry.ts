@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { DOD_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes";
+import { LISTED_GAMES } from "./listedGames.ts";
+import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes.ts";
 
 // The server registry at the site: a public Nostalgia Server registers when it comes online and unregisters when it
 // stops. The registry checks that the server answers from the internet before it lists it, and checks again every
@@ -29,8 +30,8 @@ export const Nonce = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 /** Add to REGISTRY_PATH for every game's servers. Without it the list has Counter-Strike's only (see ServerList). */
 export const ALL_GAMES_QUERY = "?games=all";
 
-/** The games a listed server can run, by the ids its status reply names them with. An id is never renamed or reused. */
-export const LISTED_GAMES = ["cs16", "quake3", "hldm", "dod"] as const;
+/** A game on the site's list. */
+export { LISTED_GAMES };
 export const ListedGame = z.enum(LISTED_GAMES);
 export type ListedGame = z.infer<typeof ListedGame>;
 
@@ -56,6 +57,10 @@ export type ListedHldmMode = z.infer<typeof ListedHldmMode>;
 export const ListedDodMode = z.enum([...DOD_MODES, UNKNOWN_MODE]);
 export type ListedDodMode = z.infer<typeof ListedDodMode>;
 
+/** Wolfenstein: Enemy Territory's. */
+export const ListedEtMode = z.enum([...ET_MODES, UNKNOWN_MODE]);
+export type ListedEtMode = z.infer<typeof ListedEtMode>;
+
 /** A mode of a game the Xash3D engine runs: one play page plays them all. */
 export type GoldSrcMode = ListedMode | ListedHldmMode | ListedDodMode;
 
@@ -66,9 +71,11 @@ export type Edition = z.infer<typeof Edition>;
 /** A mode of a game browsers play, as a server's play page reports it (gameMods.ts WebMode): a missing or unknown one is
  * UNKNOWN_MODE. */
 export const ReportedMode = z.enum([...GAME_MODES, ...HLDM_MODES, ...DOD_MODES, UNKNOWN_MODE]).catch(UNKNOWN_MODE);
-/** A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list. */
+/**
+ * A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list.
+ */
 export const ReportedGameMode = z
-  .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, UNKNOWN_MODE])
+  .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, ...ET_MODES, UNKNOWN_MODE])
   .catch(UNKNOWN_MODE);
 
 const Port = z.int().min(1024).max(65535);
@@ -173,6 +180,7 @@ export const ListedGameServer = z.discriminatedUnion("game", [
   ListedServer.extend({ game: z.literal("quake3"), mode: ListedQuake3Mode, edition: Edition.optional() }),
   ListedServer.extend({ game: z.literal("hldm"), mode: ListedHldmMode }),
   ListedServer.extend({ game: z.literal("dod"), mode: ListedDodMode }),
+  ListedServer.extend({ game: z.literal("et"), mode: ListedEtMode }),
 ]);
 export type ListedGameServer = z.infer<typeof ListedGameServer>;
 

@@ -17,7 +17,7 @@ import { CROSSHAIRS } from "./crosshairs";
 import { EffectsSettings, GraphicsSettings, PresetLink } from "./GraphicsSettings";
 import { reopen, useModal } from "./modal";
 import shared from "./PlaySetup.module.scss";
-import { type OtherGame, type Place, SetupMenu } from "./SetupMenu";
+import { otherAt, type OtherGames, type Place, SetupMenu } from "./SetupMenu";
 import { type AdminField, SetupProfile } from "./SetupProfile";
 import css from "./SetupWindow.module.scss";
 import { RadarPicker } from "./RadarPicker";
@@ -40,8 +40,8 @@ type Props = {
   onSwitch?: () => void;
   onPlay: () => void;
   onCancel?: () => void;
-  /** Another game the profile has settings for, in a section of its own. */
-  other?: OtherGame;
+  /** The other games the profile has settings for, each in a section of its own. */
+  others?: OtherGames;
 };
 
 export function PlaySetupWindow({
@@ -61,7 +61,7 @@ export function PlaySetupWindow({
   onSwitch,
   onPlay,
   onCancel,
-  other,
+  others,
 }: Props) {
   const mod = modOf(server?.mode);
   const client = GAME_CLIENTS[mod];
@@ -70,6 +70,7 @@ export function PlaySetupWindow({
   const pane = useRef<HTMLElement>(null);
   const [section, setSection] = useState<Place>("Profile");
   const id = useId();
+  const other = otherAt(others, section);
   useModal(dialog, play);
 
   const problem = nameProblem(setup.name) ? "Check name" : admin?.problem ? "Check admin password" : undefined;
@@ -118,15 +119,13 @@ export function PlaySetupWindow({
             onSection={setSection}
             onEdit={onEdit}
             onSwitch={onSwitch}
-            other={other}
+            others={others}
             radar={every || showsRadar(mod, server.mode)}
             crosshair={crosshairs.length > 0}
           />
           <section className={css.pane} key={section} ref={pane} tabIndex={-1} aria-labelledby={id + "-section"}>
             <header>
-              <h2 id={id + "-section"}>
-                {section === "Profile" ? "Player profile" : section === "other" ? other?.name : section}
-              </h2>
+              <h2 id={id + "-section"}>{section === "Profile" ? "Player profile" : (other?.name ?? section)}</h2>
               {section === "Profile" && (
                 <button type="button" className="btn" onClick={onEdit}>
                   <span aria-hidden="true">✎</span>
@@ -182,7 +181,7 @@ export function PlaySetupWindow({
             {section === "Controls" && <ControlSettings mod={mod} setup={setup} setSetup={setSetup} />}
             {section === "Display" && <GraphicsSettings mod={mod} every={every} setup={setup} onChange={setSetup} />}
             {section === "Effects" && <EffectsSettings mod={mod} setup={setup} onChange={setSetup} />}
-            {section === "other" && other?.panel}
+            {other?.panel}
           </section>
         </div>
         <div className={css.footer}>

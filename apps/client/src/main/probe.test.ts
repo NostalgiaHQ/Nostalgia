@@ -131,6 +131,20 @@ describe("asking a server about itself", () => {
     expect(await probeServer("127.0.0.1", port, "cs16", 150)).toBeUndefined();
   });
 
+  it("tells an Enemy Territory server from a Quake III Arena one, listed or not", async () => {
+    const answers = (packet: Buffer) => gameServer((request) => (isStatus(request) ? packet : undefined), false);
+    const et = await answers(status("^3Night^7 Convoy", "goldrush\\protocol\\84", '31 48 "Ruta"', '4 0 "Otto"'));
+    const said = { game: "et", name: "Night Convoy", map: "goldrush", players: 2, bots: 1 };
+    expect(await probeServer("127.0.0.1", et, "et")).toMatchObject(said);
+    expect(await probeServer("127.0.0.1", et)).toMatchObject(said);
+    expect(await probeServer("127.0.0.1", et, "quake3", 150)).toBeUndefined();
+    expect((await probePlayers("127.0.0.1", et, "et"))?.map(({ name }) => name)).toEqual(["Ruta", "Otto"]);
+    // A server that only calls itself so stays Quake III Arena's.
+    const quake = await answers(status("protocol 84", "q3dm17\\com_protocol\\84"));
+    expect((await probeServer("127.0.0.1", quake))?.game).toBe("quake3");
+    expect(await probeServer("127.0.0.1", quake, "et", 150)).toBeUndefined();
+  });
+
   it("finds out the game of a server nobody lists", async () => {
     const quake = await gameServer((request) => (isStatus(request) ? status("Arena", "q3dm7") : undefined), false);
     expect((await probeServer("127.0.0.1", quake))?.game).toBe("quake3");

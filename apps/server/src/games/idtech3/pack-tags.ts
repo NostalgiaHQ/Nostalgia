@@ -7,7 +7,8 @@ import fs from 'node:fs'
 type Read = { size: number; mtimeMs: number; tag: Promise<string> }
 const read = new Map<string, Read>()
 
-async function sha256(file: string): Promise<string> {
+/** The SHA-256 of the file at `file`, read now. */
+export async function fileSha256(file: string): Promise<string> {
   const hash = createHash('sha256')
   // In small pieces: players' packets pass through this process too, between two of them.
   for await (const chunk of fs.createReadStream(file, { highWaterMark: 256 * 1024 })) hash.update(chunk as Buffer)
@@ -18,7 +19,7 @@ async function sha256(file: string): Promise<string> {
 export function packTag(file: string, { size, mtimeMs }: Pick<fs.Stats, 'size' | 'mtimeMs'>): Promise<string> {
   const known = read.get(file)
   if (known?.size === size && known.mtimeMs === mtimeMs) return known.tag
-  const tag = sha256(file)
+  const tag = fileSha256(file)
   read.set(file, { size, mtimeMs, tag })
   // A file that couldn't be read is tried again when it is next asked for.
   tag.catch(() => {

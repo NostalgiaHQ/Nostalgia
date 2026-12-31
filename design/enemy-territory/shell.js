@@ -1,4 +1,5 @@
-// The shell of enemy-territory.html: reads the view from the page's hash, draws the stage and the pickers.
+// The shell of enemy-territory.html: reads the view from the page's hash, draws the stage and the pickers. A moment is one of the fighting
+// HUD's (hud.js) or a menu (MENUS, from menus.js). A menu's state is in the address too: #join-sand-1440-3&is=class
 "use strict";
 
 const VIEW = {
@@ -7,6 +8,7 @@ const VIEW = {
   size: [["1440", "1440 × 900"], ["1024", "1024 × 640"], ["844", "Phone"]],
   mates: [["3", "3 friends"], ["5", "5 friends"], ["5long", "Long names"]],
 };
+const ALL = [...VIEW.moment, ...Object.entries(MENUS).map(([k, m]) => [k, m.label])];
 const SIZES = { 1440: [1440, 900], 1024: [1024, 640], 844: [844, 390] };
 
 // Where the camera is in a moment, in the pictures' own 1440 x 900: middle, zoom, tilt. The pictures were taken alive with a gun in
@@ -14,9 +16,10 @@ const SIZES = { 1440: [1440, 900], 1024: [1024, 640], 844: [844, 390] };
 const CAMERA = {
   wounded: { sand: [352, 256, 2.3, -11], snow: [400, 262, 2.3, -11], dark: [1050, 262, 2.3, -11] },
   join: { sand: [560, 330, 1.45, 0], snow: [560, 330, 1.45, 0], dark: [560, 330, 1.45, 0] },
-  end: { sand: [560, 330, 1.45, 0], snow: [560, 330, 1.45, 0], dark: [560, 330, 1.45, 0] },
   sight: { sand: [985, 262, 3.6, 0], snow: [478, 178, 3.6, 0], dark: [910, 400, 3.6, 0] },
 };
+CAMERA["ask.lives"] = CAMERA["ask.last"] = CAMERA.wounded;
+CAMERA.end = CAMERA["sight.mortar"] = CAMERA["sight.aside"] = CAMERA.join;
 // The pictures have the game's own thin crosshair in the middle. Three pieces cover its lines (the mask is in shell.css): the left and
 // right half with the picture from 26 px further out (on the sand the left one from the right side, clear of the cart), the dot with the
 // picture from 9 px beside it. None of them reaches another line.
@@ -33,9 +36,13 @@ function readHash() {
   const [view, ...flags] = decodeURIComponent(location.hash.slice(1)).split("&");
   const [moment, bg, size, mates] = view.split("-");
   const has = (list, v) => (list.some(([k]) => k === v) ? v : list[0][0]);
+  const now = has(ALL, moment);
+  const states = MENUS[now]?.states ?? [];
+  const is = flags.find((f) => f.startsWith("is="))?.slice(3);
   return {
+    is: states.length ? has(states, is) : null,
     sheet: /^(signs|plan)/.test(view) ? view : null,
-    moment: has(VIEW.moment, moment),
+    moment: now,
     bg: has(VIEW.bg, bg),
     size: has(VIEW.size, size),
     mates: has(VIEW.mates, mates),
@@ -46,11 +53,11 @@ function readHash() {
   };
 }
 
-const hashOf = (v) => `#${v.moment}-${v.bg}-${v.size}-${v.mates}${v.men === 16 ? "&16" : ""}${v.plain ? "&plain" : ""}${v.bare ? "&bare" : ""}`;
+const hashOf = (v) => `#${v.moment}-${v.bg}-${v.size}-${v.mates}${v.is && MENUS[v.moment] && v.is !== MENUS[v.moment].states[0][0] ? `&is=${v.is}` : ""}${v.men === 16 ? "&16" : ""}${v.plain ? "&plain" : ""}${v.bare ? "&bare" : ""}`;
 
-function world({ moment, bg, plain }) {
+function world({ moment, is, bg, plain }) {
   if (plain) return `<div class="world"></div>`;
-  const [x, y, zoom, tilt] = CAMERA[moment]?.[bg] ?? [720, 450, 1, 0];
+  const [x, y, zoom, tilt] = (CAMERA[`${moment}.${is}`] ?? CAMERA[moment])?.[bg] ?? [720, 450, 1, 0];
   const at = `translate(720px,450px) rotate(${tilt}deg) scale(${zoom}) translate(${-x}px,${-y}px)`;
   return (
     `<div class="world"><div class="camera" style="transform:${at}">` +
@@ -66,7 +73,7 @@ const CHIPS =
 function stageOf(v) {
   const [w, h] = SIZES[v.size];
   const size = { key: v.size, w, h, phone: v.size === "844", bg: v.bg, men: v.men, mates: parseInt(v.mates, 10), long: v.mates.endsWith("long") };
-  return `${world(v)}<div class="opt m-${v.moment} s-${v.size} bg-${v.bg} quiet">${hud(v.moment, size)}</div>${CHIPS}`;
+  return `${world(v)}<div class="opt m-${v.moment} s-${v.size} bg-${v.bg} quiet">${MENUS[v.moment] ? MENUS[v.moment].draw(size, v.is) : hud(v.moment, size)}</div>${CHIPS}`;
 }
 
 function draw(v) {
@@ -75,23 +82,38 @@ function draw(v) {
   stage.className = `stage bg-${v.bg} s-${v.size}`;
   stage.style.cssText = `width:${w}px;height:${h}px`;
   stage.innerHTML = stageOf(v);
+  UI.tabs();
 }
 
 function pickers(v) {
-  const buttons = (id, field, list) =>
+  const buttons = (id, field, list, on = v[field]) =>
     $(id).replaceChildren(
       ...list.map(([value, label]) => {
         const b = Object.assign(document.createElement("button"), { type: "button", textContent: label });
-        b.setAttribute("aria-pressed", String(v[field] === value));
+        b.setAttribute("aria-pressed", String(on === value));
         b.onclick = () => {
-          location.hash = hashOf({ ...v, [field]: value });
+          location.hash = hashOf({ ...v, is: field === "moment" ? null : v.is, [field]: value }); // another screen starts at its first state
           requestAnimationFrame(() => $(id).querySelector("[aria-pressed=true]")?.focus());
         };
         return b;
       }),
     );
-  buttons("pick-mates", "mates", VIEW.mates);
+  const menu = MENUS[v.moment];
+  const states = menu ? (menu.pickers?.(v.is) ?? [{ label: "State", list: menu.states, on: v.is }]) : [];
+  for (const [i, id] of ["pick-is", "pick-step"].entries()) {
+    const row = states[i];
+    $(id).hidden = !row || row.list.length < 2;
+    if (!row) continue;
+    $(id).setAttribute("aria-label", row.label);
+    buttons(id, "is", row.list, row.on);
+  }
+  // Lists show only how long names fit, so there the number of friends is left out.
+  const names = menu?.mates === "names" ? [["3", "Short names"], ["5long", "Long names"]] : VIEW.mates;
+  $("pick-mates").hidden = Boolean(menu && !menu.mates);
+  $("about").textContent = menu?.note ?? "";
+  buttons("pick-mates", "mates", names);
   buttons("pick-moment", "moment", VIEW.moment);
+  buttons("pick-menu", "moment", ALL.slice(VIEW.moment.length));
   buttons("pick-bg", "bg", VIEW.bg);
   buttons("pick-size", "size", VIEW.size);
 }
@@ -153,6 +175,8 @@ function planSheet() {
   );
 }
 
+let shown; // the moment and state on the stage
+
 function show() {
   const v = readHash();
   document.body.className = v.sheet ? "is-sheet" : v.bare ? "is-bare" : "";
@@ -163,6 +187,8 @@ function show() {
     checkGrid();
     return;
   }
+  if (v.moment !== shown?.moment || v.is !== shown.is) UI.enter(v, shown);
+  shown = v;
   draw(v);
   if (!v.bare) pickers(v);
   radarView(v);
@@ -175,8 +201,8 @@ addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input")) return;
   const v = readHash();
   if (v.sheet) return;
-  const moments = VIEW.moment.map(([k]) => k);
+  const moments = ALL.map(([k]) => k);
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  if (step) location.hash = hashOf({ ...v, moment: moments[(moments.indexOf(v.moment) + step + moments.length) % moments.length] });
+  if (step) location.hash = hashOf({ ...v, is: null, moment: moments[(moments.indexOf(v.moment) + step + moments.length) % moments.length] });
 });
 addEventListener("DOMContentLoaded", show);

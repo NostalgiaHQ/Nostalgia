@@ -1,0 +1,396 @@
+/* The large map (chart.js). */
+@layer menus {
+  .quiet .menu.bare {
+    pointer-events: none;
+  }
+
+  .quiet .chart-menu {
+    display: grid;
+    grid-template-columns: 1072px 1fr;
+    align-content: start;
+    gap: 0;
+  }
+
+  .quiet .big {
+    position: relative;
+    align-self: start;
+    background: rgb(var(--deep) / 66%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--soft) 70%, transparent);
+    border-radius: 4px;
+  }
+
+  .quiet .big .kit-plan {
+    --grid: color-mix(in srgb, var(--ink) 11%, transparent);
+
+    border-radius: 4px;
+  }
+
+  /* The wall is wide at this size: it steps back behind the signs. */
+  .quiet :is(.big, .chart) .kit-plan {
+    --wall: color-mix(in srgb, var(--soft) 46%, rgb(var(--deep)));
+  }
+
+  /* The letters and numbers of the squares have a dark strip of their own along the top and the left edge. */
+  .quiet .big .kit-plan::before {
+    --strip: linear-gradient(rgb(var(--deep) / 70%) 0 0);
+
+    position: absolute;
+    inset: 0;
+    background: var(--strip) 0 0 / 100% 20px no-repeat, var(--strip) 0 20px / 20px 100% no-repeat;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .quiet .big .kit-plan > u,
+  .quiet .big .kit-name em {
+    color: var(--soft);
+    font: 500 var(--t2) / 1 var(--type);
+    opacity: 1;
+  }
+
+  .quiet .big .kit-plan > u {
+    translate: -50% 3px;
+  }
+
+  .quiet .big .kit-plan > u.row {
+    translate: 6px -50%;
+  }
+
+  /* ---- The objectives ---- */
+  .quiet .goals {
+    align-self: start;
+    padding: 12px 14px 12px 18px;
+    background: var(--back);
+  }
+
+  .quiet .goals h2 {
+    margin-bottom: 10px;
+  }
+
+  .quiet .goals h3 {
+    margin: 14px 0 4px;
+  }
+
+  .quiet .goals li {
+    border-top: 1px solid var(--hair);
+  }
+
+  .quiet .goal-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 38px;
+    padding: 5px 0;
+  }
+
+  .quiet .pick.goal-row {
+    min-height: 40px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .quiet .goal-row b {
+    font-size: var(--t2);
+  }
+
+  .quiet .goal-row .kit-key {
+    margin-inline-end: -1px;
+  }
+
+  /* Amber is for what counts now, not for the row that is open. */
+  .quiet .goal-row[aria-pressed="true"]:not(.is-now) > .tile {
+    background: rgb(var(--deep) / 88%);
+    box-shadow: 0 0 0 1.5px var(--ink);
+    color: var(--ink);
+  }
+
+  .quiet .goal-row :is(small, .state) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: auto;
+    color: var(--soft);
+    font-size: var(--t2);
+    white-space: nowrap;
+  }
+
+  .quiet .goal-row .state.now {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .quiet .goals li > p {
+    margin: -2px 0 9px;
+    line-height: 1.25;
+  }
+
+  /* ---- The marks ---- */
+  .quiet .big .kit-mark.aim span {
+    width: 29px;
+    height: 29px;
+  }
+
+  .quiet .big .kit-mark.later span {
+    width: 23px;
+    height: 23px;
+  }
+
+  .quiet .big .is-open span {
+    outline: 1.5px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .quiet .big .kit-mark > b {
+    top: 13px;
+    color: var(--ink);
+    font: 600 var(--t2) / 1 var(--type);
+    text-shadow: 0 0 2px rgb(var(--deep)), 0 0 3px rgb(var(--deep)), 0 0 5px rgb(var(--deep)), 0 0 8px rgb(var(--deep));
+  }
+
+  .quiet .big .kit-mark > b i {
+    font-family: var(--figures);
+    font-style: normal;
+  }
+
+  .quiet .big :is(.man, .me) {
+    z-index: 1;
+  }
+
+  .quiet .big .me {
+    z-index: 2;
+  }
+
+  .quiet .big :is(.man, .me, .foe) span {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--ally);
+    box-shadow: 0 0 0 1.5px rgb(var(--deep));
+    color: rgb(var(--deep));
+  }
+
+  .quiet .big .me span {
+    width: 36px;
+    height: 36px;
+    background: rgb(var(--deep) / 82%);
+    box-shadow: 0 0 0 1.5px var(--ink);
+    color: var(--ink);
+  }
+
+  .quiet .big .man:not(.is-mine) span {
+    background: color-mix(in srgb, var(--ally) 78%, rgb(var(--deep)));
+  }
+
+  .quiet .big .man.is-down span {
+    background: rgb(var(--deep));
+    color: var(--ally);
+  }
+
+  .quiet .big .man.is-down > b {
+    color: var(--soft);
+  }
+
+  .quiet .big .is-left > b {
+    top: -8px;
+    right: 15px;
+  }
+
+  /* An enemy: the round map's diamond, large enough for his class. */
+  .quiet .big .foe span {
+    position: relative;
+    background: none;
+    box-shadow: none;
+  }
+
+  .quiet .big .foe span::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    rotate: 45deg;
+    border-radius: 2px;
+    background: var(--axis);
+    box-shadow: 0 0 0 1.5px rgb(var(--deep));
+    content: "";
+  }
+
+  .quiet .big .foe {
+    isolation: isolate;
+  }
+
+  /* Who has the papers. */
+  .quiet .big .man.is-carrier span,
+  .quiet .big .foe.is-carrier span::before {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Where a man looks: a point outside his sign. */
+  .quiet .big .looks {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .quiet .big .looks::before {
+    position: absolute;
+    left: -5px;
+    top: -18px;
+    width: 10px;
+    height: 7px;
+    background: var(--ally);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    content: "";
+  }
+
+  .quiet .big .foe .looks::before {
+    top: -22px;
+    background: var(--axis);
+  }
+
+  .quiet .big .is-carrier .looks::before {
+    top: -22px;
+  }
+
+  .quiet .big .foe.is-carrier .looks::before {
+    top: -26px;
+  }
+
+  .quiet .big .base span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgb(var(--deep) / 90%);
+    box-shadow: 0 0 0 1.5px currentColor;
+  }
+
+  .quiet .big .base.is-yours span {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .quiet .big .base > b {
+    top: -33px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* At the map's left edge the name begins above its own sign. */
+  .quiet .big .is-edge > b {
+    left: -14px;
+    translate: 0;
+  }
+
+  .quiet .big .cabinet {
+    color: var(--soft);
+  }
+
+  .quiet .big .mines {
+    color: var(--ally);
+  }
+
+  .quiet .big .mines.is-found {
+    color: var(--axis);
+  }
+
+  .quiet .big .said {
+    z-index: 3;
+  }
+
+  .quiet .big .said span,
+  .quiet .big .said-key {
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 19px;
+    border-radius: 4px 4px 4px 0;
+    background: var(--ink);
+    color: rgb(var(--deep));
+  }
+
+  .quiet .big .said span {
+    translate: 15px -20px;
+  }
+
+  /* ---- What the signs are, and the zoom ---- */
+  .quiet .big .keys {
+    position: absolute;
+    inset: auto 10px 8px 28px;
+    display: flex;
+    gap: 18px;
+    color: var(--ink);
+  }
+
+  .quiet .big .keys span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .quiet .big .keys em {
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .quiet .big .foe-key i {
+    width: 11px;
+    height: 11px;
+    rotate: 45deg;
+    border-radius: 1px;
+    background: var(--axis);
+  }
+
+  .quiet .big .keys .said-key {
+    width: 19px;
+    height: 17px;
+  }
+
+  .quiet .big .zooms {
+    margin-inline-start: auto;
+  }
+
+  .quiet .big .zooms .kit-key {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .quiet .big .zooms .kit-key b {
+    font-size: 15px;
+    line-height: 0.7;
+  }
+
+  /* ---- Smaller stages ---- */
+  .quiet.s-1024 .chart-menu {
+    grid-template-columns: 864px 1fr;
+    padding-top: 56px;
+  }
+
+  .quiet.s-844 .chart-menu {
+    grid-template-columns: 728px 1fr;
+    padding-top: 48px;
+  }
+
+  .quiet.s-844 .chart-menu :is(.goals h2, .keys, .kit-key) {
+    display: none;
+  }
+
+  .quiet.s-844 .goals {
+    margin-top: 14px; /* below Nostalgia's two buttons */
+    padding-block: 2px;
+  }
+
+  .quiet.s-844 .goals h3 {
+    margin-top: 6px;
+  }
+
+  .quiet.s-844 .pick.goal-row {
+    min-height: 46px;
+  }
+}

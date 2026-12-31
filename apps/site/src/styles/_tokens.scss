@@ -22,6 +22,7 @@
   --dod-team: #f2945a;
   --dod-snipers: #a9cfe8;
   --dod-realism: #b9c3cb;
+  --et: #d9b36a;
 }
 
 @media (prefers-color-scheme: light) {
@@ -44,6 +45,7 @@
     --dod-team: #a3470f;
     --dod-snipers: #2f6485;
     --dod-realism: #4d5a64;
+    --et: #80591a;
   }
 }
 
@@ -51,6 +53,8 @@
   color-scheme: dark;
   @include palette.dark;
   --accent: #{palette.accent("classic", dark)};
+  // The page's own has the page's accent, which in light mode is too dark for a picture.
+  --accent-text: var(--accent);
   --on-accent: #141210;
   color: var(--text);
 

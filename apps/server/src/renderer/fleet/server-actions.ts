@@ -1,4 +1,6 @@
 // Duplicate and Delete, in the General section of the server the page shows.
+import { gameOfMode } from '../../shared/games.ts'
+import { goesToo } from '../admins-view.ts'
 import { $ } from '../dom.ts'
 import * as add from './add-server.ts'
 import { current, type ListData, server } from './store.ts'
@@ -19,5 +21,5 @@ export function render({ fleet, selected }: ListData): void {
   const shown = fleet.servers.find(item => item.id === selected)
   const blocked = shown && deleteBlock(shown, fleet.servers)
   $<HTMLButtonElement>('#deleteServer').disabled = !!blocked
-  $('#deleteNote').textContent = blocked ?? 'Its settings, maps and admins go with it.'
+  $('#deleteNote').textContent = blocked ?? (shown ? goesToo(gameOfMode(shown.mode)) : '')
 }

@@ -1,0 +1,25 @@
+svg.lock {
+  display: inline-block;
+  margin-inline-end: 4px;
+  vertical-align: -1px;
+}
+
+.outline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+ul.carries {
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+  margin: 12px 0 18px;
+  color: var(--soft);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}

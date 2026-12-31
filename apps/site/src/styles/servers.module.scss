@@ -18,6 +18,10 @@
   --game: var(--dod);
 }
 
+[data-game="et"] {
+  --game: var(--et);
+}
+
 // A game's tag, in its own colour, before its name.
 .mark {
   display: inline-grid;

@@ -1,4 +1,5 @@
-// Each look's values. The sites have one mode, dark, as the games' menus do; Day of Defeat's list alone is on paper.
+// Each look's values. The sites have one mode, dark, as the games' menus do; Day of Defeat's list alone is on paper, and
+// Enemy Territory's scale is lit from behind.
 :root {
   color-scheme: dark;
   --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -74,4 +75,24 @@
   --ink-2: #4c4634;
   --rule: #6b6147;
   --pencil: #981910;
+}
+
+.enemyterritory {
+  --a: #ffd98a;
+  --on-a: #28190a;
+  --bg: #0e1112;
+  --text: #f1e7cc;
+  --muted: #bdb596;
+  --head: "League Gothic", "Arial Narrow", sans-serif;
+  --head-weight: 400;
+  --head-spacing: 0.012em;
+  --ui: "National Park", overpass, "Gill Sans", system-ui, sans-serif;
+  // The radio: brass on dark enamel, and what is printed on its lit glass.
+  --brass: #d2a656;
+  --brass-hi: #f3d898;
+  --brass-text: #f0cf8b;
+  --ink: #28190a;
+  --needle: #b9200f;
+  --cut: 0 -1px 0 rgb(0 0 0 / 67%);
+  --recess: inset 0 2px 5px rgb(0 0 0 / 80%), inset 0 0 0 1px rgb(0 0 0 / 60%), 0 1px 0 rgb(255 255 255 / 11%);
 }

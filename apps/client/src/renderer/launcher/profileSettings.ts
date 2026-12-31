@@ -5,25 +5,44 @@ import type { ProfileBook } from "../../../../web/lib/game/setup/profileBook";
 import { draftPassword, type ProfileDraft } from "../../../../web/lib/game/setup/profileDraft";
 import type { PlayerProfile } from "../../../../web/lib/game/setup/profiles";
 import type { PlaySetup } from "../../../../web/lib/game/setup/setup";
+import type { EtSetup } from "../../../../web/lib/et/setup";
 import type { Quake3Setup } from "../../../../web/lib/quake3/setup";
-import { keepQuake3, readQuake3 } from "../quake3/settings";
+import { forgetEt, keepEt, readEt } from "../et/settings";
+import { forgetQuake3, keepQuake3, readQuake3 } from "../quake3/settings";
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
+/** A profile's settings of the games that have their own, apart from its setup for the games Xash3D runs. */
+type OwnSettings = { quake3: Quake3Setup; et: EtSetup };
+
+const readOwn = (local: Store, id: string, name: string): OwnSettings => ({
+  quake3: readQuake3(local, id, name),
+  et: readEt(local, id, name),
+});
+function keepOwn(local: Store, id: string, { quake3, et }: OwnSettings): void {
+  keepQuake3(local, id, quake3);
+  keepEt(local, id, et);
+}
+/** Forgets a removed profile's. */
+export function forgetOwn(local: Store, id: string): void {
+  forgetQuake3(local, id);
+  forgetEt(local, id);
+}
+
 /** A profile's settings window, with what it changed so far. */
-export type Settings = { id: string; setup: PlaySetup; picture: string | null; quake3: Quake3Setup };
+export type Settings = { id: string; setup: PlaySetup; picture: string | null } & OwnSettings;
 
 /** The settings window for the profile `id`, as the profile is kept; undefined when it's gone. */
 export function openSettings(book: Pick<ProfileBook, "open">, local: Store, id: string): Settings | undefined {
   const open = book.open(id);
-  return open && { id, setup: open.setup, picture: open.picture, quake3: readQuake3(local, id, open.setup.name) };
+  return open && { id, setup: open.setup, picture: open.picture, ...readOwn(local, id, open.setup.name) };
 }
 
 /** Keeps what the window has. */
 export function keepSettings(book: Pick<ProfileBook, "save">, local: Store, settings: Settings): void {
-  const { id, setup, picture, quake3 } = settings;
+  const { id, setup, picture } = settings;
   book.save(id, { setup }, picture);
-  keepQuake3(local, id, quake3);
+  keepOwn(local, id, settings);
 }
 
 /**
@@ -45,6 +64,6 @@ export function makeProfile(
     picture: source?.setup.spray.kind === "picture" ? source.picture : null,
   });
   if (!made) return undefined;
-  if (source) keepQuake3(local, made.id, source.quake3);
+  if (source) keepOwn(local, made.id, source);
   return openSettings(book, local, made.id);
 }

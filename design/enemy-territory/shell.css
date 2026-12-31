@@ -52,6 +52,19 @@
     margin: 18px 0 14px;
   }
 
+  /* The moments stand in two groups, each with its name. */
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--soft);
+    font-size: 14px;
+  }
+
+  .pickers.second {
+    margin-top: 0;
+  }
+
   .set {
     display: flex;
     flex-wrap: wrap;
@@ -101,8 +114,17 @@
     box-shadow: 0 0 0 1px var(--line);
   }
 
+  #about {
+    max-width: 90ch;
+    margin: 18px 0 0;
+  }
+
+  #about:empty {
+    display: none;
+  }
+
   .hint {
-    margin: 28px 0 0;
+    margin: 18px 0 0;
     color: var(--soft);
     font-size: 14px;
   }
@@ -191,7 +213,7 @@
     display: contents;
   }
 
-  .is-bare :is(header, .pickers, .hint) {
+  .is-bare :is(header, .pickers, .hint, #about) {
     display: none;
   }
 
