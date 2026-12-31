@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Day of Defeat on the sites</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<!-- Three choices for the fourth game: the look of browser-dayofdefeat.win, the home page's dock, and its section with the games.
+     The frames are working mockups in day-of-defeat-site/. -->
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:#17181c;color:#e6e6ea;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1560px;margin:0 auto;padding:clamp(20px,4vw,48px) max(18px,3vw) 80px}
+h1,h2,h3{margin:0;color:#fff;line-height:1.1;letter-spacing:-.02em;font-weight:640}h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:21px}
+p{margin:10px 0 0;max-width:78ch;color:#c9c9d1}
+nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;padding:12px 0;background:#17181c}
+nav a,button{font:500 15px/40px system-ui,sans-serif;padding:0 15px;border:0;border-radius:12px;background:#ffffff17;color:#fff;text-decoration:none;cursor:pointer}nav a:hover,button:hover{background:#ffffff2b}button[aria-pressed=true]{background:#fff;color:#17181c}:focus-visible{outline:2px solid #ffd046;outline-offset:2px}.sp{margin-left:auto}
+section{margin-top:56px}article{margin-top:36px}.rec{margin-left:10px;padding:3px 10px;border-radius:99px;background:#4ade9b;color:#0b2417;font:600 13px system-ui;letter-spacing:0;vertical-align:3px}
+.pair{display:grid;grid-template-columns:minmax(0,1280fr) minmax(0,365fr);gap:18px;align-items:start;margin-top:16px}.half{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.fr{position:relative;overflow:hidden;border-radius:14px;background:#000;box-shadow:0 0 0 1px #ffffff26}.p{border-radius:24px}iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0}
+.open{margin-top:6px;font-size:14px}a{color:#f7c67c}
+@media(max-width:820px){.pair,.half{grid-template-columns:minmax(0,1fr)}.p{width:min(340px,100%);margin-inline:auto}}
+</style>
+</head>
+<body><main>
+<h1>Day of Defeat on the sites</h1>
+<p>Three choices. The frames work: press a server in the list, point at a mode, switch games in the dock. Server names and player counts are samples.</p>
+<nav aria-label="Choices"><a href="#site">1. Its own site</a><a href="#dock">2. The home page’s dock</a><a href="#cards">3. The games’ cards</a><button class="sp" aria-pressed="false">Dark main site</button></nav>
+<section id="site"><h2>1. The look of browser-dayofdefeat.win</h2><p>The layout, the list and the menu are those of the three other games’ sites. The play page wears the same look for players who come from here, as it does for the others. The match and its HUD stay as they are. The mark is a helmet of our own, not the game’s logo.</p><div></div></section>
+<section id="dock"><h2>2. The home page’s dock</h2><p>Today it holds a picture for every mode. With 14 of them the last ones are already cut off on a laptop, and Day of Defeat makes it 18.</p><div></div></section>
+<section id="cards"><h2>3. The games’ cards, on the home and Servers pages</h2><p>Today there are three cards side by side, your pick from the last round. This is how a fourth joins them.</p><div></div></section>
+</main>
+<script>{
+const fr=(file,hash,w,h,c="")=>`<div><div class="fr ${c}" style="aspect-ratio:${w}/${h}"><iframe loading="lazy" title="${hash}" width="${w}" height="${h}" data-hash="${file}#${hash}" src="day-of-defeat-site/${file}#${hash}"></iframe></div><p class="open"><a target="_blank" href="day-of-defeat-site/${file}#${hash}">Open full size</a></p></div>`;
+const art=(k,n,rec,text,frames)=>`<article><h3>${k}: ${n}${rec?'<span class="rec">Chosen</span>':""}</h3><p>${text}</p>${frames}</article>`;
+const fill=(id,html)=>document.querySelector(`#${id}>div`).innerHTML=html;
+fill("site",[["A","Field map","map",1,"The servers are typed on a sheet of map paper taped over the picture, and the picked one is circled in red pencil. It looks like nothing on the other three sites. It is the only light one, so the play page’s windows turn to paper as well, which is the most work of the three."],["B","Newsreel","reel",0,"Black and white film with title cards: thin white lines, tall letters, no colour at all. It is closest to the match’s own white signs, and the calmest. Next to the other sites it is also the plainest."],["C","Poster","poster",0,"A wartime poster: flat green ink, cream, a red band and heavy slab letters. The most colour of the three, and the easiest list to read. Its red is near Quake’s."]].map(([k,n,h,r,t])=>art(k,n,r,t,`<div class="pair">${fr("site.html",h,1280,800)}${fr("site.html",h,390,800,"p")}</div><div class="half">${fr("site.html",`${h}+play`,1280,760)}${fr("site.html",`${h}+load`,1280,760)}</div>`)).join(""));
+fill("dock",[["A","The four games","a",0,"One large tile for each game, leading to its section below with the modes. Everything fits, on a phone too, and a fifth game still would. The modes themselves are one step further."],["B","All 18 modes, smaller","b",1,"Every mode stays in sight, but the pictures and words shrink, a phone has to scroll sideways, and a fifth game wouldn’t fit."],["C","A game, then its modes","c",0,"The marks at the left choose the game, and its modes show at full size. Visitors see Counter-Strike’s until they press another."]].map(([k,n,h,r,t])=>art(k,n,r,t,`<div class="pair">${fr("home.html",`dock-${h}`,1440,900)}${fr("home.html",`dock-${h}`,390,980,"p")}</div>`)).join(""));
+fill("cards",[["A","Two by two","a",0,"Wider cards with the modes in two columns. The section gets twice as tall as today’s."],["B","Four in a row","b",0,"Today’s cards, a little narrower. All 18 modes are on one screen, and the games are easy to compare."],["C","A row for each game","c",1,"The picture at the left, the modes beside it. It takes any number of games, but leaves gaps for those with four modes."]].map(([k,n,h,r,t])=>art(k,n,r,t,`<div class="pair">${fr("home.html",`cards-${h}`,1440,h==="b"?920:1240)}${fr("home.html",`cards-${h}`,390,1000,"p")}</div>`)).join(""));
+const size=()=>{for(const f of document.querySelectorAll("iframe"))f.style.transform=`scale(${f.parentElement.clientWidth/f.width})`};addEventListener("resize",size);size();
+document.querySelector("button").onclick=(e)=>{const on=e.target.getAttribute("aria-pressed")!=="true";e.target.setAttribute("aria-pressed",on);for(const f of document.querySelectorAll("#cards iframe"))f.contentWindow.location.replace(new URL(`day-of-defeat-site/${f.dataset.hash}${on?"+dark":""}`,location.href))};
+}</script>
+</body>
+</html>
