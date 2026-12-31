@@ -1,5 +1,5 @@
-// Asking a Quake III Arena server about itself: one `getstatus` packet, which it answers with its settings and a line
-// for each player.
+// Asking the server of an id Tech 3 game, as Quake III Arena is, about itself: one `getstatus` packet, which it answers
+// with its settings and a line for each player.
 import dgram from 'node:dgram'
 import type { Player, ServerInfo } from '../../shared/types.ts'
 
@@ -24,7 +24,7 @@ function parseInfoString(text: string): Map<string, string> {
 
 /**
  * A `statusResponse` packet, or undefined for anything else. The game doesn't say who is a bot or how long anyone has
- * played: a bot is a player with no ping, and `seconds` is 0 for the driver to fill in (run.ts).
+ * played: a bot is a player with no ping, and `seconds` is 0 for the driver to fill in (roster.ts).
  */
 export function parseStatus(packet: Buffer): Status | undefined {
   if (packet.length < HEADER.length + ANSWER.length || !packet.subarray(0, 4).equals(HEADER)) return
@@ -54,7 +54,7 @@ export function parseStatus(packet: Buffer): Status | undefined {
   }
 }
 
-/** What the server on this port answers, or undefined when it doesn't answer as Quake III Arena in time. */
+/** What the server on this port answers, or undefined when it doesn't answer as these games do in time. */
 export function status(port: number): Promise<Status | undefined> {
   return new Promise(resolve => {
     const socket = dgram.createSocket('udp4')

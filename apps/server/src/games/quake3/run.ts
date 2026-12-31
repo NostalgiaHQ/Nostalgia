@@ -3,9 +3,10 @@
 // which runs the process and asks.
 import type { Player, ServerState } from '../../shared/types.ts'
 import type { GameRun, Launch, RunTools } from '../driver.ts'
+import type { AdminDesk } from '../idtech3/desk.ts'
+import { type Seen, sinceSeen } from '../idtech3/roster.ts'
 import { type BotNotes, fill } from './bots.ts'
 import { BASE_GAME, editionIn } from './game-folder.ts'
-import type { AdminDesk } from './admins.ts'
 import { READ_PASSWORD } from '../password-file.ts'
 import { checkData, type Quake3Launch } from './launch.ts'
 import { mapsFor } from './maps.ts'
@@ -14,11 +15,10 @@ import type { Edition, Limits, Quake3Settings } from './settings.ts'
 
 /** What Quake III Arena remembers about a running server. */
 export type Quake3Notes = Announced &
-  BotNotes & {
+  BotNotes &
+  Seen & {
     /** The files it started with. The full game may arrive in its folder meanwhile: it plays that from its next start. */
     edition: Edition | null
-    /** When each player now on the server was first seen, by name: the game doesn't say how long they have played. */
-    seen: Map<string, number>
     /** Who its admins are and what they do. */
     desk?: AdminDesk
   }
@@ -77,17 +77,11 @@ export function mapChanged(run: Quake3Run): void {
 }
 
 /**
- * The players with the time since each was first seen. Those who left are forgotten. Bots come and go here, as the
- * server has just answered: it isn't busy loading a map.
+ * The players with the time since each was first seen. Bots come and go here, as the server has just answered: it isn't
+ * busy loading a map.
  */
 export function online(run: Quake3Run, players: Player[] | undefined, now = Date.now()): Partial<ServerState> {
-  const seen = new Map<string, number>()
-  const roster = (players ?? []).map(player => {
-    const since = run.notes.seen.get(player.name) ?? now
-    seen.set(player.name, since)
-    return { ...player, seconds: Math.floor((now - since) / 1000) }
-  })
-  run.notes.seen = seen
+  const roster = sinceSeen(run.notes, players ?? [], now)
   if (players) for (const line of fill(run)) run.link?.send(line)
   const { desk } = run.notes
   if (!desk) return { roster }

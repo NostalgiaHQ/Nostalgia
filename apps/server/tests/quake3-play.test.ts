@@ -8,12 +8,12 @@ import type { AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { pageFiles } from '../src/games/idtech3/play.ts'
 import { defaults } from '../src/games/quake3/config.ts'
 import { CODE_PACK } from '../src/games/quake3/engine.ts'
 import {
   createQuake3Play,
   packFile,
-  pageFiles,
   playFiles,
   playServer,
   type PackSource,

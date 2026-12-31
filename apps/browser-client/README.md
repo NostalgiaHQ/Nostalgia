@@ -14,7 +14,7 @@ invite's server on the site's list, and `src/costume`: what the page wears for p
 
 For Quake III Arena the site serves the page and ioquake3, with its licence and source address beside it. The host
 answers `server.json`, `files.json` (its packs) and `files/<pack>?v=<SHA-256>&at=<offset>`, in parts of 4 MB
-(`apps/server/src/games/quake3/site.ts`). A browser keeps one copy of a pack for every host that has it, and refuses one
+(`apps/server/src/games/idtech3/site.ts`). A browser keeps one copy of a pack for every host that has it, and refuses one
 that doesn't match its SHA-256. The desktop app doesn't offer Quake III Arena to the site.
 
 ## Hosting and rollout

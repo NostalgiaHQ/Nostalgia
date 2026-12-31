@@ -1,8 +1,8 @@
 // How a Quake III Arena server starts: the check of its files, and ioquake3's command line.
 import path from 'node:path'
 import type { Launch } from '../driver.ts'
+import type { AdminDesk } from '../idtech3/desk.ts'
 import { PASSWORD_FILE, writePassword } from '../password-file.ts'
-import type { AdminDesk } from './admins.ts'
 import { packSigns } from './advert-pack.ts'
 import { validate } from './config.ts'
 import { installed, packCode, serverFile } from './engine.ts'
@@ -89,7 +89,7 @@ const ownFolder = (root: string, folder: string): string =>
 export const refreshConfig = (root: string, { folder, joinPassword }: Quake3Settings): void =>
   writePassword(ownFolder(root, folder), `set g_password "${joinPassword}"`)
 
-/** A start with the desk that the server's admins are at (admins.ts). */
+/** A start with the desk that the server's admins are at (desk.ts). */
 export type Quake3Launch = Launch & { desk?: AdminDesk }
 
 /**

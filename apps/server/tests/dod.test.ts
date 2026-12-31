@@ -20,11 +20,9 @@ import {
   CLASS_STEPS,
   formatClass,
   formatKills,
-  formatMinutes,
   pluginCvars,
   ROLES,
   ruleCvars,
-  stepThrough,
   TEAMS
 } from '../src/games/dod/options.ts'
 import { catalog } from '../src/games/dod/plugins.ts'
@@ -35,6 +33,7 @@ import { readLog } from '../src/games/goldsrc/chat.ts'
 import { library as libraryFile, libraryNames } from '../src/games/goldsrc/libraries.ts'
 import { cycleFile } from '../src/games/goldsrc/map-cycle.ts'
 import { parseInfo } from '../src/games/goldsrc/query.ts'
+import { formatMinutes, stepThrough } from '../src/games/limits.ts'
 import { build } from '../src/main/runtime.ts'
 import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
 import { writeSprite } from '../src/shared/sprite.ts'

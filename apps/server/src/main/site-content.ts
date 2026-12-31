@@ -1,8 +1,7 @@
 // What a server tells the site's play page of itself, as plain data, and each game's answers made from it. The Docker
 // image answers in its own process; the desktop app sends the data to its listener's (desktop-play.ts).
-import type { GoldSrcGame } from '../../../../packages/protocol/src/gameMods.ts'
-import type { PackSource, Quake3PlayServer } from '../games/quake3/play.ts'
-import { siteContent } from '../games/quake3/site.ts'
+import { type GoldSrcGame, MODS, siteMods } from '../../../../packages/protocol/src/gameMods.ts'
+import { type PackSource, type Quake3PlayServer, siteContent } from '../games/quake3/play.ts'
 import type { PlayContext, PlayServer } from '../web/play.ts'
 import { joinCheckIn } from '../../../../packages/protocol/src/joinPassword.ts'
 import { createJoinCheck } from './join-check.ts'
@@ -16,6 +15,10 @@ export type SiteState = { joinPassword: string } & (
   | { game: GoldSrcGame; folders: Omit<PlayContext, 'running'>; server: PlayServer | null }
   | { game: 'quake3'; where: PackSource; server: Quake3PlayServer | null }
 )
+
+/** The server's game is one of GoldSrc's, which all have the same answers. */
+export const isGoldSrc = (site: SiteState): site is Extract<SiteState, { game: GoldSrcGame }> =>
+  siteMods.some(mod => MODS[mod].game === site.game)
 
 /** `content`, which also answers whether a password is the server's. */
 function withJoinCheck(content: Content, password: () => string): Content {
@@ -34,21 +37,25 @@ export const contentOf = (read: () => SiteState): Content => withJoinCheck(gameC
 
 function gameContent(read: () => SiteState): Content {
   const first = read()
-  if (first.game !== 'quake3') {
+  if (isGoldSrc(first)) {
     const running = () => {
       const now = read()
       return now.game === first.game ? now.server : null
     }
     return directContent({ ...first.folders, running })
   }
-  return siteContent({
-    where: () => {
-      const now = read()
-      return now.game === 'quake3' ? now.where : first.where
-    },
-    running: () => {
-      const now = read()
-      return now.game === 'quake3' ? now.server : null
-    }
-  })
+  if (first.game === 'quake3') {
+    return siteContent({
+      where: () => {
+        const now = read()
+        return now.game === 'quake3' ? now.where : first.where
+      },
+      running: () => {
+        const now = read()
+        return now.game === 'quake3' ? now.server : null
+      }
+    })
+  }
+  // Every game has its answers above: one without them doesn't compile.
+  return first satisfies never
 }

@@ -4,9 +4,11 @@ import path from 'node:path'
 import test from 'node:test'
 import { defaults, validate } from '../src/main/config.ts'
 import { driverOf } from '../src/main/games.ts'
+import { isGoldSrc, type SiteState } from '../src/main/site-content.ts'
 import { commonSettings } from '../src/games/settings.ts'
-import { allModes, GAME_IDS, gameOfMode, GAMES, modeInfo, modeOf, withMode } from '../src/shared/games.ts'
+import { allModes, GAME_IDS, type GameId, gameOfMode, GAMES, modeInfo, modeOf, withMode } from '../src/shared/games.ts'
 import { GAME_MODES, type GameMode } from '../src/shared/modes.ts'
+import { imageEngine } from '../src/web/seed.ts'
 
 test('every game mode belongs to one game, with words for it', () => {
   const offered = Object.values(GAMES).flatMap(game => game.modes.map(mode => mode.id))
@@ -33,11 +35,11 @@ test('settings name their game, and those saved before there was a choice run Co
   assert.throws(() => validate({ ...old, game: 'chess' }), /Choose a game/)
 })
 
-/** What two games share has a folder there too. */
-const SHARED = ['goldsrc']
+/** What two games share has a folder there too, by their engine. */
+const SHARED = ['goldsrc', 'idtech3']
+const root = path.join(import.meta.dirname, '../src/games')
 
 test('each folder under src/games is a game that is collected, with its own entry and driver', () => {
-  const root = path.join(import.meta.dirname, '../src/games')
   const folders = fs
     .readdirSync(root, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !SHARED.includes(entry.name))
@@ -45,6 +47,35 @@ test('each folder under src/games is a game that is collected, with its own entr
   assert.deepEqual(folders.toSorted(), [...GAME_IDS].toSorted())
   for (const id of folders) {
     for (const file of ['game.ts', 'driver.ts']) assert.ok(fs.existsSync(path.join(root, id, file)), `${id}/${file}`)
+  }
+})
+
+test('code for the GoldSrc games alone is chosen by what a game is, not by which one it is not', () => {
+  const nowhere = path.join(root, 'no-engine')
+  const seeds = Object.fromEntries(GAME_IDS.map(id => [id, nowhere])) as Record<GameId, string>
+  for (const id of GAME_IDS) {
+    const goldSrc = driverOf(id).mod !== undefined
+    assert.equal(isGoldSrc({ game: id } as SiteState), goldSrc, `${id}'s answers to the site`)
+    assert.equal(imageEngine(id, seeds), goldSrc ? nowhere : null, `${id}'s engine in the image`)
+  }
+})
+
+test('what games share takes nothing from any one of them', () => {
+  const shared = ['.', ...SHARED].flatMap(folder =>
+    fs
+      .readdirSync(path.join(root, folder), { withFileTypes: true })
+      .filter(entry => entry.isFile())
+      .map(entry => path.join(root, folder, entry.name))
+  )
+  for (const file of shared) {
+    const from = [...fs.readFileSync(file, 'utf8').matchAll(/from '(\.[^']+)'/g)].map(([, name]) =>
+      path.relative(root, path.resolve(path.dirname(file), name ?? ''))
+    )
+    assert.deepEqual(
+      from.filter(name => GAME_IDS.some(id => name.startsWith(id + path.sep))),
+      [],
+      path.relative(root, file)
+    )
   }
 })
 

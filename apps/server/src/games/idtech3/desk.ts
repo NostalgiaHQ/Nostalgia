@@ -1,7 +1,9 @@
-// Quake III Arena's admins. Its game has no plugins, so Nostalgia Server is the admin plugin: the game's code
-// (g_relay.c in our build of ioquake3) says who is here and which admin commands they send, each line after a secret
-// that only the two know, and carries out what is decided here. Who may do what is packages/protocol/src/admins.ts, as
-// in the other games; the file is theirs too (admin-entries.ts), and only Nostalgia Server writes it.
+// The admins of an id Tech 3 game's server. These games have no plugins, so Nostalgia Server is the admin plugin: the
+// game's code in our build says who is here and which admin commands they send, each line after a secret that only the
+// two know (AdminDesk.heard), and carries out what is decided here: oa_send, oa_tell, oa_drop, oa_slay and oa_vote. For
+// Quake III Arena that code is g_relay.c in our build of ioquake3, which says what each line does. Each game gives its
+// own teams and words (DeskGame). Who may do what is packages/protocol/src/admins.ts, as in the GoldSrc games; the file
+// is theirs too (admin-entries.ts), and only Nostalgia Server writes it (desk-file.ts).
 import {
   BAN_LENGTHS,
   type AdminAction as Deed,
@@ -26,18 +28,30 @@ import {
   validateAction,
   view
 } from '../admin-entries.ts'
-import { type Quake3Mode, teamsFor } from './modes.ts'
+import type { TeamInfo } from '../game.ts'
 
 /** Whoever has the server's page, as the players read it. */
 const HOST = 'the host'
 /** Wrong invite codes a player may try in one visit. */
 const CODE_TRIES = 10
-/** A browser's secret for this server (apps/web/lib/game/adminKey.ts), and the key ioquake3 makes for itself. */
+/** A browser's secret for this server (apps/web/lib/game/adminKey.ts), and the key the engine makes for itself. */
 const BROWSER_KEY = /^[A-Za-z0-9_-]{22}$/
 const GAME_KEY = /^[0-9A-F]{32}$/i
 
+/** Where an admin can move a player, with the word the game's `forceteam` has for it. */
+export type DeskTeam = TeamInfo & { command: string }
+
+/** What differs from game to game: its name, as the pages have it, its teams, and what its console calls things. */
+export type DeskGame<Mode> = {
+  name: string
+  /** Where an admin can move the players of a server running `mode`. */
+  teams(mode: Mode): readonly DeskTeam[]
+  /** The console line that starts the match again. */
+  newMatch: string
+}
+
 /** What the desk needs of the server it is for. */
-export type DeskHost = {
+export type DeskHost<Mode> = {
   /** The saved entries, and their new state. */
   read(): Entry[]
   write(entries: readonly Entry[]): void
@@ -46,7 +60,7 @@ export type DeskHost = {
   /** A line for the server's console. */
   send(line: string): void
   log(message: string): void
-  mode(): Quake3Mode
+  mode(): Mode
   map(): string
   maps(): readonly string[]
   /** Throws what keeps the server from that map. */
@@ -87,7 +101,10 @@ class Refused extends Error {}
 
 /** Text inside a console line's quotes. */
 const quoted = (text: string) => `"${text.replace(/"/g, "'").replace(/[\r\n]/g, ' ')}"`
-/** A name as the game's lines have it: letters its fonts don't have are question marks (g_relay.c). */
+/**
+ * A name as the lines of the game's code have it: a double quote and each byte that isn't printable ASCII are question
+ * marks. Every game's code has to write names so, as players are found by them.
+ */
 const relayed = (name: string) => name.replace(/[^\x20-\x7e]|"/g, '?')
 
 /** From when a player joins until their game surely has a picture, and listens. */
@@ -108,7 +125,15 @@ function leftText(until: number, now: number): string {
 export type AdminDesk = {
   /** What the game's code starts its lines with (`nostalgia_relay`). */
   secret: string
-  /** Takes a line of the server's console that is for it, which is then nobody else's. */
+  /**
+   * Takes a line of the server's console that is for it, which is then nobody else's. After the secret, the game's code
+   * writes one of these:
+   *
+   * - `player <slot> <bot: 1 or 0> "<browser's key>" "<game's key>" "<name>"`: they joined, or changed their name.
+   * - `begin <slot>`: they are in the game, also on each new map.
+   * - `leave <slot>`
+   * - `said <slot> <command>`: `admin <code>` or `oa_…`, as they sent it.
+   */
   heard(line: string): boolean
   /** A server starts: whoever was on the last one is gone. */
   start(): void
@@ -123,7 +148,11 @@ export type AdminDesk = {
   act(input: unknown): AdminResult
 }
 
-export function openDesk(secret: string, host: DeskHost): AdminDesk {
+export function openDesk<Mode>(
+  secret: string,
+  { name: gameName, teams, newMatch }: DeskGame<Mode>,
+  host: DeskHost<Mode>
+): AdminDesk {
   const now = () => host.now?.() ?? Date.now()
   const later = host.later ?? ((run: () => void, ms: number) => void setTimeout(run, ms).unref())
   let saved: Entry[] | undefined
@@ -275,7 +304,7 @@ export function openDesk(secret: string, host: DeskHost): AdminDesk {
   function move(actor: Actor, userid: number, team: Team): void {
     const visit = target(userid)
     allow(actor, 'team', visit)
-    const to = teamsFor(host.mode()).find(({ id }) => id === team)
+    const to = teams(host.mode()).find(({ id }) => id === team)
     if (!to) throw new Refused("This mode doesn't have that team.")
     host.send(`forceteam ${visit.slot} ${to.command}`)
     announce(`${actor.name} moved ${visit.name} to the ${to.name.toLowerCase()}.`)
@@ -375,7 +404,7 @@ export function openDesk(secret: string, host: DeskHost): AdminDesk {
         return host.send(`oa_vote ${visit.slot} ${first}`)
       case 'oa_newgame':
         allow(actor, 'newgame')
-        host.send('map_restart 0')
+        host.send(newMatch)
         return announce(`${actor.name} restarted the match.`)
       case 'oa_bots':
         return bots(actor, first)
@@ -458,7 +487,7 @@ export function openDesk(secret: string, host: DeskHost): AdminDesk {
     act(input) {
       const action: AdminAction = validateAction(
         input,
-        teamsFor(host.mode()).map(({ id }) => id)
+        teams(host.mode()).map(({ id }) => id)
       )
       const actor: Actor = { name: HOST, rank: 'owner', host: true }
       let code: string | undefined
@@ -480,7 +509,7 @@ export function openDesk(secret: string, host: DeskHost): AdminDesk {
           revoke(actor, action.userid)
           break
         case 'password':
-          throw Error('Quake III Arena has no admin passwords. Make an invite code instead.')
+          throw Error(`${gameName} has no admin passwords. Make an invite code instead.`)
         case 'invite':
           code = inviteCode()
           save(applyOffline(entries(), action, code, now()))

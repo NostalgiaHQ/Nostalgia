@@ -5,8 +5,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import type { Quake3PlayServer } from '../src/games/quake3/play.ts'
-import { PART, siteContent } from '../src/games/quake3/site.ts'
+import { PART } from '../src/games/idtech3/site.ts'
+import { type Quake3PlayServer, siteContent } from '../src/games/quake3/play.ts'
 
 const SERVER: Quake3PlayServer = {
   game: 'quake3',

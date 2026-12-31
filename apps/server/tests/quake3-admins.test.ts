@@ -1,10 +1,10 @@
-// Quake III Arena's admins (src/games/quake3/admins.ts): what the game's lines and the page's actions do, with a server's
+// Quake III Arena's admins (src/games/quake3/desk.ts): what the game's lines and the page's actions do, with a server's
 // console that only remembers what it was told.
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readListLine, type ListDraft, roleIn } from '../../../packages/protocol/src/admins.ts'
 import { type Entry, sha256 } from '../src/games/admin-entries.ts'
-import { openDesk } from '../src/games/quake3/admins.ts'
+import { openDesk } from '../src/games/quake3/desk.ts'
 import type { Quake3Mode } from '../src/games/quake3/modes.ts'
 
 const SECRET = 'f00d'
