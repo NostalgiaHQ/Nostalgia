@@ -2,6 +2,7 @@
 // settings (settings.ts) and what the main process does for it (driver.ts, collected in main/games.ts). A new game is a
 // folder there and a line in each collection.
 import { cs16 } from '../games/cs16/game.ts'
+import type { Cs16Mode } from '../games/cs16/modes.ts'
 import type { Cs16Settings, Cs16View } from '../games/cs16/settings.ts'
 import { dod } from '../games/dod/game.ts'
 import type { DodMode } from '../games/dod/modes.ts'
@@ -38,7 +39,9 @@ export type SettingsIn<Mode extends GameMode> = Mode extends Quake3Mode
     ? HldmSettings
     : Mode extends DodMode
       ? DodSettings
-      : Cs16Settings
+      : Mode extends Cs16Mode
+        ? Cs16Settings
+        : never
 export type Game = AnyGame<GameId, Settings>
 /** What a game's pages get beyond the common snapshot. */
 export type GameView = Cs16View | Quake3View | HldmView | DodView
