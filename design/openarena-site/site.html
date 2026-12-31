@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play OpenArena in your browser</title>
+<!-- browser-openarena.win in three layouts: site.html?v=1|2|3&mark=1|2|3. The figures are OpenArena's own models, drawn by our script;
+     they and the faces are the OpenArena team's, GPL version 2 or later. Servers and numbers are samples. -->
+<style>
+@font-face{font-family:Fighter;src:url(../openarena-play/fonts/anybody-italic.woff2);font-weight:100 900;font-stretch:50% 150%;font-style:italic}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--dark:#101014;--dark2:#1b1b21;--line:#34343e;--soft:#c9c9d3;background:var(--dark);color:#fff;font:16px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3,.x{font-family:Fighter,Impact,sans-serif;font-style:italic;font-weight:900;font-stretch:125%;line-height:.95;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stage{position:relative;background:repeating-linear-gradient(104deg,transparent 0 58px,rgb(0 0 0 / 7%) 58px 116px),var(--c);transition:background-color .25s;overflow:hidden}
+.top{position:relative;z-index:5;display:flex;align-items:center;gap:26px;padding:14px 28px;font-weight:600;color:var(--on)}.top .id{display:flex;align-items:center;gap:10px;font-weight:700;margin-right:auto}.top .id svg{width:34px;height:34px}.top a:hover{text-decoration:underline;text-underline-offset:4px}
+.stand{position:absolute;filter:drop-shadow(12px 9px 0 rgb(0 0 0 / 28%));pointer-events:none}.stand img{display:block;height:100%;width:auto}
+/* The list, the same in all three: a hundred servers fit, in a window of its own. */
+.list{position:relative;z-index:3;background:var(--dark);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs button{transform:skewX(-12deg);padding:8px 14px;background:#2a2a32;font-weight:700;font-size:15px}.tabs button>*{display:inline-block;transform:skewX(12deg)}.tabs button{white-space:nowrap}.tabs small{margin-left:6px;font-size:13px;font-weight:600;color:var(--soft)}.tabs button:hover{background:#3b3b46}.tabs [aria-pressed=true]{background:var(--c2);color:#101014}.tabs [aria-pressed=true] small{color:#101014}
+.tools{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;margin:10px 0}.tools input[type=search]{flex:1 1 220px;height:42px;border:0;background:#fff;color:#101014;padding:0 13px;font-weight:600}.tools label{display:flex;gap:7px;align-items:center;font-size:15px}.tools input[type=checkbox]{width:19px;height:19px;accent-color:var(--c2);margin:0}
+.well{overflow:auto;flex:1;min-height:0;scrollbar-color:#555563 transparent;border-block:2px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px}th{position:sticky;top:0;z-index:1;background:var(--dark);text-align:left;padding:0;font-weight:600}th button{padding:9px 10px;color:var(--soft);font-weight:600;width:100%;text-align:inherit}th button:hover{color:#fff}th[aria-sort] button{color:var(--c2)}th[aria-sort=descending] button::after{content:" ▾"}th[aria-sort=ascending] button::after{content:" ▴"}
+td{padding:0 10px;height:44px;border-top:1px solid #26262e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;color:var(--soft)}tr:first-child td{border-top:0}td:first-child{font-weight:700;color:#fff;font-size:16px}:is(td,th):nth-child(5){text-align:right;font-variant-numeric:tabular-nums}td:nth-child(5){color:#fff;font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#22222a}tbody tr[aria-selected=true] td{background:color-mix(in srgb,var(--c) 34%,#101014);color:#fff}tr.full td{opacity:.62}
+.none{padding:26px;text-align:center;color:var(--soft)}
+.bar{display:flex;align-items:center;gap:14px;padding-top:12px}.bar .face{flex:none;width:58px;height:58px;transform:skewX(-10deg);background-color:var(--c)}.bar p{flex:1;font-size:15px;color:var(--soft)}.bar b{display:block;font-size:19px;line-height:1.2;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face{display:block;background:url(../openarena-hud/faces.webp) calc(var(--f) * 100% / 14) 0/1500% 300%}
+.plain{min-height:42px;padding:0 15px;background:#2a2a32;font-weight:600}.plain:hover{background:#3b3b46}
+.go{display:grid;place-items:center;height:60px;padding:0 46px;background:var(--c2);color:#101014;font-size:34px;font-stretch:150%;clip-path:polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%)}.go:hover{background:#fff}.go:focus-visible{outline-color:#101014;outline-offset:-6px}
+.count{color:var(--soft);font-size:15px;font-weight:600}
+/* Lower down */
+.wrap{max-width:1240px;margin:0 auto;padding:54px 28px 0}.wrap h2{font-size:34px}
+.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 12px 0}
+.mode{position:relative;height:290px;overflow:hidden;transform:skewX(-7deg);background:var(--m);text-align:left}.mode>*{transform:skewX(7deg)}.mode .stand{height:380px;left:50%;top:18px;translate:-50%;filter:drop-shadow(7px 6px 0 rgb(0 0 0 / 28%))}.mode>span{position:absolute;inset:auto 0 0 -14px;padding:34px 12px 12px 34px;background:linear-gradient(transparent,rgb(0 0 0 / 74%));font-size:20px}.mode small{display:block;font:600 14px/1.3 var(--ui);letter-spacing:0;margin-top:5px}.mode:hover{filter:brightness(1.12)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:20px}.how h3{font-size:19px;font-stretch:112%}.how p{color:var(--soft);margin-top:8px}
+footer{margin-top:60px;border-top:2px solid var(--line)}footer .wrap{padding:28px 28px 36px;display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:30px;font-size:15px;color:var(--soft)}footer b{display:block;color:#fff}footer nav a{display:block;margin-top:5px}footer nav a:hover{color:#fff}footer img{width:220px}footer .fine{grid-column:1/-1;font-size:14px}
+.fit{display:block;width:max-content;white-space:nowrap}
+
+/* 1: Fighter and list, laid out as the play page */
+.v1 .stage{height:800px}.v1 .who .stand{left:252px;translate:-50%;height:960px;bottom:-300px;z-index:1}
+.v1 h1{position:absolute;z-index:2;left:26px;bottom:104px;color:#fff;text-shadow:0 5px 0 rgb(0 0 0 / 45%);font-size:60px;font-stretch:140%;line-height:.86}.v1 h1 span{display:block;font-size:25px;margin-top:12px;font-stretch:112%;text-shadow:0 3px 0 rgb(0 0 0 / 45%)}
+.v1 .cast{position:absolute;z-index:3;left:26px;bottom:24px;display:flex;gap:6px}.v1 .cast button{width:70px;height:58px;transform:skewX(-10deg);overflow:hidden;background:var(--dark);box-shadow:0 0 0 3px var(--dark)}.v1 .cast .face{width:96px;height:96px;margin:-12px 0 0 -9px;transform:skewX(10deg)}.v1 .cast [aria-pressed=true]{box-shadow:0 0 0 3px var(--dark),0 0 0 6px #fff;z-index:1}
+.v1 .list{position:absolute;right:0;top:0;bottom:0;width:860px;clip-path:polygon(90px 0,100% 0,100% 100%,0 100%);padding:66px 28px 22px 100px}.v1 .top a:not(.id){color:#fff}.v1 .tabs button{padding:8px 9px;font-size:14px}.v1 .tabs small{margin-left:4px}
+
+/* 2: Five doors, one for each mode */
+.v2 .stage{height:470px;background:var(--dark)}.v2 .top{color:#fff}.v2 h1{position:absolute;left:28px;top:70px;z-index:4;font-size:39px;pointer-events:none}
+.v2 .doors{position:absolute;inset:128px -34px 0 -50px;display:flex;gap:7px}.v2 .door{position:relative;flex:1;overflow:hidden;transform:skewX(-10deg);background:repeating-linear-gradient(94deg,transparent 0 40px,rgb(0 0 0 / 7%) 40px 80px),var(--m);transition:flex .25s;text-align:left}.v2 .door[aria-pressed=true]{flex:1.6}.v2 .doors.some .door[aria-pressed=false] .x{font-size:18px}.v2 .door>*{transform:skewX(10deg)}.v2 .door:not([aria-pressed=true]):hover{filter:brightness(1.12)}.v2 .doors.some .door[aria-pressed=false]{filter:brightness(.62)}.v2 .doors.some .door[aria-pressed=false]:hover{filter:brightness(.85)}
+.v2 .door .stand{height:560px;left:54%;translate:-50%;top:14px}.v2 .door .x{position:absolute;left:46px;right:14px;bottom:16px;font-size:23px;text-shadow:0 3px 0 rgb(0 0 0 / 55%);z-index:1}.v2 .door:last-child .x{right:40px}.v2 .door:first-child .x{left:86px}.v2 .door small{display:block;font:600 15px/1.3 var(--ui);letter-spacing:0;margin-top:6px;text-shadow:0 1px 4px #000}.v2 .door::after{content:"";position:absolute;inset:55% -30px 0;transform:none;background:linear-gradient(transparent,rgb(0 0 0 / 60%))}
+.v2 .list{height:500px;max-width:1240px;margin:0 auto;padding:18px 28px 0}
+
+/* 3: The whole cast in a line */
+.v3 .stage{height:500px}.v3 .title{position:absolute;left:0;right:0;top:66px;display:grid;justify-items:center;color:var(--on)}.v3 h1{text-align:center;font-size:min(118px,9.2vw);font-stretch:150%;letter-spacing:-.04em;line-height:.86}.v3 h1 span{display:block;font-size:25px;letter-spacing:-.01em;font-stretch:112%;margin-top:16px;line-height:1}
+.v3 .crew{position:absolute;inset:auto 0 0;height:300px}.v3 .crew .stand{translate:-50%;filter:drop-shadow(6px 5px 0 rgb(0 0 0 / 25%))}
+.v3 .list{height:560px;margin:-64px 0 0;padding:28px max(28px,(100% - 1184px) / 2) 6px;clip-path:polygon(0 22px,100% 0,100% 100%,0 100%)}
+
+@media(max-width:760px){
+.top{padding:11px 14px;gap:14px;font-size:15px}.top a:not(.id):not(:last-child){display:none}.list{padding:16px 14px!important;clip-path:none!important}
+:is(td,th):is(:nth-child(2),:nth-child(4)){display:none}td{height:48px;padding:0 5px;max-width:32vw;font-size:14px!important}td:nth-child(3){max-width:29vw}th button{padding-inline:5px;white-space:nowrap}.tabs{flex-wrap:nowrap;overflow-x:auto;padding:2px 6px 6px}.tabs button{flex:none}.tools{gap:8px 14px}.well{min-height:300px;max-height:400px}
+.bar{flex-wrap:wrap}.bar .plain{display:none}.bar p{flex:1 1 60%}.go{flex:1 1 100%}
+.wrap{padding:38px 16px 0}.modes{grid-template-columns:1fr 1fr;margin-inline:16px}.mode{height:210px}.mode .stand{height:290px}.mode>span{font-size:14.5px;padding-left:28px}.how{grid-template-columns:1fr;gap:20px}footer .wrap{grid-template-columns:1fr}
+.v1 .stage{height:auto;overflow:hidden}.v1 .who .stand{left:50%;top:44px;bottom:auto;height:520px}.v1 h1{position:relative;left:auto;bottom:auto;margin:246px 14px 14px;font-size:44px}.v1 h1 span{font-size:19px}.v1 .cast{position:relative;left:auto;bottom:auto;margin:0 16px 16px}.v1 .cast button{flex:1;height:50px}.v1 .list{position:relative;width:auto}.v1 .top a:not(.id){color:var(--on)}
+.v2 .stage{height:auto}.v2 h1{position:relative;left:auto;top:auto;padding:2px 14px 12px;font-size:29px}.v2 .doors{position:relative;inset:auto;flex-direction:column;gap:5px;margin:0}.v2 .door{transform:none;flex:none!important;height:72px;overflow:hidden}.v2 .door[aria-pressed=true]{height:104px}.v2 .door>*{transform:none}.v2 .door .stand{left:auto;right:14px;translate:none;height:330px;top:-6px}.v2 .door .x{left:14px!important;right:8px!important;bottom:auto;top:13px;font-size:18px}.v2 .door::after{inset:0;background:linear-gradient(90deg,rgb(0 0 0 / 45%),transparent 70%)}.v2 .list,.v3 .list{height:auto}
+.v3 .stage{height:318px}.v3 .title{top:64px}.v3 h1{font-size:38px}.v3 h1 span{font-size:13.5px;margin-top:9px}.v3 .crew{height:190px;left:-45%;right:-45%}.v3 .list{margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<script type="module">
+const q = new URLSearchParams(location.search), v = q.get('v') ?? '1', markNo = +(q.get('mark') ?? 1)
+// Every mode has the creature it has among the emoticons: id, name, figure, column in the sheet of faces, colour, a light one, ink on it.
+const MODES = [['oaffa', 'Free for All', 'penguin', 8, '#ffb51f', '#ffc64a', '#251600'], ['oaduel', 'Tournament', 'liz', 3, '#18a957', '#4be68c', '#04210f'], ['oatdm', 'Team Deathmatch', 'gargoyle', 6, '#f0592b', '#ff9a6e', '#260a00'], ['oactf', 'Capture the Flag', 'merman', 11, '#1f78e8', '#74b3ff', '#fff'], ['oaelim', 'Elimination', 'assassin', 10, '#8067c4', '#c3b2f5', '#fff']]
+const mode = id => MODES.find(m => m[0] === id)
+const TILE = 'M6 1H31L26 31H1Z'
+export const MARKS = [
+  `<path d="${TILE}" fill="#ffb51f"/><path d="M6.500 31C6 24 5.500 16.500 8 11c1.800-4 4.500-6 8-6s6.500 2 8 6c2 5 1.500 12.500 0 20z" fill="#1d2230"/><path d="M16 13c-2-3-7-2-7 3 0 6 2.500 10 7 10s7-4 7-10c0-5-5-6-7-3z" fill="#fff"/><path d="M12.700 17.800h6.600L16 22.500z" fill="#ff7a1f"/><circle cx="12.300" cy="15.300" r="1.500" fill="#1d2230"/><circle cx="19.700" cy="15.300" r="1.500" fill="#1d2230"/>`,
+  `<path d="${TILE}" fill="#18a957"/><path d="M3.500 17C8 9 12 7.500 16.500 7.500S25 10 28.500 15c-3.500 7-7.500 9.500-12.500 9.500S7 22 3.500 17z" fill="#f3ea5a"/><path d="M16.500 7.800c2.500 4.500 2.500 12-.3 16.500-2.700-4.500-2.700-12 .3-16.500z" fill="#07150c"/>`,
+  `<path d="M6 1H20L12 31H1Z" fill="#1463d6"/><path d="M22 1H31L26 31H14Z" fill="#e0301f"/><circle cx="16" cy="16" r="6.500" fill="none" stroke="#fff" stroke-width="2.800"/><path d="M16 6v5M16 21v5M6 16h5M21 16h5" stroke="#fff" stroke-width="2.800"/>`,
+]
+const mark = `<svg viewBox="0 0 32 32" aria-hidden="true">${MARKS[markNo - 1]}</svg>`
+const MAPS = { oaffa: ['Think Twice Or Die', 'Aggressive Tendencies', 'Lava Arena', 'Space Contact', 'The Space Spire', 'Inner Cistern'], oaduel: ['Kit’s Mini Arena', 'Trial By Error', 'Five Steps Ahead', 'Strange House'], oatdm: ['Khaos Everywhere!', 'Floating Tower', 'Repulsive Castle', 'Sleek Grinder'], oactf: ['Holy Wars', 'The Bridge of Despair', 'Mission Over Mars', 'Capture The Space'], oaelim: ['Strange House', 'Thor’s Valhalla', 'Outer Gates', 'Monastery At Night'] }
+const NAMES = 'Rocket Kitchen,Penguin Parade,Lava Before Lunch,Holy Wars All Night,One on One Club,Gargoyle Garden,Cold Water Crew,Last One Standing,Nailgun Tuesday,Free Fall Friday,The Slime Pit,Two Lizards,Red Team Needs You,Moonbase Bounce,Tony’s Back Room,Grapple Practice,Sunday League,Quiet Hours,Bridge of Bad Ideas,Sergei’s Garage,Deep End,No Camping Please,Space Janitors,Iron Lung,Fish Out of Water,Office After Six,Railgun Rehab,Old Friends Only,Seven Minute Match,Castle Trouble,Big Bad Bots,Wet Floor,Hat Shop,Second Breakfast,Skeleton Crew,Spire Runners,Blue Base Bakery,Boots and Bolts,Echo Chamber,Fast Lane,Mostly Harmless,Orange Juice,Plasma Dentist,Roof Access,Steel Toes,Tiny Arena,Under Construction,Warm Up First'.split(',')
+const LANDS = ['Germany', 'Poland', 'France', 'Lithuania', 'Sweden', 'Netherlands', 'United Kingdom', 'Finland', 'United States', 'Czechia']
+const servers = NAMES.map((name, i) => { const m = MODES[[4, 0, 0, 3, 1, 2, 3, 4, 0, 0, 2, 1][i % 12]][0], of = m === 'oaduel' ? 8 : [12, 16, 10, 12, 20][i % 5], on = i === 7 ? of : Math.max(0, Math.round(of * (1 - i / 40)) - (i * 7) % 4); return { name, m, map: MAPS[m][i % MAPS[m].length], land: LANDS[(i * 3) % 10], on, of } })
+const view = { m: 'all', by: 'on', down: true, find: '', free: false, busy: false }
+let chosen = null, hero = MODES[q.get('as') ? MODES.findIndex(m => m[2] === q.get('as')) : 0]
+const listed = () => servers.filter(s => (view.m === 'all' || s.m === view.m) && (!view.free || s.on < s.of) && (!view.busy || s.on) && `${s.name} ${s.map} ${s.land}`.toLowerCase().includes(view.find)).sort((a, b) => (view.by === 'on' ? a.on - b.on : String(view.by === 'm' ? mode(a.m)[1] : a[view.by]).localeCompare(view.by === 'm' ? mode(b.m)[1] : b[view.by])) * (view.down ? -1 : 1) || a.name.localeCompare(b.name))
+const counts = id => servers.filter(s => id === 'all' || s.m === id).length
+const fig = (f, style = '') => `<div class="stand" style="${style}"><img src="../openarena-play/figures/${f}.webp" alt=""></div>`
+const top = `<header class="top"><a class="id" href="#">${mark}browser-openarena.win</a><a href="#modes">Modes</a><a href="#how">How it works</a><a href="#">Host your own</a></header>`
+const list = `<section class="list" id="servers" aria-label="Servers">${v === '2' ? '' : '<div class="tabs" role="group" aria-label="Mode"></div>'}<form class="tools">${v === '2' ? '<button type="button" class="plain" data-mode="all" hidden>Show all modes</button>' : ''}<input type="search" placeholder="Search by name, map or country" aria-label="Search servers"><label><input type="checkbox" name="free">Free places</label><label><input type="checkbox" name="busy">Someone playing</label><span class="count" aria-live="polite"></span></form>
+<div class="well" tabindex="-1"><table aria-label="Servers"><thead><tr>${[['name', 'Server'], ['m', 'Mode'], ['map', 'Map'], ['land', 'Country'], ['on', 'Players']].map(([k, t]) => `<th scope="col" data-by="${k}"><button type="button">${t}</button></th>`).join('')}</tr></thead><tbody></tbody></table></div><div class="bar"></div></section>`
+const modes = `<h2 id="modes">Pick a mode</h2><div class="modes">${MODES.map(m => `<button class="mode" data-mode="${m[0]}" style="--m:${m[4]}">${fig(m[2])}<span class="x">${m[1]}<small>${counts(m[0])} servers</small></span></button>`).join('')}</div>`
+const lower = `<div class="wrap">${v === '2' ? '<span id="modes"></span>' : modes + '<div style="height:54px"></div>'}<h2 id="how">How it works</h2><div class="how"><div><h3>It runs in a browser tab</h3><p>Pick a server and press Play. The first visit downloads about 80 MB, and each new map a few more. It stays on your computer, so later visits start in seconds.</p></div><div><h3>Real people’s servers</h3><p>Players host them with Nostalgia. Everyone on a server plays together, from a browser or from an app.</p></div><div><h3>A free game</h3><p>OpenArena’s code, art and maps are free software, made by its community. You need a computer with a keyboard and a mouse.</p></div></div></div>
+<footer><div class="wrap"><p><b>browser-openarena.win</b>A free way into OpenArena.</p><nav aria-label="More to play"><b>More to play</b><a href="#">Counter-Strike in your browser</a><a href="#">Quake in your browser</a><a href="#">Half-Life in your browser</a><a href="#">Day of Defeat in your browser</a></nav><nav aria-label="Nostalgia"><b>Nostalgia</b><a href="#">Host a server</a><a href="#">Download the game client</a><a href="#">Every game’s servers</a></nav><p class="fine">Unofficial fan site, not run by the OpenArena team. OpenArena and its art: the OpenArena team, GPL version 2 or later. <a href="#" style="text-decoration:underline">The OpenArena project’s own page</a></p></div></footer>`
+const H1 = { 1: '<h1><b class="fit" data-w="392">OpenArena</b><span>Play it in your browser</span></h1>', 2: '<h1>Play OpenArena in your browser</h1>', 3: '<h1>OpenArena<span>Play it in your browser. Nothing to install.</span></h1>' }
+const CREW = [['tony', 5, .8], ['major', 12.5, .84], ['neko', 20.5, .82], ['beret', 28, .88], ['kyonshi', 35, .84], ['assassin', 65, .86], ['sergei', 72.5, .88], ['skelebot', 80, .86], ['sarge', 88, .9], ['smarine', 94.5, .84], ['merman', 59, .97], ['liz', 41.5, .98], ['gargoyle', 50.5, .8]]
+const HERO = {
+  1: () => `<div class="stage">${top}<div class="who">${fig(hero[2])}</div>${H1[1]}<div class="cast" role="group" aria-label="Mode">${MODES.map(m => `<button type="button" data-mode="${m[0]}" title="${m[1]}" aria-pressed="false"><span class="face" style="--f:${m[3]}"></span><span class="sr">${m[1]}</span></button>`).join('')}</div>${list}</div>`,
+  2: () => `<div class="stage">${top}${H1[2]}<div class="doors" role="group" aria-label="Mode">${MODES.map(m => `<button type="button" class="door" data-mode="${m[0]}" style="--m:${m[4]}" aria-pressed="false">${fig(m[2])}<span class="x">${m[1]}<small>${counts(m[0])} servers, ${servers.filter(s => s.m === m[0]).reduce((n, s) => n + s.on, 0)} playing</small></span></button>`).join('')}</div></div>${list}`,
+  3: () => `<div class="stage">${top}<div class="title">${H1[3]}</div><div class="crew">${CREW.map(([f, x, h]) => fig(f, `left:${x}%;height:${h * 172}%;top:${(1 - h) * 130}%`)).join('')}</div></div>${list}`,
+}
+document.body.className = `v${v}`; document.body.innerHTML = HERO[v]() + lower
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)]
+function draw() {
+  const found = listed(); if (!found.includes(chosen)) chosen = found.find(s => s.on < s.of) ?? found[0] ?? null
+  const look = view.m !== 'all' ? mode(view.m) : v === '1' && !q.get('as') && chosen ? mode(chosen.m) : v === '3' ? MODES[0] : hero
+  for (const [k, n] of [['--c', 4], ['--c2', 5], ['--on', 6]]) document.body.style.setProperty(k, look[n])
+  if (v === '1' && look !== hero || !$('.who')?.firstChild) { hero = look; if ($('.who')) $('.who').innerHTML = fig(look[2]) }
+  if ($('.tabs')) $('.tabs').innerHTML = [['all', 'All'], ...MODES].map(m => `<button type="button" data-mode="${m[0]}" aria-pressed="${m[0] === view.m}"><span>${m[1]}<small>${counts(m[0])}</small></span></button>`).join('')
+  all('.cast button,.door').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === (view.m === 'all' && v === '1' ? look[0] : view.m))); $('.doors')?.classList.toggle('some', view.m !== 'all'); if ($('.tools .plain')) $('.tools .plain').hidden = view.m === 'all'
+  all('th').forEach(h => h.dataset.by === view.by ? h.setAttribute('aria-sort', view.down ? 'descending' : 'ascending') : h.removeAttribute('aria-sort'))
+  $('tbody').innerHTML = found.map(s => `<tr data-name="${s.name}" tabindex="${s === chosen ? 0 : -1}" aria-selected="${s === chosen}" class="${s.on === s.of ? 'full' : ''}"><td>${s.name}</td><td>${mode(s.m)[1]}</td><td>${s.map}</td><td>${s.land}</td><td>${s.on} of ${s.of}</td></tr>`).join('') || '<tr><td colspan="5" class="none">No server has all of that right now.</td></tr>'
+  $('.count').textContent = found.length === servers.length ? `${servers.length} servers, ${servers.reduce((n, s) => n + s.on, 0)} playing` : `${found.length} of ${servers.length} servers`
+  $('.bar').innerHTML = chosen ? `<span class="face" style="--f:${mode(chosen.m)[3]};background-color:${mode(chosen.m)[4]}"></span><p><b>${chosen.name}</b>${mode(chosen.m)[1]} on ${chosen.map}, ${chosen.on} of ${chosen.of}</p><button type="button" class="plain">Copy address</button>${chosen.on === chosen.of ? '<span class="count">Full</span>' : '<a class="go x" href="#">Play</a>'}` : ''
+}
+const fit = () => all('.fit').forEach(el => { el.style.fontSize = '60px'; el.style.fontSize = Math.min(90, 60 * Math.min(+el.dataset.w, innerWidth - 30) / el.getBoundingClientRect().width) + 'px' })
+draw(); fit(); document.fonts.load('italic 900 40px Fighter').then(fit)
+document.addEventListener('click', e => { const t = e.target, m = t.closest('[data-mode]'), h = t.closest('th'), r = t.closest('tr[data-name]')
+  if (m) { view.m = view.m === m.dataset.mode && !m.closest('.tabs') ? 'all' : m.dataset.mode; draw(); if (m.matches('.mode')) $('#servers').scrollIntoView({ block: 'center' }) }
+  else if (h) { view.down = view.by === h.dataset.by ? !view.down : h.dataset.by === 'on'; view.by = h.dataset.by; draw() }
+  else if (r) { chosen = servers.find(s => s.name === r.dataset.name); const y = $('.well').scrollTop; draw(); $('.well').scrollTop = y }
+  if (t.closest('a[href="#"]')) e.preventDefault() })
+document.addEventListener('input', e => { const t = e.target; t.type === 'search' ? view.find = t.value.toLowerCase().trim() : view[t.name] = t.checked; draw() })
+document.addEventListener('keydown', e => { const r = e.target.closest?.('tr[data-name]'), d = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key]; if (r && d && r[d]) { e.preventDefault(); chosen = servers.find(s => s.name === r[d].dataset.name); draw(); $('tr[aria-selected=true]').focus() } })
+document.addEventListener('submit', e => e.preventDefault())
+</script>
+</body>
+</html>
