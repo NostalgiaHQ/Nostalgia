@@ -8,7 +8,7 @@ import ModeTiles from "../../components/ModeTiles.astro";
 import PlayingNow from "../../components/PlayingNow.astro";
 import Site from "../../layouts/Site.astro";
 import { MODE_TILES } from "../../lib/games";
-import { isGame } from "../../lib/rows";
+import { guideTo, isGame } from "../../lib/rows";
 import { GAMES } from "../../lib/servers";
 import { SHOTS } from "../../shots";
 import css from "../../styles/game.module.scss";
@@ -38,7 +38,7 @@ const all = isGame(playing) ? `/servers/#${GAMES[playing].anchor}` : `/servers/?
         <p class={hero.lead}>{lead}</p>
         <div class={hero.actions}>
           <a class="button primary" href={all}>Find a server</a>
-          <a class="button" href={playing === "quake3" ? "/docs/quake3/" : "/host/"}>Host your own</a>
+          <a class="button" href={guideTo(playing)}>Host your own</a>
         </div>
       </div>
       <PlayingNow playing={playing} title="Playing now" />

@@ -1,6 +1,9 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { ListedGameServer } from "@nostalgia/protocol";
 import { describe, expect, it } from "vitest";
-import { isPlaying, PANEL_ROWS, playingCount, playingRows, serverRow } from "./rows";
+import { guideTo, isPlaying, PANEL_ROWS, playingCount, playingRows, serverRow } from "./rows";
+import { GAME_ORDER } from "./servers";
 
 const server = (over: Partial<ListedGameServer> = {}): ListedGameServer =>
   ({
@@ -108,5 +111,22 @@ describe("the playing-now panel", () => {
     for (const value of ["all", "cs16", "quake3", "hldm", "dod", "zombie", "q3ctf", "dodrealism"])
       expect(isPlaying(value)).toBe(true);
     for (const value of [null, "", "toString", "de_dust2"]) expect(isPlaying(value)).toBe(false);
+  });
+});
+
+describe("the guide to hosting what a page is about", () => {
+  it("is Quake III Arena's own, and the Host page for the other games, by the game or one of its modes", () => {
+    for (const playing of ["quake3", "q3ctf"] as const) expect(guideTo(playing)).toBe("/docs/quake3/");
+    for (const playing of ["cs16", "classic", "zombie", "hldm", "hllms", "dod", "dodtdm", "all"] as const)
+      expect(guideTo(playing)).toBe("/host/");
+  });
+
+  it("is a page of the site for every game", () => {
+    const src = join(import.meta.dirname, "..");
+    for (const game of GAME_ORDER) {
+      const guide = guideTo(game).slice(1, -1);
+      const page = guide.startsWith("docs/") ? `content/${guide}.md` : `pages/${guide}.astro`;
+      expect(existsSync(join(src, page)), page).toBe(true);
+    }
   });
 });
