@@ -118,19 +118,24 @@ export function useProfileWindows({ book, local, profiles, onChanged, picked, on
             onEdit={() => openEditor(settings.id)}
             onPlay={saveSettings}
             onCancel={() => setSettings(undefined)}
-            other={{
+            others={{
               own: "CS 1.6, Half-Life and Day of Defeat",
-              name: GAMES.quake3.name,
-              section: "Game settings",
-              panel: (
-                <div className={css.quake3}>
-                  <SetupRows
-                    setup={settings.quake3}
-                    box={box}
-                    onChange={(quake3) => setSettings((s) => s && { ...s, quake3 })}
-                  />
-                </div>
-              ),
+              games: [
+                {
+                  place: "game:quake3",
+                  name: GAMES.quake3.name,
+                  section: "Game settings",
+                  panel: (
+                    <div className={css.quake3}>
+                      <SetupRows
+                        setup={settings.quake3}
+                        box={box}
+                        onChange={(quake3) => setSettings((s) => s && { ...s, quake3 })}
+                      />
+                    </div>
+                  ),
+                },
+              ],
             }}
           />
         )}

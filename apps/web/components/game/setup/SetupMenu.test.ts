@@ -42,9 +42,16 @@ describe("the setup window's sections", () => {
     expect(menu(html)).toEqual(["Profile", "Spray", "Controls", "Display", "Effects"]);
   });
 
-  it("come under each game's name where a profile plays two", () => {
-    const other = { own: "Counter-Strike 1.6", name: "Quake III Arena", section: "Game settings", panel: null };
-    const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, section: "other", other }));
+  it("come under each game's name where a profile plays more", () => {
+    const game = { section: "Game settings", panel: null };
+    const others = {
+      own: "Counter-Strike 1.6",
+      games: [
+        { ...game, place: "game:quake3" as const, name: "Quake III Arena" },
+        { ...game, place: "game:et" as const, name: "Enemy Territory" },
+      ],
+    };
+    const html = renderToStaticMarkup(createElement(SetupMenu, { ...props, section: "game:et", others }));
     expect(menu(html)).toEqual([
       "Profile",
       "# Counter-Strike 1.6",
@@ -56,7 +63,13 @@ describe("the setup window's sections", () => {
       "Effects",
       "# Quake III Arena",
       "Game settings",
+      "# Enemy Territory",
+      "Game settings",
     ]);
-    expect(html).toMatch(/aria-pressed="true" tabindex="0"><svg(?:(?!<\/button>).)*<\/svg>Game settings/);
+    // Only the one that shows is pressed: the last.
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      /aria-pressed="true" tabindex="0"><svg(?:(?!<\/button>).)*<\/svg>Game settings<\/button><\/nav>/,
+    );
   });
 });

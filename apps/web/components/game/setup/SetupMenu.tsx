@@ -16,23 +16,29 @@ const paths = {
 
 export type Section = keyof typeof paths;
 const SECTIONS = Object.keys(paths) as Section[];
-/** Another game's settings in the same window, for a page whose profiles play both (the game client's launcher). */
-export type OtherGame = {
-  /** What Counter-Strike's own sections are under then. */
+/** The section of another game, by the game's id. */
+type OtherPlace = `game:${string}`;
+/** The settings of a game with a page of its own, in a section of its own. */
+export type OtherGame = { place: OtherPlace; name: string; section: string; panel: ReactNode };
+/** More games' settings in the same window, for a page whose profiles play them all (the game client's launcher). */
+export type OtherGames = {
+  /** What the window's own sections are under then. */
   own: string;
-  name: string;
-  section: string;
-  panel: ReactNode;
+  games: readonly OtherGame[];
 };
-/** A section of the window: one of its own, or the other game's. */
-export type Place = Section | "other";
+/** A section of the window: one of its own, or another game's. */
+export type Place = Section | OtherPlace;
+
+/** The other game whose section `place` is. */
+export const otherAt = (others: OtherGames | undefined, place: Place): OtherGame | undefined =>
+  others?.games.find((game) => game.place === place);
 
 type Props = {
   profile: PlayerProfile;
   name: string;
   section: Place;
   onSection: (section: Place) => void;
-  other?: OtherGame;
+  others?: OtherGames;
   onSwitch?: () => void;
   onEdit: () => void;
   /** The profile plays Counter-Strike here: the radar is its own. */
@@ -41,9 +47,17 @@ type Props = {
   crosshair: boolean;
 };
 
-export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, other, radar, crosshair }: Props) {
+export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit, others, radar, crosshair }: Props) {
   const own = SECTIONS.filter((s) => (s !== "Radar" || radar) && (s !== "Crosshair" || crosshair));
-  const places: readonly Place[] = other ? [...own, "other"] : own;
+  const entries: { place: Place; label: string; icon: Section; heading?: string }[] = [
+    ...own.map((s) => ({ place: s, label: s, icon: s, heading: s === "Spray" ? others?.own : undefined })),
+    ...(others?.games ?? []).map((game) => ({
+      place: game.place,
+      label: game.section,
+      icon: "Controls" as const,
+      heading: game.name,
+    })),
+  ];
   return (
     <div className={css.rail}>
       <button type="button" className={css.person} onClick={onSwitch ?? onEdit}>
@@ -57,22 +71,21 @@ export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit,
         </svg>
       </button>
       <nav aria-label="Setup sections">
-        {places.map((item) => (
-          <Fragment key={item}>
-            {other && item === "Spray" && <h3>{other.own}</h3>}
-            {other && item === "other" && <h3>{other.name}</h3>}
+        {entries.map(({ place, label, icon, heading }, index) => (
+          <Fragment key={place}>
+            {heading && <h3>{heading}</h3>}
             <button
               type="button"
-              aria-pressed={section === item}
-              tabIndex={section === item ? 0 : -1}
+              aria-pressed={section === place}
+              tabIndex={section === place ? 0 : -1}
               onKeyDown={(event) => {
-                const at = choiceIndex(event.key, places.indexOf(item), places.length);
+                const at = choiceIndex(event.key, index, entries.length);
                 if (at === undefined) return;
                 event.preventDefault();
-                onSection(places[at]!);
+                onSection(entries[at]!.place);
                 event.currentTarget.closest("nav")?.querySelectorAll("button")[at]?.focus();
               }}
-              onClick={() => onSection(item)}
+              onClick={() => onSection(place)}
             >
               <svg
                 width="18"
@@ -85,9 +98,9 @@ export function SetupMenu({ profile, name, section, onSection, onSwitch, onEdit,
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <path d={paths[item === "other" ? "Controls" : item]} />
+                <path d={paths[icon]} />
               </svg>
-              {item === "other" ? other?.section : item}
+              {label}
             </button>
           </Fragment>
         ))}
