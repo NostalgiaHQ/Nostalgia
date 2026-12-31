@@ -12,6 +12,7 @@
     "./mapKind": "./src/mapKind.ts",
     "./modes": "./src/modes.ts",
     "./quake3Files": "./src/quake3Files.ts",
+    "./etFiles": "./src/etFiles.ts",
     "./radar": "./src/radar.ts",
     "./releases": "./src/releases.ts",
     "./fieldMaps": "./src/fieldMaps.ts",

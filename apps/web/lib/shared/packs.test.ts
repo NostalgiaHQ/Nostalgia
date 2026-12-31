@@ -1,7 +1,17 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { describe, expect, it } from "vitest";
-import { folderOf, listPacks, loadPacks, openPackStore, type Pack, type PackProgress, type PackStore } from "./packs";
+import { describe, expect, it, vi } from "vitest";
+import { BROKE_OFF, type Fetch } from "./packDownload";
+import {
+  folderOf,
+  listPacks,
+  loadPacks,
+  openPackStore,
+  type Pack,
+  type PackDeps,
+  type PackProgress,
+  type PackStore,
+} from "./packs";
 
 /** The tag of a pack of `size` bytes, as `server` below sends it. */
 const tagOf = (size: number) => bytesToHex(sha256(new Uint8Array(size).fill(1)));
@@ -83,8 +93,19 @@ describe("a game's packs", () => {
     expect(seen.at(-1)?.download).toBe(9);
   });
 
+  it("aren't on their way from the server while the device keeps one", async () => {
+    const { store } = memory();
+    const { fetch } = server(WHOLE);
+    const seen: PackProgress[] = [];
+    let kept: PackProgress | undefined;
+    const slow: PackStore = { ...store, put: async () => void (kept ??= seen.at(-1)) };
+    const progress = (now: PackProgress) => void seen.push(now);
+    await loadPacks(LIST, () => {}, { fetch, store: slow, signal: signal(), progress });
+    expect(kept).toEqual({ received: 6, total: 9, download: 9, name: null });
+  });
+
   it.each([
-    ["cut short", { ...WHOLE, [PAK0_URL]: 4 }, /ended early/],
+    ["shorter than listed", { ...WHOLE, [PAK0_URL]: 4, [`${PAK0_URL}&at=4`]: 0 }, /has no more of it/],
     ["longer than listed", { ...WHOLE, [PAK0_URL]: 8 }, /larger/],
     ["gone", { [CODE_URL]: 3 }, /answered 404/],
   ])("fail when one is %s, and aren't kept", async (_what, sizes, why) => {
@@ -117,6 +138,121 @@ it("a pack that isn't the one listed is refused, and never kept for another serv
   expect(packs.size).toBe(0);
 });
 
+it("a pack that comes faster than it is checked leaves the browser its turns", async () => {
+  const size = 40_000;
+  const large: Pack = { name: "pak0.pk3", size, tag: tagOf(size) };
+  const { fetch } = server({ [`files/pak0.pk3?v=${large.tag}`]: size });
+  // How often the page hears of it without one. React fails at fifty.
+  let [heard, most, going] = [0, 0, true];
+  const turn = () => {
+    heard = 0;
+    if (going) setImmediate(turn);
+  };
+  turn();
+  const seen: number[] = [];
+  const progress = ({ received }: PackProgress) => {
+    seen.push(received);
+    most = Math.max(most, ++heard);
+  };
+  await loadPacks({ base: "etmain", packs: [large] }, () => {}, {
+    fetch,
+    store: memory().store,
+    signal: signal(),
+    progress,
+  });
+  going = false;
+  expect(seen.at(-1)).toBe(size);
+  expect(most).toBeLessThan(10);
+});
+
+describe("a download that breaks off", () => {
+  /** A server of PAK0 that says for each request how many bytes it sends before the connection breaks, or stays open. */
+  function shaky(...answers: (number | "refused" | "silent" | "away")[]) {
+    const asked: string[] = [];
+    const fetch = async (url: string, { signal: stop }: RequestInit) => {
+      asked.push(url);
+      const at = Number(new URL(url, "http://host").searchParams.get("at"));
+      const sends = answers.shift() ?? PAK0.size - at;
+      if (sends === "refused") throw new TypeError("Failed to fetch");
+      if (sends === "away") return new Response("", { status: 502 });
+      let given = false;
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          start: (controller) => void stop?.addEventListener("abort", () => controller.error(stop.reason)),
+          pull(controller) {
+            if (sends === "silent") return new Promise(() => {});
+            if (given)
+              return at + sends < PAK0.size ? controller.error(new TypeError("network error")) : controller.close();
+            given = true;
+            if (sends > 0) controller.enqueue(new Uint8Array(sends).fill(1));
+          },
+        }),
+      );
+    };
+    return { asked, fetch };
+  }
+  async function get(fetch: Fetch, more: Partial<PackDeps> = {}) {
+    const waits: number[] = [];
+    const seen: number[] = [];
+    const { store, packs } = memory();
+    const loaded = loadPacks({ ...LIST, packs: [PAK0] }, () => {}, {
+      fetch,
+      store,
+      signal: signal(),
+      progress: ({ received }) => void seen.push(received),
+      wait: async (ms) => void waits.push(ms),
+      ...more,
+    });
+    await loaded;
+    return { waits, seen, packs };
+  }
+
+  it("goes on from the byte it reached, and never counts one twice", async () => {
+    const { asked, fetch } = shaky(4, "refused", "away", 1);
+    const { waits, seen, packs } = await get(fetch);
+    expect(asked).toEqual(["", "&at=4", "&at=4", "&at=4", "&at=5"].map((rest) => PAK0_URL + rest));
+    // What came started the waits over.
+    expect(waits).toEqual([1000, 2000, 4000, 1000]);
+    expect(seen).toEqual(seen.toSorted((a, b) => a - b));
+    expect(seen.at(-1)).toBe(6);
+    expect(packs.size).toBe(1);
+  });
+
+  it("ends in our own words once a minute of tries has brought nothing", async () => {
+    const { asked, fetch } = shaky(...Array.from({ length: 20 }, () => "refused" as const));
+    const waits: number[] = [];
+    await expect(get(fetch, { wait: async (ms) => void waits.push(ms) })).rejects.toThrow(BROKE_OFF);
+    expect(waits.reduce((sum, ms) => sum + ms, 0)).toBe(60_000);
+    expect(asked).toHaveLength(waits.length + 1);
+  });
+
+  it("asks again when nothing comes for twenty seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      const { asked, fetch } = shaky("silent");
+      const loaded = get(fetch);
+      await vi.advanceTimersByTimeAsync(19_000);
+      expect(asked).toHaveLength(1);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect((await loaded).packs.size).toBe(1);
+      expect(asked).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops at once when the player leaves, and on the connection the game would play over", async () => {
+    const leaving = new AbortController();
+    const { fetch } = shaky("refused");
+    const left = get(fetch, { signal: leaving.signal, wait: undefined });
+    leaving.abort(new Error("left"));
+    await expect(left).rejects.toThrow("left");
+    const direct = shaky(4);
+    await expect(get(direct.fetch, { parts: true })).rejects.toThrow(BROKE_OFF);
+    expect(direct.asked).toHaveLength(1);
+  });
+});
+
 describe("a pack in parts", () => {
   /** A server that answers with up to four of the pack's bytes from `at` on, or as `answer` says. */
   function partServer(answer = (at: number) => PAK0.size - at) {
@@ -147,7 +283,7 @@ describe("a pack in parts", () => {
 
   it("fails when the server has no more of it, rather than asking for ever", async () => {
     const { asked, fetch } = partServer((at) => (at ? 0 : 4));
-    await expect(get(fetch)).rejects.toThrow(/ended early/);
+    await expect(get(fetch)).rejects.toThrow(/has no more of it/);
     expect(asked).toHaveLength(2);
   });
 });
@@ -186,6 +322,10 @@ describe("the server's list", () => {
     const strayed = { ...LIST, packs: [{ ...PAK0, folder: "../x" }] };
     await expect(listPacks(answer(strayed), signal())).rejects.toThrow();
     await expect(listPacks(answer({ error: "none" }, 503), signal())).rejects.toThrow();
+    const away = async () => {
+      throw new TypeError("Failed to fetch");
+    };
+    await expect(listPacks(away, signal())).rejects.toThrow("The server doesn't answer. Check your connection");
   });
 });
 

@@ -1,11 +1,15 @@
-// The licence of the game files (LicenceWindow.tsx).
+// A window of text over the page (TextWindow.tsx).
 @use "@nostalgia/theme/scss/glass/shape";
 @use "parts";
 
-.licence {
+.window {
   @include parts.window;
 
   inline-size: min(640px, 100vi - 20px);
+
+  &[data-wide] {
+    inline-size: min(920px, 100vi - 20px);
+  }
 
   &[open] {
     grid-template-rows: auto auto minmax(0, 1fr) auto;

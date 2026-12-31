@@ -1,0 +1,37 @@
+@use "../brass" as *;
+
+// As in the HUD (components/et/hud/EtHud.module.scss).
+.corners {
+  @include brass;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  svg {
+    flex: none;
+    display: block;
+    overflow: visible;
+  }
+
+  // There is no room for them beside the map there.
+  @media (height < 520px) {
+    display: none;
+  }
+}
+
+.own,
+.arms {
+  position: absolute;
+  inset-block-end: var(--edge);
+  zoom: var(--k);
+}
+
+.own {
+  inset-inline-start: var(--edge);
+}
+
+.arms {
+  inset-inline-end: var(--edge);
+}

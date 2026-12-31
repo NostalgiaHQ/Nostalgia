@@ -29,6 +29,27 @@ export function timeLeft(bytes: number, perSecond: number): string {
   return seconds < 90 ? `about ${seconds} s left` : `about ${Math.round(seconds / 60)} min left`;
 }
 
+/** A download on which nothing has come for so long only waits. */
+export const SILENT_MS = 5000;
+
+const SAID: Readonly<Record<Step, string>> = {
+  engine: "Loading the engine",
+  files: "Loading the game files",
+  map: "Loading the map",
+  join: "Joining the match",
+  playing: "",
+  ended: "",
+};
+/** What a screen reader hears of the wait: each step as it begins, and of a download every quarter. */
+export function spoken({ step, files }: Pick<JoinView, "step" | "files">, silent: boolean): string {
+  if ((step !== "engine" && step !== "files") || !files?.download) return SAID[step];
+  if (silent) return "Waiting for the server";
+  const quarters = Math.floor((files.received / files.total) * 4);
+  return quarters > 0
+    ? `${quarters * 25}% of the game files are here`
+    : `Downloading ${megabytes(files.total)} MB of game files`;
+}
+
 const ORDER: readonly Step[] = ["engine", "files", "map", "join", "playing"];
 
 export type StepState = "done" | "now" | "next";

@@ -9,3 +9,5 @@ export const QUAKE3_MODES = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] as const;
 export const HLDM_MODES = ["hlffa", "hltdm", "hlinstagib", "hllms", "hlctf"] as const;
 /** Day of Defeat's: its own objectives, deathmatch in teams, snipers only, and Realism. */
 export const DOD_MODES = ["dodobj", "dodtdm", "dodsnipers", "dodrealism"] as const;
+/** Wolfenstein: Enemy Territory's: its own objectives. The site doesn't list its servers (registry.ts, LISTED_GAMES). */
+export const ET_MODES = ["etobj"] as const;

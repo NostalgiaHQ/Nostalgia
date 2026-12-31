@@ -1,0 +1,20 @@
+@use "../brass" as *;
+
+.who {
+  font-weight: 600;
+
+  @include sides;
+
+  // One line, or two; dots are the last way (lib/et/hud/fit.ts).
+  &[data-fits] {
+    display: grid;
+    flex: none;
+    line-height: 1;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

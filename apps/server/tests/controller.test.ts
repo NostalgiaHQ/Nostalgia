@@ -247,6 +247,27 @@ test('a listed Day of Defeat server asks for a place on the site', async () => {
   }
 })
 
+test('a server of a game the site has no list for asks for no place on it, and keeps running', async () => {
+  const registry = await fakeRegistry()
+  const field = host({ registry: registry.url })
+  fs.writeFileSync(
+    field.file,
+    JSON.stringify({ ...defaults('etobj'), lan: true, listed: true, port: await freePort() })
+  )
+  const controller = createController(field)
+  try {
+    assert.equal(controller.snapshot().settings.game, 'et')
+    controller.server.update('Online', { name: 'Siwa', map: 'oasis', players: 0, bots: 0, slots: 16 })
+    await new Promise(resolve => setTimeout(resolve, 100))
+    assert.deepEqual(registry.methods, [])
+    assert.equal(controller.snapshot().listing, undefined)
+    assert.ok(!controller.server.logs.some(({ level }) => level === 'error'))
+  } finally {
+    await controller.close()
+    await registry.close()
+  }
+})
+
 test('a Quake III Arena server is listed with its game, but offers the site no play page of its own', async () => {
   const registry = await fakeRegistry()
   // The shared listener, as the controller calls it: it keeps what it was given.
@@ -319,6 +340,29 @@ test('a Quake III Arena server is listed with its game, but offers the site no p
   } finally {
     await controller.close()
     await registry.close()
+  }
+})
+
+test('browsers stay connected to a server that stops until the game has ended', async () => {
+  const calls: string[] = []
+  const services = {
+    port: 27023,
+    attach: () => Promise.resolve(void calls.push('attach')),
+    detach: () => Promise.resolve(void calls.push('detach')),
+    available: () => true,
+    registration: () => ({ servicePort: 27023, fingerprints: undefined }),
+    localPlay: () => undefined,
+    finished: () => Promise.resolve()
+  } as unknown as Parameters<typeof createController>[0]['services']
+  const controller = createController(host({ services, install: 'docker' }))
+  try {
+    controller.server.update('Online', { name: 'Beach', map: 'de_dust2', players: 1, bots: 0, slots: 8 })
+    controller.server.update('Stopping')
+    assert.deepEqual(calls, ['attach'], 'its game says goodbye to them')
+    controller.server.update('Offline')
+    assert.deepEqual(calls, ['attach', 'detach'])
+  } finally {
+    await controller.close()
   }
 })
 

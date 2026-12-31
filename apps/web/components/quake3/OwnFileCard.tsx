@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { Added, AddProgress, OwnFile } from "@/lib/quake3/ownFile";
 import { megabytes } from "../shared/progress";
+import page from "../shared/Page.module.scss";
 import css from "./Quake3.module.scss";
 
 /** Where Steam puts the file on Windows, the only system it sells the game for. */
@@ -34,7 +35,7 @@ function Copy({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className={css.button}
+      className={page.button}
       onClick={() =>
         void navigator.clipboard.writeText(text).then(
           () => setCopied(true),
@@ -112,9 +113,9 @@ export function OwnFileCard({ file, onAdded, exit, keeper = "browser" }: Props) 
     const { title, count, share } = busyWords(at, size, keeper);
     const done = Math.round(share * 100);
     return (
-      <section className={css.card} aria-label={title}>
+      <section className={page.card} aria-label={title}>
         <h2 role="status">{title}</h2>
-        <p className={css.reason}>It stays on this computer. It isn’t sent anywhere.</p>
+        <p className={page.reason}>It stays on this computer. It isn’t sent anywhere.</p>
         <div
           className={css.track}
           role="progressbar"
@@ -129,7 +130,7 @@ export function OwnFileCard({ file, onAdded, exit, keeper = "browser" }: Props) 
           <p>{count}</p>
           {/* The copy can't be stopped halfway, and takes seconds. */}
           {at.step === "checking" && (
-            <button type="button" className={css.button} onClick={cancel}>
+            <button type="button" className={page.button} onClick={cancel}>
               Cancel
             </button>
           )}
@@ -139,14 +140,14 @@ export function OwnFileCard({ file, onAdded, exit, keeper = "browser" }: Props) 
   }
 
   return (
-    <section className={css.card} aria-labelledby={`${folder}-title`}>
+    <section className={page.card} aria-labelledby={`${folder}-title`}>
       <h2 id={`${folder}-title`}>{problem ? "That isn’t the right file" : "This server runs the full game"}</h2>
       {problem ? (
-        <p className={css.reason} role="alert">
+        <p className={page.reason} role="alert">
           {problem}
         </p>
       ) : (
-        <p className={css.reason}>
+        <p className={page.reason}>
           Add your own copy of one file, <code>{name}</code>, and play. {keeper === "browser" ? "This browser" : keeper}{" "}
           keeps it for next time.
         </p>
@@ -164,7 +165,7 @@ export function OwnFileCard({ file, onAdded, exit, keeper = "browser" }: Props) 
             e.target.value = "";
           }}
         />
-        <button type="button" className={css.main} onClick={() => picker.current?.click()}>
+        <button type="button" className={page.main} onClick={() => picker.current?.click()}>
           {problem ? "Choose another file" : "Choose the file"}
         </button>
       </div>
@@ -180,10 +181,10 @@ export function OwnFileCard({ file, onAdded, exit, keeper = "browser" }: Props) 
         </p>
       </div>
       <div className={css.ways}>
-        <a className={css.button} href={STEAM_INSTALL}>
+        <a className={page.button} href={STEAM_INSTALL}>
           Install it from Steam
         </a>
-        <a className={css.button} href={exit.href}>
+        <a className={page.button} href={exit.href}>
           {exit.label}
         </a>
       </div>

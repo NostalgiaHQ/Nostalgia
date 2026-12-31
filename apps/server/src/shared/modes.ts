@@ -3,17 +3,18 @@
 // (games/<id>/modes.ts); shared/games.ts asks the game for a server's mode (modeOf).
 
 /**
- * Each game's modes, by the ids the site's list knows them by (`GAME_MODES`, `QUAKE3_MODES`, `HLDM_MODES` and
- * `DOD_MODES` in packages/protocol).
+ * Each game's modes, by the ids the site's list knows them by (`GAME_MODES`, `QUAKE3_MODES`, `HLDM_MODES`, `DOD_MODES`
+ * and `ET_MODES` in packages/protocol).
  * Released servers send them, so an id is never renamed; a new mode goes at the end of its game's, there first.
  */
 export const CS16_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame'] as const
 export const QUAKE3_MODES = ['q3ffa', 'q3tdm', 'q3duel', 'q3ctf'] as const
 export const HLDM_MODES = ['hlffa', 'hltdm', 'hlinstagib', 'hllms', 'hlctf'] as const
 export const DOD_MODES = ['dodobj', 'dodtdm', 'dodsnipers', 'dodrealism'] as const
+export const ET_MODES = ['etobj'] as const
 
 /** Every mode a server can run. */
-export const GAME_MODES = [...CS16_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES] as const
+export const GAME_MODES = [...CS16_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, ...ET_MODES] as const
 export type GameMode = (typeof GAME_MODES)[number]
 /** Each mode's name, as the page shows it. */
 export const MODE_NAMES: Readonly<Record<GameMode, string>> = {
@@ -34,7 +35,8 @@ export const MODE_NAMES: Readonly<Record<GameMode, string>> = {
   dodobj: 'Objectives',
   dodtdm: 'Team Deathmatch',
   dodsnipers: 'Snipers Only',
-  dodrealism: 'Realism'
+  dodrealism: 'Realism',
+  etobj: 'Objective'
 }
 
 export const isGameMode = (value: unknown): value is GameMode => GAME_MODES.includes(value as GameMode)

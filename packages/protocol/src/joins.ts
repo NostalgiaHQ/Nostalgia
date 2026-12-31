@@ -1,7 +1,7 @@
 // How each game on the site's list is joined. The site, its play pages and the desktop client all ask here, so a new game
-// says once which way it goes, and the type check fails until it does. No dependencies, so the site's pages can read this
-// file alone.
-import type { ListedGame } from "./registry";
+// says once which way it goes, and the type check fails until it does. No dependencies, so the site's pages and
+// Nostalgia Server can read this file alone.
+import type { ListedGame } from "./listedGames.ts";
 
 type Join = {
   /** The folder of the page that plays it, in the site's /play/. The games the Xash3D engine runs share /play/ itself. */
@@ -20,6 +20,9 @@ export const JOINS = {
   hldm: { page: "", direct: false },
   dod: { page: "", direct: false },
 } as const satisfies Readonly<Record<ListedGame, Join>>;
+
+/** Whether the site's list takes servers of `game`, by its id. */
+export const isListed = (game: string): game is ListedGame => Object.hasOwn(JOINS, game);
 
 /** The games whose page connects by itself. */
 export type DirectGame = { [G in ListedGame]: (typeof JOINS)[G]["direct"] extends true ? G : never }[ListedGame];

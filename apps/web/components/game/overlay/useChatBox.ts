@@ -3,43 +3,67 @@
 // Our chat box's life over a running game (lib/shared/chatBox): Y or U opens it, it has the keyboard while open,
 // Enter says the line, and the Esc menu drops it. A ":" opens the row of emoticons over it (packages/theme/src/emotes/row.ts).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type ChatAudience, chatBoxKey, fitSay, sayCommand } from "@/lib/shared/chatBox";
+import { type ChatAudience, chatBoxKey, fitSay, HEARERS, type Hearers, nextHearer } from "@/lib/shared/chatBox";
 import { emoteHints, type EmoteHints, moveMark, withEmote } from "@nostalgia/theme/src/emotes/row";
 import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 
 const fits = (text: string) => fitSay(text) === text;
 
 type Line = { text: string; caret: number };
-type Draft = Line & { audience: ChatAudience; mark: number };
+type Draft<A> = Line & { audience: A; mark: number };
 
 /** The row over the box: what it offers, and which one Tab puts in. */
 export type EmoteRowState = EmoteHints & { mark: number };
-export type OpenChatBox = Line & { audience: ChatAudience; row: EmoteRowState | null };
+export type OpenChatBox<A extends string = ChatAudience> = Line & { audience: A; row: EmoteRowState | null };
 
-/** `emotes`: whose set the row offers, or null for a player who has emoticons off. */
+export interface ChatBox<A extends string> {
+  /** Null: it is closed. */
+  chat: OpenChatBox<A> | null;
+  open: (audience: A, text?: string) => void;
+  close: () => void;
+  type: (text: string, caret: number) => void;
+  onKey: (e: KeyboardEvent) => boolean;
+}
+
+/**
+ * `emotes`: whose set the row offers, or null for a player who has emoticons off. `hearers`: who a line can go to, in a
+ * game that has others than everyone and the team; the same object each time.
+ */
 export function useChatBox(
   command: (text: string) => void,
   paused: boolean,
   onResume: () => void,
   emotes: EmoteMode | null,
-) {
+): ChatBox<ChatAudience>;
+export function useChatBox<A extends string>(
+  command: (text: string) => void,
+  paused: boolean,
+  onResume: () => void,
+  emotes: EmoteMode | null,
+  hearers: Hearers<A>,
+): ChatBox<A>;
+export function useChatBox<A extends string>(
+  command: (text: string) => void,
+  paused: boolean,
+  onResume: () => void,
+  emotes: EmoteMode | null,
+  // Without it A is ChatAudience, as the first signature says.
+  hearers: Hearers<A> = HEARERS as unknown as Hearers<A>,
+): ChatBox<A> {
   // The key handler reads the box through a ref, ahead of the next render.
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft<A> | null>(null);
   const draftRef = useRef(draft);
-  const calls = useRef({ command, onResume, emotes });
-  calls.current = { command, onResume, emotes };
+  const calls = useRef({ command, onResume, emotes, hearers });
+  calls.current = { command, onResume, emotes, hearers };
 
-  const show = useCallback((next: Draft | null) => {
+  const show = useCallback((next: Draft<A> | null) => {
     const was = draftRef.current;
     draftRef.current = next;
     setDraft(next);
     if (was && !next) calls.current.onResume();
   }, []);
 
-  const open = useCallback(
-    (audience: ChatAudience, text = "") => show({ audience, text, caret: text.length, mark: 0 }),
-    [show],
-  );
+  const open = useCallback((audience: A, text = "") => show({ audience, text, caret: text.length, mark: 0 }), [show]);
   const close = useCallback(() => show(null), [show]);
   /** The line and the caret as they are in the box now. */
   const type = useCallback(
@@ -75,10 +99,10 @@ export function useChatBox(
         return true;
       }
       if (action === "switch") {
-        show({ ...box, audience: box.audience === "all" ? "team" : "all" });
+        show({ ...box, audience: nextHearer(calls.current.hearers, box.audience) });
         return true;
       }
-      const say = action === "send" ? sayCommand(box.text, box.audience) : null;
+      const say = action === "send" ? calls.current.hearers.say(box.text, box.audience) : null;
       if (say) calls.current.command(say);
       show(null);
       return true;
@@ -94,7 +118,7 @@ export function useChatBox(
   }, [paused]);
 
   const hints = draft && hintsOf(draft, emotes);
-  const chat: OpenChatBox | null = draft && {
+  const chat: OpenChatBox<A> | null = draft && {
     audience: draft.audience,
     text: draft.text,
     caret: draft.caret,

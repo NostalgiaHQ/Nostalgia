@@ -1,0 +1,92 @@
+// The names of our own drawings for Enemy Territory: the signs, and the outlines of the weapons. What the HUD knows
+// (view.ts) says which one to draw; the drawings themselves are components.
+
+export const SIGNS = [
+  "soldier",
+  "medic",
+  "engineer",
+  "fieldops",
+  "covertops",
+  "battlesense",
+  "engineering",
+  "firstaid",
+  "signals",
+  "lightweapons",
+  "heavyweapons",
+  "disguise",
+  "star",
+  "bar",
+  "barEdged",
+  "flag",
+  "wall",
+  "breach",
+  "gun",
+  "pump",
+  "post",
+  "door",
+  "tank",
+  "truck",
+  "documents",
+  "dynamite",
+  "dynamiteOff",
+  "satchel",
+  "mine",
+  "build",
+  "pliers",
+  "syringe",
+  "medkit",
+  "ammo",
+  "adrenaline",
+  "smoke",
+  "airstrike",
+  "artillery",
+  "binoculars",
+  "wounded",
+  "spawn",
+  "me",
+  "team",
+  "reinforcements",
+  "chat",
+  "voice",
+  "clock",
+  "head",
+  "heart",
+  "run",
+  "charge",
+  "tick",
+  "lost",
+  "lock",
+  "medal",
+  "mouse",
+  "shield",
+] as const;
+export type Sign = (typeof SIGNS)[number];
+
+/** Weapons seen from the side, the muzzle to the right. */
+export const SHAPES = [
+  "thompson",
+  "mp40",
+  "sten",
+  "mp34",
+  "garand",
+  "k43",
+  "fg42",
+  "scoped",
+  "colt",
+  "luger",
+  "mg",
+  "panzerfaust",
+  "bazooka",
+  "mortar",
+  "flamethrower",
+  "grenade",
+  "stick",
+  "knife",
+] as const;
+export type Shape = (typeof SHAPES)[number];
+
+/** What a weapon or a tool is drawn with: an outline, or a sign for what has no barrel. */
+export type Art = Shape | Sign;
+
+const outlines: ReadonlySet<string> = new Set(SHAPES);
+export const isShape = (art: Art): art is Shape => outlines.has(art);

@@ -1,0 +1,317 @@
+// What is in the middle of the picture: the crosshair, the signs at their places in the world, what one can do, whom one
+// looks at, XP, and the choice of the wounded.
+@use "../brass" as *;
+
+/* ---- The crosshair ---- */
+
+.cross {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+
+  > b {
+    position: absolute;
+    inline-size: 9px;
+    block-size: 2px;
+    margin: -1px 0 0 -4.5px;
+    background: var(--ink);
+    box-shadow: 0 0 0 0.75px rgb(var(--deep) / 75%);
+  }
+
+  > :nth-child(1) {
+    transform: translateX(calc(-1 * var(--gap, 12px)));
+  }
+
+  > :nth-child(2) {
+    transform: translateX(var(--gap, 12px));
+  }
+
+  > :nth-child(3) {
+    transform: translateY(calc(-1 * var(--gap, 12px))) rotate(90deg);
+  }
+
+  > :nth-child(4) {
+    transform: translateY(var(--gap, 12px)) rotate(90deg);
+  }
+
+  &[data-friend] {
+    @include sides;
+
+    rotate: 45deg;
+
+    > b {
+      background: currentcolor;
+    }
+  }
+
+  &[data-cannot] > b {
+    background: var(--low);
+  }
+}
+
+.cannot {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: calc(50% + 40px);
+  margin: 0;
+  translate: -50%;
+  color: var(--low);
+  font-weight: 600;
+  white-space: nowrap;
+
+  @include edged("far");
+}
+
+/* ---- Signs in the world ---- */
+
+.world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  @include edged("far");
+
+  > span {
+    position: absolute;
+    inset: 0 auto auto 0;
+    will-change: transform;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // The sign's foot is at the place itself.
+  i {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    zoom: var(--k);
+    translate: -50% -100%;
+    font-size: 16px;
+    font-style: normal;
+    white-space: nowrap;
+  }
+
+  svg {
+    scale: var(--near, 1);
+    transform-origin: 50% 100%;
+  }
+
+  b {
+    @include figures;
+  }
+
+  [data-main] svg {
+    color: var(--accent);
+  }
+
+  [data-aside] i {
+    opacity: 0.85;
+  }
+
+  [data-faint] i {
+    opacity: 0.4;
+  }
+}
+
+/* ---- Work at something ---- */
+
+.step {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  translate: -50% -32px;
+  text-align: center;
+
+  @include edged("far");
+
+  circle {
+    fill: none;
+    stroke: rgb(var(--deep) / 60%);
+    stroke-width: 6;
+  }
+
+  circle + circle {
+    stroke: var(--accent);
+    stroke-width: 4;
+    rotate: -90deg;
+    transform-origin: 50% 50%;
+  }
+
+  > .tool {
+    position: absolute;
+    inset-block-start: 19px;
+  }
+
+  p {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    font-size: 16px;
+  }
+}
+
+/* ---- Under the crosshair ---- */
+
+.under {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: calc(50% + 34px);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  translate: -50%;
+  white-space: nowrap;
+
+  @include edged("far");
+
+  &[data-works] {
+    inset-block-start: calc(50% + 104px);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.target {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-block-start: 6px;
+
+  @include sides;
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.target > .health,
+.hint > .has {
+  inline-size: 96px;
+  block-size: 4px;
+}
+
+.hint {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+
+  > p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  b {
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--soft);
+    font-size: 16px;
+  }
+}
+
+.gain {
+  color: var(--accent);
+  font-weight: 600;
+
+  > span {
+    margin-inline-start: 7px;
+    color: var(--soft);
+    font-size: 15px;
+    font-weight: 500;
+  }
+}
+
+/* ---- Wounded ---- */
+
+.down {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 78px;
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  translate: -50%;
+  font-size: 18px;
+  white-space: nowrap;
+
+  @include edged("far");
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.by {
+  font-size: 16px;
+}
+
+/* The keys to press one after the other, and what they do. */
+.call {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: 12px;
+
+  kbd:last-of-type {
+    margin-inline-end: 3px;
+  }
+}
+
+.medic {
+  font-size: 23px;
+
+  > svg {
+    color: var(--ally);
+  }
+
+  &[data-none] > svg {
+    color: var(--soft);
+  }
+}
+
+.give b {
+  @include figures(20px);
+}
+
+.lives {
+  margin-inline-start: 10px;
+  color: var(--soft);
+}

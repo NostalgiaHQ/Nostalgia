@@ -1,5 +1,7 @@
-// The play pages' scripts, as esbuild bundles them: the web app's game screens without Next.js. Each game has a page of
-// its own, with nothing of the other's: Counter-Strike's (src/page) and Quake III Arena's (src/quake3).
+// The play pages' scripts, as esbuild bundles them: the web app's game screens without Next.js. The games Xash3D runs
+// share one (src/page). Quake III Arena (src/quake3) and Enemy Territory (src/et) each have their own, with nothing of the
+// others'.
+import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type { BuildOptions, Plugin } from "esbuild";
 import * as sass from "sass";
@@ -7,7 +9,10 @@ import * as sass from "sass";
 const app = resolve(import.meta.dirname, "..");
 const repo = resolve(app, "../..");
 
-/** SCSS through Dart Sass, as Next.js compiles the web app's: CSS Modules (*.module.scss) as esbuild's local CSS. */
+/**
+ * SCSS through Dart Sass, as Next.js compiles the web app's: CSS Modules (*.module.scss) as esbuild's local CSS. The fonts
+ * a stylesheet names go beside it.
+ */
 export const scss: Plugin = {
   name: "scss",
   setup(context) {
@@ -16,6 +21,7 @@ export const scss: Plugin = {
       loader: path.endsWith(".module.scss") ? "local-css" : "css",
       resolveDir: dirname(path),
     }));
+    context.onLoad({ filter: /\.woff2$/ }, async ({ path }) => ({ contents: await readFile(path), loader: "file" }));
   },
 };
 
@@ -28,7 +34,7 @@ export const plainLinks: Plugin = {
 };
 
 /** The pages' folders in src. */
-export type Page = "page" | "quake3";
+export type Page = "page" | "quake3" | "et";
 
 /** esbuild's options for a page's script, written to outfile (play.js) with its CSS beside it. */
 export function pageBundle(outfile: string, page: Page = "page"): BuildOptions {

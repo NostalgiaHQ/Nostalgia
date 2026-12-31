@@ -1,0 +1,161 @@
+// Where the HUD's parts stand on the game's picture (design/enemy-territory/hud.css). One margin all around. Each part is
+// drawn in the design's own pixels and is made larger or smaller as a whole (--k, lib/et/hud/size.ts).
+@use "../brass" as *;
+
+.hud {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: game / size;
+  pointer-events: none;
+  user-select: none;
+
+  // How high the chat may get: the round map with the news is above it, the fireteam with the player's numbers below.
+  --chat: max(58px, calc(var(--high) - 550px));
+
+  @include brass;
+
+  &[data-asks] {
+    --chat: max(58px, calc(var(--high) - 625px));
+  }
+
+  &,
+  *,
+  ::before {
+    box-sizing: border-box;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  svg {
+    flex: none;
+    display: block;
+    overflow: visible;
+  }
+
+  em {
+    font-style: normal;
+  }
+}
+
+/// A part in its place.
+@mixin part {
+  position: absolute;
+  zoom: var(--k);
+}
+
+// Nothing has a plate of its own: only the corners of the picture are a little darker.
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 420px 330px at 0 100%, rgb(var(--deep) / 58%), rgb(var(--deep) / 30%) 55%, transparent),
+    radial-gradient(ellipse 280px 190px at 100% 100%, rgb(var(--deep) / 52%), transparent),
+    radial-gradient(ellipse 220px 70px at 50% 0, rgb(var(--deep) / 46%), transparent);
+}
+
+.hurt {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 72% 72% at 50% 46%, transparent 45%, rgb(60 8 4 / 62%));
+}
+
+.all {
+  @include part;
+
+  inset: 0;
+}
+
+.corner {
+  @include part;
+
+  inset-inline-start: 0;
+  inset-block-start: var(--edge);
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+
+  > canvas {
+    margin-inline-start: calc(var(--edge) - 18px);
+  }
+}
+
+.feed {
+  @include part;
+
+  inset-inline-end: 0;
+  inset-block-start: 14px;
+
+  [data-corner] > & {
+    inset-block-start: 60px;
+  }
+}
+
+.left {
+  @include part;
+
+  inset-inline-start: var(--edge);
+  inset-block-end: var(--edge);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.lines {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin: 0 0 -6px calc(-1 * var(--edge));
+
+  &:not(:has(li, label, p)) {
+    display: none;
+  }
+}
+
+.own[data-away] {
+  visibility: hidden;
+}
+
+.arms {
+  @include part;
+
+  inset-inline-end: var(--edge);
+  inset-block-end: var(--edge);
+}
+
+// Between the round map and the fireteam there is room for both the news and what is said, on a large picture. On a
+// smaller one only their last lines stay, and fewer of them while there is a question.
+@mixin last($news, $said) {
+  .corner li:nth-last-child(n + #{$news + 1}),
+  .lines li:nth-last-child(n + #{$said + 1}) {
+    display: none;
+  }
+}
+
+@container game (height < 760px) {
+  @include last(3, 4);
+
+  .hud[data-asks] {
+    @include last(2, 2);
+  }
+}
+
+@container game (height < 520px) {
+  @include last(1, 2);
+
+  // The one that stays tells of an objective, if there is such a one.
+  .corner ol:has([data-big]) li:nth-last-child(1 of [data-big]) {
+    display: flex;
+  }
+
+  .corner ol:has([data-big]) li:not(:nth-last-child(1 of [data-big])) {
+    display: none;
+  }
+
+  .hud[data-asks] {
+    @include last(0, 1);
+  }
+}

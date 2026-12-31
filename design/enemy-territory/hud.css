@@ -14,7 +14,7 @@
     -webkit-font-smoothing: antialiased;
   }
   /* Small coloured words need a darker edge than large light ones: names of both sides must stay readable on snow. */
-  .quiet :is(.feed, .talk, .target, .gain, .step, .down, .time, .goal, .top) { --shadow: 0 0 2px rgb(var(--deep)), 0 0 3px rgb(var(--deep) / 95%), 0 0 5px rgb(var(--deep) / 75%), 0 0 14px rgb(var(--deep) / 50%); --cast: drop-shadow(0 0 1px rgb(var(--deep))) drop-shadow(0 0 1.5px rgb(var(--deep) / 90%)) drop-shadow(0 0 6px rgb(var(--deep) / 55%)); text-shadow: var(--shadow); }
+  .quiet :is(.feed, .talk, .target, .gain, .step, .down, .top) { --shadow: 0 0 2px rgb(var(--deep)), 0 0 3px rgb(var(--deep) / 95%), 0 0 5px rgb(var(--deep) / 75%), 0 0 14px rgb(var(--deep) / 50%); --cast: drop-shadow(0 0 1px rgb(var(--deep))) drop-shadow(0 0 1.5px rgb(var(--deep) / 90%)) drop-shadow(0 0 6px rgb(var(--deep) / 55%)); text-shadow: var(--shadow); }
   .quiet.s-1024 { --k: 0.92; }
   .quiet.s-844 { --k: 0.74; }
 
@@ -73,8 +73,6 @@
   .quiet .down .help .kit-icon { color: var(--ally); }
   .quiet .down .give b { font-size: 20px; }
 
-  .quiet .time { left: 50%; top: 14px; translate: -50% 0; font-size: 20px; font-weight: 600; }
-
   .quiet .kit-plan { --rock: rgb(var(--deep) / 60%); --ground: rgb(var(--deep) / 35%); --bed: rgb(var(--deep) / 25%); --road: color-mix(in srgb, var(--soft) 24%, transparent); --house: color-mix(in srgb, var(--soft) 46%, transparent); --yard: color-mix(in srgb, var(--soft) 30%, transparent); --wall: var(--ink); --shade: transparent; --water: color-mix(in srgb, var(--ally) 45%, transparent); --green: transparent; }
   .quiet .kit-mark s { width: 8px; height: 8px; border-radius: 50%; background: var(--ally); box-shadow: 0 0 0 1.5px rgb(var(--deep) / 85%); }
   .quiet .kit-mark.ally { color: var(--ally); }
@@ -84,7 +82,7 @@
 
   /* ---- The pieces every look has (P in hud.js) ---- */
   .quiet .shade { position: absolute; inset: 0; background: var(--under, none); }
-  .quiet :is(.who, .times, .skills, .skills > span, .ammo, .nades, .line, .charge) { display: flex; align-items: center; }
+  .quiet :is(.who, .skills, .skills > span, .ammo, .nades, .line, .charge) { display: flex; align-items: center; }
   .quiet .who { gap: 7px; font-size: 16px; }
   .quiet .who .kit-icon + .kit-icon { color: var(--accent); }
   .quiet .skills { gap: 10px; }
@@ -99,7 +97,7 @@
   .quiet .charge .bar b { background: var(--soft); }
   .quiet .charge.is-ready { color: var(--accent); }
   .quiet .charge.is-ready .bar b { background: var(--accent); }
-  .quiet .times { gap: 12px; font-size: 17px; font-weight: 600; }
+  .quiet .times { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; } /* the time keeps the middle */
   .quiet .times b { font-size: 22px; line-height: 1; }
   .quiet .times span { display: flex; align-items: center; gap: 5px; }
   .quiet :is(.you, .gun, .corner, .team, .friend) { --shadow: 0 0 2px rgb(var(--deep)), 0 0 4px rgb(var(--deep) / 85%), 0 0 12px rgb(var(--deep) / 50%); --cast: drop-shadow(0 0 1px rgb(var(--deep))) drop-shadow(0 0 2px rgb(var(--deep) / 80%)); text-shadow: var(--shadow); }

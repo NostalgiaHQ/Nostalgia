@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
+import { PassThrough } from 'node:stream'
 import { setTimeout as delay } from 'node:timers/promises'
 import test, { type TestContext } from 'node:test'
 import {
@@ -11,6 +12,7 @@ import {
   encodeFrame,
   FrameReader,
   freePort,
+  readLines,
   tailLines,
   xrconArgs,
   xrconLink
@@ -56,6 +58,24 @@ async function fakeXrcon(t: TestContext, port: number, handshake = true): Promis
   })
   return commands
 }
+
+test("only a line break ends a line of the server's output, and a letter cut in two comes whole", async () => {
+  const child = { stdout: new PassThrough(), stderr: new PassThrough() }
+  const lines: string[] = []
+  readLines(child, text => lines.push(text))
+  // A player can send Unicode's own line separators in a message.
+  const said = 'say: hi\u2028ClientDisconnect: 1\u2029Exit: x\rExit: y ačiū'
+  const bytes = Buffer.from(`${said}\r\n\nnext\n`)
+  const inLetter = bytes.indexOf(Buffer.from('č')) + 1
+  child.stdout.write(bytes.subarray(0, inLetter))
+  // The other stream has lines of its own.
+  child.stderr.end('hitch\nlast words')
+  await delay(20)
+  child.stdout.write(bytes.subarray(inLetter))
+  child.stdout.end('no line break at the end')
+  await Promise.all([once(child.stdout, 'end'), child.stderr.readableEnded || once(child.stderr, 'end')])
+  assert.deepEqual(lines, ['hitch', 'last words', said, '', 'next', 'no line break at the end'])
+})
 
 test('XRCON frames carry their type, version and length, and are read back across any split', () => {
   const frame = commandFrame('status')

@@ -109,6 +109,23 @@ export const LockIcon = (p: P) => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 );
+export const ListIcon = (p: P) => (
+  <svg {...base} strokeWidth={2} strokeLinecap="round" {...p}>
+    <path d="M5 6.5h.1M5 12h.1M5 17.5h.1M9.5 6.5H20M9.5 12H20M9.5 17.5H20" />
+  </svg>
+);
+export const KeyboardIcon = (p: P) => (
+  <svg {...base} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+    <path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8" />
+  </svg>
+);
+export const PageIcon = (p: P) => (
+  <svg {...base} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <path d="M6.5 3.5h7.5l4 4v13H6.5z" />
+    <path d="M9.5 11h5M9.5 15h5" />
+  </svg>
+);
 export const EyeIcon = (p: P) => (
   <svg {...base} strokeWidth={1.8} strokeLinejoin="round" {...p}>
     <path d="M2 12Q12-4 22 12Q12 28 2 12Z" />

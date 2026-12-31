@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
 import browser from "../../browser-client/package.json";
@@ -47,7 +47,7 @@ describe("what the pages take from the web app", () => {
     const allowed = lines("Dockerfile.dockerignore").flatMap((line) => /^!(apps\/web\/\S+)$/.exec(line)?.[1] ?? []);
     const within = (folders: readonly string[], file: string) =>
       folders.some((folder) => file === folder || file.startsWith(`${folder}/`));
-    for (const page of ["game", "quake3"] as const) {
+    for (const page of ["game", "quake3", "et"] as const) {
       const out = join(tmpdir(), "play.js");
       const bundle = page === "game" ? pageBundle(out) : pageBundle(out, page);
       const { metafile } = await build({ ...bundle, write: false, metafile: true });
@@ -80,6 +80,35 @@ describe("Quake III Arena's page", () => {
 
   it("never hides the canvas, only covers it", () => {
     const styles = readFileSync(join(import.meta.dirname, "../../web/components/quake3/Quake3.module.scss"), "utf8");
+    const canvas = /\n\.canvas \{([^}]*)\}/.exec(styles)?.[1] ?? "";
+    expect(canvas).toContain("display: block");
+    expect(canvas).not.toMatch(/visibility|opacity|display: none/);
+  });
+});
+
+describe("Enemy Territory's page", () => {
+  it("has the glass look, its letters, and nothing of the other games' pages", async () => {
+    const { outputFiles, metafile } = await build({
+      ...pageBundle(join(tmpdir(), "play.js"), "et"),
+      write: false,
+      metafile: true,
+    });
+    const text = (name: string) => outputFiles.find((file) => file.path.endsWith(name))?.text ?? "";
+    expect(text("play.css")).toContain("data-mode=etobj");
+    expect(text("play.css")).not.toContain("#3e4637");
+    const others = Object.keys(metafile.inputs).filter((file) =>
+      /\/GameScreen\.tsx|globals\.scss|game\/(session|match)|(components|lib)\/quake3\//.test(file),
+    );
+    expect(others).toEqual([]);
+    // Files beside the script, which the letters' styles name: a browser with the design's own fonts asks for none.
+    const letters = outputFiles.map(({ path }) => path).filter((path) => path.endsWith(".woff2"));
+    expect(letters).toHaveLength(6);
+    for (const path of letters) expect(text("play.css")).toContain(basename(path));
+    expect(outputFiles.map(({ path }) => path).filter((path) => /\.(webp|svg)$/.test(path))).toEqual([]);
+  }, 60_000);
+
+  it("never hides the canvas, only covers it", () => {
+    const styles = readFileSync(join(import.meta.dirname, "../../web/components/et/Et.module.scss"), "utf8");
     const canvas = /\n\.canvas \{([^}]*)\}/.exec(styles)?.[1] ?? "";
     expect(canvas).toContain("display: block");
     expect(canvas).not.toMatch(/visibility|opacity|display: none/);

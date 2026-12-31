@@ -1,0 +1,119 @@
+@use "../brass" as *;
+
+.top {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 16px;
+  zoom: var(--k);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-inline-size: 640px;
+  translate: -50%;
+  text-align: center;
+
+  @include edged("far");
+
+  // The time keeps its place; the lines start under the page's own buttons.
+  > :first-child + * {
+    margin-block-start: 6px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  b {
+    font-weight: 600;
+  }
+}
+
+// A soft strip, as the lines at the edges have, that runs out to both sides.
+@mixin band {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 28px;
+  padding-inline: 44px;
+  background: linear-gradient(90deg, transparent, rgb(var(--deep) / 62%) 24% 76%, transparent);
+}
+
+.watched {
+  @include band;
+  @include sides;
+
+  white-space: nowrap;
+
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-inline-start: 10px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+
+  > .others {
+    color: var(--soft);
+  }
+}
+
+.lost {
+  @include band;
+
+  color: var(--low);
+  font-weight: 600;
+}
+
+.papers {
+  @include band;
+
+  font-size: 16px;
+
+  &[data-with="mates"] {
+    color: var(--accent);
+  }
+
+  &[data-with="enemies"] {
+    color: var(--low);
+  }
+}
+
+.promotion {
+  @include band;
+
+  > svg,
+  > b {
+    color: var(--accent);
+  }
+
+  > b {
+    font-size: 19px;
+  }
+
+  > span {
+    color: var(--soft);
+    font-size: 16px;
+  }
+}
+
+.banner {
+  @include band;
+
+  font-size: 16px;
+  text-wrap: balance;
+}
+
+.line {
+  margin-block-start: 6px !important; // the one line that is large has some room above it
+  font-size: 22px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.near {
+  @include band;
+
+  color: var(--soft);
+  font-size: 16px;
+}

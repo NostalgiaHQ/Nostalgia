@@ -1,0 +1,38 @@
+@use "parts" as *;
+
+.board {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  border-radius: 4px;
+  background: rgb(var(--deep) / 66%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--soft) 70%, transparent);
+  isolation: isolate;
+}
+
+.ground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+
+  img {
+    position: absolute;
+    display: block;
+    max-inline-size: none;
+  }
+}
+
+// As large as the board itself: moved by a share of its own size it carries the sign at its corner to the place.
+.at {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  &[data-front] {
+    z-index: 1;
+  }
+}

@@ -1,0 +1,124 @@
+@use "parts" as *;
+
+.place {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+}
+
+// As large as there is room above and below, whatever the map's shape is.
+.map {
+  --beside: 320px;
+
+  flex: none;
+  inline-size: min(
+    880px,
+    calc(var(--page-width) - 2 * var(--edge) - var(--beside) - 20px),
+    calc((var(--page-height) - 316px) * var(--ratio))
+  );
+  background: rgb(var(--deep) / 45%);
+  box-shadow: 0 0 0 1px var(--hair);
+
+  @include room("middle") {
+    --beside: 300px;
+
+    inline-size: min(
+      880px,
+      calc(var(--page-width) - 2 * var(--edge) - var(--beside) - 20px),
+      calc((var(--page-height) - 258px) * var(--ratio))
+    );
+  }
+
+  @include room("low") {
+    --beside: 280px;
+
+    inline-size: min(
+      calc(var(--page-width) - 2 * var(--edge) - var(--beside) - 20px),
+      calc((var(--page-height) - 160px) * var(--ratio))
+    );
+  }
+}
+
+.beside {
+  inline-size: 320px;
+
+  @include room("middle") {
+    inline-size: 300px;
+  }
+
+  @include room("low") {
+    inline-size: 280px;
+  }
+}
+
+.rows {
+  display: grid;
+  gap: 8px;
+
+  @include room("low") {
+    gap: 5px;
+  }
+}
+
+button.row {
+  @include room("low") {
+    padding-block: 5px;
+  }
+
+  small {
+    display: block;
+  }
+
+  > kbd {
+    margin-inline-start: auto;
+  }
+}
+
+button.spot {
+  position: absolute;
+  gap: 7px;
+  padding: 4px 9px 4px 4px;
+  background: rgb(var(--deep) / 86%);
+  font-size: var(--t2);
+  font-weight: 600;
+  white-space: nowrap;
+  // The square stands on the place, the name beside it.
+  translate: -17px -50%;
+
+  &[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 26%, rgb(var(--deep)));
+  }
+
+  > i:last-child {
+    color: var(--soft);
+    font-family: var(--figures);
+  }
+
+  &.east {
+    flex-direction: row-reverse;
+    padding: 4px 4px 4px 9px;
+    translate: calc(-100% + 17px) -50%;
+  }
+}
+
+// The enemy has taken it: still one's wish, but not where one starts.
+button.lost[aria-pressed="true"] {
+  background: rgb(var(--deep) / 86%);
+  box-shadow: inset 0 0 0 1.5px var(--soft);
+}
+
+button.lost :is(b, span) {
+  color: var(--soft);
+}
+
+p.unknown {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 54px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: rgb(var(--deep) / 52%);
+  font-size: var(--t3);
+}

@@ -1,0 +1,21 @@
+// As wide as Optima has all its digits, which they are drawn after, and no wider than looks well with Cabin's, whose 0 is
+// twice as wide as its 1.
+.digit {
+  display: inline-block;
+  inline-size: min(1ch, 0.6em);
+  text-align: center;
+
+  // The widest of Cabin's stands out on both sides alike.
+  > span {
+    display: block;
+    margin-inline: -0.1em;
+  }
+}
+
+.read {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

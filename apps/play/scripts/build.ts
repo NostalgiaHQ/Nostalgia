@@ -9,7 +9,8 @@
 //   halflife/       Half-Life's client build, likewise, with Valve's SDK licence
 //   base-files.txt, base-files-valve.txt
 //                   game files any match of each game opens (packages/content)
-//   quake3/         Quake III Arena's page (quake3.ts), which its server side in Nostalgia Server serves by itself
+//   quake3/, et/    Quake III Arena's page and Enemy Territory's (quake3.ts, et.ts), which each game's server side in
+//                   Nostalgia Server serves by itself
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -17,7 +18,8 @@ import { build } from "esbuild";
 import { ALL_BUILD_FILES, BUILD_LICENSES, type BuildFile, fetchClients, GAME_CONTENT } from "@nostalgia/content/node";
 import { PICTURES } from "../src/page/pictures";
 import { LAYOUT } from "../src/server/host";
-import { pageBundle } from "./page";
+import { copyEtPage, ET_PAGE } from "./et";
+import { type Page, pageBundle } from "./page";
 import { copyMapPictures } from "./pictures";
 import { copyQuake3Page, QUAKE3_PAGE } from "./quake3";
 
@@ -28,13 +30,18 @@ const out = resolve(process.argv[2] ?? join(app, "dist"));
 rmSync(out, { recursive: true, force: true });
 const page = join(out, LAYOUT.page);
 mkdirSync(page, { recursive: true });
-const quake3Page = join(out, QUAKE3_PAGE);
-mkdirSync(quake3Page, { recursive: true });
+
+/** The page of a game with one of its own, in a folder of its name, and what its bundle doesn't make. */
+async function ownPage(name: Page, copyRest: (repo: string, out: string) => Promise<void>): Promise<void> {
+  const folder = join(out, name);
+  mkdirSync(folder, { recursive: true });
+  await Promise.all([build(pageBundle(join(folder, "play.js"), name)), copyRest(repo, folder)]);
+}
 
 await Promise.all([
   build(pageBundle(join(page, "play.js"))),
-  build(pageBundle(join(quake3Page, "play.js"), "quake3")),
-  copyQuake3Page(repo, quake3Page),
+  ownPage(QUAKE3_PAGE, copyQuake3Page),
+  ownPage(ET_PAGE, copyEtPage),
   build({
     entryPoints: [join(app, "src", "server", "host.ts")],
     outfile: join(out, "host.cjs"),

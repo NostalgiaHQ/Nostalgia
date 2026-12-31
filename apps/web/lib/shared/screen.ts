@@ -10,6 +10,16 @@ export type GameView = JoinView & {
   reason: string | null;
 };
 
+/** The server a page plays on, as it was when the page opened. */
+export type ScreenServer = {
+  name: string;
+  map: string;
+  players: number;
+  slots: number;
+  /** Its mode, in words. The page's root has it as `data-mode`, for the colours. */
+  modeName: string;
+};
+
 export type ScreenSession<Setup> = {
   snapshot(): GameView;
   subscribe(changed: () => void): () => void;

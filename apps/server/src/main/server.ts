@@ -16,11 +16,12 @@ import {
   xrconArgs,
   xrconLink
 } from './console.ts'
-import { hideCodes, plainText } from '../games/chat.ts'
+import { type ChatLine, hideCodes, plainText } from '../games/chat.ts'
 import type { GameDriver, GameRun, Launch, RunTools } from '../games/driver.ts'
 import { validDownloadUrl } from './downloads.ts'
 import { type GameLog, openLog } from './game-log.ts'
 import { driverOf } from './games.ts'
+import { checkRconPassword, rconLink } from './rcon.ts'
 import type { GameId } from '../shared/games.ts'
 
 /**
@@ -48,6 +49,12 @@ export type Run = GameRun<Settings> & {
 
 /** The most messages of a map the chat keeps. */
 const CHAT_KEPT = 300
+
+/** How long a server may take to stop by itself, in milliseconds, unless its game says so (`stopLimit`). */
+const STOP_LIMIT = 2000
+
+/** A console line that says something to everyone on the server. */
+const SAY = /^say (?:"([^"]*)"|(.*))$/
 
 export function schedule(
   { rotate, pool }: Pick<Settings, 'rotate' | 'pool'>,
@@ -111,10 +118,27 @@ export class Server extends EventEmitter {
     const news = this.driver(run).chat.heard(run, line)
     if (!news) return
     if (news === 'map') return this.clearChat()
-    const message: ChatMessage = { id: ++this.lastMessage, time: Date.now(), ...news, text: hideCodes(news.text) }
+    this.addChat(news)
+  }
+
+  private addChat(line: ChatLine): void {
+    const message: ChatMessage = { id: ++this.lastMessage, time: Date.now(), ...line, text: hideCodes(line.text) }
     this.chat.push(message)
     if (this.chat.length > CHAT_KEPT) this.chat.shift()
     this.emit('chat', message)
+  }
+
+  /** The console of a game that prints nothing of what is said through it: the chat gets that from the lines sent. */
+  private withChat(link: ConsoleLink): ConsoleLink {
+    return {
+      ...link,
+      send: command => {
+        link.send(command)
+        const [, quoted, bare] = SAY.exec(command) ?? []
+        const text = plainText(quoted ?? bare ?? '')
+        if (text) this.addChat({ from: 'server', name: '', text })
+      }
+    }
   }
 
   private clearChat(): void {
@@ -123,7 +147,7 @@ export class Server extends EventEmitter {
     this.emit('chat', null)
   }
 
-  /** Says something to everyone in the game. The chat shows it once the game has said it. */
+  /** Says something to everyone in the game. The chat shows it once the game has said it, or as it is sent (`silent`). */
   say(value: unknown): void {
     if (typeof value !== 'string') throw Error('Expected a message.')
     const text = plainText(value)
@@ -147,6 +171,8 @@ export class Server extends EventEmitter {
       run.root = launch.options.cwd
       await checkPort(settings.port, settings.lan)
       const xrcon = launch.console === 'xrcon' ? await freePort() : 0
+      const remote = typeof launch.console === 'object' ? launch.console : undefined
+      if (remote) checkRconPassword(remote.password)
       if (this.driver(run).chat.logTo) run.gameLog = await openLog(settings.port, line => this.heardChat(run, line))
       if (this.run !== run) return run.gameLog?.close()
       let args = launch.args
@@ -164,7 +190,9 @@ export class Server extends EventEmitter {
       }) as ChildProcessWithoutNullStreams
       run.child = child
       child.stdin.on('error', () => {}) // The child can exit while quit is in flight.
-      const output = (text: string) => this.heard(run, text)
+      // The game has no reason to print the console's password. If it ever does, nobody sees it.
+      const clean = (text: string) => (remote ? text.replaceAll(remote.password, '•••') : text)
+      const output = (text: string) => this.heard(run, clean(text))
       if (xrcon) {
         // The log has every line; anything on the pipes would repeat it. They are still drained, so they never fill.
         child.stdout.resume()
@@ -173,8 +201,16 @@ export class Server extends EventEmitter {
         run.link = xrconLink(xrcon, message => this.log(message, 'error'))
       } else {
         readLines(child, output)
-        run.link = stdioLink(child)
+        run.link = remote
+          ? rconLink({
+              port: settings.port,
+              password: remote.password,
+              line: text => this.read(run, stripVTControlCharacters(clean(text))),
+              report: message => this.log(message, 'error')
+            })
+          : stdioLink(child)
       }
+      if (this.driver(run).chat.silent) run.link = this.withChat(run.link)
       child.once('error', e => {
         run.failure = e.message
       })
@@ -207,13 +243,20 @@ export class Server extends EventEmitter {
     }
   }
 
-  /** One line of the game server's console output. */
+  /** One line the game server printed. */
   heard(run: Run, text: string): void {
     text = stripVTControlCharacters(text).replace(/^\[\d\d:\d\d:\d\d\] /, '')
+    text = this.driver(run).plainLine?.(text) ?? text
+    if (!run.link?.own?.(text)) this.read(run, text)
+  }
+
+  /** One line of the console, printed or a command's answer, without the terminal's colours or its time. */
+  private read(run: Run, text: string): void {
     const driver = this.driver(run)
     if (driver.heard(run, text) === true) return
     if (!driver.chat.logTo) this.heardChat(run, text)
-    if (text.trim()) this.log(hideCodes(text), 'output')
+    const shown = driver.shownLine?.(text) ?? text
+    if (shown.trim()) this.log(hideCodes(shown), 'output')
   }
 
   fail(message: string): void {
@@ -327,9 +370,12 @@ export class Server extends EventEmitter {
     clearInterval(run.timer)
     this.update('Stopping')
     run.link?.close('quit')
-    run.fallback = setTimeout(() => {
-      run.child?.kill('SIGKILL')
-    }, 2000)
+    run.fallback = setTimeout(
+      () => {
+        run.child?.kill('SIGKILL')
+      },
+      this.driver(run).stopLimit ?? STOP_LIMIT
+    )
     return run.closed
   }
 }

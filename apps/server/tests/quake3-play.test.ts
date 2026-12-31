@@ -296,11 +296,34 @@ test("a server's play/ lists its packs and sends them, once for as long as a pac
   }
 })
 
+test("a server's play/ sends the rest of a pack whose download broke off", async () => {
+  const { base, close, where } = await serve(() => SERVER)
+  try {
+    const [demo] = (await playFiles(where))?.packs ?? []
+    assert.ok(demo)
+    const from = (search: string) => fetch(`${base}files/pak0.pk3?${search}`)
+    const rest = await from(`v=${demo.tag}&at=4`)
+    assert.equal(rest.status, 200)
+    assert.equal(rest.headers.get('content-length'), '4')
+    assert.equal(rest.headers.get('content-type'), 'application/octet-stream')
+    assert.equal(rest.headers.get('cache-control'), 'no-store', 'the browser would take it for the pack')
+    assert.equal(rest.headers.get('etag'), null)
+    assert.equal(await rest.text(), 'demo')
+    assert.equal(await (await from(`v=${demo.tag}&at=0`)).text(), 'the demo')
+    // Past its end, no place at all, or of a pack that has changed since: the parts wouldn't fit together.
+    for (const search of [`v=${demo.tag}&at=8`, `v=${demo.tag}&at=-1`, `v=${demo.tag}&at=`, 'v=older&at=4', 'at=4'])
+      assert.equal((await from(search)).status, 404, search)
+  } finally {
+    close()
+  }
+})
+
 test("a server's play/ serves the page's own files, and nothing else from its folder", async () => {
   const page = temp('page')
   write(path.join(page, 'index.html'), '<!doctype html>')
   write(path.join(page, 'ioquake3.wasm'), 'wasm')
   write(path.join(page, 'art', 'q3ffa.webp'), 'picture')
+  write(path.join(page, 'cabin.woff2'), 'letters')
   write(path.join(page, 'play.js.map'), 'map')
   const { base, close } = await serve(() => SERVER, page)
   try {
@@ -315,6 +338,8 @@ test("a server's play/ serves the page's own files, and nothing else from its fo
     assert.equal(wasm.headers.get('content-type'), 'application/wasm')
     assert.equal(wasm.headers.get('cache-control'), 'no-cache', 'a new image brings a new engine')
     assert.equal(await (await fetch(base + 'art/q3ffa.webp')).text(), 'picture')
+    const letters = await fetch(base + 'cabin.woff2')
+    assert.equal(letters.headers.get('content-type'), 'font/woff2')
     for (const name of ['play.js.map', 'art/', 'art', '..%2Fsecret', 'missing.js'])
       assert.equal((await fetch(base + name)).status, 404, name)
     assert.equal((await fetch(base + 'files.json')).status, 200, 'the packs are still there')

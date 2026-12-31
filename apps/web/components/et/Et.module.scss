@@ -1,0 +1,23 @@
+// The Enemy Territory page around the game: what it has beside the page every such game stands in
+// (../shared/Page.module.scss). The HUD and the game's own menus have stylesheets of their own, in brass, and stand
+// outside of that page.
+.game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  outline: none;
+}
+
+// The pills over the game, which has the mouse.
+.pills {
+  pointer-events: none;
+}

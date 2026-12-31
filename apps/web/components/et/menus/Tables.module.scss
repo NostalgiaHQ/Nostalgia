@@ -1,0 +1,195 @@
+@use "parts" as *;
+
+h2.head {
+  @include sides;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px 8px;
+  border-block-end: 1.5px solid currentcolor;
+  line-height: 1.1;
+
+  @include room("low") {
+    padding-block-end: 5px;
+  }
+
+  > b {
+    font-size: var(--t4);
+  }
+
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: 6px;
+    color: var(--soft);
+  }
+}
+
+.sum {
+  position: relative;
+  margin-inline: auto calc(var(--after) * 54px - 4px);
+  color: var(--ink);
+  @include figures(var(--t4));
+  line-height: 1;
+
+  > small {
+    position: absolute;
+    inset-inline-start: calc(100% + 5px);
+    inset-block-end: 2px;
+    color: var(--soft);
+    font: 500 var(--t2) / 1 var(--type);
+  }
+}
+
+table.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th {
+    block-size: 26px;
+    padding: 0 6px;
+    color: var(--soft);
+    font-weight: 500;
+    text-align: start;
+
+    @include room("low") {
+      block-size: 20px;
+    }
+  }
+
+  td {
+    block-size: var(--tall, 29px);
+    padding: 0 6px;
+    border-block-start: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+    font-size: var(--letters, 17px);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  // Lines of a full side.
+  &[data-crowded] {
+    --tall: 25px;
+    --letters: 15px;
+
+    @include room("low") {
+      --tall: 22px;
+    }
+  }
+
+  // A table with other columns says so with --number and --sign.
+  :is(th, td)[data-is="number"] {
+    inline-size: var(--number, 54px);
+    text-align: end;
+  }
+
+  td[data-is="number"] {
+    @include figures(var(--t2));
+
+    color: var(--soft);
+
+    &[data-main] {
+      color: inherit;
+      font-size: inherit;
+    }
+  }
+
+  :is(th, td)[data-is="sign"] {
+    inline-size: var(--sign, 28px);
+    padding: 0 0 0 7px;
+  }
+
+  tr[data-you] {
+    td {
+      background: color-mix(in srgb, var(--accent) 19%, transparent);
+    }
+
+    .cell {
+      font-weight: 600;
+    }
+  }
+
+  tr[data-away] {
+    color: color-mix(in srgb, var(--soft) 80%, transparent);
+  }
+}
+
+// A name, what somebody is doing, and their medals at the end of the cell.
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-inline-size: 0;
+}
+
+.name {
+  @include ellipsis;
+
+  padding-block: 3px;
+}
+
+.facts {
+  dt {
+    color: var(--soft);
+    line-height: 1.2;
+  }
+
+  dd {
+    @include figures(var(--t4));
+
+    line-height: 1.1;
+  }
+}
+
+/* Somebody's numbers in one row, under a line. */
+.numbers {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  margin-block-start: 16px;
+  padding: 12px 10px 0;
+  border-block-start: 1px solid var(--hair);
+
+  @include room("middle") {
+    gap: 26px;
+  }
+
+  .facts {
+    display: flex;
+    gap: 26px;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--t3);
+    font-weight: 600;
+  }
+
+  ul {
+    display: flex;
+    gap: 24px;
+    margin-inline-start: auto;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    svg {
+      color: var(--soft);
+    }
+  }
+
+  small {
+    display: block;
+    color: var(--soft);
+    font-size: var(--t2);
+  }
+}

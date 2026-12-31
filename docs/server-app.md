@@ -1,7 +1,8 @@
 # Nostalgia Server app
 
-Nostalgia Game Server as a desktop app for Windows, macOS and Linux: real Counter-Strike 1.6, Quake III Arena and
-Half-Life servers on the computer it's installed on, up to 8 at once, with the same controls as the Docker image's control page.
+Nostalgia Game Server as a desktop app for Windows, macOS and Linux: real Counter-Strike 1.6, Quake III Arena,
+Half-Life, Day of Defeat and Enemy Territory servers on the computer it's installed on, up to 8 at once, with the same
+controls as the Docker image's control page.
 Close its window and it keeps hosting from the menu bar or the system tray. It's free and needs no account.
 
 <p align="center">
@@ -45,25 +46,32 @@ the first time:
 ## Add servers
 
 The strip on the left has your servers, by game, each with a lamp that shows whether it's online. **Add server** makes
-another: pick a Counter-Strike, Quake or Half-Life game mode, and its name, port and players. Each server has its own settings,
+another: pick a game mode of any of the five games, and its name, port and players. Each server has its own settings,
 admins and engine; servers of one game share its files, and Half-Life's come with Counter-Strike's.
 
 For the first Quake III Arena server, choose **Download the demo**: id Software's free demo, with four maps, about
 47 MB. If you own the game, add it under **App settings › Game files › Get the full game** with the `pak0.pk3` from your
 copy's `baseq3` folder. The app then adds id's free 1.32 patch.
 
+For the first Enemy Territory server, choose **Download the game** and accept its licence. The whole game is free: about
+276 MB, straight from Splash Damage, who made it. If you already have it, choose the folder that holds its `etmain`
+folder instead.
+
 **General** has **Duplicate** and **Delete** for the server you're on. Servers don't start by themselves when you open
 the app.
 
 ## Host
 
-The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock opens its
-sections: **Players**, **Chat** (read the game's chat and answer as the server), **Console**, **Maps** (the rotation),
-**Rules**, **Bots**, **Plugins** (a switch for each plugin and game mode), **Admins** and **General**. Quake servers have
-no plugins to set. **Change mode** switches to another mode of the same game. The [features](FEATURES.md) cover
-what each one does.
+The window shows the picked server over its game mode's picture: the map, players, uptime and the next map. The dock
+opens its sections: **Players**, **Chat** (read the game's chat and answer as the server), **Console**, **Maps** (the
+rotation), **Rules**, **Bots**, **Plugins** (a switch for each plugin and game mode), **Admins** and **General**. Quake
+and Enemy Territory servers have no plugins to set, and Enemy Territory has **Bans** in place of **Admins**: nobody runs
+a server from inside that game, so you kick, ban and move its players here. **Change mode** switches to another mode of
+the same game. The [features](FEATURES.md) cover what each one does.
 
-- The map changes live for everyone; the startup map, players, network and port change while the server is stopped.
+- The map changes live for everyone. An Enemy Territory server lets the match under way finish before it goes on to the
+  next map of its rotation, unless nobody is playing.
+- The startup map, players, network and port change while the server is stopped.
 - Game rules and bots apply without a restart. Plugins and game modes apply at the next start.
 - To make yourself the owner, open **Admins**, choose **Owner** and **Create invite code**, then type
   `/admin` and the code in the game's chat within 10 minutes. Admins open their menu with <kbd>~</kbd> or <kbd>F2</kbd>.
@@ -76,8 +84,13 @@ what each one does.
 - **Local network (LAN)**: players on your network, at this computer's local address. Use it on a network you trust.
 - **Internet, listed publicly**: anyone. While it's online the server is on
   [Nostalgia's server list](https://nostalgia-games-server.download/servers/) and in Xash3D's internet server list, once the site can
-  reach it. Forward each server's UDP port (27015 for the first, 27960 for the first Quake one) and **TCP and UDP
+  reach it. Forward each server's UDP port (27015 for the first, 27960 for the first Quake or Enemy Territory one) and **TCP and UDP
   27023**, which they share, to this computer and allow them through the computer's firewall. The line under the address says whether it's listed, or what to fix.
+
+An Enemy Territory server is on neither list, so **Internet** opens it to anyone who has its address, and its own UDP
+port is the only one to forward. Its players need [ET: Legacy](https://www.etlegacy.com/), which is free too, with a
+copy of the server's `legacy_nostalgia.pk3` in its `legacy` folder: the server doesn't send that file. It is in the
+server's engine folder, under `home/legacy`. They then type `connect <address>:27960` in the game's console.
 
 Players on the site press **Play** on your server to play it in their browser or in
 [Nostalgia's game client](client-app.md). With another [Xash3D FWGS client](https://github.com/FWGS/cs16-client#installation),

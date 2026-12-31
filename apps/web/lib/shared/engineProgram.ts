@@ -20,6 +20,11 @@ export async function fetchProgram<Start>(
     // A bundler leaves an address it can't know alone.
     import(/* webpackIgnore: true */ /* @vite-ignore */ script) as Promise<{ default: Start }>,
     WebAssembly.compileStreaming(code),
-  ]);
+  ]).catch((cause: unknown) => {
+    signal.throwIfAborted();
+    // What the network fails with, in the browser's own words.
+    if (!(cause instanceof TypeError)) throw cause;
+    throw Error("The game's engine didn't load. Check your connection, then play again.", { cause });
+  });
   return { start: module.default, code: compiled };
 }

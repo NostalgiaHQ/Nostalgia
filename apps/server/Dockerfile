@@ -1,14 +1,16 @@
 # syntax=docker/dockerfile:1
-# Nostalgia Server in one container: up to 8 Counter-Strike 1.6 servers (Xash3D FWGS, the CS server module, Metamod-P,
-# AMX Mod X and YaPB), the web page that runs them, on port 8080, and each one's play page that joins it from a
-# browser. Valve's game data is never in the image: the page downloads it from Steam into the /data volume, or you mount
-# a folder holding valve and cstrike at /data/game. Every server reads the same game data.
+# Nostalgia Server in one container: up to 8 servers of Counter-Strike 1.6, Half-Life and Day of Defeat (Xash3D FWGS,
+# Metamod-P and AMX Mod X), Quake III Arena (ioquake3) and Enemy Territory (ET: Legacy), the web page that runs them, on
+# port 8080, and the play pages that join them from a browser. The games' own files are never in the image: the page
+# downloads them into the /data volume, or you mount yours there, such as a folder holding valve and cstrike at
+# /data/game. Every server of a game reads the same files.
 # Build from the repository root (Linux x64 only, the engine's and SteamCMD's platform):
 #   docker build --platform linux/amd64 -f apps/server/Dockerfile -t nostalgia-game-server .
 #   docker run -d -p 8080:8080 -p 27015-27022:27015-27022/udp -p 27023:27023/tcp -p 27023:27023/udp -v nostalgia-game-server:/data nostalgia-game-server
-# CI has already fetched the engine and the map pack and built AMX Mod X when it builds the image, so it passes those
-# folders in place of the engine, maps and amxx stages (--build-context engine=<folder> --build-context maps=<folder>
-# --build-context amxx=<folder>) and the build itself asks GitHub for nothing.
+# CI has already fetched Xash3D's engine and the map pack and built AMX Mod X when it builds the image, so it passes
+# those folders in place of the engine, maps and amxx stages (--build-context engine=<folder> --build-context
+# maps=<folder> --build-context amxx=<folder>). The build still downloads ioquake3 and ET: Legacy from our forks'
+# releases on GitHub, and DepotDownloader from its own.
 
 # AMX Mod X, Metamod-P and the bundled plugins, built as CI builds them: on the oldest supported Ubuntu, so the
 # libraries ask for no newer C library than most systems have.
@@ -47,6 +49,18 @@ RUN node scripts/install-quake3-engine.ts /quake3-engine
 
 FROM scratch AS quake3-engine
 COPY --from=quake3-engine-download /quake3-engine /
+
+# The build of ET: Legacy src/games/et/engine-pin.ts pins, stamped for the volume.
+FROM node:24-bookworm-slim AS et-engine-download
+WORKDIR /repo/apps/server
+COPY packages/protocol/src/releases.ts packages/protocol/src/website.ts /repo/packages/protocol/src/
+COPY apps/server/package.json ./
+COPY apps/server/scripts scripts
+COPY apps/server/src src
+RUN node scripts/install-et-engine.ts /et-engine
+
+FROM scratch AS et-engine
+COPY --from=et-engine-download /et-engine /
 
 # Nostalgia's map pack: the release scripts/fetch-maps.ts pins, checked by its SHA-256.
 FROM node:24-bookworm-slim AS maps-download
@@ -96,10 +110,12 @@ COPY tools/map-pictures/package.json tools/map-pictures/
 RUN npm ci --workspace @nostalgia/play --ignore-scripts --no-audit --no-fund
 COPY apps/web/app/globals.scss apps/web/app/
 COPY apps/web/components/Icons.tsx apps/web/components/
+COPY apps/web/components/et apps/web/components/et
 COPY apps/web/components/game apps/web/components/game
 COPY apps/web/components/join apps/web/components/join
 COPY apps/web/components/quake3 apps/web/components/quake3
 COPY apps/web/components/shared apps/web/components/shared
+COPY apps/web/lib/et apps/web/lib/et
 COPY apps/web/lib/game apps/web/lib/game
 COPY apps/web/lib/quake3 apps/web/lib/quake3
 COPY apps/web/lib/shared apps/web/lib/shared
@@ -147,6 +163,7 @@ COPY --from=depotdownloader /opt/depotdownloader /opt/depotdownloader
 COPY --from=amxx / /opt/nostalgia-game-server/amxx-linux-x64
 COPY --from=engine / /opt/nostalgia-game-server/engine-v1
 COPY --from=quake3-engine / /opt/nostalgia-game-server/quake3-engine-v1
+COPY --from=et-engine / /opt/nostalgia-game-server/et-engine-v1
 COPY --from=maps / /opt/nostalgia-game-server/map-pack
 COPY --from=runtime-deps /repo/apps/server/node_modules /opt/nostalgia-game-server/node_modules
 COPY --from=app /repo/apps/server/dist-web /opt/nostalgia-game-server
@@ -164,6 +181,7 @@ ENV NOSTALGIA_VERSION=$VERSION \
     NOSTALGIA_DATA=/data \
     NOSTALGIA_ENGINE=/opt/nostalgia-game-server/engine-v1 \
     NOSTALGIA_QUAKE3_SEED=/opt/nostalgia-game-server/quake3-engine-v1 \
+    NOSTALGIA_ET_SEED=/opt/nostalgia-game-server/et-engine-v1 \
     NOSTALGIA_AMXX=/opt/nostalgia-game-server/amxx-linux-x64 \
     NOSTALGIA_MAP_PACK=/opt/nostalgia-game-server/map-pack \
     NOSTALGIA_STEAMCMD=/opt/steamcmd/steamcmd.sh \

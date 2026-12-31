@@ -17,6 +17,11 @@ export type GameChat<S extends CommonSettings = CommonSettings, N = unknown> = {
    * whose console doesn't say for certain who wrote a line: `heard` then gets the log's lines, not the console's.
    */
   logTo?(port: number): string
+  /**
+   * The server prints nothing when its console says something to everyone. The chat then shows what each `say` line sent
+   * to it says, from the host or the game's own code (main/server.ts), and `heard` is not to report it.
+   */
+  silent?: true
   /** What a line says of the chat, if anything. Bots' messages are left out. */
   heard(run: GameRun<S, N>, line: string): ChatNews | undefined
   /** The console line that says this text to everyone on the server. It is one command, whatever the text holds. */

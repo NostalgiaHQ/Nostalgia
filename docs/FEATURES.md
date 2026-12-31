@@ -10,6 +10,7 @@ Everything Nostalgia does, in more detail. The [README](../README.md#features) p
 - [Quake III Arena](#quake-iii-arena)
 - [Half-Life Deathmatch](#half-life-deathmatch)
 - [Day of Defeat](#day-of-defeat)
+- [Wolfenstein: Enemy Territory](#wolfenstein-enemy-territory)
 - [Plugins](#plugins)
 - [Bots and game rules](#bots-and-game-rules)
 - [Maps](#maps)
@@ -146,6 +147,28 @@ library built from [ReGameDLL_DOD](https://github.com/whamemer/ReGameDLL_DOD).
   side may have.
 - **Admins and vote kick** on every server, with a welcome message, a high ping kicker and Ultimate Sounds to switch on.
 
+## Wolfenstein: Enemy Territory
+
+Docker and the desktop app run Enemy Territory servers beside the others, on
+[our build](https://github.com/NostalgiaHQ/Nostalgia-etlegacy) of [ET: Legacy](https://github.com/etlegacy/etlegacy).
+
+- **Objective** is the game itself: one team attacks and the other holds, until the map's last objective is done or the time
+  is up, on the six maps the game comes with.
+- **The whole game, free**, with one button: about 276 MB, straight from Splash Damage, once you accept its licence.
+- **Bots that make room**: our own, built into the game library, with five skills. You set how many players the server fills to.
+- **Rules**: the time limit (each map has its own unless you set one), the warm-up, friendly fire, even teams, players'
+  votes, and how many rocket launchers, mortars, machine guns and flamethrowers a team may carry.
+- **A rotation that waits for the match**: the map changes when the match under way is over. It goes by the clock only when nobody is playing.
+- **Kick, ban and move** from the control page. The game has no admins inside it, so no one else can.
+- **In the browser**, with our own HUD: a round map, the match's clock with your side's next reinforcements, your
+  fireteam with their faces and health, and a mark on whoever calls for a medic or ammunition.
+- **Joining in four steps**: the side, the class, the weapon and the starting place, picked with the mouse or a digit each.
+- **Every key in one list**, before the game and in the Esc menu, by the names your keyboard has for them.
+- **The rest of the game in our own menus**: the large map with the objectives, the scores, the voice calls, fireteams,
+  votes, and the match's end with everyone's awards, weapons and skills.
+- **Players elsewhere join its address with [ET: Legacy](https://www.etlegacy.com/)**, as the
+  [server app's guide](server-app.md#who-can-join) says. These servers aren't on Nostalgia's server list.
+
 ## Plugins
 
 | Plugin | Default | What it does |
@@ -197,6 +220,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
   or spectating. Every action is announced in chat, and no one can act on another
   admin.
 - Quake III Arena servers have the same roles, invite codes and menu; a map vote there is on one map, yes or no.
+- Enemy Territory servers have bans alone: the host kicks, bans and moves players from the control page.
 - No Steam accounts: browser players are known by a secret of their own for each server, kept only as a hash; desktop
   players sign in by name and password.
 

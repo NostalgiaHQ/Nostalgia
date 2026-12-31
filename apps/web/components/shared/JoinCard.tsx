@@ -1,10 +1,11 @@
 // The card while the player waits: the engine and the game files on their way, then the map and the server. Between two
 // maps only the last two show.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckIcon } from "../Icons";
 import type { JoinView, Step } from "@/lib/shared/join";
-import { megabytes, type Speed, speedAt, stepState, timeLeft, waited } from "./progress";
+import { megabytes, SILENT_MS, type Speed, speedAt, spoken, stepState, timeLeft, waited } from "./progress";
 import css from "./JoinCard.module.scss";
+import { useLostFocus } from "./useLostFocus";
 
 type Props = { view: JoinView; server: string; map: string; onCancel: () => void };
 
@@ -28,12 +29,28 @@ export function JoinCard({ view, server, map, onCancel }: Props) {
   useEffect(() => {
     if (downloading) setSpeed((last) => speedAt(last, Math.max(0, come), performance.now()));
   }, [downloading, come]);
-  const perSecond = speed?.perSecond ?? 0;
+  // Nothing has come for a while: the last speed says nothing any more.
+  const name = files?.name ?? null;
+  const [silent, setSilent] = useState(false);
+  useEffect(() => {
+    setSilent(false);
+    if (!downloading || name === null) return;
+    const late = setTimeout(() => setSilent(true), SILENT_MS);
+    return () => clearTimeout(late);
+  }, [downloading, name, come]);
+  const perSecond = silent ? 0 : (speed?.perSecond ?? 0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLostFocus(heading);
   const title = played ? "Loading the next map" : downloading ? "Downloading game files" : `Joining ${server}`;
   const done = Math.round(waited(view) * 100);
   return (
     <section className={css.card} aria-label={title}>
-      <h2>{title}</h2>
+      <h2 ref={heading} tabIndex={-1}>
+        {title}
+      </h2>
+      <p className={css.spoken} role="status">
+        {spoken(view, silent)}
+      </p>
       {downloading && (
         <div className={css.count}>
           <b>
@@ -55,8 +72,8 @@ export function JoinCard({ view, server, map, onCancel }: Props) {
       {downloading && (
         <div className={css.speed}>
           <span>
-            {files.name}
-            {perSecond > 0 && ` · ${megabytes(perSecond)} MB a second`}
+            {silent ? "Waiting for the server" : (name ?? "Getting the files ready")}
+            {name !== null && perSecond > 0 && ` · ${megabytes(perSecond)} MB a second`}
           </span>
           <span>{timeLeft(files.total - files.received, perSecond)}</span>
         </div>

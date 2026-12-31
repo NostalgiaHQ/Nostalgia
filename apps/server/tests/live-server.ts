@@ -1,14 +1,18 @@
-// Installs the real engine, CS server module and YaPB from the pinned engine release into a temporary folder, then runs a real
-// server the way Nostalgia Server does: bots fill it, settings saved while it runs reach it, and it stops cleanly. CI runs
-// this on Linux and Windows; it runs on macOS too. A Half-Life Deathmatch server then runs on the same engine, with the
-// library native/build.py made, and a Day of Defeat one with its library. It needs two things:
+// Installs the real engine, CS server module and YaPB from the pinned engine release into a temporary folder, then runs
+// a real server the way Nostalgia Server does: bots fill it, settings saved while it runs reach it, and it stops
+// cleanly. CI runs this on Linux and Windows; it runs on macOS too. A Half-Life Deathmatch server then runs on the same
+// engine, with the library native/build.py made, a Day of Defeat one with its library, and an Enemy Territory one on
+// its own engine. It needs these:
 //   GAME_DATA_DIR or server-data    the folder holding valve/ and cstrike/ (Valve's game data, never committed), with
 //                                   de_dust2 and crossfire
 //   DOD_DATA_DIR or that folder     the one holding valve/ and dod/, with dod_anzio and dod_glider. Only CI must have
 //                                   it: elsewhere, Day of Defeat's checks are skipped without it, and say so
+//   ET_DATA_DIR                     the folder holding etmain/ with Enemy Territory's packs. Without it that game's
+//                                   checks are skipped, in CI too, and say so
 //   network access                  to GitHub, for the engine downloads and YaPB's navigation graph
-// Set NOSTALGIA_ENGINE to an installed engine folder to copy it instead of downloading, and LIVE_CONSOLE=xrcon to reach
-// the console the Windows way (XRCON and the engine log) on another system.
+// Set NOSTALGIA_ENGINE to an installed engine folder to copy it instead of downloading, NOSTALGIA_ET_SEED to one of
+// Enemy Territory's, and LIVE_CONSOLE=xrcon to reach the console the Windows way (XRCON and the engine log) on another
+// system.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -22,20 +26,26 @@ import { validate } from './cs16.ts'
 import type { ConsoleKind } from '../src/main/console.ts'
 import { plan } from '../src/games/cs16/launch.ts'
 import { names } from '../src/games/bots.ts'
-import { type Mod, query, queryPlayers } from '../src/games/goldsrc/query.ts'
+import { query, queryPlayers } from '../src/games/goldsrc/query.ts'
 import * as dod from '../src/games/dod/config.ts'
 import { hasGameData as hasDod } from '../src/games/dod/game-folder.ts'
 import { plan as planDod } from '../src/games/dod/launch.ts'
 import { library as dodLibrary } from '../src/games/dod/library.ts'
+import * as et from '../src/games/et/config.ts'
+import { install as installEt, installed as etInstalled } from '../src/games/et/engine.ts'
+import { hasGameData as hasEt } from '../src/games/et/game-folder.ts'
+import { plan as planEt } from '../src/games/et/launch.ts'
 import * as hldm from '../src/games/hldm/config.ts'
 import { plan as planHldm } from '../src/games/hldm/launch.ts'
 import { BUNDLE_FOLDER, libraryName } from '../src/games/hldm/library.ts'
+import { query as queryStatus } from '../src/games/idtech3/query.ts'
 import { botsInstalled, install, installBots, installed } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
 
 const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const GAME = path.resolve(process.env.GAME_DATA_DIR ?? path.join(SERVER_APP, 'server-data'))
 const DOD = path.resolve(process.env.DOD_DATA_DIR ?? GAME)
+const ET = process.env.ET_DATA_DIR ? path.resolve(process.env.ET_DATA_DIR) : ''
 const PORT = Number(process.env.LIVE_PORT ?? 27061)
 // Where AMX Mod X is built (Apple Silicon, Linux x64, Windows x64), Nostalgia Server always runs it, so YaPB loads through
 // Metamod there. Elsewhere it loads with -dll.
@@ -55,8 +65,11 @@ async function until<T>(
   throw Error(`Timed out after ${seconds} s waiting for ${what}.`)
 }
 
-/** Stops `server`, and checks that its engine quit by itself: Stop kills it after 2 s, and reports Offline either way. */
-async function stop(server: Server, mod: Mod): Promise<void> {
+/**
+ * Stops `server`, and checks that its engine quit by itself: Stop kills it after a few seconds, and reports Offline either
+ * way. `ask` is the game's status query, which nothing answers afterwards.
+ */
+async function stop(server: Server, ask: () => Promise<unknown>): Promise<void> {
   const engine = server.run?.child
   assert.ok(engine, 'the server runs the engine')
   await Promise.race([
@@ -67,7 +80,7 @@ async function stop(server: Server, mod: Mod): Promise<void> {
   ])
   assert.equal(engine.signalCode, null, 'the engine quit when told to, without being killed')
   assert.equal(server.state.status, 'Offline')
-  assert.equal(await query(PORT, mod), undefined)
+  assert.equal(await ask(), undefined)
 }
 
 /** The host's message goes out as one line, whatever it holds, and comes back over the engine's log. */
@@ -148,7 +161,7 @@ async function checkHalfLife(root: string): Promise<void> {
       20,
       async () => (await query(PORT, 'valve'))?.name === 'Nostalgia Half-Life Renamed'
     )
-    await stop(server, 'valve')
+    await stop(server, () => query(PORT, 'valve'))
     console.log('Live Half-Life checks passed.')
   } finally {
     await kill(server)
@@ -221,8 +234,52 @@ async function checkDayOfDefeat(root: string): Promise<void> {
       server.configure({ ...settings, bots: { ...settings.bots, enabled: false } })
       await until("Day of Defeat's bots to leave", 30, async () => (await bots()) === 0)
     }
-    await stop(server, 'dod')
+    await stop(server, () => query(PORT, 'dod'))
     console.log('Live Day of Defeat checks passed.')
+  } finally {
+    await kill(server)
+  }
+}
+
+/**
+ * An Enemy Territory server on its own engine, installed into `root`: it starts, its bots join, a save reaches it through
+ * its remote console, it changes its map, and it stops.
+ */
+async function checkEnemyTerritory(root: string, log: (message: string, level?: string) => void): Promise<void> {
+  if (!hasEt(ET))
+    return console.log(`Skipped Enemy Territory: ${ET || 'ET_DATA_DIR, which is not set,'} lacks its files.`)
+  if (process.env.NOSTALGIA_ET_SEED) fs.cpSync(process.env.NOSTALGIA_ET_SEED, root, { recursive: true })
+  else await installEt(root, log)
+  assert.ok(etInstalled(root), "Enemy Territory's engine is installed")
+  const server = new Server(settings => planEt(settings, root))
+  server.on('log', ({ level, message }) => console.log(`[enemy territory ${level}] ${message}`))
+  try {
+    const settings = et.validate({
+      ...et.defaults(),
+      name: 'Nostalgia Enemy Territory Live',
+      folder: ET,
+      port: PORT,
+      map: 'oasis',
+      bots: { enabled: true, fill: 4, skill: 2, playWhenEmpty: true }
+    })
+    await server.start(settings)
+    const on = (map: string) =>
+      until(`the Enemy Territory server on ${map}`, 120, async () => {
+        const found = server.state.status === 'Online' && (await queryStatus(PORT))
+        return found && found.map === map && found
+      })
+    const bots = async () => (await queryStatus(PORT))?.bots
+    assert.equal((await on('oasis')).slots, settings.slots)
+    await until("four of Enemy Territory's bots", 60, async () => (await bots()) === 4)
+    const renamed = { ...settings, name: 'Nostalgia Enemy Territory Renamed', bots: { ...settings.bots, fill: 2 } }
+    server.configure(renamed)
+    await until('its new name', 20, async () => (await queryStatus(PORT))?.name === renamed.name)
+    await until("two of Enemy Territory's bots", 30, async () => (await bots()) === 2)
+    server.changeMap('goldrush')
+    await on('goldrush')
+    await until("Enemy Territory's bots on the next map", 60, async () => (await bots()) === 2)
+    await stop(server, () => queryStatus(PORT))
+    console.log('Live Enemy Territory checks passed.')
   } finally {
     await kill(server)
   }
@@ -285,10 +342,11 @@ async function main(): Promise<void> {
       server.logs.some(entry => entry.level === 'output'),
       'the console shows the server output'
     )
-    await stop(server, 'cstrike')
+    await stop(server, () => query(PORT, 'cstrike'))
     console.log('Live server checks passed.')
     await checkHalfLife(root)
     await checkDayOfDefeat(root)
+    await checkEnemyTerritory(path.join(temp, 'et-engine-v1'), log)
   } finally {
     await kill(server)
     fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })

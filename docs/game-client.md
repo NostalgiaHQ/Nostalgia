@@ -37,6 +37,10 @@ a browser, without the site. **Play** in the image's page header opens it while 
 - **Map pictures:** the build copies the stock maps' pictures from `apps/site/public/maps` into the page's `maps/`
   folder (`scripts/pictures.ts`, every file the manifest lists, or the build fails), and the page passes that folder to
   the game screen as `pictures`. They ship in the image, so the loading screen needs no internet.
+- **Quake III Arena and Enemy Territory** have pages of their own (`src/quake3`, `src/et`), each built into a folder beside
+  Counter-Strike's: `play.js` and `play.css`, the browser build of its engine with the licence, and the picture of each mode
+  (`scripts/quake3.ts`, `scripts/et.ts`). `scripts/webEngine.ts` takes that engine from the release the server pins and checks
+  that it has all the page calls, or is called by. The game's own files come from the server (`files.json`, `files/<pack>`).
 
 ### The loading screen (`components/game/LoadingView.tsx`, `lib/game/loadingArt.ts`)
 
@@ -754,6 +758,134 @@ match state.
   - **A player who is dropped while loading** never hears why, so the server waits until a second after they are in.
 - **Without a server:** `/dev/arena?moment=…` in development shows each moment of a match, `?mode=duel` those of a duel,
   `?mode=team` those of a team match and `?mode=flags` those of a Capture the Flag.
+
+### Wolfenstein: Enemy Territory's start and keys
+
+`lib/et`. What it has in common with Quake III Arena's page is in `lib/shared` and `components/shared`: the packs and their
+place on the device, the packets and commands an id Tech 3 engine asks for each frame, the kept setup, the settings' rows
+and the card shown while joining.
+
+- **The engine** (`engine.ts`) is our build of ET: Legacy. It has no `callMain`: the packs go into its file system in
+  `preRun`, and it starts by itself with the program's arguments. Those end at a plus sign and take 96 commands and 1,023
+  letters, so what a player typed goes in as console commands after the start (`commands.ts`). It keeps nothing between two
+  visits, so every setting and key goes in each time.
+- **The download gives the browser its turns** (`lib/shared/turns.ts`, also for Quake III Arena's packs). From a host nearby
+  the pieces come faster than the page checks them. Without a turn between them the page stood still, and React, told of
+  each piece, took it for an endless loop: the game ended with its error 185 before it began.
+- **A download that breaks off goes on** from the byte it reached (`lib/shared/packDownload.ts`, also for Quake III Arena's
+  packs): the page asks for the rest with `at`, waiting longer each time, and gives up after a minute in which nothing came.
+  After 20 seconds without a byte it asks again too. Over a direct connection, as the site's page plays, it can't: the game
+  plays over the same one.
+- **The keyboard and the mouse** are the page's (`input.ts`, `keys.ts`). The page tells the game's own number for a key by
+  its place on the keyboard. The page's menus, chat and admin bar listen as an event comes down, the game as it goes up,
+  so they take their keys first. A key that would open a screen of the game's own is never given to it.
+- **The page's own keys go by their place too** (`PAGE_KEYS`). By what is printed on them, the key that walks forward on a
+  French keyboard would open the fireteam's list. Only the letters in front of an open list's rows go by what is printed.
+  Where the page names a key it asks the browser what is on it (`keyNames.ts`); only Chrome and Edge tell, and elsewhere it
+  has its English name.
+- **All keys are listed** in a window behind "Keys", before the game and in the Esc menu (`keyList.ts`). The list is made
+  from what is bound, and a test fails for a key that it leaves out.
+- **A wounded player's jump key** means giving up, in the game at once. The page holds the key back while they lie there
+  and tells the screen instead (`givingUp`), which asks and then calls `giveUp()`.
+- **A tab that closes** gets no more frames, so the page runs one itself on `pagehide`, in which the engine says goodbye. It
+  does the same as the player leaves by the menu: on a slow computer the next frame may come after the page has gone. In a
+  hidden tab it runs one a second, in silence: a server lets go of a player it hears nothing from for a minute.
+- **For the goodbye to arrive**, a page never closes its connection inside `pagehide` itself. The host drops what came just
+  before a close, and Chrome calls the listeners of `pagehide` in the order they came, also those that capture.
+  `hostConnection().close()` therefore closes in a timer, and what a page leaves open the browser closes. The browser also
+  has to take each packet at once (`outgoingHighWaterMark`), as a page that goes hears nothing of the ones before.
+- **Why a game ended** comes with the engine's state. Only "the server is full" and a short ban come as lines in its console
+  (`connection.ts`). A server that stops says so just before the connection drops, so the engine gets `LAST_WORDS_MS` to read
+  it. For a player the host bans, the game has the same word as for one they kick, so the page's text covers both.
+
+### Enemy Territory's HUD
+
+`components/et/hud` over the match state in `lib/et/hud` (`design/enemy-territory.html`, B Corners in brass): the round map at
+the top left, the match's clock at the top middle, the player with their fireteam at the lower left and the weapon at the lower
+right. It shows all that the game's own HUD shows, and nothing that one doesn't.
+
+- **What moves with every picture** (the round map, the marks in the world, health, stamina and charge) is drawn by `useLive.ts`
+  straight on a canvas or an element. Everything else is a `Source` that stays the same object until something in it changes,
+  so React draws only that part again.
+- **Its size** is the design's at 1440×900, scaled as a whole (`size.ts`): smaller down to about three quarters, larger on a
+  large screen. A low window shows fewer lines of news and chat.
+- **Marks in the world** stay out of the HUD's corners (`clearOf.ts`), and go while the player lies wounded or works on
+  something.
+- **The map's picture** is read from the game's own files on the player's device and toned to brass in the browser
+  (`mapPicture.ts`). A map without one keeps its marks on a plain ground.
+- **A map's own texts** (its name, the objectives) come from the engine as UTF-8, and the game's files are older than that:
+  "Würzburg" loses its ü. `mapTexts.ts` finds such words again in the map's files in the player's packs.
+- **What to do at a place** ("Blow up", "Escort", `known.ts`) comes from the game's marks nearby, from what the side has
+  spotted, and else from whose the place is and which side holds the map. A vehicle without an owner is the attackers': the
+  game's mark names an owner all the same, and on Rail Gun it is the wrong one. The words were read for sense on all six maps.
+- **Names** in the fireteam and in the lines of who died (`killLine.ts`) get smaller letters first, then two lines, and dots
+  only when neither is enough (`fit.ts`).
+- **The line under the crosshair** (`prompt.ts`) calls something work only while its value rises with the right tool in the
+  hand: then a ring takes the crosshair's place. The server also sends a value when nobody works, which is a small bar.
+- **Its keys** (`useHudKeys.ts`) are the original's: T, Y and U to say something to all, the side or the fireteam, with Tab to
+  change that while typing, F1 and F2 for a question, comma and full stop for the round map.
+- **Classes, faces, signs and weapons** (`Faces.tsx`, `Signs.tsx`, `Weapons.tsx`) are our own drawings.
+- **Without a server:** `/dev/et` in development lists every moment of a match and every menu.
+
+### Enemy Territory's menus
+
+`components/et/menus`, with their arithmetic in `lib/et/menus`. Each menu is a component that takes what it shows and what to
+call; a container beside it (`JoinMenu`, `WaitMenu`, `ChartMenu`, `ScoresMenu`, `VoiceMenu`, `TeamMenu`, `EndMenu`) reads the
+HUD and sends the orders.
+
+- **Joining** asks one question at a time: the side, the class, the weapon, the starting place. A digit picks and leads on,
+  Backspace goes back, and the bar at the bottom shows what is chosen and takes one to any of the four. A choice that is
+  locked says why. It shuts when the server has done it, and shows the server's own words when it refuses
+  (`useWish.ts`).
+- **While waiting** for the reinforcements the same choices stand in a small list at the side, each sent as it is picked.
+- **The large map** (G held) moves its signs by shares of the board, so nobody's walk makes the page lay anything out. Names
+  keep clear of signs and of each other, in smaller letters where they must, and a teammate's goes where there is no room
+  (`labels.ts`). The objectives' texts are all open where they fit, else a digit opens one.
+- **The scores** (Tab held) fit two sides of 16. **The end of the match** shows everything on a large window, and three parts in
+  turn on a small one.
+- **The voice menu and the fireteam's** (V, Z) take only their own keys: one walks on with a key that was held before.
+- **A vote** is called from the Esc menu, in a list like the voice menu's (`lib/et/hud/votes.ts`). It offers what the server
+  allows now by its rule `voteFlags`, and never to send somebody away. The maps are those in the player's own packs.
+- **The keys** come to the menu that was opened last (`useMenuKeys.ts`), before the HUD and the game. A menu that covers the
+  game keeps the focus inside (`useFocusInside.ts`).
+- **Sizes** are the design's at 1440×900, scaled as a whole; `size.ts` picks one of three layouts by the window.
+
+### Enemy Territory's letters
+
+`components/et/letters.scss`. The design's fonts are Gill Sans for words and Optima for figures, which are on every Mac and
+hardly anywhere else. Cabin (`packages/theme/fonts`, SIL Open Font License) takes the place of both: 500, 600 and 700, in
+Latin and Latin Extended, 9 to 18 KB each. A browser asks for such a file only when it needs a letter from it, so a Mac asks
+for none.
+
+- **Widths differ**, so whatever fits text to its place measures with the letters that show. The HUD's measuring
+  (`hud/measure.ts`) fetches the font first where it is missing, and measures again when it is there (`letters.ts`).
+- **Figures that change** have a place each (`Digits.tsx`), or a clock would shake: Cabin's 1 is half as wide as its 0, and it
+  has no figures of one width, as Optima has. A screen reader hears the whole number.
+- **The digits in the menus' words** are Optima's, or Cabin's, too: Gill Sans draws its 1 as a bare stroke. The family
+  "ET digits" covers them alone.
+
+### Enemy Territory's page
+
+`components/et/EtScreen.tsx`, over the same `useGameScreen.ts` as Quake III Arena's page: the setup, the wait, the game with
+its HUD and menus (`EtMatch.tsx`) and the Esc menu. What stands around the game is one page for both, in `components/shared`:
+the scene with its card (`GameScene.tsx`, `SetupForm.tsx`, `JoinCard.tsx`), the Esc menu (`EscMenu.tsx`) and their styles
+(`Page.module.scss`). A game gives them its own rows. `apps/play/src/et/main.tsx` puts it on a server's own page.
+
+- **A device without a mouse** hears so first (`hasMouse` in `lib/et/tab.ts`), before the page asks the server for anything: the
+  game's packs are 247 MB, and a phone has no keys to play it with. Then comes what the browser lacks, then the server.
+- **A full server** says so on the card before anything loads: the page looks once more as Play is pressed, and every five
+  seconds while it is full. One may start all the same, and gets in if a place is free by then.
+- **What is open over the game** is one state (`lib/et/layers.ts`): the questions of joining, one of the lists, the large map
+  or the scores. It says which key opens what, and who has the keys and the mouse. The questions of joining and the end of a
+  match take both (`busy` of `useGameScreen.ts`); beside the others one plays on. The Esc menu stands over all of it, and the
+  menus under a `<dialog>` hear no key (`useMenuKeys.ts`).
+- **Joining opens by itself** for a player without a side, with what they joined as the last time picked already. It waits
+  only for the scores, when they were opened from the Esc menu. One who chooses to watch isn't asked again, also not on the
+  next map.
+- **Giving up** as a wounded player is the jump key, as the HUD's line says: a press, or 1.2 seconds of it where lives are
+  counted.
+- **The page's cards and the Esc menu** stand in one element with the class `et-window`, for a site that dresses them in its
+  own colours. The HUD and the game's menus are outside it.
 
 ## Frame rate
 

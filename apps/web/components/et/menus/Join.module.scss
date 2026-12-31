@@ -1,0 +1,216 @@
+@use "parts" as *;
+
+.join {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 24px;
+  padding: 64px var(--edge) var(--edge);
+
+  @include room("middle") {
+    gap: 14px;
+    padding-block-start: 52px;
+  }
+
+  @include room("low") {
+    gap: 10px;
+    padding-block-start: 14px;
+  }
+}
+
+.question {
+  text-align: center;
+
+  h2 {
+    margin-block-end: 8px;
+    font-size: var(--t5);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  p {
+    min-block-size: 1.3em;
+    color: var(--soft);
+    font-size: var(--t3);
+  }
+
+  // What the server said, or what was changed for the player, stands in the place of the help.
+  div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: var(--accent);
+    font-size: var(--t3);
+    line-height: 1.3;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  @include room("low") {
+    text-align: start;
+
+    div {
+      justify-content: start;
+      font-size: var(--t2);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--t4);
+    }
+
+    p {
+      display: none;
+    }
+  }
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  align-content: center;
+  justify-content: center;
+  min-block-size: 0;
+
+  // Whatever doesn't fit scrolls: nothing lies over the title and the button.
+  @include room("middle", "low") {
+    align-content: safe center;
+    justify-content: safe center;
+    overflow: auto;
+    padding: 3px; // for the ring of the focus
+  }
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  @include room("middle", "low") {
+    gap: 18px;
+  }
+}
+
+.trail {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr 1.5fr 1fr; // two weapons have the longest words
+  gap: 10px;
+  min-inline-size: 0;
+
+  button {
+    @include bare-button;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 3px;
+    min-inline-size: 0;
+    min-block-size: 56px;
+    padding: 8px 2px 4px;
+    box-shadow: inset 0 2px 0 var(--ink);
+    line-height: 1.2;
+
+    @include room("low") {
+      min-block-size: 46px;
+      padding-block-start: 6px;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--ink) 9%, transparent);
+    }
+
+    &[data-ahead] {
+      box-shadow: inset 0 2px 0 var(--hair);
+
+      b {
+        color: var(--soft);
+      }
+    }
+
+    &[aria-current] {
+      box-shadow: inset 0 2px 0 var(--accent);
+
+      b {
+        color: var(--accent);
+      }
+    }
+  }
+
+  small {
+    color: var(--soft);
+    font-size: var(--t2);
+  }
+
+  b {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-block-size: 22px; // as high as the tallest sign, so that the four headings stand level
+    font-size: var(--t3);
+
+    @include room("middle", "low") {
+      gap: 7px;
+      font-size: var(--t2);
+    }
+  }
+
+  span {
+    @include ellipsis;
+  }
+}
+
+p.next {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 96px;
+  line-height: 1;
+  white-space: nowrap;
+
+  > span {
+    color: var(--soft);
+  }
+
+  b {
+    @include figures(var(--t5));
+
+    line-height: 0.9;
+  }
+}
+
+.close {
+  @include bare-button;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 56px;
+  padding: 0 18px;
+  border-radius: 4px;
+  background: rgb(var(--deep) / 52%);
+  font-size: var(--t3);
+  font-weight: 600;
+
+  &:hover {
+    background: color-mix(in srgb, var(--ink) 13%, rgb(var(--deep) / 62%));
+  }
+
+  @include room("middle", "low") {
+    min-block-size: 50px;
+  }
+
+  > kbd {
+    color: var(--soft);
+  }
+}
+
+button.go {
+  min-inline-size: 260px;
+
+  @include room("middle", "low") {
+    min-inline-size: 220px;
+    min-block-size: 50px;
+  }
+}

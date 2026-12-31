@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { actionNote, adminCount, canAct, menuBack, playerMenu, timeLeft, viaText } from '../src/renderer/admins-view.ts'
+import {
+  actionNote,
+  adminCount,
+  canAct,
+  goesToo,
+  menuBack,
+  noBans,
+  playerMenu,
+  sectionNames,
+  standing,
+  timeLeft,
+  viaText
+} from '../src/renderer/admins-view.ts'
+import { showSections } from '../src/renderer/nav.ts'
 import { cs16 } from '../src/games/cs16/game.ts'
+import { dod } from '../src/games/dod/game.ts'
+import { et } from '../src/games/et/game.ts'
 import { hldm } from '../src/games/hldm/game.ts'
+import { quake3 } from '../src/games/quake3/game.ts'
 import type { Player } from '../src/shared/types.ts'
 
 const teams = cs16.teams()
@@ -52,6 +68,58 @@ test("Half-Life's players move between their mode's teams, and only to watch whe
   assert.equal(actionNote(move, 'Viper', hldm.teams('hltdm')), 'Moved Viper to the soldiers.')
 })
 
+test('a game without admins has no roles to give, and its Admins section is called Bans', () => {
+  const items = playerMenu(viper, 'root', et.teams(), !et.bansOnly).items.map(item => item.label)
+  assert.deepEqual(items, ['Move to…', 'Kick', 'Ban…'])
+  assert.deepEqual(
+    playerMenu(viper, 'team', et.teams()).items.map(item => item.label),
+    ['Axis', 'Allies', 'Spectators']
+  )
+  assert.deepEqual(sectionNames(et), { admins: 'Bans' })
+  assert.deepEqual(sectionNames({}), {})
+  assert.doesNotMatch(noBans(et), /admin/i)
+  assert.match(noBans({}), /Admins ban from the game/)
+  assert.equal(goesToo(et), 'Its settings, maps and bans go with it.')
+  assert.equal(goesToo(quake3), 'Its settings, maps and admins go with it.')
+  assert.equal(goesToo(cs16), 'Its settings, maps, plugins and admins go with it.')
+})
+
+test('a player has their role in a column of its own, and a game without roles marks its bots by their names', () => {
+  const bot = { ...viper, bot: true }
+  assert.deepEqual(standing({ ...viper, role: 'admin' }, {}), { mark: '', role: 'Admin' })
+  assert.deepEqual(standing(viper, {}), { mark: '', role: '' })
+  assert.deepEqual(standing(bot, {}), { mark: '', role: 'Bot' })
+  assert.deepEqual(standing(bot, et), { mark: 'Bot', role: null })
+  assert.deepEqual(standing(viper, et), { mark: '', role: null })
+})
+
+// The game's section has the bans alone, so its panel is called Bans as its tab is, for whoever hears the page.
+test('a panel is called what its tab is, by the game of the server shown', t => {
+  const made = new Map<string, { name: string | null; hidden: boolean; textContent: string }>()
+  const at = (selector: string) => {
+    const node = made.get(selector) ?? {
+      name: null,
+      hidden: false,
+      textContent: '',
+      setAttribute(attribute: string, value: string) {
+        if (attribute === 'aria-label') this.name = value
+      }
+    }
+    made.set(selector, node)
+    return node
+  }
+  const globals = globalThis as unknown as Record<string, unknown>
+  const saved = globals.document
+  globals.document = { querySelector: at, querySelectorAll: () => [] }
+  t.after(() => {
+    globals.document = saved
+  })
+  showSections(et.sections, sectionNames(et))
+  assert.deepEqual([at('#admins').name, at('#roster').name], ['Bans', 'Players'])
+  showSections(quake3.sections, sectionNames({}))
+  assert.equal(at('#admins').name, 'Admins')
+})
+
 test('Esc goes back up a level, and closes the menu from the top', () => {
   assert.equal(menuBack('ban'), 'root')
   assert.equal(menuBack('role'), 'root')
@@ -72,6 +140,13 @@ test('what the host is told after an action, and how long bans and invites have 
     actionNote({ kind: 'team', userid: 5, team: 'CT' }, 'Viper', teams),
     'Moved Viper to the counter-terrorists.'
   )
+  for (const game of [et, dod]) {
+    const moved = (team: 'Axis' | 'Allies' | 'SPEC') =>
+      actionNote({ kind: 'team', userid: 5, team }, 'Viper', game.teams())
+    assert.equal(moved('Axis'), 'Moved Viper to the Axis.', game.id)
+    assert.equal(moved('Allies'), 'Moved Viper to the Allies.', game.id)
+    assert.equal(moved('SPEC'), 'Moved Viper to the spectators.', game.id)
+  }
   const now = 1_000_000_000
   assert.equal(timeLeft(0, now), 'Until lifted')
   assert.equal(timeLeft(now + 8 * 60_000 - 1, now), '8 min left')

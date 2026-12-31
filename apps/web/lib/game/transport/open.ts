@@ -6,6 +6,8 @@ import { connect } from "./webTransport";
 /** Docker and dev pages request access from their host. The site and desktop client supply their own link. */
 export type BridgeTarget = { kind: "host"; url: string } | { kind: "link"; open: () => Transport };
 
+const UNAVAILABLE = "Web play is unavailable. Check that the server is running.";
+
 const port = z.number().int().min(1024).max(65535);
 const endpoint = z.object({
   gamePort: port,
@@ -34,8 +36,11 @@ export function openTransport(target: BridgeTarget): Transport {
       // The play page defaults to no-referrer. Send its origin for the ticket, without its path or query.
       referrerPolicy: "origin",
       signal: AbortSignal.any([stop.signal, AbortSignal.timeout(10000)]),
+    }).catch((cause: unknown) => {
+      stop.signal.throwIfAborted();
+      throw Error(UNAVAILABLE, { cause });
     });
-    if (!response.ok) throw Error("Web play is unavailable. Check that the server is running.");
+    if (!response.ok) throw Error(UNAVAILABLE);
     const { gamePort, servicePort, fingerprints, ticket } = endpoint.parse(await response.json());
     stop.signal.throwIfAborted();
     // Use the page's host even behind an HTTPS proxy. The game listener binds IPv4.

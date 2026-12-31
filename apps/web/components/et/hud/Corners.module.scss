@@ -1,0 +1,222 @@
+// The four corners of the HUD (design/enemy-territory.html, B Corners): the round map, the clock, the player, the weapon.
+@use "../brass" as *;
+
+/* ---- The round map ---- */
+
+// The canvas has room around the map for its ring, the points and the letters (ROOM in radarPainter.ts).
+.radar {
+  display: block;
+  inline-size: 184px;
+  block-size: 184px;
+  margin: -18px;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* ---- The clock ---- */
+
+.times {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; // the time keeps the middle
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+
+  @include figures(17px);
+
+  > b {
+    font-size: 22px;
+    line-height: 1;
+  }
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  @include sides;
+}
+
+.words {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+
+  > b {
+    @include figures(22px);
+
+    line-height: 1;
+  }
+}
+
+/* ---- The player ---- */
+
+.you {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+
+  @include edged;
+
+  > div {
+    display: grid;
+    gap: 15px;
+    margin-inline: 9px 6px;
+  }
+
+  strong {
+    @include figures(52px);
+
+    line-height: 0.74;
+
+    &[data-low] {
+      color: var(--low);
+    }
+  }
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 16px;
+
+  > b {
+    @include figures;
+  }
+}
+
+.rank,
+.now {
+  color: var(--accent);
+}
+
+.special {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  @include figures;
+}
+
+.you > .skills {
+  margin: 0 0 1px 10px;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+/* ---- The weapon ---- */
+
+.gun {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+
+  @include edged;
+
+  > div {
+    display: grid;
+    justify-items: end;
+    gap: 15px;
+  }
+}
+
+.weapon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  &[data-cooking] > svg {
+    animation: beat 1s ease-out infinite;
+  }
+}
+
+@keyframes beat {
+  from {
+    scale: 1.18;
+  }
+}
+
+.fuse {
+  @include figures(30px);
+
+  color: var(--accent);
+  line-height: 0.74;
+}
+
+.weapon > .heat {
+  position: absolute;
+  inset: auto 0 -8px;
+  block-size: 3px;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+}
+
+.nades {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+
+  @include figures(17px);
+}
+
+.ammo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  strong {
+    @include figures(52px);
+
+    line-height: 0.74;
+  }
+
+  .other {
+    font-size: 34px;
+  }
+
+  em {
+    @include figures(25px);
+
+    font-style: normal;
+    line-height: 0.74;
+  }
+
+  &[data-low] strong {
+    color: var(--low);
+  }
+}
+
+.charge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+
+  --long: 59px;
+
+  &[data-ready] {
+    color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weapon[data-cooking] > svg {
+    animation: none;
+  }
+}

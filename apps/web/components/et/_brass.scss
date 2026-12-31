@@ -1,0 +1,103 @@
+// The brass look of Enemy Territory's HUD and menus (design/enemy-territory.html): its colours and letters, what keeps
+// both readable over snow and at night, and the pieces the HUD and the menus share. `@include brass` goes on the root of
+// the HUD and of a menu; everything inside reads the custom properties. One look in light and in dark: it lies on a game.
+
+// Sizes in these modules are the design's own pixels on a picture of 1440 x 900. The HUD draws them larger or smaller by
+// `zoom: var(--k)` (lib/et/hud/size.ts), so that everything stays sharp.
+
+@mixin brass {
+  --ink: #f5ead0;
+  --soft: #d8c79d;
+  --accent: #f0b441;
+  --ally: #a9cbe6;
+  --axis: #f09a7e;
+  --low: #ff7a55;
+  // As three numbers, for rgb(var(--deep) / 60%).
+  --deep: 34 26 14;
+  --edge: 24px;
+  // Cabin is the page's own (letters.scss). letters.ts measures names with the same list.
+  --type: "Gill Sans", "Gill Sans MT", cabin, sans-serif;
+  // Gill's own 1 is a bare stroke.
+  --figures: optima, cabin, sans-serif;
+
+  color: var(--ink);
+  font: 500 17px/1.25 var(--type);
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/// A dark edge around letters and signs. "near": numbers and faces in the corners. "far": small coloured words, which must
+/// stay readable on snow. Signs take it with `filter: var(--cast)`.
+@mixin edged($where: "near") {
+  @if $where == "far" {
+    --shadow:
+      0 0 2px rgb(var(--deep)), 0 0 3px rgb(var(--deep) / 95%), 0 0 5px rgb(var(--deep) / 75%),
+      0 0 14px rgb(var(--deep) / 50%);
+    --cast: drop-shadow(0 0 1px rgb(var(--deep))) drop-shadow(0 0 1.5px rgb(var(--deep) / 90%))
+      drop-shadow(0 0 6px rgb(var(--deep) / 55%));
+  } @else {
+    --shadow: 0 0 2px rgb(var(--deep)), 0 0 4px rgb(var(--deep) / 85%), 0 0 12px rgb(var(--deep) / 50%);
+    --cast: drop-shadow(0 0 1px rgb(var(--deep))) drop-shadow(0 0 2px rgb(var(--deep) / 80%));
+  }
+
+  text-shadow: var(--shadow);
+
+  svg {
+    filter: var(--cast);
+  }
+}
+
+/// What a side is called in.
+@mixin sides {
+  &[data-side="allies"] {
+    color: var(--ally);
+  }
+
+  &[data-side="axis"] {
+    color: var(--axis);
+  }
+}
+
+@mixin figures($size: inherit) {
+  font-family: var(--figures);
+  font-size: $size;
+  font-weight: 600;
+}
+
+/// A dark track that shows on snow, inside a light hairline that shows at night.
+@mixin track {
+  border-radius: 1px;
+  background: rgb(var(--deep) / 62%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent),
+    0 0 0 2px rgb(var(--deep) / 40%);
+}
+
+/// The four small squares of a skill: `[data-on]` for a level one has.
+@mixin squares($size: 6px, $gap: 2px, $columns: 2) {
+  display: grid;
+  grid-template-columns: repeat($columns, $size);
+  gap: $gap;
+
+  > * {
+    block-size: 5px;
+    border-radius: 1px;
+    background: rgb(var(--deep) / 55%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent);
+  }
+
+  > [data-on] {
+    background: var(--accent);
+    box-shadow: 0 0 0 1px rgb(var(--deep) / 60%);
+  }
+}
+
+/// Lines that come and go lie on a shade that runs in from an edge of the picture.
+@mixin strip($from: "start") {
+  $way: 90deg;
+  @if $from == "end" {
+    $way: 270deg;
+  }
+
+  background: linear-gradient($way, rgb(var(--deep) / 62%) 45%, transparent);
+}

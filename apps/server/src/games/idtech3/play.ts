@@ -6,8 +6,9 @@
 import fs from 'node:fs'
 import type http from 'node:http'
 import path from 'node:path'
+import { pipeline } from 'node:stream'
 import type { PlayHost } from '../../web/play.ts'
-import type { PlayFiles, SentFile } from './packs.ts'
+import { partStart, type PlayFiles, type SentFile } from './packs.ts'
 
 /** What a server answers the pages that play on it, as it is now. Each game makes it (games/<id>/play.ts). */
 export type Served = {
@@ -28,6 +29,7 @@ const HEADERS: http.OutgoingHttpHeaders = {
 /** A pack asked for by its tag never changes under that address, so the browser keeps it without asking again. */
 const KEEP = 'public, max-age=31536000, immutable'
 const ASK = 'no-cache'
+const PACK_TYPE = 'application/octet-stream'
 
 function send(res: http.ServerResponse, status: number, type: string, body: string): void {
   res.writeHead(status, {
@@ -44,6 +46,11 @@ const json = (res: http.ServerResponse, status: number, value: unknown) =>
 
 const text = (res: http.ServerResponse, status: number, body: string) =>
   send(res, status, 'text/plain; charset=utf-8', body)
+
+/** A file from one byte to another. It is shut also when the player goes away in the middle of it. */
+function stream(res: http.ServerResponse, file: string, start: number, end: number): void {
+  pipeline(fs.createReadStream(file, { start, end: Math.max(end - 1, 0) }), res, () => {})
+}
 
 /** Sends a file: nothing but its tag when the browser already has that copy. */
 function sendFile(
@@ -66,9 +73,18 @@ function sendFile(
     return
   }
   // The length is the one already sent, even if the file grows meanwhile.
-  fs.createReadStream(file, { end: Math.max(size - 1, 0) })
-    .on('error', () => res.destroy())
-    .pipe(res)
+  stream(res, file, 0, size)
+}
+
+/** The rest of a pack, for a page whose download broke off: it puts the parts together, and the browser keeps none. */
+function sendRest(res: http.ServerResponse, { file, size }: SentFile, start: number): void {
+  res.writeHead(200, {
+    ...HEADERS,
+    'Cache-Control': 'no-store',
+    'Content-Type': PACK_TYPE,
+    'Content-Length': size - start
+  })
+  stream(res, file, start, size)
 }
 
 /** The page's own files are the browser's to ask about each time, so their size and time are enough to know them by. */
@@ -81,6 +97,7 @@ const PAGE_TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
   // The browser compiles the engine as it arrives only with this type.
   '.wasm': 'application/wasm'
 }
@@ -129,7 +146,10 @@ export function createPlay({ running, files, pack }: Served, folder?: string): P
     if (own) return sendFile(req, res, own, own.type, null)
     const sent = name.startsWith('files/') ? await pack(name.slice('files/'.length)) : undefined
     if (!sent) return text(res, 404, 'Not found')
-    sendFile(req, res, sent, 'application/octet-stream', query.get('v'))
+    if (!query.has('at')) return sendFile(req, res, sent, PACK_TYPE, query.get('v'))
+    const start = partStart(sent, query)
+    if (start === undefined) return text(res, 404, 'Not found')
+    sendRest(res, sent, start)
   }
   return {
     request(req, res, pathname, query) {

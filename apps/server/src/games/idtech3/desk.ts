@@ -21,22 +21,24 @@ import {
   type Entry,
   fields,
   inviteCode,
+  isFor,
   longestBan,
+  nextId,
   normalCode,
   roles,
   sha256,
   validateAction,
-  view
+  view,
+  withBan
 } from '../admin-entries.ts'
-import type { TeamInfo } from '../game.ts'
+import { type TeamInfo, teamWord } from '../game.ts'
+import { departures } from './departures.ts'
+import { bannedAs, isBrowserKey, type PlayerKey, playerKey } from './player-key.ts'
 
 /** Whoever has the server's page, as the players read it. */
 const HOST = 'the host'
 /** Wrong invite codes a player may try in one visit. */
 const CODE_TRIES = 10
-/** A browser's secret for this server (apps/web/lib/game/adminKey.ts), and the key the engine makes for itself. */
-const BROWSER_KEY = /^[A-Za-z0-9_-]{22}$/
-const GAME_KEY = /^[0-9A-F]{32}$/i
 
 /** Where an admin can move a player, with the word the game's `forceteam` has for it. */
 export type DeskTeam = TeamInfo & { command: string }
@@ -83,14 +85,10 @@ type Visit = {
   /** They play in a browser, on our page. */
   web: boolean
   /** How they are known again, or null for a game that gives no key. */
-  key: Pick<Entry, 'match' | 'value'> | null
+  key: PlayerKey | null
   /** The role their page was last told. */
   told: Rank
   tries: number
-  /** They have loaded the map and have been in the match for a moment. */
-  here: boolean
-  /** Why they are to go as soon as they are here. */
-  leaving?: string
 }
 
 /** Who acts: a player with a role, or the host, who may do anything. */
@@ -107,16 +105,14 @@ const quoted = (text: string) => `"${text.replace(/"/g, "'").replace(/[\r\n]/g, 
  */
 const relayed = (name: string) => name.replace(/[^\x20-\x7e]|"/g, '?')
 
-/** From when a player joins until their game surely has a picture, and listens. */
-const SETTLES_MS = 1000
-
-const banText = (minutes: number): string =>
+/** For how long, as a sentence ends: "for a day". */
+export const banText = (minutes: number): string =>
   minutes === 0
     ? 'until the ban is lifted'
     : `for ${(BAN_LENGTHS.find(length => length.minutes === minutes)?.label ?? `${minutes} minutes`).toLowerCase()}`
 
 /** How long a ban lasts yet: "3 h left". */
-function leftText(until: number, now: number): string {
+export function leftText(until: number, now: number): string {
   const minutes = Math.max(1, Math.ceil((until - now) / 60_000))
   if (minutes < 60) return `${minutes} min left`
   return minutes < 2880 ? `${Math.round(minutes / 60)} h left` : `${Math.round(minutes / 1440)} days left`
@@ -154,7 +150,6 @@ export function openDesk<Mode>(
   host: DeskHost<Mode>
 ): AdminDesk {
   const now = () => host.now?.() ?? Date.now()
-  const later = host.later ?? ((run: () => void, ms: number) => void setTimeout(run, ms).unref())
   let saved: Entry[] | undefined
   let stamp = 0
   let lastUserid = 0
@@ -174,22 +169,15 @@ export function openDesk<Mode>(
     tellRoles()
     host.changed()
   }
-  const nextId = () => Math.max(0, ...entries().map(({ id }) => id)) + 1
 
-  const isTheirs = ({ key }: Visit, entry: Entry) =>
-    key !== null && entry.match === key.match && entry.value === key.value
+  const isTheirs = ({ key }: Visit, entry: Entry) => key !== null && isFor(entry, key)
   function rankOf(visit: Visit): Rank {
     const found = entries().find(entry => entry.type === 'admin' && isTheirs(visit, entry))
     return found?.role || 'none'
   }
-  /** The ban that keeps a player out. A name bans only games that give no key: anyone may take a name. */
-  const banOf = (visit: Visit) =>
-    entries().find(
-      entry =>
-        entry.type === 'ban' &&
-        (isTheirs(visit, entry) ||
-          (visit.key === null && !visit.bot && entry.match === 'name' && entry.value === visit.name.toLowerCase()))
-    )
+  /** The ban that keeps a player out. */
+  const banOf = ({ bot, key, name }: Visit) =>
+    bot ? undefined : entries().find(entry => entry.type === 'ban' && isFor(entry, bannedAs(key, name)))
 
   const send = (command: string, { slot }: Visit, text?: string) =>
     host.send(`${command} ${slot}${text === undefined ? '' : ` ${quoted(text)}`}`)
@@ -200,18 +188,15 @@ export function openDesk<Mode>(
     host.send(`say ${quoted(text)}`)
     host.log(text)
   }
-  /**
-   * The game tells everyone "<name> <reason>", and the player's page has the reason alone. A game that is still loading
-   * hears nothing and would wait for ever, so its player goes once they are in, or at once when told to go again.
-   */
-  const drop = (visit: Visit, reason: string) => {
-    if (!visit.here && !visit.leaving) {
-      visit.leaving = reason
-      return
-    }
-    send('oa_drop', visit, reason)
-    host.log(`${visit.name} ${reason}.`)
-  }
+  /** The game tells everyone "<name> <reason>", and the player's page has the reason alone. */
+  const { start, drop, isLeaving, began } = departures<Visit>({
+    find: userid => [...visits.values()].find(visit => visit.userid === userid),
+    send(visit, reason) {
+      send('oa_drop', visit, reason)
+      host.log(`${visit.name} ${reason}.`)
+    },
+    later: host.later
+  })
 
   function tellRole(visit: Visit): void {
     visit.told = rankOf(visit)
@@ -282,22 +267,7 @@ export function openDesk<Mode>(
     if (visit.bot) throw new Refused("Bots can't be banned. Remove them instead.")
     if (actor.rank === 'moderator' && (minutes === 0 || minutes > MODERATOR_BAN))
       throw new Refused('Moderators ban for a day at most.')
-    const known = visit.key ?? { match: 'name' as const, value: visit.name.toLowerCase() }
-    save([
-      ...entries().filter(
-        entry => !(entry.type === 'ban' && entry.match === known.match && entry.value === known.value)
-      ),
-      {
-        type: 'ban',
-        id: nextId(),
-        role: '',
-        ...known,
-        secret: '',
-        until: minutes ? Math.floor(now() / 1000) + minutes * 60 : 0,
-        name: visit.name,
-        by: actor.name
-      }
-    ])
+    save(withBan(entries(), bannedAs(visit.key, visit.name), { name: visit.name, by: actor.name, minutes }, now()))
     drop(visit, `was banned by ${actor.name} ${banText(minutes)}`)
   }
 
@@ -307,7 +277,7 @@ export function openDesk<Mode>(
     const to = teams(host.mode()).find(({ id }) => id === team)
     if (!to) throw new Refused("This mode doesn't have that team.")
     host.send(`forceteam ${visit.slot} ${to.command}`)
-    announce(`${actor.name} moved ${visit.name} to the ${to.name.toLowerCase()}.`)
+    announce(`${actor.name} moved ${visit.name} to the ${teamWord(to)}.`)
   }
 
   function give(visit: Visit, role: Role, by: string): void {
@@ -315,7 +285,7 @@ export function openDesk<Mode>(
     if (!visit.key) throw new Refused(`${visit.name}'s game gives no key to know them again by.`)
     save([
       ...entries().filter(entry => !(entry.type === 'admin' && isTheirs(visit, entry))),
-      { type: 'admin', id: nextId(), role, ...visit.key, secret: '', until: 0, name: visit.name, by }
+      { type: 'admin', id: nextId(entries()), role, ...visit.key, secret: '', until: 0, name: visit.name, by }
     ])
   }
   function grant(actor: Actor, userid: number, role: Role): void {
@@ -420,21 +390,14 @@ export function openDesk<Mode>(
       userid: ++lastUserid,
       name,
       bot,
-      web: BROWSER_KEY.test(browser),
-      key: bot
-        ? null
-        : BROWSER_KEY.test(browser)
-          ? { match: 'key', value: sha256(browser) }
-          : GAME_KEY.test(game)
-            ? { match: 'id', value: sha256(game.toUpperCase()) }
-            : null,
+      web: isBrowserKey(browser),
+      key: bot ? null : playerKey(browser, game),
       told: 'none',
-      tries: 0,
-      here: false
+      tries: 0
     }
     visit.name = name
     visits.set(slot, visit)
-    const found = visit.leaving ? undefined : banOf(visit)
+    const found = isLeaving(visit) ? undefined : banOf(visit)
     if (found) drop(visit, `is banned${found.until ? `, ${leftText(found.until * 1000, now())}` : ''}`)
   }
 
@@ -452,11 +415,7 @@ export function openDesk<Mode>(
         if (name !== undefined) joined(slot, bot === '1', browser ?? '', game ?? '', name)
       } else if (kind === 'leave') visits.delete(slot)
       else if (kind === 'begin' && visit) {
-        if (!visit.here)
-          later(() => {
-            visit.here = true
-            if (visit.leaving && visits.get(slot) === visit) drop(visit, visit.leaving)
-          }, SETTLES_MS)
+        began(visit)
         if (visit.told !== 'none' || rankOf(visit) !== 'none') tellRole(visit)
       } else if (kind === 'said' && visit) {
         try {
@@ -469,6 +428,7 @@ export function openDesk<Mode>(
     },
     start() {
       visits = new Map()
+      start()
     },
     roster(players) {
       // Both are in the order of the slots, and two players may have one name.

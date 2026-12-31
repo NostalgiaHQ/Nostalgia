@@ -1,0 +1,121 @@
+@use "parts" as *;
+
+.scores {
+  padding: 76px var(--edge) var(--edge);
+
+  @include room("middle") {
+    padding-block-start: 60px;
+  }
+
+  @include room("low") {
+    padding-block-start: 48px; // below the page's own buttons
+  }
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(1080px, 100%);
+  max-block-size: 100%;
+  margin-inline: auto;
+  padding: 18px 20px 12px;
+  border-radius: 4px;
+  background: rgb(var(--deep) / 80%);
+
+  @include room("low") {
+    padding: 8px 12px 6px;
+  }
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--soft) transparent;
+
+  > section {
+    min-inline-size: 0;
+  }
+}
+
+table tr > :is(th, td).rank[data-is] {
+  inline-size: 24px;
+  padding-inline-start: 2px;
+  color: var(--accent);
+}
+
+.state {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t2);
+  font-weight: 500;
+
+  &[data-state="waits"] {
+    color: var(--soft);
+  }
+
+  &[data-state="wounded"] {
+    color: var(--ally);
+  }
+
+  &[data-state="carries"] {
+    color: var(--accent);
+  }
+}
+
+.medals {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  margin-inline-start: auto;
+  color: var(--accent);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-start: 12px;
+  padding: 12px 10px 2px;
+  border-block-start: 1px solid var(--hair);
+  color: var(--soft);
+
+  &:empty {
+    display: none;
+  }
+
+  @include room("low") {
+    margin-block-start: 4px;
+    padding-block-start: 6px;
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+  }
+
+  i {
+    font-family: var(--figures);
+  }
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+}
+
+p.ready {
+  margin-inline-start: auto;
+
+  [data-on] {
+    color: var(--ink);
+  }
+}

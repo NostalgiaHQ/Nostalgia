@@ -80,6 +80,34 @@ export function formatEntries(entries: readonly Entry[], note: string): string {
   )
 }
 
+/** The id of an entry that joins these: none of them has it, nor the one it takes the place of. */
+export const nextId = (entries: readonly Entry[]): number => Math.max(0, ...entries.map(({ id }) => id)) + 1
+
+/** Whether an entry is for whoever is known so. */
+export const isFor = (entry: Entry, { match, value }: Pick<Entry, 'match' | 'value'>): boolean =>
+  entry.match === match && entry.value === value
+
+/** The entries with a ban on whoever is known so, in place of one they had. `minutes` is 0 until the ban is lifted. */
+export const withBan = (
+  entries: readonly Entry[],
+  known: Pick<Entry, 'match' | 'value'>,
+  { name, by, minutes }: { name: string; by: string; minutes: number },
+  now = Date.now()
+): Entry[] => [
+  ...entries.filter(entry => !(entry.type === 'ban' && isFor(entry, known))),
+  {
+    type: 'ban',
+    id: nextId(entries),
+    role: '',
+    match: known.match,
+    value: known.value,
+    secret: '',
+    until: minutes ? Math.floor(now / 1000) + minutes * 60 : 0,
+    name,
+    by
+  }
+]
+
 const order = (role: Role | '') => roles.indexOf(role as Role)
 
 /** What the Admins section shows: admins by role, most first, then by name; invites and bans as they were made. */
@@ -179,7 +207,7 @@ export function validateAction(input: unknown, teams: readonly Team[]): AdminAct
 
 /** The entries after an action taken while the server is stopped. Actions on players need it running. */
 export function applyOffline(entries: readonly Entry[], action: AdminAction, code = '', now = Date.now()): Entry[] {
-  const id = Math.max(0, ...entries.map(entry => entry.id)) + 1
+  const id = nextId(entries)
   const base = { secret: '', until: 0, name: '', by: 'Nostalgia Server' }
   switch (action.kind) {
     case 'invite':

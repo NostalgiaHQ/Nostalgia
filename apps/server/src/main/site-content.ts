@@ -1,6 +1,7 @@
 // What a server tells the site's play page of itself, as plain data, and each game's answers made from it. The Docker
 // image answers in its own process; the desktop app sends the data to its listener's (desktop-play.ts).
 import { type GoldSrcGame, MODS, siteMods } from '../../../../packages/protocol/src/gameMods.ts'
+import { type EtPackSource, type EtPlayServer, siteContent as etContent } from '../games/et/play.ts'
 import { type PackSource, type Quake3PlayServer, siteContent } from '../games/quake3/play.ts'
 import type { PlayContext, PlayServer } from '../web/play.ts'
 import { joinCheckIn } from '../../../../packages/protocol/src/joinPassword.ts'
@@ -14,6 +15,7 @@ import { type Content, directContent, type Reply } from './web-content.ts'
 export type SiteState = { joinPassword: string } & (
   | { game: GoldSrcGame; folders: Omit<PlayContext, 'running'>; server: PlayServer | null }
   | { game: 'quake3'; where: PackSource; server: Quake3PlayServer | null }
+  | { game: 'et'; where: EtPackSource; server: EtPlayServer | null }
 )
 
 /** The server's game is one of GoldSrc's, which all have the same answers. */
@@ -35,26 +37,27 @@ function withJoinCheck(content: Content, password: () => string): Content {
 /** A server's answers. `read` says how things stand each time; the game never changes, and nor do its folders. */
 export const contentOf = (read: () => SiteState): Content => withJoinCheck(gameContent(read), () => read().joinPassword)
 
+/** The server `first` tells of as things stand now, or undefined once `read` tells of another game's. */
+const followed =
+  <S extends SiteState>(first: S, read: () => SiteState) =>
+  (): S | undefined => {
+    const now = read()
+    return now.game === first.game ? (now as S) : undefined
+  }
+
 function gameContent(read: () => SiteState): Content {
   const first = read()
   if (isGoldSrc(first)) {
-    const running = () => {
-      const now = read()
-      return now.game === first.game ? now.server : null
-    }
-    return directContent({ ...first.folders, running })
+    const now = followed(first, read)
+    return directContent({ ...first.folders, running: () => now()?.server ?? null })
   }
   if (first.game === 'quake3') {
-    return siteContent({
-      where: () => {
-        const now = read()
-        return now.game === 'quake3' ? now.where : first.where
-      },
-      running: () => {
-        const now = read()
-        return now.game === 'quake3' ? now.server : null
-      }
-    })
+    const now = followed(first, read)
+    return siteContent({ where: () => (now() ?? first).where, running: () => now()?.server ?? null })
+  }
+  if (first.game === 'et') {
+    const now = followed(first, read)
+    return etContent({ where: () => (now() ?? first).where, running: () => now()?.server ?? null })
   }
   // Every game has its answers above: one without them doesn't compile.
   return first satisfies never

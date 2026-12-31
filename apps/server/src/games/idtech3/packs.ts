@@ -37,6 +37,15 @@ export type PackFolders = {
 export type SentFile = { file: string; size: number; tag: string }
 
 /**
+ * Where a request for a pack starts in it: `?v=<its tag>&at=<byte>`. None for a pack that changed since it was listed, and
+ * for a place that isn't in it.
+ */
+export function partStart({ size, tag }: SentFile, query: URLSearchParams): number | undefined {
+  const at = query.get('at') ?? ''
+  return query.get('v') === tag && /^\d{1,10}$/.test(at) && Number(at) < size ? Number(at) : undefined
+}
+
+/**
  * A pack's name as a request may give it: one file name, as a host may have named a pack of their own, with no
  * separator and nothing a file system reads as more than a name. So nothing outside the server's folders is ever read.
  */

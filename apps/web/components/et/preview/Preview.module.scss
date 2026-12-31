@@ -1,0 +1,77 @@
+// The page /dev/et: a stand-in for the game that fills the window, and the list of what there is to see.
+
+// A light from above over the ground's colour, for who has no pictures of the game.
+@mixin back($name, $sky, $far, $ground) {
+  &[data-back="#{$name}"] {
+    background:
+      url("/dev/et/back/#{$name}") center / cover no-repeat,
+      linear-gradient($sky, $far 52%, $ground 58%, color-mix(in srgb, $ground, black 35%));
+  }
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+
+  @include back("sand", #b7c4cd, #cdbb95, #a98f63);
+  @include back("snow", #c3cdd6, #e6ebef, #cfd8df);
+  @include back("dark", #1c2126, #2a2a26, #171511);
+}
+
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.index {
+  display: grid;
+  gap: 18px;
+  max-inline-size: 860px;
+  margin-inline: auto;
+  padding: clamp(12px, 3vw, 28px);
+  color: var(--text);
+
+  h1 {
+    margin: 0;
+    font: bold 22px var(--title);
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--dim);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+// Until the drawings are there: what they are given.
+.values {
+  position: absolute;
+  inset: 12px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  background: rgb(0 0 0 / 62%);
+  color: #e9e2cf;
+  font:
+    11px/1.45 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
