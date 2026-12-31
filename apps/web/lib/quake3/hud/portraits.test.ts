@@ -27,6 +27,17 @@ describe("faces", () => {
     expect(await faces("nobody")).toBeNull();
   });
 
+  it("are the character's plain one for a skin without a picture", async () => {
+    const pack = zip({ "models/players/angelyss/icon_default.tga": PLAIN }, true);
+    const show = vi.fn(async () => "blob:face");
+    const faces = openPortraits([pack], show);
+    expect(await faces("angelyss/dark")).toBe("blob:face");
+    expect(await faces("angelyss/tanisha")).toBe("blob:face");
+    expect(await faces("angelyss")).toBe("blob:face");
+    expect(show).toHaveBeenCalledTimes(1);
+    expect(await faces("nobody/dark")).toBeNull();
+  });
+
   it("are missing from what isn't a pack, without an error", async () => {
     const broken: PackFile = { size: 40, read: (_at, length) => new Uint8Array(length) };
     expect(await openPortraits([broken], async () => "x")("sarge")).toBeNull();

@@ -11,7 +11,8 @@ export type Portraits = (head: string) => Promise<string | null>;
 
 /**
  * The pictures of heads, as addresses `show` makes of them, each made once. The engine reads a later pack's files
- * before an earlier one's, so this does too. A head without a picture has none.
+ * before an earlier one's, so this does too. A skin without a picture has its character's plain one, as some of
+ * OpenArena's bots need, and a head with neither has none.
  */
 export function openPortraits(
   packs: readonly PackFile[],
@@ -19,9 +20,7 @@ export function openPortraits(
 ): Portraits {
   let lists: { pack: PackFile; files: Map<string, PackEntry> }[] | undefined;
   const made = new Map<string, Promise<string | null>>();
-  const make = async (head: string) => {
-    const path = portraitPath(head);
-    if (!path) return null;
+  const read = async (path: string) => {
     lists ??= packs.map((pack) => ({ pack, files: listPack(pack) })).toReversed();
     for (const { pack, files } of lists) {
       const entry = files.get(path);
@@ -31,11 +30,18 @@ export function openPortraits(
     }
     return null;
   };
-  return (head) => {
+  const faceOf = (head: string): Promise<string | null> => {
     const known = made.get(head);
     if (known) return known;
     const next = make(head).catch(() => null);
     made.set(head, next);
     return next;
   };
+  const make = async (head: string) => {
+    const path = portraitPath(head);
+    if (!path) return null;
+    const plain = head.split("/")[0]!;
+    return (await read(path)) ?? (plain === head ? null : faceOf(plain));
+  };
+  return faceOf;
 }
