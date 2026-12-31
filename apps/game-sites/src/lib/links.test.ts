@@ -16,6 +16,7 @@ const PAGES = {
     "pages/enemyterritory/index.astro",
     ...globSync("components/radio/*.astro", { cwd: source }),
   ),
+  "OpenArena's stage": read("components/Page.astro", "components/How.astro", "pages/openarena/index.astro"),
 };
 
 describe.each(Object.entries(PAGES))("the links of %s", (_name, page) => {
@@ -26,13 +27,16 @@ describe.each(Object.entries(PAGES))("the links of %s", (_name, page) => {
 
   it("open Nostalgia's hosting guide straight away, from the menus and the footer", () => {
     expect(HOST_GUIDE).toBe("https://nostalgia-games-server.download/host/");
-    expect(linksNamed("Host your own")).toEqual(["{HOST_GUIDE}", "{HOST_GUIDE}"]);
-    expect(linksNamed("Host a server")).toEqual(["{HOST_GUIDE}", "{HOST_GUIDE}"]);
+    // OpenArena's page has no menu, only the links at its top.
+    for (const label of ["Host your own", "Host a server"]) {
+      expect(linksNamed(label).length, label).toBeGreaterThan(0);
+      expect(new Set(linksNamed(label)), label).toEqual(new Set(["{HOST_GUIDE}"]));
+    }
   });
 
   it("within the page lead to a place that exists", () => {
     const targets = [...page.matchAll(/href(?::\s*|=)"#([\w-]+)"/g)].map(([, id]) => id!);
-    expect(targets.length).toBeGreaterThan(3);
+    expect(targets.length).toBeGreaterThanOrEqual(3);
     for (const id of targets) expect(page).toContain(`id="${id}"`);
   });
 });

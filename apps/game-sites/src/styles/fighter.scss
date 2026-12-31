@@ -1,0 +1,12 @@
+// OpenArena's site: a fighter on a slanted stage in a mode's colour, and the servers beside it on a dark slab
+// (design/openarena-site.html, 1). Its page shares only the start (_base) with the other sites.
+@use "@nostalgia/theme/scss/game-fonts";
+@use "tokens";
+@use "base";
+@use "fighter/looks";
+@use "fighter/page";
+@use "fighter/stage";
+@use "fighter/list";
+@use "fighter/below";
+
+@include game-fonts.faces;

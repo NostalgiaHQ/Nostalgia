@@ -1,0 +1,105 @@
+---
+// OpenArena's site: a fighter on a stage and the servers beside it (design/openarena-site.html, 1), as on the game's select
+// screen, which its play page is. A page of its own, so that its styles and script stay apart from the other sites'. The
+// Worker writes the servers into the marked places (src/lib/fill.ts); src/scripts/fighter.ts keeps them fresh.
+import "../../styles/fighter.scss";
+import { GAME_SITES } from "@nostalgia/protocol/gameSites";
+import How from "../../components/How.astro";
+import Page from "../../components/Page.astro";
+import { faceAt, figureOf } from "../../lib/fighter";
+import { HOST_GUIDE } from "../../lib/links";
+import { COLUMNS } from "../../lib/rows";
+import { FIRST_VIEW, modesOf } from "../../lib/view";
+
+const site = GAME_SITES.openarena;
+const modes = modesOf(site);
+---
+
+<Page site={site} first={{ href: "#modes", label: "Modes" }} who="doesn't mind losing to a penguin">
+  <section class="stage" data-look="oaffa">
+    <img class="figure" data-figure src={figureOf("oaffa")} alt="" fetchpriority="high" />
+    <h1>
+      <span class="sr-only">Play </span>
+      {site.name}
+      <span class="sr-only"> in your browser</span>
+      <small>Play it in your browser</small>
+    </h1>
+    <div class="cast" data-cast role="group" aria-label="Mode">
+      {
+        modes.map(({ mode, name }) => (
+          <button type="button" data-mode={mode} aria-pressed="false" title={name}>
+            <i class="face" style={faceAt(mode)} />
+            <span class="sr-only">{name}</span>
+          </button>
+        ))
+      }
+    </div>
+    <section class="list" id="servers" aria-label="Servers" data-servers="none">
+      <div class="tabs" data-tabs role="group" aria-label="Mode"></div>
+      <form class="tools" data-tools role="search">
+        <input type="search" name="query" placeholder="Search name, map or country" aria-label="Search servers" autocomplete="off" />
+        <label><input type="checkbox" name="free" />Free places</label>
+        <label><input type="checkbox" name="busy" />Someone playing</label>
+        <span class="count" data-count aria-live="polite"></span>
+      </form>
+      <div class="well">
+        <table role="grid" aria-label="Servers">
+          <thead>
+            <tr>
+              {
+                COLUMNS.map(({ key, label, className }) => (
+                  <th class={className} scope="col" aria-sort={key === FIRST_VIEW.by ? FIRST_VIEW.dir : undefined}>
+                    <button type="button" data-by={key}>
+                      {label}
+                    </button>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody data-rows></tbody>
+        </table>
+        <div class="nil" data-no-match hidden>
+          <h2>Nothing matches</h2>
+          <p>No server has all of that right now.</p>
+          <button type="button" class="plain" data-clear>Show every server</button>
+        </div>
+      </div>
+      <div class="bar" data-bar></div>
+      <div class="nil" data-empty>
+        <h2>No servers online right now</h2>
+        <p>
+          {site.name} servers show up here the minute someone starts one. Nostalgia is free, and runs one on your own
+          computer.
+        </p>
+        <a class="go ask" href={HOST_GUIDE}>Host a server</a>
+      </div>
+    </section>
+  </section>
+  <section class="more">
+    <h2 id="modes">Pick a mode</h2>
+    <div class="modes">
+      {
+        modes.map(({ mode, name }) => (
+          <button type="button" data-mode={mode} data-card>
+            <img src={figureOf(mode)} alt="" loading="lazy" />
+            <span>
+              {name}
+              <small data-mode-count={mode} />
+            </span>
+          </button>
+        ))
+      }
+    </div>
+    <h2 id="how">How it works</h2>
+    <How site={site} />
+  </section>
+  <Fragment slot="fine">
+    Unofficial fan site, not run by the OpenArena team. OpenArena and its characters are theirs, and free software under
+    the GNU General Public License. <a href="/fighters/CREDITS.txt">Credits and sources</a>
+    <a href="https://openarena.ws/">The OpenArena project</a>
+  </Fragment>
+  <script>
+    import "../../scripts/fighter";
+  </script>
+</Page>

@@ -9,7 +9,10 @@ export function costumeOf(search: string, games: readonly ListedGame[]): GameSit
   return site && games.includes(site.game) ? site : undefined;
 }
 
-/** Puts the costume on `root`, whose styles are in page.scss, quake3.scss and et.scss, before anything is drawn. */
+/**
+ * Puts the costume on `root`, whose styles are in page.scss, quake3.scss and et.scss, before anything is drawn. OpenArena's
+ * are its screen's own (apps/web/components/openarena/_costume.scss).
+ */
 export function wear(site: GameSite | undefined, root: Pick<HTMLElement, "dataset">): void {
   if (site) root.dataset.costume = site.id;
 }

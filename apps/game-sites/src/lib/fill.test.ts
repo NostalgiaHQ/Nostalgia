@@ -125,6 +125,44 @@ describe("Enemy Territory's radio", () => {
   });
 });
 
+describe("OpenArena's stage", () => {
+  const site = GAME_SITES.openarena;
+  const duel = {
+    ...server,
+    game: "openarena",
+    mode: "oaduel",
+    map: "oa_minia",
+    players: 5,
+    bots: 1,
+    slots: 8,
+  } as ListedGameServer;
+  const at = (servers: ListedGameServer[], selector: string) => fill(servers, selector, {}, site);
+
+  it("lists the servers with their maps' own names and a way to join, as the site's visitor", () => {
+    const { content } = at([duel], "[data-rows]");
+    expect(content).toContain('<td class="map">Kit’s Mini Arena</td>');
+    expect(content).toContain('<td class="mode">Tournament</td>');
+    expect(content).toContain("/play/openarena/?server=203.0.113.7:27960&amp;from=openarena");
+    expect(content).toContain("4 + 1 bot of 8");
+    for (const place of ["[data-rows]", "[data-bar]"]) expect(at([duel], place).content).not.toContain("<img src=x");
+  });
+  it("shows the fighter of the chosen server's mode, and the penguin with no servers or an unknown mode", () => {
+    expect(at([duel], "[data-look]").attributes).toEqual({ "data-look": "oaduel" });
+    expect(at([duel], "[data-figure]").attributes).toEqual({ src: "/fighters/liz.webp" });
+    const unknown = { ...duel, mode: "unknown" } as ListedGameServer;
+    for (const servers of [[], [unknown]]) {
+      expect(at(servers, "[data-look]").attributes).toEqual({ "data-look": "oaffa" });
+      expect(at(servers, "[data-figure]").attributes).toEqual({ src: "/fighters/penguin.webp" });
+    }
+  });
+  it("has no way into a full server, and says when one asks for a password", () => {
+    const full = { ...duel, players: 8, bots: 0 };
+    for (const place of ["[data-rows]", "[data-bar]"]) expect(at([full], place).content).not.toContain("<a ");
+    expect(at([full], "[data-bar]").content).toContain("Full");
+    expect(at([{ ...duel, locked: true }], "[data-bar]").content).toContain("Enter password");
+  });
+});
+
 describe("the domains", () => {
   const at = (url: string) => route(new URL(url));
   it("each open their own site", () => {
@@ -132,6 +170,7 @@ describe("the domains", () => {
     expect(at("https://browser-halflife.win/")).toMatchObject({ kind: "page", site: { id: "halflife" } });
     expect(at("https://browser-dayofdefeat.win/")).toMatchObject({ kind: "page", site: { id: "dayofdefeat" } });
     expect(at("https://browser-enemy-territory.win/")).toMatchObject({ kind: "page", site: { id: "enemyterritory" } });
+    expect(at("https://browser-openarena.win/")).toMatchObject({ kind: "page", site: { id: "openarena" } });
   });
   it("send HTTP to HTTPS, and a site's folder to its own domain", () => {
     expect(at("http://browser-quake.win/?a=1")).toEqual({ kind: "redirect", to: "https://browser-quake.win/?a=1" });

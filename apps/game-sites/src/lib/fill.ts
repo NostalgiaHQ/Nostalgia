@@ -1,18 +1,23 @@
 // What the Worker writes into a site's page before sending it: that game's servers, in the first order anyone sees. The
 // page marks the places. worker.ts applies this with HTMLRewriter.
-import type { GameSite } from "@nostalgia/protocol/gameSites";
+import type { GameSite, GameSiteId } from "@nostalgia/protocol/gameSites";
 import type { Filling } from "@nostalgia/registry/src/pages";
 import { totals } from "@nostalgia/site/src/lib/servers";
+import type { Drawing } from "./drawing";
+import { FIGHTER, figureOf, lookOf } from "./fighter";
 import { drums, needleAt, onMap, RADIO, stations } from "./radio";
 import { countText, fullness, MENU, modeCount, playUrl, serverCount } from "./rows";
 import { FIRST_VIEW, quickest, selected, type Server, serversOf, shown } from "./view";
+
+/** The sites that don't draw their list as a game's own menu. */
+const OWN_DRAWING: Partial<Record<GameSiteId, Drawing>> = { enemyterritory: RADIO, openarena: FIGHTER };
 
 export function fillings(site: GameSite, all: readonly Server[]): Filling[] {
   const servers = serversOf(site, all);
   const list = shown(servers, FIRST_VIEW);
   const chosen = selected(list);
   const quick = quickest(servers);
-  const draw = site.id === "enemyterritory" ? RADIO : MENU;
+  const draw = OWN_DRAWING[site.id] ?? MENU;
   const html = (selector: string, content: string): Filling => ({
     selector,
     write: (place) => place.setInnerContent(content, { html: true }),
@@ -35,6 +40,9 @@ export function fillings(site: GameSite, all: readonly Server[]): Filling[] {
         place.removeAttribute("hidden");
       },
     },
+    // OpenArena's stage alone has these places.
+    { selector: "[data-look]", write: (place) => place.setAttribute("data-look", lookOf("all", chosen)) },
+    { selector: "[data-figure]", write: (place) => place.setAttribute("src", figureOf(lookOf("all", chosen))) },
     // Enemy Territory's radio alone has these places.
     { selector: "[data-dial]", write: (place) => place.setAttribute("style", needleAt(list, chosen)) },
     html("[data-stations]", String(stations(list))),

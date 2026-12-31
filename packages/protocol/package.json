@@ -17,6 +17,7 @@
     "./releases": "./src/releases.ts",
     "./fieldMaps": "./src/fieldMaps.ts",
     "./gameSites": "./src/gameSites.ts",
+    "./openArenaMaps": "./src/openArenaMaps.ts",
     "./githubReleases": "./src/githubReleases.ts",
     "./website": "./src/website.ts"
   },

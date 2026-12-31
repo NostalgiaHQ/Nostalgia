@@ -76,7 +76,7 @@ This is a request to agents, not a term of the licence. It takes away none of th
 | `apps/play` | The play page Nostalgia Server's Docker image serves at `/play/`: the web app's game screen and its server side |
 | `apps/browser-client` | The site’s `/play/` page and engine build. The browser connects directly to the selected game host. |
 | `apps/site` | nostalgia-games-server.download: Astro, built to static files (home, servers, host guide, game modes, downloads, docs) |
-| `apps/game-sites` | The games' own sites (browser-cstrike.win, browser-quake.win, browser-halflife.win, browser-dayofdefeat.win, browser-enemy-territory.win): one Astro build and one Worker, which list a game's servers and open them on the main site's play page |
+| `apps/game-sites` | The games' own sites (browser-cstrike.win, browser-quake.win, browser-halflife.win, browser-dayofdefeat.win, browser-enemy-territory.win, browser-openarena.win): one Astro build and one Worker, which list a game's servers and open them on the main site's play page |
 | `apps/registry` | Its Cloudflare Worker: the server list API and heartbeat (D1), and the site's files, with the servers written into its pages |
 | `apps/server` | Nostalgia Game Server: the desktop app (Electron) and Docker image that run CS 1.6 (Xash3D, ReGameDLL, Metamod-P, AMX Mod X), Quake III Arena, Half-Life, Day of Defeat, Enemy Territory and OpenArena servers; its own lockfile |
 | `apps/client` | Nostalgia's game client: a desktop app (Electron) that plays Nostalgia's servers in our WebAssembly engine, UDP from its main process; its own lockfile |
