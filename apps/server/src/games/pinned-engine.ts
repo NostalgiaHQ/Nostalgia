@@ -15,6 +15,9 @@ const execFile = promisify(execFileCallback)
 /** A release of a fork: its tag, and the size and SHA-256 of its files. */
 export type PinnedRelease = { release: string; files: Readonly<Record<string, PinnedFile>> }
 
+/** One whose engine our fork's CI built, from the fork's commit named here. */
+export type ForkRelease = PinnedRelease & { commit: string }
+
 /** One game's engine: where its builds are, and what each of them holds. */
 export type EngineSource = {
   /** The engine's name and its game's, as a host reads them. */
