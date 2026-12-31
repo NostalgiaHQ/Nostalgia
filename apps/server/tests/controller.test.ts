@@ -247,13 +247,32 @@ test('a listed Day of Defeat server asks for a place on the site', async () => {
   }
 })
 
+/** The shared listener, as the controller calls it: it keeps what it was given. */
+function sharedListener() {
+  const attached: { status: () => unknown; play: (() => SiteState) | undefined }[] = []
+  const services = {
+    port: 27023,
+    attach: (_port: number, _bind: string, routes: { status: () => unknown }, play: (() => SiteState) | undefined) => {
+      attached.push({ status: routes.status, play })
+      return Promise.resolve()
+    },
+    detach: () => Promise.resolve(),
+    available: () => true,
+    registration: () => ({ servicePort: 27023, fingerprints: undefined }),
+    localPlay: () => undefined,
+    finished: () => Promise.resolve()
+  } as unknown as Host['services']
+  return { attached, services }
+}
+
 for (const { mode, game, map } of [
   { mode: 'etobj', game: 'et', map: 'oasis' },
   { mode: 'oactf', game: 'openarena', map: 'oa_ctf2' }
 ] as const) {
-  test(`a server of ${game} set to be listed goes on the site, though its engine has no public list`, async () => {
+  test(`a server of ${game} set to be listed goes on the site and plays there, though its engine has no public list`, async () => {
     const registry = await fakeRegistry()
-    const field = host({ registry: registry.url })
+    const { attached, services } = sharedListener()
+    const field = host({ registry: registry.url, services, directDir: os.tmpdir() })
     fs.writeFileSync(field.file, JSON.stringify({ ...defaults(mode), lan: true, listed: true, port: await freePort() }))
     const controller = createController(field)
     try {
@@ -262,6 +281,10 @@ for (const { mode, game, map } of [
       await until(() => controller.snapshot().listing?.status === 'listed')
       assert.deepEqual(registry.methods, ['POST'])
       assert.ok(!controller.server.logs.some(({ level }) => level === 'error'))
+      // Without its own answers for the site's page, the list has the server but nobody can play on it there.
+      const site = attached[0]?.play?.()
+      assert.equal(site?.game, game)
+      assert.equal(site?.server?.map, map)
     } finally {
       await controller.close()
       await registry.close()
@@ -271,20 +294,7 @@ for (const { mode, game, map } of [
 
 test('a Quake III Arena server is listed with its game, but offers the site no play page of its own', async () => {
   const registry = await fakeRegistry()
-  // The shared listener, as the controller calls it: it keeps what it was given.
-  const attached: { status: () => unknown; play: unknown }[] = []
-  const services = {
-    port: 27023,
-    attach: (_port: number, _bind: string, routes: { status: () => unknown }, play: unknown) => {
-      attached.push({ status: routes.status, play })
-      return Promise.resolve()
-    },
-    detach: () => Promise.resolve(),
-    available: () => true,
-    registration: () => ({ servicePort: 27023, fingerprints: undefined }),
-    localPlay: () => undefined,
-    finished: () => Promise.resolve()
-  } as unknown as Parameters<typeof createController>[0]['services']
+  const { attached, services } = sharedListener()
   const arena = host({ registry: registry.url, version: '0.1.0', services, directDir: os.tmpdir() })
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-quake3-'))
   fs.mkdirSync(path.join(folder, 'demoq3'))

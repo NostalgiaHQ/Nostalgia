@@ -1,5 +1,4 @@
-// OpenArena's part of a server's controller: its maps and its admins. The site has no OpenArena servers on its list, and
-// no page plays on them, so it says nothing for either.
+// OpenArena's part of a server's controller: its maps, its admins, and what a page that plays on it is told.
 import crypto from 'node:crypto'
 import path from 'node:path'
 import type { ControlHost, GameControl } from '../driver.ts'
@@ -9,6 +8,7 @@ import { ask } from './bots.ts'
 import { checkData, plan } from './launch.ts'
 import { mapsFor } from './maps.ts'
 import { type OpenArenaMode, teamsFor } from './modes.ts'
+import { playServer } from './play.ts'
 import type { OpenArenaRun } from './run.ts'
 import type { OpenArenaSettings } from './settings.ts'
 
@@ -47,6 +47,12 @@ export function control(host: ControlHost<OpenArenaSettings>): GameControl<OpenA
     checkMap: ({ folder }) => checkData(folder),
     served: () => ({ own: path.join(root, SERVED), pack: null }),
     view: () => ({}),
+    site: () => ({
+      game: 'openarena',
+      where: { folder: running().folder, root },
+      server: playServer({ state: host.server.state, settings: running() }),
+      joinPassword: running().joinPassword
+    }),
     incoming: next => next,
     // The mode is the game type, which the server reads as it starts.
     startup: settings => settings.mode,

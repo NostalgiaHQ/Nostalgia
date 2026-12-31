@@ -8,7 +8,8 @@ import path from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { defaults } from '../src/games/openarena/config.ts'
 import { CODE_PIN, COMMON_PACK, mapPack, SERVER_PACK } from '../src/games/openarena/packs-pin.ts'
-import { packFile, playFiles, playServer } from '../src/games/openarena/play.ts'
+import { type OpenArenaPlayServer, packFile, playFiles, playServer } from '../src/games/openarena/play.ts'
+import { contentOf, type SiteState } from '../src/main/site-content.ts'
 
 /** A game folder with three packs, and an engine folder with the game code. */
 function folders(t: TestContext) {
@@ -74,4 +75,37 @@ test('a server that plays another game now has nothing to send', async t => {
   const where = { ...folders(t), folder: '' }
   assert.equal(await playFiles(where), null)
   assert.equal(await packFile(where, CODE_PIN.file), undefined)
+})
+
+test("the site's page gets the server and its packs while players can join, and never the server's own pack", async t => {
+  const server: OpenArenaPlayServer = {
+    game: 'openarena',
+    mode: 'oaffa',
+    name: 'Rocket Kitchen',
+    map: 'oa_dm1',
+    next: null,
+    players: 1,
+    slots: 8,
+    port: 27960,
+    locked: true
+  }
+  const site: SiteState = { game: 'openarena', where: folders(t), server, joinPassword: 'tea' }
+  const content = contentOf(() => site)
+  t.after(() => content.close())
+  assert.deepEqual(await content('server.json', '', 'a'), { kind: 'json', body: server })
+  const files = await content('files.json', '', 'a')
+  assert.ok(files.kind === 'json')
+  const { packs } = files.body as { packs: { name: string; tag: string }[] }
+  assert.deepEqual(
+    packs.map(({ name }) => name),
+    [COMMON_PACK, mapPack('oa_dm1'), CODE_PIN.file]
+  )
+  assert.deepEqual(await content(`files/${COMMON_PACK}`, `?v=${packs[0]?.tag}&at=0`, 'a'), {
+    kind: 'file',
+    file: path.join(site.where.folder, 'baseoa', COMMON_PACK),
+    part: { start: 0, end: COMMON_PACK.length }
+  })
+  assert.deepEqual(await content(`files/${SERVER_PACK}`, `?v=${packs[0]?.tag}&at=0`, 'a'), { kind: 'missing' })
+  site.server = null
+  assert.deepEqual(await content('files.json', '', 'a'), { kind: 'missing' })
 })
