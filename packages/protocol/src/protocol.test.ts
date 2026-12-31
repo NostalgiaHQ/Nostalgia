@@ -122,6 +122,9 @@ describe("game modes", () => {
     });
     expect(StatusReply.parse({ ...reply("q3duel"), game: "quake3", edition: "gold" }).edition).toBeUndefined();
     expect(StatusReply.safeParse({ ...reply(), game: "doom" }).success).toBe(false);
+    // A game the site doesn't list is refused as a game, though its mode is known.
+    expect(StatusReply.parse(reply("etobj")).mode).toBe("etobj");
+    expect(StatusReply.safeParse({ ...reply("etobj"), game: "et" }).success).toBe(false);
   });
 
   it("keeps Quake III Arena's modes off the list released clients check", () => {
