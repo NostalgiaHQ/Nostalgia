@@ -27,9 +27,16 @@ export type Picture =
   | 'dodtdm'
   | 'dodsnipers'
   | 'dodrealism'
+  | 'etobj'
 
-/** Somewhere an admin can move a player: `name` stands after "Move to" and "the". */
-export type TeamInfo = { id: Team; name: string }
+/** When a change saved while the server runs takes effect, as the pages say it. */
+export type Applies = 'now' | 'next round' | 'next match' | 'next map' | 'new players' | 'new bots'
+
+/** Somewhere an admin can move a player: `name` stands after "Move to", and is a name of its own when `proper`. */
+export type TeamInfo = { id: Team; name: string; proper?: true }
+
+/** A team in the middle of a sentence, after "the": "terrorists", but "Axis". */
+export const teamWord = ({ name, proper }: TeamInfo): string => (proper ? name : name.toLowerCase())
 
 export type ModeInfo = {
   id: GameMode
@@ -98,6 +105,8 @@ export type Game<Id extends string = string, S extends CommonSettings = CommonSe
   publicList: string | null
   files: GameFiles
   modes: readonly ModeInfo[]
+  /** Its servers have no admins: the host alone moves, kicks and bans, and the Admins section holds the bans. */
+  bansOnly?: true
   /** Where an admin can move the players of a server running `mode`, for a game with admins. */
   teams?(mode: GameMode): readonly TeamInfo[]
   /** `maps` (those a server running `mode` offers) in the groups the map selectors show, each map in one. */
