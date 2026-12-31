@@ -424,7 +424,8 @@ npm run client -w @nostalgia/goldsrc-client -- dayofdefeat
   (`nostalgia.cpp`), and one how long until the tau cannon can fire (`cannon.cpp`).
 - **Day of Defeat's** comes from [dod13-client](https://github.com/whamemer/dod13-client), without the VGUI library it
   draws its windows with: `novgui.h`, `viewport.cpp` and `saytext.cpp` stand in for what needs it. `nostalgia.cpp` leaves
-  the HUD and the menus to the page, and says what they show.
+  the HUD and the menus to the page, and says what they show. `fixes` in `src/dayofdefeat.ts` puts right a mistake in its
+  sources: a new snowflake's clock started at whatever its memory held, which froze the page on the maps with snow.
 
 Building again gives the same bytes (checked on macOS). A build that is the pinned one is put where the pages' builds look for it
 (`.cache/vendor`), so they work without its release. To change the client:

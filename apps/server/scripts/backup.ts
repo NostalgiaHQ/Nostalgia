@@ -23,7 +23,7 @@ const ZOMBIE_PLAGUE = 'zombie-plague-5.0.8'
 /** Our build of Half-Life's client, which packages/content/src/client.ts pins. */
 const HALFLIFE_CLIENT = 'halflife-client-2026-12-28.2'
 /** And of Day of Defeat's. */
-const DOD_CLIENT = 'dod-client-2026-12-30'
+const DOD_CLIENT = 'dod-client-2026-12-31'
 /** Wrangler is a dependency of the registry's workspace. */
 const WRANGLER_HOME = path.join(import.meta.dirname, '../../registry')
 

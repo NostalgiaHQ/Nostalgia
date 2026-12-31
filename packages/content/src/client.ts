@@ -15,7 +15,7 @@ export const HALFLIFE_VERSION = "0.0.2";
 /** The release our build of Half-Life's client is on: its tag, on github.com/NostalgiaHQ/Nostalgia. */
 export const HALFLIFE_CLIENT_RELEASE = "halflife-client-2026-12-28.2";
 /** The one our build of Day of Defeat's client is on. */
-export const DOD_CLIENT_RELEASE = "dod-client-2026-12-30";
+export const DOD_CLIENT_RELEASE = "dod-client-2026-12-31";
 const RELEASES = "https://github.com/NostalgiaHQ/Nostalgia/releases/download";
 
 export type PinnedFile = { path: string; size: number; sha256: string };
@@ -58,8 +58,8 @@ export const HALFLIFE_FILES: readonly PinnedFile[] = [
 /** What `npm run client -w @nostalgia/goldsrc-client -- dayofdefeat` builds. */
 export const DOD_CLIENT: PinnedFile = {
   path: "cl_dlls/client_emscripten_wasm32.wasm",
-  size: 457912,
-  sha256: "005a54af55434ec178c4d501c827d5b36a83ba6bdd195961f11c143dc4e95c64",
+  size: 457927,
+  sha256: "1d6423c2cb0c7075915dd3d8d2d84b52f7cd4706ba18dd99a954ddbb37292756",
 };
 
 const sha256 = (data: Uint8Array) => createHash("sha256").update(data).digest("hex");
