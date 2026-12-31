@@ -36,7 +36,13 @@ Day of Defeat 1.3's game library (`dayofdefeat.py`) is built from [ReGameDLL_DOD
 
 The plugins are the ones every GoldSrc game has (`SHARED_PLUGINS`), compiled with `DAYOFDEFEAT` defined into `dayofdefeat/`. `nostalgia_game.inc` defines `COUNTER_STRIKE` when a build is for neither of the other games, for what only Counter-Strike has. In Day of Defeat a move to another side is the game's `jointeam`, with its limit on uneven teams lifted for the moment; a headshot is told by where the last bullet hit; and an admin's bot gets `cls_random`, since YaPB chooses a class only as it joins. `checks/dayofdefeat` and `checks/dayofdefeat_plugins` run on dod_anzio like Half-Life's, and `checks/dayofdefeat_tdm`, `_snipers` and `_realism` with the rules and the plugin of their mode; `DOD_DATA_DIR` says where its files are when they aren't beside the other games'.
 
-Its bots are [whamemer's YaPB](https://github.com/whamemer/yapb) (`yapb.py`, public domain), a Metamod plugin beside the library, with the graphs and spots for the 22 maps from [dod13-client](https://github.com/whamemer/dod13-client). Counter-Strike's YaPB comes with the engine and is not built here. The library exports only what Metamod and the engine look for: it has its own `operator new` and `delete`, which the rest of the server would otherwise share, and crash without when it stops. It includes Metamod's and the SDK's headers, so their licences are in `licenses/` with its own.
+Its bots are [whamemer's YaPB](https://github.com/whamemer/yapb) (`yapb.py`, public domain; Counter-Strike has [its own](#counter-strikes-bots)), a Metamod plugin beside the library, with the graphs and spots for the 22 maps from [dod13-client](https://github.com/whamemer/dod13-client). The library exports only what Metamod and the engine look for: it has its own `operator new` and `delete`, which the rest of the server would otherwise share, and crash without when it stops. It includes Metamod's and the SDK's headers, so their licences are in `licenses/` with its own.
+
+## Counter-Strike's bots
+
+Counter-Strike's bots are [our version of YaPB](https://github.com/NostalgiaHQ/Nostalgia-yapb) (`yapb.py`, public domain), a fork whose bots play like people. The build puts the library and the three settings files that belong to it in `counterstrike/`; `src/games/cs16/bots.ts` copies them into the engine folder at each start, and loads them instead of the YaPB that comes with the engine. Its skill levels are other numbers than upstream's, so the settings always go with the library. It exports only what Metamod and the engine look for, as Day of Defeat's does.
+
+It downloads graphs for maps that have none over HTTPS, with [Mbed TLS](https://github.com/yapb/mbedtls) (Apache 2.0 or GPL 2.0 or later) built in, as upstream does. To move the bots to a newer revision, change it in `sources.json` and run `npm run pin:sources`.
 
 ## AMX Mod X core
 

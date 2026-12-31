@@ -1,5 +1,5 @@
 {
-  "release": "plugin-sources-2026-12-30.2",
+  "release": "plugin-sources-2026-12-31",
   "sources": [
     {
       "folder": "war3ft",
@@ -136,10 +136,12 @@
       "paths": [
         "README.md",
         "UNLICENSE",
+        "ext/mbedtls/crypto_config.h",
+        "ext/mbedtls/mbedtls_config.h",
         "ext/printf",
         "ystl"
       ],
-      "sha256": "438a2ddf566b1a0c0bfa4e26fa4bf5843ea8ad34d627fae4f4a51d6a52e96e2a"
+      "sha256": "387fc9886e483e7d4a51985a5a8b926fa42f13df52624c5d4031656cdbac123b"
     },
     {
       "folder": "yapb/maps",
@@ -150,6 +152,50 @@
         "3rdparty/dod13client-extras/addons/yapb"
       ],
       "sha256": "51b5bb614e8c07632b351de9873c05ea7e77ca0465ebe43340d6252539197de3"
+    },
+    {
+      "folder": "yapb-cs",
+      "project": "NostalgiaHQ/Nostalgia-yapb",
+      "revision": "d6c18935f174ffd4fd67baf3b98305c61f03b5d7",
+      "paths": [
+        "CMakeLists.txt",
+        "README.md",
+        "UNLICENSE",
+        "cfg/addons/yapb",
+        "ext/ldscripts",
+        "inc",
+        "src"
+      ],
+      "sha256": "3df2fd2ebe9e20a52c9995641b8e00dc8fc878c705c05a22c1a7e7ebabf019e8"
+    },
+    {
+      "folder": "yapb-cs/ext/linkage",
+      "project": "yapb/linkage",
+      "revision": "fb1e94cca0494a4c37e01f1c5561c785f63e9034",
+      "sha256": "1c147606a579a4f12c336cadc9d388f07339754fa574680ec148c181bd3967d7"
+    },
+    {
+      "folder": "mbedtls",
+      "project": "yapb/mbedtls",
+      "revision": "a71051363b9fd73fe0b7805ac4355926dd35ec58",
+      "paths": [
+        "LICENSE",
+        "include",
+        "library",
+        "tf-psa-crypto/LICENSE",
+        "tf-psa-crypto/core",
+        "tf-psa-crypto/dispatch",
+        "tf-psa-crypto/drivers/builtin",
+        "tf-psa-crypto/drivers/everest/include",
+        "tf-psa-crypto/drivers/p256-m",
+        "tf-psa-crypto/drivers/pqcp/include",
+        "tf-psa-crypto/drivers/pqcp/src",
+        "tf-psa-crypto/extras",
+        "tf-psa-crypto/include",
+        "tf-psa-crypto/platform",
+        "tf-psa-crypto/utilities"
+      ],
+      "sha256": "6e94ac56af8e76aad4bb1bb360bbfa4c7a9be62fbae222e1237a9f90371c939f"
     }
   ]
 }
