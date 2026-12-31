@@ -44,5 +44,5 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   dodtdm: { src: dodtdm, alt: "Soldiers fighting over a bridge at night" },
   dodsnipers: { src: dodsnipers, alt: "A sniper dressed in white, lying in the snow behind a scoped rifle" },
   dodrealism: { src: dodrealism, alt: "Soldiers wading ashore on a grey beach" },
-  etobj: { src: etobj, alt: "A machine gunner lying in the snow at the edge of a dark forest" },
+  etobj: { src: etobj, alt: "Tents, trucks and a radio mast of a field headquarters in the desert at nightfall" },
 };
