@@ -1,8 +1,8 @@
-// The home page's dock of game modes: each game's, with a line between games. All eighteen fit on a laptop's screen, so
+// The home page's dock of game modes: each game's, with a line between games. All nineteen fit on a laptop's screen, so
 // their pictures and names grow with the window (design/day-of-defeat-site.html, part 2, B). Narrower ones scroll it.
 @use "look" as *;
 
-// What the lines between four games, the dock's own edges and the space beside it take.
+// What the lines between five games, the dock's own edges and the space beside it take.
 $around: 88px;
 
 .dock {

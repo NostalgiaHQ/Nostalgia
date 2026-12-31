@@ -16,7 +16,7 @@ const apps = (home: string) =>
     {
       name: "Nostalgia Game Server",
       description:
-        "Hosts Counter-Strike 1.6, Quake III Arena, Half-Life Deathmatch and Day of Defeat servers, with a control page to run them.",
+        "Hosts Counter-Strike 1.6, Quake III Arena, Half-Life Deathmatch, Day of Defeat and Enemy Territory servers, with a control page to run them.",
       operatingSystem: "Linux, Windows, macOS, Docker",
       url: new URL(DOCKER, home).href,
       installUrl: `https://${IMAGE}`,

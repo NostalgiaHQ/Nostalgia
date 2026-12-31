@@ -87,10 +87,10 @@ the same game. The [features](FEATURES.md) cover what each one does.
   reach it. Forward each server's UDP port (27015 for the first, 27960 for the first Quake or Enemy Territory one) and **TCP and UDP
   27023**, which they share, to this computer and allow them through the computer's firewall. The line under the address says whether it's listed, or what to fix.
 
-An Enemy Territory server is on neither list, so **Internet** opens it to anyone who has its address, and its own UDP
-port is the only one to forward. Its players need [ET: Legacy](https://www.etlegacy.com/), which is free too, with a
-copy of the server's `legacy_nostalgia.pk3` in its `legacy` folder: the server doesn't send that file. It is in the
-server's engine folder, under `home/legacy`. They then type `connect <address>:27960` in the game's console.
+An Enemy Territory server is on Nostalgia's list only. Those who would rather play it in [ET:
+Legacy](https://www.etlegacy.com/), which is free too, need a copy of the server's `legacy_nostalgia.pk3` in its
+`legacy` folder: the server doesn't send that file. It is in the server's engine folder, under `home/legacy`. They then
+type `connect <address>:27960` in the game's console.
 
 Players on the site press **Play** on your server to play it in their browser or in
 [Nostalgia's game client](client-app.md). With another [Xash3D FWGS client](https://github.com/FWGS/cs16-client#installation),

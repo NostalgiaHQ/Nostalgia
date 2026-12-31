@@ -57,6 +57,10 @@ export type ListedHldmMode = z.infer<typeof ListedHldmMode>;
 export const ListedDodMode = z.enum([...DOD_MODES, UNKNOWN_MODE]);
 export type ListedDodMode = z.infer<typeof ListedDodMode>;
 
+/** Wolfenstein: Enemy Territory's. */
+export const ListedEtMode = z.enum([...ET_MODES, UNKNOWN_MODE]);
+export type ListedEtMode = z.infer<typeof ListedEtMode>;
+
 /** A mode of a game the Xash3D engine runs: one play page plays them all. */
 export type GoldSrcMode = ListedMode | ListedHldmMode | ListedDodMode;
 
@@ -68,8 +72,7 @@ export type Edition = z.infer<typeof Edition>;
  * UNKNOWN_MODE. */
 export const ReportedMode = z.enum([...GAME_MODES, ...HLDM_MODES, ...DOD_MODES, UNKNOWN_MODE]).catch(UNKNOWN_MODE);
 /**
- * A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list. A game that
- * isn't in LISTED_GAMES has its modes here too, and is refused by its own name.
+ * A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list.
  */
 export const ReportedGameMode = z
   .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, ...ET_MODES, UNKNOWN_MODE])
@@ -177,6 +180,7 @@ export const ListedGameServer = z.discriminatedUnion("game", [
   ListedServer.extend({ game: z.literal("quake3"), mode: ListedQuake3Mode, edition: Edition.optional() }),
   ListedServer.extend({ game: z.literal("hldm"), mode: ListedHldmMode }),
   ListedServer.extend({ game: z.literal("dod"), mode: ListedDodMode }),
+  ListedServer.extend({ game: z.literal("et"), mode: ListedEtMode }),
 ]);
 export type ListedGameServer = z.infer<typeof ListedGameServer>;
 

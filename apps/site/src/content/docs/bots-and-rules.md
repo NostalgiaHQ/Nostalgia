@@ -2,7 +2,7 @@
 title: Bots and game rules
 description: Bots that fill empty slots and make room for people, and the game rules you can change without config files.
 order: 5
-search: CS 1.6, Quake 3, Half-Life and Day of Defeat server bots (YaPB, jk_botti) and game rules
+search: CS 1.6, Quake 3, Half-Life, Day of Defeat and ET server bots and game rules
 ---
 
 ## Bots
@@ -28,6 +28,9 @@ classic maps. On the seven from the anniversary update they learn their way from
 
 Day of Defeat's bots take flags, keep to the server's class limits and know all 22 maps the game comes with. They join
 the smaller side, and play all four modes.
+
+Enemy Territory's bots are our own, built into its game library, with five skills. They work on the
+map's objectives, and leave as people join.
 
 ## Game rules
 

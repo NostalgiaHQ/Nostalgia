@@ -247,7 +247,7 @@ test('a listed Day of Defeat server asks for a place on the site', async () => {
   }
 })
 
-test('a server of a game the site has no list for asks for no place on it, and keeps running', async () => {
+test('an Enemy Territory server set to be listed goes on the site, though its engine has no public list', async () => {
   const registry = await fakeRegistry()
   const field = host({ registry: registry.url })
   fs.writeFileSync(
@@ -258,9 +258,8 @@ test('a server of a game the site has no list for asks for no place on it, and k
   try {
     assert.equal(controller.snapshot().settings.game, 'et')
     controller.server.update('Online', { name: 'Siwa', map: 'oasis', players: 0, bots: 0, slots: 16 })
-    await new Promise(resolve => setTimeout(resolve, 100))
-    assert.deepEqual(registry.methods, [])
-    assert.equal(controller.snapshot().listing, undefined)
+    await until(() => controller.snapshot().listing?.status === 'listed')
+    assert.deepEqual(registry.methods, ['POST'])
     assert.ok(!controller.server.logs.some(({ level }) => level === 'error'))
   } finally {
     await controller.close()

@@ -201,7 +201,7 @@ deploy, so a migration may only add tables and columns. The job needs two reposi
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
   Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
-  the four games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
+  the five games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id

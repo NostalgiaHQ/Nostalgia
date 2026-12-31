@@ -45,7 +45,7 @@ One page for everything, in Docker (a web page on port 8080) and in the desktop 
 - **Rules** and **Bots**: each change says when it applies.
 - **Plugins**: a switch for each plugin and game mode, and a cog for the ones with settings.
 - **Admins** and **General**: who runs the server; its name, starting map, players and network, and a **password** for a
-  match among people you choose: only those who type it can join, in any of the four games.
+  match among people you choose: only those who type it can join, in any of the five games.
 - **Play**: the game in a browser tab, after choosing a name, spray, crosshair and graphics.
 
 It fits a phone as well as a desktop. Under **Appearance** you choose the mode's picture, or dark or light with a
@@ -166,8 +166,8 @@ Docker and the desktop app run Enemy Territory servers beside the others, on
 - **Every key in one list**, before the game and in the Esc menu, by the names your keyboard has for them.
 - **The rest of the game in our own menus**: the large map with the objectives, the scores, the voice calls, fireteams,
   votes, and the match's end with everyone's awards, weapons and skills.
-- **Players elsewhere join its address with [ET: Legacy](https://www.etlegacy.com/)**, as the
-  [server app's guide](server-app.md#who-can-join) says. These servers aren't on Nostalgia's server list.
+- **On Nostalgia's server list** like the others. Players with [ET: Legacy](https://www.etlegacy.com/) can join its address
+  too, as the [server app's guide](server-app.md#who-can-join) says.
 
 ## Plugins
 

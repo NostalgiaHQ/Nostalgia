@@ -3,7 +3,7 @@
 // so the play page can read this file alone.
 import type { ListedGame } from "./registry";
 
-export type GameSiteId = "cstrike" | "quake" | "halflife" | "dayofdefeat";
+export type GameSiteId = "cstrike" | "quake" | "halflife" | "dayofdefeat" | "enemyterritory";
 export type GameSite = {
   id: GameSiteId;
   host: string;
@@ -46,6 +46,14 @@ export const GAME_SITES: Record<GameSiteId, GameSite> = {
     game: "dod",
     name: "Day of Defeat",
     short: "Day of Defeat",
+    play: "Play",
+  },
+  enemyterritory: {
+    id: "enemyterritory",
+    host: "browser-enemy-territory.win",
+    game: "et",
+    name: "Enemy Territory",
+    short: "Enemy Territory",
     play: "Play",
   },
 };

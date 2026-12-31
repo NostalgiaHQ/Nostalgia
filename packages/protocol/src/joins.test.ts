@@ -11,7 +11,7 @@ describe("how each game is joined", () => {
 
   it("tells a game on the list from one that only a host's own page has", () => {
     for (const game of LISTED_GAMES) expect(isListed(game)).toBe(true);
-    for (const game of ["et", "", "toString"]) expect(isListed(game)).toBe(false);
+    for (const game of ["doom", "", "toString"]) expect(isListed(game)).toBe(false);
   });
 
   it("is over UDP, from the page they share, for the games Xash3D runs, and direct for the rest", () => {
@@ -22,7 +22,7 @@ describe("how each game is joined", () => {
 
   it("gives each other game a page of its own", () => {
     const pages = LISTED_GAMES.map((game) => JOINS[game].page).filter((page) => page !== "");
-    expect(pages).toEqual(["quake3/"]);
+    expect(pages).toEqual(["quake3/", "et/"]);
     expect(new Set(pages).size).toBe(pages.length);
   });
 });

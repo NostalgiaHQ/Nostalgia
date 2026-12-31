@@ -47,7 +47,7 @@ const cards = await Promise.all(
           <div>
             <svg viewBox={MARKS[site.id].box} width="44" height="44" aria-hidden="true" set:html={MARKS[site.id].paths} />
             <h3>
-              {name} <small>{modes.length} modes</small>
+              {name} <small>{modes.length === 1 ? "1 mode" : `${modes.length} modes`}</small>
             </h3>
           </div>
         </div>

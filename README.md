@@ -51,9 +51,6 @@ nothing to install. Friends on your network can join from their browsers too. On
 server is listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/), where anyone can play it in the browser or in
 [Nostalgia's game client](docs/client-app.md).
 
-Enemy Territory is the exception: its servers have no place on the list. **Play** opens them in a browser for you and
-your network; from elsewhere, people join their address with [ET: Legacy](https://www.etlegacy.com/), which is free.
-
 Nostalgia is free, needs no account, and keeps working offline.
 
 ## Screenshots
@@ -269,9 +266,8 @@ Steam (anonymously, about 1 GB), in a folder of their own. If you already have t
 
 **Add a server** and pick Objective, then **Download the game** and accept its licence: the whole game is free, about
 276 MB, and comes straight from Splash Damage. If you already have it, mount the folder holding `etmain/` at `/data/et`
-instead. **Play** opens it in a browser tab, as for the other games. This server isn't on Nostalgia's server list: from
-elsewhere, players join its address with [ET: Legacy](https://www.etlegacy.com/), as the
-[server app's guide](docs/server-app.md#who-can-join) says.
+instead. **Play** opens it in a browser tab, as for the other games. Players with
+[ET: Legacy](https://www.etlegacy.com/) can join its address too, as the [server app's guide](docs/server-app.md#who-can-join) says.
 
 #### Make it public
 

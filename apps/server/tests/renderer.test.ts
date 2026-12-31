@@ -54,7 +54,7 @@ import {
 } from '../src/renderer/view.ts'
 import { playPages } from '../src/renderer/play-pages.ts'
 import { setupView, showSetup } from '../src/renderer/setup-view.ts'
-import { GAMES } from '../src/shared/games.ts'
+import { type GameId, GAMES } from '../src/shared/games.ts'
 import { needsSetup } from '../src/renderer/store.ts'
 import type { Bots } from '../src/games/cs16/settings.ts'
 import type { ServerState } from '../src/shared/types.ts'
@@ -619,17 +619,20 @@ test('a browser page names Docker as what publishes the server', () => {
   assert.equal(networkLabel(listed, GAMES.cs16, true), 'Internet, listed publicly')
 })
 
+/** A game the site has no list for, and its engine none either: as a new one is until the site takes it. */
+const UNLISTED = { id: 'next' as GameId, name: 'Next Game', publicList: null }
+
 test('a server is said to be listed only where its game has a public list', () => {
   const listed = { lan: true, listed: true }
-  for (const game of [GAMES.cs16, GAMES.quake3, GAMES.hldm, GAMES.dod]) {
+  for (const game of [GAMES.cs16, GAMES.quake3, GAMES.hldm, GAMES.dod, GAMES.et]) {
     assert.equal(internetLabel(game), 'Internet, listed publicly', game.id)
     assert.equal(networkLabel(listed, game), 'Internet, listed publicly', game.id)
   }
-  assert.equal(internetLabel(GAMES.et), 'Internet')
-  assert.equal(networkLabel(listed, GAMES.et), 'Internet')
-  assert.equal(networkLabel(listed, GAMES.et, true), 'Internet', 'a container lists its servers unless told not to')
+  assert.equal(internetLabel(UNLISTED), 'Internet')
+  assert.equal(networkLabel(listed, UNLISTED), 'Internet')
+  assert.equal(networkLabel(listed, UNLISTED, true), 'Internet', 'a container lists its servers unless told not to')
   // An engine's own list counts too.
-  assert.equal(internetLabel({ ...GAMES.et, publicList: 'a master server' }), 'Internet, listed publicly')
+  assert.equal(internetLabel({ ...UNLISTED, publicList: 'a master server' }), 'Internet, listed publicly')
 })
 
 test('the arrows move through the Settings sections in a column or a row, and wrap at the ends', () => {
@@ -785,8 +788,8 @@ test('the Network choice turns into the LAN and listing settings and back, with 
     'a Quake III Arena server is on no other list'
   )
   assert.equal(
-    accessNote('internet', 27960, GAMES.et),
-    "Nostalgia's server list has no Enemy Territory servers, so give players the address. " +
+    accessNote('internet', 27960, UNLISTED),
+    "Nostalgia's server list has no Next Game servers, so give players the address. " +
       'It lets anyone join. Players on the internet need UDP port 27960.',
     'the port for listings, downloads and web play is not for it'
   )

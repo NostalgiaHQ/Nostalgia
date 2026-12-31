@@ -6,6 +6,7 @@ import {
   ListedGame,
   type ListedGameServer,
   ListedDodMode,
+  ListedEtMode,
   ListedHldmMode,
   ListedMode,
   ListedQuake3Mode,
@@ -139,6 +140,7 @@ function gameOf({ game: id, mode, edition }: Row) {
   if (game === "cs16") return { game, mode: ListedMode.catch(UNKNOWN_MODE).parse(mode) } as const;
   if (game === "hldm") return { game, mode: ListedHldmMode.catch(UNKNOWN_MODE).parse(mode) } as const;
   if (game === "dod") return { game, mode: ListedDodMode.catch(UNKNOWN_MODE).parse(mode) } as const;
+  if (game === "et") return { game, mode: ListedEtMode.catch(UNKNOWN_MODE).parse(mode) } as const;
   if (game === "quake3") {
     const files = Edition.safeParse(edition).data;
     const known = { game, mode: ListedQuake3Mode.catch(UNKNOWN_MODE).parse(mode) } as const;

@@ -4,6 +4,7 @@ import {
   HLDM_MODES,
   type ListedGameServer,
   DOD_MODES,
+  ET_MODES,
   LISTED_GAMES,
   QUAKE3_MODES,
   REGISTRY_PATH,
@@ -135,9 +136,10 @@ describe("the server list", () => {
       { mode: "dodtdm", count: 0 },
       { mode: "dodsnipers", count: 0 },
       { mode: "dodrealism", count: 0 },
+      { mode: "etobj", count: 0 },
     ]);
     expect(modeChoices(all, { ...none, query: "night" }).map((c) => c.count)).toEqual([
-      1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ]);
   });
 
@@ -210,10 +212,11 @@ describe("a block for each game", () => {
     blocks(all, { ...none, ...filters }).map((block) => [block.game, ...block.servers.map((s) => s.name)]);
 
   it("keeps each game's servers together, with everyone online counted whatever the filters hide", () => {
-    expect(names({})).toEqual([["cs16", "Dust", "Night"], ["quake3", "Duels", "The Yard"], ["hldm"], ["dod"]]);
+    expect(names({})).toEqual([["cs16", "Dust", "Night"], ["quake3", "Duels", "The Yard"], ["hldm"], ["dod"], ["et"]]);
     expect(blocks(all, { ...none, query: "yard" }).map((block) => block.online)).toEqual([
       { servers: 2, people: 12 },
       { servers: 2, people: 10 },
+      { servers: 0, people: 0 },
       { servers: 0, people: 0 },
       { servers: 0, people: 0 },
     ]);
@@ -222,7 +225,7 @@ describe("a block for each game", () => {
   it("shows one game's block alone once one of its modes is chosen", () => {
     expect(names({ mode: "q3duel" })).toEqual([["quake3", "Duels"]]);
     expect(names({ mode: "zombie" })).toEqual([["cs16", "Night"]]);
-    expect(names({ mode: "unknown" })).toEqual([["cs16"], ["quake3"], ["hldm"], ["dod"]]);
+    expect(names({ mode: "unknown" })).toEqual([["cs16"], ["quake3"], ["hldm"], ["dod"], ["et"]]);
   });
 
   it("says which files a Quake III Arena server runs on, and finds servers by it", () => {
@@ -245,6 +248,7 @@ describe("a block for each game", () => {
       "",
       "No Half-Life Deathmatch servers online right now. Host one, and it shows up here.",
       "No Day of Defeat servers online right now. Host one, and it shows up here.",
+      "No Wolfenstein: Enemy Territory servers online right now. Host one, and it shows up here.",
     ]);
     expect(blocks([dust], { ...none, query: "nuke" })[0]?.note).toBe("The one server online doesn't match.");
   });
@@ -255,6 +259,7 @@ describe("a block for each game", () => {
     for (const mode of QUAKE3_MODES) expect(gameOfMode(mode)).toBe("quake3");
     for (const mode of HLDM_MODES) expect(gameOfMode(mode)).toBe("hldm");
     for (const mode of DOD_MODES) expect(gameOfMode(mode)).toBe("dod");
+    for (const mode of ET_MODES) expect(gameOfMode(mode)).toBe("et");
     expect([gameOfMode("all"), gameOfMode("unknown")]).toEqual([undefined, undefined]);
     const lost = (Object.keys(MODES) as (keyof typeof MODES)[]).filter((mode) => !gameOfMode(mode));
     expect(lost).toEqual(["unknown"]);

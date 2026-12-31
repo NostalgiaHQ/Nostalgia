@@ -24,6 +24,7 @@ export const ART_NAMES = [
   "dodtdm",
   "dodsnipers",
   "dodrealism",
+  "etobj",
 ] as const;
 export type ArtName = (typeof ART_NAMES)[number];
 
@@ -35,6 +36,7 @@ const page = (slug: string): string => `/games/${slug}/`;
 export const QUAKE3_PAGE = page("quake-3");
 export const HALFLIFE_PAGE = page("half-life");
 export const DOD_PAGE = page("day-of-defeat");
+export const ET_PAGE = page("enemy-territory");
 
 /** Every mode, in the list's order. Each game but Counter-Strike has one page for its modes, each at its own heading. */
 export const MODE_TILES: readonly ModeTile[] = [
@@ -181,6 +183,14 @@ export const MODE_TILES: readonly ModeTile[] = [
     text: "No crosshair, no radar, and you can hit your own side.",
     href: `${DOD_PAGE}#realism`,
     art: "dodrealism",
+  },
+  {
+    mode: "etobj",
+    game: "et",
+    name: "Objective",
+    text: "One side attacks, the other defends, and five classes need each other to win.",
+    href: `${ET_PAGE}#objective`,
+    art: "etobj",
   },
 ];
 

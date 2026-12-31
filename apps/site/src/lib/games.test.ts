@@ -27,10 +27,10 @@ describe("the games' tiles", () => {
     for (const file of readdirSync(PAGES)) expect(linked, file).toContain(file.replace(/\.md$/, ""));
   });
 
-  it("stand game by game: every mode on the list, in four games and eighteen modes as the home page says", () => {
-    expect(GAME_ORDER).toHaveLength(4);
+  it("stand game by game: every mode on the list, in five games and nineteen modes as the home page says", () => {
+    expect(GAME_ORDER).toHaveLength(5);
     expect(MODE_TILES.map(({ mode }) => mode)).toEqual(Object.keys(MODES).filter((mode) => mode !== "unknown"));
-    expect(MODE_TILES).toHaveLength(18);
+    expect(MODE_TILES).toHaveLength(19);
     for (const game of GAME_ORDER) {
       const names = MODE_TILES.filter((tile) => tile.game === game).map(({ name }) => name);
       expect(new Set(names).size, game).toBe(names.length);
