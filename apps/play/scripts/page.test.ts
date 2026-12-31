@@ -47,7 +47,7 @@ describe("what the pages take from the web app", () => {
     const allowed = lines("Dockerfile.dockerignore").flatMap((line) => /^!(apps\/web\/\S+)$/.exec(line)?.[1] ?? []);
     const within = (folders: readonly string[], file: string) =>
       folders.some((folder) => file === folder || file.startsWith(`${folder}/`));
-    for (const page of ["game", "quake3", "et"] as const) {
+    for (const page of ["game", "quake3", "et", "openarena"] as const) {
       const out = join(tmpdir(), "play.js");
       const bundle = page === "game" ? pageBundle(out) : pageBundle(out, page);
       const { metafile } = await build({ ...bundle, write: false, metafile: true });
@@ -113,4 +113,29 @@ describe("Enemy Territory's page", () => {
     expect(canvas).toContain("display: block");
     expect(canvas).not.toMatch(/visibility|opacity|display: none/);
   });
+});
+
+describe("OpenArena's page", () => {
+  it("brings its HUD's lettering, and neither the costume's nor another game's page", async () => {
+    const { outputFiles, metafile } = await build({
+      ...pageBundle(join(tmpdir(), "play.js"), "openarena"),
+      write: false,
+      metafile: true,
+    });
+    const css = outputFiles.find((file) => file.path.endsWith("play.css"))?.text ?? "";
+    const fonts = outputFiles.map(({ path }) => path).filter((path) => path.endsWith(".woff2"));
+    // A server's own page has no /fonts/, so each file has to be beside the page, under the name its styles ask for.
+    expect(fonts.length).toBeGreaterThan(0);
+    for (const font of fonts) {
+      expect(font).toContain("barlow-condensed");
+      expect(css).toContain(basename(font));
+    }
+    expect(css).not.toContain("/fonts/");
+    expect(css).toContain("data-mode=oaelim");
+    expect(css).not.toContain("#3e4637");
+    const others = Object.keys(metafile.inputs).filter((file) =>
+      /\/GameScreen\.tsx|globals\.scss|Quake3Screen|game\/(session|match)|quake3\/licence/.test(file),
+    );
+    expect(others).toEqual([]);
+  }, 60_000);
 });

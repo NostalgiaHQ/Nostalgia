@@ -1,0 +1,80 @@
+// The select screen (design/openarena-play.html, B): what OpenArena's page wears for players from its own site, whose root
+// has data-costume="openarena". Everything on it is slanted, and in the colour of the chosen character: --c, a lighter
+// --c-light for what is pressed or filled, and --c-ink for words on --c (characters.ts). No output of its own.
+$dark: #101014;
+$step: #2a2a32;
+$step-hover: #3b3b46;
+
+/// A length of the design, which was drawn at 1440 x 900 and grows and shrinks with the window (--u, `measure`).
+@function u($length) {
+  @return calc(#{$length} * var(--u));
+}
+
+@mixin measure {
+  --u: clamp(0.7px, min(100vi / 1440, 100vb / 900), 1.7px);
+}
+
+/// What the element is like in the costume.
+@mixin worn {
+  :global([data-costume="openarena"]) & {
+    @content;
+  }
+}
+
+/// The slanted lettering. $stretch is its width: 50% to 150%.
+@mixin letters($size, $stretch) {
+  font:
+    italic 900 #{$size} / 1 "Anybody",
+    impact,
+    sans-serif;
+  font-stretch: $stretch;
+  letter-spacing: -0.02em;
+}
+
+/// The glass look's tokens, for the parts every page has.
+@mixin tokens {
+  color-scheme: dark;
+  --round: 0;
+  --blur: none;
+  --words: none;
+  --bg: #{$dark};
+  --text: #fff;
+  --bright: #fff;
+  --text-2: #fff;
+  --muted: #c9c9d3;
+  --dim: #a9a9b6;
+  --good: var(--c-light);
+  --bad: #ff9a86;
+  --bad-text: #ffb3a3;
+  --glass: #{$dark};
+  --window: #{$dark};
+  --solid: #{$dark};
+  --sheet: #{$dark};
+  --line: #{$step-hover};
+  --row: #1b1b21;
+  --row-hover: #{$step-hover};
+  --on: #{$step-hover};
+  --off: #{$step};
+  --field: #{$step};
+  --thumb: #fff;
+  --fill: var(--c-light);
+  --on-fill: #{$dark};
+  --accent: var(--c-light);
+  --on-accent: #{$dark};
+  --ui: system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+  --head: "Anybody", impact, sans-serif;
+  --head-weight: 900;
+  --head-spacing: -0.015em;
+  --head-scale: 1.25;
+}
+
+/// A plain button of the costume.
+@mixin button {
+  border: 0;
+  background: $step;
+  font-weight: 700;
+
+  &:hover {
+    background: $step-hover;
+  }
+}

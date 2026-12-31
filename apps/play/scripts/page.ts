@@ -1,6 +1,6 @@
 // The play pages' scripts, as esbuild bundles them: the web app's game screens without Next.js. The games Xash3D runs
-// share one (src/page). Quake III Arena (src/quake3) and Enemy Territory (src/et) each have their own, with nothing of the
-// others'.
+// share one (src/page). Quake III Arena (src/quake3), Enemy Territory (src/et) and OpenArena (src/openarena) each have
+// their own, with nothing of the others' pages.
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type { BuildOptions, Plugin } from "esbuild";
@@ -34,7 +34,7 @@ export const plainLinks: Plugin = {
 };
 
 /** The pages' folders in src. */
-export type Page = "page" | "quake3" | "et";
+export type Page = "page" | "quake3" | "et" | "openarena";
 
 /** esbuild's options for a page's script, written to outfile (play.js) with its CSS beside it. */
 export function pageBundle(outfile: string, page: Page = "page"): BuildOptions {
@@ -44,7 +44,7 @@ export function pageBundle(outfile: string, page: Page = "page"): BuildOptions {
     bundle: true,
     format: "esm",
     platform: "browser",
-    loader: { ".svg": "file", ".webp": "file" },
+    loader: { ".svg": "file", ".webp": "file", ".woff2": "file" },
     target: ["chrome120", "firefox120", "safari17"],
     minify: true,
     sourcemap: true,

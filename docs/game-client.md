@@ -887,6 +887,23 @@ the scene with its card (`GameScene.tsx`, `SetupForm.tsx`, `JoinCard.tsx`), the 
 - **The page's cards and the Esc menu** stand in one element with the class `et-window`, for a site that dresses them in its
   own colours. The HUD and the game's menus are outside it.
 
+### OpenArena's page
+
+`components/openarena` and `lib/openarena`, from `design/openarena-play.html` (B, Select screen) and `design/openarena-hud.html`
+(A, Dials). The game runs on Quake III Arena's engine build, so its session (`openGameSession`), its commands and its reading
+of a match are Quake's, with what differs passed in (`lib/openarena/game.ts`, `hud/match.ts`).
+
+- **What every such page does around the game** is in `components/shared/useGameScreen.ts`: starting the session, who has the
+  keyboard and the mouse, the Esc menu, full screen and the password. A screen adds how it looks. Quake's uses it too.
+- **One markup, two looks.** The page is glass. When its root has `data-costume="openarena"` it wears the select screen, whose
+  rules are all inside the `worn` mixin (`_costume.scss`); that is for players from OpenArena's own site.
+- **A character** (`characters.ts`) is the engine's `model`, set for both kinds of modes, and may change during a match. The
+  pictures are beside the page (`apps/play/src/openarena/art`, with whose they are).
+- **Packs by map** (`lib/shared/mapPacks.ts`). The server lists every pack; the page gets the shared ones and the current
+  map's, about 82 MB. While a map plays it brings the pack of the rotation's next map (`server.json`, `next`) and of a map
+  that is voted on. For any other change the engine leaves with "Couldn't load maps/…": the page fetches that pack, restarts
+  the renderer, as only then does the engine look for packs again on the same map, and joins again.
+
 ## Frame rate
 
 What a frame costs, checked against the engine's source (FWGS `f1fde32`, `ref/gl`) and the browser:

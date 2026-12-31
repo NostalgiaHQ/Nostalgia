@@ -28,6 +28,8 @@ export const OPENARENA_GAME: SessionGame<OpenArenaSetup, ArenaState> = {
     ["r_vaoCache", "0"],
   ],
   maps: MAP_PACKS,
+  // g_cmds.c. Quake III Arena says "map oa_dm3".
+  votedMap: /^Change map to: (\S+)\?$/i,
 };
 
 export type OpenArenaSession = Session<OpenArenaSetup, ArenaState>;

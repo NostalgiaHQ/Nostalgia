@@ -93,7 +93,7 @@ describe("a game of OpenArena", () => {
   it("brings the pack of a map that players vote on", async () => {
     const { engine, added, play } = open({ map: "oa_dm1", next: null });
     await play();
-    engine.hooks!.onConfig(CONFIG.vote, "map oa_dm3");
+    engine.hooks!.onConfig(CONFIG.vote, "Change map to: oa_dm3?");
     engine.hooks!.onConfig(CONFIG.voteEnds, "20000");
     await vi.advanceTimersByTimeAsync(0);
     expect(added).toEqual([pack("oa_dm3")]);

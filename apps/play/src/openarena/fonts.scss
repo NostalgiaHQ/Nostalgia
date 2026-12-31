@@ -1,0 +1,6 @@
+// The HUD's lettering. A server's own page has no /fonts/, so it brings the files (scripts/page.ts copies them beside it).
+@use "@nostalgia/theme/scss/game-fonts" with (
+  $folder: "../../../../packages/theme/fonts"
+);
+
+@include game-fonts.face("Barlow Condensed", "barlow-condensed", 600, 800);

@@ -33,6 +33,7 @@ describe("Nostalgia Server's releases", () => {
     expect(ships(files.client!)).toBe(true);
     expect(ships(files.play!)).toBe(true);
     expect(ships(["apps/web/lib/quake3/session.ts"])).toBe(true);
+    expect(ships(["apps/web/components/openarena/OpenArenaScreen.tsx"])).toBe(true);
     expect(ships(["apps/web/components/quake3/Quake3Screen.tsx"])).toBe(true);
     expect(ships(["apps/web/components/shared/JoinCard.tsx"])).toBe(true);
     expect(ships(files.icons!)).toBe(true);

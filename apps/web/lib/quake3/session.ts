@@ -32,6 +32,8 @@ export type SessionGame<Setup extends AnySetup, S extends HudState> = {
   settings?: readonly [string, string][];
   /** It has a pack for each map, so the player gets each as it is needed. */
   maps?: MapPacks;
+  /** A vote for a map as the game words it, with the map's name as its first group. */
+  votedMap?: RegExp;
 };
 
 const QUAKE3_GAME: SessionGame<Quake3Setup, HudState> = {
@@ -76,8 +78,6 @@ export const REASON_WAIT_MS = 500;
 export const GOODBYE_MS = 150;
 /** The server's page asks the game server for its map every 2 s, so a new map is asked about after that. */
 export const PLACE_WAIT_MS = 3000;
-/** A map that players vote on, as the game words it. */
-const VOTED_MAP = /^map (\S+)$/i;
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -183,7 +183,8 @@ export function openGameSession<Setup extends AnySetup, S extends HudState>(
   }
 
   // Players vote on a map: it may be next.
-  if (game.maps) hud.store.subscribe(() => ahead(VOTED_MAP.exec(hud.store.get().vote?.text ?? "")?.[1]));
+  const { votedMap } = game;
+  if (votedMap) hud.store.subscribe(() => ahead(votedMap.exec(hud.store.get().vote?.text ?? "")?.[1]));
 
   const hooks: EngineHooks = {
     ...hudHooks,

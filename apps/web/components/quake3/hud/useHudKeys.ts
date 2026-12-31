@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import type { EmoteMode } from "@nostalgia/theme/src/emotes/codes";
 import type { HudLink } from "@/lib/quake3/hud/link";
-import { useChatBox } from "../../game/overlay/useChatBox";
+import type { ChatAudience } from "@/lib/shared/chatBox";
+import { type ChatBox, useChatBox } from "../../game/overlay/useChatBox";
 
 type Keys = {
   link: HudLink;
@@ -15,7 +16,7 @@ type Keys = {
   onTyping: (typing: boolean) => void;
   onResume: () => void;
 };
-export type ChatKeys = ReturnType<typeof useChatBox>;
+export type ChatKeys = ChatBox<ChatAudience>;
 
 export function useHudKeys({ link, paused, team, over, emotes, onTyping, onResume }: Keys): {
   chat: ChatKeys;

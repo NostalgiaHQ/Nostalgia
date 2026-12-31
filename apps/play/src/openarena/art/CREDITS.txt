@@ -1,0 +1,3 @@
+The characters of OpenArena, drawn from the game's own models and textures, and their faces, from its icons.
+By the OpenArena team (http://openarena.ws), under the GNU General Public License, version 2 or later.
+Sources: https://github.com/NostalgiaHQ/Nostalgia-openarena/releases/tag/packs-2026-12-31
