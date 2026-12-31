@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · OpenArena’s play page</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<!-- Three looks for the page a player sees before, between and around OpenArena's matches. The frames are one working mockup,
+     openarena-play/page.html. The picked HUD (openarena-hud.html, Dials) stays as it is in all of them. -->
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:#17181c;color:#e6e6ea;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1560px;margin:0 auto;padding:clamp(20px,4vw,48px) max(18px,3vw) 80px}
+h1,h2{margin:0;color:#fff;line-height:1.1;letter-spacing:-.02em;font-weight:640}h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(24px,3vw,32px)}
+p{margin:10px 0 0;max-width:78ch;color:#c9c9d1}p b{color:#fff;font-weight:600}
+nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;padding:12px 0;background:#17181c}
+nav a{font:500 15px/40px system-ui,sans-serif;padding:0 15px;border-radius:12px;background:#ffffff17;color:#fff;text-decoration:none}nav a:hover{background:#ffffff2b}:focus-visible{outline:2px solid #ffd046;outline-offset:2px}
+section{margin-top:52px}.rec{margin-left:10px;padding:3px 10px;border-radius:99px;background:#4ade9b;color:#0b2417;font:600 13px system-ui;letter-spacing:0;vertical-align:3px}
+.pair{display:grid;grid-template-columns:minmax(0,1280fr) minmax(0,332fr);gap:18px;align-items:start;margin-top:18px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+figure{margin:0}figcaption{margin-top:8px;font-size:14.5px;color:#c9c9d1}
+.frame{position:relative;overflow:hidden;border-radius:12px;background:#000;aspect-ratio:var(--w)/var(--h);box-shadow:0 0 0 1px #ffffff24}
+.frame iframe{position:absolute;left:0;top:0;width:calc(var(--w) * 1px);height:calc(var(--h) * 1px);border:0;transform-origin:0 0;transform:scale(var(--k,.5))}
+.phone{border-radius:26px}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}.pair .phone{max-width:390px}.four{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>OpenArena’s play page</h1>
+<p>The page around the match: before you play, while files download, and the Esc menu. Players who come from browser-openarena.win see it like this; from our main site they get the same page in our glass look. The HUD you picked doesn’t change.</p>
+<p>New in all three: <b>you choose your character.</b> The game has 14 complete ones, all free to use. I drew these figures from the game’s own models.</p>
+<p>The large frames work: pick a character, move the sliders, change the picture size.</p>
+<nav aria-label="Looks"><a href="#A">A Dials</a><a href="#B">B Select screen</a><a href="#C">C Fight bill</a></nav>
+</main>
+<script type="module">
+const LOOKS = [
+  ['A', 'Dials', 'The HUD’s gauges become the settings, and the download is one large gauge. It ties the page to the match most closely. It is also the darkest and calmest of the three, and gauges are a little slower to set than plain sliders.'],
+  ['B', 'Select screen', 'You pick a fighter as in an arcade game, and the whole page takes that character’s colour. It shows best what OpenArena has and our other games don’t: its cast. The settings are plain and quick to use. The server’s name is smaller here than in the others.', true],
+  ['C', 'Fight bill', 'The server is a printed fight poster with your character on it, and the poster gets its ink while the game downloads. The most unusual of the three, and the server’s name is largest. The characters are in black ink only, so you don’t see their real colours.'],
+]
+const frame = (look, step, w, h, title, cls = '') => `<div class="frame ${cls}" style="--w:${w};--h:${h}"><iframe loading="lazy" title="${title}" src="openarena-play/page.html?look=${look.toLowerCase()}&step=${step}${step === 'setup' ? `&as=${{ A: 'liz', B: 'penguin', C: 'gargoyle' }[look]}` : ''}"></iframe></div>`
+document.querySelector('main').insertAdjacentHTML('beforeend', LOOKS.map(([k, name, say, rec]) => `<section id="${k}"><h2>${k} ${name}${rec ? '<span class="rec">I’d pick this</span>' : ''}</h2><p>${say}</p>
+<div class="pair"><figure>${frame(k, 'setup', 1280, 720, `${name}, before you play`)}<figcaption>Before you play</figcaption></figure><figure>${frame(k, 'setup', 390, 844, `${name} on a phone`, 'phone')}<figcaption>On a phone (it scrolls)</figcaption></figure></div>
+<div class="four">${[['wait', 'First visit: 82 MB, once'], ['map', 'A new map between matches'], ['side', 'Choosing a side in team modes'], ['menu', 'The Esc menu over the match']].map(([s, t]) => `<figure>${frame(k, s, 1280, 720, `${name}: ${t}`)}<figcaption>${t}</figcaption></figure>`).join('')}</div></section>`).join('') + '<p style="margin-top:44px;font-size:14px">Characters, scenes and icons: the OpenArena team, GPL version 2 or later. The gauge beside the site’s name is a stand-in; the real mark comes with the site’s own options.</p>')
+const fit = new ResizeObserver(all => { for (const { target, contentRect } of all) target.style.setProperty('--k', contentRect.width / getComputedStyle(target).getPropertyValue('--w')) })
+document.querySelectorAll('.frame').forEach(f => fit.observe(f))
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView()
+</script>
+</body>
+</html>
