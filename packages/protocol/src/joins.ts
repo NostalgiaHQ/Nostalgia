@@ -1,7 +1,10 @@
 // How each game on the site's list is joined. The site, its play pages and the desktop client all ask here, so a new game
 // says once which way it goes, and the type check fails until it does. No dependencies, so the site's pages can read this
 // file alone.
-import type { ListedGame } from "./registry.ts";
+import type { LISTED_GAMES } from "./modes.ts";
+
+// Not registry.ts's, whose schemas need zod: the server app reads this file and has no zod.
+type ListedGame = (typeof LISTED_GAMES)[number];
 
 type Join = {
   /** The folder of the page that plays it, in the site's /play/. The games the Xash3D engine runs share /play/ itself. */

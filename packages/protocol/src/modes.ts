@@ -11,3 +11,6 @@ export const HLDM_MODES = ["hlffa", "hltdm", "hlinstagib", "hllms", "hlctf"] as 
 export const DOD_MODES = ["dodobj", "dodtdm", "dodsnipers", "dodrealism"] as const;
 /** OpenArena's: free for all, tournament, team deathmatch, flags and Elimination. The site doesn't list its servers. */
 export const OPENARENA_MODES = ["oaffa", "oaduel", "oatdm", "oactf", "oaelim"] as const;
+
+/** The games on the site's list, by the ids a server registers with. */
+export const LISTED_GAMES = ["cs16", "quake3", "hldm", "dod"] as const;
