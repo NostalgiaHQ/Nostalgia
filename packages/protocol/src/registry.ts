@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOD_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes";
+import { DOD_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes.ts";
 
 // The server registry at the site: a public Nostalgia Server registers when it comes online and unregisters when it
 // stops. The registry checks that the server answers from the internet before it lists it, and checks again every

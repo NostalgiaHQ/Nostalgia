@@ -4,6 +4,8 @@ import { formatMinutes, stepThrough } from '../limits.ts'
 import type { Quake3Mode } from './modes.ts'
 import type { Limits } from './settings.ts'
 
+export type LimitMode = Quake3Mode
+
 /** The values each limit walks through. 0 is no limit. */
 export const limitSteps: Readonly<Record<keyof Limits, readonly number[]>> = {
   frags: [0, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200],

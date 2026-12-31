@@ -41,6 +41,7 @@ const admin = createAdminLock(data)
 const folder = (id: GameId): string => volumeFolder(data, id)
 const seed = process.env.NOSTALGIA_ENGINE ?? '/opt/nostalgia-game-server/engine-v1'
 const quake3Seed = process.env.NOSTALGIA_QUAKE3_SEED ?? '/opt/nostalgia-game-server/quake3-engine-v1'
+const openarenaSeed = process.env.NOSTALGIA_OPENARENA_SEED ?? '/opt/nostalgia-game-server/openarena-engine-v1'
 const port = Number(process.env.NOSTALGIA_WEB_PORT ?? 8080)
 if (port === servicesPort()) throw Error('Use different ports for NOSTALGIA_SERVICES_PORT and NOSTALGIA_WEB_PORT.')
 const steamcmd = process.env.NOSTALGIA_STEAMCMD ?? '/opt/steamcmd/steamcmd.sh'
@@ -84,7 +85,7 @@ const fleet = createFleet({
   // Each server writes into its engine folder (configs, AMX Mod X, plugin data), so each has its own copy of the
   // image's engine in the volume, copied again when the image's engine changes.
   seed: (root, id) => {
-    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed, hldm: seed, dod: seed })
+    const from = imageEngine(id, { cs16: seed, quake3: quake3Seed, hldm: seed, dod: seed, openarena: openarenaSeed })
     if (from && seedEngine(from, root)) console.log(`Nostalgia Server: copied the image's engine to ${root}.`)
   },
   attach,
@@ -132,10 +133,10 @@ function quake3Play(id: number, controller: Controller): PlayHost {
   })
 }
 
-/** How each game's play page is made. */
+/** How each game's play page is made. OpenArena has none. */
 const PLAY: Readonly<
   Record<GameId, (id: number, controller: Controller, pack: string | null) => PlayHost | undefined>
-> = { cs16: goldSrcPlay, quake3: quake3Play, hldm: goldSrcPlay, dod: goldSrcPlay }
+> = { cs16: goldSrcPlay, quake3: quake3Play, hldm: goldSrcPlay, dod: goldSrcPlay, openarena: () => undefined }
 
 function play(id: number): PlayHost | undefined {
   const controller = fleet.get(id)

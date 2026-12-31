@@ -48,6 +48,18 @@ RUN node scripts/install-quake3-engine.ts /quake3-engine
 FROM scratch AS quake3-engine
 COPY --from=quake3-engine-download /quake3-engine /
 
+# The same build with OpenArena's game code, which src/games/openarena/packs-pin.ts pins.
+FROM node:24-bookworm-slim AS openarena-engine-download
+WORKDIR /repo/apps/server
+COPY packages/protocol/src/releases.ts packages/protocol/src/website.ts /repo/packages/protocol/src/
+COPY apps/server/package.json ./
+COPY apps/server/scripts scripts
+COPY apps/server/src src
+RUN node scripts/install-openarena-engine.ts /openarena-engine
+
+FROM scratch AS openarena-engine
+COPY --from=openarena-engine-download /openarena-engine /
+
 # Nostalgia's map pack: the release scripts/fetch-maps.ts pins, checked by its SHA-256.
 FROM node:24-bookworm-slim AS maps-download
 WORKDIR /repo/apps/server
@@ -146,6 +158,7 @@ COPY --from=depotdownloader /opt/depotdownloader /opt/depotdownloader
 COPY --from=amxx / /opt/nostalgia-game-server/amxx-linux-x64
 COPY --from=engine / /opt/nostalgia-game-server/engine-v1
 COPY --from=quake3-engine / /opt/nostalgia-game-server/quake3-engine-v1
+COPY --from=openarena-engine / /opt/nostalgia-game-server/openarena-engine-v1
 COPY --from=maps / /opt/nostalgia-game-server/map-pack
 COPY --from=runtime-deps /repo/apps/server/node_modules /opt/nostalgia-game-server/node_modules
 COPY --from=app /repo/apps/server/dist-web /opt/nostalgia-game-server
@@ -163,6 +176,7 @@ ENV NOSTALGIA_VERSION=$VERSION \
     NOSTALGIA_DATA=/data \
     NOSTALGIA_ENGINE=/opt/nostalgia-game-server/engine-v1 \
     NOSTALGIA_QUAKE3_SEED=/opt/nostalgia-game-server/quake3-engine-v1 \
+    NOSTALGIA_OPENARENA_SEED=/opt/nostalgia-game-server/openarena-engine-v1 \
     NOSTALGIA_AMXX=/opt/nostalgia-game-server/amxx-linux-x64 \
     NOSTALGIA_MAP_PACK=/opt/nostalgia-game-server/map-pack \
     NOSTALGIA_STEAMCMD=/opt/steamcmd/steamcmd.sh \

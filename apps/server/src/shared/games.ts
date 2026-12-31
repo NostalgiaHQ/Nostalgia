@@ -11,6 +11,9 @@ import type { Game as AnyGame, ModeInfo } from '../games/game.ts'
 import { hldm } from '../games/hldm/game.ts'
 import type { HldmMode } from '../games/hldm/modes.ts'
 import type { HldmSettings, HldmView } from '../games/hldm/settings.ts'
+import { openarena } from '../games/openarena/game.ts'
+import type { OpenArenaMode } from '../games/openarena/modes.ts'
+import type { OpenArenaSettings, OpenArenaView } from '../games/openarena/settings.ts'
 import { quake3 } from '../games/quake3/game.ts'
 import type { Quake3Mode } from '../games/quake3/modes.ts'
 import type { Quake3Settings, Quake3View } from '../games/quake3/settings.ts'
@@ -28,10 +31,10 @@ export type {
   TeamInfo
 } from '../games/game.ts'
 
-export const GAMES = { cs16, quake3, hldm, dod } as const satisfies Record<string, AnyGame>
+export const GAMES = { cs16, quake3, hldm, dod, openarena } as const satisfies Record<string, AnyGame>
 export type GameId = keyof typeof GAMES
 /** A server's settings: what every server has (CommonSettings) and its game's own, told apart by `game`. */
-export type Settings = Cs16Settings | Quake3Settings | HldmSettings | DodSettings
+export type Settings = Cs16Settings | Quake3Settings | HldmSettings | DodSettings | OpenArenaSettings
 /** The settings of a server running `Mode`: its game's. */
 export type SettingsIn<Mode extends GameMode> = Mode extends Quake3Mode
   ? Quake3Settings
@@ -39,12 +42,14 @@ export type SettingsIn<Mode extends GameMode> = Mode extends Quake3Mode
     ? HldmSettings
     : Mode extends DodMode
       ? DodSettings
-      : Mode extends Cs16Mode
-        ? Cs16Settings
-        : never
+      : Mode extends OpenArenaMode
+        ? OpenArenaSettings
+        : Mode extends Cs16Mode
+          ? Cs16Settings
+          : never
 export type Game = AnyGame<GameId, Settings>
 /** What a game's pages get beyond the common snapshot. */
-export type GameView = Cs16View | Quake3View | HldmView | DodView
+export type GameView = Cs16View | Quake3View | HldmView | DodView | OpenArenaView
 /**
  * A snapshot's game part: the server's game, its settings and its game's view of it. `game` is the settings' own,
  * named at the top so that code can tell one game's snapshot from another's.
@@ -54,6 +59,7 @@ export type GameSnapshot =
   | ({ game: 'quake3'; settings: Quake3Settings } & Quake3View)
   | ({ game: 'hldm'; settings: HldmSettings } & HldmView)
   | ({ game: 'dod'; settings: DodSettings } & DodView)
+  | ({ game: 'openarena'; settings: OpenArenaSettings } & OpenArenaView)
 /** Saved with each server, so an id is never renamed. */
 export const GAME_IDS = Object.keys(GAMES) as GameId[]
 

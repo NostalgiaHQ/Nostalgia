@@ -9,7 +9,13 @@ import type { GameId } from '../shared/games.ts'
 export const STAMP = '.nostalgia-engine'
 
 /** Whether a game's engine is always in the image's folder for it. The GoldSrc games' is: they all run on one. */
-const ALWAYS_THERE: Readonly<Record<GameId, boolean>> = { cs16: true, quake3: false, hldm: true, dod: true }
+const ALWAYS_THERE: Readonly<Record<GameId, boolean>> = {
+  cs16: true,
+  quake3: false,
+  hldm: true,
+  dod: true,
+  openarena: false
+}
 
 /**
  * The image's engine for a server of `game`, from the folder the image keeps each game's in. One that isn't always

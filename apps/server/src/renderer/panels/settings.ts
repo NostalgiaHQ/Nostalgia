@@ -7,6 +7,7 @@ import type { Bots, Rules } from '../../games/cs16/settings.ts'
 import type { BotSettings } from '../../games/bots.ts'
 import type { DodRules } from '../../games/dod/settings.ts'
 import type { HldmRules } from '../../games/hldm/settings.ts'
+import type { Limits as OpenArenaLimits } from '../../games/openarena/settings.ts'
 import type { Limits, PlayerFiles } from '../../games/quake3/settings.ts'
 import type { CommonSettings, Settings } from '../../shared/types.ts'
 import { saveForm, settle, withEdits } from '../forms.ts'
@@ -20,7 +21,7 @@ import * as botRows from './bots.ts'
 import * as dodRuleRows from './dod-rules.ts'
 import * as hldmRuleRows from './hldm-rules.ts'
 import * as joinPassword from './join-password.ts'
-import * as limitRows from './limits.ts'
+import { openarenaLimits, quake3Limits } from './limits.ts'
 import * as playerFilesChoice from './player-files.ts'
 import { fillMaps } from '../map-select.ts'
 
@@ -47,10 +48,12 @@ const edited = new Map<string, number>()
 /** Counter-Strike's Rules and Bots sections' values: saved ones, or the host's unsaved changes once edited. */
 let rules: Rules
 let bots: Bots
-/** Quake III Arena's or Half-Life Deathmatch's bots, likewise: only Counter-Strike's have a team. */
+/** The other games' bots, likewise: only Counter-Strike's have a team. */
 let plainBots: BotSettings
 /** Quake III Arena's Rules section's values, kept the same way. */
 let limits: Limits
+/** OpenArena's, kept the same way. */
+let openArenaRules: OpenArenaLimits
 /** Where Quake III Arena's players get the full game, kept the same way. */
 let playerFiles: PlayerFiles
 /** Half-Life Deathmatch's Rules section's values, kept the same way. */
@@ -129,6 +132,14 @@ function fill(keep = false): void {
         plainBots = settings.bots
       })
       break
+    case 'openarena':
+      set('limits', () => {
+        openArenaRules = settings.limits
+      })
+      set('bots', () => {
+        plainBots = settings.bots
+      })
+      break
     default:
       // Every game fills in its own sections above: one that doesn't fails the type check.
       settings satisfies never
@@ -166,8 +177,11 @@ function drawGame(data: AppData): void {
   } else if (data.game === 'dod') {
     dodRuleRows.render(data, dodRules)
     botRows.render(data, { bots: plainBots, slots: slots() }, false)
+  } else if (data.game === 'openarena') {
+    openarenaLimits.render(data, data.settings.mode, openArenaRules)
+    botRows.render(data, { bots: plainBots, slots: slots() }, false)
   } else {
-    limitRows.render(data, limits)
+    quake3Limits.render(data, data.settings.mode, limits)
     playerFilesChoice.render(data, playerFiles)
     botRows.render(data, { bots: plainBots, slots: slots() }, false)
   }
@@ -185,6 +199,14 @@ function changePlayerFiles(files: PlayerFiles): void {
 function changeLimits(patch: Partial<Limits>): void {
   edits++
   limits = { ...limits, ...patch }
+  edited.set('limits', edits)
+  drawGame(current())
+}
+
+/** Takes a change from OpenArena's Rules section into the draft. */
+function changeOpenArenaRules(patch: Partial<OpenArenaLimits>): void {
+  edits++
+  openArenaRules = { ...openArenaRules, ...patch }
   edited.set('limits', edits)
   drawGame(current())
 }
@@ -216,6 +238,8 @@ function formSettings(saved: Settings, common: Partial<Omit<CommonSettings, 'gam
       return { ...saved, ...common, rules: hldmRules, bots: plainBots }
     case 'dod':
       return { ...saved, ...common, rules: dodRules, bots: plainBots }
+    case 'openarena':
+      return { ...saved, ...common, limits: openArenaRules, bots: plainBots }
   }
 }
 
@@ -256,7 +280,8 @@ function guard<T>(task: () => Promise<T>): () => Promise<T | undefined> {
 export function init(): void {
   game.init(change)
   botRows.init(changeBots)
-  limitRows.init(changeLimits)
+  quake3Limits.init(changeLimits)
+  openarenaLimits.init(changeOpenArenaRules)
   hldmRuleRows.init(changeHldmRules)
   dodRuleRows.init(changeDodRules)
   playerFilesChoice.init(changePlayerFiles)

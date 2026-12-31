@@ -3,7 +3,15 @@ import http from "node:http";
 import net, { type AddressInfo } from "node:net";
 import { Duplex } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { GAME_MODES, GameServerList, HLDM_MODES, QUAKE3_MODES, ServerList } from "@nostalgia/protocol";
+import {
+  GAME_MODES,
+  GameServerList,
+  HLDM_MODES,
+  OPENARENA_MODES,
+  QUAKE3_MODES,
+  ServerList,
+  UNKNOWN_MODE,
+} from "@nostalgia/protocol";
 import { listenOnGamePort } from "../../server/src/main/game-port";
 import { createRegistry, type Status } from "../../server/src/main/registry";
 import {
@@ -92,10 +100,12 @@ describe("server app and registry", () => {
     let mode: Status["mode"] = "classic";
     const listener = await listenForStatus(port, () => ({ ...status, mode }));
     cleanups.push(() => listener.close());
+    // A game the list doesn't have is never announced, so its modes mean nothing here.
+    const unlisted: readonly string[] = OPENARENA_MODES;
     for (const next of SERVER_MODES) {
       mode = next;
       const result = await probe(nodeDial, "127.0.0.1", port, "abcdefghijklmnopqrstuvwx");
-      expect(result).toMatchObject({ ok: true, status: { mode: next } });
+      expect(result).toMatchObject({ ok: true, status: { mode: unlisted.includes(next) ? UNKNOWN_MODE : next } });
     }
   });
 

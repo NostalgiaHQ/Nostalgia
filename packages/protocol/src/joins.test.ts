@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { MODS, siteMods } from "./gameMods";
-import { isDirect, JOINS } from "./joins";
+import { isDirect, isListed, JOINS } from "./joins";
 import { LISTED_GAMES } from "./registry";
 
 describe("how each game is joined", () => {
   it("is said for every game on the list", () => {
     expect(Object.keys(JOINS)).toEqual([...LISTED_GAMES]);
     for (const { page } of Object.values(JOINS)) expect(page).toMatch(/^(?:[a-z0-9-]+\/)?$/);
+  });
+
+  it("tells a game on the list from one that only its hosts know", () => {
+    for (const game of LISTED_GAMES) expect(isListed(game)).toBe(true);
+    for (const game of ["openarena", "", "toString"]) expect(isListed(game)).toBe(false);
   });
 
   it("is over UDP, from the page they share, for the games Xash3D runs, and direct for the rest", () => {
