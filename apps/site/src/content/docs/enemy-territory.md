@@ -39,6 +39,6 @@ has no admins inside it, so only the control page can do this.
 ## What your players need
 
 Nothing to install: they play in the browser, on a computer with a keyboard and a mouse. Each new player downloads about
-228 MB from your server, once.
+247 MB from your server, once.
 
 Enemy Territory servers can be [on Nostalgia's server list](/docs/listing/) like any other, and need the same ports.

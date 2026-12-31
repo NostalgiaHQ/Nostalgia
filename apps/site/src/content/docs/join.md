@@ -51,7 +51,7 @@ connect 203.0.113.7:27015
 ## In the browser
 
 On [Servers](/servers/), **Play › Play on web** opens the game in the tab and joins the server. The first time you join
-a server, the browser downloads the game's files, about 100 MB for Counter-Strike and 50 to 60 MB for Quake III Arena's demo, Half-Life or Day of Defeat, and 228 MB for Enemy Territory, and keeps them for next time. The browser connects directly to the game host over WebTransport. If your browser or network blocks it, try the downloaded client.
+a server, the browser downloads the game's files, about 100 MB for Counter-Strike and 50 to 60 MB for Quake III Arena's demo, Half-Life or Day of Defeat, and 247 MB for Enemy Territory, and keeps them for next time. The browser connects directly to the game host over WebTransport. If your browser or network blocks it, try the downloaded client.
 If **Play on web** is missing, the host may need an update or may have web play disabled.
 Leaving the game takes you back to the server list.
 

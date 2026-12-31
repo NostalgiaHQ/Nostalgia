@@ -12,7 +12,7 @@ order: 9
 
 ## Play Enemy Territory in a browser
 
-Press **Play** on a server and the match opens in this tab. There is nothing to install: the game's files, about 228 MB,
+Press **Play** on a server and the match opens in this tab. There is nothing to install: the game's files, about 247 MB,
 come from the server the first time and stay in your browser. You need a computer with a keyboard and a mouse.
 
 Joining goes step by step: your side, your class, your weapon, and where to start.
