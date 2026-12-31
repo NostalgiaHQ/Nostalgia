@@ -5,7 +5,7 @@
   <img src="docs/assets/readme/logo-light.png" alt="Nostalgia" width="360">
 </picture>
 
-<h3>Your own Counter-Strike 1.6, Quake III Arena, Half-Life and Day of Defeat servers.</h3>
+<h3>Your own Counter-Strike 1.6, Quake III Arena, Half-Life, Day of Defeat and Enemy Territory servers.</h3>
 
 <p>Self-hosted. Free. No account. The classics are back.</p>
 
@@ -34,7 +34,7 @@
 ## About
 
 Some of the best shooters ever made are over twenty years old, and hosting them used to mean dedicated server tools,
-config files and a plugin manager. Nostalgia does that part for you, for four of them:
+config files and a plugin manager. Nostalgia does that part for you, for five of them:
 
 | | Game modes | Game files |
 |---|---|---|
@@ -42,15 +42,19 @@ config files and a plugin manager. Nostalgia does that part for you, for four of
 | **Quake III Arena** | Free for All, Team Deathmatch, Tournament, Capture the Flag | id Software's free demo, or the full game if you own it |
 | **Half-Life Deathmatch** | Deathmatch, Team Deathmatch, Instagib, Last Man Standing, Capture the Flag | The ones Counter-Strike already has |
 | **Day of Defeat** | Objectives, Team Deathmatch, Snipers Only, Realism | From Steam, with no account |
+| **Wolfenstein: Enemy Territory** | Objective | The whole game, free from Splash Damage |
 
 **Nostalgia Game Server** runs them in one Docker container on a home server or a small VPS, or as a desktop app on
-your own computer: up to 8 servers side by side, of any of the four. You pick the game, the map and the rules on a
+your own computer: up to 8 servers side by side, of any of the five. You pick the game, the map and the rules on a
 clean control page, and press Start. Then press **Play**: the game opens in a browser tab and joins your server, with
 nothing to install. Friends on your network can join from their browsers too. Once you open the game port, your
 server is listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/), where anyone can play it in the browser or in
 [Nostalgia's game client](docs/client-app.md).
 
-It's free, needs no account, and keeps working offline.
+Enemy Territory is the exception: its servers have no play page and no place on the list. People join them by address
+with [ET: Legacy](https://www.etlegacy.com/), which is free.
+
+Nostalgia is free, needs no account, and keeps working offline.
 
 ## Screenshots
 
@@ -148,6 +152,11 @@ AMX Mod X
 - **Objectives, Team Deathmatch, Snipers Only and Realism** on the game's 22 maps, with bots that take flags
 - **Our own HUD and maps**: a radar over an army map of each map, with a sign on its rim for every flag
 
+**[Wolfenstein: Enemy Territory](docs/FEATURES.md#wolfenstein-enemy-territory)**, on ET: Legacy
+
+- **Objective** on the game's six maps: one team attacks, the other holds
+- **Bots of our own** in the game library, and **the free game in one press**
+
 **[More features…](docs/FEATURES.md)**
 
 ## Installation
@@ -168,7 +177,8 @@ plays any server on Nostalgia's server list. Every download is also on [nostalgi
 ### Host with Docker
 
 Everything runs in **one container**: up to 8 game servers (Counter-Strike 1.6, Quake III Arena, Half-Life
-Deathmatch and Day of Defeat), the control page and the browser play page. There's no database or second service to set up.
+Deathmatch, Day of Defeat and Enemy Territory), the control page and the browser play page. There's no database or
+second service to set up.
 
 **You need** an x64 (amd64) machine with Docker and about 2 GB of free disk. Linux is the supported host: a home
 server or a small VPS is plenty. Docker Desktop on Windows and Intel Macs runs it too; Apple Silicon Macs can only
@@ -254,6 +264,13 @@ Steam (anonymously, about 1 GB), in a folder of their own. If you already have t
 **Play** opens it in a browser tab, as for the other games. Players with the game installed join with
 [dod13-client](https://github.com/whamemer/dod13-client) on Xash3D FWGS; Steam's Day of Defeat can't.
 
+#### Host Enemy Territory
+
+**Add a server** and pick Objective, then **Download the game** and accept its licence: the whole game is free, about
+276 MB, and comes straight from Splash Damage. If you already have it, mount the folder holding `etmain/` at `/data/et`
+instead. This server isn't on Nostalgia's server list and has no play page: players join its address with
+[ET: Legacy](https://www.etlegacy.com/), as the [server app's guide](docs/server-app.md#who-can-join) says.
+
 #### Make it public
 
 Forward **UDP 27015–27022** (or just the game ports in use) for native players. All games share **UDP 27023**
@@ -313,4 +330,5 @@ Foundation. A changed version that you pass on, or that people use over a networ
 same licence and keep the copyright notices.
 
 The game engines, plugins, fonts and packages Nostalgia works with keep their own licences. Counter-Strike and Half-Life
-are Valve's, and Quake III Arena is id Software's; Nostalgia ships none of their game files.
+are Valve's, Quake III Arena is id Software's, and Wolfenstein: Enemy Territory is id Software's and Splash Damage's;
+Nostalgia ships none of their game files.
