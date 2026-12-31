@@ -5,7 +5,7 @@ const VIEW = {
   moment: [["play", "Fighting"], ["walk", "Walking"], ["far", "Far goal"], ["act", "At the wall"], ["wounded", "Wounded"]],
   bg: [["sand", "Sand"], ["snow", "Snow"], ["dark", "Dark"]],
   size: [["1440", "1440 × 900"], ["1024", "1024 × 640"], ["844", "Phone"]],
-  mates: [["3", "3 friends"], ["5", "5 friends"]],
+  mates: [["3", "3 friends"], ["5", "5 friends"], ["5long", "Long names"]],
 };
 const SIZES = { 1440: [1440, 900], 1024: [1024, 640], 844: [844, 390] };
 
@@ -65,7 +65,7 @@ const CHIPS =
 /** One look on the picture, as the game's window. */
 function stageOf(v) {
   const [w, h] = SIZES[v.size];
-  const size = { key: v.size, w, h, phone: v.size === "844", bg: v.bg, men: v.men, mates: Number(v.mates) };
+  const size = { key: v.size, w, h, phone: v.size === "844", bg: v.bg, men: v.men, mates: parseInt(v.mates, 10), long: v.mates.endsWith("long") };
   return `${world(v)}<div class="opt m-${v.moment} s-${v.size} bg-${v.bg} quiet">${hud(v.moment, size)}</div>${CHIPS}`;
 }
 

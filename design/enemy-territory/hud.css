@@ -156,9 +156,10 @@
   .quiet .talk p { padding-left: var(--edge); }
 
   /* ---- The fireteam as round health bars ---- */
-  .quiet .team { display: flex; gap: 6px; margin-left: -4px; }
-  .quiet .mate { display: grid; justify-items: center; width: 66px; font-size: 15px; line-height: 1; }
-  .quiet .mate > b { max-width: 100%; margin-top: 5px; padding-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .quiet .team { display: flex; gap: 4px; margin-left: -6px; }
+  .quiet .mate { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; width: 70px; font-size: 15px; line-height: 1; }
+  .quiet .name { display: grid; align-content: center; justify-items: center; width: 100%; min-height: 20px; margin-top: 3px; line-height: 1; }
+  .quiet .name span { max-width: 100%; overflow: hidden; padding-bottom: 3px; margin-bottom: -3px; text-overflow: ellipsis; white-space: nowrap; }
   .quiet .disc { position: relative; display: grid; place-items: center; width: 60px; height: 60px; }
   .quiet .face { border-radius: 50%; }
   .quiet .ring { position: absolute; inset: 0; rotate: -90deg; fill: none; filter: drop-shadow(0 1px 3px rgb(var(--deep) / 60%)); }
@@ -171,8 +172,8 @@
   .quiet .disc .help { position: absolute; color: var(--ally); filter: drop-shadow(0 0 3px rgb(var(--deep))) drop-shadow(0 0 2px rgb(var(--deep))); }
   .quiet .is-down .face { filter: grayscale(0.8) brightness(0.5); }
   .quiet .is-down .on { display: none; }
-  .quiet .mate.is-down > b { color: var(--soft); }
-  .quiet .more { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+  .quiet .mate.is-down .name { color: var(--soft); }
+  .quiet .more { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
   .quiet .more em { font-size: 15px; line-height: 1; }
   .quiet .is-low .more em { color: var(--low); }
   .quiet .is-down .more em { font-family: var(--type); font-weight: 500; color: var(--ally); }

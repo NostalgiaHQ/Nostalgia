@@ -26,6 +26,39 @@
     { name: "Lindqvist", cls: "fieldops", health: 78, gun: "thompson" },
     { name: "Novak", cls: "engineer", health: 110, gun: "garand" },
   ];
+  // Names as players choose them. The game allows 35 letters.
+  const LONG = ["Maximilian", "SergeantBaker", "Night_Witch_41", "xX_PanzerFaust_Xx", "TheVeryLongNickname2003"];
+
+  // A friend's name has the width of its face's column. A long one gets smaller letters until it fits. Below 11.5 px it goes
+  // on two lines where its words meet; a single word shrinks to 10 px first and is then broken in the middle. Only what does not fit on
+  // two lines of 10 px is cut with dots.
+  const NAME = { width: 67, size: 15, least: 10, two: 11.5 };
+  const ruler = document.createElement("canvas").getContext("2d");
+  const wide = (text) => {
+    ruler.font = `600 100px "Gill Sans", "Gill Sans MT", Cabin, sans-serif`;
+    return ruler.measureText(text).width / 100; // at 1 px
+  };
+  const fitName = (name) => {
+    const down = (px) => Math.floor(px * 4) / 4;
+    const one = Math.min(NAME.size, down(NAME.width / wide(name)));
+    const whole = { size: one, lines: [name] };
+    if (one >= NAME.two) return whole;
+    const cuts = Array.from({ length: name.length - 1 }, (_, n) => n + 1).map((n) => ({
+      lines: [name.slice(0, n), name.slice(n)],
+      natural: /[ _.-]$/.test(name.slice(0, n)) || /[a-z]$/.test(name.slice(0, n)) && /^[A-Z0-9]/.test(name.slice(n)),
+    }));
+    const size = (c) => down(NAME.width / Math.max(...c.lines.map(wide)));
+    const best = (list) => list.sort((a, b) => size(b) - size(a))[0];
+    const natural = best(cuts.filter((c) => c.natural));
+    const split = natural && size(natural) >= NAME.least;
+    if (!split && one >= NAME.least) return whole;
+    const cut = split ? natural : best(cuts);
+    return { size: Math.max(NAME.least, Math.min(NAME.two, size(cut))), lines: cut.lines };
+  };
+  const nameOf = (name) => {
+    const { size, lines } = fitName(name);
+    return `<b class="name" style="font-size:${size}px">${lines.map((l) => `<span>${l}</span>`).join("")}</b>`;
+  };
   const PIN = 0.79; // how far out a far objective's sign waits, of the map's radius
   const SKILLS = [["engineering", 1], ["battlesense", 1], ["lightweapons", 2]]; // the class's own first, as in the original
 
@@ -48,11 +81,11 @@
     times: (s) => `<span class="times"><span class="allies">${icon("star", 13)}${s.wave[0]}</span><b>${clock(s.left)}</b><span class="axis">${icon("bar", 13)}${s.wave[1]}</span></span>`,
     talk: (s) => (s.fight ? `<div class="talk"><p data-c>${icon("voice", 16)}<b class="allies">${M.call.by}</b> ${M.call.text}</p></div>` : ""),
     // The ring is the health, the face and the small sign tell the class. A wounded friend's ring is empty and carries the cross.
-    fireteam: (count) =>
-      `<div class="team">${MATES.slice(0, count).map((m) =>
+    fireteam: ({ mates, long }) =>
+      `<div class="team">${MATES.slice(0, mates).map((m, n) => (long ? { ...m, name: LONG[n] } : m)).map((m) =>
         `<div class="mate ${m.wounded ? "is-down" : m.health < 50 ? "is-low" : ""}" data-c><span class="disc">${face(m.cls, 46)}` +
         `<svg class="ring" viewBox="0 0 60 60" width="60" height="60"><circle class="edge" cx="30" cy="30" r="26"/><circle class="track" cx="30" cy="30" r="26"/><circle class="on" cx="30" cy="30" r="26" pathLength="100" stroke-dasharray="${Math.round((m.health / 110) * 100)} 100"/></svg>` +
-        `${m.wounded ? `<i class="help">${icon("medic", 26)}</i>` : ""}<i class="job">${icon(m.cls, 13)}</i></span><b>${m.name}</b>` +
+        `${m.wounded ? `<i class="help">${icon("medic", 26)}</i>` : ""}<i class="job">${icon(m.cls, 13)}</i></span>${nameOf(m.name)}` +
         `<span class="more"><em>${m.wounded ? "down" : m.health}</em>${gun(10, m.gun)}</span></div>`).join("")}</div>`,
     // The round map, you in the middle, your heading up. What lies beyond it is told at its edge, at any distance: an objective's sign waits
     // inside the ring and its point goes through the ring towards the place; a friend of the fireteam out there is a blue dot on the ring.
@@ -126,7 +159,7 @@
   window.hud = (moment, size) => {
     const s = STATE[moment];
     const you = (body) => `<div class="you ${s.down ? "is-away" : ""}" ${s.down ? "" : "data-c"}>${body}</div>`;
-    const left = `<div class="p left">${P.talk(s)}${P.fireteam(size.mates)}${you(`${bar(s.hp / M.you.healthMax, `tall ${low(s)}`)}${bar(s.stamina / 100, "tall thin")}<div>${P.who(20)}<strong>${s.hp}</strong></div>${P.skills(16)}`)}</div>`;
+    const left = `<div class="p left">${P.talk(s)}${P.fireteam(size)}${you(`${bar(s.hp / M.you.healthMax, `tall ${low(s)}`)}${bar(s.stamina / 100, "tall thin")}<div>${P.who(20)}<strong>${s.hp}</strong></div>${P.skills(16)}`)}</div>`;
     const right = s.down ? "" : box(`<div>${gun(25)}<span class="line">${P.grenades()}${P.ammo(s)}</span></div>${P.charge(s, 20, "tall")}`, "gun");
     const corner = `<div class="p corner">${P.map(s)}</div>${box(P.times(s), "top")}`;
     return (
