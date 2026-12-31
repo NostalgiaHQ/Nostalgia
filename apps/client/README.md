@@ -2,7 +2,7 @@
 
 A desktop app (Electron) for playing on the servers in Nostalgia's server list, Counter-Strike 1.6, Quake III Arena,
 Half-Life Deathmatch and Day of Defeat. All but Quake III Arena share an engine and a page, and it has its own, each with the web app's screen for it (`apps/web`
-`components/game` and `components/quake3`). The first three's datagrams go straight to the server over UDP from the main
+`components/game` and `components/quake3`). The shared page's datagrams go straight to the server over UDP from the main
 process, so it joins any server in the list across the internet. Quake III Arena's go over WebTransport from the page to
 the server's host, as in the browser.
 
