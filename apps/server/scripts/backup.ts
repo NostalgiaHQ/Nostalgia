@@ -11,6 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { backupUrl, packFolder } from '../src/main/backup.ts'
+import { ET_ENGINE_PIN, ET_ENGINE_REPOSITORY, etBackupFolder } from '../src/games/et/engine-pin.ts'
 import { QUAKE3_ENGINE_PIN, QUAKE3_ENGINE_REPOSITORY, quake3BackupFolder } from '../src/games/quake3/engine-pin.ts'
 import { ENGINE_PIN, type PinnedFile } from '../src/main/engine-pin.ts'
 import { MAP_PACK } from '../src/main/pack-archive.ts'
@@ -47,6 +48,13 @@ export const quake3EngineRelease = (tag: string): Release => ({
   repository: QUAKE3_ENGINE_REPOSITORY,
   tag,
   folder: quake3BackupFolder(tag)
+})
+
+/** A release of our fork of ET: Legacy, in a folder of its own for the same reason. */
+export const etEngineRelease = (tag: string): Release => ({
+  repository: ET_ENGINE_REPOSITORY,
+  tag,
+  folder: etBackupFolder(tag)
 })
 
 export const sourcesRelease = (tag: string): Release => ({
@@ -154,6 +162,7 @@ export function pinnedReleases(): Release[] {
   return [
     engineRelease(ENGINE_PIN.release),
     quake3EngineRelease(QUAKE3_ENGINE_PIN.release),
+    etEngineRelease(ET_ENGINE_PIN.release),
     engineRelease(HALFLIFE_CLIENT),
     engineRelease(DOD_CLIENT),
     packRelease(MAP_PACK.version),

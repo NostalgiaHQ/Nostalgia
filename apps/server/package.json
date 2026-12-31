@@ -5,7 +5,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
-  "description": "Nostalgia Game Server: Counter-Strike 1.6 (Xash3D FWGS, AMX Mod X) and Quake III Arena servers on your own machine",
+  "description": "Nostalgia Game Server: Counter-Strike 1.6, Quake III Arena, Half-Life, Day of Defeat and Enemy Territory servers on your own machine",
   "author": "Nostalgia",
   "main": "dist/main.cjs",
   "scripts": {
@@ -29,6 +29,7 @@
     "build:amxx": "node scripts/build-amxx.ts",
     "pin:engine": "node scripts/pin-engine.ts",
     "pin:quake3-engine": "node scripts/pin-quake3-engine.ts",
+    "pin:et-engine": "node scripts/pin-et-engine.ts",
     "pin:sources": "node scripts/pin-sources.ts",
     "backup": "node scripts/backup.ts",
     "maps": "node scripts/fetch-maps.ts"

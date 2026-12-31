@@ -21,6 +21,7 @@ import { createClientFiles } from './client-files.ts'
 import { createDownloads, downloadUrl } from './downloads.ts'
 import type { createServices } from './services.ts'
 import { MODS } from '../../../../packages/protocol/src/gameMods.ts'
+import { isListed } from '../../../../packages/protocol/src/joins.ts'
 import { playServer, siteMod } from '../web/play.ts'
 import { SKIES } from '../../../../packages/content/src/skies.ts'
 import { createGamePort } from './game-port.ts'
@@ -176,11 +177,11 @@ export function createController(host: Host) {
     )
   /** This controller’s game on the shared listener. */
   let serving: number | undefined
-  async function serve({ port, lan, listed: isPublic }: Settings): Promise<void> {
+  async function serve({ game, port, lan, listed: isPublic }: Settings): Promise<void> {
     serving = port
     // The site's list refuses a game the site doesn't have, and would tell the host their port answered wrongly.
     const mod = siteMod(driver.mod)
-    const listed = isPublic && (!driver.mod || !!mod)
+    const listed = isPublic && isListed(game)
     const { own, packFiles } = served()
     // Only a listed server has anything for the site's play page.
     const dir = listed && host.registry ? host.directDir : undefined

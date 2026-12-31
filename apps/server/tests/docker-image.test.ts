@@ -16,6 +16,7 @@ test('each early step of the image copies the shared code its script imports', a
   assert.deepEqual(steps.map(({ script }) => script).sort(), [
     'scripts/fetch-maps.ts',
     'scripts/install-engine.ts',
+    'scripts/install-et-engine.ts',
     'scripts/install-quake3-engine.ts'
   ])
   for (const { stage, script } of steps) {

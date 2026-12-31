@@ -340,7 +340,7 @@ test(
     assert.equal(fs.readFileSync(path.join(seed, STAMP), 'utf8'), engineDigest(seed) + '\n')
 
     const engine = temp('counter-strike')
-    const seeds = { cs16: engine, quake3: seed, hldm: engine, dod: engine }
+    const seeds = { cs16: engine, quake3: seed, hldm: engine, dod: engine, et: seed }
     assert.equal(imageEngine('quake3', seeds), seed)
     assert.equal(imageEngine('quake3', { ...seeds, quake3: temp('none') }), null, 'a build outside the image has none')
     assert.equal(imageEngine('cs16', seeds), engine, "Counter-Strike's is always asked for")

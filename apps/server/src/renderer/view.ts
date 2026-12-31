@@ -2,6 +2,7 @@
 // Kept free of the DOM so the rules are unit tested (tests/renderer.test.ts).
 import type { AdvertPictureInfo, Listing, Progress, ServerState, ServerStatus, Settings } from '../shared/types.ts'
 import type { Game } from '../games/game.ts'
+import { isListed } from '../../../../packages/protocol/src/joins.ts'
 import { countdown } from './format.ts'
 
 /** Running in any form: starting, online, not answering or stopping. */
@@ -56,9 +57,13 @@ export function uptime(state: ServerState, now: number): number {
   return state.since ? Math.max(0, (now - state.since) / 1000) : 0
 }
 
-/** "de_inferno in 11:20" while rotation is on, otherwise a short reason. */
+/**
+ * "de_inferno in 11:20" while rotation is on, "goldrush after this match" for a game that plays one to its end, otherwise a
+ * short reason.
+ */
 export function nextMap(state: ServerState, rotate: boolean, now: number): string {
-  if (state.next && state.until) return `${state.next} in ${countdown((state.until - now) / 1000)}`
+  if (state.next)
+    return state.until ? `${state.next} in ${countdown((state.until - now) / 1000)}` : `${state.next} after this match`
   if (!rotate) return 'Rotation off'
   return isActive(state.status) ? '…' : 'Starts with the server'
 }
@@ -131,10 +136,20 @@ export function rosterEmpty(state: ServerState): string {
 /** Who can reach the server. In a container that is up to Docker's port mapping, not a setting. */
 export type Network = Pick<Settings, 'lan' | 'listed'>
 
+/** The public lists a game's servers can be on: Nostalgia's own, and its engine's. */
+const listsOf = ({ id, publicList }: Pick<Game, 'id' | 'publicList'>): string[] => [
+  ...(isListed(id) ? ["Nostalgia's server list"] : []),
+  ...(publicList ? [publicList] : [])
+]
+
+/** What a server open to the internet is called. One of a game without a public list is only open. */
+export const internetLabel = (game: Pick<Game, 'id' | 'publicList'>): string =>
+  listsOf(game).length ? 'Internet, listed publicly' : 'Internet'
+
 /** Who can reach the server. In a browser an unlisted server is still reachable where Docker publishes its port. */
-export const networkLabel = ({ lan, listed }: Network, web = false): string =>
+export const networkLabel = ({ lan, listed }: Network, game: Pick<Game, 'id' | 'publicList'>, web = false): string =>
   listed
-    ? 'Internet, listed publicly'
+    ? internetLabel(game)
     : web
       ? 'Published by Docker, unlisted'
       : lan
@@ -168,16 +183,18 @@ export function passwordNote({ status, players = 0 }: Pick<ServerState, 'status'
 export function accessNote(
   access: string,
   port: number,
-  { publicList }: Pick<Game, 'publicList'>,
+  game: Pick<Game, 'id' | 'name' | 'publicList'>,
   services = 27023,
   locked = false
 ): string | undefined {
   if (access === 'lan') return 'LAN opens the port on all IPv4 interfaces. Use it only on a network you trust.'
   if (access === 'internet') {
-    return (
-      `Puts the server on Nostalgia's server list${publicList ? ` and ${publicList}` : ''}, and lets anyone ${locked ? 'with the password ' : ''}join. Players on the internet ` +
-      `need UDP port ${port} for gameplay and port ${services} on TCP and UDP for listings, downloads and web play.`
-    )
+    const lists = listsOf(game)
+    const join = `anyone ${locked ? 'with the password ' : ''}join. Players on the internet need UDP port ${port}`
+    // A game on no list is only joined by its address: nothing of it goes over the port the servers share.
+    return lists.length
+      ? `Puts the server on ${lists.join(' and ')}, and lets ${join} for gameplay and port ${services} on TCP and UDP for listings, downloads and web play.`
+      : `Nostalgia's server list has no ${game.name} servers, so give players the address. It lets ${join}.`
   }
   return undefined
 }

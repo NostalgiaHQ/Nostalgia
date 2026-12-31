@@ -33,6 +33,7 @@ import {
   downloadLabel,
   downloadShare,
   hint,
+  internetLabel,
   isActive,
   isBusy,
   isChanging,
@@ -171,6 +172,7 @@ test('uptime and the next map follow the server clock', () => {
   assert.equal(uptime(online, 61_000), 60)
   assert.equal(uptime({ status: 'Offline' }, 61_000), 0)
   assert.equal(nextMap({ ...online, next: 'de_inferno', until: 681_000 }, true, 1_000), 'de_inferno in 11:20')
+  assert.equal(nextMap({ ...online, next: 'goldrush' }, true, 0), 'goldrush after this match', 'one that is played out')
   assert.equal(nextMap(online, false, 0), 'Rotation off')
   assert.equal(nextMap({ status: 'Offline' }, true, 0), 'Starts with the server')
 })
@@ -611,10 +613,23 @@ test('a browser page names Docker as what publishes the server', () => {
   const local = { lan: false, listed: false }
   const lan = { lan: true, listed: false }
   const listed = { lan: true, listed: true }
-  assert.equal(networkLabel(lan), 'Local network (LAN)')
-  assert.equal(networkLabel(local), 'This computer only')
-  assert.equal(networkLabel(lan, true), 'Published by Docker, unlisted')
-  assert.equal(networkLabel(listed, true), 'Internet, listed publicly')
+  assert.equal(networkLabel(lan, GAMES.cs16), 'Local network (LAN)')
+  assert.equal(networkLabel(local, GAMES.cs16), 'This computer only')
+  assert.equal(networkLabel(lan, GAMES.cs16, true), 'Published by Docker, unlisted')
+  assert.equal(networkLabel(listed, GAMES.cs16, true), 'Internet, listed publicly')
+})
+
+test('a server is said to be listed only where its game has a public list', () => {
+  const listed = { lan: true, listed: true }
+  for (const game of [GAMES.cs16, GAMES.quake3, GAMES.hldm, GAMES.dod]) {
+    assert.equal(internetLabel(game), 'Internet, listed publicly', game.id)
+    assert.equal(networkLabel(listed, game), 'Internet, listed publicly', game.id)
+  }
+  assert.equal(internetLabel(GAMES.et), 'Internet')
+  assert.equal(networkLabel(listed, GAMES.et), 'Internet')
+  assert.equal(networkLabel(listed, GAMES.et, true), 'Internet', 'a container lists its servers unless told not to')
+  // An engine's own list counts too.
+  assert.equal(internetLabel({ ...GAMES.et, publicList: 'a master server' }), 'Internet, listed publicly')
 })
 
 test('the arrows move through the Settings sections in a column or a row, and wrap at the ends', () => {
@@ -768,6 +783,12 @@ test('the Network choice turns into the LAN and listing settings and back, with 
     accessNote('internet', 27960, GAMES.quake3) ?? '',
     /^Puts the server on Nostalgia's server list, and lets anyone join\..*UDP port 27960/,
     'a Quake III Arena server is on no other list'
+  )
+  assert.equal(
+    accessNote('internet', 27960, GAMES.et),
+    "Nostalgia's server list has no Enemy Territory servers, so give players the address. " +
+      'It lets anyone join. Players on the internet need UDP port 27960.',
+    'the port for listings, downloads and web play is not for it'
   )
 })
 

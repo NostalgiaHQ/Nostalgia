@@ -100,7 +100,7 @@ export function render(data: AppData): void {
 
   const web = api().web
   $('#address span').textContent = web ? pageAddress(data.address, location.hostname) : data.address
-  $('#networkType').textContent = networkLabel(settings, web)
+  $('#networkType').textContent = networkLabel(settings, GAMES[settings.game], web)
   $('#lockedLine').hidden = !settings.joinPassword
   const listing = listingView(data.listing, state)
   const listed = $('#listing')

@@ -13,6 +13,8 @@ import { cs16Driver } from '../src/games/cs16/driver.ts'
 import * as cs16Launch from '../src/games/cs16/launch.ts'
 import { heardStatus, parseRow, type StatusNotes, statusRoster } from '../src/games/goldsrc/status-roster.ts'
 import { dodDriver } from '../src/games/dod/driver.ts'
+import { etDriver } from '../src/games/et/driver.ts'
+import { playServer as etPlayServer } from '../src/games/et/play.ts'
 import { hldmDriver } from '../src/games/hldm/driver.ts'
 import { PASSWORD_FILE, READ_PASSWORD } from '../src/games/password-file.ts'
 import { playServer as quake3PlayServer } from '../src/games/quake3/play.ts'
@@ -55,7 +57,8 @@ test('each engine reads the password from a file only this user can read, and it
     ['cs16', cs16Driver, 'classic', 'cstrike', 'sv_password'],
     ['hldm', hldmDriver, 'hlffa', 'valve', 'sv_password'],
     ['dod', dodDriver, 'dodobj', 'dod', 'sv_password'],
-    ['quake3', quake3Driver, 'q3ffa', 'home/baseq3', 'set g_password']
+    ['quake3', quake3Driver, 'q3ffa', 'home/baseq3', 'set g_password'],
+    ['et', etDriver, 'etobj', 'home/legacy', 'set g_password']
   ] as const
   for (const [game, driver, mode, own, variable] of games) {
     const dir = path.join(root, game, own)
@@ -196,7 +199,8 @@ test('the public parts of a server say that it has a password, never which', () 
   const shown = [
     statusOf(state, locked, 'dev'),
     playServer({ state, settings: locked }),
-    quake3PlayServer({ state, settings: arena, edition: 'demo' })
+    quake3PlayServer({ state, settings: arena, edition: 'demo' }),
+    etPlayServer({ state, settings: { ...etDriver.defaults('etobj'), joinPassword: PASSWORD } })
   ]
   assert.equal(quake3PlayServer({ state, settings: arena, edition: 'demo' })?.locked, true)
   assert.ok(!JSON.stringify(shown).includes(PASSWORD))

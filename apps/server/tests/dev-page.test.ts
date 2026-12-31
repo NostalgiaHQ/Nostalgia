@@ -18,6 +18,7 @@ test("the development page's servers are never listed, unless a variable says so
   assert.equal(env.NOSTALGIA_LISTED, '0')
   assert.equal(env.NOSTALGIA_REGISTRY, '0')
   assert.equal(env.NOSTALGIA_DATA, path.join(home, 'data'))
+  assert.equal(env.NOSTALGIA_ET_SEED, path.join(home, 'et-engine-v1'))
   assert.equal(env.NOSTALGIA_WEB_PORT, '8090')
   assert.equal(pageEnvironment(home, { NOSTALGIA_DATA: '/mine' }).NOSTALGIA_DATA, '/mine')
 })
