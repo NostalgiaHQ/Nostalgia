@@ -5,13 +5,15 @@ import { type ReactNode, useState } from "react";
 import { PlaySetupWindow } from "@/components/game/setup/PlaySetupWindow";
 import { ProfileEditor } from "@/components/game/setup/ProfileEditor";
 import { SetupRows as EtRows } from "@/components/et/SetupRows";
+import { Cast } from "@/components/openarena/Cast";
+import { Settings as OpenArenaRows } from "@/components/openarena/Settings";
 import { SetupRows as Quake3Rows } from "@/components/quake3/SetupRows";
 import type { ProfileBook } from "@/lib/game/setup/profileBook";
 import { draftPassword, editDraft, newDraft, type ProfileDraft } from "@/lib/game/setup/profileDraft";
 import { nameTaken, type PlayerProfile } from "@/lib/game/setup/profiles";
 import { nameProblem } from "@/lib/game/setup/setup";
 import { GAMES } from "../../../../site/src/lib/servers";
-import { PICTURES } from "../pictures";
+import { ART, PICTURES } from "../pictures";
 import css from "./Launcher.module.scss";
 import { forgetOwn, keepSettings, makeProfile, openSettings, type Settings } from "./profileSettings";
 
@@ -142,6 +144,27 @@ export function useProfileWindows({ book, local, profiles, onChanged, picked, on
                   panel: (
                     <div className={css.own}>
                       <EtRows setup={settings.et} box={box} onChange={(et) => setSettings((s) => s && { ...s, et })} />
+                    </div>
+                  ),
+                },
+                {
+                  place: "game:openarena",
+                  name: GAMES.openarena.name,
+                  section: "Game settings",
+                  panel: (
+                    <div className={css.own}>
+                      <Cast
+                        art={ART}
+                        value={settings.openarena.character}
+                        onChange={(character) =>
+                          setSettings((s) => s && { ...s, openarena: { ...s.openarena, character } })
+                        }
+                      />
+                      <OpenArenaRows
+                        setup={settings.openarena}
+                        box={box}
+                        onChange={(openarena) => setSettings((s) => s && { ...s, openarena })}
+                      />
                     </div>
                   ),
                 },

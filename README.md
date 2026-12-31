@@ -5,7 +5,7 @@
   <img src="docs/assets/readme/logo-light.png" alt="Nostalgia" width="360">
 </picture>
 
-<h3>Your own Counter-Strike 1.6, Quake III Arena, Half-Life, Day of Defeat and Enemy Territory servers.</h3>
+<h3>Your own Counter-Strike 1.6, Quake III Arena, Half-Life, Day of Defeat, Enemy Territory and OpenArena servers.</h3>
 
 <p>Self-hosted. Free. No account. The classics are back.</p>
 
@@ -34,7 +34,7 @@
 ## About
 
 Some of the best shooters ever made are over twenty years old, and hosting them used to mean dedicated server tools,
-config files and a plugin manager. Nostalgia does that part for you, for five of them:
+config files and a plugin manager. Nostalgia does that part for you, for six of them:
 
 | | Game modes | Game files |
 |---|---|---|
@@ -43,9 +43,10 @@ config files and a plugin manager. Nostalgia does that part for you, for five of
 | **Half-Life Deathmatch** | Deathmatch, Team Deathmatch, Instagib, Last Man Standing, Capture the Flag | The ones Counter-Strike already has |
 | **Day of Defeat** | Objectives, Team Deathmatch, Snipers Only, Realism | From Steam, with no account |
 | **Wolfenstein: Enemy Territory** | Objective | The whole game, free from Splash Damage |
+| **OpenArena** | Free for All, Tournament, Team Deathmatch, Capture the Flag, Elimination | The whole game: it's free software |
 
 **Nostalgia Game Server** runs them in one Docker container on a home server or a small VPS, or as a desktop app on
-your own computer: up to 8 servers side by side, of any of the five. You pick the game, the map and the rules on a
+your own computer: up to 8 servers side by side, of any of the six. You pick the game, the map and the rules on a
 clean control page, and press Start. Then press **Play**: the game opens in a browser tab and joins your server, with
 nothing to install. Friends on your network can join from their browsers too. Once you open the game port, your
 server is listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/), where anyone can play it in the browser or in
@@ -155,6 +156,12 @@ AMX Mod X
 - **Bots of our own** in the game library, and **the free game in one press**
 - **Our own HUD and menus** in the browser: a round map, your fireteam's faces, and joining in four steps
 
+**[OpenArena](docs/FEATURES.md#openarena)**, on ioquake3
+
+- **Free for All, Tournament, Team Deathmatch, Capture the Flag and Elimination** on 52 maps, with the game's own bots
+- **The free game in one press**, and players download only the maps they play
+- **14 characters to choose from** and our own HUD in the browser
+
 **[More features…](docs/FEATURES.md)**
 
 ## Installation
@@ -175,7 +182,7 @@ plays any server on Nostalgia's server list. Every download is also on [nostalgi
 ### Host with Docker
 
 Everything runs in **one container**: up to 8 game servers (Counter-Strike 1.6, Quake III Arena, Half-Life
-Deathmatch, Day of Defeat and Enemy Territory), the control page and the browser play page. There's no database or
+Deathmatch, Day of Defeat, Enemy Territory and OpenArena), the control page and the browser play page. There's no database or
 second service to set up.
 
 **You need** an x64 (amd64) machine with Docker and about 2 GB of free disk. Linux is the supported host: a home
@@ -269,6 +276,12 @@ Steam (anonymously, about 1 GB), in a folder of their own. If you already have t
 instead. **Play** opens it in a browser tab, as for the other games. Players with
 [ET: Legacy](https://www.etlegacy.com/) can join its address too, as the [server app's guide](docs/server-app.md#who-can-join) says.
 
+#### Host OpenArena
+
+**Add a server** and pick a mode, then **Download OpenArena**: the whole game with 52 maps, about 308 MB. It's free software, so
+there is no licence to accept. **Play** opens it in a browser tab, as for the other games. OpenArena's own program can't join:
+the servers run a changed version of the game. The [OpenArena guide](https://nostalgia-games-server.download/docs/openarena/) has the steps.
+
 #### Make it public
 
 Forward **UDP 27015–27022** (or just the game ports in use) for native players. All games share **UDP 27023**
@@ -329,4 +342,4 @@ same licence and keep the copyright notices.
 
 The game engines, plugins, fonts and packages Nostalgia works with keep their own licences. Counter-Strike and Half-Life
 are Valve's, Quake III Arena is id Software's, and Wolfenstein: Enemy Territory is id Software's and Splash Damage's;
-Nostalgia ships none of their game files.
+Nostalgia ships none of their game files. OpenArena is the OpenArena team's, under the GNU General Public License.

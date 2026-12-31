@@ -3,7 +3,7 @@
 // words (a2s.ts, idtech3.ts).
 import type { ListedGame } from "@nostalgia/protocol";
 import { cs16, dod, goldSrc, hldm } from "./a2s";
-import { et, idTech3, quake3 } from "./idtech3";
+import { et, idTech3, openarena, quake3 } from "./idtech3";
 
 export type Probe = {
   game: ListedGame;
@@ -24,7 +24,7 @@ type Asks = {
   probe(host: string, port: number, timeout?: number): Promise<Probe | undefined>;
   probePlayers(host: string, port: number, timeout?: number): Promise<ProbedPlayer[] | undefined>;
 };
-const GAMES: Record<ListedGame, Asks> = { cs16, quake3, hldm, dod, et };
+const GAMES: Record<ListedGame, Asks> = { cs16, quake3, hldm, dod, et, openarena };
 /** Each way to ask, once: a server whose game isn't known is asked in every one. */
 const WAYS: readonly Asks[] = [goldSrc, idTech3];
 

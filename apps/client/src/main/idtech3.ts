@@ -5,19 +5,25 @@ import type { ListedGame } from "@nostalgia/protocol";
 import { exchange } from "./exchange";
 import type { Probe, ProbedPlayer } from "./probe";
 
-type Game = Extract<ListedGame, "quake3" | "et">;
+type Game = Extract<ListedGame, "quake3" | "et" | "openarena">;
 
 const NOTHING = Buffer.alloc(0);
 /** ET: Legacy has its network protocol, 84, among its settings. ioquake3 names its own `com_protocol`. */
 const ET_PROTOCOL = /\\protocol\\84(?:\\|$)/;
+/** OpenArena runs on ioquake3 as Quake III Arena does, under the name of its own folder of files. */
+const OPENARENA_FILES = /\\gamename\\baseoa(?:\\|$)/;
+
+function gameOf(settings: string): Game {
+  if (ET_PROTOCOL.test(settings)) return "et";
+  return OPENARENA_FILES.test(settings) ? "openarena" : "quake3";
+}
 
 /** What a server answered, with the game it runs. */
 function read(packet: Buffer) {
   const status = parseStatus(packet);
   if (!status) return undefined;
   const [, settings = ""] = packet.toString("latin1").split("\n", 2);
-  const game: Game = ET_PROTOCOL.test(settings) ? "et" : "quake3";
-  return { ...status, game };
+  return { ...status, game: gameOf(settings) };
 }
 
 /** Asks for a server of `only`, or of any of these games. */
@@ -45,5 +51,6 @@ function asksFor(only?: Game) {
 
 export const quake3 = asksFor("quake3");
 export const et = asksFor("et");
-/** Either, for a server nobody lists. */
+export const openarena = asksFor("openarena");
+/** Any of them, for a server nobody lists. */
 export const idTech3 = asksFor();

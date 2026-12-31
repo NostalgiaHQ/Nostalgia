@@ -2,11 +2,10 @@
 // The home page's dock (design/home-dock.html, A): every game with its mark and how many modes it has, linked to its page.
 // The modes themselves are further down (GameCards.astro). Pointing at a game, or moving to it with the keyboard, shows
 // its first mode's picture behind the page (scripts/dock.ts).
-import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import { MARKS } from "@nostalgia/theme/src/gameMarks";
 import { getImage } from "astro:assets";
 import { ART } from "../art";
-import { gameHref, MODE_TILES } from "../lib/games";
+import { gameHref, labelsOf, MODE_TILES } from "../lib/games";
 import { GAME_ORDER } from "../lib/servers";
 import css from "../styles/dock.module.scss";
 
@@ -14,9 +13,9 @@ const games = await Promise.all(
   GAME_ORDER.map(async (game) => {
     const modes = MODE_TILES.filter((tile) => tile.game === game);
     const { src } = await getImage({ src: ART[modes[0]!.art].src, width: 1280, format: "webp", quality: 62 });
-    const { id, name } = Object.values(GAME_SITES).find((site) => site.game === game)!;
+    const { name } = labelsOf(game);
     // A name that wraps breaks between its words, never at a hyphen.
-    return { name: name.replaceAll("-", "\u2011"), mark: MARKS[id], href: gameHref(game), count: modes.length, picture: src };
+    return { name: name.replaceAll("-", "\u2011"), mark: MARKS[game], href: gameHref(game), count: modes.length, picture: src };
   }),
 );
 ---

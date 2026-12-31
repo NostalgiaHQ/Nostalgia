@@ -22,6 +22,10 @@
   --game: var(--et);
 }
 
+[data-game="openarena"] {
+  --game: var(--oa);
+}
+
 // A game's tag, in its own colour, before its name.
 .mark {
   display: inline-grid;

@@ -122,7 +122,11 @@ describe("game modes", () => {
     });
     expect(StatusReply.parse({ ...reply("q3duel"), game: "quake3", edition: "gold" }).edition).toBeUndefined();
     expect(StatusReply.safeParse({ ...reply(), game: "doom" }).success).toBe(false);
-    expect(StatusReply.parse({ ...reply("etobj"), game: "et" })).toMatchObject({ game: "et", mode: "etobj" });
+    for (const own of [
+      { game: "et", mode: "etobj" },
+      { game: "openarena", mode: "oaelim" },
+    ])
+      expect(StatusReply.parse({ ...reply(), ...own })).toMatchObject(own);
   });
 
   it("keeps Quake III Arena's modes off the list released clients check", () => {

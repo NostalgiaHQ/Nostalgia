@@ -107,6 +107,7 @@ describe("a join, from the launcher to the game page", () => {
   it.each([
     ["quake3", "q3duel"],
     ["et", "etobj"],
+    ["openarena", "oaelim"],
   ] as const)("gives %s's page the server's own connection", async (game, mode) => {
     const session = memory();
     const prepared: Prepared = {

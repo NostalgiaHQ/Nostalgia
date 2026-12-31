@@ -624,7 +624,7 @@ const UNLISTED = { id: 'next' as GameId, name: 'Next Game', publicList: null }
 
 test('a server is said to be listed only where its game has a public list', () => {
   const listed = { lan: true, listed: true }
-  for (const game of [GAMES.cs16, GAMES.quake3, GAMES.hldm, GAMES.dod, GAMES.et]) {
+  for (const game of [GAMES.cs16, GAMES.quake3, GAMES.hldm, GAMES.dod, GAMES.et, GAMES.openarena]) {
     assert.equal(internetLabel(game), 'Internet, listed publicly', game.id)
     assert.equal(networkLabel(listed, game), 'Internet, listed publicly', game.id)
   }

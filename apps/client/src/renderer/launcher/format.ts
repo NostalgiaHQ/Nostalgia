@@ -45,6 +45,7 @@ export const SET_FOR: Record<ListedGame, GameSet | undefined> = {
   hldm: "cs16",
   dod: "dod",
   et: undefined,
+  openarena: undefined,
 };
 
 const SIZES: Record<GameSet, string> = { cs16: "about 700 MB", dod: "about 1 GB" };

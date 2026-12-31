@@ -8,7 +8,7 @@ import { colourOf, files, manifest, SHARE_SIZE, SHOT_SIZE, SHOTS } from "./lib/i
 import { modesOf } from "./lib/view";
 
 /** The mark with its own colours in place of the page's custom properties, which the PNG renderer doesn't know. */
-const plainMark = (site: GameSite): string => markSvg(site.id).replace(/var\(--[\w-]+, (#[0-9a-f]+)\)/gi, "$1");
+const plainMark = (site: GameSite): string => markSvg(site.game).replace(/var\(--[\w-]+, (#[0-9a-f]+)\)/gi, "$1");
 
 const ASSETS = {
   art: join(process.cwd(), "..", "server", "src", "assets", "art"),
@@ -30,7 +30,7 @@ export function filesOf(site: GameSite): Record<string, File> {
     make: () => iconPng(size, { mark, ground: share === undefined ? undefined : { colour, mark: share } }),
   });
   return {
-    [own.svg]: { type: "image/svg+xml", make: () => markSvg(site.id) },
+    [own.svg]: { type: "image/svg+xml", make: () => markSvg(site.game) },
     [own.ico]: { type: "image/x-icon", make: () => faviconIco(mark) },
     [own.search]: png(96),
     [own.touch]: png(180, TOUCH_MARK),

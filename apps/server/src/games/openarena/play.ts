@@ -1,12 +1,15 @@
 // An OpenArena server as the page that plays on it needs it: the server as the page shows it, and the packs a player's
 // game needs. The page gets the list of all maps' packs, and downloads only those of the maps it plays. What answers it is
-// every id Tech 3 game's (idtech3/play.ts). The page itself is built apart (apps/play, its openarena folder).
+// every id Tech 3 game's: idtech3/play.ts for the server's own play/, and idtech3/site.ts for the site. The page itself is
+// built apart (apps/play, its openarena folder).
 import path from 'node:path'
-import { schedule } from '../../main/server.ts'
+import { schedule } from '../../main/rotation.ts'
+import type { Content } from '../../main/web-content.ts'
 import type { SnapshotOf } from '../../shared/types.ts'
 import type { PlayHost } from '../../web/play.ts'
 import { listPacks, type PackFolders, type PlayFiles, type SentFile, sentPack } from '../idtech3/packs.ts'
-import { createPlay } from '../idtech3/play.ts'
+import { createPlay, type Served } from '../idtech3/play.ts'
+import { siteContent as packContent } from '../idtech3/site.ts'
 import { ownFolder } from './engine.ts'
 import { BASE_GAME } from './game-folder.ts'
 import type { OpenArenaMode } from './modes.ts'
@@ -79,6 +82,15 @@ export type OpenArenaPlayContext = {
   running(): OpenArenaPlayServer | null
 }
 
+const served = ({ where, running }: Omit<OpenArenaPlayContext, 'page'>): Served => ({
+  running,
+  files: () => playFiles(where()),
+  pack: name => packFile(where(), name)
+})
+
 /** The play page's server side for an OpenArena server, mounted at its play/. */
-export const createOpenArenaPlay = ({ page, where, running }: OpenArenaPlayContext): PlayHost =>
-  createPlay({ running, files: () => playFiles(where()), pack: name => packFile(where(), name) }, page)
+export const createOpenArenaPlay = (context: OpenArenaPlayContext): PlayHost =>
+  createPlay(served(context), context.page)
+
+/** What the site's play page gets from the server while it is listed. */
+export const siteContent = (context: Omit<OpenArenaPlayContext, 'page'>): Content => packContent(served(context))

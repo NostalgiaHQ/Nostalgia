@@ -2,7 +2,7 @@
 title: Bots and game rules
 description: Bots that fill empty slots and make room for people, and the game rules you can change without config files.
 order: 5
-search: CS 1.6, Quake 3, Half-Life, Day of Defeat and ET server bots and game rules
+search: CS 1.6, Quake 3, Half-Life, DoD, ET and OpenArena server bots and rules
 ---
 
 ## Bots
@@ -31,6 +31,9 @@ the smaller side, and play all four modes.
 
 Enemy Territory's bots are our own, built into its game library, with five skills. They work on the
 map's objectives, and leave as people join.
+
+OpenArena's bots are the game's own and play all 52 maps. They behave as Quake's do: they join the smaller team, and
+Tournament has two at most.
 
 ## Game rules
 

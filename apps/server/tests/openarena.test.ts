@@ -303,7 +303,7 @@ test('the rotation changes to maps the mode offers', t => {
   assert.deepEqual(changed, ['oa_thor'])
 })
 
-test('it is free for any host to download, and is on no public list', () => {
+test('it is free for any host to download, and is on no public list of its engine', () => {
   assert.equal(openArenaDriver.canDownload(), true)
   assert.equal(openarena.publicList, null)
   assert.ok(!('licence' in openarena.files.download), 'the GPL asks nothing of who only plays')

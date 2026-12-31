@@ -177,6 +177,10 @@ button.srv-country {
     --grid: rgb(217 179 106 / 30%);
   }
 
+  &[data-kind="openarena"] {
+    --grid: rgb(255 181 31 / 30%);
+  }
+
   // Long names get smaller type, from the name's length (`--chars`), down to a size that still reads.
   b {
     max-width: 100%;

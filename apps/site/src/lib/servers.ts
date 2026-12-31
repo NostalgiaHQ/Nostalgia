@@ -8,13 +8,14 @@ import type {
   ListedGameServer,
   ListedHldmMode,
   ListedMode as Cs16Mode,
+  ListedOpenArenaMode,
   ListedQuake3Mode,
 } from "@nostalgia/protocol";
-import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "@nostalgia/protocol/modes";
+import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, OPENARENA_MODES, QUAKE3_MODES } from "@nostalgia/protocol/modes";
 
 type Server = ListedGameServer;
 /** A mode of any game on the list. */
-type ListedMode = Cs16Mode | ListedQuake3Mode | ListedHldmMode | ListedDodMode | ListedEtMode;
+type ListedMode = Cs16Mode | ListedQuake3Mode | ListedHldmMode | ListedDodMode | ListedEtMode | ListedOpenArenaMode;
 
 /**
  * The games in the page's order. `mark` is the tag beside a game's name, `anchor` where its block is on the page, and
@@ -31,6 +32,7 @@ export const GAMES: Record<ListedGame, { name: string; mark: string; anchor: str
     anchor: "enemy-territory",
     guide: "/docs/enemy-territory/",
   },
+  openarena: { name: "OpenArena", mark: "OA", anchor: "openarena", guide: "/docs/openarena/" },
 };
 export const GAME_ORDER = Object.keys(GAMES) as ListedGame[];
 
@@ -55,6 +57,11 @@ export const MODES: Record<ListedMode, string> = {
   dodsnipers: "Snipers Only",
   dodrealism: "Realism",
   etobj: "Objective",
+  oaffa: "Free for All",
+  oaduel: "Tournament",
+  oatdm: "Team Deathmatch",
+  oactf: "Capture the Flag",
+  oaelim: "Elimination",
   unknown: "Other mode",
 };
 const MODE_ORDER = Object.keys(MODES) as ListedMode[];
@@ -66,6 +73,7 @@ const MODES_OF: Record<ListedGame, readonly ListedMode[]> = {
   hldm: HLDM_MODES,
   dod: DOD_MODES,
   et: ET_MODES,
+  openarena: OPENARENA_MODES,
 };
 
 /** A row's mode: its name, and for Quake III Arena which of the game's files a player needs. */

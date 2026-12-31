@@ -5,14 +5,16 @@
 //   build/         for each game (cstrike/, valve/) the engine's modules and the packs that ship with them, laid out as the content protocol's engine/
 //                  and files/: the page's script runs that engine, so they come from this build (apps/web content/plan
 //                  Builds). The map pictures are the site's own /maps/.
-// and the games whose pages connect by themselves have theirs, with nothing of the others': quake3/ (src/quake3) and et/
-// (src/et), each with
-//   index.html, play.js/.css, the browser build of its engine with its licence, and the pictures of its modes (art/)
+// and the games whose pages connect by themselves have theirs, with nothing of the others': quake3/ (src/quake3), et/
+// (src/et) and openarena/ (src/openarena), each with
+//   index.html, play.js/.css, the browser build of its engine with its licence, and the pictures of its modes (art/), with
+//                  those of OpenArena's characters
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { build, type BuildOptions } from "esbuild";
 import { type Page, plainLinks, scss } from "../../play/scripts/page";
 import { copyEtPage, ET_PAGE } from "../../play/scripts/et";
+import { copyOpenArenaPage, OPENARENA_PAGE } from "../../play/scripts/openarena";
 import { copyQuake3Page, QUAKE3_PAGE } from "../../play/scripts/quake3";
 import { app, publishBuildFiles, repo } from "./builds";
 import { pageHtml } from "./pageHtml";
@@ -25,7 +27,8 @@ mkdirSync(target, { recursive: true });
 
 const quake3 = join(target, QUAKE3_PAGE);
 const et = join(target, ET_PAGE);
-for (const folder of [quake3, et]) mkdirSync(folder);
+const openarena = join(target, OPENARENA_PAGE);
+for (const folder of [quake3, et, openarena]) mkdirSync(folder);
 
 const bundle = (page: Page, folder: string, define: Record<string, string> = {}): BuildOptions => ({
   entryPoints: [join(app, "src", page, "main.tsx")],
@@ -56,6 +59,8 @@ await Promise.all([
   copyQuake3Page(repo, quake3, html("direct")),
   build(bundle("et", et)),
   copyEtPage(repo, et, html("direct")),
+  build(bundle("openarena", openarena)),
+  copyOpenArenaPage(repo, openarena, html("direct")),
 ]);
 writeFileSync(join(target, "index.html"), html("page"));
 console.log(`play pages built in ${target}`);

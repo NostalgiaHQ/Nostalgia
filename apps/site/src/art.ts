@@ -13,6 +13,11 @@ import hlffa from "../../server/src/assets/art/hlffa.webp";
 import hlinstagib from "../../server/src/assets/art/hlinstagib.webp";
 import hllms from "../../server/src/assets/art/hllms.webp";
 import hltdm from "../../server/src/assets/art/hltdm.webp";
+import oactf from "../../server/src/assets/art/oactf.webp";
+import oaduel from "../../server/src/assets/art/oaduel.webp";
+import oaelim from "../../server/src/assets/art/oaelim.webp";
+import oaffa from "../../server/src/assets/art/oaffa.webp";
+import oatdm from "../../server/src/assets/art/oatdm.webp";
 import q3ctf from "../../server/src/assets/art/q3ctf.webp";
 import q3duel from "../../server/src/assets/art/q3duel.webp";
 import q3ffa from "../../server/src/assets/art/q3ffa.webp";
@@ -45,4 +50,12 @@ export const ART: Record<ArtName, { src: ImageMetadata; alt: string }> = {
   dodsnipers: { src: dodsnipers, alt: "A sniper dressed in white, lying in the snow behind a scoped rifle" },
   dodrealism: { src: dodrealism, alt: "Soldiers wading ashore on a grey beach" },
   etobj: { src: etobj, alt: "Tents, trucks and a radio mast of a field headquarters in the desert at nightfall" },
+  oaffa: { src: oaffa, alt: "A penguin on a rock firing a rocket launcher across a sunny ruined arena" },
+  oaduel: { src: oaduel, alt: "A lizard and a woman in armour aiming at each other across a jungle pool" },
+  oatdm: {
+    src: oatdm,
+    alt: "A winged gargoyle leading the red team over a bridge above molten metal, against the blue",
+  },
+  oactf: { src: oactf, alt: "A merman carrying a red flag down flooded steps while both teams shoot" },
+  oaelim: { src: oaelim, alt: "A hooded figure on a rooftop at night, with three soldiers coming along the ridge" },
 };

@@ -1,6 +1,14 @@
 // The game modes as the launcher shows them: their names, their pictures (Nostalgia Server's own), and the picture behind
 // a picked server.
-import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, type ListedGame, QUAKE3_MODES } from "@nostalgia/protocol";
+import {
+  DOD_MODES,
+  ET_MODES,
+  GAME_MODES,
+  HLDM_MODES,
+  type ListedGame,
+  OPENARENA_MODES,
+  QUAKE3_MODES,
+} from "@nostalgia/protocol";
 import { mapPicture } from "@nostalgia/protocol/maps";
 import { artOf, MODE_TILES } from "../../../../site/src/lib/games";
 import { MODES } from "../../../../site/src/lib/servers";
@@ -14,6 +22,7 @@ export const GAME_DOCK: readonly { game: ListedGame; name: string; modes: readon
   { game: "hldm", name: "Half-Life", modes: HLDM_MODES },
   { game: "dod", name: "Day of Defeat", modes: DOD_MODES },
   { game: "et", name: "Enemy Territory", modes: ET_MODES },
+  { game: "openarena", name: "OpenArena", modes: OPENARENA_MODES },
 ];
 
 /** What the list shows once `game` is pressed, or `mode` of it: pressing the mode that shows goes back to all of its game's. */

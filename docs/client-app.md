@@ -1,7 +1,7 @@
 # Nostalgia game client
 
 Nostalgia's game client plays every server listed on [nostalgia-games-server.download](https://nostalgia-games-server.download/servers/): Counter-Strike 1.6,
-Quake III Arena, Half-Life Deathmatch, Day of Defeat and Wolfenstein: Enemy Territory, each with Nostalgia's own HUD
+Quake III Arena, Half-Life Deathmatch, Day of Defeat, Wolfenstein: Enemy Territory and OpenArena, each with Nostalgia's own HUD
 and scoreboard. It's a desktop app for Windows, macOS and Linux: free, with no account, and it reaches each server directly.
 
 <p align="center">
@@ -40,6 +40,9 @@ client keeps them for next time. For maps of the full game, a server may ask for
 **Enemy Territory** has nothing to install either. The first server you join sends the whole game, about 247 MB, and the
 client keeps it for next time.
 
+**OpenArena** has nothing to install. The first server you join sends about 80 MB, and each map you haven't played up to 11 MB
+more. The client keeps them for next time.
+
 **Counter-Strike 1.6** and **Half-Life** play with Valve's own files, one set for both, fetched once for every server. The client asks for them when you
 first join one of their servers, or from **Game files**, the folder in the top bar, before that.
 
@@ -63,7 +66,7 @@ pencil edits a profile, and **Add profile** makes another.
 
 ## Servers
 
-The list is Nostalgia's, with all five games in it and each server's ping and players asked from the server itself. The
+The list is Nostalgia's, with all six games in it and each server's ping and players asked from the server itself. The
 server you pick fills the window with its map or its mode. Search by name, map or mode, show one game, or pick a mode in
 the dock below. **Pin** keeps a server at the top, even when it leaves the list. Press **Join**, or
 <kbd>Enter</kbd>. Before a Counter-Strike, Half-Life or Day of Defeat server, the client fetches the server's own files (its sounds, models and

@@ -51,6 +51,7 @@ describe("a row of the Servers page", () => {
   it("offers Play only where a browser can join", () => {
     expect(row({ fingerprints: undefined })).not.toContain("/play/");
     expect(row({ game: "quake3", mode: "q3ffa", map: "q3dm17" })).toContain("/play/quake3/?server=");
+    expect(row({ game: "openarena", mode: "oaffa", map: "oa_dm1" })).toContain("/play/openarena/?server=");
     const crossfire = row({ game: "hldm", mode: "hltdm", map: "crossfire" });
     expect(crossfire).toContain('data-kind="hldm"');
     expect(crossfire).toContain("#mode-hltdm");
@@ -108,16 +109,30 @@ describe("the playing-now panel", () => {
   });
 
   it("knows what a panel can be about", () => {
-    for (const value of ["all", "cs16", "quake3", "hldm", "dod", "et", "zombie", "q3ctf", "dodrealism", "etobj"])
+    for (const value of [
+      "all",
+      "cs16",
+      "quake3",
+      "hldm",
+      "dod",
+      "et",
+      "openarena",
+      "zombie",
+      "q3ctf",
+      "dodrealism",
+      "etobj",
+      "oaelim",
+    ])
       expect(isPlaying(value)).toBe(true);
     for (const value of [null, "", "toString", "de_dust2"]) expect(isPlaying(value)).toBe(false);
   });
 });
 
 describe("the guide to hosting what a page is about", () => {
-  it("is Quake III Arena's and Enemy Territory's own, and the Host page for the other games, by the game or one of its modes", () => {
+  it("is their own for the games that have one, and the Host page for the other games, by the game or one of its modes", () => {
     for (const playing of ["quake3", "q3ctf"] as const) expect(guideTo(playing)).toBe("/docs/quake3/");
     for (const playing of ["et", "etobj"] as const) expect(guideTo(playing)).toBe("/docs/enemy-territory/");
+    for (const playing of ["openarena", "oactf"] as const) expect(guideTo(playing)).toBe("/docs/openarena/");
     for (const playing of ["cs16", "classic", "zombie", "hldm", "hllms", "dod", "dodtdm", "all"] as const)
       expect(guideTo(playing)).toBe("/host/");
   });

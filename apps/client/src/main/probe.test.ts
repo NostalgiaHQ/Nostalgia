@@ -145,6 +145,20 @@ describe("asking a server about itself", () => {
     expect(await probeServer("127.0.0.1", quake, "et", 150)).toBeUndefined();
   });
 
+  it("tells an OpenArena server from a Quake III Arena one, listed or not", async () => {
+    const answers = (packet: Buffer) => gameServer((request) => (isStatus(request) ? packet : undefined), false);
+    const arena = await answers(status("^2Penguin^7 Parade", "oa_dm1\\gamename\\baseoa\\g_needpass\\0", '3 0 "Liz"'));
+    const said = { game: "openarena", name: "Penguin Parade", map: "oa_dm1", players: 1, bots: 1 };
+    expect(await probeServer("127.0.0.1", arena, "openarena")).toMatchObject(said);
+    expect(await probeServer("127.0.0.1", arena)).toMatchObject(said);
+    expect(await probeServer("127.0.0.1", arena, "quake3", 150)).toBeUndefined();
+    expect((await probePlayers("127.0.0.1", arena, "openarena"))?.map(({ name }) => name)).toEqual(["Liz"]);
+    // A server that only calls itself so stays Quake III Arena's.
+    const quake = await answers(status("gamename baseoa", "q3dm17\\gamename\\baseq3"));
+    expect((await probeServer("127.0.0.1", quake))?.game).toBe("quake3");
+    expect(await probeServer("127.0.0.1", quake, "openarena", 150)).toBeUndefined();
+  });
+
   it("finds out the game of a server nobody lists", async () => {
     const quake = await gameServer((request) => (isStatus(request) ? status("Arena", "q3dm7") : undefined), false);
     expect((await probeServer("127.0.0.1", quake))?.game).toBe("quake3");

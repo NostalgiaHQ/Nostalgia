@@ -181,6 +181,7 @@ describe("GET /api/servers", () => {
     { game: "hldm", mode: "hltdm", map: "crossfire", name: "Black Mesa" },
     { game: "dod", mode: "dodrealism", map: "dod_anzio", name: "Rain over Anzio" },
     { game: "et", mode: "etobj", map: "oasis", name: "Night Convoy" },
+    { game: "openarena", mode: "oaelim", map: "oa_dm1", name: "Penguin Parade" },
   ] as const)("lists $game's servers there too, with a mode of their own", async (own) => {
     const { deps } = setup((request) => httpJson({ ...status(nonceOf(request)), ...own }));
     expect((await handle(post({ port: 27015 }), deps)).status).toBe(201);

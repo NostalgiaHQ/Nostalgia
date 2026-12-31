@@ -41,7 +41,7 @@ describe.each(sites)("$host", (site) => {
 
   it("has a mark whose colours are plain in its PNG icons", () => {
     // The renderer knows no custom properties: build.ts puts each one's fallback in its place.
-    const colours = markSvg(site.id).match(/var\([^)]*\)/g) ?? [];
+    const colours = markSvg(site.game).match(/var\([^)]*\)/g) ?? [];
     for (const colour of colours) expect(colour).toMatch(/^var\(--[\w-]+, #[0-9a-f]+\)$/i);
   });
 });

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { LISTED_GAMES } from "./listedGames.ts";
-import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, QUAKE3_MODES } from "./modes.ts";
+import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, OPENARENA_MODES, QUAKE3_MODES } from "./modes.ts";
 
 // The server registry at the site: a public Nostalgia Server registers when it comes online and unregisters when it
 // stops. The registry checks that the server answers from the internet before it lists it, and checks again every
@@ -61,6 +61,10 @@ export type ListedDodMode = z.infer<typeof ListedDodMode>;
 export const ListedEtMode = z.enum([...ET_MODES, UNKNOWN_MODE]);
 export type ListedEtMode = z.infer<typeof ListedEtMode>;
 
+/** OpenArena's. */
+export const ListedOpenArenaMode = z.enum([...OPENARENA_MODES, UNKNOWN_MODE]);
+export type ListedOpenArenaMode = z.infer<typeof ListedOpenArenaMode>;
+
 /** A mode of a game the Xash3D engine runs: one play page plays them all. */
 export type GoldSrcMode = ListedMode | ListedHldmMode | ListedDodMode;
 
@@ -75,7 +79,7 @@ export const ReportedMode = z.enum([...GAME_MODES, ...HLDM_MODES, ...DOD_MODES, 
  * A mode of any game, as a server's status reports it: one that's unknown doesn't keep the server off the list.
  */
 export const ReportedGameMode = z
-  .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, ...ET_MODES, UNKNOWN_MODE])
+  .enum([...GAME_MODES, ...QUAKE3_MODES, ...HLDM_MODES, ...DOD_MODES, ...ET_MODES, ...OPENARENA_MODES, UNKNOWN_MODE])
   .catch(UNKNOWN_MODE);
 
 const Port = z.int().min(1024).max(65535);
@@ -181,6 +185,7 @@ export const ListedGameServer = z.discriminatedUnion("game", [
   ListedServer.extend({ game: z.literal("hldm"), mode: ListedHldmMode }),
   ListedServer.extend({ game: z.literal("dod"), mode: ListedDodMode }),
   ListedServer.extend({ game: z.literal("et"), mode: ListedEtMode }),
+  ListedServer.extend({ game: z.literal("openarena"), mode: ListedOpenArenaMode }),
 ]);
 export type ListedGameServer = z.infer<typeof ListedGameServer>;
 

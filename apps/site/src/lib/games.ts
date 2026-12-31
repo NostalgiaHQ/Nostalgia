@@ -1,6 +1,7 @@
 // The games' pages: one for each of Counter-Strike's modes, and one for each other game (their text is in content/games),
 // the tiles that lead to them, and the picture each mode shows.
 import type { ListedGame, ListedGameServer } from "@nostalgia/protocol";
+import { GAME_SITES } from "@nostalgia/protocol/gameSites";
 import { GAMES, type ModeFilter } from "./servers";
 
 /** The mode pictures, by file name in apps/server/src/assets/art. `home` is for pages about no one mode. */
@@ -25,6 +26,11 @@ export const ART_NAMES = [
   "dodsnipers",
   "dodrealism",
   "etobj",
+  "oaffa",
+  "oaduel",
+  "oatdm",
+  "oactf",
+  "oaelim",
 ] as const;
 export type ArtName = (typeof ART_NAMES)[number];
 
@@ -37,6 +43,7 @@ export const QUAKE3_PAGE = page("quake-3");
 export const HALFLIFE_PAGE = page("half-life");
 export const DOD_PAGE = page("day-of-defeat");
 export const ET_PAGE = page("enemy-territory");
+export const OPENARENA_PAGE = page("openarena");
 
 /** Every mode, in the list's order. Each game but Counter-Strike has one page for its modes, each at its own heading. */
 export const MODE_TILES: readonly ModeTile[] = [
@@ -192,7 +199,53 @@ export const MODE_TILES: readonly ModeTile[] = [
     href: `${ET_PAGE}#objective`,
     art: "etobj",
   },
+  {
+    mode: "oaffa",
+    game: "openarena",
+    name: "Free for All",
+    text: "Everyone for themselves, penguin or not.",
+    href: `${OPENARENA_PAGE}#free-for-all`,
+    art: "oaffa",
+  },
+  {
+    mode: "oaduel",
+    game: "openarena",
+    name: "Tournament",
+    text: "One against one, while the rest wait their turn.",
+    href: `${OPENARENA_PAGE}#tournament`,
+    art: "oaduel",
+  },
+  {
+    mode: "oatdm",
+    game: "openarena",
+    name: "Team Deathmatch",
+    text: "Blue against red, and every frag counts for the team.",
+    href: `${OPENARENA_PAGE}#team-deathmatch`,
+    art: "oatdm",
+  },
+  {
+    mode: "oactf",
+    game: "openarena",
+    name: "Capture the Flag",
+    text: "Bring their flag home while yours is still there.",
+    href: `${OPENARENA_PAGE}#capture-the-flag`,
+    art: "oactf",
+  },
+  {
+    mode: "oaelim",
+    game: "openarena",
+    name: "Elimination",
+    text: "Short rounds with every weapon and one life each.",
+    href: `${OPENARENA_PAGE}#elimination`,
+    art: "oaelim",
+  },
 ];
+
+/** What a game is called beside its mark, and in a link: as on its own site, or by its name while it has none. */
+export function labelsOf(game: ListedGame): { name: string; short: string } {
+  const { name } = GAMES[game];
+  return Object.values(GAME_SITES).find((site) => site.game === game) ?? { name, short: name };
+}
 
 /** A game's own page; for one whose modes each have theirs, its part of the Games page. */
 export function gameHref(game: ListedGame): string {
