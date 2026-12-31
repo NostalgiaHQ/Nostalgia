@@ -3,9 +3,9 @@
 // start once in a page's life, so another game is another page load.
 import type { Transport } from "../game/transport/types";
 import { joiningAt } from "../shared/connection";
-import type { JoinView } from "../shared/join";
 import type { Pack, PackDeps, PackList } from "../shared/packs";
 import { type Box, pictureSize, type Size } from "../shared/pictureSize";
+import { type GameView, NOT_STARTED, type ScreenSession } from "../shared/screen";
 import { commandQueue, packetQueue } from "../shared/queues";
 import { joinCommands, resizeCommands, viewCommands } from "./commands";
 import { ASK_REASON, endedBecause, reasonIn, refusalIn } from "./connection";
@@ -13,25 +13,9 @@ import type { EngineHooks, EngineProgram } from "./engine";
 import { type HudLink, openHud } from "./hud/link";
 import type { Quake3Setup } from "./setup";
 
-export type SessionView = JoinView & {
-  /** Frames the engine drew in the last second, and the way to the server and back in milliseconds. 0 outside a game. */
-  fps: number;
-  ping: number;
-  /** Why the game ended, once it has. */
-  reason: string | null;
-};
-
-export type Session = {
+export type Session = ScreenSession<Quake3Setup> & {
   /** The match, for our HUD over the game. */
   hud: HudLink;
-  snapshot(): SessionView;
-  subscribe(changed: () => void): () => void;
-  /** The player changed their setup during the game. */
-  change(setup: Quake3Setup): void;
-  /** The canvas fills another box: the window changed size, or went full screen. */
-  resize(box: Box): void;
-  /** Leaves the server. Resolves once it has been told, so the page may go. */
-  leave(): Promise<void>;
 };
 
 export type SessionDeps = {
@@ -77,7 +61,7 @@ export function openSession(deps: SessionDeps): Session {
   const commands = commandQueue(() => frames++);
   const { hooks: hudHooks, ...hud } = openHud(commands.run, setup.hud);
   const listeners = new Set<() => void>();
-  let view: SessionView = { step: "engine", files: null, played: false, fps: 0, ping: 0, reason: null };
+  let view: GameView = NOT_STARTED;
   let running = false;
   let leaving = false;
   /** The engine has begun to connect: it starts disconnected, before it has read the command to. */
@@ -88,7 +72,7 @@ export function openSession(deps: SessionDeps): Session {
   let stuck: ReturnType<typeof setTimeout> | undefined;
   let asking: ReturnType<typeof setTimeout> | undefined;
 
-  const show = (next: Partial<SessionView>) => {
+  const show = (next: Partial<GameView>) => {
     if (view.step === "ended") return;
     view = { ...view, ...next };
     for (const changed of listeners) changed();

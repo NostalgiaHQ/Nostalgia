@@ -72,7 +72,7 @@ describe("Quake III Arena's page", () => {
     // The Retro Panel's globals name their colours as the glass look does, so they would repaint it.
     expect(text("play.css")).not.toContain("#3e4637");
     const own = Object.keys(metafile.inputs).filter((file) =>
-      /GameScreen|globals\.scss|game\/(session|match)/.test(file),
+      /\/GameScreen\.tsx|globals\.scss|game\/(session|match)/.test(file),
     );
     expect(own).toEqual([]);
     expect(outputFiles.map(({ path }) => path).filter((path) => /\.(webp|svg)$/.test(path))).toEqual([]);

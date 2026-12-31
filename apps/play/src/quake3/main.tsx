@@ -19,29 +19,12 @@ import { symbolMask } from "@nostalgia/theme/src/emotes/pattern";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
 import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
 import { backTo, inviteLink } from "../page/back";
+import { pageStorage, tabStorage } from "../page/storage";
 import { playSupport } from "../page/support";
 import { ART } from "./art";
 
 /** How long the server has to list its packs before the page opens. It reads each once, the largest for a second. */
 const LIST_MS = 15_000;
-
-/** The page's storage, or null where the browser refuses it (some private windows throw on access). */
-function pageStorage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-/** This tab's own storage, likewise. */
-function tabStorage(): Storage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
 
 const get = (url: string, init: RequestInit = { cache: "no-store" }) => fetch(url, init);
 
