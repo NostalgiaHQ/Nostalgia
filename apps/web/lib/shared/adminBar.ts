@@ -87,7 +87,7 @@ export type BarView = {
   game: BarGame;
 };
 
-const byName = (a: { name: string }, b: { name: string }) =>
+export const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
 
 export function barView(

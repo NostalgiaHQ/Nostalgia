@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { type ListDraft, listLines, roleLine } from "@nostalgia/protocol/admins";
 import { type Bar, barKey, CLOSED_BAR, itemsOf, openBar } from "../../shared/adminBar";
-import { NO_ADMIN, quakeBar, withAdminLine } from "./admin";
+import { NO_ADMIN, withAdminLine } from "../../shared/adminSeen";
+import { quakeBar } from "./admin";
 import { withAdminPreview } from "./adminPreview";
 import { previewFlags } from "./flagPreview";
 import { type HudState, withCommand, withConfig } from "./match";

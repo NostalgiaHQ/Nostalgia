@@ -1,27 +1,7 @@
-// The server's admins as the page sees them in Quake III Arena: the player's role and the lists for their command bar,
-// from the lines Nostalgia Server sends through the game (apps/server/src/games/idtech3/desk.ts), and what the bar shows
-// of the match. Pure, so it is unit tested.
-import { type ListDraft, readListLine, roleIn } from "@nostalgia/protocol/admins";
-import type { Admin } from "../../game/match/admin";
-import { type BarGame, type BarPlayer, type BarView, COUNTER_STRIKE_BAR } from "../../shared/adminBar";
+// What the admins' command bar shows of a match in Quake III Arena. Pure, so it is unit tested.
+import { type BarGame, type BarPlayer, type BarView, byName, COUNTER_STRIKE_BAR } from "../../shared/adminBar";
 import type { HudState } from "./match";
 import { GAME, isTeamGame, type Rules } from "./servertext";
-
-/** `draft` is a list that is still coming. */
-export type AdminSeen = Admin & { draft: ListDraft | null };
-export const NO_ADMIN: AdminSeen = { role: "none", lists: null, draft: null };
-
-export function withAdminLine(admin: AdminSeen, line: string): AdminSeen {
-  const role = roleIn(line);
-  if (role !== null) return role === "none" ? NO_ADMIN : { ...admin, role };
-  const read = readListLine(admin.draft, line);
-  if (!read) return admin;
-  const { draft, done } = read;
-  return done ? { role: done.role, lists: done, draft } : { ...admin, draft };
-}
-
-const byName = (a: { name: string }, b: { name: string }) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
 
 /** What the bar offers: no rounds and no slaps, and the game's own vote, a yes or no to one map. */
 function barGame(rules: Rules | null): BarGame {
