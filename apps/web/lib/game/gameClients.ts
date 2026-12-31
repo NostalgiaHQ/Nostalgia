@@ -2,6 +2,10 @@
 // something to it. By the game's folder; the settings window, the join's commands and the game screen all ask here.
 import type { WebMod } from "@nostalgia/protocol";
 
+/** The effects settings (setup/graphics) a client may have, beside the ones the engine draws itself. */
+export const EFFECTS = ["shadows", "impacts", "smoke", "weather", "bodies", "minModels", "blood"] as const;
+export type Effect = (typeof EFFECTS)[number];
+
 export type GameClient = {
   /** Our screens over the game: Counter-Strike's match (match/attach), Half-Life's suit (halflife/attach) or Day of
    * Defeat's front (dod/attach). */
@@ -15,8 +19,8 @@ export type GameClient = {
   flags: boolean;
   /** The weapon can be held in the left hand. */
   leftHand: boolean;
-  /** Its client is cs16-client, with that one's settings for shadows, smoke, blood and the rest (setup/graphics). */
-  effects: boolean;
+  /** Which effects its client lets a player turn off: cs16-client all, Half-Life's none, Day of Defeat's these. */
+  effects: readonly Effect[];
   /** Our screens have the roulette between rounds. */
   roulette: boolean;
 };
@@ -28,7 +32,7 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     radar: true,
     flags: true,
     leftHand: true,
-    effects: true,
+    effects: EFFECTS,
     roulette: true,
   },
   valve: {
@@ -37,7 +41,7 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     radar: false,
     flags: false,
     leftHand: false,
-    effects: false,
+    effects: [],
     roulette: false,
   },
   dod: {
@@ -46,7 +50,7 @@ export const GAME_CLIENTS: Readonly<Record<WebMod, GameClient>> = {
     radar: true,
     flags: true,
     leftHand: false,
-    effects: false,
+    effects: ["impacts", "weather", "bodies"],
     roulette: false,
   },
 };

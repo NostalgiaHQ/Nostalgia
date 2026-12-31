@@ -105,6 +105,10 @@ in the player profile, read back with Zod part by part.
   team: on in Performance, off in Best). `r_decals 0` keeps no decals at all, the map's own included. Bodies can't go
   sooner: cs16-client keeps one about 9 s past `cl_corpsestay`. `cl_minmodels` isn't Counter-Strike's HD models
   switch: cs16-client draws each team in one stock model, chosen by team, whatever model the server gave a player.
+  Each game gets only its own client's (`gameClients.ts`, `effects`). Half-Life's has none of these. Day of Defeat's has
+  `cl_numshotrubble` (up to five pieces of rubble from a bullet's mark), `cl_corpsestay` and `cl_particlefx`, where 1
+  leaves out the rain, the snow and the smoke a map sends up. We never set that one to 0: it takes the smoke of blasts too,
+  and a player would see through it. `cl_fog` stays as the server's players have it, for the same reason.
 - **What a mode needs** (`match/modeSettings.ts`): once the client sees the server's mode, it overrides the player's
   settings that would break it. Zombie Plague turns on `r_dynamic`, which its flares and flashlights light the dark
   maps with, and both Zombie Plague and War3FT turn off `cl_minmodels`: it would draw zombies as plain terrorists,

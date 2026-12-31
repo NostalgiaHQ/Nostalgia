@@ -1,7 +1,7 @@
 // The graphics settings of the play setup (design/play-setup.html, option A): the Recommended, Performance and Best
 // graphics profiles, the resolution the engine draws at, and the console commands for the rest. Pure, so it is unit tested.
 import type { WebMod } from "@nostalgia/protocol";
-import { GAME_CLIENTS } from "../gameClients";
+import { type Effect, GAME_CLIENTS } from "../gameClients";
 import { z } from "zod";
 
 /** Heights the engine can draw at; "native" is every pixel the screen has. */
@@ -154,33 +154,46 @@ export function bloodCommand(blood: Blood): string {
  * Resolution and anti-aliasing are set when it starts instead (engine/display).
  */
 export function graphicsCommands(g: Graphics, mod: WebMod = "cstrike"): string[] {
-  // The rest are cs16-client's, and the blood choice is for our servers' plugin for it.
-  if (!GAME_CLIENTS[mod].effects)
-    return [
-      `gl_msaa ${flag(g.antialias)}`,
-      `gl_anisotropy ${g.anisotropy}`,
-      `r_dynamic ${flag(g.dynamicLights)}`,
-      `r_decals ${g.decals}`,
-    ];
+  const { effects } = GAME_CLIENTS[mod];
   return [
     `gl_msaa ${flag(g.antialias)}`,
     `gl_anisotropy ${g.anisotropy}`,
     // Every shot re-lights and re-uploads the lightmaps of the walls near it. Zombie Plague's flares need it, so its
     // servers turn it back on (match/modeSettings.ts).
     `r_dynamic ${flag(g.dynamicLights)}`,
-    // cs16-client traces the ground under every player, every frame, for their shadow.
-    `cl_shadows ${flag(g.shadows)}`,
-    `cl_weapon_sparks ${flag(g.impacts)}`,
-    `cl_weapon_wallpuff ${flag(g.impacts)}`,
-    `cl_gunsmoke ${flag(g.smoke)}`,
-    `cl_weather ${flag(g.weather)}`,
     `r_decals ${g.decals}`,
-    `cl_corpsestay ${g.bodies}`,
+    ...effects.flatMap((effect) => effectCommands(effect, g, mod)),
+  ];
+}
+
+/** What turns one effect on or off in the client of `mod`. */
+function effectCommands(effect: Effect, g: Graphics, mod: WebMod): string[] {
+  const dod = mod === "dod";
+  switch (effect) {
+    // cs16-client traces the ground under every player, every frame, for their shadow.
+    case "shadows":
+      return [`cl_shadows ${flag(g.shadows)}`];
     // cs16-client draws each team in one stock model (cl_min_t, cl_min_ct), loading two models, not eight. Zombie
     // Plague and War3FT turn it off (match/modeSettings.ts).
-    `cl_minmodels ${flag(g.minModels)}`,
-    bloodCommand(g.blood),
-  ];
+    case "minModels":
+      return [`cl_minmodels ${flag(g.minModels)}`];
+    // Day of Defeat's throws up to five pieces of rubble from every bullet's mark.
+    case "impacts":
+      return dod
+        ? [`cl_numshotrubble ${g.impacts ? 5 : 0}`]
+        : [`cl_weapon_sparks ${flag(g.impacts)}`, `cl_weapon_wallpuff ${flag(g.impacts)}`];
+    case "smoke":
+      return [`cl_gunsmoke ${flag(g.smoke)}`];
+    // Day of Defeat's 1 leaves out the rain, the snow and the smoke a map sends up, and keeps the smoke and dust of
+    // blasts. Never 0: that one takes those too, and a player would see through them.
+    case "weather":
+      return [dod ? `cl_particlefx ${g.weather ? 2 : 1}` : `cl_weather ${flag(g.weather)}`];
+    // For our servers' plugin for Counter-Strike.
+    case "blood":
+      return [bloodCommand(g.blood)];
+    case "bodies":
+      return [`cl_corpsestay ${g.bodies}`];
+  }
 }
 
 /** The profile these settings are, or "custom" when they are none of them. */
