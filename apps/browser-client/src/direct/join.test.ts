@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { inviteLink } from "../place";
 import { loadServer } from "@/lib/quake3/server";
+import { loadServer as loadEt } from "@/lib/et/server";
 import { directPlace, hostGet, loadPlace } from "./join";
 
 const address = "85.12.34.56:27960";
@@ -61,4 +62,17 @@ it("tells a player, not a host, why a server can't be joined", async () => {
   expect(await offline(() => Promise.reject(Error()))).toMatch(/didn't answer\. Try again/);
   expect(await offline(async () => Response.json({ ...live, port: 27961 }))).toMatch(/unexpected reply/);
   expect(await offline(async () => new Response(null, { status: 404 }))).toMatch(/404/);
+});
+
+it("finds each game's own server alone, and reads what its host says in the game's own words", async () => {
+  const beach = { ...entry, game: "et", mode: "etobj", edition: undefined, name: "Beach", map: "oasis" };
+  expect(await directPlace("quake3", search(), list(beach))).toBeUndefined();
+  const place = await directPlace("et", search(), list(beach));
+  expect(place).toMatchObject({ address, entry: { game: "et", mode: "etobj" } });
+  const said = { game: "et", mode: "etobj", name: "Beach", map: "oasis", players: 3, slots: 20, port: 27960 };
+  expect(await loadPlace(loadEt, async () => Response.json(said), place!)).toMatchObject({
+    kind: "ready",
+    server: { map: "oasis", locked: false },
+  });
+  expect(await loadPlace(loadEt, async () => Response.json(live), place!)).toMatchObject({ kind: "offline" });
 });

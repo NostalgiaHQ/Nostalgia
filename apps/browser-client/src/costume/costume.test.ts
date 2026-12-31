@@ -69,8 +69,15 @@ describe("the costumes' styles", () => {
     expect(selectors).toEqual(Object.keys(GAME_SITES).map((id) => `:root[data-costume=${id}] .glass`));
   });
 
+  it("dress only the cards and menus on Enemy Territory's page, never the HUD", () => {
+    const selectors = looks(sheet("et")).map(({ selector }) => selector);
+    expect(selectors).toEqual(Object.keys(GAME_SITES).map((id) => `:root[data-costume=${id}] .et-window`));
+  });
+
   it("find their fonts and pictures on the main site", () => {
-    const addresses = [...`${sheet("page")}${sheet("quake3")}`.matchAll(/url\("([^"]+)"\)/g)].map(([, url]) => url!);
+    const addresses = [...`${sheet("page")}${sheet("quake3")}${sheet("et")}`.matchAll(/url\("([^"]+)"\)/g)].map(
+      ([, url]) => url!,
+    );
     expect(addresses.length).toBeGreaterThan(10);
     const places: [string, string][] = [
       ["/fonts/", "packages/theme/fonts"],

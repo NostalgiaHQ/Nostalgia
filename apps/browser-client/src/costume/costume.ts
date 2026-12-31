@@ -9,7 +9,7 @@ export function costumeOf(search: string, games: readonly ListedGame[]): GameSit
   return site && games.includes(site.game) ? site : undefined;
 }
 
-/** Puts the costume on `root`, whose styles are in page.scss and quake3.scss, before anything is drawn. */
+/** Puts the costume on `root`, whose styles are in page.scss, quake3.scss and et.scss, before anything is drawn. */
 export function wear(site: GameSite | undefined, root: Pick<HTMLElement, "dataset">): void {
   if (site) root.dataset.costume = site.id;
 }
