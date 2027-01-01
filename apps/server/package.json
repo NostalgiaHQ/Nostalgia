@@ -23,6 +23,7 @@
     "build:flag-model": "node native/build-flag-model.ts",
     "adverts:import": "node scripts/advert-spots.ts",
     "build:advert-placeholder": "node native/build-advert-placeholder.ts",
+    "build:bot-sprays": "node native/build-bot-sprays.ts",
     "icons": "node scripts/icons.ts",
     "predist": "node scripts/predist.ts && npm run build",
     "dist": "electron-builder",

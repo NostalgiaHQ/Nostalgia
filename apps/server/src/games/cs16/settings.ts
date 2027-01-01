@@ -37,7 +37,11 @@ export type Rules = {
 export type BotTeam = 'any' | 'T' | 'CT'
 
 /** YaPB bots, saved with the server. */
-export type Bots = BotSettings & { team: BotTeam }
+export type Bots = BotSettings & {
+  team: BotTeam
+  /** Bots spray pictures on walls now and then. Only Counter-Strike's bots can. */
+  spray: boolean
+}
 
 /** A Counter-Strike 1.6 server's settings. `listed` also puts it on Xash3D's master servers. */
 export type Cs16Settings = CommonSettings &
