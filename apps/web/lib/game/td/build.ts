@@ -17,6 +17,8 @@ import { isFloorKind, type Place, SQUARE, type Td, type TdTurret } from "./feed"
 
 /** How far from the eye a turret can be built (REACH), and the step of a look along the way there. */
 const REACH = 260;
+/** The same for the places beside the way, which are further off with nothing but air before them (PLACE_REACH). */
+const PLACE_REACH = 420;
 const STEP = 4;
 /** What is nearer to the eye than this isn't drawn. */
 const NEAREST = 8;
@@ -87,29 +89,35 @@ const NEAR = [
   [1, -1],
 ] as const;
 
-/** The square looked at: a turret's where the look meets one, else the floor's; null for a wall or past the map. */
+/**
+ * The square looked at: a turret's where the look meets one, else the floor's; null for a wall or past the map. On a map with
+ * places for turrets it is the last one the look passes over, as those are all there is to look for.
+ */
 export function lookedAt(td: Td, view: Eye): Cell | null {
   const [yaw, pitch] = [(view.yaw * Math.PI) / 180, (view.pitch * Math.PI) / 180];
   const way = [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch)] as const;
   let last: Cell | null = null;
-  for (let far = STEP; far <= REACH; far += STEP) {
+  let passed: Cell | null = null;
+  const reach = td.plan?.squares.includes(SQUARE.place) ? PLACE_REACH : REACH;
+  for (let far = STEP; far <= reach; far += STEP) {
     const [x, y, z] = [view.x + way[0] * far, view.y + way[1] * far, view.z + way[2] * far];
     const cell = squareUnder(td, { x, y });
     const kind = cell ? squareKind(td, cell) : SQUARE.wall;
-    if (!cell || kind === SQUARE.wall) return null;
+    if (!cell || kind === SQUARE.wall) return passed;
     if (kind === SQUARE.place || kind === SQUARE.air) {
       const place = placeNear(td, cell);
-      const stands = place && turretOn(td, place);
-      if (place && z <= (stands ? baseOf(stands.level) + GUN : 0)) return place;
-      last = place;
+      if (!place) continue;
+      passed = place;
+      const stands = turretOn(td, place);
+      if (z <= groundAt(td, middleOf(td, place)) + (stands ? baseOf(stands.level) + GUN : 0)) return place;
       continue;
     }
     const turret = turretOn(td, cell);
     const ground = groundAt(td, { x, y });
-    if (z <= ground || (turret && z < ground + baseOf(turret.level) + GUN)) return cell;
+    if (z <= ground || (turret && z < ground + baseOf(turret.level) + GUN)) return passed ?? cell;
     last = cell;
   }
-  return last;
+  return passed ?? last;
 }
 
 /** Why a turret can't be built on a square, in the server's words; null when it can. Who stands there only it knows. */

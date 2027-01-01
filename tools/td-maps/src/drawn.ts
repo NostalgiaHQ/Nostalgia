@@ -12,7 +12,15 @@ import type { Vec3 } from "../../map-pictures/src/vector.ts";
  */
 export const BUDGET = 4200;
 
-export type View = { faces: number; at: Vec3; yaw: number };
+/**
+ * How many things of its own (pieces of decoration, models, sprites) a map should have in sight of one place at most: the
+ * server sends each of them to the player, beside creatures and turrets. The Borderworld had 157 in sight of everywhere at
+ * first, and in the game most of them were gone as soon as a player was moved. td_aztec has 154, but from a few spots only.
+ */
+export const MOST_SENT = 110;
+
+/** `sent` is how many things of the map's own the server sends to a player there. */
+export type View = { faces: number; at: Vec3; yaw: number; sent: number };
 const LUMP = {
   planes: 1,
   vertices: 3,
@@ -124,7 +132,13 @@ export function views(bsp: Uint8Array, from: readonly Vec3[]): View[] {
     return Array.from({ length: count }, (_, i) => start + i);
   });
 
+  // Models and sprites: no faces of the map's, but sent all the same.
+  const points = readEntities(bsp).flatMap(({ classname = "", origin }) =>
+    /^(cycler|env_sprite)/.test(classname) && origin ? [leafAt(origin.split(" ").map(Number) as unknown as Vec3)] : [],
+  );
+
   const known = new Map<number, number[]>();
+  const sentTo = new Map<number, number>();
   const found: View[] = [];
   for (const at of from) {
     const leaf = leafAt(at);
@@ -132,9 +146,13 @@ export function views(bsp: Uint8Array, from: readonly Vec3[]): View[] {
     if (!faces) {
       const through = new Set<number>();
       const visible = seen(leaf);
+      let sent = points.filter((point) => visible.includes(point)).length;
       pieces.forEach((piece, i) => {
-        if (visible.some((other) => touches(other, piece))) for (const face of moved[i]!) through.add(face);
+        if (!visible.some((other) => touches(other, piece))) return;
+        sent++;
+        for (const face of moved[i]!) through.add(face);
       });
+      sentTo.set(leaf, sent);
       for (const other of visible) {
         const start = lump(LUMP.leaves) + other * 28;
         for (let i = 0; i < word(start + 22); i++) through.add(word(lump(LUMP.marks) + (word(start + 20) + i) * 2));
@@ -153,17 +171,19 @@ export function views(bsp: Uint8Array, from: readonly Vec3[]): View[] {
       const inside = towards.filter((face) =>
         sides.every(([x, y]) => shapes[face]!.points.some((p) => (p[0] - at[0]) * x + (p[1] - at[1]) * y > 0)),
       );
-      found.push({ faces: inside.length, at, yaw });
+      found.push({ faces: inside.length, at, yaw, sent: sentTo.get(leaf) ?? 0 });
     }
   }
   return found.toSorted((a, b) => b.faces - a.faces);
 }
 
+export const mostSent = (all: readonly View[]): number => all.reduce((most, { sent }) => Math.max(most, sent), 0);
+
 /** In words: the heaviest view, and the middle one. */
 export function heaviest(all: readonly View[]): string {
   const [worst, middle] = [all[0], all[Math.floor(all.length / 2)]];
   if (!worst || !middle) return "no floor";
-  return `draws ${worst.faces} faces at most (at ${worst.at.map(Math.round).join(" ")} looking ${worst.yaw}), ${middle.faces} in the middle`;
+  return `draws ${worst.faces} faces at most (at ${worst.at.map(Math.round).join(" ")} looking ${worst.yaw}), ${middle.faces} in the middle; sends ${mostSent(all)} things at most`;
 }
 
 if (process.argv[1] === import.meta.filename) {

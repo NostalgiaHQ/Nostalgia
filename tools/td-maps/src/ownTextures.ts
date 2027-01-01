@@ -14,6 +14,8 @@ export type Colour = readonly [red: number, green: number, blue: number];
 
 export const OWN_WAD = "td_own.wad";
 export const PORTAL = { name: "+0TD_PORTAL", size: 128, frames: 10 } as const;
+/** The same whirl in green, small: a gate players go through (looks/xen.ts). */
+export const GATE = { name: "+0TD_GATE", size: 64, frames: 5 } as const;
 export const CRYSTAL = "TD_CRYSTAL";
 export const GLOW = { violet: "~TD_VIOLET", green: "~TD_GREEN", warm: "~TD_WARM" } as const;
 
@@ -21,10 +23,21 @@ const mix = (a: Colour, b: Colour, part: number): Colour =>
   [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * Math.min(1, Math.max(0, part))) as unknown as Colour;
 
 /** A whirl of violet light, black at the rim, where the game adds nothing. Its arms turn once over the frames. */
-function portal(frame: number): Picture {
-  const { size, frames } = PORTAL;
+function portal(frame: number, { name, size, frames }: typeof PORTAL | typeof GATE = PORTAL): Picture {
+  const [dark, light, bloom]: readonly Colour[] =
+    name === GATE.name
+      ? [
+          [0, 62, 44],
+          [40, 232, 150],
+          [226, 255, 242],
+        ]
+      : [
+          [46, 6, 96],
+          [176, 60, 255],
+          [255, 226, 255],
+        ];
   return {
-    name: PORTAL.name.replace("0", String(frame)),
+    name: name.replace("0", String(frame)),
     width: size,
     height: size,
     at: (x, y) => {
@@ -38,7 +51,7 @@ function portal(frame: number): Picture {
       const bright = (0.25 + 0.75 * arm ** 1.6) * (0.65 + 0.35 * wisp);
       const core = Math.max(0, 1 - far * 2.6) ** 1.5;
       const rim = Math.min(1, Math.max(0, (1.02 - far) * 5));
-      const colour = mix(mix([46, 6, 96], [176, 60, 255], bright), [255, 226, 255], bright ** 4 * 0.55 + core);
+      const colour = mix(mix(dark!, light!, bright), bloom!, bright ** 4 * 0.55 + core);
       return mix([0, 0, 0], colour, rim * (0.35 + 0.65 * bright + core));
     },
   };
@@ -205,6 +218,37 @@ const leaves: Picture = {
   },
 };
 
+/** What our own turrets are made of (turrets.ts): steel with a seam and rivets, dark gunmetal, copper wire and red paint. */
+export const METAL = { steel: "TD_STEEL", dark: "TD_GUNMETAL", copper: "TD_COPPER", red: "TD_REDTANK" } as const;
+const METALS: readonly Picture[] = (
+  [
+    [METAL.steel, [126, 136, 146], 12],
+    [METAL.dark, [58, 66, 76], 9],
+    [METAL.copper, [196, 108, 66], 10],
+    [METAL.red, [172, 52, 40], 9],
+  ] as const
+).map(([name, colour, grain]) => ({
+  name,
+  width: 32,
+  height: 32,
+  at: (x, y) => {
+    const noise = Math.sin(x * 12.9898 + y * 0.7) * 43758.5453;
+    const brushed = (noise - Math.floor(noise) - 0.5) * grain;
+    // Wire is wound around; plates have a dark seam with light beside it, and a rivet in each corner.
+    const wound = name === METAL.copper ? Math.sin((y / 32) * Math.PI * 16) * 34 : 0;
+    const edge = name === METAL.copper ? 9 : Math.min(x, y, 31 - x, 31 - y);
+    const rivet =
+      name === METAL.steel || name === METAL.dark ? Math.hypot(Math.abs(x - 15.5) - 11, Math.abs(y - 15.5) - 11) : 9;
+    const light =
+      brushed +
+      wound +
+      (edge === 0 ? -34 : edge === 1 ? 20 : 0) +
+      (rivet < 1.8 ? 30 : rivet < 2.8 ? -24 : 0) +
+      (16 - y) * 0.7;
+    return colour.map((value) => Math.min(255, Math.max(0, value + light))) as unknown as Colour;
+  },
+}));
+
 /** A puddle's colours: the wet ground around it, the water where it is deep, and the sky in it. */
 type Water = { wet: Colour; deep: Colour; sky: Colour };
 const WATERS = {
@@ -267,6 +311,8 @@ export const ownPictures = (): Picture[] => [
   runner,
   banner,
   glass,
+  ...METALS,
+  ...Array.from({ length: GATE.frames }, (_, i) => portal(i, GATE)),
   ...toonPictures(),
   ...(Object.keys(WATERS) as PuddleWater[]).flatMap((water) => PUDDLE_SHAPES.map((shape) => puddle(water, shape))),
   // The compiler only looks at its name. Ours, so that the game's doesn't end up in the map.

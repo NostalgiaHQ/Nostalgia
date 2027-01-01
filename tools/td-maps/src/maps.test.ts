@@ -46,6 +46,9 @@ import { eyesOf, withoutUnseen } from "./unseen.ts";
 
 const maps = Object.keys(LOOKS);
 const planOf = (map: string) => readDrawing(map).plan;
+/** Maps where turrets have places of their own beside the way, which hang in the open: no houses, no yards, no puddles. */
+const open = maps.filter((map) => planOf(map).places);
+const streets = maps.filter((map) => !open.includes(map));
 
 test.each(maps)("%s is as wide everywhere as the owner liked it", (map) => {
   const plan = planOf(map);
@@ -268,7 +271,7 @@ test("sides turned away from every player are left out, and so are the edges of 
 });
 
 test("the sky comes down between two streets, and never over the floor", () => {
-  for (const name of Object.keys(LOOKS)) {
+  for (const name of streets) {
     const drawing = readDrawing(name);
     const scene = new Scene(drawing);
     roofline(scene);
@@ -287,7 +290,7 @@ test("the sky comes down between two streets, and never over the floor", () => {
 
 test.each(maps)("nothing on %s reaches into anything else, or into a wall", (map) => {
   const { things, entities } = makeMap(map);
-  expect(things.length).toBeGreaterThan(50);
+  expect(things.length).toBeGreaterThan(40);
   things.forEach((thing, i) => expect(inTheWay(thing.rooms, things.slice(i + 1)), thing.name).toBeUndefined());
   const walls = entities[0]!
     .solids!.filter((solid) => solid.every(({ texture }) => !/^(CLIP|HINT|SKIP)$/.test(texture)))
@@ -400,7 +403,7 @@ test("a path covers its streets once, curves and all", () => {
   expect(() => pathway(drawing, { route: [route[0], [8, 6]], street: 8, road }, "SAND")).toThrow("straight");
 });
 
-test.each(maps)("puddles on %s take places for turrets only, apart from each other and from what matters", (map) => {
+test.each(streets)("puddles on %s take places for turrets only, apart from each other and from what matters", (map) => {
   const plan = planOf(map);
   const { entities } = makeMap(map);
   for (const shape of [0, 1, 2]) expect(entities.some(({ keys }) => keys.targetname === puddleName(shape))).toBe(true);
@@ -424,4 +427,67 @@ test.each(maps)("puddles on %s take places for turrets only, apart from each oth
   }
   expect(puddlesOf(plan, 0, chance(1))).toEqual([]);
   expect(puddlesOf(plan, 99, chance(1)).length).toBeLessThanOrEqual(PUDDLES.most);
+});
+
+test.each(open)("%s has 24 places for turrets, out of the creatures' reach and near enough to build on", (map) => {
+  const plan = planOf(map);
+  const places = cellsOf(plan, "+");
+  expect(places).toHaveLength(24);
+  expect(puddlesOf(plan, PUDDLES.usual, chance(1))).toEqual([]);
+  const floor = plan.lines.flatMap((line, row) =>
+    [...line].flatMap((_, col) => (isFloor(plan, [col, row]) ? [[col, row] as const] : [])),
+  );
+  for (const place of places) {
+    const [x, y] = centreOf(plan, place);
+    // From the middle of the nearest square: too far to bite, and well within a builder's reach (PLACE_REACH).
+    const near = Math.min(...floor.map((cell) => Math.hypot(centreOf(plan, cell)[0] - x, centreOf(plan, cell)[1] - y)));
+    expect(near, place.join()).toBeGreaterThan(2 * CELL);
+    expect(near, place.join()).toBeLessThan(3.5 * CELL);
+    expect(markAt(plan, place)).toBe("+");
+  }
+});
+
+test.each(open)(
+  "%s brings the turrets the game has no models of, and a way between its streets for players only",
+  (map) => {
+    const { entities } = makeMap(map);
+    const named = (name: string) => entities.filter(({ keys }) => keys.targetname === name);
+    for (const piece of ["td_coil", "td_rail", "td_flamer"]) {
+      const [made, ...more] = named(piece);
+      expect(more, piece).toHaveLength(0);
+      const [origin, ...parts] = made!.solids!.map(roomOf);
+      expect(made!.solids![0]!.every(({ texture }) => texture === "ORIGIN")).toBe(true);
+      // It stands on its origin, and what shoots looks east.
+      const foot = (origin!.low[2] + origin!.high[2]) / 2;
+      expect(Math.min(...parts.map(({ low }) => low[2]))).toBe(foot);
+    }
+    const gates = entities.filter(({ keys }) => keys.classname === "trigger_teleport");
+    expect(gates).toHaveLength(2);
+    for (const { keys } of gates) {
+      expect(keys.spawnflags).toBeUndefined();
+      const [x, y, z] = String(named(String(keys.target))[0]!.keys.origin)
+        .split(" ")
+        .map(Number) as [number, number, number];
+      const plan = planOf(map);
+      const [west, north] = corner(plan);
+      const cell = [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)] as const;
+      expect(markAt(plan, cell)).toBe(".");
+      expect(z - heightOf(plan, cell)).toBeGreaterThan(0);
+    }
+  },
+);
+
+test("maps whose rules have only the game's own turrets carry no others", () => {
+  for (const map of streets)
+    expect(
+      makeMap(map).entities.some(({ keys }) => keys.targetname === "td_coil"),
+      map,
+    ).toBe(false);
+});
+
+test.each(open)("%s, all of it in sight at once, has few things for the server to send", (map) => {
+  const sent = makeMap(map).entities.filter(({ keys }) =>
+    /^(func_(ill|rot|conv)|cycler|env_sprite)/.test(String(keys.classname)),
+  );
+  expect(sent.length).toBeLessThan(70);
 });

@@ -25,6 +25,9 @@
 #define MAX_CREATURES 24
 // How near a player has to be to build, and how far a creature bites.
 #define REACH 260.0
+// Places beside the way are further off, with nothing but air before them (PLACE_REACH in the page's build.ts).
+#define PLACE_REACH 420.0
+#define GUN_TALL 30.0
 #define BITE_RANGE 52.0
 #define BITE_EVERY 0.5
 // A player takes this much of what a turret takes.
@@ -1325,19 +1328,44 @@ looked_at(id)
 	entity_get_vector(id, EV_VEC_origin, eye)
 	entity_get_vector(id, EV_VEC_view_ofs, view)
 	xs_vec_add(eye, view, eye)
+	if (g_Places) return place_looked_at(id, eye)
 	velocity_by_aim(id, floatround(REACH), ahead)
 	xs_vec_add(eye, ahead, end)
 	trace_line(id, eye, end, end)
 	// A little further, to be inside what was hit and not on its face.
 	xs_vec_normalize(ahead, ahead)
 	xs_vec_add(end, ahead, end)
-	return place_near(square_under(end))
+	return square_under(end)
+}
+
+// On a map with places for turrets: the last one the look passes over, or the one it meets; else the floor. The same as
+// lookedAt on the page.
+place_looked_at(id, const Float:eye[3])
+{
+	new Float:way[3], Float:at[3], passed = -1, square = -1
+	velocity_by_aim(id, 1000, way)
+	for (new Float:far = 4.0; far <= PLACE_REACH; far += 4.0) {
+		for (new k = 0; k < 3; k++) at[k] = eye[k] + way[k] * far / 1000.0
+		square = square_under(at)
+		if (square < 0) return passed
+		if (is_floor(square)) {
+			if (at[2] <= ground_at(at[0], at[1])) return passed >= 0 ? passed : square
+			continue
+		}
+		new mark = g_Marks[square], place = place_near(square)
+		if (mark != '+' && mark != '_') return passed
+		if (!is_buildable(place)) continue
+		passed = place
+		new turret = g_TurretAt[place]
+		if (at[2] <= square_z(place) + (turret < 0 ? 0.0 : BASE_TALL[look_of(g_TurretLevel[turret])] + GUN_TALL)) return place
+	}
+	return passed >= 0 ? passed : square
 }
 
 // Beside the way a look needs only to be close to a place: the squares around it are nothing but air.
 place_near(at)
 {
-	if (!g_Places || at < 0 || is_buildable(at)) return at
+	if (at < 0 || is_buildable(at)) return at
 	for (new i = 0; i < 8; i++) {
 		new beside = at + AROUND_X[i] + AROUND_Y[i] * g_Cols
 		if (0 <= beside < g_Cols * g_Rows && is_buildable(beside)) return beside
@@ -1658,7 +1686,8 @@ set_free(id)
 	walker = 0
 	path_ready(walker)
 	for (new at = 0; at < g_Cols * g_Rows; at++) {
-		if (!is_buildable(at) || at == own) continue
+		// Where turrets have places of their own, those are out of anyone's reach.
+		if (at == own || !(g_Places ? g_Marks[at] == '.' : is_buildable(at))) continue
 		spot[0] = square_x(at)
 		spot[1] = square_y(at)
 		new Float:far = get_distance_2d(origin, spot)

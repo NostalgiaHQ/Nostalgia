@@ -60,6 +60,8 @@ export class Scene {
   /** Places for Nostalgia's signs, as the server's sign plugin has them (apps/server/native/adverts/spots.ini). */
   readonly signs: Sign[] = [];
   readonly drawing: Drawing;
+  /** Nothing hides anything from anyone, so cuts through the open space would only cost, and so would many small pieces. */
+  airy = false;
   /** Heights to cut the open space at, so that a low street doesn't draw what only shows over the roofs. */
   readonly cuts: number[] = [];
   /** Roofs are only for pictures from above: no player gets to see one. */
@@ -237,8 +239,8 @@ function heights({ drawing: { plan } }: Scene): number[] {
   return [...all].toSorted((a, b) => a - b);
 }
 
-/** The same, each square from the map's foot to `low` and `high` over its own ground. */
-function coverLevels(
+/** The same, each square from `low` to `high` over its own ground; with no `low`, from the map's foot. */
+export function coverLevels(
   scene: Scene,
   test: (cell: Cell) => boolean,
   low: number | undefined,
@@ -260,15 +262,19 @@ function coverLevels(
 /** How high and how deep a ramp's steps are: even, and low enough to run up. */
 const STEP = { high: 8, deep: 16 } as const;
 
-/**
- * The ramps: broad stairs to look at, over an even slope to walk on, which is what the creatures go by too. The steps'
- * edges touch the slope.
- */
-export function ramps(scene: Scene, tread: Paint, riser: Paint): void {
+type Ramp = {
+  /** At its foot: `out` goes down the ramp, `along` across it. */
+  f: Frame;
+  wide: number;
+  rise: number;
+  long: number;
+  /** Its slope, `under` below where one walks, down to `bottom`. */
+  wedge: (under: number, bottom: number, paint: Paints) => Solid;
+};
+function rampsOf(scene: Scene): Ramp[] {
   const { plan } = scene.drawing;
-  for (const { col, row, cols, rows } of rectangles(plan, (cell) => isRamp(plan, cell))) {
+  return rectangles(plan, (cell) => isRamp(plan, cell)).map(({ col, row, cols, rows }) => {
     const [east, south] = riseOf(plan, [col, row]);
-    // Seen from its foot: `out` goes down the ramp, `along` across it.
     const down = south < 0 ? 270 : south > 0 ? 90 : east < 0 ? 0 : 180;
     const [wide, long] = south ? [cols * CELL, rows * CELL] : [rows * CELL, cols * CELL];
     const rise = (Math.abs(east || south) * long) / CELL;
@@ -279,19 +285,34 @@ export function ramps(scene: Scene, tread: Paint, riser: Paint): void {
       down,
     );
     const across = { ...f, along: f.out, out: [-f.along[0], -f.along[1]] as const };
-    const wedge = (under: number, paint: Paints) =>
+    const wedge = (under: number, bottom: number, paint: Paints) =>
       slab(
         across,
         [
-          [-long / 2, -16 - foot],
-          [long / 2, -16 - foot],
+          [-long / 2, bottom - foot],
+          [long / 2, bottom - foot],
           [long / 2, 0.01 - under],
           [-long / 2, rise - under],
         ],
         [-wide / 2, wide / 2],
         paint,
       );
-    scene.world.push(wedge(STEP.high, riser), wedge(0, "CLIP"));
+    return { f, wide, rise, long, wedge };
+  });
+}
+
+/** The ramps as bare slopes, `deep` thick. */
+export const slopes = (scene: Scene, deep: number, paints: Paints): void => {
+  for (const { f, wedge } of rampsOf(scene)) scene.world.push(wedge(0, f.at[2] - deep, paints));
+};
+
+/**
+ * The ramps: broad stairs to look at, over an even slope to walk on, which is what the creatures go by too. The steps'
+ * edges touch the slope.
+ */
+export function ramps(scene: Scene, tread: Paint, riser: Paint): void {
+  for (const { f, wide, rise, long, wedge } of rampsOf(scene)) {
+    scene.world.push(wedge(STEP.high, -16, riser), wedge(0, -16, "CLIP"));
     for (let i = 0; i * STEP.high < rise; i++) {
       const top = rise - i * STEP.high;
       const edge = -long / 2 + i * STEP.deep;
@@ -344,16 +365,26 @@ export function ground(scene: Scene, { way, path, yard, land, water, stairs }: G
 /** The sky around it all, the deep below, and the walls that keep players on the floor: shots pass through those. */
 export function enclose(scene: Scene, open?: (cell: Cell) => boolean, over = "2"): void {
   if (!scene.roofs) roofline(scene, open, over);
-  const { plan } = scene.drawing;
+  skyBox(scene, DEEP);
+  fences(scene);
+}
+
+/** The sky on every side, and `deep` below the map's foot. */
+export function skyBox({ drawing: { plan }, world }: Scene, deep: number): void {
   const [west, north] = corner(plan);
   const [x, y] = [-west + SKIRT, north + SKIRT];
-  const sky = (from: Point, to: Point) => scene.world.push(block(from, to, "SKY"));
+  const sky = (from: Point, to: Point) => world.push(block(from, to, "SKY"));
   sky([-x - 16, -y - 16, SKY], [x + 16, y + 16, SKY + 16]);
-  sky([-x - 16, -y - 16, -DEEP - 16], [x + 16, y + 16, -DEEP]);
-  sky([-x - 16, -y, -DEEP], [-x, y, SKY]);
-  sky([x, -y, -DEEP], [x + 16, y, SKY]);
-  sky([-x - 16, -y - 16, -DEEP], [x + 16, -y, SKY]);
-  sky([-x - 16, y, -DEEP], [x + 16, y + 16, SKY]);
+  sky([-x - 16, -y - 16, -deep - 16], [x + 16, y + 16, -deep]);
+  sky([-x - 16, -y, -deep], [-x, y, SKY]);
+  sky([x, -y, -deep], [x + 16, y, SKY]);
+  sky([-x - 16, -y - 16, -deep], [x + 16, -y, SKY]);
+  sky([-x - 16, y, -deep], [x + 16, y + 16, SKY]);
+}
+
+/** The walls no one sees that keep players on the floor: shots pass through them. */
+export function fences(scene: Scene): void {
+  const { plan } = scene.drawing;
   const closed = (cell: Cell) => !isFloor(plan, cell) && markAt(plan, cell) !== "w";
   scene.world.push(...cover(scene, closed, 0, SKY, "CLIP"));
   scene.world.push(
@@ -421,7 +452,8 @@ export function roofline(scene: Scene, open: (cell: Cell) => boolean = () => fal
 export const CUT = 6;
 
 /** Cuts through the open space every few squares, so that the engine looks no further down a street than it has to. */
-export function hints({ cuts, drawing: { plan } }: Scene): Solid[] {
+export function hints({ airy, cuts, drawing: { plan } }: Scene): Solid[] {
+  if (airy) return [];
   const [west, north] = corner(plan);
   const [x, y] = [-west + SKIRT, north + SKIRT];
   // Only the side on the cut is a hint; the compiler skips the others.

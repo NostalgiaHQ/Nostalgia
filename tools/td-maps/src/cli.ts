@@ -3,7 +3,7 @@
 // The tools are SDHLT's four programs (github.com/seedee/SDHLT), built for this system. The game folder is a licensed
 // copy's, with valve/ in it: its textures are read to compile, and stay out of the map.
 import { readDrawing } from "./drawing.ts";
-import { BUDGET, heaviest, places, views } from "./drawn.ts";
+import { BUDGET, heaviest, MOST_SENT, mostSent, places, views } from "./drawn.ts";
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
@@ -90,6 +90,7 @@ try {
   writeFileSync(join(out, `${name}.signs.ini`), [`[${name}]`, ...signs, ""].join("\n"));
   const all = views(readFileSync(join(work, `${name}.bsp`)), places(readDrawing(name).plan));
   console.log(heaviest(all));
+  if (mostSent(all) > MOST_SENT) console.warn(`more than ${MOST_SENT} things in sight of one place: join some`);
   if ((all[0]?.faces ?? 0) > BUDGET) throw new Error(`over the budget of ${BUDGET} faces in one view`);
   console.log(`${name}: ${join(out, `${name}.bsp`)}`);
 } finally {

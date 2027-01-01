@@ -174,9 +174,12 @@ export function store(plan: Plan, skins: BaseSkins, y: number): { boxes: Box[]; 
   return {
     boxes: walls([-640, y - 160, 0], [640, y + 128, 224]),
     entities: [
-      ...[-480, -160, 160, 480].map((x): Entity => ({
-        keys: { classname: "light", origin: `${x} ${y} 200`, _light: "255 236 205 200" },
-      })),
+      // On both sides of the bases: what hangs in line with them leaves two of their sides dark.
+      ...[-576, -336, -96, 160, 480].flatMap((x) =>
+        [-110, 100].map((aside): Entity => ({
+          keys: { classname: "light", origin: `${x} ${y + aside} 150`, _light: "255 240 220 130" },
+        })),
+      ),
       ...bases.map((name, i) => {
         const x = -576 + i * 160;
         return made(name, "func_wall", x, [

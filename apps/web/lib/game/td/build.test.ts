@@ -65,6 +65,17 @@ describe("a map with places for turrets", () => {
     expect(lookedAt(td, from(td, 2, 5, 0, 70))).toEqual([2, 5]);
   });
 
+  it("has one looked at that is higher than the eye's street, or lower", () => {
+    const at = (high: number) => {
+      const heights = [...BRIDGE.join("")].map((c) => ("+_".includes(c) ? high : 64));
+      const hilly = { ...td, plan: { ...td.plan!, heights, ramps: new Set<number>() } };
+      return (pitch: number) => lookedAt(hilly, { ...from(td, 2, 5, 90, pitch), z: 128 });
+    };
+    // Down past the bridge's edge to an island far below, and level at one above.
+    expect(at(0)(30)).toEqual([2, 2]);
+    expect(at(128)(0)).toEqual([2, 2]);
+  });
+
   it("builds only there, as many as there are places", () => {
     expect(whyNot(td, [2, 2])).toBeNull();
     expect(whyNot(td, [2, 5])).toBe("Nothing can be built there");

@@ -8,9 +8,9 @@
 enum { TURRET_GUN, TURRET_CANNON, TURRET_FROST, TURRET_COIL, TURRET_RAIL, TURRET_FLAMER, TURRETS }
 stock const TURRET_NAME[][] = { "Gun", "Cannon", "Frost", "Coil", "Rail gun", "Flamethrower" }
 stock const TURRET_COST[] = { 300, 500, 400, 600, 650, 450 }
-stock const Float:TURRET_DAMAGE[] = { 11.0, 75.0, 6.0, 34.0, 160.0, 5.0 }
+stock const Float:TURRET_DAMAGE[] = { 11.0, 75.0, 6.0, 55.0, 108.0, 9.0 }
 stock const Float:TURRET_EVERY[] = { 0.25, 1.5, 0.75, 1.0, 3.0, 0.25 }
-stock const Float:TURRET_RANGE[] = { 420.0, 520.0, 340.0, 360.0, 1100.0, 250.0 }
+stock const Float:TURRET_RANGE[] = { 420.0, 520.0, 340.0, 420.0, 950.0, 380.0 }
 stock const Float:TURRET_SPLASH[] = { 0.0, 120.0, 0.0, 0.0, 0.0, 0.0 }
 stock const Float:TURRET_SLOW[] = { 0.0, 0.0, 0.35, 0.0, 0.0, 0.0 }
 stock const Float:TURRET_SLOW_FOR[] = { 0.0, 0.0, 1.5, 0.0, 0.0, 0.0 }
@@ -19,7 +19,7 @@ stock const TURRET_JUMPS[] = { 0, 0, 0, 3, 0, 0 }
 stock const Float:TURRET_JUMP[] = { 0.0, 0.0, 0.0, 170.0, 0.0, 0.0 }
 stock const Float:TURRET_PIERCE[] = { 0.0, 0.0, 0.0, 0.0, 30.0, 0.0 }
 stock const Float:TURRET_CONE[] = { 0.0, 0.0, 0.0, 0.0, 0.0, 35.0 }
-stock const Float:TURRET_BURN[] = { 0.0, 0.0, 0.0, 0.0, 0.0, 12.0 }
+stock const Float:TURRET_BURN[] = { 0.0, 0.0, 0.0, 0.0, 0.0, 20.0 }
 stock const Float:TURRET_BURN_FOR[] = { 0.0, 0.0, 0.0, 0.0, 0.0, 4.0 }
 
 #define UPGRADE_LEVELS 10
@@ -158,8 +158,8 @@ stock const WAVE_SUPER[][] = {
 
 // What some maps play by instead (RULE_SETS): the first are everyone else's.
 stock const RULES_TURRETS[] = { 3, 6 }
-stock const RULES_MONEY[] = { 1000, 1500 }
-stock const Float:RULES_HEALTH[] = { 1.0, 1.0 }
+stock const RULES_MONEY[] = { 1000, 1800 }
+stock const Float:RULES_HEALTH[] = { 1.0, 0.9 }
 stock const Float:RULES_BOUNTY[] = { 1.0, 1.0 }
 stock const RULES_PLAYERS[] = { 16, 8 }
 stock const RULES_MAP[][] = { "td_xen" }

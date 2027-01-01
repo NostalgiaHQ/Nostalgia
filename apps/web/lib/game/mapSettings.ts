@@ -31,6 +31,7 @@ export const VBO_MAPS: readonly string[] = [
   "td_castle",
   "td_dust",
   "td_suburb",
+  "td_xen",
 ];
 
 /**
