@@ -44,13 +44,16 @@ export type RadarTweaks = {
   unseen?: readonly string[];
   /** The heights the play area spans: faces wholly above or below are left out. */
   heights?: readonly [low: number, high: number];
+  /** The part of the map players can be in: what reaches beyond it, such as scenery and a mode's store, is left out. */
+  area?: readonly [west: number, south: number, east: number, north: number];
 };
 
 /**
  * Each map's tweaks. csgo_mirage caps its walls with a texture players never see (nowallshot), and its white roofs,
  * 200 units over the highest floor, hide its streets; de_vertigo's sheet 240 units over its roof, and the hall roof over
  * fy_pool_day's pool, cover their play areas; zm_gorod_new's shaft runs thousands of units up and down. de_inferno's
- * out-of-bounds blocks are topped, level with the roofs, with a blue wall texture. (The map pictures' own tweaks, in
+ * out-of-bounds blocks are topped, level with the roofs, with a blue wall texture. td_dust has a desert around its walls and
+ * a sealed store of turret parts south of them. (The map pictures' own tweaks, in
  * pictures.ts, are for a view at an angle.)
  */
 export const RADAR_TWEAKS: Readonly<Record<string, RadarTweaks>> = {
@@ -58,13 +61,20 @@ export const RADAR_TWEAKS: Readonly<Record<string, RadarTweaks>> = {
   de_inferno: { unseen: ["babtech_wall03"] },
   de_vertigo: { heights: [-Infinity, 200] },
   fy_pool_day: { heights: [-Infinity, 170] },
+  td_dust: { area: [-1216, -1230, 1216, 1230] },
   zm_gorod_new: { heights: [-200, 900] },
 };
 
+const EVERYWHERE = [-Infinity, -Infinity, Infinity, Infinity] as const;
+
 /** `level` with the faces its tweaks leave out taken away. */
-export function tweakedLevel(level: Level, { unseen = [], heights = [-Infinity, Infinity] }: RadarTweaks = {}): Level {
+export function tweakedLevel(
+  level: Level,
+  { unseen = [], heights = [-Infinity, Infinity], area: [west, south, east, north] = EVERYWHERE }: RadarTweaks = {},
+): Level {
   const within = (face: Level["faces"][number]) =>
-    face.points.some((point) => point[2] >= heights[0] && point[2] <= heights[1]);
+    face.points.some((point) => point[2] >= heights[0] && point[2] <= heights[1]) &&
+    face.points.every(([x, y]) => x >= west && x <= east && y >= south && y <= north);
   return { ...level, faces: level.faces.filter((face) => !unseen.includes(face.texture) && within(face)) };
 }
 
