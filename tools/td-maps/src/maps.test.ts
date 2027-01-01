@@ -4,16 +4,19 @@ import {
   BREAK,
   CELL,
   cellsOf,
+  CREATURE_KINDS,
   corner,
   fieldOf,
   growth,
   isBuildable,
   isFloor,
   markAt,
+  MATCH,
   NO_WAY,
   puddleCells,
   PUDDLES,
   puddlesOf,
+  ROUND_WAVES,
   TURRET_KINDS,
   turretCost,
   WAY,
@@ -100,18 +103,27 @@ test("the plugin's rules are these rules: npm run td-rules writes them", () => {
   expect(readFileSync(RULES_FILE, "utf8")).toBe(pawnRules());
 });
 
-test("waves get harder, the tenth is a boss, and every upgrade can be paid for", () => {
-  for (let wave = 11; wave <= 100; wave++) {
-    expect(waveOf(wave, 1).order).toEqual(waveOf(wave - 10, 1).order);
+test("waves get harder, every tenth is a boss, the last brings two, and every upgrade can be paid for", () => {
+  for (let wave = ROUND_WAVES + 1; wave < MATCH.waves; wave++)
+    expect(waveOf(wave, 1).order).toEqual(waveOf(wave - ROUND_WAVES, 1).order);
+  for (let wave = 2; wave <= MATCH.waves; wave++) {
     expect(growth(wave)).toBeGreaterThan(growth(wave - 1));
   }
-  expect(waveOf(100, 1).groups[0]).toMatchObject({ kind: "garg", count: 1 });
+  for (let wave = 10; wave < MATCH.waves; wave += 10)
+    expect(waveOf(wave, 1).groups[0]).toMatchObject({ kind: "garg", count: 1 });
+  const last = waveOf(MATCH.waves, 1);
+  expect(last.groups[0]).toMatchObject({ kind: "garg", count: 2 });
+  // Side by side, before everyone else.
+  expect(last.together).toBe(2);
+  expect(last.order.slice(0, 3)).toEqual([0, 0, 1]);
   // Counter-Strike holds no more than $16,000.
   for (const kind of TURRET_KINDS) expect(turretCost(kind, 10)).toBeLessThanOrEqual(16_000);
 });
 
 test("waves come one by one, in packs and mixed, and every creature of a mixed one comes", () => {
-  const round = Array.from({ length: 10 }, (_, i) => waveOf(i + 1, 1));
+  const round = Array.from({ length: ROUND_WAVES }, (_, i) => waveOf(i + 1, 1));
+  // Every kind of creature has its turn.
+  expect(new Set(round.flatMap(({ groups }) => groups.map(({ kind }) => kind))).size).toBe(CREATURE_KINDS.length);
   expect(round.some(({ together }) => together === 1)).toBe(true);
   expect(round.filter(({ together }) => together > 1).length).toBeGreaterThanOrEqual(5);
   expect(round.filter(({ groups }) => groups.length > 1).length).toBeGreaterThanOrEqual(4);

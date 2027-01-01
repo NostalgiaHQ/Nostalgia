@@ -11,6 +11,7 @@ import {
   POWERS,
   PUDDLE_SHAPES,
   PUDDLES,
+  ROUND_WAVES,
   SHINE_HEALTH,
   SUPER_BOUNTY,
   TURRET_KINDS,
@@ -42,7 +43,7 @@ const defines = (prefix: string, values: Readonly<Record<string, number>>, whole
   );
 
 export function pawnRules(): string {
-  const round = Array.from({ length: 10 }, (_, i) => waveOf(i + 1, 1));
+  const round = [...Array.from({ length: ROUND_WAVES }, (_, i) => waveOf(i + 1, 1)), waveOf(MATCH.waves, 1)];
   const each = (name: string, of: (group: Group) => string | number) => [
     `stock const ${name}[][] = {`,
     ...round.map(({ groups, order }) => `\t{ ${order.map((group) => of(groups[group]!)).join(", ")} },`),
@@ -68,8 +69,9 @@ export function pawnRules(): string {
     `#define SHINE_HEALTH ${real(SHINE_HEALTH)}`,
     `#define SUPER_BOUNTY ${real(SUPER_BOUNTY)}`,
     "",
-    "// Ten waves that come again and again: how many creatures, how many step out at once, and each one in the order they",
-    "// come: its kind, and whether it is super.",
+    "// The waves that come again and again, and at the end the match's last: how many creatures, how many step out at once,",
+    "// and each one in the order they come: its kind, and whether it is super.",
+    `#define ROUND_WAVES ${ROUND_WAVES}`,
     `#define WAVE_MOST ${Math.max(...round.map(({ order }) => order.length))}`,
     `stock const WAVE_COUNT[] = { ${round.map(({ order }) => order.length).join(", ")} }`,
     `stock const WAVE_TOGETHER[] = { ${round.map(({ together }) => together).join(", ")} }`,

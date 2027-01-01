@@ -164,6 +164,12 @@ export function simulate(
     standing[turret.at] = turret.level >= UPGRADES.rampart ? HIGH : LOW;
     fields = new Map();
   };
+  const fall = ({ at }: Turret) => {
+    turrets.delete(at);
+    standing[at] = NOTHING;
+    fields = new Map();
+    broken++;
+  };
   const walkers = (bigToo: boolean) => (bigToo ? [small, big] : [small]);
   /** How far it is for creatures of both sizes, or NO_WAY once either is walled off. */
   const wayLength = () =>
@@ -299,6 +305,16 @@ export function simulate(
           creature.health = -1;
           continue;
         }
+        // Those with guns shoot as they walk, at the nearest turret they see.
+        if (rules.shot) {
+          let [mark, near] = [undefined as Turret | undefined, rules.reach as number];
+          for (const turret of turrets.values()) {
+            const far = Math.hypot(turret.x - creature.x, turret.y - creature.y);
+            if (far <= near && sees(turret.at, creature.x, creature.y)) [mark, near] = [turret, far];
+          }
+          if (mark) mark.health -= rules.shot * growth(number) * TICK;
+          if (mark && mark.health <= 0) fall(mark);
+        }
         if (creature.to === creature.at) creature.to = nextStep(plan, standing, walker, way, creature.at);
         const blocker = [0, 1, cols, cols + 1]
           .slice(0, rules.size === 2 ? 4 : 1)
@@ -307,10 +323,7 @@ export function simulate(
         if (blocker) {
           blocker.health -= rules.bite * growth(number) * TICK;
           if (blocker.health > 0) continue;
-          turrets.delete(blocker.at);
-          standing[blocker.at] = NOTHING;
-          fields = new Map();
-          broken++;
+          fall(blocker);
           break;
         }
         let step = group.speed * TICK * (now < creature.slowUntil ? 1 - creature.slow : 1);

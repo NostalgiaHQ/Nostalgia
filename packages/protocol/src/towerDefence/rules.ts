@@ -66,7 +66,19 @@ export const turretRange = (kind: TurretKind, level: number) => TURRETS[kind].ra
 export const turretCost = (kind: TurretKind, level: number) =>
   Math.round((TURRETS[kind].cost * UPGRADES.cost ** (level - 1)) / 50) * 50;
 
-export type CreatureKind = "chicken" | "headcrab" | "houndeye" | "zombie" | "bullsquid" | "garg";
+export type CreatureKind =
+  | "chicken"
+  | "headcrab"
+  | "houndeye"
+  | "zombie"
+  | "bullsquid"
+  | "garg"
+  | "terrorist"
+  | "grunt"
+  | "vortigaunt"
+  | "assassin"
+  | "alienGrunt"
+  | "gman";
 export type CreatureRules = {
   name: string;
   health: number;
@@ -80,15 +92,55 @@ export type CreatureRules = {
   lives: number;
   /** Damage a second to a turret in its way, and to a player it runs into. */
   bite: number;
+  /** Damage a second to the nearest turret, or else player, it sees within `reach` units as it walks; 0 for those without a gun. */
+  shot: number;
+  reach: number;
 };
 
 export const CREATURES: Record<CreatureKind, CreatureRules> = {
-  chicken: { name: "Chicken", health: 90, speed: 130, size: 1, bounty: 40, lives: 1, bite: 20 },
-  headcrab: { name: "Headcrab", health: 120, speed: 155, size: 1, bounty: 45, lives: 1, bite: 30 },
-  houndeye: { name: "Houndeye", health: 210, speed: 170, size: 1, bounty: 60, lives: 1, bite: 40 },
-  zombie: { name: "Zombie", health: 420, speed: 105, size: 1, bounty: 90, lives: 2, bite: 80 },
-  bullsquid: { name: "Bullsquid", health: 650, speed: 120, size: 2, bounty: 130, lives: 2, bite: 100 },
-  garg: { name: "Gargantua", health: 2800, speed: 100, size: 2, bounty: 700, lives: 10, bite: 250 },
+  chicken: { name: "Chicken", health: 90, speed: 130, size: 1, bounty: 40, lives: 1, bite: 20, shot: 0, reach: 0 },
+  headcrab: { name: "Headcrab", health: 120, speed: 155, size: 1, bounty: 45, lives: 1, bite: 30, shot: 0, reach: 0 },
+  houndeye: { name: "Houndeye", health: 210, speed: 170, size: 1, bounty: 60, lives: 1, bite: 40, shot: 0, reach: 0 },
+  zombie: { name: "Zombie", health: 420, speed: 105, size: 1, bounty: 90, lives: 2, bite: 80, shot: 0, reach: 0 },
+  bullsquid: {
+    name: "Bullsquid",
+    health: 650,
+    speed: 120,
+    size: 2,
+    bounty: 130,
+    lives: 2,
+    bite: 100,
+    shot: 0,
+    reach: 0,
+  },
+  garg: { name: "Gargantua", health: 2800, speed: 100, size: 2, bounty: 700, lives: 10, bite: 250, shot: 0, reach: 0 },
+  terrorist: { name: "Terrorist", health: 190, speed: 195, size: 1, bounty: 60, lives: 1, bite: 40, shot: 0, reach: 0 },
+  grunt: { name: "Grunt", health: 340, speed: 150, size: 1, bounty: 95, lives: 2, bite: 50, shot: 7, reach: 320 },
+  vortigaunt: {
+    name: "Vortigaunt",
+    health: 460,
+    speed: 120,
+    size: 1,
+    bounty: 110,
+    lives: 2,
+    bite: 60,
+    shot: 10,
+    reach: 400,
+  },
+  assassin: { name: "Assassin", health: 240, speed: 220, size: 1, bounty: 80, lives: 1, bite: 60, shot: 0, reach: 0 },
+  alienGrunt: {
+    name: "Alien grunt",
+    health: 950,
+    speed: 120,
+    size: 2,
+    bounty: 190,
+    lives: 3,
+    bite: 140,
+    shot: 0,
+    reach: 0,
+  },
+  // He never hurries, and what is in his case is worth a lot.
+  gman: { name: "G-Man", health: 900, speed: 110, size: 1, bounty: 300, lives: 3, bite: 90, shot: 0, reach: 0 },
 };
 export const CREATURE_KINDS = Object.keys(CREATURES) as CreatureKind[];
 
@@ -121,7 +173,8 @@ export const MATCH = {
   /** What every player gets for a cleared wave, and what each wave adds to it. */
   clear: 150,
   clearGrowth: 10,
-  maxTurrets: 48,
+  /** A turret is up to three of the game's entities: its base, its gun and its ladder. */
+  maxTurrets: 96,
 } as const;
 
 /** Players' levels: what each needs, and what it gives. */
@@ -153,8 +206,17 @@ export type Wave = {
 };
 
 type Part = { kind: CreatureKind; count: number; super?: true };
-/** Ten waves that come again and again, harder each time: one by one, in packs, and mixed. The last is the boss. */
-const ROUND: readonly { together: number; parts: readonly Part[] }[] = [
+type Turn = {
+  together: number;
+  parts: readonly Part[];
+  /** The groups come one after the other instead of mixed. */
+  inTurn?: true;
+};
+/**
+ * Twenty waves that come again and again, harder each time: one by one, in packs, and mixed. Ten are animals, then ten bring
+ * soldiers. Each ten end with the boss.
+ */
+const ROUND: readonly Turn[] = [
   { together: 1, parts: [{ kind: "chicken", count: 8 }] },
   {
     together: 2,
@@ -196,7 +258,74 @@ const ROUND: readonly { together: number; parts: readonly Part[] }[] = [
       { kind: "zombie", count: 2 },
     ],
   },
+  { together: 3, parts: [{ kind: "terrorist", count: 9 }] },
+  {
+    together: 2,
+    parts: [
+      { kind: "grunt", count: 4 },
+      { kind: "headcrab", count: 4 },
+    ],
+  },
+  { together: 3, parts: [{ kind: "terrorist", count: 6, super: true }] },
+  {
+    together: 1,
+    parts: [
+      { kind: "vortigaunt", count: 4 },
+      { kind: "gman", count: 1 },
+    ],
+  },
+  {
+    together: 4,
+    parts: [
+      { kind: "grunt", count: 4 },
+      { kind: "zombie", count: 4 },
+    ],
+  },
+  { together: 1, parts: [{ kind: "assassin", count: 7, super: true }] },
+  {
+    together: 2,
+    parts: [
+      { kind: "alienGrunt", count: 2 },
+      { kind: "grunt", count: 4 },
+    ],
+  },
+  {
+    together: 3,
+    parts: [
+      { kind: "vortigaunt", count: 3 },
+      { kind: "houndeye", count: 5, super: true },
+    ],
+  },
+  {
+    together: 4,
+    parts: [
+      { kind: "grunt", count: 3, super: true },
+      { kind: "alienGrunt", count: 1 },
+      { kind: "terrorist", count: 4 },
+    ],
+  },
+  {
+    together: 1,
+    parts: [
+      { kind: "garg", count: 1 },
+      { kind: "alienGrunt", count: 2 },
+    ],
+  },
 ];
+/** The last wave of all: two bosses side by side, and the soldiers behind them. */
+const LAST: Turn = {
+  together: 2,
+  inTurn: true,
+  parts: [
+    { kind: "garg", count: 2 },
+    { kind: "alienGrunt", count: 2 },
+    { kind: "grunt", count: 4 },
+    { kind: "terrorist", count: 4 },
+    { kind: "gman", count: 1 },
+  ],
+};
+/** How many waves there are before they come again. The last of all comes only once. */
+export const ROUND_WAVES = ROUND.length;
 
 /** The groups' creatures in one line: whichever group is furthest behind its share comes next, the first one first. */
 function mixed(counts: readonly number[]): number[] {
@@ -228,7 +357,8 @@ export const gapAfter = (kinds: readonly CreatureKind[]) =>
 
 /** A wave, from 1, with its creatures' health for this many players. */
 export function waveOf(wave: number, players: number): Wave {
-  const { together, parts } = ROUND[(wave - 1) % ROUND.length] ?? ROUND[0]!;
+  const turn = wave === MATCH.waves ? LAST : ROUND[(wave - 1) % ROUND.length]!;
+  const { together, parts } = turn;
   const groups = parts.map(({ kind, count, super: isSuper }): Group => {
     const powers = isSuper ? powersOf(wave) : 0;
     const base = CREATURES[kind];
@@ -241,7 +371,8 @@ export function waveOf(wave: number, players: number): Wave {
       speed: base.speed * Math.min(MATCH.quickest, 1 + MATCH.quicker * (wave - 1)),
     };
   });
-  return { groups, together, order: mixed(parts.map(({ count }) => count)) };
+  const counts = parts.map(({ count }) => count);
+  return { groups, together, order: turn.inTurn ? counts.flatMap((count, i) => Array(count).fill(i)) : mixed(counts) };
 }
 
 /** How much more health, and bounty to share, there is for this many players. */
