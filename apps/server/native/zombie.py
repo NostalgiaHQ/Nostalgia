@@ -74,7 +74,7 @@ def build(cache, patch, own, compile_plugin, output):
     extra = sorted(Path(own).glob('*.sma'))
     # The patch has the release include Nostalgia Server's own files, such as nostalgia_hud.inc.
     for source in sorted((work / 'scripting').rglob('*.sma')) + extra:
-        compile_plugin(source, [work / 'scripting/include', Path(own)])
+        compile_plugin(source, [work / 'scripting/include', Path(own), Path(own).parent / 'plugins'])
         shutil.move(source.stem + '.amxx', plugins / (source.stem + '.amxx'))
     configs = Path(output) / 'amxmodx/configs'
     shutil.copytree(work / 'configs/csdm', configs / 'csdm')

@@ -3,6 +3,15 @@
 // plugin sends those numbers to each player as StatusValue slots from 32 up, and to a dead player or a spectator the
 // role, health and armour of the player they watch. CS clients keep only slots below 8 and ignore the rest, so players
 // on the regular game see nothing. apps/web/lib/game/match/zombie.ts reads the same slots.
+//
+// Bots read them too. A bot has no menus, so ZP rolls dice for one: any zombie class and any guns, no extra items, and
+// a leap whenever one is ready, wherever it looks. Our bots (native/yapb.py) choose for themselves with
+//
+//   nostalgia_bot <player> guns <primary> <pistol>    the guns to get as a human ("ak47", "deagle")
+//   nostalgia_bot <player> zclass <name>              the zombie class to turn into ("Fat Zombie")
+//   nostalgia_bot <player> item <name>                buys an extra item ("Zombie Madness"), at its price and ZP's rules
+//
+// from the server's console, and leap as players do, with jump and duck, once they chose a class.
 #include <amxmodx>
 #include <fakemeta>
 #include <zp50_core>
@@ -10,6 +19,11 @@
 #include <zp50_class_nemesis>
 #include <zp50_class_survivor>
 #include <zp50_ammopacks>
+#include <zp50_items>
+#include <zp50_buy_menus>
+#include <zp50_class_zombie>
+#include "nostalgia_bot_command.inc"
+#include "nostalgia_zp_bots.inc"
 
 #define MAXPLAYERS 32
 
@@ -60,6 +74,7 @@ new g_MsgStatusValue
 new g_Mode, g_Winner, g_Picked
 new Float:g_ModeAt
 new cvar_delay
+new bool:g_BotPlays[MAXPLAYERS + 1]
 
 public plugin_init()
 {
@@ -68,6 +83,41 @@ public plugin_init()
 	cvar_delay = get_cvar_pointer("zp_gamemode_delay")
 	register_event("HLTV", "round_start", "a", "1=0", "2=0")
 	set_task(0.2, "update", 0, "", 0, "b")
+	nostalgia_bot_command("bot_command")
+}
+
+public plugin_natives()
+{
+	register_native("nostalgia_zp_bot_plays", "native_bot_plays")
+}
+
+public native_bot_plays(plugin_id, num_params)
+{
+	new id = get_param(1)
+	return id >= 1 && id <= MAXPLAYERS && g_BotPlays[id]
+}
+
+public bot_command()
+{
+	new verb[16], value[32]
+	new id = nostalgia_bot_read(verb, charsmax(verb))
+	if (!id) return PLUGIN_HANDLED
+	read_argv(3, value, charsmax(value))
+
+	if (equal(verb, "guns")) {
+		new primary[32], pistol[32]
+		formatex(primary, charsmax(primary), "weapon_%s", value)
+		read_argv(4, value, charsmax(value))
+		formatex(pistol, charsmax(pistol), "weapon_%s", value)
+		zp_buy_menus_set_guns(id, primary, pistol)
+	} else if (equal(verb, "zclass")) {
+		new class = zp_class_zombie_get_id(value)
+		if (class != ZP_INVALID_ZOMBIE_CLASS && zp_class_zombie_set_next(id, class)) g_BotPlays[id] = true
+	} else if (equal(verb, "item") && is_user_alive(id)) {
+		new item = zp_items_get_id(value)
+		if (item != ZP_INVALID_ITEM) zp_items_force_buy(id, item)
+	}
+	return PLUGIN_HANDLED
 }
 
 public client_putinserver(id)
@@ -87,6 +137,7 @@ reset(id)
 	g_MaxHealth[id] = 0
 	g_LastRole[id] = ROLE_NONE
 	g_Health[id] = 0
+	g_BotPlays[id] = false
 }
 
 public round_start()

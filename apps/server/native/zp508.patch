@@ -899,3 +899,126 @@ index 049f655..eed54ca 100644
 +	return get_ent_data_entity(id, "CBasePlayer", "m_pActiveItem");
  }
 \ No newline at end of file
+diff --git a/scripting/include/zp50_buy_menus.inc b/scripting/include/zp50_buy_menus.inc
+--- a/scripting/include/zp50_buy_menus.inc
++++ b/scripting/include/zp50_buy_menus.inc
+@@ -22,3 +22,13 @@
+  * @param id		Player index.
+  */
+ native zp_buy_menus_show(id)
++
++/**
++ * Has a player get these guns at each spawn, as if picked in the menus with auto-select on.
++ *
++ * @param id		Player index.
++ * @param primary	Classname of a gun in the primary menu.
++ * @param secondary	Classname of a gun in the secondary menu.
++ * @return		True on success, false if a menu doesn't have the gun.
++ */
++native zp_buy_menus_set_guns(id, const primary[], const secondary[])
+diff --git a/scripting/zp50/zp50_buy_menus.sma b/scripting/zp50/zp50_buy_menus.sma
+--- a/scripting/zp50/zp50_buy_menus.sma
++++ b/scripting/zp50/zp50_buy_menus.sma
+@@ -179,6 +179,7 @@ public plugin_natives()
+ {
+ 	register_library("zp50_buy_menus")
+ 	register_native("zp_buy_menus_show", "native_buy_menus_show")
++	register_native("zp_buy_menus_set_guns", "native_buy_menus_set_guns")
+ 	
+ 	set_module_filter("module_filter")
+ 	set_native_filter("native_filter")
+@@ -212,6 +213,32 @@ public native_buy_menus_show(plugin_id, num_params)
+ 	return true;
+ }
+ 
++public native_buy_menus_set_guns(plugin_id, num_params)
++{
++	new id = get_param(1)
++	
++	if (!is_user_connected(id))
++	{
++		log_error(AMX_ERR_NATIVE, "[ZP] Invalid Player (%d)", id)
++		return false;
++	}
++	
++	new primary[WEAPONITEM_MAX_LENGTH], secondary[WEAPONITEM_MAX_LENGTH]
++	get_string(2, primary, charsmax(primary))
++	get_string(3, secondary, charsmax(secondary))
++	
++	new primary_index = ArrayFindString(g_primary_items, primary)
++	new secondary_index = ArrayFindString(g_secondary_items, secondary)
++	
++	if (primary_index == -1 || secondary_index == -1)
++		return false;
++	
++	WPN_AUTO_PRI = primary_index
++	WPN_AUTO_SEC = secondary_index
++	WPN_AUTO_ON = 1
++	return true;
++}
++
+ public clcmd_buy(id)
+ {
+ 	if (WPN_AUTO_ON)
+@@ -271,7 +298,7 @@ public human_weapons(id)
+ 	{
+ 		flag_set(g_CanBuyPrimary, id)
+ 		
+-		if (is_user_bot(id))
++		if (is_user_bot(id) && !WPN_AUTO_ON)
+ 			buy_primary_weapon(id, random_num(0, ArraySize(g_primary_items) - 1))
+ 		else if (WPN_AUTO_ON)
+ 			buy_primary_weapon(id, WPN_AUTO_PRI)
+@@ -280,7 +307,7 @@ public human_weapons(id)
+ 	{
+ 		flag_set(g_CanBuySecondary, id)
+ 		
+-		if (is_user_bot(id))
++		if (is_user_bot(id) && !WPN_AUTO_ON)
+ 			buy_secondary_weapon(id, random_num(0, ArraySize(g_secondary_items) - 1))
+ 		else if (WPN_AUTO_ON)
+ 			buy_secondary_weapon(id, WPN_AUTO_SEC)
+diff --git a/scripting/zp50/zp50_class_zombie.sma b/scripting/zp50/zp50_class_zombie.sma
+--- a/scripting/zp50/zp50_class_zombie.sma
++++ b/scripting/zp50/zp50_class_zombie.sma
+@@ -20,6 +20,7 @@
+ #include <zp50_core>
+ #include <zp50_colorchat>
+ #include <zp50_class_zombie_const>
++#include <nostalgia_zp_bots>
+ 
+ // Zombie Classes file
+ new const ZP_ZOMBIECLASSES_FILE[] = "zp_zombieclasses.ini"
+@@ -292,8 +293,8 @@ public zp_fw_core_infect_post(id, attacker)
+ 			g_ZombieClassNext[id] = 0
+ 	}
+ 	
+-	// Bots pick class automatically
+-	if (is_user_bot(id))
++	// Bots pick class automatically, unless they choose for themselves
++	if (is_user_bot(id) && !nostalgia_zp_bot_plays(id))
+ 	{
+ 		// Try choosing class
+ 		new index, start_index = random_num(0, g_ZombieClassCount - 1)
+diff --git a/scripting/zp50/zp50_leap.sma b/scripting/zp50/zp50_leap.sma
+--- a/scripting/zp50/zp50_leap.sma
++++ b/scripting/zp50/zp50_leap.sma
+@@ -13,6 +13,7 @@
+ #include <fun>
+ #include <fakemeta>
+ #include <zp50_gamemodes>
++#include <nostalgia_zp_bots>
+ #define LIBRARY_NEMESIS "zp50_class_nemesis"
+ #include <zp50_class_nemesis>
+ #define LIBRARY_SURVIVOR "zp50_class_survivor"
+@@ -141,8 +142,8 @@ public fw_PlayerPreThink(id)
+ 	if (current_time - g_LeapLastTime[id] < cooldown)
+ 		return;
+ 	
+-	// Not doing a longjump (don't perform check for bots, they leap automatically)
+-	if (!is_user_bot(id) && !(pev(id, pev_button) & (IN_JUMP | IN_DUCK) == (IN_JUMP | IN_DUCK)))
++	// Not doing a longjump (don't perform check for bots, they leap automatically, unless they know how to)
++	if ((!is_user_bot(id) || nostalgia_zp_bot_plays(id)) && !(pev(id, pev_button) & (IN_JUMP | IN_DUCK) == (IN_JUMP | IN_DUCK)))
+ 		return;
+ 	
+ 	// Not on ground or not enough speed

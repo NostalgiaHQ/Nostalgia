@@ -6,7 +6,8 @@
 // The web HUD (apps/web/lib/game/match/csdm.ts) picks the guns on its own screen and sends them with
 // "csdm_guns <primary> <pistol>" (csdm.inc's names, "-" for none); it gets each spawn, the protection and the wait to
 // come back as StatusValue slots 54 to 56 and the scoreboard mode in 137. Players on the regular game pick from menus at
-// spawn instead, and "/guns" opens them again.
+// spawn instead, and "/guns" opens them again. Our bots (native/yapb.py) pick with "nostalgia_bot <player> guns
+// <primary> <pistol>" from the server's console, and others take new guns at each spawn.
 #include <amxmodx>
 #include <cstrike>
 #include <fun>
@@ -15,6 +16,7 @@
 #include "csdm.inc"
 #include "nostalgia_spawns.inc"
 #include "nostalgia_weapons.inc"
+#include "nostalgia_bot_command.inc"
 
 #define MAXPLAYERS 32
 #define TASK_PROTECT 4200
@@ -55,6 +57,7 @@ public plugin_init()
 	register_clcmd("csdm_guns", "cmd_guns")
 	register_clcmd("say /guns", "cmd_menu")
 	register_clcmd("say_team /guns", "cmd_menu")
+	nostalgia_bot_command("bot_command")
 }
 
 public plugin_cfg()
@@ -183,6 +186,18 @@ public cmd_guns(id)
 		return PLUGIN_HANDLED
 	}
 	choose(id, primary, pistol)
+	return PLUGIN_HANDLED
+}
+
+public bot_command()
+{
+	new verb[16], primaryName[16], pistolName[16]
+	new id = nostalgia_bot_read(verb, charsmax(verb))
+	if (!id || !equal(verb, "guns")) return PLUGIN_HANDLED
+	read_argv(3, primaryName, charsmax(primaryName))
+	read_argv(4, pistolName, charsmax(pistolName))
+	new primary = dm_primary(primaryName), pistol = dm_pistol(pistolName)
+	if (primary != -2 && pistol != -2) choose(id, primary, pistol)
 	return PLUGIN_HANDLED
 }
 
