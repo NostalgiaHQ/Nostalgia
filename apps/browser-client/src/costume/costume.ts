@@ -1,7 +1,7 @@
 // Players who come from one of the games' own sites (packages/protocol/src/gameSites.ts) see the play page in that
 // site's clothes: its windows, lettering and mark, always dark. The match itself looks the same for everyone.
 import type { ListedGame } from "@nostalgia/protocol";
-import { type GameSite, siteFrom } from "@nostalgia/protocol/gameSites";
+import { type FromSite, type GameSite, siteFrom } from "@nostalgia/protocol/gameSites";
 
 /** The site whose costume the page wears: the one its query names, if this page plays that site's game. */
 export function costumeOf(search: string, games: readonly ListedGame[]): GameSite | undefined {
@@ -18,4 +18,4 @@ export function wear(site: GameSite | undefined, root: Pick<HTMLElement, "datase
 }
 
 /** The tab's title for a server, under the name of the site its player knows. */
-export const titleOf = (server: string, site?: GameSite): string => `${server} · ${site?.host ?? "Nostalgia"}`;
+export const titleOf = (server: string, site?: FromSite): string => `${server} · ${site?.host ?? "Nostalgia"}`;
