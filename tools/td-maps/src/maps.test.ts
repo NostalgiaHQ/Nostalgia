@@ -11,6 +11,12 @@ import {
   type CreatureKind,
   CREATURES,
   corner,
+  CRYSTAL_LIGHT,
+  CRYSTAL_LOOKS,
+  CRYSTAL_STAGES,
+  type CrystalLook,
+  crystalLook,
+  crystalName,
   fieldOf,
   growth,
   heightOf,
@@ -505,6 +511,24 @@ test("nothing of the boulevard but the lamps' arms hangs over ground that turret
       );
       for (const cell of cells) expect(isBuildable(plan, cell), `${name} at ${cell.join()}`).toBe(false);
     }
+});
+
+test("the crystal looks worse the fewer lives are left", () => {
+  expect([20, 17, 16, 12, 11, 6, 5, 1, 0, -3].map(crystalLook)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  expect(CRYSTAL_LIGHT.levels).toHaveLength(CRYSTAL_LOOKS.length);
+  expect(CRYSTAL_STAGES).toHaveLength(CRYSTAL_LOOKS.length - 1);
+});
+
+test.each(maps)("%s has every look of the crystal at one place, and shows the whole one", (map) => {
+  const { entities } = makeMap(map);
+  const pieces = (look: CrystalLook) => entities.filter(({ keys }) => keys.targetname === crystalName(look));
+  const middle = (look: CrystalLook) => pieces(look).find(({ keys }) => keys.classname === "func_rotating")!.boxes![0];
+  for (const look of CRYSTAL_LOOKS) {
+    expect(pieces(look).length, `look ${look}`).toBe(2);
+    expect(middle(look)).toEqual(middle(0));
+    for (const { keys } of pieces(look)) expect(keys.renderamt).toBe(look ? 0 : 225);
+  }
+  expect(entities.filter(({ keys }) => keys.style === CRYSTAL_LIGHT.style)).toHaveLength(2);
 });
 
 test("a plan larger than the plugin keeps is refused", () => {

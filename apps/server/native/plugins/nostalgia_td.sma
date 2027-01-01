@@ -28,6 +28,9 @@
 // Places beside the way are further off, with nothing but air before them (PLACE_REACH in the page's build.ts).
 #define PLACE_REACH 420.0
 #define GUN_TALL 30.0
+// How solid the crystal looks, of 255, and the game's number for pieces of glass.
+#define CRYSTAL_CLEAR 225.0
+#define BREAKS_GLASS 1
 #define BITE_RANGE 52.0
 #define BITE_EVERY 0.5
 // A player takes this much of what a turret takes.
@@ -101,6 +104,8 @@ new Float:g_CreatureBurn[MAX_CREATURES], Float:g_CreatureBurnUntil[MAX_CREATURES
 new Float:g_Share[MAX_CREATURES][MAXPLAYERS + 1]
 
 // The wave.
+// Which of its looks the crystal has: -1 before the first.
+new g_CrystalLook = -1, g_GlassModel
 new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Coming, Float:g_NextCreature, g_Crowd
 
 new Float:g_Experience[MAXPLAYERS + 1], g_Level[MAXPLAYERS + 1], bool:g_Ready[MAXPLAYERS + 1]
@@ -138,6 +143,9 @@ public plugin_precache()
 	precache_sound(BUILT_SOUND)
 	precache_sound("ambience/siren.wav")
 	precache_sound("ambience/goal_1.wav")
+	precache_sound("debris/glass2.wav")
+	precache_sound("debris/bustglass2.wav")
+	g_GlassModel = precache_model("models/glassgibs.mdl")
 	g_BeamSprite = precache_model("sprites/lgtning.spr")
 	g_BoomSprite = precache_model("sprites/zerogxplode.spr")
 	g_FireworkSprite = precache_model("sprites/blueflare2.spr")
@@ -359,6 +367,7 @@ new_match()
 	g_Wave = 0
 	g_Coming = 0
 	g_Lives = MATCH_LIVES
+	crystal_shows()
 	g_Phase = PHASE_WAITING
 	// At the next tick: the server's settings aren't read yet when the map has just loaded.
 	g_PuddlesDue = true
@@ -717,6 +726,61 @@ creature_spot(i, at, Float:origin[3])
 			if (g_Standing[at + c + r * g_Cols] == STANDS_LOW) origin[2] = square_z(at) + 88.0 + LOOK_RAISED[g_CreatureKind[i]]
 }
 
+// The crystal shows how many lives are left (packages/protocol's crystal.ts): the map has a piece for each look, all at the
+// same place, of which one is seen. A map without them keeps the whole crystal.
+crystal_shows()
+{
+	new look
+	while (look < sizeof CRYSTAL_STAGES && g_Lives <= CRYSTAL_STAGES[look]) look++
+	if (look == g_CrystalLook) return
+	new bool:worse = g_CrystalLook >= 0 && look > g_CrystalLook, name[16], entity
+	crystal_name(look, name, charsmax(name))
+	if (!find_ent_by_tname(-1, name)) return
+	g_CrystalLook = look
+	for (new i = 0; i <= sizeof CRYSTAL_STAGES; i++) {
+		crystal_name(i, name, charsmax(name))
+		entity = -1
+		while ((entity = find_ent_by_tname(entity, name))) {
+			new effects = entity_get_int(entity, EV_INT_effects)
+			entity_set_int(entity, EV_INT_effects, i == look ? effects & ~EF_NODRAW : effects | EF_NODRAW)
+			entity_set_float(entity, EV_FL_renderamt, i == look ? CRYSTAL_CLEAR : 0.0)
+		}
+	}
+	engfunc(EngFunc_LightStyle, CRYSTAL_STYLE, CRYSTAL_LIGHT[look])
+	if (worse) crystal_breaks(look == sizeof CRYSTAL_STAGES)
+}
+
+crystal_name(look, name[], size)
+{
+	if (look) formatex(name, size, "td_crystal%d", look)
+	else copy(name, size, "td_crystal")
+}
+
+// Splinters fly off it, and everyone hears it crack, or break for good.
+crystal_breaks(bool:whole)
+{
+	client_cmd(0, whole ? "spk debris/bustglass2" : "spk debris/glass2")
+	new name[16], Float:low[3], Float:high[3], Float:at[3]
+	crystal_name(g_CrystalLook, name, charsmax(name))
+	new entity = find_ent_by_tname(-1, name)
+	entity_get_vector(entity, EV_VEC_absmin, low)
+	entity_get_vector(entity, EV_VEC_absmax, high)
+	for (new i = 0; i < 3; i++) at[i] = (low[i] + high[i]) / 2.0
+	message_begin_f(MSG_PVS, SVC_TEMPENTITY, at)
+	write_byte(TE_BREAKMODEL)
+	for (new i = 0; i < 3; i++) write_coord_f(at[i])
+	write_coord_f(40.0)
+	write_coord_f(40.0)
+	write_coord_f(60.0)
+	for (new i = 0; i < 3; i++) write_coord_f(i == 2 ? 90.0 : 0.0)
+	write_byte(14)
+	write_short(g_GlassModel)
+	write_byte(whole ? 28 : 10)
+	write_byte(25)
+	write_byte(BREAKS_GLASS)
+	message_end()
+}
+
 creature_moves(i, Float:now)
 {
 	new entity = g_Creature[i], walker = walker_by(i), kind = g_CreatureKind[i], powers = g_CreaturePowers[i]
@@ -724,6 +788,7 @@ creature_moves(i, Float:now)
 	if (!g_Field[walker][g_CreatureAt[i]]) {
 		g_Lives -= CREATURE_LIVES[kind]
 		client_cmd(0, "spk buttons/button10")
+		crystal_shows()
 		creature_gone(i)
 		if (g_Lives <= 0) lose()
 		return
@@ -2183,6 +2248,7 @@ public server_lives()
 	new number[8]
 	read_argv(1, number, charsmax(number))
 	g_Lives = clamp(str_to_num(number), 1, MATCH_LIVES)
+	crystal_shows()
 }
 
 // td_go <column> <row> <yaw> [pitch] [height]: puts the first living player there, to look at a place or measure it. With a

@@ -178,6 +178,11 @@ stock const RULES_OF_MAP[] = { 1 }
 #define PLAN_ROWS 64
 #define PLAN_SQUARES 2048
 
+// From how many lives down the crystal looks a step worse, and how bright its light is then (crystal.ts).
+stock const CRYSTAL_STAGES[] = { 16, 11, 5, 0 }
+#define CRYSTAL_STYLE 40
+stock const CRYSTAL_LIGHT[][] = { "m", "j", "g", "d", "b" }
+
 #define PUDDLE_USUAL 4
 #define PUDDLE_MOST 8
 #define PUDDLE_APART 5

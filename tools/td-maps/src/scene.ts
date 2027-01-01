@@ -5,6 +5,10 @@ import {
   type Cell,
   cellsOf,
   corner,
+  CRYSTAL_LIGHT,
+  CRYSTAL_LOOKS,
+  type CrystalLook,
+  crystalName,
   heightOf,
   isFloor,
   isRamp,
@@ -15,10 +19,10 @@ import {
 import { lintelOf, SILL } from "./arena.ts";
 import { type Drawing, drawnAt, roofOf, tallOf } from "./drawing.ts";
 import type { Entity, Point, Solid } from "./mapFile.ts";
-import { CRYSTAL, GLOW, PORTAL } from "./ownTextures.ts";
+import { crystalTexture, GLOW, PORTAL } from "./ownTextures.ts";
 import { type Path, pathway } from "./pathway.ts";
 import { inTheWay, type Room, roomOf, type Thing } from "./room.ts";
-import { arch, box, column, type Frame, frame, moved, type Paint, type Paints, place, slab } from "./solids.ts";
+import { arch, box, column, type Frame, frame, moved, type Paint, type Paints, place, slab, solid } from "./solids.ts";
 
 /** How far beyond the plan the world goes on, and how high and deep. */
 export const SKIRT = 384;
@@ -585,6 +589,65 @@ export function portal(scene: Scene, f: Frame, skin: GateSkin): void {
   scene.light(place(f, [0, -44, 110]), "190 90 255 160");
 }
 
+/** Two cones on each other: the crystal's shape. `cut` is how high its top has broken off, aslant. */
+function shard(f: Frame, radius: number, [low, high]: readonly [number, number], t: string, cut?: number): Solid[] {
+  const g = { ...f, at: [f.at[0], f.at[1], 0] as const };
+  const sides = 6;
+  const waist = low + (high - low) * 0.38;
+  const around = (r: number, z: (i: number) => number): Point[] =>
+    Array.from({ length: sides }, (_, i) => {
+      const angle = ((i + 0.5) / sides) * 2 * Math.PI;
+      const up = z(i);
+      // Further in the higher it is, as the cone goes.
+      const reach = up > waist ? (r * (high - up)) / (high - waist) : r;
+      return [Math.cos(angle) * reach, Math.sin(angle) * reach, up];
+    });
+  const foot = column(g, sides, 2, radius, [low, waist], t);
+  if (cut === undefined) return [column(g, sides, radius, 0, [waist, high], t), foot];
+  const slant = (i: number) => cut + Math.cos(((i + 0.5) / sides) * 2 * Math.PI) * 9;
+  return [solid(g, [...around(radius, () => waist), ...around(radius, slant)], t), foot];
+}
+
+/** A splinter that lies on the crystal's foot or before it, pointing `yaw`. */
+const fallen = (f: Frame, [a, o, z]: Point, yaw: number, long: number, t: string): Solid => {
+  const turn = (yaw * Math.PI) / 180;
+  const [x, y] = [Math.cos(turn) * long, Math.sin(turn) * long];
+  const thick = long * 0.26;
+  const wide = [-1, 1].map((side): Point => [
+    a + x * 0.4 - Math.sin(turn) * thick * side,
+    o + y * 0.4 + Math.cos(turn) * thick * side,
+    z,
+  ]);
+  return solid(f, [[a, o, z], ...wide, [a + x, o + y, z], [a + x * 0.4, o + y * 0.4, z + thick * 1.3]], t);
+};
+
+/** One look of the crystal (crystal.ts). All are at the same place, and the plugin shows one; the map starts with the whole. */
+function crystalPieces(scene: Scene, at: Frame, look: CrystalLook): void {
+  const t = crystalTexture(look);
+  const [x, y] = at.at;
+  const keys = { targetname: crystalName(look), rendermode: 2, renderamt: look ? 0 : 225 };
+  const cut = [undefined, undefined, 164, 138, 108][look];
+  const beside = [
+    look < 3
+      ? shard(moved(at, -46, 8), 11, [42, 92], t, look === 2 ? 74 : undefined)
+      : [fallen(at, [-20, 20, 42], 150, 34, t)],
+    look < 4
+      ? shard(moved(at, 44, -6), 13, [42, 104], t, look === 3 ? 76 : undefined)
+      : [fallen(at, [18, 14, 42], 20, 36, t)],
+    look > 1 ? [fallen(at, [12, 40, 42], 60, 20, t)] : [],
+    look > 2 ? [fallen(at, [-52, 52, 0], 100, 34, t)] : [],
+    look > 3 ? [fallen(at, [40, 62, 0], 40, 42, t), fallen(at, [-12, 74, 0], 200, 30, t)] : [],
+  ].flat();
+  scene.entities.push(
+    {
+      keys: { classname: "func_rotating", ...keys, speed: 24, spawnflags: 65 },
+      boxes: [{ from: [x - 4, y - 4, 108], to: [x + 4, y + 4, 116], skin: "ORIGIN" }],
+      solids: shard(at, 30, [50, 186], t, cut),
+    },
+    { keys: { classname: "func_illusionary", ...keys, skin: -1, zhlt_noclip: 1 }, solids: beside },
+  );
+}
+
 /** What the players defend: a crystal that turns in its niche. */
 export function crystal(scene: Scene, f: Frame, skin: GateSkin, foot: Paints): void {
   const deep = 2 * CELL;
@@ -596,35 +659,12 @@ export function crystal(scene: Scene, f: Frame, skin: GateSkin, foot: Paints): v
     column(at, 8, 46, 40, [14, 34], foot),
     column(at, 8, 52, 52, [34, 42], foot),
   );
-  const shard = (g: Frame, radius: number, [low, high]: readonly [number, number]): Solid[] => {
-    const waist = low + (high - low) * 0.38;
-    const flip = column({ ...g, at: [g.at[0], g.at[1], 0] }, 6, radius, 0, [waist, high], CRYSTAL);
-    return [flip, column({ ...g, at: [g.at[0], g.at[1], 0] }, 6, 2, radius, [low, waist], CRYSTAL)];
-  };
-  const [x, y] = at.at;
-  scene.entities.push({
-    keys: {
-      classname: "func_rotating",
-      targetname: "td_crystal",
-      speed: 24,
-      spawnflags: 65,
-      rendermode: 2,
-      renderamt: 225,
-    },
-    boxes: [{ from: [x - 4, y - 4, 108], to: [x + 4, y + 4, 116], skin: "ORIGIN" }],
-    solids: shard(at, 30, [50, 186]),
-  });
-  scene.entities.push({
-    keys: {
-      classname: "func_illusionary",
-      targetname: "td_crystal",
-      rendermode: 2,
-      renderamt: 190,
-      skin: -1,
-      zhlt_noclip: 1,
-    },
-    solids: [...shard(moved(at, -46, 8), 11, [42, 92]), ...shard(moved(at, 44, -6), 13, [42, 104])],
-  });
-  scene.light(place(at, [0, 40, 130]), "70 255 180 170");
-  scene.light(place(f, [0, 70, 110]), "80 255 190 110");
+  for (const look of CRYSTAL_LOOKS) crystalPieces(scene, at, look);
+  for (const [spot, colour] of [
+    [place(at, [0, 40, 130]), "70 255 180 170"],
+    [place(f, [0, 70, 110]), "80 255 190 110"],
+  ] as const)
+    scene.entities.push({
+      keys: { classname: "light", origin: spot.join(" "), _light: colour, style: CRYSTAL_LIGHT.style },
+    });
 }

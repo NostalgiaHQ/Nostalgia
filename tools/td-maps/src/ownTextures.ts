@@ -1,7 +1,8 @@
 // Our own textures for what the game has none of: the creatures' portal, the crystal the players defend, and glowing
 // signs. Drawn here pixel by pixel, packed in a WAD for the compiler, and carried inside the map.
-import { PUDDLE_SHAPES } from "@nostalgia/protocol/towerDefence";
+import { type CrystalLook, PUDDLE_SHAPES } from "@nostalgia/protocol/towerDefence";
 import { streetPictures } from "./photoTextures.ts";
+import { random } from "./solids.ts";
 import { toonPictures } from "./toonTextures.ts";
 
 export type Picture = {
@@ -17,7 +18,8 @@ export const OWN_WAD = "td_own.wad";
 export const PORTAL = { name: "+0TD_PORTAL", size: 128, frames: 10 } as const;
 /** The same whirl in green, small: a gate players go through (looks/xen.ts). */
 export const GATE = { name: "+0TD_GATE", size: 64, frames: 5 } as const;
-export const CRYSTAL = "TD_CRYSTAL";
+/** What the crystal is made of: whole, and then worse with each look (crystal.ts); in pieces it is as dark as before. */
+export const crystalTexture = (look: CrystalLook): string => `TD_CRYSTAL${look ? Math.min(look, 3) : ""}`;
 export const GLOW = { violet: "~TD_VIOLET", green: "~TD_GREEN", warm: "~TD_WARM" } as const;
 
 const mix = (a: Colour, b: Colour, part: number): Colour =>
@@ -58,17 +60,63 @@ function portal(frame: number, { name, size, frames }: typeof PORTAL | typeof GA
   };
 }
 
-/** Facets: bands of pale and deep green meeting at slants. */
-const crystal: Picture = {
-  name: CRYSTAL,
-  width: 64,
-  height: 64,
-  at: (x, y) => {
-    const facet = (((x * 2 + y) >> 4) * 37 + ((x * 2 - y + 128) >> 4) * 61) % 7;
-    const edge = (x * 2 + y) % 16 < 2 || (x * 2 - y + 128) % 16 < 2;
-    return edge ? [205, 255, 236] : mix([16, 150, 110], [110, 250, 200], facet / 6);
-  },
-};
+const CRACKED = 128;
+
+/** Cracks: lines that wander across a square texture and fork, and go on at its other side. 2 where one is, 1 beside it. */
+function cracks(count: number, seed: number): Uint8Array {
+  const roll = random(seed);
+  const on = new Uint8Array(CRACKED * CRACKED);
+  const mark = (x: number, y: number, value: number) => {
+    const at = (((y % CRACKED) + CRACKED) % CRACKED) * CRACKED + (((x % CRACKED) + CRACKED) % CRACKED);
+    on[at] = Math.max(on[at]!, value);
+  };
+  const walk = (x: number, y: number, way: number, steps: number): void => {
+    for (let i = 0; i < steps; i++) {
+      if (i % 7 === 0) way += roll.between(-0.9, 0.9);
+      x += Math.cos(way);
+      y += Math.sin(way);
+      const [px, py] = [Math.round(x), Math.round(y)];
+      for (const [dx, dy] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+      ] as const)
+        mark(px + dx, py + dy, 2);
+      for (const [dx, dy] of [
+        [-1, 0],
+        [2, 0],
+        [0, -1],
+        [0, 2],
+      ] as const)
+        mark(px + dx, py + dy, 1);
+      if (steps > 24 && roll() < 0.05) walk(x, y, way + roll.of([-1, 1]) * roll.between(0.6, 1.3), steps / 2);
+    }
+  };
+  for (let i = 0; i < count; i++)
+    walk(roll.between(0, CRACKED), roll.between(0, CRACKED), roll.between(0, 2 * Math.PI), 70);
+  return on;
+}
+
+/** Facets: bands of pale and deep green meeting at slants. The fewer lives, the more cracks, and the less light in it. */
+function crystal(look: CrystalLook): Picture {
+  const size = look ? CRACKED : 64;
+  const lines = look ? cracks([0, 3, 7, 12][look]!, look * 97) : undefined;
+  const dim = [0, 0.14, 0.42, 0.68][look]!;
+  const dead: Colour = [26, 44, 48];
+  return {
+    name: crystalTexture(look),
+    width: size,
+    height: size,
+    at: (x, y) => {
+      const facet = (((x * 2 + y) >> 4) * 37 + ((x * 2 - y + 128) >> 4) * 61) % 7;
+      const edge = (x * 2 + y) % 16 < 2 || (x * 2 - y + 128) % 16 < 2;
+      const colour: Colour = edge ? [205, 255, 236] : mix([16, 150, 110], [110, 250, 200], facet / 6);
+      const line = lines?.[y * size + x] ?? 0;
+      if (line === 2) return mix([8, 40, 34], dead, dim);
+      return mix(line ? mix(colour, [240, 255, 250], 0.7) : colour, dead, dim);
+    },
+  };
+}
 
 export const LADDER = "{TD_LADDER";
 export const FROND = { t: "{TD_FROND", size: [64, 128] } as const;
@@ -305,7 +353,7 @@ const plain = (name: string, edge: Colour, middle: Colour): Picture => ({
 
 export const ownPictures = (): Picture[] => [
   ...Array.from({ length: PORTAL.frames }, (_, i) => portal(i)),
-  crystal,
+  ...([0, 1, 2, 3] as const).map(crystal),
   ladder,
   frond,
   leaves,
