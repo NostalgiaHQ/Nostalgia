@@ -61,6 +61,7 @@ export const RADAR_TWEAKS: Readonly<Record<string, RadarTweaks>> = {
   de_inferno: { unseen: ["babtech_wall03"] },
   de_vertigo: { heights: [-Infinity, 200] },
   fy_pool_day: { heights: [-Infinity, 170] },
+  td_aztec: { area: [-1344, -1290, 1344, 1290] },
   td_dust: { area: [-1216, -1230, 1216, 1230] },
   zm_gorod_new: { heights: [-200, 900] },
 };

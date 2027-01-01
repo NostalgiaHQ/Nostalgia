@@ -2031,6 +2031,17 @@ public server_status()
 	for (new at = 0; at < g_Cols * g_Rows; at++) if (g_Wet[at]) server_print("[TD] puddle at %d,%d", at % g_Cols, at / g_Cols)
 	server_print("[TD] phase %d wave %d lives %d creatures %d coming %d turrets %d nearest %d", g_Phase, g_Wave, g_Lives, creatures, g_Coming, turrets, nearest)
 	new Float:origin[3]
+	// Where each creature and turret is, and how far its feet are over the ground there.
+	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) {
+		entity_get_vector(g_Creature[i], EV_VEC_origin, origin)
+		new at = square_under(origin), Float:ground = ground_at(origin[0], origin[1])
+		server_print("[TD] creature %d of kind %d at %d,%d ground %d over it %d", i, g_CreatureKind[i], at % g_Cols, at / g_Cols, floatround(ground), floatround(origin[2] - LOOK_RAISED[g_CreatureKind[i]] - ground))
+	}
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) {
+		entity_get_vector(g_TurretGun[i], EV_VEC_origin, origin)
+		new at = g_TurretSquare[i]
+		server_print("[TD] turret %d at %d,%d ground %d gun over it %d", i, at % g_Cols, at / g_Cols, floatround(square_z(at)), floatround(origin[2] - square_z(at)))
+	}
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_alive(id)) continue
 		entity_get_vector(id, EV_VEC_origin, origin)

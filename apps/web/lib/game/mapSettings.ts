@@ -27,6 +27,7 @@ export const VBO_MAPS: readonly string[] = [
   "de_westwood",
   "ffa_mongs",
   "gg_adrenalin",
+  "td_aztec",
   "td_dust",
 ];
 
