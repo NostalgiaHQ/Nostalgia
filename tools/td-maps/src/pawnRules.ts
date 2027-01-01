@@ -3,6 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  BOSS_LIVES,
   CREATURE_KINDS,
   CREATURES,
   type Group,
@@ -68,6 +69,7 @@ export function pawnRules(): string {
     ...defines("POWER", POWERS, Object.keys(POWERS)),
     `#define SHINE_HEALTH ${real(SHINE_HEALTH)}`,
     `#define SUPER_BOUNTY ${real(SUPER_BOUNTY)}`,
+    `#define BOSS_LIVES ${BOSS_LIVES}`,
     "",
     "// The waves that come again and again, and at the end the match's last: how many creatures, how many step out at once,",
     "// and each one in the order they come: its kind, and whether it is super.",

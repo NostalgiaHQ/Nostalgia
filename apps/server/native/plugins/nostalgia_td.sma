@@ -6,8 +6,9 @@
 // map carries its own plan: an entity named "td_grid" with a row of it in each key, and one of each turret base and
 // ladder, in a sealed store, which this copies. On another map the plugin does nothing.
 //
-// Building: look at a square and press N (nightvision) for the menu. The commands td_build, td_upgrade, td_sell and
-// td_ready take a square too, for a page that shows the map from above.
+// Building: look at a square and press N (nightvision) for the menu. Nostalgia's page shows its own screens instead: there
+// N takes a tablet in hand (td_tool) in the place of the gun, and the page builds with td_build, td_upgrade, td_sell and
+// td_ready, which take a square.
 #include <amxmodx>
 #include <cstrike>
 #include <engine>
@@ -37,6 +38,11 @@
 #define RESTART_SECONDS 12.0
 #define PARTY_SECONDS 20.0
 
+// The builder's tablet, in the game's own hands. The host makes it from its own game files (native/tablet).
+new const TABLET_MODEL[] = "models/nostalgia/v_tablet.mdl"
+#define TABLET_HOLDS 0
+#define TABLET_TAKEN 1
+
 enum { PHASE_WAITING, PHASE_BUILD, PHASE_FIGHT, PHASE_WON, PHASE_LOST }
 
 // Which way each model looks when it isn't turned. The chicken was made looking to its left.
@@ -65,6 +71,7 @@ new const DIE_SOUND[CREATURES][] = {
 // Terrorists run as if they held a rifle, so they do.
 new const RIFLE_MODEL[] = "models/p_ak47.mdl"
 new const GUNSHOT_SOUND[] = "hgrunt/gr_mgun1.wav"
+new const BUILT_SOUND[] = "turret/tu_deploy.wav"
 new const ZAP_SOUND[] = "debris/zap4.wav"
 new const TURRET_MODEL[][] = { "models/sentry.mdl", "models/miniturret.mdl", "models/sentry.mdl" }
 new const TURRET_SOUND[][] = { "turret/tu_fire1.wav", "weapons/explode3.wav", "debris/beamstart2.wav" }
@@ -76,7 +83,7 @@ new bool:g_Made, g_GridEntity, Float:g_Square, Float:g_CornerX, Float:g_CornerY
 new g_BaseModel[3][8], g_LadderModel[4][8]
 // Puddles lie on the way for a match, each kind a piece of the map (td_rules.inc's PUDDLE_COLS and PUDDLE_ROWS).
 new g_PuddleModel[sizeof PUDDLE_COLS][8], g_Puddle[PUDDLE_MOST], g_PuddleCvar, bool:g_PuddlesDue
-new bool:g_Wet[MAX_SQUARES]
+new bool:g_Wet[MAX_SQUARES], g_PuddleShape[PUDDLE_MOST], g_PuddleSquare[PUDDLE_MOST]
 // A rampart's sides, in the order of AROUND_X and AROUND_Y: where its one ladder can be.
 new const LADDER_NAME[][] = { "td_ladder_e", "td_ladder_s", "td_ladder_w", "td_ladder_n" }
 
@@ -103,10 +110,15 @@ new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Coming, Float:g_NextCreature,
 new Float:g_Experience[MAXPLAYERS + 1], g_Level[MAXPLAYERS + 1], bool:g_Ready[MAXPLAYERS + 1]
 new g_MenuSquare[MAXPLAYERS + 1] = { -1, ... }, Float:g_MarkUntil[MAXPLAYERS + 1]
 new g_Sync, g_Thinker, g_LastTick
+// Who holds the tablet, the turret they have picked, and the see-through one that shows them where it would stand.
+new bool:g_HasTablet, bool:g_Tool[MAXPLAYERS + 1], g_Picked[MAXPLAYERS + 1], g_GhostGun[MAXPLAYERS + 1], g_GhostBase[MAXPLAYERS + 1]
+new g_GhostAt[MAXPLAYERS + 1] = { -1, ... }, g_GhostOf[2048]
 // For Unstuck: since when a player pushes without moving, from where, and when they were last let out.
 new Float:g_HeldSince[MAXPLAYERS + 1], Float:g_HeldAt[MAXPLAYERS + 1][3], Float:g_FreedAt[MAXPLAYERS + 1], g_StuckFor[MAXPLAYERS + 1]
 // Nostalgia's page shows the match itself: what it was last told, and who has to hear of the turrets again.
-new bool:g_Tell[MAXPLAYERS + 1], g_TextMessage, g_Told[32]
+new bool:g_Tell[MAXPLAYERS + 1], g_TextMessage, g_Told[32], g_ToldMe[MAXPLAYERS + 1][16]
+// The music for players of the game itself, by its name in the page's list, or "off". The page plays its own.
+new g_MusicCvar
 new g_BeamSprite, g_BoomSprite, g_FireworkSprite, g_SmokeSprite
 
 public plugin_precache()
@@ -124,6 +136,10 @@ public plugin_precache()
 		precache_model(TURRET_MODEL[i])
 		precache_sound(TURRET_SOUND[i])
 	}
+	g_HasTablet = bool:file_exists(TABLET_MODEL)
+	if (g_HasTablet) precache_model(TABLET_MODEL)
+	g_MusicCvar = register_cvar("td_music", "march")
+	precache_sound(BUILT_SOUND)
 	precache_sound("ambience/siren.wav")
 	precache_sound("ambience/goal_1.wav")
 	g_BeamSprite = precache_model("sprites/lgtning.spr")
@@ -147,6 +163,7 @@ public plugin_init()
 	RegisterHam(Ham_TakeDamage, "info_target", "creature_hurt")
 	RegisterHam(Ham_Spawn, "player", "player_spawned", 1)
 	RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "player_speed", 1)
+	register_forward(FM_AddToFullPack, "ghost_seen_by")
 	register_forward(FM_AddToFullPack, "seen_by", 1)
 	register_think("td_think", "tick")
 	register_clcmd("nightvision", "open_menu")
@@ -155,6 +172,8 @@ public plugin_init()
 	register_clcmd("td_sell", "command_sell")
 	register_clcmd("td_ready", "command_ready")
 	register_clcmd("say /ready", "command_ready")
+	register_clcmd("td_tool", "command_tool")
+	register_clcmd("td_pick", "command_pick")
 	register_clcmd("td_unstuck", "command_unstuck")
 	register_clcmd("say /unstuck", "command_unstuck")
 	register_event("ResetHUD", "reset_hud", "b")
@@ -313,10 +332,13 @@ puddles_fall()
 		entity_set_origin(entity, origin)
 		entity_set_int(entity, EV_INT_rendermode, kRenderTransAlpha)
 		entity_set_float(entity, EV_FL_renderamt, 255.0)
+		g_PuddleShape[lying] = shape
+		g_PuddleSquare[lying] = chosen
 		g_Puddle[lying++] = entity
 		for (new r = 0; r < PUDDLE_ROWS[shape]; r++)
 			for (new c = 0; c < PUDDLE_COLS[shape]; c++) g_Wet[chosen + c + r * g_Cols] = true
 	}
+	tell_turrets()
 }
 
 bool:puddle_fits(shape, at, const shapes[], const squares[], lying)
@@ -377,8 +399,8 @@ start_fight()
 	g_Phase = PHASE_FIGHT
 	g_Coming = WAVE_COUNT[wave_turn()]
 	g_NextCreature = get_gametime()
-	client_cmd(0, "spk ambience/siren")
-	set_task(2.0, "hush")
+	for (new id = 1; id <= MaxClients; id++) put_away(id)
+	music_starts()
 	for (new id = 1; id <= MaxClients; id++) {
 		if (g_MenuSquare[id] < 0) continue
 		g_MenuSquare[id] = -1
@@ -386,10 +408,27 @@ start_fight()
 	}
 }
 
-public hush() client_cmd(0, "stopsound")
+// Players of the game itself hear a siren and the wave's music. Nostalgia's page plays the same music itself.
+music_starts()
+{
+	new theme[16], bool:boss, turn = wave_turn()
+	for (new i = 0; i < WAVE_COUNT[turn]; i++) if (CREATURE_LIVES[WAVE_KIND[turn][i]] >= BOSS_LIVES) boss = true
+	get_pcvar_string(g_MusicCvar, theme, charsmax(theme))
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_connected(id) || is_user_bot(id) || nostalgia_web_hud(id)) continue
+		client_cmd(id, "spk ambience/siren")
+		if (theme[0] && !equal(theme, "off")) client_cmd(id, "mp3 loop sound/nostalgia/td_%s_%s.mp3", theme, boss ? "boss" : "walk")
+	}
+	set_task(2.0, "hush")
+}
+
+public hush() for (new id = 1; id <= MaxClients; id++) if (is_user_connected(id) && !is_user_bot(id) && !nostalgia_web_hud(id)) client_cmd(id, "stopsound")
+
+music_stops() for (new id = 1; id <= MaxClients; id++) if (is_user_connected(id) && !is_user_bot(id) && !nostalgia_web_hud(id)) client_cmd(id, "mp3 stop")
 
 end_fight()
 {
+	music_stops()
 	new money = MATCH_CLEAR + MATCH_CLEAR_GROWTH * g_Wave
 	for (new id = 1; id <= MaxClients; id++) if (is_user_connected(id)) give_money(id, money)
 	if (g_Wave < MATCH_WAVES) {
@@ -404,6 +443,7 @@ end_fight()
 
 lose()
 {
+	music_stops()
 	g_Phase = PHASE_LOST
 	g_PhaseEnds = get_gametime() + RESTART_SECONDS
 	g_Coming = 0
@@ -457,6 +497,7 @@ public tick(thinker)
 		}
 		case PHASE_LOST: if (now >= g_PhaseEnds) new_match()
 	}
+	for (new id = 1; id <= MaxClients; id++) if (g_Tool[id]) tool_moves(id)
 	if (!(g_LastTick % 5)) {
 		show_state(now)
 		for (new id = 1; id <= MaxClients; id++) {
@@ -1119,6 +1160,11 @@ looked_at(id)
 public open_menu(id)
 {
 	if (!is_user_alive(id)) return PLUGIN_HANDLED
+	if (nostalgia_web_hud(id)) {
+		if (g_Tool[id]) put_away(id)
+		else take_out(id)
+		return PLUGIN_HANDLED
+	}
 	if (g_Phase != PHASE_BUILD) {
 		client_print(id, print_center, "Turrets are built between waves.")
 		return PLUGIN_HANDLED
@@ -1168,6 +1214,124 @@ public menu_chosen(id, key)
 	return PLUGIN_HANDLED
 }
 
+// The tablet: in hand from td_tool 1 to td_tool 0, a wave or a death. The gun can't be used meanwhile.
+
+public command_tool(id)
+{
+	new on[4]
+	read_argv(1, on, charsmax(on))
+	if (str_to_num(on)) take_out(id)
+	else put_away(id)
+	return PLUGIN_HANDLED
+}
+
+// td_pick <kind>: what the see-through turret is, or nothing for a number that is none.
+public command_pick(id)
+{
+	new kind[8]
+	read_argv(1, kind, charsmax(kind))
+	g_Picked[id] = is_str_num(kind) ? str_to_num(kind) : -1
+	ghost_gone(id)
+	return PLUGIN_HANDLED
+}
+
+take_out(id)
+{
+	if (g_Tool[id] || !is_user_alive(id) || !may_build(id)) return
+	g_Tool[id] = true
+	cs_set_user_zoom(id, CS_RESET_ZOOM, 1)
+	hold_tablet(id, TABLET_TAKEN)
+}
+
+hold_tablet(id, sequence)
+{
+	// Without its model there is nothing in hand: everything else works as well.
+	entity_set_string(id, EV_SZ_viewmodel, g_HasTablet ? TABLET_MODEL : "")
+	entity_set_string(id, EV_SZ_weaponmodel, "")
+	entity_set_int(id, EV_INT_weaponanim, sequence)
+	message_begin(MSG_ONE, SVC_WEAPONANIM, _, id)
+	write_byte(sequence)
+	write_byte(0)
+	message_end()
+}
+
+put_away(id)
+{
+	if (!g_Tool[id]) return
+	g_Tool[id] = false
+	ghost_gone(id)
+	if (!is_user_alive(id)) return
+	set_ent_data_float(id, "CBaseMonster", "m_flNextAttack", 0.0)
+	new weapon = get_ent_data_entity(id, "CBasePlayer", "m_pActiveItem")
+	if (weapon > 0 && pev_valid(weapon)) ExecuteHamB(Ham_Item_Deploy, weapon)
+}
+
+// Ten times a second while the tablet is in hand: the gun stays still, and the see-through turret is where they look.
+tool_moves(id)
+{
+	if (!is_user_alive(id) || g_Phase != PHASE_BUILD) {
+		put_away(id)
+		return
+	}
+	set_ent_data_float(id, "CBaseMonster", "m_flNextAttack", 1.0)
+	// A gun just bought has come up in the tablet's place.
+	new model[48]
+	entity_get_string(id, EV_SZ_viewmodel, model, charsmax(model))
+	if (!equal(model, g_HasTablet ? TABLET_MODEL : "")) hold_tablet(id, TABLET_HOLDS)
+	new at = looked_at(id), reason[64]
+	if (g_Picked[id] < 0 || g_Picked[id] >= TURRETS) at = -1
+	if (at >= 0) why_not(at, reason, charsmax(reason))
+	if (at < 0 || reason[0]) {
+		ghost_gone(id)
+		return
+	}
+	if (at == g_GhostAt[id]) return
+	g_GhostAt[id] = at
+	if (!g_GhostGun[id]) ghost_comes(id, at)
+	if (!g_GhostGun[id]) return
+	new Float:origin[3]
+	origin[0] = square_x(at)
+	origin[1] = square_y(at)
+	entity_set_origin(g_GhostBase[id], origin)
+	origin[2] = BASE_TALL[0]
+	entity_set_origin(g_GhostGun[id], origin)
+}
+
+ghost_comes(id, at)
+{
+	new base = brush_entity("func_illusionary", g_BaseModel[0], at), gun = create_entity("info_target")
+	if (!base || !gun || base >= sizeof g_GhostOf || gun >= sizeof g_GhostOf) return
+	entity_set_string(gun, EV_SZ_classname, "td_ghost")
+	entity_set_model(gun, TURRET_MODEL[g_Picked[id]])
+	entity_set_int(gun, EV_INT_solid, SOLID_NOT)
+	entity_set_int(gun, EV_INT_movetype, MOVETYPE_NONE)
+	entity_set_int(gun, EV_INT_sequence, 1)
+	set_rendering(gun, kRenderFxGlowShell, 70, 255, 180, kRenderTransAlpha, 150)
+	entity_set_int(base, EV_INT_rendermode, kRenderTransTexture)
+	entity_set_float(base, EV_FL_renderamt, 130.0)
+	g_GhostGun[id] = gun
+	g_GhostBase[id] = base
+	g_GhostOf[gun] = g_GhostOf[base] = id
+}
+
+ghost_gone(id)
+{
+	g_GhostAt[id] = -1
+	if (!g_GhostGun[id]) return
+	g_GhostOf[g_GhostGun[id]] = g_GhostOf[g_GhostBase[id]] = 0
+	remove_entity(g_GhostGun[id])
+	remove_entity(g_GhostBase[id])
+	g_GhostGun[id] = g_GhostBase[id] = 0
+}
+
+// Only its builder sees a see-through turret.
+public ghost_seen_by(es, number, entity, host, flags, player, set)
+{
+	if (player || !(0 < entity < sizeof g_GhostOf) || !g_GhostOf[entity] || g_GhostOf[entity] == host) return FMRES_IGNORED
+	forward_return(FMV_CELL, 0)
+	return FMRES_SUPERCEDE
+}
+
 refund(i) return floatround(float(g_TurretPaid[i]) * UPGRADE_REFUND)
 
 bool:may_build(id)
@@ -1204,6 +1368,7 @@ bool:try_build(id, kind, at)
 	if (!pay(id, TURRET_COST[kind])) return false
 	new i = build(at, kind, id)
 	g_TurretPaid[i] = TURRET_COST[kind]
+	emit_sound(g_TurretGun[i], CHAN_BODY, BUILT_SOUND, 0.7, ATTN_NORM, 0, PITCH_NORM)
 	return true
 }
 
@@ -1216,6 +1381,7 @@ bool:try_upgrade(id, at)
 	g_TurretPaid[i] += cost
 	g_TurretLevel[i]++
 	turret_looks(i)
+	emit_sound(g_TurretGun[i], CHAN_BODY, BUILT_SOUND, 0.7, ATTN_NORM, 0, PITCH_HIGH)
 	return true
 }
 
@@ -1363,6 +1529,10 @@ watch_stuck(id, Float:now)
 #define LINE_MATCH 20
 #define LINE_TURRETS 21
 #define LINE_CREATURES 22
+#define LINE_ME 23
+#define LINE_PLAN 24
+#define LINE_PUDDLES 25
+#define SQUARES_A_TEXT 600
 #define FIRST_LETTER 35
 #define LETTERS 90
 #define TURRETS_A_TEXT 50
@@ -1434,11 +1604,68 @@ tell_pages()
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_connected(id) || is_user_bot(id) || !nostalgia_web_hud(id)) continue
 		if (g_Tell[id] || news) tell(id, LINE_MATCH, match, true)
-		if (g_Tell[id]) send_turrets(id)
+		if (g_Tell[id]) {
+			send_plan(id)
+			send_turrets(id)
+			g_ToldMe[id][0] = 0
+		}
+		tell_me(id)
 		if (!empty || had || g_Tell[id]) tell(id, LINE_CREATURES, creatures, empty)
 		g_Tell[id] = false
 	}
 	had = !empty
+}
+
+// What is a player's own, when it changes: the seconds left to build, whether they are ready and hold the tablet, their
+// experience, and how many are ready and of how many. Which turrets are theirs is in the turrets' own text.
+tell_me(id)
+{
+	new text[16], length, ready, count, experience = floatround(g_Experience[id], floatround_floor)
+	for (new each = 1; each <= MaxClients; each++) {
+		if (!is_user_connected(each) || is_user_bot(each) || !(1 <= get_user_team(each) <= 2)) continue
+		count++
+		if (g_Ready[each]) ready++
+	}
+	letter(text, length, g_Phase == PHASE_BUILD ? floatround(g_PhaseEnds - get_gametime(), floatround_ceil) : 0)
+	letter(text, length, (g_Ready[id] ? 1 : 0) | (g_Tool[id] ? 2 : 0))
+	letter(text, length, experience / (LETTERS * LETTERS))
+	letter(text, length, experience / LETTERS % LETTERS)
+	letter(text, length, experience % LETTERS)
+	letter(text, length, ready)
+	letter(text, length, count)
+	text[length] = 0
+	if (equal(text, g_ToldMe[id])) return
+	copy(g_ToldMe[id], charsmax(g_ToldMe[]), text)
+	tell(id, LINE_ME, text, true)
+}
+
+// The map's plan, four squares in a letter: 0 for a wall, 1 for floor that stays clear, 2 for where a turret can stand.
+// The first letter is the text's number and the second the plan's width. Then the puddles: each one's kind and square.
+send_plan(id)
+{
+	static text[SQUARES_A_TEXT / 4 + 3]
+	new length, squares = g_Cols * g_Rows, part
+	for (new from = 0; from < squares; from += SQUARES_A_TEXT) {
+		length = 0
+		letter(text, length, part++)
+		letter(text, length, g_Cols)
+		for (new at = from; at < min(squares, from + SQUARES_A_TEXT); at += 4) {
+			new four
+			for (new k = 3; k >= 0; k--) four = four * 3 + (at + k >= squares || !is_floor(at + k) ? 0 : is_buildable(at + k) ? 2 : 1)
+			letter(text, length, four)
+		}
+		text[length] = 0
+		tell(id, LINE_PLAN, text, true)
+	}
+	length = 0
+	for (new i = 0; i < PUDDLE_MOST; i++) {
+		if (!g_Puddle[i]) continue
+		letter(text, length, g_PuddleShape[i])
+		letter(text, length, g_PuddleSquare[i] % g_Cols)
+		letter(text, length, g_PuddleSquare[i] / g_Cols)
+	}
+	text[length] = 0
+	tell(id, LINE_PUDDLES, text, true)
 }
 
 // Every turret, in as many texts as it takes: the first letter says which text it is, and 0 starts afresh.
@@ -1457,7 +1684,7 @@ send_turrets(id)
 		}
 		letter(text, length, g_TurretSquare[i] % g_Cols)
 		letter(text, length, g_TurretSquare[i] / g_Cols)
-		letter(text, length, g_TurretKind[i] * 10 + g_TurretLevel[i] - 1)
+		letter(text, length, (g_TurretOwner[i] == id ? 30 : 0) + g_TurretKind[i] * 10 + g_TurretLevel[i] - 1)
 		count++
 	}
 	text[length] = 0
@@ -1475,6 +1702,9 @@ forget(id)
 	g_Level[id] = 1
 	g_Ready[id] = false
 	g_MenuSquare[id] = -1
+	g_Tool[id] = false
+	g_Picked[id] = 0
+	ghost_gone(id)
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i] && g_TurretOwner[i] == id) g_TurretOwner[i] = 0
 	for (new i = 0; i < MAX_CREATURES; i++) g_Share[i][id] = 0.0
 }
@@ -1501,7 +1731,7 @@ gain(id, Float:experience)
 	new before = g_Level[id]
 	while (g_Level[id] < LEVEL_MOST && g_Experience[id] >= float(LEVEL_NEED * (g_Level[id] + 1) * g_Level[id] / 2)) g_Level[id]++
 	if (g_Level[id] == before) return
-	client_print(id, print_center, "Level %d: more damage, speed and health", g_Level[id])
+	if (!nostalgia_web_hud(id)) client_print(id, print_center, "Level %d: more damage, speed and health", g_Level[id])
 	if (is_user_alive(id)) set_user_health(id, 100 + LEVEL_HEALTH * (g_Level[id] - 1))
 }
 
@@ -1525,7 +1755,8 @@ show_state(Float:now)
 	new line[192], words[128]
 	wave_words(words, charsmax(words))
 	for (new id = 1; id <= MaxClients; id++) {
-		if (!is_user_connected(id) || is_user_bot(id)) continue
+		// Nostalgia's page shows all of this itself.
+		if (!is_user_connected(id) || is_user_bot(id) || nostalgia_web_hud(id)) continue
 		switch (g_Phase) {
 			case PHASE_BUILD: formatex(line, charsmax(line), "Wave %d of %d in %d s:%s^nN builds turrets%s", g_Wave, MATCH_WAVES, floatround(g_PhaseEnds - now), words, g_Ready[id] ? "  -  Ready" : "")
 			case PHASE_FIGHT: formatex(line, charsmax(line), "Wave %d of %d:%s", g_Wave, MATCH_WAVES, words)

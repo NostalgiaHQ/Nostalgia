@@ -34,11 +34,18 @@ const TURN_STEP = 0.0001
 /** A run of an animation's numbers holds at most this many. */
 const LONGEST = 255
 
-/** A file written from front to back, where a part's place is known before the part that names it. */
-class Writer {
-  private bytes = new Uint8Array(1024)
-  private view = new DataView(this.bytes.buffer)
-  length = 0
+/** A file written from front to back, where a part's place is known before the part that names it; or one gone on with. */
+export class Writer {
+  private bytes: Uint8Array
+  private view: DataView
+  length: number
+
+  constructor(before: Uint8Array = new Uint8Array(0)) {
+    this.bytes = new Uint8Array(Math.max(1024, before.length * 2))
+    this.bytes.set(before)
+    this.view = new DataView(this.bytes.buffer)
+    this.length = before.length
+  }
 
   reserve(size: number): number {
     const at = this.length
@@ -119,6 +126,57 @@ export function palette(rgb: Uint8Array): { colours: Uint8Array; pixels: Uint8Ar
   return { colours, pixels: Uint8Array.from({ length: rgb.length / 3 }, (_, i) => place.get(key(i * 3))!) }
 }
 
+/** A variant of a part: its corners and triangles at the end of the file, and its own entry at `at`. */
+export function writeMeshes(
+  out: Writer,
+  at: number,
+  name: string,
+  meshes: readonly Mesh[],
+  bones: readonly Pick<Bone, 'at'>[]
+): void {
+  const corners = meshes.flatMap(mesh => mesh.triangles.flat())
+  const normals = meshes.flatMap(mesh => mesh.triangles.flatMap(t => [normal(t), normal(t), normal(t)]))
+  const owners = Uint8Array.from(corners, corner => corner.bone)
+  const cornerBones = out.reserve(corners.length)
+  out.put(cornerBones, owners)
+  const normalBones = out.reserve(corners.length)
+  out.put(normalBones, owners)
+  out.align()
+  const cornersAt = out.reserve(12 * corners.length)
+  corners.forEach((corner, n) => out.floats(cornersAt + 12 * n, ...minus(corner.at, bones[corner.bone]!.at)))
+  const normalsAt = out.reserve(12 * normals.length)
+  normals.forEach((n, k) => out.floats(normalsAt + 12 * k, ...n))
+  const meshesAt = out.reserve(20 * meshes.length)
+  let first = 0
+  meshes.forEach((mesh, n) => {
+    // Each triangle is a strip of three corners, which the format wants clockwise. A zero ends them.
+    const strips = out.reserve(26 * mesh.triangles.length + 2)
+    mesh.triangles.forEach((triangle, k) => {
+      const turned = [0, 2, 1].flatMap(c => {
+        const corner = first + 3 * k + c
+        return [corner, corner, Math.round(triangle[c]!.s), Math.round(triangle[c]!.t)]
+      })
+      out.shorts(strips + 26 * k, 3, ...turned)
+    })
+    first += 3 * mesh.triangles.length
+    out.align()
+    out.ints(meshesAt + 20 * n, mesh.triangles.length, strips, mesh.texture, 3 * mesh.triangles.length, 0)
+  })
+  out.name(at, name, 64)
+  out.ints(at + 72, meshes.length, meshesAt, corners.length, cornerBones, cornersAt)
+  out.ints(at + 92, normals.length, normalBones, normalsAt)
+}
+
+/** A texture's pixels and colours at the end of the file, and its own entry at `at`. */
+export function writeTexture(out: Writer, at: number, { name, width, height, rgb }: Texture, flags = 0): void {
+  const { colours, pixels } = palette(rgb)
+  const data = out.reserve(pixels.length + colours.length)
+  out.put(data, pixels)
+  out.put(data + pixels.length, colours)
+  out.name(at, name, 64)
+  out.ints(at + 64, flags, width, height, data)
+}
+
 export function writeModel(model: Model): Uint8Array {
   const { bones, textures, sequences } = model
   const out = new Writer()
@@ -178,38 +236,7 @@ export function writeModel(model: Model): Uint8Array {
     out.ints(partsAt + 76 * i + 64, part.variants.length, base, variantsAt)
     base *= part.variants.length
     part.variants.forEach((meshes, variant) => {
-      const corners = meshes.flatMap(mesh => mesh.triangles.flat())
-      const normals = meshes.flatMap(mesh => mesh.triangles.flatMap(t => [normal(t), normal(t), normal(t)]))
-      const owners = Uint8Array.from(corners, corner => corner.bone)
-      const cornerBones = out.reserve(corners.length)
-      out.put(cornerBones, owners)
-      const normalBones = out.reserve(corners.length)
-      out.put(normalBones, owners)
-      out.align()
-      const cornersAt = out.reserve(12 * corners.length)
-      corners.forEach((corner, n) => out.floats(cornersAt + 12 * n, ...minus(corner.at, bones[corner.bone]!.at)))
-      const normalsAt = out.reserve(12 * normals.length)
-      normals.forEach((n, k) => out.floats(normalsAt + 12 * k, ...n))
-      const meshesAt = out.reserve(20 * meshes.length)
-      let first = 0
-      meshes.forEach((mesh, n) => {
-        // Each triangle is a strip of three corners, which the format wants clockwise. A zero ends them.
-        const strips = out.reserve(26 * mesh.triangles.length + 2)
-        mesh.triangles.forEach((triangle, k) => {
-          const turned = [0, 2, 1].flatMap(c => {
-            const at = first + 3 * k + c
-            return [at, at, Math.round(triangle[c]!.s), Math.round(triangle[c]!.t)]
-          })
-          out.shorts(strips + 26 * k, 3, ...turned)
-        })
-        first += 3 * mesh.triangles.length
-        out.align()
-        out.ints(meshesAt + 20 * n, mesh.triangles.length, strips, mesh.texture, 3 * mesh.triangles.length, 0)
-      })
-      const at = variantsAt + 112 * variant
-      out.name(at, `${part.name}${variant}`, 64)
-      out.ints(at + 72, meshes.length, meshesAt, corners.length, cornerBones, cornersAt)
-      out.ints(at + 92, normals.length, normalBones, normalsAt)
+      writeMeshes(out, variantsAt + 112 * variant, `${part.name}${variant}`, meshes, bones)
     })
   })
 
@@ -218,14 +245,7 @@ export function writeModel(model: Model): Uint8Array {
   model.skins.forEach((skin, i) => out.shorts(skinsAt + 2 * textures.length * i, ...skin))
   out.align()
   const pixelsAt = out.length
-  textures.forEach((texture, i) => {
-    const { colours, pixels } = palette(texture.rgb)
-    const data = out.reserve(pixels.length + colours.length)
-    out.put(data, pixels)
-    out.put(data + pixels.length, colours)
-    out.name(texturesAt + 80 * i, texture.name, 64)
-    out.ints(texturesAt + 80 * i + 64, 0, texture.width, texture.height, data)
-  })
+  textures.forEach((texture, i) => writeTexture(out, texturesAt + 80 * i, texture))
 
   out.name(0, 'IDST', 5)
   out.ints(4, 10)

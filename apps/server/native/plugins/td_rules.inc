@@ -40,6 +40,7 @@ stock const Float:CREATURE_REACH[] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 320.0,
 #define POWER_LEAP 4
 #define SHINE_HEALTH 1.6
 #define SUPER_BOUNTY 1.5
+#define BOSS_LIVES 10
 
 // The waves that come again and again, and at the end the match's last: how many creatures, how many step out at once,
 // and each one in the order they come: its kind, and whether it is super.

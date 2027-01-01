@@ -375,6 +375,17 @@ export function waveOf(wave: number, players: number): Wave {
   return { groups, together, order: turn.inTurn ? counts.flatMap((count, i) => Array(count).fill(i)) : mixed(counts) };
 }
 
+/** A creature that takes this many lives is a boss, and its wave a boss's. */
+export const BOSS_LIVES = 10;
+export const isBossWave = (wave: number): boolean =>
+  waveOf(wave, 1).groups.some(({ kind }) => CREATURES[kind].lives >= BOSS_LIVES);
+
+/** What selling a turret of this level gives back: a part of all that was paid for it. */
+export const turretRefund = (kind: TurretKind, level: number): number => {
+  const paid = Array.from({ length: level }, (_, i) => turretCost(kind, i + 1)).reduce((sum, cost) => sum + cost, 0);
+  return Math.round(paid * UPGRADES.refund);
+};
+
 /** How much more health, and bounty to share, there is for this many players. */
 export const crowd = (players: number) => 1 + MATCH.perPlayer * (Math.max(1, players) - 1);
 export const bountyOf = ({ kind, powers }: Pick<Group, "kind" | "powers">, players: number) =>
