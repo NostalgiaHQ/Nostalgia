@@ -146,6 +146,7 @@ public plugin_init()
 		return
 	}
 	RegisterHam(Ham_TakeDamage, "info_target", "creature_hurt")
+	RegisterHam(Ham_TakeDamage, "player", "player_hurt")
 	RegisterHam(Ham_Spawn, "player", "player_spawned", 1)
 	RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "player_speed", 1)
 	register_forward(FM_AddToFullPack, "ghost_seen_by")
@@ -161,6 +162,8 @@ public plugin_init()
 	register_clcmd("td_pick", "command_pick")
 	register_clcmd("td_unstuck", "command_unstuck")
 	register_clcmd("say /unstuck", "command_unstuck")
+	register_clcmd("chooseteam", "command_team")
+	register_clcmd("jointeam", "command_team")
 	register_event("ResetHUD", "reset_hud", "b")
 	g_TextMessage = get_user_msgid("StatusText")
 	register_menucmd(register_menuid("TowerDefence"), 1023, "menu_chosen")
@@ -191,8 +194,13 @@ public plugin_cfg()
 	set_cvar_string("mp_buy_anywhere", "1")
 	set_cvar_string("mp_friendlyfire", "0")
 	set_cvar_string("mp_limitteams", "0")
+	// The game has read that one by now, and would turn the third player away from a side with nobody against it.
+	set_gamerules_int("CHalfLifeMultiplay", "m_iLimitTeams", 0)
 	set_cvar_string("mp_autoteambalance", "0")
 	set_cvar_string("humans_join_team", "CT")
+	// Whoever connects is on that side and in the game at once, with no menu for the team or the looks.
+	set_cvar_string("mp_auto_join_team", "1")
+	set_cvar_string("bot_join_team", "CT")
 	set_cvar_num("mp_startmoney", MATCH_MONEY)
 }
 
@@ -1793,6 +1801,17 @@ forget(id)
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i] && g_TurretOwner[i] == id) g_TurretOwner[i] = 0
 	for (new i = 0; i < MAX_CREATURES; i++) g_Share[i][id] = 0.0
 }
+
+// Nobody has a team to choose. The game's own check of humans_join_team is off while it joins players by itself.
+public command_team(id)
+{
+	client_print(id, print_center, "In Tower Defence everyone is on the same team.")
+	return PLUGIN_HANDLED
+}
+
+// Players can't hurt each other, whatever the server's friendly fire says. Their own grenades still hurt themselves.
+public player_hurt(id, inflictor, attacker)
+	return attacker != id && 1 <= attacker <= MaxClients ? HAM_SUPERCEDE : HAM_IGNORED
 
 public player_spawned(id)
 {

@@ -75,8 +75,8 @@ test.each(maps)("%s carries its plan, its turret bases and a start for each play
   const grid = named("td_grid")?.keys ?? {};
   plan.lines.forEach((line, row) => expect(grid[`td_row${String(row).padStart(2, "0")}`]).toBe(line));
   for (const name of Object.keys(BASES)) expect(named(name)?.boxes?.length, name).toBe(2);
-  const starts = entities.filter(({ keys }) => String(keys.classname).startsWith("info_player"));
-  expect(starts.length).toBeGreaterThanOrEqual(12);
+  // The game calls a side full when it has as many players as starts, and everyone is a Counter-Terrorist.
+  expect(entities.filter(({ keys }) => keys.classname === "info_player_start").length).toBeGreaterThanOrEqual(16);
 });
 
 /** The way the first side a line meets faces, as the game's own trace finds it; null if it meets none of the boxes. */

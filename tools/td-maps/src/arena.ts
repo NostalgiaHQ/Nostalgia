@@ -197,13 +197,13 @@ export function store(plan: Plan, skins: BaseSkins, y: number): { boxes: Box[]; 
 }
 
 export function players(plan: Plan): Entity[] {
-  return cellsOf(plan, "P").flatMap((cell, i): Entity[] => {
+  return cellsOf(plan, "P").flatMap((cell): Entity[] => {
     const [x, y] = centreOf(plan, cell);
     return [
       {
-        // Alternately each team's, so a server with teams still has room for both.
+        // All the Counter-Terrorists', whose side everyone is on: the game lets no more join it than it has starts.
         keys: {
-          classname: i % 2 ? "info_player_deathmatch" : "info_player_start",
+          classname: "info_player_start",
           origin: `${x} ${y} ${heightOf(plan, cell) + 37}`,
           angles: "0 0 0",
         },
