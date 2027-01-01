@@ -13,7 +13,7 @@ import {
   turretCost,
   waveOf,
 } from "@nostalgia/protocol/towerDefence";
-import { BASES, buildCorridor } from "./corridor.ts";
+import { BASES, buildCorridor, LADDERS } from "./corridor.ts";
 import { writeMap } from "./mapFile.ts";
 import { pawnRules, RULES_FILE } from "./pawnRules.ts";
 import { simulate, SKILLS } from "./simulate.ts";
@@ -38,7 +38,16 @@ test.each(maps)("%s carries its plan, its turret bases and a start for each play
   const named = (name: string) => entities.find(({ keys }) => keys.targetname === name);
   const grid = named("td_grid")?.keys ?? {};
   plan.lines.forEach((line, row) => expect(grid[`td_row${String(row).padStart(2, "0")}`]).toBe(line));
-  for (const name of [...Object.keys(BASES), "td_ladder"]) expect(named(name)?.boxes?.length, name).toBe(2);
+  for (const name of Object.keys(BASES)) expect(named(name)?.boxes?.length, name).toBe(2);
+  // Wherever a ladder is copied to, its middle as the map has it stays behind its wall, seen from any player.
+  for (const [name, way] of Object.entries(LADDERS)) {
+    const boxes = (named(name)?.boxes ?? []).filter(({ skin }) => skin !== "ORIGIN");
+    way.forEach((d, axis) => {
+      if (!d) return;
+      const middle = (Math.min(...boxes.map((b) => b.from[axis]!)) + Math.max(...boxes.map((b) => b.to[axis]!))) / 2;
+      expect(-d * middle, name).toBeGreaterThan(4096);
+    });
+  }
   const starts = entities.filter(({ keys }) => String(keys.classname).startsWith("info_player"));
   expect(starts.length).toBeGreaterThanOrEqual(12);
 });

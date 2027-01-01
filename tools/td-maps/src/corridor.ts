@@ -41,7 +41,7 @@ export const BASES = { td_base1: 32, td_base2: 56, td_rampart: 96 } as const;
 const BASE_SKINS: Record<keyof typeof BASES, Skin> = {
   td_base1: { top: LOOK.sill, bottom: LOOK.sill, side: "DRKMTLT_WALL08" },
   td_base2: { top: LOOK.sill, bottom: LOOK.sill, side: "DRKMTLT_WALL07" },
-  td_rampart: { top: LOOK.sill, bottom: LOOK.sill, side: LOOK.rung },
+  td_rampart: { top: LOOK.sill, bottom: LOOK.sill, side: "GENERIC028" },
 };
 
 type Rect = { col: number; row: number; cols: number; rows: number };
@@ -126,6 +126,35 @@ function windowLadders(plan: Plan): Entity[] {
   });
 }
 
+/**
+ * A rampart's ladder for each side, by the way the side faces. The game finds which way a ladder faces by looking from the
+ * player to the middle of the ladder as the map file has it, and forgets that a copy was moved. So each has a speck far
+ * behind its wall, which puts its middle beyond the map: seen from anywhere, it is in the right direction.
+ */
+export const LADDERS = {
+  td_ladder_e: [1, 0],
+  td_ladder_s: [0, -1],
+  td_ladder_w: [-1, 0],
+  td_ladder_n: [0, 1],
+} as const;
+const FAR = 12_000;
+const RUNGS = 16;
+
+function ladder([dx, dy]: readonly [number, number], at: Point): Box[] {
+  const half = CELL / 2;
+  // `out` is away from the wall; `across` is along it.
+  const box = (out: readonly [number, number], across: number, low: number, high: number): Box => {
+    const from = (d: number, side: number) => (d > 0 ? out[0] : d < 0 ? -out[1] : -side);
+    const to = (d: number, side: number) => (d > 0 ? out[1] : d < 0 ? -out[0] : side);
+    return {
+      from: [at[0] + from(dx, across), at[1] + from(dy, across), at[2] + low],
+      to: [at[0] + to(dx, across), at[1] + to(dy, across), at[2] + high],
+      skin: LOOK.rung,
+    };
+  };
+  return [box([half, half + 4], RUNGS, 0, BASES.td_rampart), box([-FAR - 8, -FAR], 4, 0, 8)];
+}
+
 /** The sealed store, south of the tunnel: each base around its own origin, at the middle of its foot. */
 function store(plan: Plan): { boxes: Box[]; entities: Entity[] } {
   const y = -(plan.rows * CELL) / 2 - 320;
@@ -139,28 +168,32 @@ function store(plan: Plan): { boxes: Box[]; entities: Entity[] } {
         return { from: low as unknown as Point, to: high as unknown as Point, skin: LOOK.wall };
       }),
     );
-  const names = Object.keys(BASES) as (keyof typeof BASES)[];
-  const spots = [...names, "td_ladder" as const].map((name, i) => ({ name, x: -288 + i * 192 }));
+  const foot = 16;
   const half = CELL / 2;
+  const made = (name: string, classname: string, x: number, boxes: Box[]): Entity => ({
+    keys: { classname, targetname: name },
+    boxes: [...boxes, { from: [x - 4, y - 4, foot - 4], to: [x + 4, y + 4, foot + 4], skin: "ORIGIN" }],
+  });
+  const bases = Object.keys(BASES) as (keyof typeof BASES)[];
   return {
-    boxes: walls([-400, y - 128, 0], [400, y + 128, 224]),
+    boxes: walls([-640, y - 128, 0], [640, y + 128, 224]),
     entities: [
-      ...[-288, 0, 288].map((x): Entity => ({
-        keys: { classname: "light", origin: `${x} ${y} 200`, _light: "255 236 205 140" },
+      ...[-480, -160, 160, 480].map((x): Entity => ({
+        keys: { classname: "light", origin: `${x} ${y} 200`, _light: "255 236 205 200" },
       })),
-      ...spots.map(({ name, x }): Entity => {
-        const foot = 16;
-        const height = name === "td_ladder" ? BASES.td_rampart : BASES[name];
-        // The ladder wraps the rampart a little, so a player beside any side of it touches it.
-        const wide = name === "td_ladder" ? half + 2 : half;
-        const skin = name === "td_ladder" ? "AAATRIGGER" : BASE_SKINS[name];
-        return {
-          keys: { ...(name === "td_ladder" ? LADDER_KEYS : { classname: "func_wall" }), targetname: name },
-          boxes: [
-            { from: [x - wide, y - wide, foot], to: [x + wide, y + wide, foot + height], skin },
-            { from: [x - 4, y - 4, foot - 4], to: [x + 4, y + 4, foot + 4], skin: "ORIGIN" },
-          ],
-        };
+      ...bases.map((name, i) => {
+        const x = -576 + i * 160;
+        return made(name, "func_wall", x, [
+          {
+            from: [x - half, y - half, foot],
+            to: [x + half, y + half, foot + BASES[name]],
+            skin: BASE_SKINS[name],
+          },
+        ]);
+      }),
+      ...Object.entries(LADDERS).map(([name, way], i) => {
+        const x = -96 + i * 160;
+        return made(name, "func_ladder", x, ladder(way, [x, y, foot]));
       }),
     ],
   };

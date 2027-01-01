@@ -26,6 +26,7 @@
     "map-field": "npm run field -w @nostalgia/map-pictures --",
     "td-maps": "npm run build -w @nostalgia/td-maps --",
     "td-rules": "tsx tools/td-maps/src/pawnRules.ts",
+    "td-play": "tsx tools/td-maps/src/play.ts",
     "td-balance": "tsx tools/td-maps/src/balance.ts",
     "readme-art": "npm run art -w @nostalgia/readme-art --",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts && npm run typecheck --prefix apps/server && npm run typecheck --prefix apps/client",

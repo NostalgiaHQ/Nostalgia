@@ -3,7 +3,7 @@
 // rampart with a ladder, and ramparts side by side make a walkway. Clearing the last wave wins.
 //
 // The numbers are td_rules.inc's, which the simulator (tools/td-maps) balances; the creatures' way is td_paths.inc's. The
-// map carries its own plan: an entity named "td_grid" with a row of it in each key, and one of each turret base and a
+// map carries its own plan: an entity named "td_grid" with a row of it in each key, and one of each turret base and
 // ladder, in a sealed store, which this copies. On another map the plugin does nothing.
 //
 // Building: look at a square and press N (nightvision) for the menu. The commands td_build, td_upgrade, td_sell and
@@ -50,14 +50,16 @@ new const Float:BASE_TALL[] = { 32.0, 56.0, 96.0 }
 
 // The map.
 new bool:g_Made, g_GridEntity, Float:g_Square, Float:g_CornerX, Float:g_CornerY
-new g_BaseModel[3][8], g_LadderModel[8]
+new g_BaseModel[3][8], g_LadderModel[4][8]
+// A rampart's sides, in the order of AROUND_X and AROUND_Y: where its one ladder can be.
+new const LADDER_NAME[][] = { "td_ladder_e", "td_ladder_s", "td_ladder_w", "td_ladder_n" }
 
 // Turrets, each in a slot, by the square it stands on.
 new g_TurretAt[MAX_SQUARES] = { -1, ... }
 new bool:g_TurretUsed[MATCH_MAX_TURRETS]
 new g_TurretKind[MATCH_MAX_TURRETS], g_TurretLevel[MATCH_MAX_TURRETS], g_TurretSquare[MATCH_MAX_TURRETS]
 new g_TurretOwner[MATCH_MAX_TURRETS], g_TurretPaid[MATCH_MAX_TURRETS]
-new g_TurretBase[MATCH_MAX_TURRETS], g_TurretGun[MATCH_MAX_TURRETS], g_TurretLadder[MATCH_MAX_TURRETS]
+new g_TurretBase[MATCH_MAX_TURRETS], g_TurretGun[MATCH_MAX_TURRETS], g_TurretLadder[MATCH_MAX_TURRETS], g_TurretSide[MATCH_MAX_TURRETS]
 new Float:g_TurretHealth[MATCH_MAX_TURRETS], Float:g_TurretReady[MATCH_MAX_TURRETS]
 
 // Creatures, each in a slot.
@@ -88,6 +90,7 @@ public plugin_precache()
 		precache_sound(TURRET_SOUND[i])
 	}
 	precache_sound("ambience/siren.wav")
+	precache_sound("ambience/goal_1.wav")
 	g_BeamSprite = precache_model("sprites/lgtning.spr")
 	g_BoomSprite = precache_model("sprites/zerogxplode.spr")
 	g_FireworkSprite = precache_model("sprites/blueflare2.spr")
@@ -118,6 +121,8 @@ public plugin_init()
 	// A server's own: for tests, and for an admin who wants to see a later wave.
 	register_srvcmd("td_wave", "server_wave")
 	register_srvcmd("td_place", "server_place")
+	register_srvcmd("td_clear", "server_clear")
+	register_srvcmd("td_lives", "server_lives")
 	register_srvcmd("td_status", "server_status")
 	g_Thinker = create_entity("info_target")
 	entity_set_string(g_Thinker, EV_SZ_classname, "td_think")
@@ -197,9 +202,11 @@ bool:find_models()
 		if (!entity) return false
 		entity_get_string(entity, EV_SZ_model, g_BaseModel[i], charsmax(g_BaseModel[]))
 	}
-	entity = find_ent_by_tname(-1, "td_ladder")
-	if (!entity) return false
-	entity_get_string(entity, EV_SZ_model, g_LadderModel, charsmax(g_LadderModel))
+	for (new i = 0; i < sizeof LADDER_NAME; i++) {
+		entity = find_ent_by_tname(-1, LADDER_NAME[i])
+		if (!entity) return false
+		entity_get_string(entity, EV_SZ_model, g_LadderModel[i], charsmax(g_LadderModel[]))
+	}
 	return true
 }
 
@@ -297,7 +304,7 @@ end_fight()
 	}
 	g_Phase = PHASE_WON
 	g_PhaseEnds = get_gametime() + PARTY_SECONDS
-	client_cmd(0, "spk ^"vox/doop success^"")
+	client_cmd(0, "spk ambience/goal_1")
 }
 
 lose()
@@ -671,11 +678,59 @@ turret_looks(i)
 	entity_set_origin(g_TurretBase[i], origin)
 	origin[2] = BASE_TALL[look]
 	entity_set_origin(g_TurretGun[i], origin)
-	if (look == 2 && !g_TurretLadder[i]) g_TurretLadder[i] = brush_entity("func_ladder", g_LadderModel, at)
 	g_Standing[at] = look == 2 ? STANDS_HIGH : STANDS_LOW
+	place_ladders()
 	g_TurretHealth[i] = turret_health(i)
 	paths_changed()
 	lift_players(at, BASE_TALL[look])
+}
+
+// How well a side faces the nearest player, who is most likely the one who built it: 1 to 200.
+side_faces(at, side)
+{
+	new Float:spot[3], Float:origin[3], Float:near = 99999.0, Float:x, Float:y
+	spot[0] = square_x(at)
+	spot[1] = square_y(at)
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_alive(id)) continue
+		entity_get_vector(id, EV_VEC_origin, origin)
+		new Float:far = floatmax(1.0, get_distance_2d(spot, origin))
+		if (far >= near) continue
+		near = far
+		x = (origin[0] - spot[0]) / far
+		y = (origin[1] - spot[1]) / far
+	}
+	return floatround(100.5 + 99.0 * (x * float(AROUND_X[side]) - y * float(AROUND_Y[side])))
+}
+
+// Each rampart's ladder is on a side players can get to: the floor first, then a low turret. It stays on the side it is on
+// while nothing is better, and starts on the one that faces its builder. One between others has none: its neighbours lead to it.
+place_ladders()
+{
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) {
+		if (!g_TurretUsed[i]) continue
+		new at = g_TurretSquare[i], best = -1, most = 0
+		if (g_Standing[at] == STANDS_HIGH) {
+			for (new side = 0; side < 4; side++) {
+				new beside = at + AROUND_X[side] + AROUND_Y[side] * g_Cols
+				if (!is_floor(beside) || g_Standing[beside] == STANDS_HIGH) continue
+				new good = g_Standing[beside] == STANDS_NOTHING ? 4000 : 2000
+				if (g_TurretLadder[i]) good += g_TurretSide[i] == side ? 1000 : 0
+				else good += side_faces(at, side)
+				if (good <= most) continue
+				most = good
+				best = side
+			}
+		}
+		if (g_TurretLadder[i] && best == g_TurretSide[i]) continue
+		if (g_TurretLadder[i]) remove_entity(g_TurretLadder[i])
+		g_TurretLadder[i] = 0
+		g_TurretSide[i] = best
+		if (best < 0) continue
+		g_TurretLadder[i] = brush_entity("func_ladder", g_LadderModel[best], at)
+		// The game hides its ladders. These are the rungs too.
+		entity_set_int(g_TurretLadder[i], EV_INT_rendermode, kRenderNormal)
+	}
 }
 
 // Whoever stands on a base that grows comes up with it.
@@ -700,6 +755,8 @@ turret_gone(i)
 	remove_entity(g_TurretBase[i])
 	remove_entity(g_TurretGun[i])
 	if (g_TurretLadder[i]) remove_entity(g_TurretLadder[i])
+	g_TurretLadder[i] = 0
+	place_ladders()
 	paths_changed()
 }
 
@@ -1004,8 +1061,8 @@ show_state(Float:now)
 			case PHASE_LOST: formatex(line, charsmax(line), "The creatures got through^nWave %d of %d", g_Wave, MATCH_WAVES)
 			default: continue
 		}
-		if (g_Phase == PHASE_WON) set_hudmessage(255, 210, 60, -1.0, 0.25, 0, 0.0, 0.7, 0.0, 0.0, -1)
-		else set_hudmessage(230, 235, 240, -1.0, 0.02, 0, 0.0, 0.7, 0.0, 0.0, -1)
+		if (g_Phase == PHASE_WON) set_hudmessage(255, 210, 60, -1.0, 0.28, 0, 0.0, 2.0, 0.0, 0.0, -1)
+		else set_hudmessage(230, 235, 240, -1.0, 0.08, 0, 0.0, 2.0, 0.0, 0.0, -1)
 		ShowSyncHudMsg(id, g_Sync, "%s^nLives %d   Level %d", line, max(0, g_Lives), g_Level[id])
 	}
 }
@@ -1118,6 +1175,20 @@ public server_wave()
 }
 
 // td_place <kind> <column> <row> <level>
+// Ends the wave as if every creature had been killed.
+public server_clear()
+{
+	g_Coming = 0
+	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) creature_gone(i)
+}
+
+public server_lives()
+{
+	new number[8]
+	read_argv(1, number, charsmax(number))
+	g_Lives = clamp(str_to_num(number), 1, MATCH_LIVES)
+}
+
 public server_place()
 {
 	new kind[8], level[8]
@@ -1144,4 +1215,11 @@ public server_status()
 	}
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) turrets++
 	server_print("[TD] phase %d wave %d lives %d creatures %d coming %d turrets %d nearest %d", g_Phase, g_Wave, g_Lives, creatures, g_Coming, turrets, nearest)
+	new Float:origin[3]
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_alive(id)) continue
+		entity_get_vector(id, EV_VEC_origin, origin)
+		new at = square_under(origin)
+		server_print("[TD] player %d at %d,%d (%d %d) move %d ground %d height %d health %d money %d level %d experience %d", id, at % g_Cols, at / g_Cols, floatround(origin[0]), floatround(origin[1]), entity_get_int(id, EV_INT_movetype), entity_get_int(id, EV_INT_flags) & FL_ONGROUND ? 1 : 0, floatround(origin[2]), get_user_health(id), cs_get_user_money(id), g_Level[id], floatround(g_Experience[id]))
+	}
 }
