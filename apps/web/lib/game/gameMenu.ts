@@ -13,6 +13,7 @@ export type MenuItem =
   | "picture"
   | "crosshair"
   | "radar"
+  | "music"
   | "unstuck"
   | "admin"
   | "invite"
@@ -31,6 +32,8 @@ export type MenuContext = {
   crosshair: boolean;
   /** The server shows our radar, so its size and shape can change under the menu (gameClients' showsRadar). */
   radar: boolean;
+  /** The server's mode has music, so it can change under the menu: Tower Defence. */
+  music: boolean;
   /** The server's mode can let a player out of where they can't move: Tower Defence, whose turrets can close one in. */
   unstuck: boolean;
   /** The player is an admin on a server with Nostalgia Server's admins: the admin command bar is theirs. */
@@ -42,7 +45,7 @@ export type MenuContext = {
 };
 
 /** The panels a tile opens in the menu's place, over the running game. */
-export type MenuPanel = Extract<MenuItem, "picture" | "crosshair" | "radar">;
+export type MenuPanel = Extract<MenuItem, "picture" | "crosshair" | "radar" | "music">;
 
 /** The menu's items for a client and moment. */
 export function menuItems(ctx: MenuContext): MenuItem[] {
@@ -51,6 +54,7 @@ export function menuItems(ctx: MenuContext): MenuItem[] {
   if (ctx.picture) items.push("picture");
   if (ctx.crosshair) items.push("crosshair");
   if (ctx.radar) items.push("radar");
+  if (ctx.music) items.push("music");
   if (ctx.unstuck) items.push("unstuck");
   if (ctx.admin) items.push("admin");
   if (ctx.invite) items.push("invite");

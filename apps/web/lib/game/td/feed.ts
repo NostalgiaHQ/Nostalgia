@@ -1,10 +1,17 @@
 // Tower Defence as the server's plugin tells it (apps/server/native/plugins/nostalgia_td.sma, tell_pages): the match, the
 // turrets and the creatures, each in a line of the game's status text that no game uses. Numbers come as letters from
 // "#" up, and places as two letters each: units east and south of the map's north-west corner. Pure, so it is unit tested.
-import { CREATURE_KINDS, type CreatureKind, TURRET_KINDS, type TurretKind } from "@nostalgia/protocol/towerDefence";
+import {
+  CREATURE_KINDS,
+  type CreatureKind,
+  type Puddle,
+  PUDDLE_SHAPES,
+  TURRET_KINDS,
+  type TurretKind,
+} from "@nostalgia/protocol/towerDefence";
 
-export const TD_LINES = { match: 20, turrets: 21, creatures: 22 } as const;
-export const isTdLine = (line: number): boolean => line >= TD_LINES.match && line <= TD_LINES.creatures;
+export const TD_LINES = { match: 20, turrets: 21, creatures: 22, me: 23, plan: 24, puddles: 25 } as const;
+export const isTdLine = (line: number): boolean => line >= TD_LINES.match && line <= TD_LINES.puddles;
 
 const FIRST_LETTER = 35;
 const LETTERS = 90;
@@ -17,7 +24,25 @@ const GLIDE_MS = 200;
 export type TdPhase = (typeof PHASES)[number];
 /** A place in the map's units: x east, y north. */
 export type Place = { x: number; y: number };
-export type TdTurret = { kind: TurretKind; level: number; col: number; row: number };
+/** `mine`: ours to sell. */
+export type TdTurret = { kind: TurretKind; level: number; col: number; row: number; mine: boolean };
+/** What is ours alone. */
+export type TdMe = {
+  /** When the time to build is over, in the page's own time; null while nobody builds. */
+  endsAt: number | null;
+  ready: boolean;
+  /** The builder's tablet is in our hands. */
+  tool: boolean;
+  experience: number;
+  /** How many players are ready, and of how many. */
+  readyCount: number;
+  players: number;
+};
+/** A wall, floor that stays clear, and floor a turret can stand on. */
+export const SQUARE = { wall: 0, clear: 1, open: 2 } as const;
+export type TdPlan = { cols: number; rows: number; squares: readonly number[] };
+/** Experience just earned, added up while more comes. */
+export type TdGain = { amount: number; at: number; id: number };
 export type TdCreature = {
   kind: CreatureKind;
   /** POWERS' bits. */
@@ -30,6 +55,8 @@ export type TdCreature = {
 };
 export type Td = {
   phase: TdPhase;
+  /** When the phase, or the wave in it, began. */
+  since: number;
   wave: number;
   lives: number;
   /** The map's north-west corner, and the middles of the portal and of the crystal. */
@@ -39,6 +66,11 @@ export type Td = {
   turrets: readonly TdTurret[];
   /** By the server's slot for each. */
   creatures: Readonly<Record<number, TdCreature>>;
+  me: TdMe;
+  gain: TdGain | null;
+  /** The map's floor plan; null until it has come. */
+  plan: TdPlan | null;
+  puddles: readonly Puddle[];
 };
 
 /** Reads letters one by one; 0 past the end. */
@@ -54,6 +86,7 @@ function reader(text: string) {
 
 const START: Td = {
   phase: "waiting",
+  since: 0,
   wave: 0,
   lives: 0,
   corner: { x: 0, y: 0 },
@@ -61,9 +94,13 @@ const START: Td = {
   crystal: { x: 0, y: 0 },
   turrets: [],
   creatures: {},
+  me: { endsAt: null, ready: false, tool: false, experience: 0, readyCount: 0, players: 0 },
+  gain: null,
+  plan: null,
+  puddles: [],
 };
 
-function readMatch(td: Td, text: string): Td {
+function readMatch(td: Td, text: string, now: number): Td {
   const { one, two } = reader(text);
   const phase = PHASES[one()] ?? "waiting";
   const wave = one() * 10 + one();
@@ -74,6 +111,7 @@ function readMatch(td: Td, text: string): Td {
   return {
     ...td,
     phase,
+    since: phase === td.phase && wave === td.wave ? td.since : now,
     wave,
     lives,
     corner,
@@ -88,10 +126,61 @@ function readTurrets(td: Td, text: string): Td {
   const turrets: TdTurret[] = one() === 0 ? [] : [...td.turrets];
   while (more(3)) {
     const [col, row, what] = [one(), one(), one()];
-    const kind = TURRET_KINDS[Math.floor(what / 10)];
-    if (kind) turrets.push({ kind, level: (what % 10) + 1, col, row });
+    const kind = TURRET_KINDS[Math.floor((what % 30) / 10)];
+    if (kind) turrets.push({ kind, level: (what % 10) + 1, col, row, mine: what >= 30 });
   }
   return { ...td, turrets };
+}
+
+/** The server counts whole seconds: a new count that fits the end we have leaves it alone, so the clock doesn't jump. */
+const CLOCK_SLACK_MS = 1500;
+/** Experience that comes this soon after more of it is added to it. */
+export const GAIN_MS = 1600;
+
+function readMe(td: Td, text: string, now: number): Td {
+  const { one } = reader(text);
+  const [seconds, flags] = [one(), one()];
+  const experience = (one() * LETTERS + one()) * LETTERS + one();
+  const ends = now + seconds * 1000;
+  const before = td.me.endsAt;
+  const endsAt =
+    td.phase !== "build" && !seconds
+      ? null
+      : before !== null && Math.abs(before - ends) < CLOCK_SLACK_MS
+        ? before
+        : ends;
+  const me: TdMe = {
+    endsAt,
+    ready: (flags & 1) !== 0,
+    tool: (flags & 2) !== 0,
+    experience,
+    readyCount: one(),
+    players: one(),
+  };
+  const more = experience - td.me.experience;
+  // The first count after joining, and a new match's nothing, are no gains.
+  if (more <= 0 || td.me.players === 0) return { ...td, me, gain: more < 0 ? null : td.gain };
+  const last = td.gain && now - td.gain.at < GAIN_MS ? td.gain : null;
+  return { ...td, me, gain: { amount: more + (last?.amount ?? 0), at: now, id: last?.id ?? (td.gain?.id ?? 0) + 1 } };
+}
+
+/** Four squares in a letter. The plan comes in parts like the turrets: the first letter is the part's number. */
+function readPlan(td: Td, text: string): Td {
+  const { one, more } = reader(text);
+  const [part, cols] = [one(), one()];
+  const squares: number[] = part === 0 ? [] : [...(td.plan?.squares ?? [])];
+  while (more(1)) for (let four = one(), k = 0; k < 4; k++, four = Math.floor(four / 3)) squares.push(four % 3);
+  return cols ? { ...td, plan: { cols, rows: Math.floor(squares.length / cols), squares } } : td;
+}
+
+function readPuddles(td: Td, text: string): Td {
+  const { one, more } = reader(text);
+  const puddles: Puddle[] = [];
+  while (more(3)) {
+    const [shape, col, row] = [one(), one(), one()];
+    if (PUDDLE_SHAPES[shape]) puddles.push({ shape, cell: [col, row] });
+  }
+  return { ...td, puddles };
 }
 
 /** Where a creature is drawn at `now`. */
@@ -122,7 +211,10 @@ function readCreatures(td: Td, text: string, now: number): Td {
 /** One of the plugin's lines into the match; the first one of any kind starts it. */
 export function readTdLine(td: Td | null, line: number, text: string, now: number): Td {
   const before = td ?? START;
-  if (line === TD_LINES.match) return readMatch(before, text);
+  if (line === TD_LINES.match) return readMatch(before, text, now);
   if (line === TD_LINES.turrets) return readTurrets(before, text);
+  if (line === TD_LINES.me) return readMe(before, text, now);
+  if (line === TD_LINES.plan) return readPlan(before, text);
+  if (line === TD_LINES.puddles) return readPuddles(before, text);
   return readCreatures(before, text, now);
 }

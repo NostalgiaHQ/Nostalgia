@@ -36,12 +36,12 @@ describe("Tower Defence's lines from the server", () => {
   });
 
   it("puts turrets sent in parts together, and starts afresh with the first part", () => {
-    let td = readTdLine(started(), TD_LINES.turrets, one(0) + turret(5, 6, 0, 1) + turret(7, 8, 2, 10), 0);
+    let td = readTdLine(started(), TD_LINES.turrets, one(0) + turret(5, 6, 0, 1) + turret(7, 8, 5, 10), 0);
     td = readTdLine(td, TD_LINES.turrets, one(1) + turret(9, 9, 1, 3), 0);
     expect(td.turrets).toEqual([
-      { kind: "gun", level: 1, col: 5, row: 6 },
-      { kind: "frost", level: 10, col: 7, row: 8 },
-      { kind: "cannon", level: 3, col: 9, row: 9 },
+      { kind: "gun", level: 1, col: 5, row: 6, mine: false },
+      { kind: "frost", level: 10, col: 7, row: 8, mine: true },
+      { kind: "cannon", level: 3, col: 9, row: 9, mine: false },
     ]);
     expect(readTdLine(td, TD_LINES.turrets, one(0), 0).turrets).toEqual([]);
   });
@@ -55,6 +55,32 @@ describe("Tower Defence's lines from the server", () => {
     td = readTdLine(td, TD_LINES.creatures, creature(3, 7, 9, 2000, 400), 1400);
     expect(creatureAt(td.creatures[3]!, 1400)).toEqual({ x: 784, y: 784 });
     expect(readTdLine(td, TD_LINES.creatures, "", 1600).creatures).toEqual({});
+  });
+
+  it("reads what is ours, and adds up what we earn while it keeps coming", () => {
+    const me = (seconds: number, flags: number, experience: number) =>
+      one(seconds) + one(flags) + one(0) + two(experience) + one(1) + one(3);
+    let td = readTdLine({ ...started(), phase: "build" }, TD_LINES.me, me(20, 2, 100), 1000);
+    expect(td.me).toEqual({ endsAt: 21_000, ready: false, tool: true, experience: 100, readyCount: 1, players: 3 });
+    expect(td.gain).toBeNull();
+    // A second counted a little late leaves the clock where it was.
+    td = readTdLine(td, TD_LINES.me, me(19, 3, 130), 2400);
+    expect(td.me).toMatchObject({ endsAt: 21_000, ready: true });
+    expect(td.gain).toMatchObject({ amount: 30, at: 2400 });
+    td = readTdLine(td, TD_LINES.me, me(18, 3, 150), 3000);
+    expect(td.gain).toMatchObject({ amount: 50, at: 3000 });
+    td = readTdLine({ ...td, phase: "fight" }, TD_LINES.me, me(0, 0, 160), 60_000);
+    expect(td.gain).toMatchObject({ amount: 10 });
+    expect(td.me.endsAt).toBeNull();
+  });
+
+  it("puts the floor plan together from its parts, and reads the puddles", () => {
+    const four = (a: number, b: number, c: number, d: number) => one(a + b * 3 + c * 9 + d * 27);
+    let td = readTdLine(started(), TD_LINES.plan, one(0) + one(4) + four(0, 0, 0, 0) + four(0, 1, 2, 0), 0);
+    td = readTdLine(td, TD_LINES.plan, one(1) + one(4) + four(0, 2, 2, 0), 0);
+    expect(td.plan).toEqual({ cols: 4, rows: 3, squares: [0, 0, 0, 0, 0, 1, 2, 0, 0, 2, 2, 0] });
+    td = readTdLine(td, TD_LINES.puddles, one(0) + one(5) + one(6), 0);
+    expect(td.puddles).toEqual([{ shape: 0, cell: [5, 6] }]);
   });
 
   it("is no status line for the HUD to show", () => {

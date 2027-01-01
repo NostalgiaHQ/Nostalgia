@@ -92,6 +92,13 @@ export const RadarIcon = (p: P) => (
     <path d="M12 12l5.5-5.5M12 7.5a4.5 4.5 0 1 0 4.5 4.5M8 16h.1" />
   </svg>
 );
+export const MusicIcon = (p: P) => (
+  <svg {...base} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...p}>
+    <path d="M9 18V6l11-2v12" />
+    <circle cx="6.5" cy="18" r="2.5" />
+    <circle cx="17.5" cy="16" r="2.5" />
+  </svg>
+);
 /** A way out of a box. */
 export const UnstuckIcon = (p: P) => (
   <svg {...base} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...p}>

@@ -20,17 +20,18 @@ export type TdMark = {
 };
 
 /** As the turrets' shots look in the game: brass, fire and ice. */
-const TURRET_COLOURS: Record<TurretKind, string> = { gun: "#ffd75a", cannon: "#ff9a3d", frost: "#6fc8ff" };
+export const TURRET_COLOURS: Record<TurretKind, string> = { gun: "#ffd75a", cannon: "#ff9a3d", frost: "#6fc8ff" };
 const CREATURE = "#ff4b3e";
 const ARMOURED = "#ffc23c";
 const LEAPING = "#62f06e";
-const PORTAL = "#c08cff";
-const CRYSTAL = "#5ff0e6";
+export const PORTAL = "#c08cff";
+export const CRYSTAL = "#5ff0e6";
 
 /** Half a creature's mark on a radar of RADAR_SIDE: the more lives it takes, the larger, and a boss largest. */
-const halfOf = (kind: CreatureKind) => ({ 1: 2.5, 2: 3, 3: 3.8 })[CREATURES[kind].lives] ?? 5.5;
+export const halfOf = (kind: CreatureKind) => ({ 1: 2.5, 2: 3, 3: 3.8 })[CREATURES[kind].lives] ?? 5.5;
 
-const colourOf = (powers: number) => (powers & POWERS.shine ? ARMOURED : powers & POWERS.leap ? LEAPING : CREATURE);
+export const colourOf = (powers: number) =>
+  powers & POWERS.shine ? ARMOURED : powers & POWERS.leap ? LEAPING : CREATURE;
 
 /** The marks for a camera at `view` on a radar `side` pixels wide, in the order they are drawn: creatures on top. */
 export function tdMarks(td: Td, view: View, side: number, rim: RadarRim, now: number): TdMark[] {

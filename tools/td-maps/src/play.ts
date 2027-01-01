@@ -7,11 +7,15 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { appendFileSync, cpSync, constants, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { plan } from "../../../apps/server/src/games/cs16/launch.ts";
+import { TD_MUSIC } from "@nostalgia/protocol/towerDefence";
+import { tabletModel } from "../../../apps/server/native/tablet/tablet.ts";
 import { defaults } from "../../../apps/server/src/main/config.ts";
 
 const MAP = process.argv[2] ?? "td_dust";
 const PLUGIN = "nostalgia_td.amxx";
 const SIGNS = "nostalgia_advert.amxx";
+/** The builder's tablet, made on this computer from the game's own hands (apps/server/native/tablet). */
+const TABLET = "models/nostalgia/v_tablet.mdl";
 const MODULES = ["engine", "fakemeta", "hamsandwich", "cstrike", "fun"];
 const PORTS = { game: 27395, content: 4200, bridge: 4201, page: 3100 };
 
@@ -22,9 +26,10 @@ const built = join(main, ".cache/tower-defence");
 const engine = join(main, ".cache/dev-server/engine");
 const gameData = join(main, ".cache/game-data");
 const amxxBuild = join(main, `apps/server/build/amxx-${process.platform}-${process.arch}`);
+const music = join(built, "music");
 const lock = join(main, ".cache/heavy.lock");
 
-for (const needed of [join(built, `${MAP}.bsp`), join(built, PLUGIN), engine, gameData, amxxBuild])
+for (const needed of [join(built, `${MAP}.bsp`), join(built, PLUGIN), music, engine, gameData, amxxBuild])
   if (!existsSync(needed)) throw new Error(`${needed} is missing`);
 
 /** A copy that takes no room where the disk can share the files' blocks. */
@@ -44,8 +49,11 @@ function precached(server: string): string {
   const files = [...source.matchAll(/"((?:models|sprites)\/[^"]+\.(?:mdl|spr)|[a-z]+\/\w+\.wav)"/g)].map(
     ([, file = ""]) => (file.endsWith(".wav") ? `sound/${file}` : file),
   );
+  const themes = Object.values(TD_MUSIC).flatMap(({ walk, boss }) => [walk.file, boss.file]);
   const signs = readFileSync(join(server, "cstrike/addons/amxmodx/configs/nostalgia_advert.ini"), "utf8");
-  return [...new Set([...files, ...[...signs.matchAll(/^sprite (\S+)/gm)].map(([, file = ""]) => file)])].join(",");
+  return [
+    ...new Set([...files, ...themes, ...[...signs.matchAll(/^sprite (\S+)/gm)].map(([, file = ""]) => file)]),
+  ].join(",");
 }
 
 function prepare(server: string, game: string) {
@@ -67,9 +75,16 @@ function prepare(server: string, game: string) {
     amxxBuild,
   );
   launch.args[launch.args.indexOf("+map") + 1] = MAP;
+  const tablet = tabletModel(readFileSync(join(gameData, "cstrike/models/v_c4.mdl")));
   for (const root of [server, game]) {
     mkdirSync(join(root, "cstrike/maps"), { recursive: true });
     cpSync(join(built, `${MAP}.bsp`), join(root, `cstrike/maps/${MAP}.bsp`));
+    mkdirSync(dirname(join(root, "cstrike", TABLET)), { recursive: true });
+    writeFileSync(join(root, "cstrike", TABLET), tablet);
+    cpSync(music, join(root, "cstrike/sound/nostalgia"), {
+      recursive: true,
+      filter: (file) => file === music || file.endsWith(".mp3"),
+    });
   }
   const amxx = join(server, "cstrike/addons/amxmodx");
   mkdirSync(join(amxx, "modules"), { recursive: true });

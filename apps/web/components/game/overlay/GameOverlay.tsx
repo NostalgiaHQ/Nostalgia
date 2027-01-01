@@ -41,6 +41,7 @@ import { RacePicker } from "./RacePicker";
 import { RadioCard } from "./RadioCard";
 import type { TvSetup } from "./RadarTv";
 import type { RadarStyle } from "@/lib/game/setup/radarStyle";
+import type { MusicChoice } from "@/lib/game/td/music";
 import { Scoreboard } from "./Scoreboard";
 import { useAdminBar } from "./useAdminBar";
 import { useChatBox } from "./useChatBox";
@@ -48,6 +49,9 @@ import { useHudSize } from "./useHudSize";
 import { useRadarScale } from "./useRadarScale";
 import { useMe } from "./useMe";
 import { useShowing } from "./useShowing";
+import { TdBuilder } from "../td/TdBuilder";
+import { useTdBuild } from "../td/useTdBuild";
+import { useTdMusic } from "../td/useTdMusic";
 import { War3ShopAlone } from "./War3Shop";
 import { ZombieShop } from "./ZombieShop";
 import css from "./Overlay.module.scss";
@@ -70,6 +74,8 @@ type Props = {
   roulette: boolean;
   /** The radar's size and shape (the play setup's, or as the Esc menu changes them). */
   radarStyle: RadarStyle;
+  /** Tower Defence's music, as the Esc menu sets it. */
+  music: MusicChoice;
   /** Whose pictures the chat's emoticons show as; null for a player who has them off (the play setup's). */
   emotes: EmoteMode | null;
   /** Shift+F or F8 turned the counter on or off, for the screen to keep. */
@@ -94,6 +100,7 @@ export function GameOverlay({
   fps,
   roulette,
   radarStyle,
+  music,
   emotes,
   onFps,
   guns,
@@ -219,6 +226,12 @@ export function GameOverlay({
   });
   const { chat, open: openChat, type: typeChat, onKey: onChatKey } = useChatBox(link.command, paused, onResume, emotes);
 
+  // Tower Defence: building with the tablet, whose mouse is ours unless something else of ours is open, and the music.
+  const td = useTdBuild(link, me, paused || bar.open || chat !== null || buy.open || menu !== null);
+  const tdRef = useRef(td);
+  tdRef.current = td;
+  useTdMusic(link, music);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // The game's console never opens: its key reaches the game in no state, and only its press does anything here.
@@ -239,7 +252,8 @@ export function GameOverlay({
       }
       if (onAdminKey(e, code) || onChatKey(e)) return;
       if (e.type === "keypress") return;
-      const result = routeKey(code, e.type === "keydown", context.current, e.shiftKey);
+      const building = tdRef.current;
+      const result = routeKey(code, e.type === "keydown", { ...context.current, td: building.keys() }, e.shiftKey);
       if (!result.take) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -250,6 +264,7 @@ export function GameOverlay({
       const races = raceRef.current;
       if (result.raceFocus && races) setRaceFocus((f) => moveFocus(races, f, result.raceFocus!));
       if (result.closeMenu) store.update(closeMenu);
+      if (result.td) building.step(result.td);
       if (result.commands) run(result.commands);
       if (result.pause) pauseRef.current.onPause();
       if (result.admin) openAdmin();
@@ -415,6 +430,7 @@ export function GameOverlay({
         chatBox={chat ? { ...chat, team, onText: typeChat } : null}
         emotes={emotes}
       />
+      <TdBuilder link={link} build={td} picture={radar} />
       {menu?.kind === "game" && menu.screen === "team" && <TeamPicker store={store} keys={menu.keys} pick={pick} />}
       {menu?.kind === "game" && menu.screen === "skin" && team && (
         <SkinPicker link={link} team={team} preview={preview} onPreview={setPreview} pick={pick} />
