@@ -26,7 +26,7 @@ describe("the dock", () => {
 describe("the modes' pictures", () => {
   it("are there for every mode, each its own", () => {
     const modes = GAME_DOCK.flatMap((game) => game.modes);
-    expect(modes).toHaveLength(24);
+    expect(modes).toHaveLength(25);
     const thumbs = modes.map(modeThumb).filter((src) => src !== null);
     expect(new Set(thumbs).size).toBe(modes.length);
     for (const src of [...thumbs, HOME_PICTURE]) expect(existsSync(art(src)), src).toBe(true);

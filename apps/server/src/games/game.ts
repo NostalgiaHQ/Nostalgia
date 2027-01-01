@@ -14,6 +14,7 @@ export type Picture =
   | 'zombie'
   | 'csdm'
   | 'gungame'
+  | 'td'
   | 'q3ffa'
   | 'q3tdm'
   | 'q3duel'
@@ -50,6 +51,10 @@ export type ModeInfo = {
   text: string
   /** Its picture, or null for one that isn't painted yet: the page then shows the mode's colours alone. */
   picture: Picture | null
+  /** The most players it takes, which a new server of it gets, where that is fewer than its game's servers have. */
+  most?: number
+  /** The sections of its game that mean nothing in it. */
+  without?: readonly Section[]
 }
 
 /** A licence the host accepts before a download starts. The page sends its `id` back with the call. */

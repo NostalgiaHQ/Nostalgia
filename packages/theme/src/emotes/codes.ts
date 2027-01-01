@@ -46,6 +46,7 @@ export const NAMED = {
   war3: ["magic", "potion", "sword", "frost"],
   csdm: ["respawn", "ammo", "knife", "headshot"],
   gungame: ["levelup", "knife", "crown", "steal"],
+  td: ["turret", "crystal", "portal", "coins"],
   q3ffa: ["rocket", "rail", "quad", "gib"],
   q3tdm: ["rocket", "armor", "quad", "cover"],
   q3duel: ["gg", "rail", "mega", "clock"],

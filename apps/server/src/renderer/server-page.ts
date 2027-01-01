@@ -1,7 +1,7 @@
 // What the desktop app and the Docker page share: the parts that show one server, started and kept in step with the
 // store. Each page adds its own windows around them.
 import * as changeMode from './change-mode.ts'
-import { type GameId, gameOf, type Section } from '../shared/games.ts'
+import { type GameId, sectionsOf, type Section } from '../shared/games.ts'
 import type { Snapshot } from '../shared/types.ts'
 import { $$ } from './dom.ts'
 import { LEFT_TOAST_MS, tabStorage, takeLeftNote } from './left-note.ts'
@@ -23,14 +23,19 @@ import * as store from './store.ts'
 let told: string | undefined
 /** The game whose sections the page shows. */
 let shown: GameId | undefined
+/** Those sections: a mode can have fewer than its game. */
+let listed = ''
 /** Shows the sections of a snapshot's game, with its own plugins in theirs. */
 function showGame(snapshot: Snapshot): void {
-  if (snapshot.game === shown) return
-  if ('catalog' in snapshot) plugins.list(snapshot.catalog)
-  shown = snapshot.game
-  // Parts of a section that belong to one game show for its servers only.
-  for (const part of $$('[data-game]')) part.hidden = part.dataset.game !== shown
-  showSections(gameOf(snapshot.settings).sections)
+  const sections = sectionsOf(snapshot.settings)
+  if (snapshot.game !== shown) {
+    if ('catalog' in snapshot) plugins.list(snapshot.catalog)
+    shown = snapshot.game
+    // Parts of a section that belong to one game show for its servers only.
+    for (const part of $$('[data-game]')) part.hidden = part.dataset.game !== shown
+  } else if (sections.join() === listed) return
+  listed = sections.join()
+  showSections(sections)
 }
 
 /** Starts every part with the first snapshot. `strips` are the page's lists of sections (nav.ts). */

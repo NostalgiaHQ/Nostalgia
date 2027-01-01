@@ -195,7 +195,7 @@ Nostalgia's server list is a Cloudflare Worker (`apps/registry`) with a D1 datab
    `NOSTALGIA_LISTED=0`) shares a TCP listener on port 27023 that answers
    `GET /servers/<gamePort>/nostalgia/status?nonce=…` with its name, map, players, game mode and the nonce. Then it sends
    `POST /api/servers` with its game and services ports and WebTransport fingerprints. Workers can't send UDP, so this TCP reply stands in for the game's own query.
-   The mode ids (`GAME_MODES`: `classic`, `zombie`, `war3`, `csdm`, `gungame`) are what released servers send, so
+   The mode ids (`GAME_MODES`: `classic`, `zombie`, `war3`, `csdm`, `gungame`, `td`) are what released servers send, so
    they're never renamed and a new one is appended; a missing or unknown mode is listed as `unknown` rather than
    refused.
 2. The Worker takes the address from `CF-Connecting-IP` (IPv4 only, no private ranges, at most 8 servers per

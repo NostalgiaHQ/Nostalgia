@@ -23,6 +23,8 @@ import { advertisement, pingKicker, welcome } from '../goldsrc/catalog.ts'
 import { moduleFile } from '../goldsrc/libraries.ts'
 import { build } from '../../main/runtime.ts'
 import { climbs, killXp, quickXp, savedXp, startLevels, xpRates } from './war3.ts'
+import { PUDDLES } from '../../../../../packages/protocol/src/towerDefence/puddles.ts'
+import { tdFiles, tdPrecache } from './td.ts'
 import * as zombie from './zombie.ts'
 
 /** GunGame's gun levels (native/plugins/gungame.inc): every level of its ladder but the grenade and the knife. */
@@ -296,6 +298,38 @@ export const catalog: Plugin[] = [
       }
     ]
   },
+  {
+    id: 'nostalgia_td',
+    name: 'Tower Defence',
+    tier: 1,
+    modules: ['engine', 'fun', 'fakemeta', 'hamsandwich'],
+    description:
+      'Everyone together against a hundred waves of creatures: shoot them, and build turrets between waves. Press N.',
+    options: [
+      {
+        id: 'puddles',
+        name: 'Puddles',
+        description: 'A few lie on the way in each match, in other places every time. Nothing can be built in one.',
+        default: 'some',
+        choices: [
+          { id: 'none', name: 'None', description: 'The whole way is free to build on.', cvars: { td_puddles: '0' } },
+          {
+            id: 'some',
+            name: 'Some',
+            description: 'Four puddles a match.',
+            cvars: { td_puddles: String(PUDDLES.usual) }
+          },
+          {
+            id: 'many',
+            name: 'Many',
+            description: 'Eight puddles a match, which leaves fewer ways to lead the creatures around.',
+            cvars: { td_puddles: String(PUDDLES.most) }
+          }
+        ]
+      }
+    ],
+    precache: tdPrecache
+  },
   welcome,
   pingKicker
 ]
@@ -404,11 +438,12 @@ export function validateAmxx(input: unknown = { enabled: false, plugins: [] }): 
   return { enabled, plugins, options: normalizeOptions(catalog, value.options) }
 }
 
-// War3FT's and Zombie Plague's files are checked only when a server selects them, so a bundle built
+// War3FT's, Zombie Plague's and Tower Defence's files are checked only when a server selects them, so a bundle built
 // without them still runs every other plugin.
 export function available(bundle: string | null, plugins: readonly string[] = [], editor = advertEditor()): boolean {
   const war3 = plugins.includes('war3ft')
-  const checked = catalog.filter(p => !packs.has(p.id) && (p.id !== 'war3ft' || war3))
+  const optional = ['war3ft', 'nostalgia_td']
+  const checked = catalog.filter(p => !packs.has(p.id) && (!optional.includes(p.id) || plugins.includes(p.id)))
   return (
     !!bundle &&
     inBundle(bundle, [
@@ -432,6 +467,7 @@ export function available(bundle: string | null, plugins: readonly string[] = []
       'regamedll.txt',
       ...advertFiles,
       ...(editor ? [advertEditorPlugin] : []),
+      ...(plugins.includes('nostalgia_td') ? tdFiles : []),
       ...(war3 ? ['war3FT.txt', 'wc3.css', ...war3Configs.map(file => 'war3ft/' + file)] : []),
       ...announcerFiles(sounds)
     ])

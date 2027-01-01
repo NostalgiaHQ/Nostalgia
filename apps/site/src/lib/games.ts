@@ -12,6 +12,7 @@ export const ART_NAMES = [
   "war3",
   "csdm",
   "gungame",
+  "td",
   "q3ffa",
   "q3tdm",
   "q3duel",
@@ -86,6 +87,14 @@ export const MODE_TILES: readonly ModeTile[] = [
     text: "Climb a ladder of 23 weapons. A knife kill on the last level wins.",
     href: page("gungame"),
     art: "gungame",
+  },
+  {
+    mode: "td",
+    game: "cs16",
+    name: "Tower Defence",
+    text: "Everyone together: build turrets and hold the crystal against a hundred waves.",
+    href: page("tower-defence"),
+    art: "td",
   },
   {
     mode: "q3ffa",

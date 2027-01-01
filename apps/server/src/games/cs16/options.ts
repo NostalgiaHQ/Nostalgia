@@ -107,7 +107,12 @@ export const defaultBots = (): Bots => ({ ...commonBots(), team: 'any', spray: t
 const modeRules: Record<string, { name: string; rules: readonly (keyof Rules)[] }> = {
   zombie_plague: { name: 'Zombie Plague', rules: ['flashlight', 'buyTime', 'warmup'] },
   nostalgia_csdm: { name: 'CSDM', rules: ['warmup'] },
-  nostalgia_gungame: { name: 'GunGame', rules: ['warmup'] }
+  nostalgia_gungame: { name: 'GunGame', rules: ['warmup'] },
+  // One side, no rounds, no bomb, and money and guns as its balance needs them.
+  nostalgia_td: {
+    name: 'Tower Defence',
+    rules: ['friendlyFire', 'bombTimer', 'warmup', 'teamBalance', 'roundTime', 'freezeTime', 'buyTime', 'startMoney']
+  }
 }
 
 /** The name of the chosen game mode that sets this rule itself, if any. */

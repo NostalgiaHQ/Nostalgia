@@ -75,6 +75,7 @@ describe("map pictures", () => {
 describe("the maps each game mode offers", () => {
   const zombie = MODE_MAPS.zombie;
   const gungame = MODE_MAPS.gungame;
+  const td = MODE_MAPS.td;
 
   /** The maps only `list`'s mode offers: those not in the pack's maps for every mode. */
   const only = (list: readonly string[]) => list.filter((map) => !(PACK_MAPS as readonly string[]).includes(map));
@@ -82,8 +83,8 @@ describe("the maps each game mode offers", () => {
   it("lists every map once, stock or pack", () => {
     const all = [...STOCK_MAPS, ...ALL_PACK_MAPS];
     expect(new Set(all).size).toBe(all.length);
-    expect(ALL_PACK_MAPS).toEqual([...PACK_MAPS, ...only(zombie), ...only(gungame)]);
-    for (const list of [STOCK_MAPS, PACK_MAPS, zombie, gungame]) expect(new Set(list).size).toBe(list.length);
+    expect(ALL_PACK_MAPS).toEqual([...PACK_MAPS, ...only(zombie), ...only(gungame), ...td]);
+    for (const list of [STOCK_MAPS, PACK_MAPS, zombie, gungame, td]) expect(new Set(list).size).toBe(list.length);
   });
 
   it("keeps the maps made for one mode under that mode, by their names", () => {
@@ -91,19 +92,24 @@ describe("the maps each game mode offers", () => {
     expect(only(gungame).length).toBeGreaterThan(0);
     for (const map of only(zombie)) expect(map).toMatch(/^zm_/);
     for (const map of only(gungame)) expect(map).toMatch(/^gg_/);
-    for (const map of [...STOCK_MAPS, ...PACK_MAPS]) expect(map).not.toMatch(/^(zm|gg)_/);
+    for (const map of td) expect(map).toMatch(/^td_/);
+    for (const map of [...STOCK_MAPS, ...PACK_MAPS]) expect(map).not.toMatch(/^(zm|gg|td)_/);
   });
 
   it("names only real game modes", () => {
     for (const mode of Object.keys(MODE_MAPS)) expect(GAME_MODES).toContain(mode);
   });
 
-  it("offers a server without Zombie Plague or GunGame no zm_ or gg_ map", () => {
+  it("offers a server of another mode no zm_, gg_ or td_ map", () => {
     for (const mode of ["classic", "csdm", "war3", "unknown"]) {
       const maps = mapsForMode(mode);
       expect(maps).toEqual([...STOCK_MAPS, ...PACK_MAPS]);
-      expect(maps.filter((map) => /^(zm|gg)_/.test(map))).toEqual([]);
+      expect(maps.filter((map) => /^(zm|gg|td)_/.test(map))).toEqual([]);
     }
+  });
+
+  it("offers a Tower Defence server its own maps alone, as no other has a way for creatures", () => {
+    expect(mapsForMode("td")).toEqual(td);
   });
 
   it("offers the new community maps on every server", () => {

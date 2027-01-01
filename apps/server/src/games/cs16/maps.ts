@@ -1,5 +1,5 @@
-// The maps a Counter-Strike 1.6 server offers in each game mode: the stock maps and Nostalgia's map pack, where Zombie Plague's zm_ maps and
-// GunGame's gg_ maps show only on servers running that mode, and first there. The lists are the site's
+// The maps a Counter-Strike 1.6 server offers in each game mode: the stock maps and Nostalgia's map pack, where Zombie Plague's zm_ maps,
+// GunGame's gg_ maps and Tower Defence's td_ maps show only on servers running that mode, and first there. The lists are the site's
 // (packages/protocol/src/maps.ts), which also has each map's picture. Shared by the main process, which checks
 // settings and launches the server, and the renderer, which lists the maps.
 import { ALL_PACK_MAPS, MODE_MAPS, mapsForMode } from '../../../../../packages/protocol/src/maps.ts'
@@ -46,10 +46,12 @@ export function mapsFor(mode: GameMode, extra: readonly string[] = []): string[]
   const maps = mapsForMode(mode, STOCK_MAPS)
   // Releases newer than the app use the pack's usual mode prefixes.
   maps.splice(modeMaps(mode).length, 0, ...extra.filter(map => exclusiveMode(map) === mode))
-  return maps.concat(extra.filter(map => !exclusiveMode(map)))
+  // Tower Defence plays on nothing but its own.
+  return mode === 'td' ? maps : maps.concat(extra.filter(map => !exclusiveMode(map)))
 }
 
-const exclusiveMode = (map: string) => (/^zm_/i.test(map) ? 'zombie' : /^gg_/i.test(map) ? 'gungame' : undefined)
+const PREFIXES: Readonly<Record<string, GameMode>> = { zm_: 'zombie', gg_: 'gungame', td_: 'td' }
+const exclusiveMode = (map: string): GameMode | undefined => PREFIXES[map.slice(0, 3).toLowerCase()]
 
 /** A possible pack map name. The admin plugin stores names in 32 bytes including the terminator. */
 export const inPack = (map: string): boolean =>

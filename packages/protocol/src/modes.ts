@@ -1,8 +1,8 @@
 // Every game's modes, by the ids a server's status reply names them with. Servers since 0.1.0 send these, so an id is never
 // renamed or reused; a new mode is added at the end. Plain lists, for those who can't bring a schema along.
 
-/** Counter-Strike's: classic, Zombie Plague, Warcraft 3 Frozen Throne, deathmatch and GunGame. */
-export const GAME_MODES = ["classic", "zombie", "war3", "csdm", "gungame"] as const;
+/** Counter-Strike's: classic, Zombie Plague, Warcraft 3 Frozen Throne, deathmatch, GunGame and Tower Defence. */
+export const GAME_MODES = ["classic", "zombie", "war3", "csdm", "gungame", "td"] as const;
 /** Quake III Arena's: free for all, team deathmatch, tournament and flags. */
 export const QUAKE3_MODES = ["q3ffa", "q3tdm", "q3duel", "q3ctf"] as const;
 /** Half-Life's: deathmatch, deathmatch in teams, Instagib, Last Man Standing and Capture the Flag. */

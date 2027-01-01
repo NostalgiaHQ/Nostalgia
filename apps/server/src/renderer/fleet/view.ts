@@ -1,6 +1,6 @@
 // A host's servers and what they share: what each part says and allows. Kept free of
 // the DOM so the rules are unit tested (tests/list-view.test.ts).
-import { gameOfMode } from '../../shared/games.ts'
+import { gameOfMode, modeInfo } from '../../shared/games.ts'
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import { FIRST_PORT, nextPort, portProblem, type PortUser, PUBLISHED_PORTS, publishLines } from '../../shared/ports.ts'
 import type { Fleet, FleetServer, ServerDraft } from '../../shared/types.ts'
@@ -95,8 +95,8 @@ export function freeName(name: string, servers: readonly Pick<FleetServer, 'name
 export const modeName = (mode: GameMode, servers: readonly Pick<FleetServer, 'name'>[]): string =>
   freeName(`Nostalgia ${MODE_NAMES[mode]}`, servers)
 
-/** The players a new server of `mode` gets unless the host chooses: its game's usual number. */
-export const modeSlots = (mode: GameMode): number => gameOfMode(mode).slots
+/** The players a new server of `mode` gets unless the host chooses: its game's usual number, or the most the mode takes. */
+export const modeSlots = (mode: GameMode): number => modeInfo(mode).most ?? gameOfMode(mode).slots
 
 /** The add window's first choices: a Classic server, or a copy of `from`, on the next free port. */
 export function newDraft(fleet: Pick<Fleet, 'servers' | 'webPort' | 'servicePort'>, from?: FleetServer): ServerDraft {

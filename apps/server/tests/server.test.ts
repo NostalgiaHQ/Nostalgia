@@ -319,6 +319,13 @@ test('rotation sends one schedule, cancels it on edits and uses timed warnings f
     assert.match(sent.at(-1)!, /^nostalgia_rotation de_inferno [0-9]+ 1$/)
     server.configure({ ...settings, rotate: false })
   }
+  // A Tower Defence match is played to its end: its own plugin changes the map then.
+  run.notes.readyPlugins.add('nostalgia_td')
+  server.configure({ ...settings, amxx: defaults('td').amxx })
+  await server.poll(run, port)
+  assert.match(sent.at(-1)!, /^td_next de_inferno [0-9]+$/)
+  server.configure({ ...settings, amxx: defaults('td').amxx, rotate: false })
+  assert.equal(sent.at(-1), 'td_next')
   assert.ok(!sent.some(command => command.startsWith('changelevel ')))
 
   // The host may not hear the ready line until after the first poll. Never rotate
@@ -393,6 +400,7 @@ const defaultOptions = {
   war3ft: { xp: 'quick', rate: 'normal', start: '0' },
   nostalgia_csdm: { mode: 'ffa' },
   nostalgia_gungame: { mode: 'ffa', kills: '2' },
+  nostalgia_td: { puddles: 'some' },
   ping_kicker: { limit: '200' },
   nostalgia_advert: { picture: '' }
 }
@@ -1063,7 +1071,8 @@ test('plugin choices set only variables their plugins create', () => {
   )
   assert.ok(cvars.length > 0)
   for (const [name, value] of cvars) {
-    assert.match(name, /^(nostalgia_|mp_|wc3_)\w+$/)
+    assert.match(name, /^(nostalgia_|mp_|wc3_|td_)\w+$/)
+    if (name.startsWith('td_')) assert.match(sources, new RegExp(`register_cvar\\("${name}"`))
     if (!name.startsWith('nostalgia_')) continue
     const created = new RegExp(`create_cvar\\("${name}",[^\\n]*, true, ([\\d.]+), true, ([\\d.]+)\\)`).exec(sources)
     assert.ok(created, `${name} is created by a plugin`)

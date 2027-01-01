@@ -106,6 +106,8 @@ new Float:g_Share[MAX_CREATURES][MAXPLAYERS + 1]
 // The wave.
 // Which of its looks the crystal has: -1 before the first.
 new g_CrystalLook = -1, g_GlassModel
+// The server's rotation: the map to go on with, and since when (td_next). A match is played to its end first.
+new g_NextMap[32], g_NextDue
 new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Coming, Float:g_NextCreature, g_Crowd
 
 new Float:g_Experience[MAXPLAYERS + 1], g_Level[MAXPLAYERS + 1], bool:g_Ready[MAXPLAYERS + 1]
@@ -190,6 +192,7 @@ public plugin_init()
 	register_event("ResetHUD", "reset_hud", "b")
 	g_TextMessage = get_user_msgid("StatusText")
 	register_menucmd(register_menuid("TowerDefence"), 1023, "menu_chosen")
+	register_srvcmd("td_next", "server_next")
 	// A server's own: for tests, and for an admin who wants to see a later wave.
 	register_srvcmd("td_wave", "server_wave")
 	register_srvcmd("td_place", "server_place")
@@ -548,7 +551,10 @@ public tick(thinker)
 	g_LastTick++
 	if (g_PuddlesDue) puddles_fall()
 	switch (g_Phase) {
-		case PHASE_WAITING: if (players_in()) start_build()
+		case PHASE_WAITING: {
+			if (rotation_due()) next_map()
+			else if (players_in()) start_build()
+		}
 		case PHASE_BUILD: if (now >= g_PhaseEnds || all_ready()) start_fight()
 		case PHASE_FIGHT: {
 			if (g_Coming && now >= g_NextCreature) pack_comes(now)
@@ -570,7 +576,10 @@ public tick(thinker)
 			if (!(g_LastTick % 4)) firework()
 			if (now >= g_PhaseEnds) next_map()
 		}
-		case PHASE_LOST: if (now >= g_PhaseEnds) new_match()
+		case PHASE_LOST: if (now >= g_PhaseEnds) {
+			if (rotation_due()) next_map()
+			else new_match()
+		}
 	}
 	for (new id = 1; id <= MaxClients; id++) if (g_Tool[id]) tool_moves(id)
 	if (!(g_LastTick % 5)) {
@@ -583,12 +592,36 @@ public tick(thinker)
 	tell_pages()
 }
 
+// An admin's new game (nostalgia_admin.sma): the match starts over at its first wave.
+public nostalgia_new_game() if (g_Made) new_match()
+
 next_map()
 {
 	new map[32]
-	get_mapname(map, charsmax(map))
+	if (g_NextMap[0]) copy(map, charsmax(map), g_NextMap)
+	else get_mapname(map, charsmax(map))
+	g_NextMap[0] = 0
 	g_Phase = PHASE_WAITING
 	server_cmd("changelevel %s", map)
+}
+
+bool:rotation_due() return g_NextMap[0] && get_systime() >= g_NextDue
+
+// td_next <map> <time>: the server's rotation goes on to that map after the match that runs at that time, or after one that
+// is won before it. Without them there is no next map.
+public server_next()
+{
+	g_NextMap[0] = 0
+	if (read_argc() != 3) return
+	new map[32], due[16]
+	read_argv(1, map, charsmax(map))
+	read_argv(2, due, charsmax(due))
+	if (!is_map_valid(map)) {
+		server_print("[TD] no map %s", map)
+		return
+	}
+	copy(g_NextMap, charsmax(g_NextMap), map)
+	g_NextDue = str_to_num(due)
 }
 
 // Creatures.

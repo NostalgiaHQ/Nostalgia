@@ -139,6 +139,8 @@ test('Zombie Plague is named as the setter of the rules it forces', () => {
   assert.equal(setByMode(['zombie_plague'], 'flashlight'), 'Zombie Plague')
   assert.equal(setByMode(['zombie_plague'], 'friendlyFire'), undefined)
   assert.equal(setByMode(['war3ft'], 'buyTime'), undefined)
+  assert.equal(setByMode(['nostalgia_td'], 'startMoney'), 'Tower Defence')
+  assert.equal(setByMode(['nostalgia_td'], 'allTalk'), undefined)
 })
 
 test('server.cfg holds the rules, so each new map keeps them', t => {
