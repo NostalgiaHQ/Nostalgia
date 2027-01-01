@@ -32,6 +32,9 @@
 // Soldiers' shots: how often, and the height they leave from.
 #define SHOOT_EVERY 0.5
 #define SHOOT_HIGH 46.0
+// How far from the exit, in path steps, those who fly come down, and how fast they rise and sink.
+#define LANDS_FROM 40
+#define CLIMB 90.0
 // A player who pushes against something this long without moving is told how to get out, and can ask for it this often.
 #define HELD_SECONDS 3.0
 #define UNSTUCK_EVERY 10.0
@@ -45,36 +48,15 @@ new const TABLET_MODEL[] = "models/nostalgia/v_tablet.mdl"
 
 enum { PHASE_WAITING, PHASE_BUILD, PHASE_FIGHT, PHASE_WON, PHASE_LOST }
 
-// Which way each model looks when it isn't turned. The chicken was made looking to its left.
-new const Float:CREATURE_FACES[CREATURES] = { 90.0, 0.0, ... }
-new const CREATURE_MODEL[CREATURES][] = {
-	"models/chick.mdl", "models/headcrab.mdl", "models/houndeye.mdl", "models/zombie.mdl", "models/bullsquid.mdl", "models/garg.mdl",
-	"models/player/leet/leet.mdl", "models/hgrunt.mdl", "models/islave.mdl", "models/hassassin.mdl", "models/agrunt.mdl",
-	"models/gman.mdl"
-}
-// Terrorists are each of these in turn, so that those side by side differ.
-new const TERRORIST_MODEL[][] = {
-	"models/player/leet/leet.mdl", "models/player/terror/terror.mdl", "models/player/arctic/arctic.mdl", "models/player/guerilla/guerilla.mdl"
-}
-// Each one's walk, and how fast it moves its legs when it walks at its own speed.
-new const CREATURE_WALK[CREATURES] = { 0, 4, 3, 10, 0, 4, 4, 1, 6, 3, 3, 6 }
-new const Float:CREATURE_STRIDE[CREATURES] = { 3.0, 1.0, 0.8, 1.5, 1.0, 1.0, 0.78, 0.5, 0.7, 0.46, 0.42, 1.43 }
-new const Float:CREATURE_TALL[CREATURES] = { 24.0, 26.0, 40.0, 72.0, 56.0, 150.0, 72.0, 72.0, 72.0, 72.0, 84.0, 72.0 }
-new const Float:CREATURE_WIDE[CREATURES] = { 14.0, 14.0, 18.0, 16.0, 36.0, 44.0, 16.0, 16.0, 16.0, 16.0, 32.0, 16.0 }
-// Counter-Strike's players have their middle where the others have their feet.
-new const Float:CREATURE_RAISED[CREATURES] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 36.0, 0.0, ... }
-new const DIE_SOUND[CREATURES][] = {
-	"common/bodysplat.wav", "headcrab/hc_die1.wav", "houndeye/he_die1.wav", "zombie/zo_pain2.wav", "bullchicken/bc_die1.wav", "garg/gar_die1.wav",
-	"player/die1.wav", "hgrunt/gr_die1.wav", "aslave/slv_die1.wav", "common/bodysplat.wav", "agrunt/ag_die1.wav",
-	"gman/gman_mumble1.wav"
-}
-// Terrorists run as if they held a rifle, so they do.
-new const RIFLE_MODEL[] = "models/p_ak47.mdl"
+// How creatures look is in td_rules.inc's LOOK_ lists, written out for every kind. A list here may only end in "..." when all
+// of it is one value: with two before it, Pawn counts on by their difference.
 new const GUNSHOT_SOUND[] = "hgrunt/gr_mgun1.wav"
 new const BUILT_SOUND[] = "turret/tu_deploy.wav"
 new const ZAP_SOUND[] = "debris/zap4.wav"
 new const TURRET_MODEL[][] = { "models/sentry.mdl", "models/miniturret.mdl", "models/sentry.mdl" }
 new const TURRET_SOUND[][] = { "turret/tu_fire1.wav", "weapons/explode3.wav", "debris/beamstart2.wav" }
+// How loud a shot is. Dozens of turrets shoot at once, so each one is quiet, and heard only from near by.
+new const Float:TURRET_LOUD[] = { 0.12, 0.17, 0.13 }
 new const BASE_NAME[][] = { "td_base1", "td_base2", "td_rampart" }
 new const Float:BASE_TALL[] = { 32.0, 56.0, 96.0 }
 
@@ -117,19 +99,18 @@ new g_GhostAt[MAXPLAYERS + 1] = { -1, ... }, g_GhostOf[2048]
 new Float:g_HeldSince[MAXPLAYERS + 1], Float:g_HeldAt[MAXPLAYERS + 1][3], Float:g_FreedAt[MAXPLAYERS + 1], g_StuckFor[MAXPLAYERS + 1]
 // Nostalgia's page shows the match itself: what it was last told, and who has to hear of the turrets again.
 new bool:g_Tell[MAXPLAYERS + 1], g_TextMessage, g_Told[32], g_ToldMe[MAXPLAYERS + 1][16]
-// The music for players of the game itself, by its name in the page's list, or "off". The page plays its own.
+// Whether players of the game itself hear the music. The page plays its own.
 new g_MusicCvar
 new g_BeamSprite, g_BoomSprite, g_FireworkSprite, g_SmokeSprite
 
 public plugin_precache()
 {
 	register_forward(FM_KeyValue, "key_value", 1)
+	for (new i = 0; i < sizeof LOOK_MODEL; i++) precache_model(LOOK_MODEL[i])
 	for (new i = 0; i < CREATURES; i++) {
-		precache_model(CREATURE_MODEL[i])
-		precache_sound(DIE_SOUND[i])
+		precache_sound(LOOK_DIES[i])
+		if (LOOK_RIFLE[i][0]) precache_model(LOOK_RIFLE[i])
 	}
-	for (new i = 0; i < sizeof TERRORIST_MODEL; i++) precache_model(TERRORIST_MODEL[i])
-	precache_model(RIFLE_MODEL)
 	precache_sound(GUNSHOT_SOUND)
 	precache_sound(ZAP_SOUND)
 	for (new i = 0; i < TURRETS; i++) {
@@ -138,7 +119,7 @@ public plugin_precache()
 	}
 	g_HasTablet = bool:file_exists(TABLET_MODEL)
 	if (g_HasTablet) precache_model(TABLET_MODEL)
-	g_MusicCvar = register_cvar("td_music", "march")
+	g_MusicCvar = register_cvar("td_music", "1")
 	precache_sound(BUILT_SOUND)
 	precache_sound("ambience/siren.wav")
 	precache_sound("ambience/goal_1.wav")
@@ -411,13 +392,13 @@ start_fight()
 // Players of the game itself hear a siren and the wave's music. Nostalgia's page plays the same music itself.
 music_starts()
 {
-	new theme[16], bool:boss, turn = wave_turn()
+	new bool:boss, turn = wave_turn()
 	for (new i = 0; i < WAVE_COUNT[turn]; i++) if (CREATURE_LIVES[WAVE_KIND[turn][i]] >= BOSS_LIVES) boss = true
-	get_pcvar_string(g_MusicCvar, theme, charsmax(theme))
+	new bool:plays = get_pcvar_num(g_MusicCvar) != 0
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_connected(id) || is_user_bot(id) || nostalgia_web_hud(id)) continue
 		client_cmd(id, "spk ambience/siren")
-		if (theme[0] && !equal(theme, "off")) client_cmd(id, "mp3 loop sound/nostalgia/td_%s_%s.mp3", theme, boss ? "boss" : "walk")
+		if (plays) client_cmd(id, "mp3 loop sound/nostalgia/td_%s.mp3", boss ? "boss" : "walk")
 	}
 	set_task(2.0, "hush")
 }
@@ -563,24 +544,23 @@ bool:creature_comes(kind, powers, Float:now)
 	arrayset(_:g_Share[slot], _:0.0, sizeof g_Share[])
 
 	entity_set_string(entity, EV_SZ_classname, "td_creature")
-	if (kind == CREATURE_TERRORIST) entity_set_model(entity, TERRORIST_MODEL[g_Coming % sizeof TERRORIST_MODEL])
-	else entity_set_model(entity, CREATURE_MODEL[kind])
-	// Any of a grunt's four heads.
-	if (kind == CREATURE_GRUNT) entity_set_int(entity, EV_INT_body, random(4))
-	new Float:low[3], Float:high[3], Float:wide = CREATURE_WIDE[kind]
-	xs_vec_set(low, -wide, -wide, -CREATURE_RAISED[kind])
-	xs_vec_set(high, wide, wide, CREATURE_TALL[kind] - CREATURE_RAISED[kind])
+	entity_set_model(entity, LOOK_MODEL[LOOK_MODEL_FROM[kind] + g_Coming % LOOK_MODELS[kind]])
+	entity_set_int(entity, EV_INT_body, LOOK_HEADS[kind] ? random(LOOK_HEADS[kind]) : LOOK_BODY[kind])
+	if (LOOK_SKINS[kind]) entity_set_int(entity, EV_INT_skin, random(LOOK_SKINS[kind]))
+	new Float:low[3], Float:high[3], Float:wide = LOOK_WIDE[kind]
+	xs_vec_set(low, -wide, -wide, -LOOK_RAISED[kind])
+	xs_vec_set(high, wide, wide, LOOK_TALL[kind] - LOOK_RAISED[kind])
 	entity_set_size(entity, low, high)
 	entity_set_int(entity, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(entity, EV_INT_movetype, MOVETYPE_NOCLIP)
 	entity_set_int(entity, EV_INT_flags, entity_get_int(entity, EV_INT_flags) | FL_MONSTER)
 	entity_set_float(entity, EV_FL_takedamage, 1.0)
 	entity_set_float(entity, EV_FL_health, 100000.0)
-	entity_set_int(entity, EV_INT_sequence, CREATURE_WALK[kind])
+	entity_set_int(entity, EV_INT_sequence, LOOK_WALK[kind])
 	// Heads and waists straight: at 0 they are turned as far as they go.
 	for (new i = EV_BYTE_controller1; i <= EV_BYTE_controller4; i++) entity_set_byte(entity, i, 127)
 	entity_set_float(entity, EV_FL_animtime, now)
-	entity_set_float(entity, EV_FL_framerate, CREATURE_STRIDE[kind] * g_CreatureSpeed[slot] / CREATURE_SPEED[kind])
+	entity_set_float(entity, EV_FL_framerate, LOOK_STRIDE[kind] * g_CreatureSpeed[slot] / CREATURE_SPEED[kind])
 	// Powers show: armour shines, a leaper glows green, and a faint one is hard to see.
 	if (powers & POWER_SHINE) set_rendering(entity, kRenderFxGlowShell, 255, 190, 40, kRenderNormal, 20)
 	else if (powers & POWER_LEAP) set_rendering(entity, kRenderFxGlowShell, 60, 255, 90, kRenderNormal, 12)
@@ -590,21 +570,21 @@ bool:creature_comes(kind, powers, Float:now)
 		if (!(powers & ~POWER_FAINT)) entity_set_int(entity, EV_INT_renderfx, kRenderFxNone)
 	}
 	creature_spot(slot, at, origin)
+	// Those who fly come out of the portal like everyone, and rise from there.
+	if (CREATURE_FLIES[kind]) origin[2] = 1.0 + LOOK_RAISED[kind]
 	entity_set_origin(entity, origin)
-	if (kind == CREATURE_TERRORIST) {
-		g_CreatureRifle[slot] = rifle(entity)
-		trail(entity, powers)
-	}
+	if (LOOK_RIFLE[kind][0]) g_CreatureRifle[slot] = rifle(entity, LOOK_RIFLE[kind])
+	if (LOOK_TRAILS[kind]) trail(entity, powers, LOOK_TRAIL[kind][0], LOOK_TRAIL[kind][1], LOOK_TRAIL[kind][2])
 	return true
 }
 
 // A rifle in the hands of a player's model, as hard to see as whoever holds it.
-rifle(holder)
+rifle(holder, const model[])
 {
 	new entity = create_entity("info_target")
 	if (!entity) return 0
 	entity_set_string(entity, EV_SZ_classname, "td_rifle")
-	entity_set_model(entity, RIFLE_MODEL)
+	entity_set_model(entity, model)
 	entity_set_int(entity, EV_INT_solid, SOLID_NOT)
 	entity_set_int(entity, EV_INT_movetype, MOVETYPE_FOLLOW)
 	entity_set_edict(entity, EV_ENT_aiment, holder)
@@ -613,8 +593,8 @@ rifle(holder)
 	return entity
 }
 
-// Terrorists run with a streak of light behind them: red, or the colour of their power.
-trail(entity, powers)
+// Runners have a streak of light behind them: their own side's, or the colour of their power.
+trail(entity, powers, red, green, blue)
 {
 	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
 	write_byte(TE_BEAMFOLLOW)
@@ -622,28 +602,33 @@ trail(entity, powers)
 	write_short(g_SmokeSprite)
 	write_byte(6)
 	write_byte(7)
-	write_byte(powers & POWER_LEAP ? 60 : 255)
-	write_byte(powers & POWER_LEAP ? 255 : powers & POWER_SHINE ? 190 : 50)
-	write_byte(powers & POWER_LEAP ? 90 : 40)
+	write_byte(powers & POWER_LEAP ? 60 : powers & POWER_SHINE ? 255 : red)
+	write_byte(powers & POWER_LEAP ? 255 : powers & POWER_SHINE ? 190 : green)
+	write_byte(powers & POWER_LEAP ? 90 : powers & POWER_SHINE ? 40 : blue)
 	write_byte(powers & POWER_FAINT ? 60 : 160)
 	message_end()
 }
 
 // Which of td_paths.inc's walkers a creature is.
-walker_by(i) return walker_of(CREATURE_SIZE[g_CreatureKind[i]], g_CreaturePowers[i] & POWER_LEAP)
+walker_by(i) return CREATURE_FLIES[g_CreatureKind[i]] ? WALKER_FLIES : walker_of(CREATURE_SIZE[g_CreatureKind[i]], g_CreaturePowers[i] & POWER_LEAP)
 
-// Where a creature stands on a square: a big one between it and those east and south of it, a leaper on top of what it leaps.
+// Where a creature stands on a square: a big one between it and those east and south of it, a leaper on top of what it leaps,
+// one that flies over all of it until it comes down to the crystal.
 creature_spot(i, at, Float:origin[3])
 {
 	new Float:shift = float(CREATURE_SIZE[g_CreatureKind[i]] - 1) * g_Square / 2.0
 	origin[0] = square_x(at) + shift
 	origin[1] = square_y(at) - shift
-	origin[2] = 1.0 + CREATURE_RAISED[g_CreatureKind[i]]
+	origin[2] = 1.0 + LOOK_RAISED[g_CreatureKind[i]]
+	if (CREATURE_FLIES[g_CreatureKind[i]]) {
+		if (g_Field[WALKER_FLIES][at] > LANDS_FROM) origin[2] += LOOK_HOVER[g_CreatureKind[i]]
+		return
+	}
 	if (!(g_CreaturePowers[i] & POWER_LEAP)) return
 	new size = CREATURE_SIZE[g_CreatureKind[i]]
 	for (new r = 0; r < size; r++)
 		for (new c = 0; c < size; c++)
-			if (g_Standing[at + c + r * g_Cols] == STANDS_LOW) origin[2] = 88.0 + CREATURE_RAISED[g_CreatureKind[i]]
+			if (g_Standing[at + c + r * g_Cols] == STANDS_LOW) origin[2] = 88.0 + LOOK_RAISED[g_CreatureKind[i]]
 }
 
 creature_moves(i, Float:now)
@@ -699,12 +684,12 @@ creature_moves(i, Float:now)
 	new Float:angles[3]
 	vector_to_angle(velocity, angles)
 	angles[0] = 0.0
-	angles[1] -= CREATURE_FACES[kind]
+	angles[1] -= LOOK_FACES[kind]
 	entity_set_vector(entity, EV_VEC_angles, angles)
 	xs_vec_mul_scalar(velocity, speed / far, velocity)
 	// The chicken has no walk: it hops along.
 	if (kind == CREATURE_CHICKEN && !(powers & POWER_LEAP && spot[2] > 1.0)) rise = (g_LastTick + i) % 4 < 2 ? 12.0 - origin[2] : 1.0 - origin[2]
-	velocity[2] = floatclamp(rise * 6.0, -400.0, 400.0)
+	velocity[2] = CREATURE_FLIES[kind] ? floatclamp(rise * 3.0, -CLIMB, CLIMB) : floatclamp(rise * 6.0, -400.0, 400.0)
 	entity_set_vector(entity, EV_VEC_velocity, velocity)
 }
 
@@ -716,6 +701,7 @@ Float:get_distance_2d(const Float:a[3], const Float:b[3])
 // The turret a creature has to break: one where it steps next, unless it can leap it.
 turret_in_way(i)
 {
+	if (CREATURE_FLIES[g_CreatureKind[i]]) return -1
 	new size = CREATURE_SIZE[g_CreatureKind[i]]
 	for (new r = 0; r < size; r++)
 		for (new c = 0; c < size; c++) {
@@ -742,7 +728,12 @@ bool:someone_ahead(i, const Float:origin[3], const Float:spot[3])
 	return false
 }
 
-Float:room_for(i, j) return CREATURE_WIDE[g_CreatureKind[i]] + CREATURE_WIDE[g_CreatureKind[j]] + 4.0
+// How far apart two creatures keep. Those who fly and those who walk don't meet.
+Float:room_for(i, j)
+{
+	new one = g_CreatureKind[i], other = g_CreatureKind[j]
+	return CREATURE_FLIES[one] == CREATURE_FLIES[other] ? LOOK_WIDE[one] + LOOK_WIDE[other] + 4.0 : 0.0
+}
 
 // Who stands too near a place for a creature to be there too, or -1.
 crowded(i, const Float:spot[3])
@@ -781,7 +772,7 @@ creature_bites_players(i, entity, const Float:origin[3], Float:now)
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_alive(id)) continue
 		entity_get_vector(id, EV_VEC_origin, other)
-		if (floatabs(other[2] - 36.0 - origin[2] + CREATURE_RAISED[g_CreatureKind[i]]) > 60.0 || get_distance_2d(origin, other) > BITE_RANGE + CREATURE_WIDE[g_CreatureKind[i]]) continue
+		if (floatabs(other[2] - 36.0 - origin[2] + LOOK_RAISED[g_CreatureKind[i]]) > 60.0 || get_distance_2d(origin, other) > BITE_RANGE + LOOK_WIDE[g_CreatureKind[i]]) continue
 		g_CreatureBiteAt[i] = now + BITE_EVERY
 		ExecuteHamB(Ham_TakeDamage, id, entity, entity, CREATURE_BITE[g_CreatureKind[i]] * BITE_PLAYER * BITE_EVERY * 2.0, DMG_SLASH)
 	}
@@ -815,7 +806,8 @@ creature_shoots(i, entity, const Float:origin[3], Float:now)
 		xs_vec_copy(spot, aim)
 	}
 	if (turret < 0 && !player) return
-	if (kind == CREATURE_VORTIGAUNT) {
+	new bool:zaps = kind == CREATURE_VORTIGAUNT || kind == CREATURE_CONTROLLER
+	if (zaps) {
 		beam(from, aim, 2, 20, 90, 255, 90)
 		emit_sound(entity, CHAN_WEAPON, ZAP_SOUND, 0.5, ATTN_NORM, 0, PITCH_NORM)
 	}
@@ -824,7 +816,7 @@ creature_shoots(i, entity, const Float:origin[3], Float:now)
 		emit_sound(entity, CHAN_WEAPON, GUNSHOT_SOUND, 0.5, ATTN_NORM, 0, PITCH_NORM)
 	}
 	if (player) {
-		ExecuteHamB(Ham_TakeDamage, player, entity, entity, CREATURE_SHOT[kind] * SHOOT_EVERY, kind == CREATURE_VORTIGAUNT ? DMG_SHOCK : DMG_BULLET)
+		ExecuteHamB(Ham_TakeDamage, player, entity, entity, CREATURE_SHOT[kind] * SHOOT_EVERY, zaps ? DMG_SHOCK : DMG_BULLET)
 		return
 	}
 	g_TurretHealth[turret] -= CREATURE_SHOT[kind] * growth(g_Wave) * SHOOT_EVERY
@@ -857,7 +849,7 @@ hurt(i, player, Float:damage)
 	}
 	new entity = g_Creature[i], Float:origin[3]
 	entity_get_vector(entity, EV_VEC_origin, origin)
-	emit_sound(entity, CHAN_VOICE, DIE_SOUND[g_CreatureKind[i]], 0.8, ATTN_NORM, 0, PITCH_NORM)
+	emit_sound(entity, CHAN_VOICE, LOOK_DIES[g_CreatureKind[i]], 0.8, ATTN_NORM, 0, PITCH_NORM)
 	message_begin_f(MSG_PVS, SVC_TEMPENTITY, origin)
 	write_byte(TE_PARTICLEBURST)
 	write_coord_f(origin[0])
@@ -1086,7 +1078,7 @@ turrets_fire(Float:now)
 		for (new c = 0; c < MAX_CREATURES; c++) {
 			if (!g_Creature[c] || way_left(c) >= least) continue
 			entity_get_vector(g_Creature[c], EV_VEC_origin, origin)
-			origin[2] += CREATURE_TALL[g_CreatureKind[c]] / 2.0 - CREATURE_RAISED[g_CreatureKind[c]]
+			origin[2] += LOOK_TALL[g_CreatureKind[c]] / 2.0 - LOOK_RAISED[g_CreatureKind[c]]
 			if (get_distance_2d(muzzle, origin) > range || !clear_line(muzzle, origin)) continue
 			target = c
 			least = way_left(c)
@@ -1094,7 +1086,7 @@ turrets_fire(Float:now)
 		if (target < 0) continue
 		g_TurretReady[i] = now + TURRET_EVERY[g_TurretKind[i]] - 0.01
 		entity_get_vector(g_Creature[target], EV_VEC_origin, origin)
-		origin[2] += CREATURE_TALL[g_CreatureKind[target]] / 2.0 - CREATURE_RAISED[g_CreatureKind[target]]
+		origin[2] += LOOK_TALL[g_CreatureKind[target]] / 2.0 - LOOK_RAISED[g_CreatureKind[target]]
 		turret_shoots(i, target, muzzle, origin, now)
 	}
 }
@@ -1117,7 +1109,7 @@ turret_shoots(i, target, const Float:muzzle[3], const Float:origin[3], Float:now
 	vector_to_angle(way, angles)
 	angles[0] = 0.0
 	entity_set_vector(gun, EV_VEC_angles, angles)
-	emit_sound(gun, CHAN_WEAPON, TURRET_SOUND[kind], kind == TURRET_GUN ? 0.35 : 0.5, ATTN_STATIC, 0, PITCH_NORM)
+	emit_sound(gun, CHAN_WEAPON, TURRET_SOUND[kind], TURRET_LOUD[kind], ATTN_IDLE, 0, PITCH_NORM)
 	switch (kind) {
 		case TURRET_GUN: tracer(muzzle, origin)
 		case TURRET_CANNON: explosion(origin, 10)
@@ -1738,12 +1730,12 @@ gain(id, Float:experience)
 // The wave's creatures in words: each kind once, and what makes the super ones special.
 wave_words(words[], size)
 {
-	new turn = wave_turn(), length, told, powers = powers_of(g_Wave)
+	new turn = wave_turn(), length, bool:told[CREATURES], powers = powers_of(g_Wave)
 	words[0] = 0
 	for (new i = 0; i < WAVE_COUNT[turn]; i++) {
 		new kind = WAVE_KIND[turn][i]
-		if (told & (1 << kind)) continue
-		told |= 1 << kind
+		if (told[kind]) continue
+		told[kind] = true
 		length += formatex(words[length], size - length, "%s", length ? ", " : " ")
 		if (WAVE_SUPER[turn][i]) length += formatex(words[length], size - length, "%s%s%s", powers & POWER_FAINT ? "faint " : "", powers & POWER_SHINE ? "armoured " : "", powers & POWER_LEAP ? "leaping " : "")
 		length += formatex(words[length], size - length, "%s", CREATURE_NAME[kind])
@@ -1900,23 +1892,27 @@ public server_lives()
 	g_Lives = clamp(str_to_num(number), 1, MATCH_LIVES)
 }
 
-// td_go <column> <row> <yaw> [pitch]: puts the first living player there, to look at a place or measure it.
+// td_go <column> <row> <yaw> [pitch] [height]: puts the first living player there, to look at a place or measure it. With a
+// height they hang there in the air.
 public server_go()
 {
-	new at = read_square(1), turn[8], tilt[8], Float:origin[3], Float:angles[3], players[32], count
+	new at = read_square(1), turn[8], tilt[8], height[8], Float:origin[3], Float:angles[3], players[32], count
 	get_players(players, count, "a")
 	if (at < 0 || !count) return
 	read_argv(3, turn, charsmax(turn))
 	read_argv(4, tilt, charsmax(tilt))
+	read_argv(5, height, charsmax(height))
 	origin[0] = square_x(at)
 	origin[1] = square_y(at)
-	origin[2] = 40.0
+	origin[2] = height[0] ? str_to_float(height) : 40.0
 	angles[0] = str_to_float(tilt)
 	angles[1] = str_to_float(turn)
 	entity_set_origin(players[0], origin)
 	entity_set_vector(players[0], EV_VEC_angles, angles)
 	entity_set_vector(players[0], EV_VEC_v_angle, angles)
 	entity_set_int(players[0], EV_INT_fixangle, 1)
+	entity_set_int(players[0], EV_INT_movetype, height[0] ? MOVETYPE_NOCLIP : MOVETYPE_WALK)
+	entity_set_vector(players[0], EV_VEC_velocity, Float:{0.0, 0.0, 0.0})
 }
 
 // td_respawn: brings the first living player back to life where players start, as after dying.

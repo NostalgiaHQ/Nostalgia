@@ -13,8 +13,10 @@
 #define NO_WAY 1000000000
 
 enum { STANDS_NOTHING, STANDS_LOW, STANDS_HIGH }
-// A walker: how many squares it takes, and whether it leaps.
-#define WALKERS 4
+// A walker: how many squares it takes, and whether it leaps. The last is for all who fly: one square, over everything.
+#define WALKERS 5
+#define WALKER_FLIES 4
+#define walker_size(%1) ((%1) == WALKER_FLIES ? 1 : (%1) / 2 + 1)
 #define walker_of(%1,%2) (((%1) - 1) * 2 + ((%2) ? 1 : 0))
 
 stock const AROUND_X[] = { 1, 0, -1, 0, 1, -1, -1, 1 }
@@ -45,12 +47,12 @@ stock paths_changed()
 
 stock path_toll(walker, col, row)
 {
-	new size = walker / 2 + 1, most = 0
+	new size = walker_size(walker), most = 0
 	for (new r = row; r < row + size; r++)
 		for (new c = col; c < col + size; c++) {
 			if (r < 0 || c < 0 || r >= g_Rows || c >= g_Cols || !is_floor(r * g_Cols + c)) return NO_WAY
 			new on = g_Standing[r * g_Cols + c]
-			if (on != STANDS_NOTHING) most = max(most, (walker & 1) && on == STANDS_LOW ? PATH_LEAP : PATH_BREAK)
+			if (on != STANDS_NOTHING && walker != WALKER_FLIES) most = max(most, (walker & 1) && on == STANDS_LOW ? PATH_LEAP : PATH_BREAK)
 		}
 	return most
 }
@@ -61,7 +63,7 @@ stock path_ready(walker)
 	if (g_FieldReady[walker]) return
 	g_FieldReady[walker] = true
 	static queue[MAX_SQUARES], bool:waiting[MAX_SQUARES]
-	new squares = g_Cols * g_Rows, size = walker / 2 + 1, head, count
+	new squares = g_Cols * g_Rows, size = walker_size(walker), head, count
 	for (new at = 0; at < squares; at++) {
 		g_Field[walker][at] = NO_WAY
 		g_Tolls[walker][at] = path_toll(walker, at % g_Cols, at / g_Cols)

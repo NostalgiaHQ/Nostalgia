@@ -4,6 +4,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   BOSS_LIVES,
+  CREATURE_LOOKS,
   CREATURE_KINDS,
   CREATURES,
   type Group,
@@ -43,6 +44,37 @@ const defines = (prefix: string, values: Readonly<Record<string, number>>, whole
     ([key, value]) => `#define ${prefix}_${upper(key)} ${whole.includes(key) ? value : real(value)}`,
   );
 
+/** A game file as the server names it: without the game's folder. */
+const inGame = (file = "") => file.replace(/^\w+\//, "");
+
+/** How creatures look, kind by kind; their models in one list, with where each kind's begin and how many it has. */
+function looks(): string[] {
+  const all = CREATURE_KINDS.map((kind) => CREATURE_LOOKS[kind]);
+  const rows = all.map((look) => ({
+    walk: look.walk.at,
+    stride: look.stride,
+    tall: look.tall,
+    wide: look.wide,
+    raised: look.raised ?? 0,
+    faces: look.faces ?? 0,
+    hover: look.hover ?? 0,
+    heads: look.heads ?? 0,
+    skins: look.skins ?? 0,
+    body: look.body ?? 0,
+    models: look.models.length,
+    modelFrom: all.slice(0, all.indexOf(look)).reduce((sum, { models }) => sum + models.length, 0),
+    dies: look.dies,
+    rifle: inGame(look.rifle),
+    trails: look.trail ? 1 : 0,
+  }));
+  const text = (values: readonly string[]) => `{ ${values.map((value) => `"${value}"`).join(", ")} }`;
+  return [
+    ...lists("LOOK", rows, ["walk", "heads", "skins", "body", "models", "modelFrom", "trails"]),
+    `stock const LOOK_MODEL[][] = ${text(all.flatMap(({ models }) => models.map(inGame)))}`,
+    `stock const LOOK_TRAIL[][] = { ${all.map(({ trail = [0, 0, 0] }) => `{ ${trail.join(", ")} }`).join(", ")} }`,
+  ];
+}
+
 export function pawnRules(): string {
   const round = [...Array.from({ length: ROUND_WAVES }, (_, i) => waveOf(i + 1, 1)), waveOf(MATCH.waves, 1)];
   const each = (name: string, of: (group: Group) => string | number) => [
@@ -64,7 +96,10 @@ export function pawnRules(): string {
     ...defines("UPGRADE", UPGRADES, ["levels", "rampart"]),
     "",
     `enum { ${CREATURE_KINDS.map((kind) => `CREATURE_${upper(kind)}`).join(", ")}, CREATURES }`,
-    ...lists("CREATURE", Object.values(CREATURES), ["size", "lives"]),
+    ...lists("CREATURE", Object.values(CREATURES), ["size", "lives", "flies"]),
+    "",
+    "// How each looks (looks.ts).",
+    ...looks(),
     "",
     ...defines("POWER", POWERS, Object.keys(POWERS)),
     `#define SHINE_HEALTH ${real(SHINE_HEALTH)}`,

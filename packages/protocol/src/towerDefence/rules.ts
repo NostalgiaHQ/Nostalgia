@@ -78,7 +78,29 @@ export type CreatureKind =
   | "vortigaunt"
   | "assassin"
   | "alienGrunt"
-  | "gman";
+  | "gman"
+  | "snark"
+  | "chumtoad"
+  | "stukabat"
+  | "hostage"
+  | "scientist"
+  | "barney"
+  | "worker"
+  | "counter"
+  | "vip"
+  | "floater"
+  | "forklift"
+  | "gonarch"
+  | "skeleton"
+  | "heavy"
+  | "ghoul"
+  | "controller"
+  | "beast"
+  | "robot"
+  | "ichthyosaur"
+  | "kingpin"
+  | "loader"
+  | "apache";
 export type CreatureRules = {
   name: string;
   health: number;
@@ -95,13 +117,19 @@ export type CreatureRules = {
   /** Damage a second to the nearest turret, or else player, it sees within `reach` units as it walks; 0 for those without a gun. */
   shot: number;
   reach: number;
+  /** 1 for those who fly: over every turret, straight along the way, whatever maze stands on it. */
+  flies: 0 | 1;
 };
 
+/** Most creatures walk, and have nothing to shoot with. */
+const WALKS = { shot: 0, reach: 0, flies: 0 } as const;
+const FLIES = { ...WALKS, flies: 1 } as const;
+
 export const CREATURES: Record<CreatureKind, CreatureRules> = {
-  chicken: { name: "Chicken", health: 90, speed: 130, size: 1, bounty: 40, lives: 1, bite: 20, shot: 0, reach: 0 },
-  headcrab: { name: "Headcrab", health: 120, speed: 155, size: 1, bounty: 45, lives: 1, bite: 30, shot: 0, reach: 0 },
-  houndeye: { name: "Houndeye", health: 210, speed: 170, size: 1, bounty: 60, lives: 1, bite: 40, shot: 0, reach: 0 },
-  zombie: { name: "Zombie", health: 420, speed: 105, size: 1, bounty: 90, lives: 2, bite: 80, shot: 0, reach: 0 },
+  chicken: { name: "Chicken", health: 90, speed: 130, size: 1, bounty: 40, lives: 1, bite: 20, ...WALKS },
+  headcrab: { name: "Headcrab", health: 120, speed: 155, size: 1, bounty: 45, lives: 1, bite: 30, ...WALKS },
+  houndeye: { name: "Houndeye", health: 210, speed: 170, size: 1, bounty: 60, lives: 1, bite: 40, ...WALKS },
+  zombie: { name: "Zombie", health: 420, speed: 105, size: 1, bounty: 90, lives: 2, bite: 80, ...WALKS },
   bullsquid: {
     name: "Bullsquid",
     health: 650,
@@ -110,12 +138,22 @@ export const CREATURES: Record<CreatureKind, CreatureRules> = {
     bounty: 130,
     lives: 2,
     bite: 100,
-    shot: 0,
-    reach: 0,
+    ...WALKS,
   },
-  garg: { name: "Gargantua", health: 2800, speed: 100, size: 2, bounty: 700, lives: 10, bite: 250, shot: 0, reach: 0 },
-  terrorist: { name: "Terrorist", health: 190, speed: 195, size: 1, bounty: 60, lives: 1, bite: 40, shot: 0, reach: 0 },
-  grunt: { name: "Grunt", health: 340, speed: 150, size: 1, bounty: 95, lives: 2, bite: 50, shot: 7, reach: 320 },
+  garg: { name: "Gargantua", health: 2800, speed: 100, size: 2, bounty: 700, lives: 10, bite: 250, ...WALKS },
+  terrorist: { name: "Terrorist", health: 190, speed: 195, size: 1, bounty: 60, lives: 1, bite: 40, ...WALKS },
+  grunt: {
+    name: "Grunt",
+    health: 340,
+    speed: 150,
+    size: 1,
+    bounty: 95,
+    lives: 2,
+    bite: 50,
+    ...WALKS,
+    shot: 7,
+    reach: 320,
+  },
   vortigaunt: {
     name: "Vortigaunt",
     health: 460,
@@ -124,10 +162,11 @@ export const CREATURES: Record<CreatureKind, CreatureRules> = {
     bounty: 110,
     lives: 2,
     bite: 60,
+    ...WALKS,
     shot: 10,
     reach: 400,
   },
-  assassin: { name: "Assassin", health: 240, speed: 220, size: 1, bounty: 80, lives: 1, bite: 60, shot: 0, reach: 0 },
+  assassin: { name: "Assassin", health: 240, speed: 220, size: 1, bounty: 80, lives: 1, bite: 60, ...WALKS },
   alienGrunt: {
     name: "Alien grunt",
     health: 950,
@@ -136,11 +175,87 @@ export const CREATURES: Record<CreatureKind, CreatureRules> = {
     bounty: 190,
     lives: 3,
     bite: 140,
-    shot: 0,
-    reach: 0,
+    ...WALKS,
   },
   // He never hurries, and what is in his case is worth a lot.
-  gman: { name: "G-Man", health: 900, speed: 110, size: 1, bounty: 300, lives: 3, bite: 90, shot: 0, reach: 0 },
+  gman: { name: "G-Man", health: 900, speed: 110, size: 1, bounty: 300, lives: 3, bite: 90, ...WALKS },
+  snark: { name: "Snark", health: 60, speed: 205, size: 1, bounty: 25, lives: 1, bite: 25, ...WALKS },
+  chumtoad: { name: "Chumtoad", health: 140, speed: 140, size: 1, bounty: 45, lives: 1, bite: 25, ...WALKS },
+  stukabat: { name: "Stukabat", health: 140, speed: 135, size: 1, bounty: 60, lives: 1, bite: 20, ...FLIES },
+  hostage: { name: "Hostage", health: 180, speed: 185, size: 1, bounty: 55, lives: 1, bite: 20, ...WALKS },
+  scientist: { name: "Scientist", health: 160, speed: 190, size: 1, bounty: 55, lives: 1, bite: 20, ...WALKS },
+  barney: {
+    name: "Barney",
+    health: 330,
+    speed: 160,
+    size: 1,
+    bounty: 95,
+    lives: 2,
+    bite: 45,
+    ...WALKS,
+    shot: 6,
+    reach: 300,
+  },
+  worker: { name: "Worker", health: 260, speed: 140, size: 1, bounty: 70, lives: 1, bite: 50, ...WALKS },
+  counter: {
+    name: "Counter-terrorist",
+    health: 230,
+    speed: 185,
+    size: 1,
+    bounty: 80,
+    lives: 1,
+    bite: 45,
+    ...WALKS,
+    shot: 6,
+    reach: 320,
+  },
+  vip: { name: "VIP", health: 420, speed: 175, size: 1, bounty: 200, lives: 2, bite: 40, ...WALKS },
+  floater: { name: "Floater", health: 250, speed: 95, size: 1, bounty: 85, lives: 1, bite: 20, ...FLIES },
+  forklift: { name: "Forklift", health: 700, speed: 165, size: 2, bounty: 170, lives: 3, bite: 160, ...WALKS },
+  gonarch: { name: "Gonarch", health: 3000, speed: 95, size: 2, bounty: 750, lives: 10, bite: 260, ...WALKS },
+  skeleton: { name: "Skeleton", health: 210, speed: 190, size: 1, bounty: 65, lives: 1, bite: 50, ...WALKS },
+  heavy: {
+    name: "Heavy gunner",
+    health: 800,
+    speed: 90,
+    size: 1,
+    bounty: 200,
+    lives: 3,
+    bite: 70,
+    ...WALKS,
+    shot: 18,
+    reach: 420,
+  },
+  ghoul: { name: "Ghoul", health: 380, speed: 130, size: 1, bounty: 95, lives: 2, bite: 90, ...WALKS },
+  controller: {
+    name: "Alien controller",
+    health: 280,
+    speed: 115,
+    size: 1,
+    bounty: 110,
+    lives: 2,
+    bite: 20,
+    ...FLIES,
+    shot: 8,
+    reach: 380,
+  },
+  beast: { name: "Beast", health: 850, speed: 130, size: 2, bounty: 180, lives: 2, bite: 130, ...WALKS },
+  robot: { name: "Robot", health: 620, speed: 115, size: 1, bounty: 150, lives: 2, bite: 120, ...WALKS },
+  ichthyosaur: { name: "Ichthyosaur", health: 560, speed: 150, size: 1, bounty: 180, lives: 3, bite: 20, ...FLIES },
+  kingpin: { name: "Kingpin", health: 1300, speed: 95, size: 2, bounty: 300, lives: 3, bite: 180, ...WALKS },
+  loader: { name: "Loader", health: 3300, speed: 90, size: 2, bounty: 850, lives: 10, bite: 300, ...WALKS },
+  apache: {
+    name: "Apache",
+    health: 1300,
+    speed: 120,
+    size: 1,
+    bounty: 400,
+    lives: 3,
+    bite: 20,
+    ...FLIES,
+    shot: 14,
+    reach: 420,
+  },
 };
 export const CREATURE_KINDS = Object.keys(CREATURES) as CreatureKind[];
 
@@ -213,11 +328,14 @@ type Turn = {
   inTurn?: true;
 };
 /**
- * Twenty waves that come again and again, harder each time: one by one, in packs, and mixed. Ten are animals, then ten bring
- * soldiers. Each ten end with the boss.
+ * Thirty waves that come again and again, harder each time: one by one, in packs, and mixed. Ten are animals, then ten bring
+ * people, and ten bring what is left of both worlds. Each ten end with a boss of their own, and have some that fly.
  */
 const ROUND: readonly Turn[] = [
-  { together: 1, parts: [{ kind: "chicken", count: 8 }] },
+  {
+    together: 1,
+    parts: [{ kind: "chicken", count: 8 }],
+  },
   {
     together: 2,
     parts: [
@@ -225,8 +343,14 @@ const ROUND: readonly Turn[] = [
       { kind: "chicken", count: 3 },
     ],
   },
-  { together: 4, parts: [{ kind: "chicken", count: 8, super: true }] },
-  { together: 1, parts: [{ kind: "houndeye", count: 7 }] },
+  {
+    together: 4,
+    parts: [{ kind: "chicken", count: 8, super: true }],
+  },
+  {
+    together: 1,
+    parts: [{ kind: "houndeye", count: 7 }],
+  },
   {
     together: 3,
     parts: [
@@ -234,7 +358,10 @@ const ROUND: readonly Turn[] = [
       { kind: "headcrab", count: 5 },
     ],
   },
-  { together: 3, parts: [{ kind: "headcrab", count: 7, super: true }] },
+  {
+    together: 4,
+    parts: [{ kind: "snark", count: 12 }],
+  },
   {
     together: 2,
     parts: [
@@ -242,13 +369,15 @@ const ROUND: readonly Turn[] = [
       { kind: "houndeye", count: 3 },
     ],
   },
-  { together: 2, parts: [{ kind: "houndeye", count: 6, super: true }] },
   {
     together: 3,
+    parts: [{ kind: "chumtoad", count: 8, super: true }],
+  },
+  {
+    together: 2,
     parts: [
-      { kind: "zombie", count: 4, super: true },
-      { kind: "bullsquid", count: 1 },
-      { kind: "headcrab", count: 3 },
+      { kind: "stukabat", count: 6 },
+      { kind: "zombie", count: 2 },
     ],
   },
   {
@@ -258,15 +387,21 @@ const ROUND: readonly Turn[] = [
       { kind: "zombie", count: 2 },
     ],
   },
-  { together: 3, parts: [{ kind: "terrorist", count: 9 }] },
   {
     together: 2,
+    parts: [{ kind: "hostage", count: 8 }],
+  },
+  {
+    together: 3,
     parts: [
-      { kind: "grunt", count: 4 },
-      { kind: "headcrab", count: 4 },
+      { kind: "scientist", count: 6 },
+      { kind: "barney", count: 3 },
     ],
   },
-  { together: 3, parts: [{ kind: "terrorist", count: 6, super: true }] },
+  {
+    together: 3,
+    parts: [{ kind: "terrorist", count: 6, super: true }],
+  },
   {
     together: 1,
     parts: [
@@ -278,10 +413,77 @@ const ROUND: readonly Turn[] = [
     together: 4,
     parts: [
       { kind: "grunt", count: 4 },
-      { kind: "zombie", count: 4 },
+      { kind: "worker", count: 4 },
     ],
   },
-  { together: 1, parts: [{ kind: "assassin", count: 7, super: true }] },
+  {
+    together: 1,
+    parts: [{ kind: "assassin", count: 7, super: true }],
+  },
+  {
+    together: 3,
+    parts: [
+      { kind: "counter", count: 6 },
+      { kind: "vip", count: 1 },
+    ],
+  },
+  {
+    together: 3,
+    parts: [
+      { kind: "floater", count: 5 },
+      { kind: "houndeye", count: 4 },
+    ],
+  },
+  {
+    together: 2,
+    parts: [
+      { kind: "forklift", count: 2 },
+      { kind: "worker", count: 4 },
+    ],
+  },
+  {
+    together: 1,
+    parts: [
+      { kind: "gonarch", count: 1 },
+      { kind: "headcrab", count: 6 },
+    ],
+  },
+  {
+    together: 3,
+    parts: [{ kind: "skeleton", count: 9 }],
+  },
+  {
+    together: 2,
+    parts: [
+      { kind: "grunt", count: 4 },
+      { kind: "heavy", count: 2 },
+    ],
+  },
+  {
+    together: 2,
+    parts: [{ kind: "ghoul", count: 7, super: true }],
+  },
+  {
+    together: 1,
+    parts: [
+      { kind: "controller", count: 5 },
+      { kind: "vortigaunt", count: 2 },
+    ],
+  },
+  {
+    together: 1,
+    parts: [
+      { kind: "beast", count: 3 },
+      { kind: "bullsquid", count: 2 },
+    ],
+  },
+  {
+    together: 4,
+    parts: [
+      { kind: "terrorist", count: 5 },
+      { kind: "counter", count: 5 },
+    ],
+  },
   {
     together: 2,
     parts: [
@@ -290,37 +492,41 @@ const ROUND: readonly Turn[] = [
     ],
   },
   {
-    together: 3,
+    together: 2,
     parts: [
-      { kind: "vortigaunt", count: 3 },
-      { kind: "houndeye", count: 5, super: true },
+      { kind: "robot", count: 4 },
+      { kind: "ichthyosaur", count: 2 },
     ],
   },
   {
-    together: 4,
+    together: 3,
     parts: [
-      { kind: "grunt", count: 3, super: true },
-      { kind: "alienGrunt", count: 1 },
-      { kind: "terrorist", count: 4 },
+      { kind: "kingpin", count: 1 },
+      { kind: "skeleton", count: 6, super: true },
     ],
   },
   {
     together: 1,
     parts: [
-      { kind: "garg", count: 1 },
-      { kind: "alienGrunt", count: 2 },
+      { kind: "loader", count: 1 },
+      { kind: "apache", count: 1 },
+      { kind: "heavy", count: 2 },
     ],
   },
 ];
-/** The last wave of all: two bosses side by side, and the soldiers behind them. */
+/** The last wave of all: the bosses side by side, and the soldiers behind them. */
 const LAST: Turn = {
   together: 2,
   inTurn: true,
   parts: [
     { kind: "garg", count: 2 },
+    { kind: "gonarch", count: 1 },
+    { kind: "loader", count: 1 },
+    { kind: "apache", count: 1 },
     { kind: "alienGrunt", count: 2 },
-    { kind: "grunt", count: 4 },
-    { kind: "terrorist", count: 4 },
+    { kind: "heavy", count: 2 },
+    { kind: "grunt", count: 3 },
+    { kind: "counter", count: 3 },
     { kind: "gman", count: 1 },
   ],
 };

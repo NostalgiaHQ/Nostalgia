@@ -1,13 +1,19 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import {
   BREAK,
   CELL,
   cellsOf,
   CREATURE_KINDS,
+  CREATURE_LOOKS,
+  type CreatureKind,
+  CREATURES,
   corner,
   fieldOf,
   growth,
+  HIGH,
+  isBossWave,
   isBuildable,
   isFloor,
   markAt,
@@ -109,8 +115,10 @@ test("waves get harder, every tenth is a boss, the last brings two, and every up
   for (let wave = 2; wave <= MATCH.waves; wave++) {
     expect(growth(wave)).toBeGreaterThan(growth(wave - 1));
   }
-  for (let wave = 10; wave < MATCH.waves; wave += 10)
-    expect(waveOf(wave, 1).groups[0]).toMatchObject({ kind: "garg", count: 1 });
+  // Each ten waves end with a boss of their own, and nothing else brings one.
+  for (let wave = 1; wave <= MATCH.waves; wave++) expect(isBossWave(wave), `wave ${wave}`).toBe(wave % 10 === 0);
+  const bossOf = (wave: number) => waveOf(wave, 1).groups[0];
+  expect([10, 20, 30].map((wave) => bossOf(wave)?.kind)).toEqual(["garg", "gonarch", "loader"]);
   const last = waveOf(MATCH.waves, 1);
   expect(last.groups[0]).toMatchObject({ kind: "garg", count: 2 });
   // Side by side, before everyone else.
@@ -131,6 +139,31 @@ test("waves come one by one, in packs and mixed, and every creature of a mixed o
     groups.forEach(({ count }, group) => expect(order.filter((each) => each === group)).toHaveLength(count));
   // Mixed evenly, not one kind after the other.
   expect(waveOf(5, 1).order.slice(0, 4)).toEqual([1, 0, 1, 0]);
+});
+
+test("some fly in every ten waves, over whatever stands on the way, and never with a power for those who walk", () => {
+  const flies = (kind: CreatureKind) => CREATURES[kind].flies === 1;
+  for (let from = 1; from < MATCH.waves; from += 10) {
+    const ten = Array.from({ length: 10 }, (_, i) => waveOf(from + i, 1).groups).flat();
+    expect(
+      ten.some(({ kind }) => flies(kind)),
+      `waves from ${from}`,
+    ).toBe(true);
+    expect(ten.filter(({ kind, powers }) => flies(kind) && powers)).toEqual([]);
+  }
+  for (const kind of CREATURE_KINDS) expect((CREATURE_LOOKS[kind].hover ?? 0) > 0, kind).toBe(flies(kind));
+  const plan = planOf("td_dust");
+  const walker = { size: 1, leaps: false, flies: true } as const;
+  const full = new Uint8Array(plan.cols * plan.rows).fill(HIGH);
+  expect(fieldOf(plan, full, walker)).toEqual(fieldOf(plan, new Uint8Array(plan.cols * plan.rows), walker));
+});
+
+// "{ 90.0, 0.0, ... }" doesn't go on with 0.0: Pawn counts on by the difference of the last two, which sent creatures into
+// the sky and turned others the wrong way.
+test("no list of a plugin ends in ... after two values", () => {
+  const folder = dirname(RULES_FILE);
+  for (const file of readdirSync(folder).filter((name) => /\.(sma|inc)$/.test(name)))
+    expect(readFileSync(join(folder, file), "utf8"), file).not.toMatch(/\{[^{}]*,[^{},]*,\s*\.\.\.\s*\}/);
 });
 
 test("the same match plays the same way again, and experts outlast beginners", () => {

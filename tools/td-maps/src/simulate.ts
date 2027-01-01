@@ -125,6 +125,7 @@ export function simulate(
   const big: Walker = { size: 2, leaps: false };
   const leaper: Walker = { size: 1, leaps: true };
   const bigLeaper: Walker = { size: 2, leaps: true };
+  const flyer: Walker = { size: 1, leaps: false, flies: true };
   let fields = new Map<Walker, Field>();
   const field = (walker: Walker) => {
     const known = fields.get(walker);
@@ -237,7 +238,15 @@ export function simulate(
     shop();
     const wave = waveOf(number, players);
     const walkerOf = ({ kind, powers }: Group) =>
-      CREATURES[kind].size === 2 ? (powers & POWERS.leap ? bigLeaper : big) : powers & POWERS.leap ? leaper : small;
+      CREATURES[kind].flies
+        ? flyer
+        : CREATURES[kind].size === 2
+          ? powers & POWERS.leap
+            ? bigLeaper
+            : big
+          : powers & POWERS.leap
+            ? leaper
+            : small;
     const place = (at: number, { size }: Walker): readonly [number, number] => {
       const [x, y] = centreOf(plan, cellOf(at));
       const shift = ((size - 1) * CELL) / 2;
@@ -317,7 +326,7 @@ export function simulate(
         }
         if (creature.to === creature.at) creature.to = nextStep(plan, standing, walker, way, creature.at);
         const blocker = [0, 1, cols, cols + 1]
-          .slice(0, rules.size === 2 ? 4 : 1)
+          .slice(0, rules.flies ? 0 : rules.size === 2 ? 4 : 1)
           .map((offset) => turrets.get(creature.to + offset))
           .find((turret) => turret && !(walker.leaps && turret.level < UPGRADES.rampart));
         if (blocker) {

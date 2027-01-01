@@ -17,7 +17,8 @@ export const LOW = 1;
 export const HIGH = 2;
 export type Standing = typeof NOTHING | typeof LOW | typeof HIGH;
 
-export type Walker = { size: 1 | 2; leaps: boolean };
+/** One that flies passes over everything that stands, high or low. */
+export type Walker = { size: 1 | 2; leaps: boolean; flies?: boolean };
 /** For each square, how far a walker standing there is from the exit. A big one stands on a square and those east and south of it. */
 export type Field = Int32Array;
 
@@ -33,13 +34,18 @@ const AROUND: readonly (readonly [dx: number, dy: number])[] = [
 ];
 
 /** What a walker adds to step onto a square: NO_WAY into a wall. */
-export function toll(plan: Plan, standing: ArrayLike<number>, { size, leaps }: Walker, [col, row]: Cell): number {
+export function toll(
+  plan: Plan,
+  standing: ArrayLike<number>,
+  { size, leaps, flies }: Walker,
+  [col, row]: Cell,
+): number {
   let most = 0;
   for (let r = row; r < row + size; r++)
     for (let c = col; c < col + size; c++) {
       if (!isFloor(plan, [c, r])) return NO_WAY;
       const on = standing[r * plan.cols + c] ?? NOTHING;
-      if (on !== NOTHING) most = Math.max(most, leaps && on === LOW ? LEAP : BREAK);
+      if (on !== NOTHING && !flies) most = Math.max(most, leaps && on === LOW ? LEAP : BREAK);
     }
   return most;
 }

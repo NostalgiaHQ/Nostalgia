@@ -26,7 +26,7 @@ const built = join(main, ".cache/tower-defence");
 const engine = join(main, ".cache/dev-server/engine");
 const gameData = join(main, ".cache/game-data");
 const amxxBuild = join(main, `apps/server/build/amxx-${process.platform}-${process.arch}`);
-const music = join(built, "music");
+const music = join(built, "songs");
 const lock = join(main, ".cache/heavy.lock");
 
 for (const needed of [join(built, `${MAP}.bsp`), join(built, PLUGIN), music, engine, gameData, amxxBuild])
@@ -45,14 +45,17 @@ function clone(from: string, to: string, leaveOut: readonly string[] = []) {
 
 /** What the plugin and the signs add to the game's files, so that the browser has it before it joins. */
 function precached(server: string): string {
-  const source = readFileSync(join(tree, "apps/server/native/plugins/nostalgia_td.sma"), "utf8");
+  const plugins = join(tree, "apps/server/native/plugins");
+  const source = ["nostalgia_td.sma", "td_rules.inc"]
+    .map((name) => readFileSync(join(plugins, name), "utf8"))
+    .join("\n");
   const files = [...source.matchAll(/"((?:models|sprites)\/[^"]+\.(?:mdl|spr)|[a-z]+\/\w+\.wav)"/g)].map(
     ([, file = ""]) => (file.endsWith(".wav") ? `sound/${file}` : file),
   );
-  const themes = Object.values(TD_MUSIC).flatMap(({ walk, boss }) => [walk.file, boss.file]);
+  const songs = Object.values(TD_MUSIC).map(({ file }) => file);
   const signs = readFileSync(join(server, "cstrike/addons/amxmodx/configs/nostalgia_advert.ini"), "utf8");
   return [
-    ...new Set([...files, ...themes, ...[...signs.matchAll(/^sprite (\S+)/gm)].map(([, file = ""]) => file)]),
+    ...new Set([...files, ...songs, ...[...signs.matchAll(/^sprite (\S+)/gm)].map(([, file = ""]) => file)]),
   ].join(",");
 }
 
