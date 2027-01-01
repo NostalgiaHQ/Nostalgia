@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Tower Defence</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--fill:rgb(255 255 255 / 8%);--violet:#b98cff;--mint:#5cf0b8;--gold:#ffd27a;--cash:#a9dc5e;--bad:#ff6a5a;--ice:#7fd0ff;--glass:rgb(14 15 20 / 84%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1380px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin-top:56px}
+h3{font-size:16px;font-weight:600}
+p{color:var(--soft);max-width:74ch}h1+p,h2+p,p+p{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:30px 20px;margin-top:18px}
+figure{margin:0}figcaption{margin-top:10px;color:var(--soft)}figcaption h3{color:var(--ink)}
+figure>img{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.tag{font-size:12px;font-weight:600;color:#10241b;background:var(--mint);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:1px}
+button.again{font:500 14px/1 system-ui,sans-serif;color:var(--ink);background:var(--fill);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 16px;cursor:pointer;margin:14px 8px 0 0}
+button.again:hover{background:rgb(255 255 255 / 16%)}button:focus-visible,svg:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* The game. One designed pixel is 1/1280 of its width. */
+.game{container-type:inline-size;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px var(--line);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;line-height:1.2}
+.game *{--u:calc(100cqw / 1280)}
+.game>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.game small{font-size:calc(13 * var(--u));font-weight:600;opacity:.78}
+.p{position:absolute;background:var(--glass);font-size:calc(15 * var(--u));font-weight:600}
+.skew{transform:skewX(-12deg)}.skew>*{transform:skewX(12deg)}
+.row{display:flex;align-items:center;gap:calc(10 * var(--u))}
+.num{font-weight:700;font-style:italic;font-size:calc(32 * var(--u));line-height:1}
+.cash{color:var(--cash)}.violet{color:var(--violet)}.mint{color:var(--mint)}.gold{color:var(--gold)}.bad{color:var(--bad)}.ice{color:var(--ice)}
+.ic{width:calc(20 * var(--u));height:calc(20 * var(--u));fill:currentColor;flex:none}
+.face{width:var(--s);height:var(--s);object-fit:contain;flex:none}
+.key{display:inline-grid;place-items:center;min-width:calc(20 * var(--u));height:calc(20 * var(--u));padding:0 calc(5 * var(--u));border-radius:calc(4 * var(--u));background:rgb(255 255 255 / 18%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / 25%);font-size:calc(12 * var(--u));font-weight:700;line-height:1}
+.bar{height:calc(6 * var(--u));background:rgb(255 255 255 / 16%);overflow:hidden}.bar i{display:block;height:100%;width:var(--w);background:var(--c,#fff)}
+.over{position:absolute;inset:0;width:100%;height:100%}
+
+.hp{left:calc(26 * var(--u));bottom:calc(20 * var(--u));padding:calc(9 * var(--u)) calc(22 * var(--u));gap:calc(8 * var(--u))}
+.ammo{right:calc(26 * var(--u));bottom:calc(20 * var(--u));padding:calc(9 * var(--u)) calc(22 * var(--u))}
+.money{right:calc(33 * var(--u));bottom:calc(78 * var(--u));padding:calc(5 * var(--u)) calc(18 * var(--u));transform:skewX(-12deg);font-size:calc(22 * var(--u))}
+
+/* The strip */
+.w1{top:0;left:50%;translate:-50% 0;display:flex;align-items:stretch;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);padding:0 calc(34 * var(--u))}
+.w1>div{padding:calc(9 * var(--u)) calc(20 * var(--u));display:flex;align-items:center;gap:calc(9 * var(--u))}
+.w1>div+div{border-left:1px solid rgb(255 255 255 / 12%)}
+.w1 .num{font-size:calc(30 * var(--u))}
+.under{position:absolute;top:calc(56 * var(--u));left:50%;translate:-50% 0;display:flex;gap:calc(6 * var(--u));align-items:center;font-size:calc(16 * var(--u));font-weight:600;background:rgb(14 15 20 / 66%);padding:calc(3 * var(--u)) calc(16 * var(--u));border-radius:0 0 calc(12 * var(--u)) calc(12 * var(--u))}
+.under img{--s:calc(34 * var(--u));filter:drop-shadow(0 1px 2px #000)}
+.road{top:calc(10 * var(--u));left:50%;translate:-50% 0;display:flex;align-items:center;gap:calc(4 * var(--u));padding:calc(6 * var(--u)) calc(14 * var(--u));border-radius:calc(40 * var(--u))}
+.road .stop{display:grid;justify-items:center;width:calc(74 * var(--u));opacity:.85;font-size:calc(14 * var(--u))}
+.road .stop img{--s:calc(40 * var(--u))}
+.road .now{opacity:1;width:calc(112 * var(--u));font-size:calc(16 * var(--u));background:radial-gradient(closest-side,rgb(185 140 255 / 45%),transparent)}
+.road .now img{--s:calc(52 * var(--u))}
+.road .boss{color:var(--bad);opacity:.95}
+.road hr{width:calc(12 * var(--u));border:0;border-top:2px dotted rgb(255 255 255 / 40%);margin:0}
+.road .end{padding:0 calc(10 * var(--u));display:grid;justify-items:center;font-size:calc(17 * var(--u));font-weight:700}
+.w3{left:calc(22 * var(--u));top:calc(22 * var(--u));width:calc(250 * var(--u));padding:calc(13 * var(--u)) calc(16 * var(--u));border-left:calc(3 * var(--u)) solid var(--violet)}
+.w3 .row{justify-content:space-between}.w3 .bar{margin-top:calc(8 * var(--u))}
+.w3 ul{list-style:none;padding:0;margin-top:calc(9 * var(--u));font-size:calc(15 * var(--u))}.w3 li{display:flex;align-items:center;gap:calc(7 * var(--u))}.w3 li img{--s:calc(24 * var(--u))}
+
+/* Building */
+.cards{left:50%;bottom:calc(20 * var(--u));translate:-50% 0;display:flex;gap:calc(8 * var(--u));background:none}
+.card{position:relative;width:calc(122 * var(--u));padding:calc(8 * var(--u)) calc(10 * var(--u));background:var(--glass);display:grid;justify-items:center;border-bottom:calc(3 * var(--u)) solid transparent}
+.card img{--s:calc(64 * var(--u))}.card .key{position:absolute;left:calc(7 * var(--u));top:calc(7 * var(--u))}
+.card.on{border-color:var(--mint);background:linear-gradient(rgb(14 15 20 / 72%),rgb(38 110 84 / 75%))}.card.no{opacity:.5}
+.frost{filter:hue-rotate(120deg) saturate(1.6) brightness(1.15)}
+.wheel{position:absolute;left:50%;top:50%;width:calc(420 * var(--u));height:calc(420 * var(--u));translate:-50% -50%}
+.wheel text{font:600 13px "Avenir Next",system-ui;fill:#fff;text-anchor:middle}
+.side{right:calc(22 * var(--u));top:calc(110 * var(--u));width:calc(320 * var(--u));padding:calc(14 * var(--u));display:grid;gap:calc(8 * var(--u))}
+.side .line{display:flex;align-items:center;gap:calc(10 * var(--u));padding:calc(6 * var(--u)) calc(8 * var(--u));background:rgb(255 255 255 / 7%)}
+.side .line.on{background:rgb(92 240 184 / 22%);box-shadow:inset calc(3 * var(--u)) 0 var(--mint)}.side .line img{--s:calc(42 * var(--u))}.side .line span{flex:1}.side .line .key{flex:none}
+.hint{left:50%;top:58%;translate:-50% 0;background:none;text-shadow:0 1px 3px #000,0 0 8px #000;text-align:center}
+
+/* A turret looked at */
+.pin{padding:calc(12 * var(--u)) calc(15 * var(--u));width:calc(312 * var(--u));border-top:calc(3 * var(--u)) solid var(--mint)}
+.pips{display:flex;gap:calc(3 * var(--u))}.pips i{width:calc(15 * var(--u));height:calc(6 * var(--u));background:rgb(255 255 255 / 20%);transform:skewX(-14deg)}.pips .f{background:var(--gold)}.pips .n{background:var(--mint);animation:blink 1.1s infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.stats{display:grid;grid-template-columns:auto 1fr auto;gap:calc(4 * var(--u)) calc(10 * var(--u));margin:calc(9 * var(--u)) 0;align-items:center;font-size:calc(15 * var(--u))}
+.stats .bar{position:relative;overflow:visible}.stats .bar i{position:absolute;inset:0 auto 0 0}.stats .bar .up{background:var(--mint);opacity:.85;left:var(--w);width:var(--d)}
+.acts{display:flex;gap:calc(14 * var(--u));font-size:calc(15 * var(--u))}
+.deck{left:50%;bottom:calc(20 * var(--u));translate:-50% 0;display:flex;gap:calc(18 * var(--u));padding:calc(12 * var(--u)) calc(20 * var(--u));align-items:center}
+.deck img{--s:calc(84 * var(--u))}
+.mini{display:grid;justify-items:center;padding:calc(7 * var(--u)) calc(14 * var(--u));border-radius:calc(8 * var(--u));gap:calc(4 * var(--u));text-align:center}
+
+/* From above */
+.table{display:grid;grid-template-columns:1fr calc(250 * var(--u));position:absolute;inset:0;background:#0d0f13}
+.board{position:relative;display:grid;place-items:center;overflow:hidden}
+.board svg{height:100%;max-width:100%;touch-action:none;cursor:crosshair}
+.rail{background:#15171d;padding:calc(16 * var(--u));display:flex;flex-direction:column;gap:calc(9 * var(--u));font-size:calc(14 * var(--u));font-weight:600}
+.rail button{all:unset;display:flex;align-items:center;gap:calc(9 * var(--u));padding:calc(6 * var(--u)) calc(9 * var(--u));background:rgb(255 255 255 / 7%);cursor:pointer}
+.rail button[aria-pressed=true]{background:rgb(92 240 184 / 22%);box-shadow:inset calc(3 * var(--u)) 0 var(--mint)}.rail button span{flex:1}.rail button img{--s:calc(38 * var(--u))}
+.rail button:focus-visible{outline:2px solid #fff}
+.rail .go{margin-top:auto;justify-content:center;background:var(--mint);color:#0b2a1e;font-weight:700;padding:calc(11 * var(--u))}
+.blue .board{background:#0c2340}.blue .rail{background:#0f2b4e}.blue .table{background:#0c2340}
+.war .board{background:radial-gradient(#3b2c1e,#120d09)}.war .board svg{transform:perspective(1100px) rotateX(44deg) scale(1.12) translateY(-5%);filter:drop-shadow(0 26px 18px rgb(0 0 0 / 70%))}
+.war .rail{background:#1c1510}
+
+/* In the hand */
+.hand{position:absolute;right:calc(70 * var(--u));bottom:calc(-20 * var(--u));width:calc(560 * var(--u))}
+.hand svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 8px 14px rgb(0 0 0 / 55%))}
+
+/* Announcing */
+.say{left:0;right:0;top:calc(140 * var(--u));background:linear-gradient(90deg,transparent,rgb(20 8 36 / 88%) 22% 78%,transparent);padding:calc(16 * var(--u)) 0;text-align:center}
+.say b{display:block;font-size:calc(46 * var(--u));line-height:1;font-style:italic;letter-spacing:-.01em}
+.say .row{justify-content:center;margin-top:calc(8 * var(--u));font-size:calc(16 * var(--u))}
+.parade{left:50%;top:calc(96 * var(--u));translate:-50% 0;background:none;display:grid;justify-items:center;gap:calc(6 * var(--u))}
+.parade .title{background:var(--violet);color:#1a0b33;font-weight:800;font-style:italic;font-size:calc(25 * var(--u));padding:calc(5 * var(--u)) calc(26 * var(--u));transform:skewX(-12deg)}
+.parade .set{display:flex;gap:calc(8 * var(--u))}
+.parade .it{width:calc(132 * var(--u));background:linear-gradient(rgb(14 15 20 / 78%),rgb(66 32 110 / 78%));display:grid;justify-items:center;padding:calc(10 * var(--u)) calc(6 * var(--u));position:relative}
+.parade .it img{--s:calc(84 * var(--u))}.parade .it .x{position:absolute;right:calc(8 * var(--u));top:calc(6 * var(--u));font-size:calc(20 * var(--u));font-weight:800;font-style:italic}
+.parade .tags{font-size:calc(14 * var(--u));color:var(--gold)}
+.line3{left:50%;top:calc(66 * var(--u));translate:-50% 0;padding:calc(7 * var(--u)) calc(16 * var(--u));display:flex;gap:calc(8 * var(--u));align-items:center;border-radius:calc(30 * var(--u))}.line3 img{--s:calc(26 * var(--u))}
+.boss .parade .title{background:var(--bad);color:#2a0500}.boss .parade .it{width:calc(300 * var(--u));background:linear-gradient(rgb(14 15 20 / 78%),rgb(120 20 14 / 78%))}.boss .parade .it img{--s:calc(190 * var(--u))}
+.boss .say{background:linear-gradient(90deg,transparent,rgb(48 6 4 / 90%) 22% 78%,transparent)}.boss .say b{color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.in .say b{animation:slam .5s cubic-bezier(.2,1.4,.4,1)}.in .say .row,.in .line3{animation:rise .5s .15s backwards}.in .it{animation:rise .45s backwards;animation-delay:calc(var(--i) * 110ms)}.in .title{animation:slam .4s}}
+@media (prefers-reduced-motion:reduce){.pips .n{animation:none}}
+@keyframes slam{from{transform:scale(1.7);opacity:0}}@keyframes rise{from{transform:translateY(40%);opacity:0}}
+
+/* Experience */
+.x1{left:0;right:0;bottom:0;height:calc(9 * var(--u));background:rgb(0 0 0 / 60%)}.x1 i{display:block;height:100%;width:64%;background:linear-gradient(90deg,#c98a1e,var(--gold))}
+.x1l{left:50%;bottom:calc(18 * var(--u));translate:-50% 0;padding:calc(5 * var(--u)) calc(14 * var(--u));border-radius:calc(20 * var(--u))}
+.x2{left:calc(26 * var(--u));bottom:calc(20 * var(--u));width:calc(74 * var(--u));height:calc(74 * var(--u));border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#14151b 80%,transparent 81%),conic-gradient(var(--gold) 64%,#4a4652 0);box-shadow:0 0 0 calc(5 * var(--u)) var(--glass)}
+.pop{left:calc(112 * var(--u));bottom:calc(78 * var(--u));padding:calc(3 * var(--u)) calc(12 * var(--u));border-radius:calc(20 * var(--u));font-size:calc(17 * var(--u))}
+</style>
+</head>
+<body>
+<main>
+<h1>Tower Defence: what you see and hold</h1>
+<p>Seven things to pick, each drawn over the new dust map as it is built now. The one I would take is marked “My pick”. Parts can be mixed freely: for example W2, B1, T1, M1, H1, A2 and X2.</p>
+
+<h2>The first new map</h2>
+<p>Creatures step out of a portal and walk 100 squares to the crystal. The way is 8 squares wide everywhere, as on the map you liked. Nothing to pick here; say what you would change.</p>
+<div class="grid">
+  <figure><img src="tower-defence/fight.webp" alt="Creatures walk out of a glowing violet portal under cloths hung over a desert street"><figcaption><h3>The way in</h3>A portal with glowing stones, and a dark tunnel behind it.</figcaption></figure>
+  <figure><img src="tower-defence/crystal.webp" alt="A green crystal turns in a lit niche at the end of a street"><figcaption><h3>What you defend</h3>A crystal that turns in its niche. It can dim and crack as lives are lost.</figcaption></figure>
+  <figure><img src="tower-defence/street.webp" alt="A desert street with flags, a tower and a shop under an awning"></figure>
+  <figure><img src="tower-defence/houses.webp" alt="Sandstone houses with arched doors, and cliffs behind"></figure>
+</div>
+
+<h2>W · The wave, the crystal and the time</h2>
+<p>Always on the screen.</p>
+<div class="grid">
+  <figure><div class="game" data-hud="w1"></div><figcaption><h3>W1 · The strip</h3>In the place of today’s score: the crystal’s lives, the wave, the time. What comes next stands under it. The calmest, and the closest to our other modes.</figcaption></figure>
+  <figure><div class="game" data-hud="w2"></div><figcaption><h3>W2 · The road ahead<span class="tag">My pick</span></h3>The wave you are in and the four after it, with their creatures, so you can plan: the boss in wave 20 is already in sight.</figcaption></figure>
+  <figure><div class="game" data-hud="w3"></div><figcaption><h3>W3 · A card in the corner</h3>Everything in one card, with the exact numbers of each creature. The middle stays free, but the radar has to move.</figcaption></figure>
+</div>
+
+<h2>B · Building where you stand</h2>
+<p>Look at a square: it lights up green where a turret can stand, and a circle shows how far it will shoot.</p>
+<div class="grid">
+  <figure><div class="game" data-hud="b1"></div><figcaption><h3>B1 · A bar of turrets<span class="tag">My pick</span></h3>Press 1, 2 or 3, or turn the mouse wheel, then click to place. Nothing opens or closes, so building is quickest.</figcaption></figure>
+  <figure><div class="game" data-hud="b2"></div><figcaption><h3>B2 · A wheel</h3>Hold N, flick the mouse towards a turret and let go. It looks good and grows to eight turrets, but covers the square while it is open.</figcaption></figure>
+  <figure><div class="game" data-hud="b3"></div><figcaption><h3>B3 · A list with the facts</h3>Each turret with its damage, reach and price. Best for someone new, slower for everyone else.</figcaption></figure>
+</div>
+
+<h2>T · Looking at a turret</h2>
+<div class="grid">
+  <figure><div class="game" data-hud="t1"></div><figcaption><h3>T1 · A card pinned to it<span class="tag">My pick</span></h3>Level, health, damage and reach. The green ends show what the next level adds, before you pay.</figcaption></figure>
+  <figure><div class="game" data-hud="t2"></div><figcaption><h3>T2 · A panel at the bottom</h3>The same facts, always in the same place, with a larger picture. Your eyes leave the turret to read it.</figcaption></figure>
+  <figure><div class="game" data-hud="t3"></div><figcaption><h3>T3 · Only a name and a price</h3>The lightest. The details are on the build screen alone.</figcaption></figure>
+</div>
+
+<h2>M · The build screen from above</h2>
+<p>These work: pick a turret on the right and click a square. Click a turret to upgrade it. The dotted line is the way the creatures will take.</p>
+<div class="grid">
+  <figure><div class="game above" data-above="photo"></div><figcaption><h3>M1 · The real map from above<span class="tag">My pick</span></h3>A picture of the map itself, so you know every corner from having walked there. Each map gets its own.</figcaption></figure>
+  <figure><div class="game above blue" data-above="blue"></div><figcaption><h3>M2 · A blueprint</h3>White lines on blue. The clearest squares, but every map looks alike.</figcaption></figure>
+  <figure><div class="game above war" data-above="war"></div><figcaption><h3>M3 · A war table</h3>The map lies tilted on a table. The most atmosphere, and squares far away are smaller to hit.</figcaption></figure>
+</div>
+
+<h2>H · In your hands while building</h2>
+<p>Instead of a gun. These are sketches; the real one is made as a model you hold.</p>
+<div class="grid">
+  <figure><div class="game" data-hud="h1"></div><figcaption><h3>H1 · A builder’s tablet<span class="tag">My pick</span></h3>It shows the map from above, live. Press Tab or right click and it comes up to your face: that is the build screen.</figcaption></figure>
+  <figure><div class="game" data-hud="h2"></div><figcaption><h3>H2 · A hammer</h3>You swing it when you place, upgrade or repair. Simple and clear to everyone who sees you.</figcaption></figure>
+  <figure><div class="game" data-hud="h3"></div><figcaption><h3>H3 · A projector</h3>A small device that throws a glowing outline of the turret onto the square.</figcaption></figure>
+</div>
+
+<h2>A · A wave is coming</h2>
+<button class="again" type="button" data-wave="mixed">Play a mixed wave</button><button class="again" type="button" data-wave="boss">Play a boss wave</button>
+<div class="grid">
+  <figure><div class="game" data-say="a1"></div><figcaption><h3>A1 · A wide banner</h3>Big letters over the middle for three seconds.</figcaption></figure>
+  <figure><div class="game" data-say="a2"></div><figcaption><h3>A2 · The creatures step forward<span class="tag">My pick</span></h3>Each kind has its own card with how many come and what is special about them. A boss gets one large card in red.</figcaption></figure>
+  <figure><div class="game" data-say="a3"></div><figcaption><h3>A3 · One line</h3>Never in the way, and easy to miss.</figcaption></figure>
+</div>
+
+<h2>X · Your level</h2>
+<div class="grid">
+  <figure><div class="game" data-hud="x1"></div><figcaption><h3>X1 · A line along the bottom</h3>You see it fill up with every hit.</figcaption></figure>
+  <figure><div class="game" data-hud="x2"></div><figcaption><h3>X2 · A ring beside your health<span class="tag">My pick</span></h3>The level in a ring that closes. What you earn floats up beside it.</figcaption></figure>
+</div>
+</main>
+<script>
+const P = 'tower-defence/'
+const face = (name, more = '') => `<img class="face ${more}" src="${P}${name}.webp" alt="">`
+const turret = kind => kind === 'frost' ? face('gun', 'frost') : face(kind)
+const gem = '<svg class="ic" viewBox="0 0 20 20"><path d="M10 0 17 8 10 20 3 8z"/><path d="M10 0 12 8 10 20 8 8z" fill="#fff" opacity=".55"/></svg>'
+const clock = '<svg class="ic" viewBox="0 0 20 20"><path d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2.4a6.6 6.6 0 1 1 0 13.2 6.6 6.6 0 0 1 0-13.2zM9 5.5V11l4 2.4 1-1.7-3-1.8V5.5z"/></svg>'
+const plus = '<svg class="ic" viewBox="0 0 20 20"><path d="M7 1h6v6h6v6h-6v6H7v-6H1V7h6z"/></svg>'
+const hp = (left = 26) => `<div class="p skew row hp" style="left:calc(${left} * var(--u))"><span class="row"><span class="bad row">${plus}</span><span class="num">100</span><small>HP</small></span></div>`
+const gun = '<div class="p skew ammo"><span class="row"><span class="num">30</span><small>/ 90 &nbsp;AK-47</small></span></div>'
+const money = '<div class="p money cash">$2,450</div>'
+const bg = name => `<img class="bg" src="${P}${name}.webp" alt="">`
+
+// The camera the stills were drawn with, to lay squares on their floor: 1280 by 720, 90 degrees across.
+const EYE = { build: [-330, 800, 84, 184, -6], fight: [-330, 800, 84, 184, 0] }
+function spot(view, [x, y, z = 0]) {
+  const [ex, ey, ez, yaw, pitch] = EYE[view], r = Math.PI / 180
+  const [cy, sy, cp, sp] = [Math.cos(yaw * r), Math.sin(yaw * r), Math.cos(pitch * r), Math.sin(pitch * r)]
+  const [dx, dy, dz] = [x - ex, y - ey, z - ez]
+  const far = dx * cy * cp + dy * sy * cp + dz * sp, right = dx * sy - dy * cy, up = -dx * cy * sp - dy * sy * sp + dz * cp
+  return [640 + right * 640 / far, 360 - up * 640 / far]
+}
+const onMap = (c, r) => [-1216 + c * 64, 1216 - r * 64]
+const shape = (view, points) => points.map(p => spot(view, p).map(v => v.toFixed(1)).join()).join(' ')
+const square = (view, c, r, z = 0) => shape(view, [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1]].map(q => [...onMap(...q), z]))
+const ringOn = (view, c, r, reach) => { const [x, y] = onMap(c + .5, r + .5); return shape(view, Array.from({ length: 73 }, (_, i) => [x + Math.cos(i / 36 * Math.PI) * reach, y + Math.sin(i / 36 * Math.PI) * reach]).filter(p => p[0] < -390)) }
+function ghost(view, c, r) {
+  let grid = ''
+  for (let i = 3; i < 12; i++) for (let j = 3; j < 11; j++) if (!(i > 7 && (j < 4 || j > 9))) grid += `<polygon points="${square(view, i, j)}"/>`
+  return `<svg class="over" viewBox="0 0 1280 720"><g fill="none" stroke="#fff" stroke-opacity=".2">${grid}</g><polyline points="${ringOn(view, c, r, 300)}" fill="#5cf0b8" fill-opacity=".09" stroke="#5cf0b8" stroke-width="2" stroke-dasharray="7 7"/><polygon points="${square(view, c, r)}" fill="#5cf0b8" fill-opacity=".45" stroke="#eafff6" stroke-width="2.5"/></svg>` + standing(view, c, r)
+}
+function standing(view, c, r) {
+  const [x, y] = onMap(c + .5, r + .5), [px, py] = spot(view, [x, y, 0]), [, top] = spot(view, [x, y, 62]), tall = py - top
+  return `<img src="${P}gun.webp" alt="" style="position:absolute;left:${px / 12.8}%;top:${py / 7.2}%;height:${tall / 7.2}%;translate:-50% -96%;opacity:.72;filter:hue-rotate(60deg) brightness(1.5) drop-shadow(0 0 6px #5cf0b8)">`
+}
+const card = (key, kind, name, cost, state = '') => `<div class="card ${state}"><span class="key">${key}</span>${turret(kind)}<span>${name}</span><span class="cash">$${cost}</span></div>`
+const cards = `<div class="p cards">${card(1, 'gun', 'Gun', 300, 'on')}${card(2, 'cannon', 'Cannon', 500)}${card(3, 'frost', 'Frost', 400)}</div>`
+const w2 = `<div class="p road"><div class="end mint">${gem}<span>17</span></div>
+  <div class="stop now">${face('zombie')}<span>Wave 16</span></div><hr><div class="stop">${face('bullsquid')}17</div><hr><div class="stop">${face('houndeye')}18</div><hr><div class="stop">${face('headcrab')}19</div><hr><div class="stop boss">${face('garg')}20 · boss</div>
+  <div class="end">${clock}<span>0:24</span></div></div>`
+const stat = (name, w, d, text) => `<span>${name}</span><span class="bar" style="--w:${w}%;--d:${d}%"><i style="--c:#fff"></i><i class="up"></i></span><span>${text}</span>`
+const stats = `<div class="stats">${stat('Damage', 46, 20, '25 <b class="mint">+12</b>')}${stat('Health', 52, 20, '900 <b class="mint">+450</b>')}${stat('Reach', 60, 5, '444 <b class="mint">+12</b>')}</div>`
+const pips = `<div class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 3 ? 'f' : i === 3 ? 'n' : ''}"></i>`).join('')}</div>`
+const acts = '<div class="acts"><span><span class="key">E</span> Upgrade <span class="cash">$850</span></span><span><span class="key">X</span> Sell <span class="cash">$945</span></span></div>'
+const pinAt = spot('build', [...onMap(8.5, 10.5), 150])
+const lead = (x, y) => `<svg class="over" viewBox="0 0 1280 720"><path d="M${pinAt[0]} ${pinAt[1] + 10} L${x} ${y}" stroke="#5cf0b8" stroke-width="2"/><circle cx="${pinAt[0]}" cy="${pinAt[1] + 10}" r="5" fill="#5cf0b8"/></svg>`
+
+const glove = 'fill="#3b4034" stroke="#23271e" stroke-width="3"'
+const HUD = {
+  w1: () => bg('fight') + `<div class="p w1"><div class="mint">${gem}<span class="num">17</span></div><div><small>WAVE</small><span class="num">16</span><small>/ 100</small></div><div>${clock}<span class="num">0:24</span></div></div><div class="under">${face('zombie')}× 4 ${face('headcrab')}× 6 ${face('houndeye')}× 2</div>` + hp() + gun + money,
+  w2: () => bg('fight') + w2 + hp() + gun + money,
+  w3: () => bg('fight') + `<div class="p w3"><div class="row"><span>Wave 16 <small>of 100</small></span><span>0:24</span></div><div class="bar" style="--w:42%;--c:var(--violet)"><i></i></div><ul><li>${face('zombie')}4 zombies</li><li>${face('headcrab')}6 headcrabs</li><li>${face('houndeye')}2 houndeyes, leaping</li></ul><div class="row mint" style="margin-top:calc(10 * var(--u))"><span class="row">${gem}Crystal</span><span>17 / 20</span></div><div class="bar" style="--w:85%;--c:var(--mint)"><i></i></div></div>` + hp() + gun + money,
+  b1: () => bg('build') + ghost('build', 6, 6) + w2 + cards + hp() + money,
+  b2: () => bg('build') + ghost('build', 6, 6) + w2 + `<svg class="wheel" viewBox="-210 -210 420 420">${[[-90, 'Gun', '$300', 'gun'], [30, 'Cannon', '$500', 'cannon'], [150, 'Frost', '$400', 'gun']].map(([a, name, cost, pic], i) => { const q = (d, r) => `${Math.cos(d * Math.PI / 180) * r} ${Math.sin(d * Math.PI / 180) * r}`, x = Math.cos(a * Math.PI / 180) * 136, y = Math.sin(a * Math.PI / 180) * 136; return `<path d="M${q(a - 58, 80)}A80 80 0 0 1 ${q(a + 58, 80)}L${q(a + 58, 196)}A196 196 0 0 0 ${q(a - 58, 196)}z" fill="${i ? 'rgb(14 15 20 / 74%)' : 'rgb(38 110 84 / 84%)'}" stroke="${i ? 'rgb(255 255 255 / 18%)' : '#5cf0b8'}" stroke-width="2"/><image href="${P}${pic}.webp" x="${x - 34}" y="${y - 46}" width="68" height="68" ${name === 'Frost' ? 'style="filter:hue-rotate(120deg) saturate(1.6)"' : ''}/><text x="${x}" y="${y + 36}">${name} <tspan fill="#a9dc5e">${cost}</tspan></text>` }).join('')}</svg>` + hp() + money,
+  b3: () => bg('build') + ghost('build', 6, 6) + w2 + `<div class="p side"><div>Build a turret</div>${[['1', 'gun', 'Gun', '44 a second, reach 420', 300, 'on'], ['2', 'cannon', 'Cannon', '50 a second, hits groups', 500, ''], ['3', 'frost', 'Frost', 'Slows by a third', 400, '']].map(([k, pic, n, t, c, on]) => `<div class="line ${on}"><span class="key">${k}</span>${turret(pic)}<span>${n}<br><small>${t}</small></span><span class="cash" style="flex:none">$${c}</span></div>`).join('')}<small>Click places it. R when you are ready.</small></div>` + hp() + money,
+  t1: () => bg('build') + w2 + lead(330, 250) + `<div class="p pin" style="left:calc(330 * var(--u));top:calc(150 * var(--u))"><div class="row" style="justify-content:space-between"><span>Gun rampart</span><small>Level 3</small></div><div style="margin-top:calc(7 * var(--u))">${pips}</div>${stats}${acts}</div>` + hp() + money,
+  t2: () => bg('build') + w2 + `<div class="p deck">${face('gun')}<div style="width:calc(330 * var(--u))"><div class="row" style="justify-content:space-between"><span>Gun rampart, level 3</span>${pips}</div>${stats}${acts}</div></div>` + hp() + money,
+  t3: () => bg('build') + w2 + `<div class="p mini" style="left:${pinAt[0] / 12.8}%;top:${pinAt[1] / 7.2 - 13}%;translate:-20% -50%"><span>Gun rampart, level 3</span>${pips}<span><span class="key">E</span> <span class="cash">$850</span></span></div>` + hp() + money,
+  h1: () => bg('build') + ghost('build', 5, 6) + w2 + `<div class="hand"><svg viewBox="0 0 560 420"><g transform="rotate(-7 280 260)"><rect x="96" y="70" width="380" height="290" rx="22" fill="#23262d" stroke="#4a4f5b" stroke-width="5"/><rect x="118" y="92" width="336" height="246" rx="6" fill="#0d1116"/><svg x="122" y="96" width="242" height="238" viewBox="0 0 38 38"><image href="${P}plan.webp" width="38" height="38"/><path d="M1 7H31V19H7V31H35" fill="none" stroke="#b98cff" stroke-width=".8" stroke-dasharray="1.2 1"/><g fill="#5cf0b8">${[[8, 3], [9, 3], [8, 10], [9, 10]].map(([c, r]) => `<rect x="${c}" y="${r}" width="1" height="1"/>`).join('')}</g><circle cx="13.800" cy="6.500" r="1" fill="#fff" stroke="#000" stroke-width=".3"/></svg><g font-family="Avenir Next,system-ui" font-weight="700" fill="#fff"><text x="376" y="120" font-size="14" fill="#b98cff">WAVE 16</text><text x="376" y="158" font-size="28">0:24</text><text x="376" y="196" font-size="16" fill="#a9dc5e">$2,450</text><text x="376" y="222" font-size="16" fill="#5cf0b8">17 / 20</text></g><rect x="376" y="296" width="70" height="30" rx="4" fill="#5cf0b8"/><text x="411" y="316" text-anchor="middle" font-family="Avenir Next,system-ui" font-weight="700" font-size="13" fill="#0b2a1e">Ready</text></g><path ${glove} d="M30 430c10-70 30-130 74-156 20-10 44 4 36 26l-18 40c-4 30 0 60-4 90z"/><path ${glove} d="M560 430c-6-70-26-120-62-146-18-12-42-2-38 20l12 44c2 30-4 56-2 82z"/></svg></div>` + hp(),
+  h2: () => bg('build') + ghost('build', 5, 6) + w2 + cards + `<div class="hand" style="right:calc(10 * var(--u));width:calc(470 * var(--u))"><svg viewBox="0 0 470 420"><g transform="rotate(-24 250 300)"><rect x="232" y="90" width="30" height="330" rx="10" fill="#9a6a3a" stroke="#5e3d1d" stroke-width="3"/><path d="M238 100v310" stroke="#c89560" stroke-width="4"/><path d="M150 50h170l20 16v34l-20 14H210l-60-24z" fill="#8d939c" stroke="#4b5058" stroke-width="4"/><path d="M156 56h160" stroke="#dfe4ea" stroke-width="5"/><path ${glove} d="M196 250c26-16 84-14 98 6 10 30 8 110 0 180h-94c-16-60-20-160-4-186z"/><path d="M200 282h94M200 312h94M202 342h90" stroke="#23271e" stroke-width="4"/></g></svg></div>` + hp(),
+  h3: () => bg('build') + `<svg class="over" viewBox="0 0 1280 720"><polygon points="890,560 ${spot('build', [...onMap(5, 6), 0]).join()} ${spot('build', [...onMap(6, 7), 0]).join()}" fill="#5cf0b8" opacity=".16"/></svg>` + ghost('build', 5, 6) + w2 + cards + `<div class="hand" style="right:calc(40 * var(--u));width:calc(430 * var(--u))"><svg viewBox="0 0 430 360"><g transform="rotate(-16 220 240)"><rect x="120" y="120" width="170" height="86" rx="16" fill="#3a3f49" stroke="#1d2026" stroke-width="4"/><rect x="92" y="136" width="36" height="54" rx="8" fill="#22252b"/><circle cx="96" cy="163" r="17" fill="#5cf0b8"/><circle cx="96" cy="163" r="8" fill="#effff9"/><rect x="150" y="136" width="96" height="34" rx="5" fill="#0d1a16"/><path d="M158 160l14-14 12 10 20-16 14 12 18-8" fill="none" stroke="#5cf0b8" stroke-width="3"/><path ${glove} d="M196 190c30-10 76-6 88 14 12 40 14 110 8 180h-96c-14-60-22-170 0-194z"/><path d="M198 222h92M200 252h92" stroke="#23271e" stroke-width="4"/></g></svg></div>` + hp(),
+  x1: () => bg('fight') + w2 + '<div class="p x1"><i></i></div><div class="p x1l gold">Level 7 <small>340 / 530</small></div>' + hp() + gun + money,
+  x2: () => bg('fight') + w2 + '<div class="p x2"><span class="num gold">7</span></div><div class="p pop gold">+45</div>' + hp(112) + gun + money
+}
+for (const box of document.querySelectorAll('[data-hud]')) box.innerHTML = HUD[box.dataset.hud]()
+
+const WAVES = {
+  mixed: { title: 'Wave 16', note: 'They come in three groups', list: [['zombie', 'Zombies', 4, 'Armoured'], ['headcrab', 'Headcrabs', 6, ''], ['houndeye', 'Houndeyes', 2, 'Leaping']] },
+  boss: { title: 'Wave 20', note: 'The Gargantua takes 10 lives', list: [['garg', 'Gargantua', 1, 'Boss']] }
+}
+const SAY = {
+  a1: w => `<div class="p say"><b>${w.title}</b><div class="row">${w.list.map(([pic, name, n]) => `<span class="row" style="--s:calc(40 * var(--u))">${face(pic)}${n > 1 ? n + ' ' : ''}${name}</span>`).join('')}</div></div>`,
+  a2: w => `<div class="p parade"><div class="title"><span>${w.title}</span></div><div class="set">${w.list.map(([pic, name, n, tag], i) => `<div class="it" style="--i:${i}">${n > 1 ? `<span class="x">× ${n}</span>` : ''}${face(pic)}<span>${name}</span><span class="tags">${tag || '&nbsp;'}</span></div>`).join('')}</div></div>`,
+  a3: w => `<div class="p line3"><span class="violet">${w.title}</span>${w.list.map(([pic, , n]) => `${face(pic)}${n > 1 ? '× ' + n : ''}`).join('')}<small>${w.note}</small></div>`
+}
+function announce(kind) {
+  for (const box of document.querySelectorAll('[data-say]')) {
+    box.classList.remove('in', 'boss')
+    box.innerHTML = bg('fight') + SAY[box.dataset.say](WAVES[kind]) + hp() + gun
+    void box.offsetWidth
+    box.classList.add('in')
+    box.classList.toggle('boss', kind === 'boss')
+  }
+}
+announce('mixed')
+for (const button of document.querySelectorAll('[data-wave]')) button.addEventListener('click', () => announce(button.dataset.wave))
+
+// The build screen. The plan is the map's own.
+const KINDS = { gun: ['Gun', 300, 420], cannon: ['Cannon', 500, 520], frost: ['Frost', 400, 340] }
+const open = (c, r) => c > 2 && c < 35 && ((r > 2 && r < 11) || (r > 14 && r < 23) || (r > 26 && r < 35) || (r > 10 && r < 15 && c > 26) || (r > 22 && r < 27 && c < 11))
+const clear = (c, r) => (c < 5 && r < 11) || (c > 32 && r > 26)
+const GLYPH = {
+  gun: '<circle r=".3"/><rect x="0" y="-.07" width=".46" height=".14"/>',
+  cannon: '<rect x="-.3" y="-.3" width=".6" height=".6" rx=".1"/><rect x="0" y="-.13" width=".47" height=".26"/>',
+  frost: '<path d="M-.4 0H.4M-.2-.35.2.35M.2-.35-.2.35" stroke="currentColor" stroke-width=".13" fill="none"/>'
+}
+for (const box of document.querySelectorAll('[data-above]')) {
+  const style = box.dataset.above, has = new Map([['8,3', ['gun', 1]], ['9,3', ['cannon', 2]], ['8,10', ['gun', 3]], ['9,10', ['frost', 3]], ['27,12', ['gun', 2]], ['28,12', ['gun', 2]]])
+  let kind = 'gun', cash = 2450
+  box.innerHTML = `<div class="table"><div class="board"></div><div class="rail"><div class="row" style="justify-content:space-between"><span>Wave 16</span><span>0:24</span></div><div class="row" style="justify-content:space-between"><span class="mint row">${gem}17</span><span class="cash" data-cash></span></div>${Object.entries(KINDS).map(([k, [name, cost]], i) => `<button type="button" data-kind="${k}"><span class="key" style="flex:none">${i + 1}</span>${turret(k)}<span>${name}</span><span class="cash" style="flex:none">$${cost}</span></button>`).join('')}<small data-tell></small><button class="go" type="button">Ready</button></div></div>`
+  const board = box.querySelector('.board'), tell = box.querySelector('[data-tell]')
+  let back = ''
+  if (style === 'blue') {
+    for (let r = 0; r < 38; r++) for (let c = 0; c < 38; c++) if (!open(c, r)) back += `<rect x="${c}" y="${r}" width="1.020" height="1.020" fill="#17406f"/>`
+  } else {
+    back = `<image href="${P}plan.webp" width="38" height="38" ${style === 'war' ? 'style="filter:sepia(.45) contrast(1.1)"' : ''}/>`
+    for (let r = 0; r < 38; r++) { let from = -1; for (let c = 0; c <= 38; c++) { const shut = c < 38 && !open(c, r); if (shut && from < 0) from = c; if (!shut && from >= 0) { back += `<rect x="${from}" y="${r}" width="${c - from}" height="1.01" fill="#0c0e13" opacity=".5"/>`; from = -1 } } }
+  }
+  const line = style === 'blue' ? '#9cc8ff' : '#fff'
+  let cells = ''
+  for (let r = 0; r < 38; r++) for (let c = 0; c < 38; c++) if (open(c, r)) cells += `<rect x="${c}" y="${r}" width="1" height="1" ${clear(c, r) ? 'fill="#000" fill-opacity=".25"' : 'fill="none"'}/>`
+  board.innerHTML = `<svg viewBox="${style === 'war' ? '0 0 38 38' : '-4 0 46 38'}" role="application" aria-label="The map from above"><g>${back}</g><g stroke="${line}" stroke-width=".03" stroke-opacity=".38">${cells}</g><path d="M2 7H31V19H7V31H35" fill="none" stroke="#b98cff" stroke-width=".32" stroke-dasharray=".7 .55"/><g data-set></g><g data-over pointer-events="none"></g><g font-family="Avenir Next,system-ui" font-weight="700" font-size="1.200" text-anchor="middle"><circle cx="1.800" cy="7" r="1.300" fill="#7a3fe0" stroke="#fff" stroke-width=".15"/><path d="M36.200 29 37.600 31 36.200 33.400 34.800 31z" fill="#5cf0b8" stroke="#fff" stroke-width=".15"/></g></svg>`
+  const svg = board.querySelector('svg'), set = svg.querySelector('[data-set]'), over = svg.querySelector('[data-over]')
+  const draw = () => {
+    set.innerHTML = [...has].map(([at, [k, level]]) => { const [c, r] = at.split(',').map(Number); return `<g transform="translate(${c + .5} ${r + .5})"><rect x="-.46" y="-.46" width=".92" height=".92" rx=".1" fill="${level > 2 ? '#e9e2cf' : '#2c3038'}" stroke="#fff" stroke-width=".07"/><g fill="${level > 2 ? '#22252b' : '#fff'}" color="${level > 2 ? '#1670b8' : '#7fd0ff'}">${GLYPH[k]}</g><circle cx=".42" cy="-.42" r=".3" fill="#ffd27a"/><text x=".42" y="-.27" font-size=".46" font-weight="800" font-family="system-ui" text-anchor="middle" fill="#241a05">${level}</text></g>` }).join('')
+    box.querySelector('[data-cash]').textContent = '$' + cash.toLocaleString('en')
+    for (const b of box.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === kind)
+  }
+  const cell = event => { const q = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [Math.floor(q.x), Math.floor(q.y)] }
+  const price = (k, level) => Math.round(KINDS[k][1] * 1.42 ** (level - 1) / 50) * 50
+  const hover = (c, r) => {
+    const at = has.get(`${c},${r}`), can = open(c, r) && !clear(c, r), reach = KINDS[at ? at[0] : kind][2] / 64
+    over.innerHTML = can ? `<circle cx="${c + .5}" cy="${r + .5}" r="${reach}" fill="#5cf0b8" fill-opacity=".13" stroke="#5cf0b8" stroke-width=".12"/><rect x="${c}" y="${r}" width="1" height="1" fill="#5cf0b8" fill-opacity=".5" stroke="#fff" stroke-width=".1"/>` : ''
+    tell.innerHTML = at ? `${KINDS[at[0]][0]}, level ${at[1]}. Click to upgrade for <span class="cash">$${price(at[0], at[1] + 1)}</span>.` : can ? `Click to build for <span class="cash">$${KINDS[kind][1]}</span>.` : 'Point at a square of the way.'
+  }
+  svg.addEventListener('pointermove', event => hover(...cell(event)))
+  svg.addEventListener('click', event => {
+    const [c, r] = cell(event), key = `${c},${r}`, at = has.get(key)
+    if (!open(c, r) || clear(c, r)) return
+    const cost = at ? price(at[0], at[1] + 1) : KINDS[kind][1]
+    if (cash < cost || at?.[1] === 10) { tell.textContent = at?.[1] === 10 ? 'That is the highest level.' : `You need $${cost - cash} more.`; return }
+    cash -= cost
+    has.set(key, at ? [at[0], at[1] + 1] : [kind, 1])
+    draw()
+    hover(c, r)
+  })
+  for (const b of box.querySelectorAll('[data-kind]')) b.addEventListener('click', () => { kind = b.dataset.kind; draw() })
+  box.querySelector('.go').addEventListener('click', () => { cash = 2450; tell.textContent = 'Here the wave would start. Your money is back.'; draw() })
+  draw()
+  hover(16, 18)
+}
+</script>
+</body>
+</html>
