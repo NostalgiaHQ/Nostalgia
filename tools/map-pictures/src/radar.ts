@@ -64,6 +64,7 @@ export const RADAR_TWEAKS: Readonly<Record<string, RadarTweaks>> = {
   td_aztec: { area: [-1344, -1290, 1344, 1290] },
   td_castle: { area: [-1216, -1280, 1216, 1280], heights: [-Infinity, 250] },
   td_dust: { area: [-1216, -1230, 1216, 1230] },
+  td_suburb: { area: [-1216, -1344, 1216, 1344] },
   zm_gorod_new: { heights: [-200, 900] },
 };
 

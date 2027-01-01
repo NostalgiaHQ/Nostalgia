@@ -57,6 +57,7 @@ export const RADAR_PLACEMENTS: RadarManifest = {
   td_aztec: { left: -1408, top: 1354, unitsPerPixel: 3, width: 939, height: 902 },
   td_castle: { left: -1208, top: 1196, unitsPerPixel: 3, width: 780, height: 804 },
   td_dust: { left: -1280, top: 1284, unitsPerPixel: 3, width: 854, height: 856 },
+  td_suburb: { left: -1280, top: 1408, unitsPerPixel: 3, width: 854, height: 939 },
   zm_dust2: { left: -2304, top: 2752, unitsPerPixel: 3, width: 1579, height: 1867 },
   zm_gorod_new: { left: -2148, top: 2656, unitsPerPixel: 3, width: 1527, height: 1627 },
   zm_kievpass: { left: -2752, top: 3896, unitsPerPixel: 3, width: 1835, height: 2515 },

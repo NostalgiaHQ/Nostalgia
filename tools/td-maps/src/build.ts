@@ -5,6 +5,7 @@ import { aztec } from "./looks/aztec.ts";
 import { castle } from "./looks/castle.ts";
 import { dust } from "./looks/dust.ts";
 import type { Look } from "./looks/look.ts";
+import { suburb } from "./looks/suburb.ts";
 import type { Entity, Solid } from "./mapFile.ts";
 import { OWN_WAD } from "./ownTextures.ts";
 import type { Thing } from "./room.ts";
@@ -13,7 +14,12 @@ import { random } from "./solids.ts";
 import { eyesOf, withoutUnseen } from "./unseen.ts";
 import { CELL, cellsOf, centreOf, heightOf } from "@nostalgia/protocol/towerDefence";
 
-export const LOOKS: Readonly<Record<string, Look>> = { td_dust: dust, td_aztec: aztec, td_castle: castle };
+export const LOOKS: Readonly<Record<string, Look>> = {
+  td_dust: dust,
+  td_aztec: aztec,
+  td_castle: castle,
+  td_suburb: suburb,
+};
 /** The textures the compiler itself needs: sky, clip, ladders. */
 export const TOOL_WAD = "sdhlt.wad";
 

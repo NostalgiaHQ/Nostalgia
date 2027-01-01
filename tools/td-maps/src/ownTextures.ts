@@ -1,6 +1,7 @@
 // Our own textures for what the game has none of: the creatures' portal, the crystal the players defend, and glowing
 // signs. Drawn here pixel by pixel, packed in a WAD for the compiler, and carried inside the map.
 import { PUDDLE_SHAPES } from "@nostalgia/protocol/towerDefence";
+import { toonPictures } from "./toonTextures.ts";
 
 export type Picture = {
   name: string;
@@ -9,7 +10,7 @@ export type Picture = {
   /** A pixel's colour; none where the texture is see-through. */
   at: (x: number, y: number) => Colour | undefined;
 };
-type Colour = readonly [red: number, green: number, blue: number];
+export type Colour = readonly [red: number, green: number, blue: number];
 
 export const OWN_WAD = "td_own.wad";
 export const PORTAL = { name: "+0TD_PORTAL", size: 128, frames: 10 } as const;
@@ -209,6 +210,7 @@ type Water = { wet: Colour; deep: Colour; sky: Colour };
 const WATERS = {
   SAND: { wet: [126, 88, 48], deep: [66, 78, 80], sky: [158, 196, 228] },
   STONE: { wet: [70, 68, 66], deep: [44, 54, 62], sky: [134, 152, 168] },
+  ROAD: { wet: [84, 90, 116], deep: [70, 140, 214], sky: [170, 220, 250] },
   MUD: { wet: [84, 66, 40], deep: [52, 70, 58], sky: [150, 186, 190] },
 } satisfies Record<string, Water>;
 export type PuddleWater = keyof typeof WATERS;
@@ -265,6 +267,7 @@ export const ownPictures = (): Picture[] => [
   runner,
   banner,
   glass,
+  ...toonPictures(),
   ...(Object.keys(WATERS) as PuddleWater[]).flatMap((water) => PUDDLE_SHAPES.map((shape) => puddle(water, shape))),
   // The compiler only looks at its name. Ours, so that the game's doesn't end up in the map.
   plain("SKY", [120, 170, 220], [120, 170, 220]),

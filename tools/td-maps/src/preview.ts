@@ -1,5 +1,6 @@
 // Draws a compiled map from above and from players' eyes, on the CPU, to judge it without starting the game.
-//   npx tsx src/preview.ts <map.bsp> --game <game folder> --out <folder> [--eye "x y z yaw pitch"]...
+//   npx tsx src/preview.ts <map.bsp> --game <game folder> --out <folder> [--skies <folder>] [--eye "x y z yaw pitch"]...
+// --skies is a folder with our own skies as the engine reads them (packages/content buildSkies writes one).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
@@ -19,6 +20,7 @@ const { values, positionals } = parseArgs({
   options: {
     game: { type: "string" },
     out: { type: "string" },
+    skies: { type: "string" },
     width: { type: "string", default: "1920" },
     eye: { type: "string", multiple: true, default: [] },
   },
@@ -44,7 +46,7 @@ const skyname = level.entities[0]?.skyname ?? "des";
 const box = SIDES.map((side) => {
   const folder = join(game, "cstrike/gfx/env");
   const wanted = `${skyname}${side}.tga`.toLowerCase();
-  const name = [folder, join(game, "valve/gfx/env")]
+  const name = [...(values.skies ? [join(values.skies, "gfx/env")] : []), folder, join(game, "valve/gfx/env")]
     .flatMap((each) => readdirSync(each).map((file) => join(each, file)))
     .find((path) => basename(path).toLowerCase() === wanted);
   return name ? decodeTga(readFileSync(name)) : undefined;
