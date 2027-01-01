@@ -1,72 +1,72 @@
-// Renders Tower Defence's music: an MP3 for each loop, and a page to listen to them.
-//   npm run td-music -- --out <folder> [theme] [--wav] [--parts]
-// --wav keeps the WAV files too, and --parts says how loud each part is. Needs `lame`, or `ffmpeg`, to write the MP3s.
-import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+// Cuts Tower Defence's two songs into loops the game can play on and on, sets them equally loud, and makes a page to
+// listen to them with. Where each loop is stands in packages/protocol/src/towerDefence/music.ts. Needs `ffmpeg`.
+//   npm run td-music -- --out <folder> --walk <song.wav> --boss <song.wav>
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
-import { TD_MUSIC, type TdTheme } from "../../../packages/protocol/src/towerDefence/music.ts";
-import { loudness } from "./loudness.ts";
-import { mix, wav, withOneMoreBar } from "./mixer.ts";
-import { RATE } from "./synth.ts";
-import { MOMENTS, THEMES } from "./themes/index.ts";
+import { TD_MUSIC, type TdMoment } from "../../../packages/protocol/src/towerDefence/music.ts";
+import { cut, type Stereo } from "./cut.ts";
+import { listenPage } from "./listen.ts";
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    out: { type: "string", default: "." },
-    wav: { type: "boolean", default: false },
-    parts: { type: "boolean", default: false },
-  },
+const RATE = 48_000;
+/** As loud as the game's own sounds leave room for, in LUFS. */
+const LOUD = -16;
+const MOST = 1e9;
+
+const { values } = parseArgs({
+  options: { out: { type: "string", default: "." }, walk: { type: "string" }, boss: { type: "string" } },
 });
-const all = Object.keys(THEMES) as TdTheme[];
-const chosen = all.filter((theme) => !positionals.length || positionals.includes(theme));
-if (!chosen.length) throw new Error(`The themes are ${all.join(", ")}.`);
 
-// lame turns everything down by a twentieth by itself: the scale gives it back.
-function encode(from: string, to: string) {
-  try {
-    execFileSync("lame", ["--quiet", "--scale", "1.0526", "-q", "2", "-m", "j", "-b", "128", from, to]);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-b:a", "128k", "-joint_stereo", "1", to]);
-  }
+function read(file: string): Stereo {
+  const raw = execFileSync("ffmpeg", ["-v", "error", "-i", file, "-ac", "2", "-ar", `${RATE}`, "-f", "f32le", "-"], {
+    maxBuffer: MOST,
+  });
+  const both = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+  const side = (which: 0 | 1) => Float32Array.from({ length: both.length / 2 }, (_, i) => both[i * 2 + which]!);
+  return [side(0), side(1)];
 }
 
-mkdirSync(values.out, { recursive: true });
-for (const theme of chosen)
-  for (const moment of MOMENTS) {
-    const score = THEMES[theme][moment];
-    const { loop, parts } = mix(score, THEMES[theme].hall);
-    const mp3 = join(values.out, basename(TD_MUSIC[theme][moment].file));
-    const plain = mp3.replace(/\.mp3$/, ".wav");
-    writeFileSync(plain, wav(withOneMoreBar(loop, score.chords.length)));
-    encode(plain, mp3);
-    if (!values.wav) rmSync(plain);
-    console.log(`${basename(mp3)}: ${(loop[0].length / RATE).toFixed(3)} s, ${loudness(loop).toFixed(1)} LUFS`);
-    if (values.parts) for (const [name, sides] of parts) console.log(`  ${name}: ${loudness(sides).toFixed(1)}`);
-  }
+function loudnessOf(file: string): number {
+  const { stderr } = spawnSync(
+    "ffmpeg",
+    ["-hide_banner", "-nostats", "-i", file, "-af", "ebur128", "-f", "null", "-"],
+    {
+      encoding: "utf8",
+    },
+  );
+  const found = [...stderr.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1];
+  if (!found) throw new Error(`How loud ${file} is can't be told.`);
+  return Number(found);
+}
 
-const player = (theme: TdTheme) => {
-  const files = MOMENTS.map((moment) => {
-    const words = { walk: "Creatures walk", boss: "A boss comes" }[moment];
-    return `<label>${words}<audio controls loop preload="none" src="${basename(TD_MUSIC[theme][moment].file)}"></audio></label>`;
-  });
-  return `<section><h2>${TD_MUSIC[theme].name}</h2>${files.join("")}</section>`;
-};
+/** The song's own notes about itself, such as that Suno made it, stay with it. */
+function write([left, right]: Stereo, from: string, to: string) {
+  const both = new Float32Array(left.length * 2);
+  left.forEach((value, i) => both.set([value, right[i]!], i * 2));
+  const gain = Math.min(0, LOUD - loudnessOf(from));
+  const sound = ["-f", "f32le", "-ar", `${RATE}`, "-ac", "2", "-i", "-"];
+  const made = ["-af", `volume=${gain.toFixed(2)}dB`, "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "128k"];
+  execFileSync(
+    "ffmpeg",
+    ["-v", "error", "-y", ...sound, "-i", from, "-map", "0:a", "-map_metadata", "1", ...made, to],
+    {
+      input: Buffer.from(both.buffer),
+      maxBuffer: MOST,
+    },
+  );
+}
+
+const moments = Object.keys(TD_MUSIC) as TdMoment[];
+const fileOf = (moment: TdMoment) => join(values.out, basename(TD_MUSIC[moment].file));
+mkdirSync(values.out, { recursive: true });
+for (const moment of moments) {
+  const song = values[moment];
+  if (!song) continue;
+  write(cut(read(song), TD_MUSIC[moment], RATE), song, fileOf(moment));
+  console.log(`${fileOf(moment)}: ${loudnessOf(fileOf(moment)).toFixed(1)} LUFS`);
+}
 writeFileSync(
   join(values.out, "listen.html"),
-  `<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tower Defence's music</title>
-<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 20px}
-label{display:grid;gap:4px;margin:12px 0}audio{width:100%}</style>
-<h1>Tower Defence's music</h1>
-<p>In the game each loop runs on without a break. Here a short pause at its end is the browser's.</p>
-${all.map(player).join("\n")}
-<script>for (const one of document.querySelectorAll("audio")) one.addEventListener("play", () => {
-  for (const other of document.querySelectorAll("audio")) if (other !== one) other.pause()
-})</script>
-</html>
-`,
+  listenPage((moment) => readFileSync(fileOf(moment))),
 );

@@ -25,7 +25,7 @@ export function useTdMusic({ store, file }: Pick<MatchLink, "store" | "file">, c
   // Ready before the wave is.
   useEffect(() => {
     if (phase !== "build" || choice.volume === "off") return;
-    const { walk, boss } = TD_MUSIC[choice.theme];
+    const { walk, boss } = TD_MUSIC;
     void player.current?.load(walk.file).then(() => player.current?.load(boss.file));
   }, [phase, choice]);
 }

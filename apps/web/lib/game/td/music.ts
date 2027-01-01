@@ -1,7 +1,7 @@
-// Tower Defence's music: a theme while creatures walk, a heavier one for a boss's wave, gone again once the wave is
+// Tower Defence's music: a song while creatures walk, a heavier one for a boss's wave, gone again once the wave is
 // cleared. The files come with the game's own (the server has them for players of the game itself as well); the page plays
 // them, so it can fade them and keep the player's own volume. What to play is pure and unit tested.
-import { isBossWave, TD_MUSIC, TD_MUSIC_FROM, type TdTheme } from "@nostalgia/protocol/towerDefence";
+import { isBossWave, TD_MUSIC, TD_MUSIC_LATE, type TdTrack } from "@nostalgia/protocol/towerDefence";
 import { z } from "zod";
 import type { Td } from "./feed";
 
@@ -11,14 +11,12 @@ export const MUSIC_VOLUMES = [
   { id: "normal", name: "Normal", gain: 0.34 },
   { id: "loud", name: "Loud", gain: 0.62 },
 ] as const;
-export const MUSIC_THEMES = Object.entries(TD_MUSIC).map(([id, { name }]) => ({ id: id as TdTheme, name }));
 
 export const MusicChoice = z.object({
   volume: z.enum(MUSIC_VOLUMES.map(({ id }) => id)),
-  theme: z.enum(MUSIC_THEMES.map(({ id }) => id)),
 });
 export type MusicChoice = z.infer<typeof MusicChoice>;
-export const DEFAULT_MUSIC: MusicChoice = { volume: "normal", theme: "march" };
+export const DEFAULT_MUSIC: MusicChoice = { volume: "normal" };
 
 const KEY = "nostalgia.td.music";
 type Kept = Pick<Storage, "getItem" | "setItem"> | null;
@@ -39,11 +37,10 @@ export function keepMusic(storage: Kept, choice: MusicChoice): void {
 
 export const gainOf = ({ volume }: MusicChoice): number => MUSIC_VOLUMES.find(({ id }) => id === volume)!.gain;
 
-export type Track = { file: string; loop: number };
 /** What plays now: nothing but while creatures walk. */
-export function trackOf(td: Pick<Td, "phase" | "wave"> | null, { theme, volume }: MusicChoice): Track | null {
+export function trackOf(td: Pick<Td, "phase" | "wave"> | null, { volume }: MusicChoice): TdTrack | null {
   if (td?.phase !== "fight" || volume === "off") return null;
-  return TD_MUSIC[theme][isBossWave(td.wave) ? "boss" : "walk"];
+  return TD_MUSIC[isBossWave(td.wave) ? "boss" : "walk"];
 }
 
 const FADE_IN = 0.12;
@@ -58,7 +55,7 @@ export class MusicPlayer {
 
   constructor(private readonly read: (path: string) => Uint8Array | undefined) {}
 
-  async play(track: Track | null, volume: number): Promise<void> {
+  async play(track: TdTrack | null, volume: number): Promise<void> {
     this.wanted = track?.file ?? null;
     if (!track) return this.fade();
     if (this.playing?.file === track.file) {
@@ -73,11 +70,11 @@ export class MusicPlayer {
     const gain = this.context.createGain();
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = TD_MUSIC_FROM;
-    source.loopEnd = TD_MUSIC_FROM + track.loop;
+    source.loopStart = track.from + TD_MUSIC_LATE;
+    source.loopEnd = track.from + track.loop + TD_MUSIC_LATE;
     gain.gain.value = 0;
     source.connect(gain).connect(this.context.destination);
-    source.start(0, TD_MUSIC_FROM);
+    source.start();
     this.playing = { file: track.file, source, gain };
     this.ramp(gain, volume, FADE_IN);
   }

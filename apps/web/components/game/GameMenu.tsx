@@ -326,7 +326,7 @@ export function GameMenu({
       picture: { icon: <PictureIcon />, label: "Picture", title: "Brightness and gamma" },
       crosshair: { icon: <CrosshairIcon />, label: "Crosshair", title: "Its shape, colour and size" },
       radar: { icon: <RadarIcon />, label: "Radar", title: "Its size and shape" },
-      music: { icon: <MusicIcon />, label: "Music", title: "Its theme and volume" },
+      music: { icon: <MusicIcon />, label: "Music", title: "Its volume" },
       unstuck: { icon: <UnstuckIcon />, label: "Unstuck", title: "Moves you to the nearest open ground" },
       admin: { icon: <ShieldIcon />, label: "Admin menu", title: "The admin command bar", keys: "F2" },
       invite: {

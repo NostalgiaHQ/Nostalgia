@@ -38,12 +38,12 @@ describe("the road ahead", () => {
 describe("the music", () => {
   const boss = Array.from({ length: MATCH.waves }, (_, i) => i + 1).find(isBossWave)!;
   it("plays while creatures walk, heavier for a boss, and not at all when it is off", () => {
-    expect(trackOf({ phase: "fight", wave: 1 }, DEFAULT_MUSIC)).toBe(TD_MUSIC[DEFAULT_MUSIC.theme].walk);
-    expect(trackOf({ phase: "fight", wave: boss }, DEFAULT_MUSIC)).toBe(TD_MUSIC[DEFAULT_MUSIC.theme].boss);
+    expect(trackOf({ phase: "fight", wave: 1 }, DEFAULT_MUSIC)).toBe(TD_MUSIC.walk);
+    expect(trackOf({ phase: "fight", wave: boss }, DEFAULT_MUSIC)).toBe(TD_MUSIC.boss);
     expect(trackOf({ phase: "build", wave: 1 }, DEFAULT_MUSIC)).toBeNull();
-    expect(trackOf({ phase: "fight", wave: 1 }, { ...DEFAULT_MUSIC, volume: "off" })).toBeNull();
+    expect(trackOf({ phase: "fight", wave: 1 }, { volume: "off" })).toBeNull();
     expect(trackOf(null, DEFAULT_MUSIC)).toBeNull();
-    expect(gainOf({ ...DEFAULT_MUSIC, volume: "off" })).toBe(0);
+    expect(gainOf({ volume: "off" })).toBe(0);
   });
 
   it("keeps the choice, and goes back to the default from anything else", () => {
@@ -53,8 +53,8 @@ describe("the music", () => {
       setItem: (k: string, v: string) => void kept.set(k, v),
     };
     expect(readMusic(storage)).toEqual(DEFAULT_MUSIC);
-    keepMusic(storage, { volume: "quiet", theme: "desert" });
-    expect(readMusic(storage)).toEqual({ volume: "quiet", theme: "desert" });
+    keepMusic(storage, { volume: "quiet" });
+    expect(readMusic(storage)).toEqual({ volume: "quiet" });
     for (const key of kept.keys()) kept.set(key, '{"volume":"deafening"}');
     expect(readMusic(storage)).toEqual(DEFAULT_MUSIC);
     expect(readMusic(null)).toEqual(DEFAULT_MUSIC);

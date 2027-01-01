@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
-  "description": "Composes and plays Tower Defence's music: every note and every sound is worked out here, from no recording.",
+  "description": "Cuts Tower Defence's two songs into loops the game can play on and on.",
   "scripts": {
     "build": "tsx src/cli.ts",
     "typecheck": "tsc -p tsconfig.json"
