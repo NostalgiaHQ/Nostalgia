@@ -12,6 +12,7 @@ import { LOCK } from "@nostalgia/site/src/lib/rows";
 import { count, isFull, people, totals } from "@nostalgia/site/src/lib/servers";
 import { webLink } from "@nostalgia/site/src/lib/site";
 import { countryName, modeName, type Server } from "../view";
+import { mapPicture } from "./maps";
 import { type Choice, type Favourites, gameName, inBrowser, type SortKey, type View } from "./view";
 
 export const COLUMNS: readonly { key: SortKey; label: string; className: string }[] = [
@@ -41,6 +42,16 @@ const flag = (server: Server): Html | false => {
   );
 };
 
+/** What a map without a picture shows in its place: a folded map. */
+const NO_PICTURE: Html = markup`<span class="shot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"></path></svg></span>`;
+
+/** The map as it looks from above, and its name. The name says it all to who can't see the picture. */
+function mapCell({ game, map }: Server): Html {
+  const src = mapPicture(game, map, ".small");
+  const shot = src ? markup`<img class="shot" src="${src}" alt="" width="96" height="60" loading="lazy">` : NO_PICTURE;
+  return markup`${shot}<span>${map}</span>`;
+}
+
 /** "10 of 22" and "2 bots": the people, who the list is sorted by, apart from the bots. */
 function players(server: Server): Html {
   const here = people(server);
@@ -64,7 +75,9 @@ function row(server: Server, favourites: Favourites): Html {
   const mode = modeName(server);
   const cell = (className: string, content: Html | string) =>
     markup`<td role="cell" class="${className}">${content}</td>`;
-  return markup`<tr role="row" data-address="${server.address}" data-game="${server.game}" style="--pic:url(/art/${artOf(server)}.card.webp)">${[
+  // A card shows the map, or the mode's picture where the map has none.
+  const picture = mapPicture(server.game, server.map, "") ?? `/art/${artOf(server)}.card.webp`;
+  return markup`<tr role="row" data-address="${server.address}" data-game="${server.game}" style="--pic:url(${picture})">${[
     cell(
       "star",
       markup`<button type="button" data-star aria-pressed="${starred(server, favourites)}">${STAR}<span class="sr-only">Favourite ${server.name}</span></button>`,
@@ -75,7 +88,7 @@ function row(server: Server, favourites: Favourites): Html {
     ),
     cell("game", game),
     cell("mode", mode),
-    cell("map", server.map),
+    cell("map", mapCell(server)),
     cell("country", markup`${flag(server)}<span>${countryName(server) || "Unknown"}</span>`),
     cell("players", players(server)),
     cell("play", action(server)),
