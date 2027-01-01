@@ -273,6 +273,11 @@ leads back to frag16.com.
 The domain belonged to the Worker `frag16`, the site's before it moved to nostalgia-games-server.download. A deploy from CI
 takes it over by itself; by hand, wrangler asks first.
 
+For search engines it has a few words about each game under the list (`lib/frag16/about.ts`), which link to the games' own
+sites. The old site's addresses still work: `/servers/` leads to the front page, and the guides, games, downloads, play page
+and `install.sh` to the same addresses on the main site (`lib/route.ts`). The picture of a link to it is
+`src/assets/frag16-share.webp`, a screenshot of `design/frag16-share.html` at 1200 × 630.
+
 ### Running and deploying them
 
 CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves frag16.com at `/frag16/` and the other six at `/cstrike/`, `/quake/`,

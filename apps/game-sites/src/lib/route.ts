@@ -1,5 +1,6 @@
 // Where a request to one of the sites goes, as a function of its address, so tests need no Worker.
 import { type FromSite, GAME_SITES, LIST_SITE, siteAt, siteUrl } from "@nostalgia/protocol/gameSites";
+import { WEBSITE } from "@nostalgia/protocol/website";
 import { files, robots, sitemap } from "./identity";
 
 export type Route =
@@ -12,6 +13,8 @@ export type Route =
 
 /** Every site, by the folder the build keeps it in. */
 const FOLDERS = new Map<string, FromSite>([...Object.values(GAME_SITES), LIST_SITE].map((site) => [site.id, site]));
+/** What frag16.com had while it was Nostalgia's own site, and which that site still has, at the same addresses. */
+const MOVED = /^\/(?:(?:games|docs|host|downloads|play)(?:\/|$)|install\.sh$)/;
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
 /**
@@ -27,6 +30,10 @@ export function route(url: URL): Route {
   const named = folder ? FOLDERS.get(folder) : undefined;
   if (named)
     return site || !LOCAL.has(url.hostname) ? { kind: "redirect", to: siteUrl(named) } : { kind: "page", site: named };
+  if (site?.id === LIST_SITE.id) {
+    if (/^\/servers\/?$/.test(url.pathname)) return { kind: "redirect", to: siteUrl(site) };
+    if (MOVED.test(url.pathname)) return { kind: "redirect", to: WEBSITE + url.pathname + url.search };
+  }
   const own = site ?? GAME_SITES.cstrike;
   if (url.pathname === "/") return { kind: "page", site: own };
   if (url.pathname === "/robots.txt") return { kind: "text", type: "text/plain; charset=utf-8", body: robots(own) };

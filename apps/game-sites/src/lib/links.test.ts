@@ -48,3 +48,9 @@ it("every site's folder is in the Worker's settings, with its domain", () => {
     expect(settings).toContain(`"pattern": "${host}"`);
   }
 });
+
+it("frag16.com's old addresses reach the Worker, which redirects them", () => {
+  const settings = read("../wrangler.jsonc");
+  for (const path of ["servers*", "games*", "docs*", "host*", "downloads*", "play*", "install.sh"])
+    expect(settings).toContain(`"/${path}"`);
+});

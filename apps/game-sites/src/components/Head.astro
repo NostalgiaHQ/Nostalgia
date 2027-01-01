@@ -8,6 +8,7 @@ import {
   colourOf,
   description as descriptionOf,
   files,
+  LIST_SHARE_ALT,
   searchData,
   SHARE_SIZE,
   shortName,
@@ -19,7 +20,8 @@ const { site } = Astro.props as { site: FromSite };
 const title = titleOf(site);
 const description = descriptionOf(site);
 const own = files(site);
-const share = { url: new URL(own.share, siteUrl(site)), alt: ART[shareArt(site)].alt };
+const art = shareArt(site);
+const share = { url: new URL(own.share, siteUrl(site)), alt: art ? ART[art].alt : LIST_SHARE_ALT };
 ---
 
 <meta charset="utf-8" />

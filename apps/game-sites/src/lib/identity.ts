@@ -1,6 +1,6 @@
 // How each site shows itself outside its own page: in search results, in links to it, and as an app on a computer or
 // phone. Everything is named after the site, since one build serves them all. Pure, for the Worker and the build.
-import { type FromSite, type GameSite, LIST_SITE, siteUrl } from "@nostalgia/protocol/gameSites";
+import { type FromSite, GAME_SITES, type GameSite, LIST_SITE, siteUrl } from "@nostalgia/protocol/gameSites";
 import { WEBSITE } from "@nostalgia/protocol/website";
 
 /** The page's background (src/styles/_tokens.scss), which the icons stand on and the installed app's frame takes. */
@@ -30,6 +30,8 @@ export const SHOTS: Record<FromSite["id"], { from: "shots" | "art"; name: string
 };
 export const SHOT_SIZE = { width: 1280, height: 720 };
 export const SHARE_SIZE = { width: 1200, height: 630 };
+/** What the picture of a link to the page with every game's servers shows (design/frag16-share.html). */
+export const LIST_SHARE_ALT = "frag16: play classic shooters in your browser. Six games side by side.";
 
 /** The page with every game's servers is under its domain's name, and its games'. */
 const isList = (site: Named): site is typeof LIST_SITE => site.id === LIST_SITE.id;
@@ -40,7 +42,7 @@ export const siteName = (site: Named): string => (isList(site) ? site.id : `Brow
 /** Its name where there is room for little. */
 export const shortName = (site: Named): string => (isList(site) ? site.id : site.short);
 export const title = (site: Named): string =>
-  isList(site) ? "Play CS 1.6, Quake 3, Half-Life and more in your browser" : `Play ${site.name} in your browser`;
+  isList(site) ? "Play CS 1.6, Quake 3 and Half-Life in your browser | frag16" : `Play ${site.name} in your browser`;
 export const description = (site: Named): string =>
   isList(site)
     ? "Every public CS 1.6, Quake 3, Half-Life, Day of Defeat, Enemy Territory and OpenArena server on one page. Pick one and play in a browser tab, for free."
@@ -92,7 +94,7 @@ export function manifest(site: FromSite) {
   };
 }
 
-/** What search engines read besides the text: the site's name, its page and picture, and the game it is about. */
+/** What search engines read besides the text: the site's name, its page and picture, and the game or games it is about. */
 export function searchData(site: FromSite) {
   const url = siteUrl(site);
   const at = (path: string) => new URL(path, url).href;
@@ -104,7 +106,7 @@ export function searchData(site: FromSite) {
         "@type": "WebSite",
         "@id": `${url}#site`,
         name: siteName(site),
-        alternateName: [title(site), site.host],
+        alternateName: [isList(site) ? "Frag 16" : title(site), site.host],
         url,
         publisher: {
           "@type": "Organization",
@@ -122,7 +124,7 @@ export function searchData(site: FromSite) {
         inLanguage: "en",
         isPartOf: { "@id": `${url}#site` },
         primaryImageOfPage: { "@type": "ImageObject", url: at(own.share), ...SHARE_SIZE },
-        about: isList(site) ? undefined : { "@type": "VideoGame", name: site.name },
+        about: (isList(site) ? Object.values(GAME_SITES) : [site]).map(({ name }) => ({ "@type": "VideoGame", name })),
       },
     ],
   };

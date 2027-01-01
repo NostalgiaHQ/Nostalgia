@@ -9,6 +9,7 @@ import { GAME_ORDER } from "@nostalgia/site/src/lib/servers";
 import { MARKS } from "@nostalgia/theme/src/gameMarks";
 import { BALL, SHAFT, SHINE, STRIPE_WIDTH, STRIPES, MARK_COLORS } from "@nostalgia/theme/src/mark";
 import Head from "../../components/Head.astro";
+import { ABOUT } from "../../lib/frag16/about";
 import { RETICLE } from "../../lib/frag16/mark";
 import { COLUMNS, STAR } from "../../lib/frag16/rows";
 import { LAYOUT_KEY } from "../../lib/frag16/saved";
@@ -104,6 +105,21 @@ const early = `try{if(localStorage.getItem(${JSON.stringify(LAYOUT_KEY)})==="car
         <span><b>Host your own game servers</b>Nostalgia is free and runs on your own computer. Your server shows up here by itself.</span>
         <em>Get Nostalgia</em>
       </a>
+      <section class="about" aria-labelledby="about">
+        <h2 id="about">Six classics in a browser tab</h2>
+        <p>Pick a server and press Play. All you need is a computer with an up-to-date browser, a keyboard and a mouse.</p>
+        <ul>
+          {
+            ABOUT.map(({ site, href, text }) => (
+              <li>
+                <svg class="mark" viewBox={MARKS[site.game].box} aria-hidden="true"><use href={`#mark-${site.game}`} /></svg>
+                <h3><a href={href}>{site.name} in your browser</a></h3>
+                <p>{text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
       <div class="fine">
         <p>{LIST_SITE.id} lists public game servers and opens them in a browser tab. Free, no account, nothing to install.</p>
         <p>
