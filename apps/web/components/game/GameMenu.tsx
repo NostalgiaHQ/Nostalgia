@@ -31,6 +31,7 @@ import {
   PowerIcon,
   RadarIcon,
   ShieldIcon,
+  UnstuckIcon,
 } from "../Icons";
 import { BRIGHTNESS, GAMMA, type Picture, showBrightness, showGamma, snap } from "@/lib/game/setup/picture";
 import type { RadarStyle } from "@/lib/game/setup/radarStyle";
@@ -119,6 +120,15 @@ function useAdmin(store: MatchStore | undefined): boolean {
   );
 }
 
+/** Whether the server's mode lets a player out of where they can't move. */
+function useUnstuck(store: MatchStore | undefined): boolean {
+  return useSyncExternalStore(
+    store?.subscribe ?? noStore,
+    () => !!store?.get().td,
+    () => false,
+  );
+}
+
 /** The live line: the match goes on under the menu, with the round's clock, the score and our health. */
 function LiveLine({ store }: { store: MatchStore }) {
   const state = useMatch(store, (s) => s);
@@ -201,6 +211,7 @@ export function GameMenu({
   /** What the menu showed before, for where focus goes. */
   const showed = useRef<"tiles" | MenuPanel | null>(null);
   const admin = useAdmin(store);
+  const unstuck = useUnstuck(store);
   const [copy, setCopy] = useState<Copy>("idle");
   const [panel, setPanel] = useState<MenuPanel | null>(null);
   const panelOpen = useRef(panel);
@@ -210,6 +221,7 @@ export function GameMenu({
     picture: !!picture && !!onPicture,
     crosshair: !!crosshair && !!onCrosshair,
     radar: !!radar && !!onRadar,
+    unstuck,
     admin,
     invite: !!extras.invite,
     quit: !!extras.quit,
@@ -304,6 +316,7 @@ export function GameMenu({
       picture: { icon: <PictureIcon />, label: "Picture", title: "Brightness and gamma" },
       crosshair: { icon: <CrosshairIcon />, label: "Crosshair", title: "Its shape, colour and size" },
       radar: { icon: <RadarIcon />, label: "Radar", title: "Its size and shape" },
+      unstuck: { icon: <UnstuckIcon />, label: "Unstuck", title: "Moves you to the nearest open ground" },
       admin: { icon: <ShieldIcon />, label: "Admin menu", title: "The admin command bar", keys: "F2" },
       invite: {
         icon: copy === "copied" ? <CheckIcon /> : <LinkIcon />,

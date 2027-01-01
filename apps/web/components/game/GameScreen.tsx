@@ -592,7 +592,10 @@ export function GameScreen({
     // The menu stays, in the window.
     else if (item === "exitFullscreen") void toggleFullscreen();
     else if (item === "admin") openAdmin();
-    else leave();
+    else if (item === "unstuck") {
+      match?.command("td_unstuck");
+      resume();
+    } else leave();
   };
 
   return (
