@@ -1,5 +1,5 @@
 {
-  "release": "plugin-sources-2026-12-31",
+  "release": "plugin-sources-2027-01-01",
   "sources": [
     {
       "folder": "war3ft",
@@ -156,7 +156,7 @@
     {
       "folder": "yapb-cs",
       "project": "NostalgiaHQ/Nostalgia-yapb",
-      "revision": "d6c18935f174ffd4fd67baf3b98305c61f03b5d7",
+      "revision": "e8d670244e230bc1cd6eff1ca78d693f1bd3035f",
       "paths": [
         "CMakeLists.txt",
         "README.md",
@@ -166,7 +166,7 @@
         "inc",
         "src"
       ],
-      "sha256": "3df2fd2ebe9e20a52c9995641b8e00dc8fc878c705c05a22c1a7e7ebabf019e8"
+      "sha256": "7b751c0a723a3e0afc0507bebbf7382c16deee6fb8fbe13c26110cfbc6ce048c"
     },
     {
       "folder": "yapb-cs/ext/linkage",
