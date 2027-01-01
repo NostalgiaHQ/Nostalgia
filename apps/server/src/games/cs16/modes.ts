@@ -35,9 +35,12 @@ export const inMode = <T extends Pick<Cs16Settings, 'amxx'>>(settings: T, mode: 
   amxx: { ...settings.amxx, plugins: withMode(settings.amxx.plugins, mode) }
 })
 
+/** Whether a server can have bots: in Tower Defence nobody plays against the builders but its creatures. */
+export const hasBots = (settings: Pick<Cs16Settings, 'amxx'>): boolean => modeOf(settings) !== 'td'
+
 /** The bots a server runs: none in Tower Defence, whatever its settings say. They stay saved for its other modes. */
 export const botsOf = (settings: Pick<Cs16Settings, 'amxx' | 'bots'>): Bots =>
-  modeOf(settings) === 'td' ? { ...settings.bots, enabled: false } : settings.bots
+  hasBots(settings) ? settings.bots : { ...settings.bots, enabled: false }
 
 /** In a free for all the game takes a team message to everyone. */
 export function freeForAll({ amxx }: Pick<Cs16Settings, 'amxx'>): boolean {

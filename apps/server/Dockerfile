@@ -96,6 +96,9 @@ COPY apps/server/package.json apps/server/package-lock.json ./
 RUN ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci --no-audit --no-fund
 COPY apps/server/scripts scripts
 COPY apps/server/src src
+# Tower Defence's tablet is made from the host's own game files as a server starts.
+COPY apps/server/native/flag native/flag
+COPY apps/server/native/tablet native/tablet
 # Direct play uses the shared content protocol and WebTransport session limits.
 COPY packages/protocol /repo/packages/protocol
 COPY packages/content /repo/packages/content

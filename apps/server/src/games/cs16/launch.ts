@@ -14,8 +14,8 @@ import { ruleCvars } from './rules.ts'
 import { build, installed } from '../../main/runtime.ts'
 import { commonConfig, engineProcess, serverArgs, writeJoinPassword } from '../goldsrc/launch.ts'
 import { inPack, mapsFor } from './maps.ts'
-import { placeTd } from './td.ts'
-import { botsOf, modeOf } from './modes.ts'
+import { placeTd } from './placeTd.ts'
+import { botsOf, hasBots, modeOf } from './modes.ts'
 
 /** Checks the game data is in `folder`, and `map` there or, for a map of Nostalgia's map pack, in `pack`. */
 export function checkData(folder: string, map: string, pack: string | null = null): void {
@@ -82,9 +82,10 @@ export function plan(
     settings.localAdmin
   )
   prepareLocalAdmin(root, 'cstrike', metamod.length > 0 && settings.localAdmin)
-  const bots = prepareBots(root, { ...settings, bots: botsOf(settings) }, metamod.length > 0, bundle)
+  // A mode without bots doesn't load YaPB either: it would study each map for them, and look for graphs online.
+  const bots = hasBots(settings) ? prepareBots(root, settings, metamod.length > 0, bundle) : []
   // YaPB looks for a map's graph in its own folder before its database, which an offline server can't reach.
-  const ready = botsReady(root, bundle)
+  const ready = hasBots(settings) && botsReady(root, bundle)
   if (ready) installGraphs(root, pack)
   placeTd(root, settings, bundle)
   placePack(root, pack)
