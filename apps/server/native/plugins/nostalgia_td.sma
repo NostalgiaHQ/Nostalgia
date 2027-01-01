@@ -1,0 +1,1147 @@
+// Tower Defence, Nostalgia Server's own. Creatures come in at one end of a map made for it and walk to the other. Players
+// stop them by shooting, and by building turrets on the map's squares between waves. From level 3 a turret stands on a
+// rampart with a ladder, and ramparts side by side make a walkway. Clearing the last wave wins.
+//
+// The numbers are td_rules.inc's, which the simulator (tools/td-maps) balances; the creatures' way is td_paths.inc's. The
+// map carries its own plan: an entity named "td_grid" with a row of it in each key, and one of each turret base and a
+// ladder, in a sealed store, which this copies. On another map the plugin does nothing.
+//
+// Building: look at a square and press N (nightvision) for the menu. The commands td_build, td_upgrade, td_sell and
+// td_ready take a square too, for a page that shows the map from above.
+#include <amxmodx>
+#include <cstrike>
+#include <engine>
+#include <fakemeta>
+#include <fun>
+#include <hamsandwich>
+#include <xs>
+#include "td_rules.inc"
+#include "td_paths.inc"
+
+#define MAXPLAYERS 32
+#define TICK 0.1
+#define MAX_CREATURES 24
+// How near a player has to be to build, and how far a creature bites.
+#define REACH 260.0
+#define BITE_RANGE 52.0
+#define BITE_EVERY 0.5
+// A player takes this much of what a turret takes.
+#define BITE_PLAYER 0.15
+#define RESTART_SECONDS 12.0
+#define PARTY_SECONDS 20.0
+
+enum { PHASE_WAITING, PHASE_BUILD, PHASE_FIGHT, PHASE_WON, PHASE_LOST }
+
+new const CREATURE_MODEL[][] = {
+	"models/chick.mdl", "models/headcrab.mdl", "models/houndeye.mdl", "models/zombie.mdl", "models/bullsquid.mdl", "models/garg.mdl"
+}
+// Each one's walk, and how fast it moves its legs when it walks at its own speed.
+new const CREATURE_WALK[] = { 0, 4, 3, 10, 0, 4 }
+new const Float:CREATURE_STRIDE[] = { 3.0, 1.0, 0.8, 1.5, 1.0, 1.0 }
+new const Float:CREATURE_TALL[] = { 24.0, 26.0, 40.0, 72.0, 56.0, 150.0 }
+new const Float:CREATURE_WIDE[] = { 14.0, 14.0, 18.0, 16.0, 36.0, 44.0 }
+new const DIE_SOUND[][] = {
+	"common/bodysplat.wav", "headcrab/hc_die1.wav", "houndeye/he_die1.wav", "zombie/zo_pain2.wav", "bullchicken/bc_die1.wav", "garg/gar_die1.wav"
+}
+new const TURRET_MODEL[][] = { "models/sentry.mdl", "models/miniturret.mdl", "models/sentry.mdl" }
+new const TURRET_SOUND[][] = { "turret/tu_fire1.wav", "weapons/explode3.wav", "debris/beamstart2.wav" }
+new const BASE_NAME[][] = { "td_base1", "td_base2", "td_rampart" }
+new const Float:BASE_TALL[] = { 32.0, 56.0, 96.0 }
+
+// The map.
+new bool:g_Made, g_GridEntity, Float:g_Square, Float:g_CornerX, Float:g_CornerY
+new g_BaseModel[3][8], g_LadderModel[8]
+
+// Turrets, each in a slot, by the square it stands on.
+new g_TurretAt[MAX_SQUARES] = { -1, ... }
+new bool:g_TurretUsed[MATCH_MAX_TURRETS]
+new g_TurretKind[MATCH_MAX_TURRETS], g_TurretLevel[MATCH_MAX_TURRETS], g_TurretSquare[MATCH_MAX_TURRETS]
+new g_TurretOwner[MATCH_MAX_TURRETS], g_TurretPaid[MATCH_MAX_TURRETS]
+new g_TurretBase[MATCH_MAX_TURRETS], g_TurretGun[MATCH_MAX_TURRETS], g_TurretLadder[MATCH_MAX_TURRETS]
+new Float:g_TurretHealth[MATCH_MAX_TURRETS], Float:g_TurretReady[MATCH_MAX_TURRETS]
+
+// Creatures, each in a slot.
+new g_Creature[MAX_CREATURES], g_CreatureOf[2048] = { -1, ... }
+new g_CreatureAt[MAX_CREATURES], g_CreatureTo[MAX_CREATURES]
+new Float:g_CreatureHealth[MAX_CREATURES], Float:g_CreatureFull[MAX_CREATURES]
+new Float:g_CreatureSlow[MAX_CREATURES], Float:g_CreatureSlowUntil[MAX_CREATURES], Float:g_CreatureBiteAt[MAX_CREATURES]
+new Float:g_Share[MAX_CREATURES][MAXPLAYERS + 1]
+
+// The wave.
+new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Kind, g_Powers, g_Coming, Float:g_NextCreature
+new Float:g_WaveHealth, Float:g_WaveSpeed, Float:g_WaveBounty, g_Crowd
+
+new Float:g_Experience[MAXPLAYERS + 1], g_Level[MAXPLAYERS + 1], bool:g_Ready[MAXPLAYERS + 1]
+new g_MenuSquare[MAXPLAYERS + 1] = { -1, ... }, Float:g_MarkUntil[MAXPLAYERS + 1]
+new g_Sync, g_Thinker, g_LastTick
+new g_BeamSprite, g_BoomSprite, g_FireworkSprite, g_SmokeSprite
+
+public plugin_precache()
+{
+	register_forward(FM_KeyValue, "key_value", 1)
+	for (new i = 0; i < CREATURES; i++) {
+		precache_model(CREATURE_MODEL[i])
+		precache_sound(DIE_SOUND[i])
+	}
+	for (new i = 0; i < TURRETS; i++) {
+		precache_model(TURRET_MODEL[i])
+		precache_sound(TURRET_SOUND[i])
+	}
+	precache_sound("ambience/siren.wav")
+	g_BeamSprite = precache_model("sprites/lgtning.spr")
+	g_BoomSprite = precache_model("sprites/zerogxplode.spr")
+	g_FireworkSprite = precache_model("sprites/blueflare2.spr")
+	g_SmokeSprite = precache_model("sprites/zbeam4.spr")
+}
+
+public plugin_init()
+{
+	register_plugin("Tower Defence", "0.1", "Nostalgia Server")
+	g_Sync = CreateHudSyncObj()
+	g_Made = g_GridEntity && g_Cols && find_models()
+	if (!g_Made) {
+		server_print("[Nostalgia] Tower Defence: this map has no plan")
+		return
+	}
+	RegisterHam(Ham_TakeDamage, "info_target", "creature_hurt")
+	RegisterHam(Ham_Spawn, "player", "player_spawned", 1)
+	RegisterHam(Ham_CS_Player_ResetMaxSpeed, "player", "player_speed", 1)
+	register_forward(FM_AddToFullPack, "seen_by", 1)
+	register_think("td_think", "tick")
+	register_clcmd("nightvision", "open_menu")
+	register_clcmd("td_build", "command_build")
+	register_clcmd("td_upgrade", "command_upgrade")
+	register_clcmd("td_sell", "command_sell")
+	register_clcmd("td_ready", "command_ready")
+	register_clcmd("say /ready", "command_ready")
+	register_menucmd(register_menuid("TowerDefence"), 1023, "menu_chosen")
+	// A server's own: for tests, and for an admin who wants to see a later wave.
+	register_srvcmd("td_wave", "server_wave")
+	register_srvcmd("td_place", "server_place")
+	register_srvcmd("td_status", "server_status")
+	g_Thinker = create_entity("info_target")
+	entity_set_string(g_Thinker, EV_SZ_classname, "td_think")
+	entity_set_float(g_Thinker, EV_FL_nextthink, get_gametime() + 1.0)
+	new_match()
+	server_print("[Nostalgia] Tower Defence ready")
+}
+
+public plugin_cfg()
+{
+	if (!g_Made) return
+	// Everyone on one side, no rounds, back a few seconds after dying, and guns for sale anywhere.
+	set_cvar_string("mp_round_infinite", "1")
+	set_cvar_string("mp_forcerespawn", "4")
+	set_cvar_string("mp_freezetime", "0")
+	set_cvar_string("mp_give_player_c4", "0")
+	set_cvar_string("mp_buytime", "-1")
+	set_cvar_string("mp_buy_anywhere", "1")
+	set_cvar_string("mp_friendlyfire", "0")
+	set_cvar_string("mp_limitteams", "0")
+	set_cvar_string("mp_autoteambalance", "0")
+	set_cvar_string("humans_join_team", "CT")
+	set_cvar_num("mp_startmoney", MATCH_MONEY)
+}
+
+// The map's plan, as its entity carries it.
+
+public key_value(entity, data)
+{
+	if (!pev_valid(entity)) return FMRES_IGNORED
+	static key[32], value[128]
+	get_kvd(data, KV_KeyName, key, charsmax(key))
+	if (!equal(key, "td_", 3)) return FMRES_IGNORED
+	get_kvd(data, KV_Value, value, charsmax(value))
+	g_GridEntity = entity
+	if (equal(key, "td_cell")) g_Square = str_to_float(value)
+	else if (equal(key, "td_corner")) {
+		new x[16], y[16]
+		parse(value, x, charsmax(x), y, charsmax(y))
+		g_CornerX = str_to_float(x)
+		g_CornerY = str_to_float(y)
+	}
+	else if (equal(key, "td_size")) {
+		new cols[8], rows[8]
+		parse(value, cols, charsmax(cols), rows, charsmax(rows))
+		g_Cols = str_to_num(cols)
+		g_Rows = str_to_num(rows)
+		if (g_Cols * g_Rows > MAX_SQUARES) g_Cols = 0
+		place_rows()
+	}
+	else if (equal(key, "td_row", 6)) keep_row(str_to_num(key[6]), value)
+	return FMRES_IGNORED
+}
+
+// Rows can come before the size that says where each belongs.
+new g_RowText[64][65], g_RowCount
+keep_row(row, const text[])
+{
+	if (row < 0 || row >= sizeof g_RowText) return
+	copy(g_RowText[row], charsmax(g_RowText[]), text)
+	g_RowCount = max(g_RowCount, row + 1)
+	place_rows()
+}
+
+place_rows()
+{
+	if (!g_Cols) return
+	for (new row = 0; row < g_RowCount && row < g_Rows; row++)
+		for (new col = 0; col < g_Cols; col++) g_Marks[row * g_Cols + col] = g_RowText[row][col]
+}
+
+bool:find_models()
+{
+	new entity
+	for (new i = 0; i < sizeof BASE_NAME; i++) {
+		entity = find_ent_by_tname(-1, BASE_NAME[i])
+		if (!entity) return false
+		entity_get_string(entity, EV_SZ_model, g_BaseModel[i], charsmax(g_BaseModel[]))
+	}
+	entity = find_ent_by_tname(-1, "td_ladder")
+	if (!entity) return false
+	entity_get_string(entity, EV_SZ_model, g_LadderModel, charsmax(g_LadderModel))
+	return true
+}
+
+Float:square_x(at) return g_CornerX + (float(at % g_Cols) + 0.5) * g_Square
+Float:square_y(at) return g_CornerY - (float(at / g_Cols) + 0.5) * g_Square
+
+square_under(const Float:point[3])
+{
+	new col = floatround((point[0] - g_CornerX) / g_Square, floatround_floor)
+	new row = floatround((g_CornerY - point[1]) / g_Square, floatround_floor)
+	return col < 0 || row < 0 || col >= g_Cols || row >= g_Rows ? -1 : row * g_Cols + col
+}
+
+// The match.
+
+new_match()
+{
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) turret_gone(i)
+	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) creature_gone(i)
+	g_Wave = 0
+	g_Coming = 0
+	g_Lives = MATCH_LIVES
+	g_Phase = PHASE_WAITING
+	for (new id = 1; id <= MaxClients; id++) {
+		g_Experience[id] = 0.0
+		g_Level[id] = 1
+		g_Ready[id] = false
+		if (is_user_connected(id)) cs_set_user_money(id, MATCH_MONEY)
+	}
+}
+
+start_build()
+{
+	g_Phase = PHASE_BUILD
+	g_Wave++
+	g_PhaseEnds = get_gametime() + float(g_Wave == 1 ? MATCH_FIRST_BUILD : MATCH_BUILD)
+	for (new id = 1; id <= MaxClients; id++) g_Ready[id] = false
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) g_TurretHealth[i] = turret_health(i)
+	plan_wave()
+}
+
+// What the wave brings. The simulator's waveOf says the same.
+plan_wave()
+{
+	new turn = (g_Wave - 1) % sizeof WAVE_KIND
+	g_Crowd = max(1, players_in())
+	g_Kind = WAVE_KIND[turn]
+	g_Powers = WAVE_SUPER[turn] ? powers_of(g_Wave) : 0
+	new Float:crowd = 1.0 + MATCH_PER_PLAYER * float(g_Crowd - 1)
+	g_WaveHealth = CREATURE_HEALTH[g_Kind] * growth(g_Wave) * crowd
+	if (g_Powers & POWER_SHINE) g_WaveHealth *= SHINE_HEALTH
+	g_WaveSpeed = CREATURE_SPEED[g_Kind] * floatmin(MATCH_QUICKEST, 1.0 + MATCH_QUICKER * float(g_Wave - 1))
+	g_WaveBounty = CREATURE_BOUNTY[g_Kind] * crowd
+	if (g_Powers) g_WaveBounty *= SUPER_BOUNTY
+}
+
+Float:growth(wave) return floatpower(1.0 + MATCH_STEP * float(wave - 1), MATCH_POWER)
+
+powers_of(wave)
+{
+	if (wave > 70) return POWER_FAINT | POWER_SHINE | POWER_LEAP
+	new const ONE[] = { POWER_SHINE, POWER_LEAP, POWER_FAINT }
+	new const ALL = POWER_FAINT | POWER_SHINE | POWER_LEAP
+	// Two powers: all but one.
+	new const BUT[] = { POWER_FAINT, POWER_SHINE, POWER_LEAP }
+	new turn = (wave / 3) % 3
+	return wave > 30 ? ALL & ~BUT[turn] : ONE[turn]
+}
+
+start_fight()
+{
+	plan_wave()
+	g_Phase = PHASE_FIGHT
+	g_Coming = WAVE_COUNT[(g_Wave - 1) % sizeof WAVE_COUNT]
+	g_NextCreature = get_gametime()
+	client_cmd(0, "spk ambience/siren")
+	set_task(2.0, "hush")
+	for (new id = 1; id <= MaxClients; id++) {
+		if (g_MenuSquare[id] < 0) continue
+		g_MenuSquare[id] = -1
+		show_menu(id, 0, "^n", 1)
+	}
+}
+
+public hush() client_cmd(0, "stopsound")
+
+end_fight()
+{
+	new money = MATCH_CLEAR + MATCH_CLEAR_GROWTH * g_Wave
+	for (new id = 1; id <= MaxClients; id++) if (is_user_connected(id)) give_money(id, money)
+	if (g_Wave < MATCH_WAVES) {
+		client_print(0, print_chat, "[TD] Wave %d cleared: $%d each.", g_Wave, money)
+		start_build()
+		return
+	}
+	g_Phase = PHASE_WON
+	g_PhaseEnds = get_gametime() + PARTY_SECONDS
+	client_cmd(0, "spk ^"vox/doop success^"")
+}
+
+lose()
+{
+	g_Phase = PHASE_LOST
+	g_PhaseEnds = get_gametime() + RESTART_SECONDS
+	g_Coming = 0
+	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) creature_gone(i)
+}
+
+players_in()
+{
+	new count
+	for (new id = 1; id <= MaxClients; id++) if (is_user_connected(id) && 1 <= get_user_team(id) <= 2) count++
+	return count
+}
+
+bool:all_ready()
+{
+	new count
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_connected(id) || is_user_bot(id) || !(1 <= get_user_team(id) <= 2)) continue
+		if (!g_Ready[id]) return false
+		count++
+	}
+	return count > 0
+}
+
+public tick(thinker)
+{
+	new Float:now = get_gametime()
+	entity_set_float(thinker, EV_FL_nextthink, now + TICK)
+	g_LastTick++
+	switch (g_Phase) {
+		case PHASE_WAITING: if (players_in()) start_build()
+		case PHASE_BUILD: if (now >= g_PhaseEnds || all_ready()) start_fight()
+		case PHASE_FIGHT: {
+			if (g_Coming && now >= g_NextCreature) creature_comes(now)
+			new left
+			for (new i = 0; i < MAX_CREATURES; i++) {
+				if (!g_Creature[i]) continue
+				creature_moves(i, now)
+				if (g_Phase != PHASE_FIGHT) break
+				if (g_Creature[i]) left++
+			}
+			if (g_Phase == PHASE_FIGHT) {
+				turrets_fire(now)
+				if (!left && !g_Coming) end_fight()
+			}
+		}
+		case PHASE_WON: {
+			if (!(g_LastTick % 4)) firework()
+			if (now >= g_PhaseEnds) next_map()
+		}
+		case PHASE_LOST: if (now >= g_PhaseEnds) new_match()
+	}
+	if (!(g_LastTick % 5)) {
+		show_state(now)
+		for (new id = 1; id <= MaxClients; id++) if (g_MenuSquare[id] >= 0 && now < g_MarkUntil[id]) mark_square(id, g_MenuSquare[id])
+	}
+}
+
+next_map()
+{
+	new map[32]
+	get_mapname(map, charsmax(map))
+	g_Phase = PHASE_WAITING
+	server_cmd("changelevel %s", map)
+}
+
+// Creatures.
+
+creature_comes(Float:now)
+{
+	new slot = -1
+	for (new i = 0; i < MAX_CREATURES && slot < 0; i++) if (!g_Creature[i]) slot = i
+	if (slot < 0) return
+	// A square of the plan's start it fits on.
+	new walker = walker_now(), spots[32], count
+	path_ready(walker)
+	for (new at = 0; at < g_Cols * g_Rows && count < sizeof spots; at++)
+		if (g_Marks[at] == 'S' && g_Field[walker][at] != NO_WAY) spots[count++] = at
+	if (!count) return
+	new entity = create_entity("info_target")
+	if (!entity) return
+	g_NextCreature = now + MATCH_GAP * float(CREATURE_SIZE[g_Kind])
+	g_Coming--
+	new at = spots[random(count)]
+	g_Creature[slot] = entity
+	g_CreatureOf[entity] = slot
+	g_CreatureAt[slot] = at
+	g_CreatureTo[slot] = at
+	g_CreatureHealth[slot] = g_WaveHealth
+	g_CreatureFull[slot] = g_WaveHealth
+	g_CreatureSlowUntil[slot] = 0.0
+	arrayset(_:g_Share[slot], _:0.0, sizeof g_Share[])
+
+	entity_set_string(entity, EV_SZ_classname, "td_creature")
+	entity_set_model(entity, CREATURE_MODEL[g_Kind])
+	new Float:low[3], Float:high[3], Float:wide = CREATURE_WIDE[g_Kind]
+	xs_vec_set(low, -wide, -wide, 0.0)
+	xs_vec_set(high, wide, wide, CREATURE_TALL[g_Kind])
+	entity_set_size(entity, low, high)
+	entity_set_int(entity, EV_INT_solid, SOLID_BBOX)
+	entity_set_int(entity, EV_INT_movetype, MOVETYPE_NOCLIP)
+	entity_set_int(entity, EV_INT_flags, entity_get_int(entity, EV_INT_flags) | FL_MONSTER)
+	entity_set_float(entity, EV_FL_takedamage, 1.0)
+	entity_set_float(entity, EV_FL_health, 100000.0)
+	entity_set_int(entity, EV_INT_sequence, CREATURE_WALK[g_Kind])
+	entity_set_float(entity, EV_FL_animtime, now)
+	entity_set_float(entity, EV_FL_framerate, CREATURE_STRIDE[g_Kind] * g_WaveSpeed / CREATURE_SPEED[g_Kind])
+	// Powers show: armour shines, a leaper glows green, and a faint one is hard to see.
+	if (g_Powers & POWER_SHINE) set_rendering(entity, kRenderFxGlowShell, 255, 190, 40, kRenderNormal, 20)
+	else if (g_Powers & POWER_LEAP) set_rendering(entity, kRenderFxGlowShell, 60, 255, 90, kRenderNormal, 12)
+	if (g_Powers & POWER_FAINT) {
+		entity_set_int(entity, EV_INT_rendermode, kRenderTransAlpha)
+		entity_set_float(entity, EV_FL_renderamt, 55.0)
+		if (!(g_Powers & ~POWER_FAINT)) entity_set_int(entity, EV_INT_renderfx, kRenderFxNone)
+	}
+	new Float:origin[3]
+	creature_spot(at, origin)
+	entity_set_origin(entity, origin)
+}
+
+walker_now() return walker_of(CREATURE_SIZE[g_Kind], g_Powers & POWER_LEAP)
+
+// Where a creature stands on a square: a big one between it and those east and south of it, a leaper on top of what it leaps.
+creature_spot(at, Float:origin[3])
+{
+	new Float:shift = float(CREATURE_SIZE[g_Kind] - 1) * g_Square / 2.0
+	origin[0] = square_x(at) + shift
+	origin[1] = square_y(at) - shift
+	origin[2] = 1.0
+	if (!(g_Powers & POWER_LEAP)) return
+	new size = CREATURE_SIZE[g_Kind]
+	for (new r = 0; r < size; r++)
+		for (new c = 0; c < size; c++)
+			if (g_Standing[at + c + r * g_Cols] == STANDS_LOW) origin[2] = 88.0
+}
+
+creature_moves(i, Float:now)
+{
+	new entity = g_Creature[i], walker = walker_now()
+	path_ready(walker)
+	if (!g_Field[walker][g_CreatureAt[i]]) {
+		g_Lives -= CREATURE_LIVES[g_Kind]
+		client_cmd(0, "spk buttons/button10")
+		creature_gone(i)
+		if (g_Lives <= 0) lose()
+		return
+	}
+	new Float:origin[3], Float:spot[3], Float:velocity[3]
+	entity_get_vector(entity, EV_VEC_origin, origin)
+	new Float:speed = g_WaveSpeed
+	if (now < g_CreatureSlowUntil[i]) speed *= 1.0 - g_CreatureSlow[i]
+	creature_spot(g_CreatureTo[i], spot)
+	if (get_distance_2d(origin, spot) <= speed * TICK * 0.6) g_CreatureAt[i] = g_CreatureTo[i]
+	if (g_CreatureAt[i] == g_CreatureTo[i]) {
+		g_CreatureTo[i] = path_next(walker, g_CreatureAt[i])
+		creature_spot(g_CreatureTo[i], spot)
+	}
+	creature_bites_players(i, entity, origin, now)
+	new blocker = turret_in_way(i)
+	if (blocker >= 0) {
+		g_TurretHealth[blocker] -= CREATURE_BITE[g_Kind] * growth(g_Wave) * TICK
+		if (!(g_LastTick % 5)) sparks(g_TurretSquare[blocker])
+		if (g_TurretHealth[blocker] <= 0.0) turret_breaks(blocker)
+	}
+	if (blocker >= 0 || someone_ahead(i, walker, origin)) {
+		velocity[2] = (spot[2] - origin[2]) * 4.0
+		if (blocker >= 0) velocity[2] = 0.0
+		entity_set_vector(entity, EV_VEC_velocity, velocity)
+		return
+	}
+	xs_vec_sub(spot, origin, velocity)
+	new Float:rise = velocity[2]
+	velocity[2] = 0.0
+	new Float:far = floatmax(1.0, vector_length(velocity))
+	new Float:angles[3]
+	vector_to_angle(velocity, angles)
+	angles[0] = 0.0
+	entity_set_vector(entity, EV_VEC_angles, angles)
+	xs_vec_mul_scalar(velocity, speed / far, velocity)
+	// The chicken has no walk: it hops along.
+	if (g_Kind == CREATURE_CHICKEN && !(g_Powers & POWER_LEAP && spot[2] > 1.0)) rise = (g_LastTick + i) % 4 < 2 ? 12.0 - origin[2] : 1.0 - origin[2]
+	velocity[2] = floatclamp(rise * 6.0, -400.0, 400.0)
+	entity_set_vector(entity, EV_VEC_velocity, velocity)
+}
+
+Float:get_distance_2d(const Float:a[3], const Float:b[3])
+{
+	return floatsqroot((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]))
+}
+
+// The turret a creature has to break: one where it steps next, unless it can leap it.
+turret_in_way(i)
+{
+	new size = CREATURE_SIZE[g_Kind]
+	for (new r = 0; r < size; r++)
+		for (new c = 0; c < size; c++) {
+			new at = g_CreatureTo[i] + c + r * g_Cols
+			if (g_Standing[at] == STANDS_NOTHING || (g_Standing[at] == STANDS_LOW && g_Powers & POWER_LEAP)) continue
+			return g_TurretAt[at]
+		}
+	return -1
+}
+
+// Creatures don't walk through each other: one waits while another, nearer the exit, is right in front of it.
+bool:someone_ahead(i, walker, const Float:origin[3])
+{
+	new Float:other[3], Float:room = CREATURE_WIDE[g_Kind] * 2.0 + 4.0
+	new far = g_Field[walker][g_CreatureAt[i]]
+	for (new j = 0; j < MAX_CREATURES; j++) {
+		if (j == i || !g_Creature[j]) continue
+		new theirs = g_Field[walker][g_CreatureAt[j]]
+		if (theirs > far || (theirs == far && j > i)) continue
+		entity_get_vector(g_Creature[j], EV_VEC_origin, other)
+		if (get_distance_2d(origin, other) < room) return true
+	}
+	return false
+}
+
+creature_bites_players(i, entity, const Float:origin[3], Float:now)
+{
+	if (now < g_CreatureBiteAt[i]) return
+	new Float:other[3]
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_alive(id)) continue
+		entity_get_vector(id, EV_VEC_origin, other)
+		if (floatabs(other[2] - 36.0 - origin[2]) > 60.0 || get_distance_2d(origin, other) > BITE_RANGE + CREATURE_WIDE[g_Kind]) continue
+		g_CreatureBiteAt[i] = now + BITE_EVERY
+		ExecuteHamB(Ham_TakeDamage, id, entity, entity, CREATURE_BITE[g_Kind] * BITE_PLAYER * BITE_EVERY * 2.0, DMG_SLASH)
+	}
+}
+
+// Shots at a creature: the game's own damage, more for a player's level.
+public creature_hurt(entity, inflictor, attacker, Float:damage, bits)
+{
+	new slot = slot_of(entity)
+	if (slot < 0) return HAM_IGNORED
+	if (1 <= attacker <= MaxClients) hurt(slot, attacker, damage * (1.0 + LEVEL_DAMAGE * float(g_Level[attacker] - 1)))
+	return HAM_SUPERCEDE
+}
+
+slot_of(entity) return 0 < entity < sizeof g_CreatureOf ? g_CreatureOf[entity] : -1
+
+hurt(i, player, Float:damage)
+{
+	damage = floatmin(damage, g_CreatureHealth[i])
+	g_CreatureHealth[i] -= damage
+	if (1 <= player <= MaxClients) g_Share[i][player] += damage
+	if (g_CreatureHealth[i] > 0.0) return
+	// Each player gets the part of its bounty that they and their turrets earned.
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_connected(id) || g_Share[i][id] <= 0.0) continue
+		new Float:part = g_WaveBounty * g_Share[i][id] / g_CreatureFull[i]
+		give_money(id, floatround(part))
+		gain(id, part / (1.0 + MATCH_PER_PLAYER * float(g_Crowd - 1)))
+	}
+	new entity = g_Creature[i], Float:origin[3]
+	entity_get_vector(entity, EV_VEC_origin, origin)
+	emit_sound(entity, CHAN_VOICE, DIE_SOUND[g_Kind], 0.8, ATTN_NORM, 0, PITCH_NORM)
+	message_begin_f(MSG_PVS, SVC_TEMPENTITY, origin)
+	write_byte(TE_PARTICLEBURST)
+	write_coord_f(origin[0])
+	write_coord_f(origin[1])
+	write_coord_f(origin[2] + 20.0)
+	write_short(40)
+	write_byte(70)
+	write_byte(5)
+	message_end()
+	creature_gone(i)
+}
+
+creature_gone(i)
+{
+	g_CreatureOf[g_Creature[i]] = -1
+	remove_entity(g_Creature[i])
+	g_Creature[i] = 0
+}
+
+// Players walk through creatures, which would otherwise hold them fast. Shots still hit: they are fired after the move.
+public client_PreThink(id) creatures_solid(SOLID_NOT)
+public client_PostThink(id) creatures_solid(SOLID_BBOX)
+
+creatures_solid(solid)
+{
+	if (g_Phase != PHASE_FIGHT) return
+	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) entity_set_int(g_Creature[i], EV_INT_solid, solid)
+}
+
+public seen_by(es, number, entity, host, flags, player, set)
+{
+	if (!player && slot_of(entity) >= 0 && get_orig_retval()) set_es(es, ES_Solid, SOLID_NOT)
+}
+
+// Turrets.
+
+Float:turret_health(i) return TURRET_HEALTH[g_TurretKind[i]] * floatpower(UPGRADE_HEALTH, float(g_TurretLevel[i] - 1))
+Float:turret_damage(i) return TURRET_DAMAGE[g_TurretKind[i]] * floatpower(UPGRADE_DAMAGE, float(g_TurretLevel[i] - 1))
+Float:turret_range(i) return TURRET_RANGE[g_TurretKind[i]] + UPGRADE_RANGE * float(g_TurretLevel[i] - 1)
+
+// What a level costs, rounded to 50.
+turret_cost(kind, level)
+{
+	return floatround(float(TURRET_COST[kind]) * floatpower(UPGRADE_COST, float(level - 1)) / 50.0) * 50
+}
+
+look_of(level) return level >= UPGRADE_RAMPART ? 2 : level - 1
+
+// Why a turret can't stand on a square, or an empty text when it can.
+why_not(at, reason[], size)
+{
+	copy(reason, size, "")
+	if (at < 0 || !is_buildable(at)) return copy(reason, size, "Nothing can be built there.")
+	if (g_Standing[at] != STANDS_NOTHING) return copy(reason, size, "Something stands there already.")
+	new Float:origin[3]
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_alive(id)) continue
+		entity_get_vector(id, EV_VEC_origin, origin)
+		if (floatabs(origin[0] - square_x(at)) < g_Square / 2.0 + 17.0 && floatabs(origin[1] - square_y(at)) < g_Square / 2.0 + 17.0 && origin[2] < 80.0)
+			return copy(reason, size, "Someone is standing there.")
+	}
+	return 0
+}
+
+build(at, kind, owner)
+{
+	new i = -1
+	for (new slot = 0; slot < MATCH_MAX_TURRETS && i < 0; slot++) if (!g_TurretUsed[slot]) i = slot
+	if (i < 0) return -1
+	g_TurretUsed[i] = true
+	g_TurretKind[i] = kind
+	g_TurretLevel[i] = 1
+	g_TurretSquare[i] = at
+	g_TurretOwner[i] = owner
+	g_TurretPaid[i] = 0
+	g_TurretReady[i] = 0.0
+	g_TurretLadder[i] = 0
+	g_TurretAt[at] = i
+	g_TurretBase[i] = brush_entity("func_wall", g_BaseModel[0], at)
+	g_TurretGun[i] = create_entity("info_target")
+	entity_set_string(g_TurretGun[i], EV_SZ_classname, "td_gun")
+	entity_set_model(g_TurretGun[i], TURRET_MODEL[kind])
+	entity_set_int(g_TurretGun[i], EV_INT_solid, SOLID_NOT)
+	entity_set_int(g_TurretGun[i], EV_INT_movetype, MOVETYPE_NONE)
+	entity_set_int(g_TurretGun[i], EV_INT_sequence, 1)
+	if (kind == TURRET_FROST) set_rendering(g_TurretGun[i], kRenderFxGlowShell, 40, 140, 255, kRenderNormal, 12)
+	turret_looks(i)
+	return i
+}
+
+brush_entity(const class[], const model[], at)
+{
+	new entity = create_entity(class), Float:origin[3]
+	entity_set_string(entity, EV_SZ_model, model)
+	DispatchSpawn(entity)
+	origin[0] = square_x(at)
+	origin[1] = square_y(at)
+	entity_set_origin(entity, origin)
+	return entity
+}
+
+// The base a turret's level stands on, its gun on top, and from a rampart up, its ladder.
+turret_looks(i)
+{
+	new look = look_of(g_TurretLevel[i]), at = g_TurretSquare[i], Float:origin[3]
+	origin[0] = square_x(at)
+	origin[1] = square_y(at)
+	entity_set_model(g_TurretBase[i], g_BaseModel[look])
+	entity_set_origin(g_TurretBase[i], origin)
+	origin[2] = BASE_TALL[look]
+	entity_set_origin(g_TurretGun[i], origin)
+	if (look == 2 && !g_TurretLadder[i]) g_TurretLadder[i] = brush_entity("func_ladder", g_LadderModel, at)
+	g_Standing[at] = look == 2 ? STANDS_HIGH : STANDS_LOW
+	g_TurretHealth[i] = turret_health(i)
+	paths_changed()
+	lift_players(at, BASE_TALL[look])
+}
+
+// Whoever stands on a base that grows comes up with it.
+lift_players(at, Float:tall)
+{
+	new Float:origin[3]
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_alive(id)) continue
+		entity_get_vector(id, EV_VEC_origin, origin)
+		if (floatabs(origin[0] - square_x(at)) > g_Square / 2.0 + 17.0 || floatabs(origin[1] - square_y(at)) > g_Square / 2.0 + 17.0) continue
+		if (origin[2] < 40.0 || origin[2] > tall + 37.0) continue
+		origin[2] = tall + 38.0
+		entity_set_origin(id, origin)
+	}
+}
+
+turret_gone(i)
+{
+	g_TurretUsed[i] = false
+	g_TurretAt[g_TurretSquare[i]] = -1
+	g_Standing[g_TurretSquare[i]] = STANDS_NOTHING
+	remove_entity(g_TurretBase[i])
+	remove_entity(g_TurretGun[i])
+	if (g_TurretLadder[i]) remove_entity(g_TurretLadder[i])
+	paths_changed()
+}
+
+turret_breaks(i)
+{
+	new Float:origin[3]
+	entity_get_vector(g_TurretGun[i], EV_VEC_origin, origin)
+	explosion(origin, 20)
+	turret_gone(i)
+	client_print(0, print_chat, "[TD] The creatures broke a turret.")
+}
+
+// Each turret shoots the creature in its sight that is nearest the exit.
+turrets_fire(Float:now)
+{
+	new walker = walker_now(), Float:muzzle[3], Float:origin[3]
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) {
+		if (!g_TurretUsed[i] || now < g_TurretReady[i]) continue
+		entity_get_vector(g_TurretGun[i], EV_VEC_origin, muzzle)
+		muzzle[2] += 34.0
+		new target = -1, least = NO_WAY, Float:range = turret_range(i)
+		for (new c = 0; c < MAX_CREATURES; c++) {
+			if (!g_Creature[c] || g_Field[walker][g_CreatureAt[c]] >= least) continue
+			entity_get_vector(g_Creature[c], EV_VEC_origin, origin)
+			origin[2] += CREATURE_TALL[g_Kind] / 2.0
+			if (get_distance_2d(muzzle, origin) > range || !clear_line(muzzle, origin)) continue
+			target = c
+			least = g_Field[walker][g_CreatureAt[c]]
+		}
+		if (target < 0) continue
+		g_TurretReady[i] = now + TURRET_EVERY[g_TurretKind[i]] - 0.01
+		entity_get_vector(g_Creature[target], EV_VEC_origin, origin)
+		origin[2] += CREATURE_TALL[g_Kind] / 2.0
+		turret_shoots(i, target, muzzle, origin, now)
+	}
+}
+
+// Walls stop shots. Turrets don't: each would hide the next.
+bool:clear_line(const Float:from[3], const Float:to[3])
+{
+	new Float:end[3]
+	trace_line(-1, from, to, end)
+	if (get_distance_f(end, to) < 8.0) return true
+	new hit = traceresult(TR_Hit)
+	return pev_valid(hit) && hit > MaxClients
+}
+
+turret_shoots(i, target, const Float:muzzle[3], const Float:origin[3], Float:now)
+{
+	new kind = g_TurretKind[i], owner = g_TurretOwner[i], Float:damage = turret_damage(i)
+	new Float:angles[3], Float:way[3], gun = g_TurretGun[i]
+	xs_vec_sub(origin, muzzle, way)
+	vector_to_angle(way, angles)
+	angles[0] = 0.0
+	entity_set_vector(gun, EV_VEC_angles, angles)
+	emit_sound(gun, CHAN_WEAPON, TURRET_SOUND[kind], kind == TURRET_GUN ? 0.35 : 0.5, ATTN_STATIC, 0, PITCH_NORM)
+	switch (kind) {
+		case TURRET_GUN: {
+			message_begin_f(MSG_PVS, SVC_TEMPENTITY, muzzle)
+			write_byte(TE_TRACER)
+			for (new k = 0; k < 3; k++) write_coord_f(muzzle[k])
+			for (new k = 0; k < 3; k++) write_coord_f(origin[k])
+			message_end()
+		}
+		case TURRET_CANNON: explosion(origin, 10)
+		case TURRET_FROST: beam(muzzle, origin, 2, 12, 80, 170, 255)
+	}
+	if (TURRET_SLOW[kind] > 0.0) {
+		g_CreatureSlow[target] = TURRET_SLOW[kind]
+		g_CreatureSlowUntil[target] = now + TURRET_SLOW_FOR[kind]
+	}
+	if (TURRET_SPLASH[kind] <= 0.0) {
+		hurt(target, owner, damage)
+		return
+	}
+	new Float:other[3]
+	for (new c = 0; c < MAX_CREATURES; c++) {
+		if (!g_Creature[c]) continue
+		entity_get_vector(g_Creature[c], EV_VEC_origin, other)
+		if (get_distance_2d(origin, other) <= TURRET_SPLASH[kind]) hurt(c, owner, damage)
+	}
+}
+
+// Building, by menu or by command.
+
+// The square a player looks at: the turret itself, or the floor.
+looked_at(id)
+{
+	new Float:eye[3], Float:view[3], Float:end[3], Float:ahead[3]
+	entity_get_vector(id, EV_VEC_origin, eye)
+	entity_get_vector(id, EV_VEC_view_ofs, view)
+	xs_vec_add(eye, view, eye)
+	velocity_by_aim(id, floatround(REACH), ahead)
+	xs_vec_add(eye, ahead, end)
+	trace_line(id, eye, end, end)
+	// A little further, to be inside what was hit and not on its face.
+	xs_vec_normalize(ahead, ahead)
+	xs_vec_add(end, ahead, end)
+	return square_under(end)
+}
+
+public open_menu(id)
+{
+	if (!is_user_alive(id)) return PLUGIN_HANDLED
+	if (g_Phase != PHASE_BUILD) {
+		client_print(id, print_center, "Turrets are built between waves.")
+		return PLUGIN_HANDLED
+	}
+	new at = looked_at(id)
+	g_MenuSquare[id] = at
+	g_MarkUntil[id] = get_gametime() + 15.0
+	new text[512], length, keys = MENU_KEY_9 | MENU_KEY_0, money = cs_get_user_money(id), i = at < 0 ? -1 : g_TurretAt[at]
+	if (i >= 0) {
+		new kind = g_TurretKind[i], level = g_TurretLevel[i]
+		length = formatex(text, charsmax(text), "\y%s turret\w, level %d of %d^n^n", TURRET_NAME[kind], level, UPGRADE_LEVELS)
+		if (level < UPGRADE_LEVELS) {
+			new cost = turret_cost(kind, level + 1)
+			if (money >= cost) keys |= MENU_KEY_1
+			length += formatex(text[length], charsmax(text) - length, "%s1. Upgrade to level %d%s  $%d^n", money >= cost ? "\w" : "\d", level + 1, level + 1 == UPGRADE_RAMPART ? " (rampart)" : "", cost)
+		}
+		if (g_TurretOwner[i] == id) {
+			keys |= MENU_KEY_2
+			length += formatex(text[length], charsmax(text) - length, "\w2. Sell  $%d^n", refund(i))
+		}
+	}
+	else {
+		new reason[64]
+		why_not(at, reason, charsmax(reason))
+		length = formatex(text, charsmax(text), "\yBuild a turret^n\d%s^n", reason)
+		for (new kind = 0; kind < TURRETS; kind++) {
+			new bool:can = !reason[0] && money >= TURRET_COST[kind]
+			if (can) keys |= 1 << kind
+			length += formatex(text[length], charsmax(text) - length, "%s%d. %s  $%d^n", can ? "\w" : "\d", kind + 1, TURRET_NAME[kind], TURRET_COST[kind])
+		}
+	}
+	formatex(text[length], charsmax(text) - length, "^n\w9. Ready for the wave^n0. Close")
+	show_menu(id, keys, text, 15, "TowerDefence")
+	return PLUGIN_HANDLED
+}
+
+public menu_chosen(id, key)
+{
+	new at = g_MenuSquare[id]
+	g_MenuSquare[id] = -1
+	if (key == 9) return PLUGIN_HANDLED
+	if (key == 8) return command_ready(id)
+	if (at < 0) return PLUGIN_HANDLED
+	if (g_TurretAt[at] < 0) try_build(id, key, at)
+	else if (key == 0) try_upgrade(id, at)
+	else if (key == 1) try_sell(id, at)
+	return PLUGIN_HANDLED
+}
+
+refund(i) return floatround(float(g_TurretPaid[i]) * UPGRADE_REFUND)
+
+bool:may_build(id)
+{
+	return is_user_connected(id) && g_Phase == PHASE_BUILD && 1 <= get_user_team(id) <= 2
+}
+
+bool:pay(id, cost)
+{
+	new money = cs_get_user_money(id)
+	if (money < cost) {
+		client_print(id, print_center, "You need $%d more.", cost - money)
+		return false
+	}
+	cs_set_user_money(id, money - cost)
+	return true
+}
+
+bool:try_build(id, kind, at)
+{
+	new reason[64]
+	if (!may_build(id) || kind < 0 || kind >= TURRETS) return false
+	why_not(at, reason, charsmax(reason))
+	if (reason[0]) {
+		client_print(id, print_center, "%s", reason)
+		return false
+	}
+	new count
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) count++
+	if (count >= MATCH_MAX_TURRETS) {
+		client_print(id, print_center, "There are %d turrets, the most there can be.", MATCH_MAX_TURRETS)
+		return false
+	}
+	if (!pay(id, TURRET_COST[kind])) return false
+	new i = build(at, kind, id)
+	g_TurretPaid[i] = TURRET_COST[kind]
+	return true
+}
+
+bool:try_upgrade(id, at)
+{
+	new i = at < 0 || at >= g_Cols * g_Rows ? -1 : g_TurretAt[at]
+	if (!may_build(id) || i < 0 || g_TurretLevel[i] >= UPGRADE_LEVELS) return false
+	new cost = turret_cost(g_TurretKind[i], g_TurretLevel[i] + 1)
+	if (!pay(id, cost)) return false
+	g_TurretPaid[i] += cost
+	g_TurretLevel[i]++
+	turret_looks(i)
+	return true
+}
+
+bool:try_sell(id, at)
+{
+	new i = at < 0 || at >= g_Cols * g_Rows ? -1 : g_TurretAt[at]
+	if (!may_build(id) || i < 0 || g_TurretOwner[i] != id) return false
+	give_money(id, refund(i))
+	turret_gone(i)
+	return true
+}
+
+read_square(first)
+{
+	new col[8], row[8]
+	read_argv(first, col, charsmax(col))
+	read_argv(first + 1, row, charsmax(row))
+	if (!is_str_num(col) || !is_str_num(row)) return -1
+	new c = str_to_num(col), r = str_to_num(row)
+	return c >= g_Cols || r >= g_Rows ? -1 : r * g_Cols + c
+}
+
+// td_build <kind> <column> <row>
+public command_build(id)
+{
+	new kind[8]
+	read_argv(1, kind, charsmax(kind))
+	try_build(id, str_to_num(kind), read_square(2))
+	return PLUGIN_HANDLED
+}
+
+public command_upgrade(id)
+{
+	try_upgrade(id, read_square(1))
+	return PLUGIN_HANDLED
+}
+
+public command_sell(id)
+{
+	try_sell(id, read_square(1))
+	return PLUGIN_HANDLED
+}
+
+public command_ready(id)
+{
+	if (g_Phase == PHASE_BUILD) g_Ready[id] = !g_Ready[id]
+	return PLUGIN_HANDLED
+}
+
+// Players.
+
+public client_putinserver(id) forget(id)
+public client_disconnected(id) forget(id)
+
+forget(id)
+{
+	g_Experience[id] = 0.0
+	g_Level[id] = 1
+	g_Ready[id] = false
+	g_MenuSquare[id] = -1
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i] && g_TurretOwner[i] == id) g_TurretOwner[i] = 0
+	for (new i = 0; i < MAX_CREATURES; i++) g_Share[i][id] = 0.0
+}
+
+public player_spawned(id)
+{
+	if (is_user_alive(id)) set_user_health(id, 100 + LEVEL_HEALTH * (g_Level[id] - 1))
+}
+
+public player_speed(id)
+{
+	if (!is_user_alive(id)) return
+	new Float:speed = get_user_maxspeed(id)
+	if (speed > 1.0) set_user_maxspeed(id, speed * (1.0 + LEVEL_SPEED * float(g_Level[id] - 1)))
+}
+
+give_money(id, amount) cs_set_user_money(id, min(16000, cs_get_user_money(id) + amount))
+
+gain(id, Float:experience)
+{
+	g_Experience[id] += experience
+	new before = g_Level[id]
+	while (g_Level[id] < LEVEL_MOST && g_Experience[id] >= float(LEVEL_NEED * (g_Level[id] + 1) * g_Level[id] / 2)) g_Level[id]++
+	if (g_Level[id] == before) return
+	client_print(id, print_center, "Level %d: more damage, speed and health", g_Level[id])
+	if (is_user_alive(id)) set_user_health(id, 100 + LEVEL_HEALTH * (g_Level[id] - 1))
+}
+
+show_state(Float:now)
+{
+	new line[192], powers[48], length
+	if (g_Powers & POWER_FAINT) length += formatex(powers[length], charsmax(powers) - length, " faint")
+	if (g_Powers & POWER_SHINE) length += formatex(powers[length], charsmax(powers) - length, " armoured")
+	if (g_Powers & POWER_LEAP) length += formatex(powers[length], charsmax(powers) - length, " leaping")
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_connected(id) || is_user_bot(id)) continue
+		switch (g_Phase) {
+			case PHASE_BUILD: formatex(line, charsmax(line), "Wave %d of %d in %d s:%s %s^nN builds turrets%s", g_Wave, MATCH_WAVES, floatround(g_PhaseEnds - now), powers, CREATURE_NAME[g_Kind], g_Ready[id] ? "  -  Ready" : "")
+			case PHASE_FIGHT: formatex(line, charsmax(line), "Wave %d of %d:%s %s", g_Wave, MATCH_WAVES, powers, CREATURE_NAME[g_Kind])
+			case PHASE_WON: formatex(line, charsmax(line), "VICTORY!^nAll %d waves held", MATCH_WAVES)
+			case PHASE_LOST: formatex(line, charsmax(line), "The creatures got through^nWave %d of %d", g_Wave, MATCH_WAVES)
+			default: continue
+		}
+		if (g_Phase == PHASE_WON) set_hudmessage(255, 210, 60, -1.0, 0.25, 0, 0.0, 0.7, 0.0, 0.0, -1)
+		else set_hudmessage(230, 235, 240, -1.0, 0.02, 0, 0.0, 0.7, 0.0, 0.0, -1)
+		ShowSyncHudMsg(id, g_Sync, "%s^nLives %d   Level %d", line, max(0, g_Lives), g_Level[id])
+	}
+}
+
+// Effects.
+
+explosion(const Float:at[3], scale)
+{
+	message_begin_f(MSG_PVS, SVC_TEMPENTITY, at)
+	write_byte(TE_EXPLOSION)
+	for (new k = 0; k < 3; k++) write_coord_f(at[k])
+	write_short(g_BoomSprite)
+	write_byte(scale)
+	write_byte(20)
+	write_byte(TE_EXPLFLAG_NOSOUND | TE_EXPLFLAG_NODLIGHTS)
+	message_end()
+}
+
+beam(const Float:from[3], const Float:to[3], life, width, red, green, blue, id = 0)
+{
+	if (id) message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, _, id)
+	else message_begin_f(MSG_PVS, SVC_TEMPENTITY, from)
+	write_byte(TE_BEAMPOINTS)
+	for (new k = 0; k < 3; k++) write_coord_f(from[k])
+	for (new k = 0; k < 3; k++) write_coord_f(to[k])
+	write_short(id ? g_SmokeSprite : g_BeamSprite)
+	write_byte(0)
+	write_byte(0)
+	write_byte(life)
+	write_byte(width)
+	write_byte(0)
+	write_byte(red)
+	write_byte(green)
+	write_byte(blue)
+	write_byte(200)
+	write_byte(0)
+	message_end()
+}
+
+sparks(at)
+{
+	message_begin(MSG_BROADCAST, SVC_TEMPENTITY)
+	write_byte(TE_SPARKS)
+	write_coord_f(square_x(at))
+	write_coord_f(square_y(at))
+	write_coord_f(40.0)
+	message_end()
+}
+
+// The square a player's menu is about, drawn on the floor for them: green where a turret can stand, else red.
+mark_square(id, at)
+{
+	new reason[64], Float:half = g_Square / 2.0 - 2.0, Float:a[3], Float:b[3]
+	new const X[] = { -1, 1, 1, -1, -1 }, Y[] = { -1, -1, 1, 1, -1 }
+	if (g_TurretAt[at] < 0) why_not(at, reason, charsmax(reason))
+	a[2] = b[2] = g_TurretAt[at] < 0 ? 3.0 : BASE_TALL[look_of(g_TurretLevel[g_TurretAt[at]])] + 2.0
+	for (new i = 0; i < 4; i++) {
+		a[0] = square_x(at) + half * float(X[i])
+		a[1] = square_y(at) + half * float(Y[i])
+		b[0] = square_x(at) + half * float(X[i + 1])
+		b[1] = square_y(at) + half * float(Y[i + 1])
+		beam(a, b, 6, 8, reason[0] ? 255 : 60, reason[0] ? 60 : 255, 80, id)
+	}
+}
+
+// Winning: bursts of colour over the floor, all along the tunnel.
+firework()
+{
+	new at
+	for (new tries = 0; tries < 50; tries++) {
+		at = random(g_Cols * g_Rows)
+		if (is_buildable(at)) break
+	}
+	new Float:origin[3]
+	origin[0] = square_x(at)
+	origin[1] = square_y(at)
+	origin[2] = random_float(90.0, 200.0)
+	message_begin_f(MSG_BROADCAST, SVC_TEMPENTITY, origin)
+	write_byte(TE_SPRITETRAIL)
+	for (new k = 0; k < 3; k++) write_coord_f(origin[k])
+	for (new k = 0; k < 3; k++) write_coord_f(origin[k] + (k == 2 ? 30.0 : 0.0))
+	write_short(g_FireworkSprite)
+	write_byte(24)
+	write_byte(12)
+	write_byte(3)
+	write_byte(40)
+	write_byte(40)
+	message_end()
+	message_begin_f(MSG_BROADCAST, SVC_TEMPENTITY, origin)
+	write_byte(TE_DLIGHT)
+	for (new k = 0; k < 3; k++) write_coord_f(origin[k])
+	write_byte(40)
+	write_byte(random_num(80, 255))
+	write_byte(random_num(80, 255))
+	write_byte(random_num(80, 255))
+	write_byte(8)
+	write_byte(20)
+	message_end()
+}
+
+// For tests and admins at the server's own console.
+
+public server_wave()
+{
+	new number[8]
+	read_argv(1, number, charsmax(number))
+	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) creature_gone(i)
+	g_Wave = clamp(str_to_num(number), 1, MATCH_WAVES)
+	start_fight()
+}
+
+// td_place <kind> <column> <row> <level>
+public server_place()
+{
+	new kind[8], level[8]
+	read_argv(1, kind, charsmax(kind))
+	read_argv(4, level, charsmax(level))
+	new at = read_square(2), reason[64]
+	why_not(at, reason, charsmax(reason))
+	if (reason[0]) {
+		server_print("[TD] %s", reason)
+		return
+	}
+	new i = build(at, clamp(str_to_num(kind), 0, TURRETS - 1), 0)
+	if (i < 0) return
+	g_TurretLevel[i] = clamp(str_to_num(level), 1, UPGRADE_LEVELS)
+	turret_looks(i)
+}
+
+public server_status()
+{
+	new creatures, turrets, nearest = NO_WAY, walker = walker_now()
+	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) {
+		creatures++
+		nearest = min(nearest, g_Field[walker][g_CreatureAt[i]])
+	}
+	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) turrets++
+	server_print("[TD] phase %d wave %d lives %d creatures %d coming %d turrets %d nearest %d", g_Phase, g_Wave, g_Lives, creatures, g_Coming, turrets, nearest)
+}

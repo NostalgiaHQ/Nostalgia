@@ -1,0 +1,16 @@
+{
+  "name": "@nostalgia/td-maps",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Makes Tower Defence's maps from floor plans drawn in text, and plays thousands of matches on them to balance the rules.",
+  "scripts": {
+    "build": "tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nostalgia/map-pictures": "0.1.0",
+    "@nostalgia/protocol": "0.1.0"
+  }
+}

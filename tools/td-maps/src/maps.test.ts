@@ -1,0 +1,82 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import {
+  BREAK,
+  cellsOf,
+  fieldOf,
+  growth,
+  markAt,
+  NO_WAY,
+  parsePlan,
+  TURRET_KINDS,
+  turretCost,
+  waveOf,
+} from "@nostalgia/protocol/towerDefence";
+import { BASES, buildCorridor } from "./corridor.ts";
+import { writeMap } from "./mapFile.ts";
+import { pawnRules, RULES_FILE } from "./pawnRules.ts";
+import { simulate, SKILLS } from "./simulate.ts";
+
+const plans = join(import.meta.dirname, "..", "plans");
+const maps = readdirSync(plans).map((file) => file.replace(".txt", ""));
+const planOf = (map: string) => parsePlan(map, readFileSync(join(plans, `${map}.txt`), "utf8"));
+
+test.each(maps)("%s has a way from every start to the exit for creatures of both sizes", (map) => {
+  const plan = planOf(map);
+  const empty = new Uint8Array(plan.cols * plan.rows);
+  for (const size of [1, 2] as const) {
+    const field = fieldOf(plan, empty, { size, leaps: false });
+    const far = cellsOf(plan, "S").map(([col, row]) => field[row * plan.cols + col] ?? NO_WAY);
+    expect(Math.min(...far)).toBeLessThan(BREAK);
+  }
+});
+
+test.each(maps)("%s carries its plan, its turret bases and a start for each player", (map) => {
+  const plan = planOf(map);
+  const entities = buildCorridor(plan, ["halflife.wad"]);
+  const named = (name: string) => entities.find(({ keys }) => keys.targetname === name);
+  const grid = named("td_grid")?.keys ?? {};
+  plan.lines.forEach((line, row) => expect(grid[`td_row${String(row).padStart(2, "0")}`]).toBe(line));
+  for (const name of [...Object.keys(BASES), "td_ladder"]) expect(named(name)?.boxes?.length, name).toBe(2);
+  const starts = entities.filter(({ keys }) => String(keys.classname).startsWith("info_player"));
+  expect(starts.length).toBeGreaterThanOrEqual(12);
+});
+
+test("a box becomes a brush of six sides, each with its texture", () => {
+  const skin = { top: "TOP", bottom: "BOTTOM", side: "SIDE" };
+  const text = writeMap([{ keys: { classname: "worldspawn" }, boxes: [{ from: [0, 0, 0], to: [64, 64, 32], skin }] }]);
+  expect(text.match(/^\( /gm)).toHaveLength(6);
+  expect(text.match(/ SIDE /g)).toHaveLength(4);
+  expect(text).toContain("( 64 64 32 ) ( 64 0 32 ) ( 0 0 32 ) TOP");
+  expect(() => writeMap([{ keys: {}, boxes: [{ from: [0, 0, 0], to: [0, 64, 32], skin }] }])).toThrow("no inside");
+});
+
+test("the plugin's rules are these rules: npm run td-rules writes them", () => {
+  expect(readFileSync(RULES_FILE, "utf8")).toBe(pawnRules());
+});
+
+test("waves get harder, the tenth is a boss, and every upgrade can be paid for", () => {
+  for (let wave = 11; wave <= 100; wave++) {
+    expect(waveOf(wave, 1).kind).toBe(waveOf(wave - 10, 1).kind);
+    expect(growth(wave)).toBeGreaterThan(growth(wave - 1));
+  }
+  expect(waveOf(100, 1)).toMatchObject({ kind: "garg", count: 1 });
+  // Counter-Strike holds no more than $16,000.
+  for (const kind of TURRET_KINDS) expect(turretCost(kind, 10)).toBeLessThanOrEqual(16_000);
+});
+
+test("the same match plays the same way again, and experts outlast beginners", () => {
+  const plan = planOf("td_corridor");
+  const beginners = simulate(plan, 1, SKILLS.beginners, 1);
+  expect(simulate(plan, 1, SKILLS.beginners, 1)).toEqual(beginners);
+  expect(simulate(plan, 1, SKILLS.experts, 1).wave).toBeGreaterThan(beginners.wave);
+});
+
+test("the plan's wall openings are for players only", () => {
+  const plan = planOf("td_corridor");
+  const [first] = cellsOf(plan, "w");
+  expect(first && markAt(plan, first)).toBe("w");
+  const field = fieldOf(plan, new Uint8Array(plan.cols * plan.rows), { size: 1, leaps: true });
+  for (const [col, row] of cellsOf(plan, "w")) expect(field[row * plan.cols + col]).toBe(NO_WAY);
+});

@@ -1,0 +1,191 @@
+// Tower Defence's rules, all in numbers: what the simulator balances, what the server's plugin plays (its td_rules.inc is
+// written from here by tools/td-maps) and what the page shows. Money and experience follow a creature's bounty, shared by
+// the damage each player and their turrets did to it, so they don't grow with its health.
+
+export type TurretKind = "gun" | "cannon" | "frost";
+export type TurretRules = {
+  name: string;
+  cost: number;
+  /** Damage of a shot, seconds between shots, and how far it reaches, in units. */
+  damage: number;
+  every: number;
+  range: number;
+  /** How far from where it lands a shot still hurts; 0 for only its target. */
+  splash: number;
+  /** How much it slows what it hits, from 0 to 1, and for how long. */
+  slow: number;
+  slowFor: number;
+  health: number;
+};
+
+export const TURRETS: Record<TurretKind, TurretRules> = {
+  gun: { name: "Gun", cost: 300, damage: 11, every: 0.25, range: 420, splash: 0, slow: 0, slowFor: 0, health: 400 },
+  cannon: {
+    name: "Cannon",
+    cost: 500,
+    damage: 75,
+    every: 1.5,
+    range: 520,
+    splash: 120,
+    slow: 0,
+    slowFor: 0,
+    health: 500,
+  },
+  frost: {
+    name: "Frost",
+    cost: 400,
+    damage: 6,
+    every: 0.75,
+    range: 340,
+    splash: 0,
+    slow: 0.35,
+    slowFor: 1.5,
+    health: 400,
+  },
+};
+export const TURRET_KINDS = Object.keys(TURRETS) as TurretKind[];
+
+export const UPGRADES = {
+  levels: 10,
+  /** Each level's damage, health and price, as times the one before. */
+  damage: 1.5,
+  health: 1.5,
+  cost: 1.42,
+  /** Each level's reach, as units more. */
+  range: 12,
+  /** From this level a turret stands on a rampart: too high to leap, with a ladder up, and a top to run along. */
+  rampart: 3,
+  /** What selling gives back of all that was paid. */
+  refund: 0.7,
+} as const;
+
+export const turretDamage = (kind: TurretKind, level: number) => TURRETS[kind].damage * UPGRADES.damage ** (level - 1);
+export const turretHealth = (kind: TurretKind, level: number) => TURRETS[kind].health * UPGRADES.health ** (level - 1);
+export const turretRange = (kind: TurretKind, level: number) => TURRETS[kind].range + UPGRADES.range * (level - 1);
+/** What level `level` costs: the turret itself at 1, the upgrade to it after that. Rounded to what a buy menu shows. */
+export const turretCost = (kind: TurretKind, level: number) =>
+  Math.round((TURRETS[kind].cost * UPGRADES.cost ** (level - 1)) / 50) * 50;
+
+export type CreatureKind = "chicken" | "headcrab" | "houndeye" | "zombie" | "bullsquid" | "garg";
+export type CreatureRules = {
+  name: string;
+  health: number;
+  /** Units a second. */
+  speed: number;
+  /** How many squares it takes each way: the gap it needs. */
+  size: 1 | 2;
+  /** The money, and the experience, killing it is worth. */
+  bounty: number;
+  /** The lives it takes when it gets through. */
+  lives: number;
+  /** Damage a second to a turret in its way, and to a player it runs into. */
+  bite: number;
+};
+
+export const CREATURES: Record<CreatureKind, CreatureRules> = {
+  chicken: { name: "Chicken", health: 90, speed: 130, size: 1, bounty: 40, lives: 1, bite: 20 },
+  headcrab: { name: "Headcrab", health: 120, speed: 155, size: 1, bounty: 45, lives: 1, bite: 30 },
+  houndeye: { name: "Houndeye", health: 210, speed: 170, size: 1, bounty: 60, lives: 1, bite: 40 },
+  zombie: { name: "Zombie", health: 420, speed: 105, size: 1, bounty: 90, lives: 2, bite: 80 },
+  bullsquid: { name: "Bullsquid", health: 650, speed: 120, size: 2, bounty: 130, lives: 2, bite: 100 },
+  garg: { name: "Gargantua", health: 2800, speed: 100, size: 2, bounty: 700, lives: 10, bite: 250 },
+};
+export const CREATURE_KINDS = Object.keys(CREATURES) as CreatureKind[];
+
+/** What makes a creature super. Faint ones are hard to see, shining ones are armoured, leaping ones jump low turrets. */
+export const POWERS = { faint: 1, shine: 2, leap: 4 } as const;
+export const SHINE_HEALTH = 1.6;
+/** Super creatures are worth this much more. */
+export const SUPER_BOUNTY = 1.5;
+
+export const MATCH = {
+  waves: 100,
+  lives: 20,
+  money: 1000,
+  /** Seconds to build: before the first wave, and before each later one. All players being ready ends it early. */
+  firstBuild: 60,
+  build: 20,
+  /** Seconds between one creature and the next. */
+  gap: 1.1,
+  /**
+   * Each wave's health, as times the first's: (1 + step × waves so far) to this power. Not times the wave before: money
+   * doesn't grow that way, so every team, however good, would meet its end at the same wave.
+   */
+  step: 0.05,
+  power: 2.05,
+  /** Each wave's speed, as a part more of the first's, and the most it gets to. */
+  quicker: 0.006,
+  quickest: 1.5,
+  /** Turrets' and creatures' numbers are for one player. Each more adds this much health and bounty. */
+  perPlayer: 0.8,
+  /** What every player gets for a cleared wave, and what each wave adds to it. */
+  clear: 150,
+  clearGrowth: 10,
+  maxTurrets: 48,
+} as const;
+
+/** Players' levels: what each needs, and what it gives. */
+export const LEVELS = {
+  most: 40,
+  /** Level n needs this much experience more than level n-1, times n. */
+  need: 90,
+  damage: 0.12,
+  speed: 0.008,
+  health: 5,
+} as const;
+
+/** The experience a level needs in all; 0 for level 1. */
+export const experienceFor = (level: number) => (LEVELS.need * level * (level - 1)) / 2;
+export function levelFor(experience: number): number {
+  let level = 1;
+  while (level < LEVELS.most && experience >= experienceFor(level + 1)) level++;
+  return level;
+}
+
+export type Wave = { kind: CreatureKind; count: number; powers: number; health: number; speed: number };
+
+/** Ten waves that come again and again, harder each time: the last is the boss. */
+const ROUND: readonly { kind: CreatureKind; count: number; super?: true }[] = [
+  { kind: "chicken", count: 8 },
+  { kind: "headcrab", count: 8 },
+  { kind: "chicken", count: 8, super: true },
+  { kind: "houndeye", count: 7 },
+  { kind: "zombie", count: 6 },
+  { kind: "headcrab", count: 7, super: true },
+  { kind: "bullsquid", count: 4 },
+  { kind: "houndeye", count: 6, super: true },
+  { kind: "zombie", count: 6, super: true },
+  { kind: "garg", count: 1 },
+];
+
+/** A super wave's powers: one at first, two from wave 31, all three from wave 71. */
+function powersOf(wave: number): number {
+  const { faint, shine, leap } = POWERS;
+  const turn = Math.floor(wave / 3) % 3;
+  if (wave > 70) return faint | shine | leap;
+  if (wave > 30) return [shine | leap, faint | leap, faint | shine][turn] ?? shine;
+  return [shine, leap, faint][turn] ?? shine;
+}
+
+/** How many times the first wave's health, and bite, a wave has. */
+export const growth = (wave: number) => (1 + MATCH.step * (wave - 1)) ** MATCH.power;
+
+/** A wave, from 1, with its creatures' health for this many players. */
+export function waveOf(wave: number, players: number): Wave {
+  const { kind, count, super: isSuper } = ROUND[(wave - 1) % ROUND.length] ?? ROUND[0]!;
+  const powers = isSuper ? powersOf(wave) : 0;
+  const base = CREATURES[kind];
+  const armour = powers & POWERS.shine ? SHINE_HEALTH : 1;
+  return {
+    kind,
+    count,
+    powers,
+    health: base.health * armour * growth(wave) * crowd(players),
+    speed: base.speed * Math.min(MATCH.quickest, 1 + MATCH.quicker * (wave - 1)),
+  };
+}
+
+/** How much more health, and bounty to share, there is for this many players. */
+export const crowd = (players: number) => 1 + MATCH.perPlayer * (Math.max(1, players) - 1);
+export const bountyOf = ({ kind, powers }: Pick<Wave, "kind" | "powers">, players: number) =>
+  CREATURES[kind].bounty * (powers ? SUPER_BOUNTY : 1) * crowd(players);
