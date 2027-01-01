@@ -6,6 +6,7 @@ import { catchPointerLockRefusals, freeMouse, mouseKeeper } from "@/lib/game/eng
 import { pageFullscreen, toggleFullscreen } from "@/lib/game/fullscreen";
 import { isFullscreenShortcut, useIsFullscreen, useMouseTaken } from "@/lib/game/fullscreenState";
 import { type PasswordDoor, WRONG_PASSWORD } from "@/lib/game/serverPassword";
+import { isFpsPress } from "@/lib/shared/keys";
 import { watchMouse } from "@/lib/shared/mouse";
 import type { Box } from "@/lib/shared/pictureSize";
 import { isFull, lookSoon, type Now } from "@/lib/shared/places";
@@ -59,7 +60,9 @@ const boxOf = (canvas: HTMLCanvasElement | null): Box => ({
   ratio: window.devicePixelRatio,
 });
 
-export function useGameScreen<Setup, Game extends ScreenSession<Setup>>(options: Options<Setup, Game>) {
+export function useGameScreen<Setup extends { fps: boolean }, Game extends ScreenSession<Setup>>(
+  options: Options<Setup, Game>,
+) {
   const { keep, open, look, exit, password: door, guard, client, starts, busy = false } = options;
   const { slots } = options.now;
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -200,6 +203,20 @@ export function useGameScreen<Setup, Game extends ScreenSession<Setup>>(options:
     keep(next);
     session?.change(next);
   };
+  // The FPS counter's key, while the game has the keys. What it says is kept, as the switch in the settings is.
+  const toggleFps = useRef(() => {});
+  toggleFps.current = () => change({ ...setup, fps: !setup.fps });
+  useEffect(() => {
+    if (!inGame) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!isFpsPress(e) || typing.current || bar.current.open) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) toggleFps.current();
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [inGame]);
   const play = (chosen: Setup) => {
     if (session || !canvas.current) return;
     setSetup(chosen);

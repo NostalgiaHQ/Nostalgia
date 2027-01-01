@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FPS_KEY } from "../shared/keys";
 import { KEY_LIST, UNTOLD } from "./keyList";
 import { BINDS, PAGE_KEYS } from "./keys";
 
@@ -15,7 +16,7 @@ describe("the list of keys", () => {
 
   it("has no key twice, and none that does nothing", () => {
     expect(new Set(told).size).toBe(told.length);
-    const known = [...Object.keys(BINDS), ...Object.values(PAGE_KEYS), "Backquote", "Escape"];
+    const known = [...Object.keys(BINDS), ...Object.values(PAGE_KEYS), "Backquote", "Escape", FPS_KEY];
     expect(told.filter((code) => !known.includes(code))).toEqual([]);
     expect(UNTOLD).toHaveLength(3);
   });

@@ -193,6 +193,8 @@ Each switch saves at once and applies at the next start. The plugin list is in
   server** is on.
 - **Skill** from Newbie to Godlike, and the **team** bots join. The control page counts people and bots apart
   (`3 + 3 bots / 22`).
+- **Sprays of their own**: Counter-Strike's bots spray one of six Nostalgia pictures on a wall or the floor now and then, which
+  players can't pick. **Bots allowed to spray** turns that off.
 - Nostalgia's map pack brings a navigation graph for most of its maps; YaPB downloads one for others.
 - **Game rules without config files**: friendly fire, the tactical shield, the bomb countdown, team balance, all talk,
   flashlight, footsteps, kicking team killers and idle players, and what dead players may watch; round time (1–9

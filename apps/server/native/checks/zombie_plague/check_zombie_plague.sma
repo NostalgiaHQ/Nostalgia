@@ -9,6 +9,7 @@
 #include <cstrike>
 #include <zp50_core>
 #include <zp50_gamemodes>
+#include <zp50_class_zombie>
 #include <nostalgia_hud>
 #include "check.inc"
 
@@ -42,6 +43,8 @@ public plugin_init()
 	check_expect("zombie plague bridge watched")
 	check_expect("zombie plague web hud flag")
 	check_expect("zombie plague flare color")
+	check_expect("zombie plague gives a bot the guns it chose")
+	check_expect("zombie plague gives a bot the class it chose")
 	register_forward(FM_StartFrame, "think")
 	register_message(get_user_msgid("StatusValue"), "status_value")
 }
@@ -110,6 +113,9 @@ public pick_teams()
 	for (new i = 0; i < sizeof g_Bots; i++) {
 		engclient_cmd(g_Bots[i], "jointeam", i ? "2" : "1")
 		engclient_cmd(g_Bots[i], "joinclass", "1")
+		// As our bots' library writes its choices to the console.
+		server_cmd("nostalgia_bot %d guns m3 elite", g_Bots[i])
+		server_cmd("nostalgia_bot %d zclass ^"Fat Zombie^"", g_Bots[i])
 	}
 	// Both are still human then: ZP starts its game mode after zp_gamemode_delay (10 s).
 	set_task(1.0, "flare_check")
@@ -161,6 +167,9 @@ public zp_fw_gamemodes_start(game_mode_id)
 	new name[32]
 	zp_gamemodes_get_name(game_mode_id, name, charsmax(name))
 	server_print("[check] zombie plague started %s", name)
+	new m3 = user_has_weapon(g_Bots[1], CSW_M3), elites = user_has_weapon(g_Bots[1], CSW_ELITE)
+	if (m3 && elites) check_pass("zombie plague gives a bot the guns it chose")
+	else check_fail("zombie plague gives a bot the guns it chose", "m3 %d, elites %d", m3, elites)
 	check_pass("zombie plague game mode starts")
 }
 
@@ -186,6 +195,9 @@ public zombie_class()
 	pev(g_Zombie, pev_viewmodel2, claws, charsmax(claws))
 	check_string("zombie plague zombie model", model, "zombie_source")
 	check_string("zombie plague zombie claws", claws, "models/zombie_plague/v_knife_zombie.mdl")
+
+	// A nemesis has a class of zombies too, under its own looks.
+	check_int("zombie plague gives a bot the class it chose", zp_class_zombie_get_current(g_Zombie), zp_class_zombie_get_id("Fat Zombie"))
 
 	// Roles 2 to 4 are a zombie, the first zombie and the nemesis.
 	new role = g_Slots[g_Zombie][0]

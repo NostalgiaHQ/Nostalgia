@@ -120,6 +120,7 @@ describe("the settings", () => {
       "Inverted mouse",
       "Volume",
       "Show my weapon",
+      "FPS counter",
       "Emoticons in chat",
     ]);
     expect(labels.length).toBe(Object.keys(setup).length - 2);

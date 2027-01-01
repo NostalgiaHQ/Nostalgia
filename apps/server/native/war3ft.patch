@@ -1493,3 +1493,103 @@ diff --git a/war3ft/db/db_sqlite.inl b/war3ft/db/db_sqlite.inl
  	new szQuery[256];
  	format( szQuery, 255, "UPDATE `wc3_player` SET time = julianday('now') WHERE ( `player_id` = '%d' )", g_iDBPlayerUniqueID[id] );
  
+diff --git a/war3ft.sma b/war3ft.sma
+--- a/war3ft.sma
++++ b/war3ft.sma
+@@ -98,6 +98,7 @@ new const WC3DATE[]		=	__DATE__;
+ #include "war3ft/language.inl"
+ #include "war3ft/admin.inl"
+ #include "nostalgia_war3_scores.inc"
++#include "nostalgia_war3_bots.inc"
+ #include "war3ft/ultimates.inl"
+ #include "war3ft/util.inl"
+ #include "war3ft/skill_manager.inl"
+@@ -236,6 +237,7 @@ public plugin_init()
+ 	WC3_Init();
+ 
+ 	nostalgia_scores_init();
++	nostalgia_war3_bots_init();
+ 	server_print("[Nostalgia] War3FT ready");
+ }
+ 
+@@ -274,6 +276,7 @@ public client_putinserver( id )
+ 	// Get the user's ID!
+ 	DB_FetchUniqueID( id );
+ 	nostalgia_scores_join(id);
++	nostalgia_war3_bots_join(id);
+ 
+ 	p_data_b[id][PB_ISCONNECTED] = true;
+ }
+diff --git a/war3ft/events.inl b/war3ft/events.inl
+--- a/war3ft/events.inl
++++ b/war3ft/events.inl
+@@ -59,8 +59,8 @@ public client_damage( iAttacker, iVictim, iDamage, iWeapon, iHitPlace, TA )
+ 	
+ 	g_iDamageDealt[iAttacker][iVictim] += iDamage;
+ 
+-	// Bot should "auto" cast his/her ultimate on random
+-	if ( SHARED_ValidPlayer( iAttacker ) && is_user_bot( iAttacker ) && random_num( 0, 100 ) <= ( BOT_CAST_ULT_CHANCE * 100 ) )
++	// Bot should "auto" cast his/her ultimate on random, unless it does so itself or the ultimate would kill or move it
++	if ( SHARED_ValidPlayer( iAttacker ) && nostalgia_bot_rolls_ultimate( iAttacker ) && random_num( 0, 100 ) <= ( BOT_CAST_ULT_CHANCE * 100 ) )
+ 	{
+ 		// Check for an actual ultimate is done in this function, why do it twice?
+ 		cmd_Ultimate( iAttacker );
+diff --git a/war3ft/menus.inl b/war3ft/menus.inl
+--- a/war3ft/menus.inl
++++ b/war3ft/menus.inl
+@@ -805,7 +805,10 @@ public MENU_SelectSkill( id )
+ 		// Keep giving the bot a random ID until we are full!
+ 		while ( iSkillsUsed < p_data[id][P_LEVEL] )
+ 		{
+-			SM_GiveRandomSkillPoint( id );
++			if ( !nostalgia_bot_learn( id ) )
++			{
++				SM_GiveRandomSkillPoint( id );
++			}
+ 
+ 			iSkillsUsed = SM_TotalSkillPointsUsed( id );
+ 		}
+diff --git a/war3ft/war3ft.inl b/war3ft/war3ft.inl
+--- a/war3ft/war3ft.inl
++++ b/war3ft/war3ft.inl
+@@ -1119,8 +1119,8 @@ public WC3_Death( iVictim, iKiller, iWeaponID, iHeadshot )
+ 		}
+ 	}
+ 
+-	// Give the bot a chance to respawn
+-	if ( is_user_bot( iVictim ) )
++	// Give the bot a chance to respawn, unless it buys for itself
++	if ( is_user_bot( iVictim ) && !nostalgia_bot_race( iVictim ) )
+ 	{
+ 		if ( random_float( 0.0, 1.0 ) <= BOT_RESPAWN )
+ 		{
+@@ -1517,8 +1517,8 @@ WC3_PostSpawn( id )
+ 		entity_set_int(id, EV_INT_body, 0);
+ 
+ 
+-	// If the user is a bot they should have a chance to buy an item
+-	if ( is_user_bot( id ) )
++	// If the user is a bot they should have a chance to buy an item, unless it buys for itself
++	if ( is_user_bot( id ) && !nostalgia_bot_race( id ) )
+ 	{
+ 		new Float:fBotChance = get_pcvar_float( CVAR_wc3_bot_buy_item );
+ 
+@@ -1551,8 +1551,17 @@ WC3_NewSession( id )
+ 			p_data[id][P_XP] = XP_GetByLevel( floatround(random_float(0.0,3.16)*random_float(0.0,3.16)) );
+ 		}
+ 
++		// Has the bot chosen a race?
++		if ( nostalgia_bot_race( id ) )
++		{
++			if ( p_data[id][P_RACE] != nostalgia_bot_race( id ) )
++			{
++				WC3_SetRace( id, nostalgia_bot_race( id ) );
++			}
++		}
++
+ 		// Set the bot's race?
+-		if ( random_float( 0.0, 1.0 ) <= BOT_CHANGERACE || !p_data[id][P_RACE] )
++		else if ( random_float( 0.0, 1.0 ) <= BOT_CHANGERACE || !p_data[id][P_RACE] )
+ 		{
+ 			p_data[id][P_RACE] = random_num( 1, get_pcvar_num( CVAR_wc3_races ) );
+ 

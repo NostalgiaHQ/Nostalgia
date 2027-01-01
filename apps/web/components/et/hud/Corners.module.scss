@@ -15,6 +15,47 @@
   }
 }
 
+/* ---- The FPS counter ---- */
+
+// Out of the column's flow, right of the map's ring: the news under the map keeps its place.
+.fps {
+  position: absolute;
+  inset-inline-start: 184px;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+  white-space: nowrap;
+
+  @include edged("far");
+
+  > b {
+    @include figures(17px);
+
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  > i {
+    inline-size: 7px;
+    block-size: 7px;
+    border-radius: 50%;
+    background: #9fd08a;
+    box-shadow: 0 0 0 1px rgb(var(--deep) / 70%);
+  }
+
+  &[data-band="warn"] > i {
+    background: var(--accent);
+  }
+
+  &[data-band="bad"] > i {
+    background: var(--low);
+  }
+}
+
 /* ---- The clock ---- */
 
 .times {

@@ -38,6 +38,13 @@ describe("Enemy Territory's HUD", () => {
     expect(html.match(/next start in/g)).toHaveLength(1);
   });
 
+  it("shows the FPS counter to who wants it, with a dot for how many they are", () => {
+    expect(shown({ view: "play" }).text).not.toContain("fps");
+    const { html, text } = shown({ view: "play" }, { fps: 48 });
+    expect(text).toContain("48");
+    expect(html).toMatch(/<p class="\w*fps\w*" data-band="warn">/);
+  });
+
   it("shows both sides' next starts to who only watches, and how to go on", () => {
     const { html, text } = shown({ view: "watch" });
     expect(html.match(/next start in/g)).toHaveLength(2);

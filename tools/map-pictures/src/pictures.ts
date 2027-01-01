@@ -4,7 +4,7 @@ import { MAP_PICTURE_SIZES, type MapPictureSize } from "@nostalgia/protocol/maps
 import { angledCamera, bestYaw } from "./camera";
 import { encodeJpeg } from "./jpeg";
 import { type Face, readLevel, unlit } from "./level";
-import { rasterize } from "./raster";
+import { type Frame, rasterize } from "./raster";
 import { type Fit, resample, type Rgb } from "./resample";
 import { loadTextures } from "./textures";
 
@@ -54,14 +54,14 @@ export type MapPictures = {
 };
 
 /**
- * Renders a map. `wads` are the WADs to search for the textures the map doesn't carry, in order: those its
+ * Draws a map. `wads` are the WADs to search for the textures the map doesn't carry, in order: those its
  * worldspawn names, then the game's own (see cli.ts). The map's tweaks say what else to leave out.
  */
-export function renderMap(
+export function drawMap(
   bsp: Uint8Array,
   wads: Iterable<Uint8Array>,
   { unseen = [], heights = [-Infinity, Infinity], lightUnlit = false }: MapTweaks = {},
-): MapPictures {
+): { frame: Frame } & Omit<MapPictures, "pictures"> {
   const read = readLevel(bsp);
   const within = (face: Face) => face.points.some((point) => point[2] >= heights[0] && point[2] <= heights[1]);
   const level = {
@@ -80,6 +80,12 @@ export function renderMap(
     LOOK.yawStep,
   );
   const frame = rasterize(level, textures, angledCamera(yaw, LOOK.pitch), LOOK.renderWidth);
+  return { frame, faces: level.faces.length, missing };
+}
+
+/** A map's pictures at each size, drawn as `drawMap` does. */
+export function renderMap(bsp: Uint8Array, wads: Iterable<Uint8Array>, tweaks?: MapTweaks): MapPictures {
+  const { frame, faces, missing } = drawMap(bsp, wads, tweaks);
   const picture = (size: MapPictureSize) => {
     const { width, height } = MAP_PICTURE_SIZES[size];
     return encodeJpeg(
@@ -89,5 +95,5 @@ export function renderMap(
       LOOK.quality[size],
     );
   };
-  return { pictures: { thumb: picture("thumb"), backdrop: picture("backdrop") }, faces: level.faces.length, missing };
+  return { pictures: { thumb: picture("thumb"), backdrop: picture("backdrop") }, faces, missing };
 }

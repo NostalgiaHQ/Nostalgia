@@ -39,6 +39,9 @@ export function Settings({ setup, box, onChange }: Props) {
       <Row label="Show my weapon">
         <Switch label="Show my weapon" on={setup.weapon} onChange={(weapon) => set({ weapon })} />
       </Row>
+      <Row label="FPS counter (F8)">
+        <Switch label="FPS counter" on={setup.fps} onChange={(fps) => set({ fps })} />
+      </Row>
       <Row label="Nostalgia HUD">
         <Switch label="Nostalgia HUD" on={setup.hud} onChange={(hud) => set({ hud })} />
       </Row>

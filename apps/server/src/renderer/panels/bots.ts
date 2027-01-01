@@ -145,6 +145,17 @@ export function init(change: (patch: Partial<Bots>) => void): void {
     setChoice(team, bots.team, !!view.blocked)
     setRow(teamRow, tag('team', view), undefined)
   })
+
+  const spray = toggleSwitch('Bots allowed to spray', on => change({ spray: on }))
+  const sprayRow = settingRow('Bots allowed to spray', spray)
+  add(sprayRow, view => {
+    // No other game's bots can.
+    const { bots } = view.draft
+    sprayRow.root.hidden = !('spray' in bots)
+    if (!('spray' in bots)) return
+    setSwitch(spray, bots.spray, !!view.blocked)
+    setRow(sprayRow, tag('spray', view), 'Now and then a bot sprays a picture on a wall or the floor.')
+  })
 }
 
 export function render(data: Data, draft: Draft, downloading: boolean): void {

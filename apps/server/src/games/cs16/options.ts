@@ -97,10 +97,11 @@ export const botApplies: Record<keyof Bots, Cs16Applies> = {
   fill: 'now',
   skill: 'now',
   playWhenEmpty: 'now',
-  team: 'new bots'
+  team: 'new bots',
+  spray: 'now'
 }
 
-export const defaultBots = (): Bots => ({ ...commonBots(), team: 'any' })
+export const defaultBots = (): Bots => ({ ...commonBots(), team: 'any', spray: true })
 
 /** Rules a game mode sets itself on every map, so a host's value would not hold, with the mode's name. */
 const modeRules: Record<string, { name: string; rules: readonly (keyof Rules)[] }> = {

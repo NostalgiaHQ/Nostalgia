@@ -223,7 +223,7 @@ deploy, so a migration may only add tables and columns. The job needs two reposi
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
   Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
-  the five games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
+  the six games' sites and frag16.com (a domain added to `gameSites.ts` needs its zone added to the token first);
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
@@ -260,7 +260,27 @@ files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.
 `/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
 a server leaves the app for the main site's play page.
 
-CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all six at `/cstrike/`, `/quake/`,
+### frag16.com
+
+frag16.com is one page with every game's servers and nothing else (`design/frag16-servers.html`, C), from the same build
+and Worker. It is no game's site: `gameSites.ts` has it apart, as `LIST_SITE`. Its page is `src/pages/frag16`, its logic and
+rows `src/lib/frag16`, its script `scripts/frag16.ts` and its styles `styles/frag16`. It lists every server on the main site's
+list; one without browser play has its address to copy in place of Play. One row of markup is the table's row, the card and
+the phone's row: only the styles differ. Favourites (by address) and the choice of table or cards stay in the visitor's
+browser (`lib/frag16/saved.ts`). Its links end in `&from=frag16`: the play page then wears its own look, and every way out
+leads back to frag16.com.
+
+The domain belonged to the Worker `frag16`, the site's before it moved to nostalgia-games-server.download. A deploy from CI
+takes it over by itself; by hand, wrangler asks first.
+
+For search engines it has a few words about each game under the list (`lib/frag16/about.ts`), which link to the games' own
+sites. The old site's addresses still work: `/servers/` leads to the front page, and the guides, games, downloads, play page
+and `install.sh` to the same addresses on the main site (`lib/route.ts`). The picture of a link to it is
+`src/assets/frag16-share.webp`, a screenshot of `design/frag16-share.html` at 1200 × 630.
+
+### Running and deploying them
+
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves frag16.com at `/frag16/` and the other six at `/cstrike/`, `/quake/`,
 `/halflife/`, `/dayofdefeat/`, `/enemyterritory/` and `/openarena/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 
@@ -317,6 +337,25 @@ The maps it draws are `STOCK_MAPS` in `packages/protocol/src/maps.ts`; the look 
 pictures it writes on their own, apart from code. Browsers keep the files, so pictures that change need new file names
 in the manifest. The play page's build copies the same files into its `maps/`
 folder, so Nostalgia Server's Docker image serves them too.
+
+### The other games' maps, for frag16.com
+
+frag16.com's list shows each server's map. Counter-Strike's come from the pictures above, Enemy Territory's are our own
+engravings (its licence doesn't let its pictures be shown), and the same tool draws the rest into
+`apps/game-sites/src/assets/maps/<game>`, 640 × 400, brightened so that they still tell apart as thumbnails
+(`src/cards`). It reads Quake III Arena's and OpenArena's maps out of their `.pk3` packs (`src/quake3/picture.ts`).
+
+```sh
+npm run map-cards -- hldm "/path/to/Half-Life" --map crossfire   # valve/maps; repeat --map, as the folder has the story's maps too
+npm run map-cards -- dod "/path/to/Half-Life"                    # every map in dod/maps
+npm run map-cards -- quake3 "/path/to/demoq3"                    # the folder with the .pk3 files in it
+npm run map-cards -- openarena "/path/to/baseoa"
+```
+
+Then add the maps' names to `DRAWN` in `apps/game-sites/src/lib/frag16/maps.ts`. Quake III Arena has only the demo's four
+so far: its other maps need a copy of the full game. A map without a picture shows a folded map in the table, and
+nothing over the mode's picture on its card. OpenArena's pictures show maps that are under the GPL, version 2 or later (oa_thor: version
+2), by the authors its packs name.
 
 ### Radar pictures
 
