@@ -85,8 +85,9 @@ export function windowLadders(plan: Plan): Entity[] {
 
 /**
  * A rampart's ladder for each side, by the way the side faces. The game finds which way a ladder faces by looking from the
- * player to the middle of the ladder as the map file has it, and forgets that a copy was moved. So each has a speck far
- * behind its wall, which puts its middle beyond the map: seen from anywhere, it is in the right direction.
+ * player to the middle of the ladder as the map file has it, and forgets that a copy was moved. So each has an unseen plate
+ * far behind its wall, with that middle inside it. Whoever touches the ladder looks at its front or, past its side or over
+ * its top, at the plate, which faces the same way. Looking at neither leaves a player hanging: no weight, and no key works.
  */
 export const LADDERS = {
   td_ladder_e: [1, 0],
@@ -94,23 +95,30 @@ export const LADDERS = {
   td_ladder_w: [-1, 0],
   td_ladder_n: [0, 1],
 } as const;
-const FAR = 15_000;
+/**
+ * How far behind the wall the plate begins and ends, and how far it reaches to each side, down and up. Its middle is higher
+ * than any player on a ladder: looking down at it, they would see the ladder's top, which nobody climbs.
+ */
+const PLATE = { near: 5_000, far: 15_000, aside: 2_500, down: 1_500, up: 3_500 };
 const RUNGS = 16;
 
 function ladder([dx, dy]: readonly [number, number], at: Point): Box[] {
   const half = CELL / 2;
   // `out` is away from the wall; `across` is along it.
-  const box = (out: readonly [number, number], across: number, low: number, high: number): Box => {
+  const box = (out: readonly [number, number], across: number, low: number, high: number, skin: Skin): Box => {
     const from = (d: number, side: number) => (d > 0 ? out[0] : d < 0 ? -out[1] : -side);
     const to = (d: number, side: number) => (d > 0 ? out[1] : d < 0 ? -out[0] : side);
     return {
       from: [at[0] + from(dx, across), at[1] + from(dy, across), at[2] + low],
       to: [at[0] + to(dx, across), at[1] + to(dy, across), at[2] + high],
-      skin: LADDER,
+      skin,
       along: across - at[dx ? 1 : 0],
     };
   };
-  return [box([half, half + 4], RUNGS, 0, BASES.td_rampart), box([-FAR - 8, -FAR], 4, 0, 8)];
+  return [
+    box([half, half + 4], RUNGS, 0, BASES.td_rampart, LADDER),
+    box([-PLATE.far, -PLATE.near], PLATE.aside, -PLATE.down, PLATE.up, "NULL"),
+  ];
 }
 
 /** How far a puddle lies above the ground: enough not to flicker with it from afar. */

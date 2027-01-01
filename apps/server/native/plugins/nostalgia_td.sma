@@ -292,6 +292,7 @@ bool:find_models()
 		entity = find_ent_by_tname(-1, LADDER_NAME[i])
 		if (!entity) return false
 		entity_get_string(entity, EV_SZ_model, g_LadderModel[i], charsmax(g_LadderModel[]))
+		ladder_room(entity)
 	}
 	for (new i = 0, name[12]; i < sizeof g_PuddleModel; i++) {
 		formatex(name, charsmax(name), "td_puddle%d", i + 1)
@@ -1022,6 +1023,10 @@ turret_looks(i)
 	tell_turrets()
 }
 
+// A ladder's model has a plate far behind it (tools/td-maps, LADDERS). Only the rungs count as where it is: the game looks
+// through at most 64 ladders near a player, and with the plates every one would be near.
+ladder_room(entity) entity_set_size(entity, Float:{ -40.0, -40.0, 0.0 }, Float:{ 40.0, 40.0, 96.0 })
+
 // How well a side faces the nearest player, who is most likely the one who built it: 1 to 200.
 side_faces(at, side)
 {
@@ -1065,6 +1070,7 @@ place_ladders()
 		g_TurretSide[i] = best
 		if (best < 0) continue
 		g_TurretLadder[i] = brush_entity("func_ladder", g_LadderModel[best], at)
+		ladder_room(g_TurretLadder[i])
 		// The game hides its ladders. These are the rungs too.
 		entity_set_int(g_TurretLadder[i], EV_INT_rendermode, kRenderTransAlpha)
 		entity_set_float(g_TurretLadder[i], EV_FL_renderamt, 255.0)

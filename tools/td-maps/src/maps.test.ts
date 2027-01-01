@@ -5,6 +5,7 @@ import {
   BREAK,
   CELL,
   cellsOf,
+  centreOf,
   CREATURE_KINDS,
   CREATURE_LOOKS,
   type CreatureKind,
@@ -12,6 +13,7 @@ import {
   corner,
   fieldOf,
   growth,
+  heightOf,
   HIGH,
   isBossWave,
   isBuildable,
@@ -32,7 +34,7 @@ import {
 import { BASES, LADDERS, puddleName } from "./arena.ts";
 import { LOOKS, makeMap } from "./build.ts";
 import { readDrawing, stretches, yardBacks, yardsOf } from "./drawing.ts";
-import { type Solid, writeMap } from "./mapFile.ts";
+import { type Box, type Point, type Solid, writeMap } from "./mapFile.ts";
 import { pawnRules, RULES_FILE } from "./pawnRules.ts";
 import { palmTree } from "./kit.ts";
 import { pathway } from "./pathway.ts";
@@ -73,17 +75,73 @@ test.each(maps)("%s carries its plan, its turret bases and a start for each play
   const grid = named("td_grid")?.keys ?? {};
   plan.lines.forEach((line, row) => expect(grid[`td_row${String(row).padStart(2, "0")}`]).toBe(line));
   for (const name of Object.keys(BASES)) expect(named(name)?.boxes?.length, name).toBe(2);
-  // Wherever a ladder is copied to, its middle as the map has it stays behind its wall, seen from any player.
-  for (const [name, way] of Object.entries(LADDERS)) {
-    const boxes = (named(name)?.boxes ?? []).filter(({ skin }) => skin !== "ORIGIN");
-    way.forEach((d, axis) => {
-      if (!d) return;
-      const middle = (Math.min(...boxes.map((b) => b.from[axis]!)) + Math.max(...boxes.map((b) => b.to[axis]!))) / 2;
-      expect(-d * middle, name).toBeGreaterThan(4096);
-    });
-  }
   const starts = entities.filter(({ keys }) => String(keys.classname).startsWith("info_player"));
   expect(starts.length).toBeGreaterThanOrEqual(12);
+});
+
+/** The way the first side a line meets faces, as the game's own trace finds it; null if it meets none of the boxes. */
+function faced(boxes: readonly Box[], from: readonly number[], to: readonly number[]): number[] | null {
+  let first = 1;
+  let face: number[] | null = null;
+  for (const box of boxes) {
+    let [enters, leaves, way] = [-1, 1, [0, 0, 0]];
+    for (const axis of [0, 1, 2]) {
+      const step = to[axis]! - from[axis]!;
+      const [near, far] = step > 0 ? [box.from[axis]!, box.to[axis]!] : [box.to[axis]!, box.from[axis]!];
+      if (!step) {
+        if (from[axis]! < box.from[axis]! || from[axis]! > box.to[axis]!) leaves = -1;
+        continue;
+      }
+      if ((near - from[axis]!) / step > enters) {
+        enters = (near - from[axis]!) / step;
+        way = [0, 1, 2].map((each) => (each === axis ? -Math.sign(step) : 0));
+      }
+      leaves = Math.min(leaves, (far - from[axis]!) / step);
+    }
+    if (enters >= 0 && enters < leaves && enters < first) [first, face] = [enters, way];
+  }
+  return face;
+}
+
+test.each(maps)("%s has ladders that carry whoever touches them, on any square a turret can stand on", (map) => {
+  const plan = planOf(map);
+  const { entities } = makeMap(map);
+  // A player's half width and half height.
+  const [WIDE, TALL] = [16, 36];
+  for (const [name, [dx, dy]] of Object.entries(LADDERS)) {
+    const made = entities.find(({ keys }) => keys.targetname === name)?.boxes ?? [];
+    const origin = made.find(({ skin }) => skin === "ORIGIN")!;
+    const around = [0, 1, 2].map((axis) => (origin.from[axis]! + origin.to[axis]!) / 2);
+    const local = (point: readonly number[]) => point.map((v, axis) => v - around[axis]!) as unknown as Point;
+    const boxes = made
+      .filter((box) => box !== origin)
+      .map((box): Box => ({ ...box, from: local(box.from), to: local(box.to) }));
+    const middle = [0, 1, 2].map(
+      (axis) => (Math.min(...boxes.map(({ from }) => from[axis]!)) + Math.max(...boxes.map(({ to }) => to[axis]!))) / 2,
+    );
+    for (const cell of [...cellsOf(plan, "."), ...cellsOf(plan, "P")]) {
+      const at = [...centreOf(plan, cell), heightOf(plan, cell)];
+      // The plate is out of everyone's way: nothing of it is over the map.
+      const plate = boxes[1]!;
+      const [near, edge] = dx ? [0, (plan.cols * CELL) / 2] : [1, (plan.rows * CELL) / 2];
+      const front = at[near]! + ((dx || dy) > 0 ? plate.to[near]! : plate.from[near]!);
+      expect(-(dx || dy) * front, `${name} at ${cell.join()}`).toBeGreaterThan(edge + WIDE);
+      for (const across of [-(WIDE + 15), -WIDE - 1, 0, WIDE + 1, WIDE + 15])
+        for (const feet of [0, 30, 61, 95]) {
+          const out = CELL / 2 + WIDE + 2;
+          const player = [dx * out + Math.abs(dy) * across, dy * out + Math.abs(dx) * across, feet + TALL];
+          const seen = faced(
+            boxes,
+            player,
+            middle.map((v, axis) => v - at[axis]!),
+          );
+          const where = `${name} at ${cell.join()}, ${across} beside, ${feet} up`;
+          // From beside the rungs their side will do, as on the game's own ladders; never their top, and never nothing.
+          const side = Math.abs(across) > WIDE && seen !== null && seen[2] === 0;
+          expect(side ? "its side" : String(seen), where).toBe(side ? "its side" : String([dx, dy, 0]));
+        }
+    }
+  }
 });
 
 test.each(maps)("%s has framed places for Nostalgia's signs, out of everyone's reach", (map) => {
