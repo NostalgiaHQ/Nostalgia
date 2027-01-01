@@ -1,6 +1,6 @@
-// Plays Tower Defence on this computer, while it is no mode of the server app yet: a game server on td_corridor with the
+// Plays Tower Defence on this computer, while it is no mode of the server app yet: a game server on one of its maps with the
 // plugin, and the browser game screen to join it. Ctrl+C stops everything.
-//   npm run td-play
+//   npm run td-play -- [map]
 // Needs the development engine, AMX Mod X's build and the game data of the main checkout, and in its
 // .cache/tower-defence the compiled map and plugin.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -9,7 +9,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { plan } from "../../../apps/server/src/games/cs16/launch.ts";
 import { defaults } from "../../../apps/server/src/main/config.ts";
 
-const MAP = "td_corridor";
+const MAP = process.argv[2] ?? "td_dust";
 const PLUGIN = "nostalgia_td.amxx";
 const MODULES = ["engine", "fakemeta", "hamsandwich", "cstrike", "fun"];
 const PORTS = { game: 27395, content: 4200, bridge: 4201, page: 3100 };

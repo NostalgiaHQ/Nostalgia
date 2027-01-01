@@ -729,7 +729,8 @@ place_ladders()
 		if (best < 0) continue
 		g_TurretLadder[i] = brush_entity("func_ladder", g_LadderModel[best], at)
 		// The game hides its ladders. These are the rungs too.
-		entity_set_int(g_TurretLadder[i], EV_INT_rendermode, kRenderNormal)
+		entity_set_int(g_TurretLadder[i], EV_INT_rendermode, kRenderTransAlpha)
+		entity_set_float(g_TurretLadder[i], EV_FL_renderamt, 255.0)
 	}
 }
 

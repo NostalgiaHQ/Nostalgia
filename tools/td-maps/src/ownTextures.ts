@@ -1,0 +1,170 @@
+// Our own textures for what the game has none of: the creatures' portal, the crystal the players defend, and glowing
+// signs. Drawn here pixel by pixel, packed in a WAD for the compiler, and carried inside the map.
+export type Picture = {
+  name: string;
+  width: number;
+  height: number;
+  /** A pixel's colour; none where the texture is see-through. */
+  at: (x: number, y: number) => Colour | undefined;
+};
+type Colour = readonly [red: number, green: number, blue: number];
+
+export const OWN_WAD = "td_own.wad";
+export const PORTAL = { name: "+0TD_PORTAL", size: 128, frames: 10 } as const;
+export const CRYSTAL = "TD_CRYSTAL";
+export const GLOW = { violet: "~TD_VIOLET", green: "~TD_GREEN", warm: "~TD_WARM" } as const;
+
+const mix = (a: Colour, b: Colour, part: number): Colour =>
+  [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * Math.min(1, Math.max(0, part))) as unknown as Colour;
+
+/** A whirl of violet light, black at the rim, where the game adds nothing. Its arms turn once over the frames. */
+function portal(frame: number): Picture {
+  const { size, frames } = PORTAL;
+  return {
+    name: PORTAL.name.replace("0", String(frame)),
+    width: size,
+    height: size,
+    at: (x, y) => {
+      const [dx, dy] = [(x + 0.5) / size - 0.5, (y + 0.5) / size - 0.5];
+      const far = Math.hypot(dx, dy) * 2;
+      const turn = Math.atan2(dy, dx) / (2 * Math.PI);
+      const time = frame / frames;
+      // Three arms, so a third of a turn brings the first picture back.
+      const arm = 0.5 + 0.5 * Math.sin(2 * Math.PI * (3 * turn + 2.6 * far ** 0.7 - time));
+      const wisp = 0.5 + 0.5 * Math.sin(2 * Math.PI * (5 * turn - 3.4 * far + time));
+      const bright = (0.25 + 0.75 * arm ** 1.6) * (0.65 + 0.35 * wisp);
+      const core = Math.max(0, 1 - far * 2.6) ** 1.5;
+      const rim = Math.min(1, Math.max(0, (1.02 - far) * 5));
+      const colour = mix(mix([46, 6, 96], [176, 60, 255], bright), [255, 226, 255], bright ** 4 * 0.55 + core);
+      return mix([0, 0, 0], colour, rim * (0.35 + 0.65 * bright + core));
+    },
+  };
+}
+
+/** Facets: bands of pale and deep green meeting at slants. */
+const crystal: Picture = {
+  name: CRYSTAL,
+  width: 64,
+  height: 64,
+  at: (x, y) => {
+    const facet = (((x * 2 + y) >> 4) * 37 + ((x * 2 - y + 128) >> 4) * 61) % 7;
+    const edge = (x * 2 + y) % 16 < 2 || (x * 2 - y + 128) % 16 < 2;
+    return edge ? [205, 255, 236] : mix([16, 150, 110], [110, 250, 200], facet / 6);
+  },
+};
+
+export const LADDER = "{TD_LADDER";
+export const FROND = { t: "{TD_FROND", size: [64, 128] } as const;
+
+/** Two posts and the rungs between them. */
+const ladder: Picture = {
+  name: LADDER,
+  width: 32,
+  height: 32,
+  at: (x, y) => {
+    const post = x < 4 || x > 27;
+    const rung = y % 16 > 4 && y % 16 < 9;
+    if (!post && !rung) return undefined;
+    const grain = ((x * 7 + y * 13) % 5) / 12;
+    const lit = post ? (x % 28 === 0 ? 0.35 : x % 28 === 3 ? -0.25 : 0) : y % 16 === 5 ? 0.35 : y % 16 === 8 ? -0.3 : 0;
+    return mix([112, 78, 44], lit + grain > 0 ? [196, 150, 96] : [40, 24, 12], Math.abs(lit + grain));
+  },
+};
+
+/** A palm's leaf, from its stem at the top to its tip. */
+const frond: Picture = {
+  name: FROND.t,
+  width: FROND.size[0],
+  height: FROND.size[1],
+  at: (x, y) => {
+    const [side, far] = [Math.abs(x - 31.5), y / 127];
+    if (side < 1.6) return mix([150, 140, 70], [96, 120, 40], far);
+    const reach = 31 * Math.sin(Math.PI * (0.12 + far * 0.86)) ** 0.7;
+    // Leaflets point outwards and down, with gaps that open towards their ends.
+    const along = (y - side * 0.75) / 5.2;
+    const gap = Math.abs((((along % 1) + 1) % 1) - 0.5) * 2;
+    if (side > reach || gap < 0.18 + 0.5 * (side / 31) ** 1.5) return undefined;
+    return mix([52, 92, 26], [132, 168, 62], gap * 0.7 + (side / 31) * 0.3);
+  },
+};
+
+const plain = (name: string, edge: Colour, middle: Colour): Picture => ({
+  name,
+  width: 16,
+  height: 16,
+  at: (x, y) => mix(middle, edge, Math.hypot(x - 7.5, y - 7.5) / 9),
+});
+
+export const ownPictures = (): Picture[] => [
+  ...Array.from({ length: PORTAL.frames }, (_, i) => portal(i)),
+  crystal,
+  ladder,
+  frond,
+  // The compiler only looks at its name. Ours, so that the game's doesn't end up in the map.
+  plain("SKY", [120, 170, 220], [120, 170, 220]),
+  plain(GLOW.violet, [150, 50, 255], [240, 200, 255]),
+  plain(GLOW.green, [40, 220, 150], [215, 255, 240]),
+  plain(GLOW.warm, [255, 170, 60], [255, 240, 200]),
+];
+
+/** A picture as the game keeps one: four sizes of 256-colour pixels, then the colours. */
+function miptex({ name, width, height, at }: Picture): Buffer {
+  const pixels = Array.from({ length: width * height }, (_, i) => at(i % width, Math.floor(i / width)));
+  const { colours, index } = palette(pixels);
+  const levels = [1, 2, 4, 8].map((step) => {
+    const out = Buffer.alloc((width / step) * (height / step));
+    for (let i = 0; i < out.length; i++) {
+      const [x, y] = [(i % (width / step)) * step, Math.floor(i / (width / step)) * step];
+      const colour = pixels[y * width + x];
+      out[i] = colour ? index(colour) : 255;
+    }
+    return out;
+  });
+  const header = Buffer.alloc(40);
+  header.write(name, 0, 15, "latin1");
+  header.writeUInt32LE(width, 16);
+  header.writeUInt32LE(height, 20);
+  levels.reduce((offset, level, i) => {
+    header.writeUInt32LE(offset, 24 + i * 4);
+    return offset + level.length;
+  }, 40);
+  const count = Buffer.alloc(2);
+  count.writeUInt16LE(256);
+  return Buffer.concat([header, ...levels, count, colours, Buffer.alloc(2)]);
+}
+
+/** Up to 256 colours for a picture: its own, in steps coarse enough that they fit. */
+function palette(pixels: readonly (Colour | undefined)[]): { colours: Buffer; index: (colour: Colour) => number } {
+  for (let step = 4; ; step += 2) {
+    const key = (colour: Colour) => colour.map((value) => Math.round(value / step)).join();
+    const places = new Map<string, number>();
+    for (const colour of pixels) if (colour && !places.has(key(colour))) places.set(key(colour), places.size);
+    // The last colour is what the game leaves see-through: blue, by custom.
+    if (places.size > 255) continue;
+    const colours = Buffer.alloc(768);
+    colours[767] = 255;
+    for (const [text, i] of places)
+      text.split(",").forEach((value, channel) => (colours[i * 3 + channel] = Math.min(255, Number(value) * step)));
+    return { colours, index: (colour) => places.get(key(colour)) ?? 0 };
+  }
+}
+
+export function ownWad(): Buffer {
+  const pictures = ownPictures();
+  const lumps = pictures.map(miptex);
+  const folder = Buffer.alloc(32 * lumps.length);
+  let offset = 12;
+  lumps.forEach((lump, i) => {
+    folder.writeInt32LE(offset, i * 32);
+    folder.writeInt32LE(lump.length, i * 32 + 4);
+    folder.writeInt32LE(lump.length, i * 32 + 8);
+    folder.writeUInt8(0x43, i * 32 + 12);
+    folder.write(pictures[i]!.name, i * 32 + 16, 15, "latin1");
+    offset += lump.length;
+  });
+  const header = Buffer.alloc(12);
+  header.write("WAD3", "latin1");
+  header.writeInt32LE(lumps.length, 4);
+  header.writeInt32LE(offset, 8);
+  return Buffer.concat([header, ...lumps, folder]);
+}

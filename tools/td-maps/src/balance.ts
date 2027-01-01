@@ -1,16 +1,13 @@
-// Plays many matches at once and says how far each kind of team gets: npm run td-balance -- [--matches 12] [--map td_corridor]
-import { readFileSync } from "node:fs";
+// Plays many matches at once and says how far each kind of team gets: npm run td-balance -- [--matches 12] [--map td_dust]
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { parsePlan } from "@nostalgia/protocol/towerDefence";
+import { readDrawing } from "./drawing.ts";
 import { type Match, simulate, SKILLS } from "./simulate.ts";
 
 type Job = { map: string; players: number; skill: keyof typeof SKILLS; seeds: number[] };
 
-const planOf = (map: string) =>
-  parsePlan(map, readFileSync(join(import.meta.dirname, "..", "plans", `${map}.txt`), "utf8"));
+const planOf = (map: string) => readDrawing(map).plan;
 
 if (!isMainThread) {
   const jobs = workerData as Job[];
@@ -21,7 +18,7 @@ if (!isMainThread) {
     );
 } else {
   const { values } = parseArgs({
-    options: { matches: { type: "string", default: "8" }, map: { type: "string", default: "td_corridor" } },
+    options: { matches: { type: "string", default: "8" }, map: { type: "string", default: "td_dust" } },
   });
   const seeds = Array.from({ length: Number(values.matches) }, (_, i) => i + 1);
   const jobs = [1, 4, 8].flatMap((players) =>

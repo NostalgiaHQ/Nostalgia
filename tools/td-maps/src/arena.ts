@@ -1,0 +1,151 @@
+// What every Tower Defence map has, whatever it looks like: the players' starts, the plan for the server's plugin to read,
+// the ladders through its walls, and a sealed store with one of each turret base, which the plugin copies onto the floor.
+import { type Box, type Entity, type Point, type Skin } from "./mapFile.ts";
+import { LADDER } from "./ownTextures.ts";
+import { CELL, cellsOf, centreOf, corner, markAt, type Plan, rectangles } from "@nostalgia/protocol/towerDefence";
+
+const THICK = 16;
+/** The sill of an opening in a wall, which players climb to and creatures can't, and its lintel. */
+export const SILL = 80;
+export const LINTEL = 208;
+
+/** What the turret bases and ladders of a map are made of. */
+export type BaseSkins = { low: Skin; middle: Skin; rampart: Skin; store: string };
+
+/** The turret bases' heights. A player can jump onto the first, a "super" creature over the first two. */
+export const BASES = { td_base1: 32, td_base2: 56, td_rampart: 96 } as const;
+type Rect = { col: number; row: number; cols: number; rows: number };
+
+function slab(plan: Plan, { col, row, cols, rows }: Rect, low: number, high: number, skin: Skin): Box {
+  const [x, y] = corner(plan);
+  return {
+    from: [x + col * CELL, y - (row + rows) * CELL, low],
+    to: [x + (col + cols) * CELL, y - row * CELL, high],
+    skin,
+  };
+}
+
+const LADDER_KEYS = { classname: "func_ladder" };
+
+/** A ladder on both sides of each opening in a wall: rungs to see, and the volume the game climbs. */
+export function windowLadders(plan: Plan): Entity[] {
+  return rectangles(plan, (cell) => markAt(plan, cell) === "w").flatMap((rect) => {
+    const { from, to } = slab(plan, rect, 0, SILL, "");
+    const middle = (from[0] + to[0]) / 2;
+    return [[from[1] - 4, from[1]] as const, [to[1], to[1] + 4] as const].flatMap(([low, high]): Entity[] => {
+      const box = { from: [middle - 16, low, 0] as Point, to: [middle + 16, high, SILL] as Point };
+      return [
+        {
+          keys: { classname: "func_illusionary", skin: -1, rendermode: 4, renderamt: 255 },
+          boxes: [{ ...box, skin: LADDER }],
+        },
+        { keys: LADDER_KEYS, boxes: [{ ...box, skin: "AAATRIGGER" }] },
+      ];
+    });
+  });
+}
+
+/**
+ * A rampart's ladder for each side, by the way the side faces. The game finds which way a ladder faces by looking from the
+ * player to the middle of the ladder as the map file has it, and forgets that a copy was moved. So each has a speck far
+ * behind its wall, which puts its middle beyond the map: seen from anywhere, it is in the right direction.
+ */
+export const LADDERS = {
+  td_ladder_e: [1, 0],
+  td_ladder_s: [0, -1],
+  td_ladder_w: [-1, 0],
+  td_ladder_n: [0, 1],
+} as const;
+const FAR = 15_000;
+const RUNGS = 16;
+
+function ladder([dx, dy]: readonly [number, number], at: Point): Box[] {
+  const half = CELL / 2;
+  // `out` is away from the wall; `across` is along it.
+  const box = (out: readonly [number, number], across: number, low: number, high: number): Box => {
+    const from = (d: number, side: number) => (d > 0 ? out[0] : d < 0 ? -out[1] : -side);
+    const to = (d: number, side: number) => (d > 0 ? out[1] : d < 0 ? -out[0] : side);
+    return {
+      from: [at[0] + from(dx, across), at[1] + from(dy, across), at[2] + low],
+      to: [at[0] + to(dx, across), at[1] + to(dy, across), at[2] + high],
+      skin: LADDER,
+    };
+  };
+  return [box([half, half + 4], RUNGS, 0, BASES.td_rampart), box([-FAR - 8, -FAR], 4, 0, 8)];
+}
+
+/** The sealed store, south of the tunnel: each base around its own origin, at the middle of its foot. */
+export function store(plan: Plan, skins: BaseSkins, y: number): { boxes: Box[]; entities: Entity[] } {
+  const walls = (from: Point, to: Point): Box[] =>
+    [0, 1, 2].flatMap((axis) =>
+      [false, true].map((far): Box => {
+        const low = from.map((v) => v - THICK);
+        const high = to.map((v) => v + THICK);
+        if (far) low[axis] = to[axis] ?? 0;
+        else high[axis] = from[axis] ?? 0;
+        return { from: low as unknown as Point, to: high as unknown as Point, skin: skins.store };
+      }),
+    );
+  const foot = 16;
+  const half = CELL / 2;
+  const made = (name: string, classname: string, x: number, boxes: Box[]): Entity => ({
+    keys: { classname, targetname: name },
+    boxes: [...boxes, { from: [x - 4, y - 4, foot - 4], to: [x + 4, y + 4, foot + 4], skin: "ORIGIN" }],
+  });
+  const looks = { td_base1: skins.low, td_base2: skins.middle, td_rampart: skins.rampart };
+  const bases = Object.keys(BASES) as (keyof typeof BASES)[];
+  return {
+    boxes: walls([-640, y - 128, 0], [640, y + 128, 224]),
+    entities: [
+      ...[-480, -160, 160, 480].map((x): Entity => ({
+        keys: { classname: "light", origin: `${x} ${y} 200`, _light: "255 236 205 200" },
+      })),
+      ...bases.map((name, i) => {
+        const x = -576 + i * 160;
+        return made(name, "func_wall", x, [
+          {
+            from: [x - half, y - half, foot],
+            to: [x + half, y + half, foot + BASES[name]],
+            skin: looks[name],
+          },
+        ]);
+      }),
+      ...Object.entries(LADDERS).map(([name, way], i) => {
+        const x = -96 + i * 160;
+        return made(name, "func_ladder", x, ladder(way, [x, y, foot]));
+      }),
+    ],
+  };
+}
+
+export function players(plan: Plan): Entity[] {
+  return cellsOf(plan, "P").flatMap((cell, i): Entity[] => {
+    const [x, y] = centreOf(plan, cell);
+    return [
+      {
+        // Alternately each team's, so a server with teams still has room for both.
+        keys: {
+          classname: i % 2 ? "info_player_deathmatch" : "info_player_start",
+          origin: `${x} ${y} 37`,
+          angles: "0 0 0",
+        },
+      },
+    ];
+  });
+}
+
+/** What the plugin and the web page read: the squares' size, the north-west corner and each row of the plan. */
+export function gridEntity(plan: Plan): Entity {
+  const rows = Object.fromEntries(plan.lines.map((line, row) => [`td_row${String(row).padStart(2, "0")}`, line]));
+  return {
+    keys: {
+      classname: "info_target",
+      targetname: "td_grid",
+      origin: "0 0 32",
+      td_cell: CELL,
+      td_corner: corner(plan).join(" "),
+      td_size: `${plan.cols} ${plan.rows}`,
+      ...rows,
+    },
+  };
+}

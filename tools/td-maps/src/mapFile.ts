@@ -1,10 +1,26 @@
-// Writes a GoldSrc map's source (.map, Valve 220), which the compile tools turn into a .bsp. Only boxes: all a plan needs.
+// Writes a GoldSrc map's source (.map, Valve 220), which the compile tools turn into a .bsp: boxes, and any solid without
+// dents (solids.ts makes those).
 
 export type Point = readonly [x: number, y: number, z: number];
 /** A box's textures: one for every side, or its top, bottom and sides. */
 export type Skin = string | { top: string; bottom: string; side: string };
 export type Box = { from: Point; to: Point; skin: Skin };
-export type Entity = { keys: Readonly<Record<string, string | number>>; boxes?: readonly Box[] };
+/** One side of a solid: three of its points, clockwise from outside, and how its texture lies on it. */
+export type Side = {
+  points: readonly [Point, Point, Point];
+  texture: string;
+  /** The texture's directions, how many units one of its pixels takes along each, and how far it is moved. */
+  u: Point;
+  v: Point;
+  scale: readonly [u: number, v: number];
+  shift: readonly [u: number, v: number];
+};
+export type Solid = readonly Side[];
+export type Entity = {
+  keys: Readonly<Record<string, string | number>>;
+  boxes?: readonly Box[];
+  solids?: readonly Solid[];
+};
 
 /** Each side: its texture's place in the skin, three corners clockwise from outside, and its texture's axes. */
 const SIDES = [
@@ -25,11 +41,24 @@ function brush({ from, to, skin }: Box): string {
   return `{\n${sides.join("\n")}\n}`;
 }
 
+/** As few digits as place a corner exactly enough. */
+const short = (value: number) => String(Math.round(value * 1000) / 1000 || 0);
+const spot = (point: Point) => point.map(short).join(" ");
+
+function solidBrush(solid: Solid): string {
+  const sides = solid.map(
+    ({ points, texture, u, v, scale, shift }) =>
+      `${points.map((point) => `( ${spot(point)} )`).join(" ")} ${texture} ` +
+      `[ ${spot(u)} ${short(shift[0])} ] [ ${spot(v)} ${short(shift[1])} ] 0 ${scale.map(short).join(" ")}`,
+  );
+  return `{\n${sides.join("\n")}\n}`;
+}
+
 export function writeMap(entities: readonly Entity[]): string {
   return entities
-    .map(({ keys, boxes = [] }) => {
+    .map(({ keys, boxes = [], solids = [] }) => {
       const lines = Object.entries(keys).map(([key, value]) => `"${key}" "${value}"`);
-      return ["{", ...lines, ...boxes.map(brush), "}"].join("\n");
+      return ["{", ...lines, ...boxes.map(brush), ...solids.map(solidBrush), "}"].join("\n");
     })
     .join("\n")
     .concat("\n");

@@ -1,5 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import {
   BREAK,
@@ -8,19 +7,32 @@ import {
   growth,
   markAt,
   NO_WAY,
-  parsePlan,
   TURRET_KINDS,
   turretCost,
+  WAY,
   waveOf,
+  widths,
 } from "@nostalgia/protocol/towerDefence";
-import { BASES, buildCorridor, LADDERS } from "./corridor.ts";
+import { BASES, LADDERS } from "./arena.ts";
+import { buildMap, LOOKS } from "./build.ts";
+import { readDrawing } from "./drawing.ts";
 import { writeMap } from "./mapFile.ts";
 import { pawnRules, RULES_FILE } from "./pawnRules.ts";
 import { simulate, SKILLS } from "./simulate.ts";
 
-const plans = join(import.meta.dirname, "..", "plans");
-const maps = readdirSync(plans).map((file) => file.replace(".txt", ""));
-const planOf = (map: string) => parsePlan(map, readFileSync(join(plans, `${map}.txt`), "utf8"));
+const maps = Object.keys(LOOKS);
+const planOf = (map: string) => readDrawing(map).plan;
+
+test.each(maps)("%s is as wide everywhere as the owner liked it", (map) => {
+  const plan = planOf(map);
+  // The ends are narrower: creatures come out of an arch and go to one.
+  const ends = [...cellsOf(plan, "S"), ...cellsOf(plan, "E"), ...cellsOf(plan, "-")].map(([c, r]) => r * plan.cols + c);
+  widths(plan).forEach((wide, at) => {
+    if (!wide || ends.includes(at)) return;
+    expect(wide, `at ${at % plan.cols},${Math.floor(at / plan.cols)}`).toBeGreaterThanOrEqual(WAY.narrowest);
+    expect(wide, `at ${at % plan.cols},${Math.floor(at / plan.cols)}`).toBeLessThanOrEqual(WAY.widest);
+  });
+});
 
 test.each(maps)("%s has a way from every start to the exit for creatures of both sizes", (map) => {
   const plan = planOf(map);
@@ -34,7 +46,7 @@ test.each(maps)("%s has a way from every start to the exit for creatures of both
 
 test.each(maps)("%s carries its plan, its turret bases and a start for each player", (map) => {
   const plan = planOf(map);
-  const entities = buildCorridor(plan, ["halflife.wad"]);
+  const entities = buildMap(map);
   const named = (name: string) => entities.find(({ keys }) => keys.targetname === name);
   const grid = named("td_grid")?.keys ?? {};
   plan.lines.forEach((line, row) => expect(grid[`td_row${String(row).padStart(2, "0")}`]).toBe(line));
@@ -76,14 +88,14 @@ test("waves get harder, the tenth is a boss, and every upgrade can be paid for",
 });
 
 test("the same match plays the same way again, and experts outlast beginners", () => {
-  const plan = planOf("td_corridor");
+  const plan = planOf("td_dust");
   const beginners = simulate(plan, 1, SKILLS.beginners, 1);
   expect(simulate(plan, 1, SKILLS.beginners, 1)).toEqual(beginners);
   expect(simulate(plan, 1, SKILLS.experts, 1).wave).toBeGreaterThan(beginners.wave);
 });
 
 test("the plan's wall openings are for players only", () => {
-  const plan = planOf("td_corridor");
+  const plan = planOf("td_dust");
   const [first] = cellsOf(plan, "w");
   expect(first && markAt(plan, first)).toBe("w");
   const field = fieldOf(plan, new Uint8Array(plan.cols * plan.rows), { size: 1, leaps: true });

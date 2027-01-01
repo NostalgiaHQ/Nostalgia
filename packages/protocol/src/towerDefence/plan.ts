@@ -6,6 +6,12 @@
 /** A square's side. A turret fills one; a player is half as wide. */
 export const CELL = 64;
 
+/**
+ * How many squares wide the creatures' way is, everywhere: room for a line of turrets with a gap in it, and for a fight.
+ * The owner's word after playing the first map, 2027-01-01: neither too narrow nor too wide.
+ */
+export const WAY = { narrowest: 8, widest: 9 } as const;
+
 const MARKS = "#.-SEPw";
 
 export type Cell = readonly [col: number, row: number];
@@ -58,6 +64,24 @@ export const corner = ({ cols, rows }: Plan): readonly [x: number, y: number] =>
 export function centreOf(plan: Plan, [col, row]: Cell): readonly [x: number, y: number] {
   const [x, y] = corner(plan);
   return [x + (col + 0.5) * CELL, y - (row + 0.5) * CELL];
+}
+
+/** For each square, the side of the largest open block of squares it is part of: how wide the way is there. */
+export function widths(plan: Plan): number[] {
+  const { cols, rows } = plan;
+  const blocks = Array.from({ length: cols * rows }, () => 0);
+  const wide = Array.from({ length: cols * rows }, () => 0);
+  for (let row = 1; row < rows; row++)
+    for (let col = 1; col < cols; col++) {
+      const at = row * cols + col;
+      // The largest block that ends at this square.
+      if (isFloor(plan, [col, row]))
+        blocks[at] = 1 + Math.min(blocks[at - 1] ?? 0, blocks[at - cols] ?? 0, blocks[at - cols - 1] ?? 0);
+      const size = blocks[at] ?? 0;
+      for (let r = row - size + 1; r <= row; r++)
+        for (let c = col - size + 1; c <= col; c++) wide[r * cols + c] = Math.max(wide[r * cols + c] ?? 0, size);
+    }
+  return wide;
 }
 
 /** Squares `test` takes, as few rectangles as a greedy sweep finds: runs along a row, then as many rows down as match. */
