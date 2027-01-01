@@ -32,6 +32,8 @@
 
 enum { PHASE_WAITING, PHASE_BUILD, PHASE_FIGHT, PHASE_WON, PHASE_LOST }
 
+// Which way each model looks when it isn't turned. The chicken was made looking to its left.
+new const Float:CREATURE_FACES[] = { 90.0, 0.0, 0.0, 0.0, 0.0, 0.0 }
 new const CREATURE_MODEL[][] = {
 	"models/chick.mdl", "models/headcrab.mdl", "models/houndeye.mdl", "models/zombie.mdl", "models/bullsquid.mdl", "models/garg.mdl"
 }
@@ -508,6 +510,7 @@ creature_moves(i, Float:now)
 	new Float:angles[3]
 	vector_to_angle(velocity, angles)
 	angles[0] = 0.0
+	angles[1] -= CREATURE_FACES[kind]
 	entity_set_vector(entity, EV_VEC_angles, angles)
 	xs_vec_mul_scalar(velocity, speed / far, velocity)
 	// The chicken has no walk: it hops along.
