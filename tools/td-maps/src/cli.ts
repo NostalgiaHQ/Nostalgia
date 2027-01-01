@@ -73,8 +73,8 @@ try {
   // Our own textures go into the map. The game's are only named.
   run("sdHLCSG", "-low", "-wadinclude", OWN_WAD);
   run("sdHLBSP", "-low");
-  run("sdHLVIS", "-low", "-full");
-  run("sdHLRAD", "-low", ...(values.draft ? ["-fast", "-bounce", "1"] : ["-extra", "-bounce", "4"]));
+  run("sdHLVIS", "-low", "-threads", "4", "-full");
+  run("sdHLRAD", "-low", "-threads", "4", ...(values.draft ? ["-fast", "-bounce", "1"] : ["-extra", "-bounce", "4"]));
   const carried = [...embeddedTextures(readFileSync(join(work, `${name}.bsp`))).keys()].filter(
     (texture) => !OWN.has(texture),
   );

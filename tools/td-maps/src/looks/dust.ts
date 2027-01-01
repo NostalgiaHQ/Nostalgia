@@ -145,11 +145,12 @@ function front(scene: Scene, s: Stretch, roll: Random, roof = true): void {
       box(f, [-4, length + 4], [-10, 11], [tall, tall + 6], { side: ROOF, back: "NULL", bottom: "NULL" }),
     );
   // Beam ends, on the plastered houses.
-  for (let a = 30; a < length && "24".includes(s.mark); a += 110)
+  const beamed = "24".includes(s.mark) ? length : 0;
+  for (let a = 30; a < beamed; a += 110)
     scene.detail.push(box(f, [a - 3.5, a + 3.5], [0, 15], [tall - 46, tall - 39], WOOD));
   // Battlements, on the houses of stone and brick.
-  const battled = roof && !"24".includes(s.mark);
-  for (let a = 16; battled && a + 42 < length; a += 92)
+  const battled = roof && !"24".includes(s.mark) ? length : 0;
+  for (let a = 16; a + 42 < battled; a += 92)
     if (roll() < 0.85)
       scene.detail.push(box(f, [a, a + 42], [-10, 7], [tall + 6, tall + 28], { side: wall, top: ROOF, back: "NULL" }));
   const count = Math.max(1, Math.round(length / 136));
