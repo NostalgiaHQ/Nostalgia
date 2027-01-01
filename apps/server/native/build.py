@@ -212,6 +212,9 @@ def compile_counterstrike():
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     compile_yapb(yapb.COUNTERSTRIKE, folder)
+    (folder / 'sprites').mkdir()
+    for sprite in sorted((HERE / 'sprites').glob('nostalgia_spray_*.spr')):
+        shutil.copy2(sprite, folder / 'sprites' / sprite.name)
 
 
 def compile_halflife():

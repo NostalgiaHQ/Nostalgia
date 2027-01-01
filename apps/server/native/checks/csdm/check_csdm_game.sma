@@ -3,7 +3,7 @@
 // enemies. The game's deathmatch settings must win over server.cfg's rules. The web HUD's choice of guns must arm the
 // player at once, and after a death the player must come back a second later with the same guns, protected for a
 // while, away from the other player, with the web HUD told of each step. Nothing can be bought, even with a buy time
-// set, as Nostalgia Server's Settings tab may send one.
+// set, as Nostalgia Server's Settings tab may send one. A bot picks its guns from the server's console.
 #include <amxmodx>
 #include <cstrike>
 #include <fakemeta>
@@ -45,6 +45,7 @@ public plugin_init()
 	check_expect("csdm tells the web hud of each spawn")
 	check_expect("csdm protection ends")
 	check_expect("csdm refuses buys")
+	check_expect("csdm gives a bot the guns it chose")
 	check_bots_init()
 	register_message(get_user_msgid("StatusValue"), "status_value")
 }
@@ -158,6 +159,20 @@ public buy()
 	new money = cs_get_user_money(g_Web)
 	if (!user_has_weapon(g_Web, CSW_GALIL) && money == 16000) check_pass("csdm refuses buys")
 	else check_fail("csdm refuses buys", "galil %d, money %d", user_has_weapon(g_Web, CSW_GALIL), money)
+
+	// As our bots' library writes it to the console. Soon after a spawn the guns come at once.
+	server_cmd("nostalgia_bot %d guns scout nosuchgun", g_Other)
+	server_cmd("nostalgia_bot %d guns m3 elite", g_Other)
+	server_exec()
+	ExecuteHamB(Ham_CS_RoundRespawn, g_Other)
+	set_task(0.5, "bot_guns")
+}
+
+public bot_guns()
+{
+	new m3 = user_has_weapon(g_Other, CSW_M3), elites = user_has_weapon(g_Other, CSW_ELITE)
+	if (m3 && elites) check_pass("csdm gives a bot the guns it chose")
+	else check_fail("csdm gives a bot the guns it chose", "alive %d, m3 %d, elites %d", is_user_alive(g_Other), m3, elites)
 }
 
 // The chosen guns with a full backpack, the knife, a grenade and two flashbangs, and full armour.

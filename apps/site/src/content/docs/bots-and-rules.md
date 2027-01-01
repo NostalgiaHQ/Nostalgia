@@ -16,6 +16,9 @@ server** is on.
 Skill runs from Newbie to Godlike. **Bots' team** applies to bots that join after the change; the other settings apply
 at once. The control page counts people and bots apart, for example `3 + 3 bots / 22`.
 
+Counter-Strike's bots spray a picture on a wall or the floor now and then, from a set of their own that players can't pick. Turn off
+**Bots allowed to spray** to keep the map clean.
+
 Nostalgia's map pack brings a navigation graph for most of its maps. For a map without one, YaPB downloads one from its
 graph database, or makes its own the first time bots play it. Nothing is uploaded.
 

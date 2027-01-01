@@ -42,6 +42,8 @@ Its bots are [whamemer's YaPB](https://github.com/whamemer/yapb) (`yapb.py`, pub
 
 Counter-Strike's bots are [our version of YaPB](https://github.com/NostalgiaHQ/Nostalgia-yapb) (`yapb.py`, public domain), a fork whose bots play like people. The build puts the library and the three settings files that belong to it in `counterstrike/`; `src/games/cs16/bots.ts` copies them into the engine folder at each start, and loads them instead of the YaPB that comes with the engine. Its skill levels are other numbers than upstream's, so the settings always go with the library. It exports only what Metamod and the engine look for, as Day of Defeat's does.
 
+They spray six pictures of Nostalgia's own, new for it (`sprays/*.svg`, in the fonts of `packages/theme`), instead of the game's decals. A decal would have to be in every player's `decals.wad`, so these are sprites (`sprites/nostalgia_spray_<n>.spr`, which `npm run build:bot-sprays` draws in Google Chrome): YaPB looks for them by number from 1 up and hangs one flat on a wall, as the advertisement plugin does, or lays it on the floor where no wall is near, one for each bot at a time. Players' games get them from the server with its other files, and no spray picker lists them. To add one, draw it and add its name to `src/games/cs16/bot-sprays.ts`.
+
 It downloads graphs for maps that have none over HTTPS, with [Mbed TLS](https://github.com/yapb/mbedtls) (Apache 2.0 or GPL 2.0 or later) built in, as upstream does. To move the bots to a newer revision, change it in `sources.json` and run `npm run pin:sources`.
 
 ## AMX Mod X core
@@ -98,6 +100,29 @@ Nostalgia Server's own plugin (`plugins/nostalgia_bots.sma`), which every AMX Mo
 which clients are bots, but do not publish that fact as the `*bot` userinfo key the browser scoreboard reads. The
 plugin sets that public key for connected fake clients and reasserts it if their userinfo changes. Its runtime check
 creates a fake client and verifies AMX Mod X recognizes it as a bot and exposes `*bot=1`.
+
+## Bots in game modes
+
+A bot has no menus, and AMX Mod X never sees the console commands a bot library runs for one, so the modes' plugins
+decide for bots by chance: guns, races, skills, items and zombie classes. Our bots ([above](#counter-strikes-bots))
+choose for themselves with one server command, `nostalgia_bot <player> <verb> [arguments]`
+(`plugins/nostalgia_bot_command.inc`). Players can't reach the server's console. A bot library writes the command only
+where the console variable `nostalgia_bot_api` is above 0, and each mode registers both with its own verbs:
+
+| Mode | Verbs |
+| --- | --- |
+| CSDM | `guns <primary> <pistol>` |
+| Zombie Plague | `guns <primary> <pistol>`, `zclass <name>`, `item <name>` |
+| War3FT | `race <1-8>`, `skills <1-3> ...`, `item <name>`, `ultimate`, `ability` |
+
+Prices, levels, waits and limits hold as they do in the players' menus. Bots that never send the command still get what
+chance gives them, with two exceptions in War3FT: it no longer uses Suicide, Vengeance or Blink for a bot, because each of
+them kills the bot or takes it somewhere else at a random moment.
+
+In War3FT a bot that chose a race reads what a player sees on the screen from `StatusValue` slots 170 to 173, sent to that
+bot alone: `race * 16 + level`, the ultimate (0 none, 1 not ready, 2 ready), the items (the first one's number from 1 up,
+and the second's times 32) and the serpent wards left. In Zombie Plague a bot that chose a class leaps as players do, with
+jump and duck. The plugin leaps for every other bot as soon as it can, wherever the bot looks.
 
 ## Admins
 
