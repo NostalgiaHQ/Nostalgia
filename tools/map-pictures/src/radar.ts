@@ -53,8 +53,8 @@ export type RadarTweaks = {
  * 200 units over the highest floor, hide its streets; de_vertigo's sheet 240 units over its roof, and the hall roof over
  * fy_pool_day's pool, cover their play areas; zm_gorod_new's shaft runs thousands of units up and down. de_inferno's
  * out-of-bounds blocks are topped, level with the roofs, with a blue wall texture. td_dust has a desert around its walls and
- * a sealed store of turret parts south of them. (The map pictures' own tweaks, in
- * pictures.ts, are for a view at an angle.)
+ * a sealed store of turret parts south of them. td_castle is indoors, under
+ * ceilings. (The map pictures' own tweaks, in pictures.ts, are for a view at an angle.)
  */
 export const RADAR_TWEAKS: Readonly<Record<string, RadarTweaks>> = {
   csgo_mirage: { unseen: ["nowallshot"], heights: [-Infinity, 260] },
@@ -62,6 +62,7 @@ export const RADAR_TWEAKS: Readonly<Record<string, RadarTweaks>> = {
   de_vertigo: { heights: [-Infinity, 200] },
   fy_pool_day: { heights: [-Infinity, 170] },
   td_aztec: { area: [-1344, -1290, 1344, 1290] },
+  td_castle: { area: [-1216, -1280, 1216, 1280], heights: [-Infinity, 250] },
   td_dust: { area: [-1216, -1230, 1216, 1230] },
   zm_gorod_new: { heights: [-200, 900] },
 };
