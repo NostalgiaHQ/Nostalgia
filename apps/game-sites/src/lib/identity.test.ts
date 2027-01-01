@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
-import { GAME_SITES, siteUrl } from "@nostalgia/protocol/gameSites";
+import { GAME_SITES, LIST_SITE, siteUrl } from "@nostalgia/protocol/gameSites";
 import { markSvg } from "@nostalgia/theme/src/gameMarks";
 import { describe, expect, it } from "vitest";
+import { LIST_MARK } from "./frag16/mark";
 import { colourOf, description, files, manifest, searchData, sitemap, title } from "./identity";
 import { route } from "./route";
 
-const sites = Object.values(GAME_SITES);
+const sites = [...Object.values(GAME_SITES), LIST_SITE];
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 describe.each(sites)("$host", (site) => {
@@ -20,7 +21,10 @@ describe.each(sites)("$host", (site) => {
   });
 
   it("has the frame of the installed app in the page's own colour", () => {
-    const look = read("../styles/_tokens.scss").split(`.${site.id} {`)[1]!;
+    const own = site.id === LIST_SITE.id;
+    const look = read(own ? "../styles/frag16/_page.scss" : "../styles/_tokens.scss").split(
+      own ? ":root {" : `.${site.id} {`,
+    )[1]!;
     expect(/--bg: (#[0-9a-f]+);/.exec(look)?.[1]).toBe(colourOf(site));
   });
 
@@ -41,7 +45,8 @@ describe.each(sites)("$host", (site) => {
 
   it("has a mark whose colours are plain in its PNG icons", () => {
     // The renderer knows no custom properties: build.ts puts each one's fallback in its place.
-    const colours = markSvg(site.game).match(/var\([^)]*\)/g) ?? [];
+    const mark = site.id === LIST_SITE.id ? LIST_MARK : markSvg(site.game);
+    const colours = mark.match(/var\([^)]*\)/g) ?? [];
     for (const colour of colours) expect(colour).toMatch(/^var\(--[\w-]+, #[0-9a-f]+\)$/i);
   });
 });

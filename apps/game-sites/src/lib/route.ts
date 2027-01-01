@@ -1,15 +1,17 @@
 // Where a request to one of the sites goes, as a function of its address, so tests need no Worker.
-import { GAME_SITES, type GameSite, type GameSiteId, siteAt, siteUrl } from "@nostalgia/protocol/gameSites";
+import { type FromSite, GAME_SITES, LIST_SITE, siteAt, siteUrl } from "@nostalgia/protocol/gameSites";
 import { files, robots, sitemap } from "./identity";
 
 export type Route =
-  | { kind: "page"; site: GameSite }
+  | { kind: "page"; site: FromSite }
   | { kind: "list" }
   | { kind: "text"; type: string; body: string }
   | { kind: "redirect"; to: string }
   /** A file: the one asked for, or `path`, one of the site's own at an address they all share. */
   | { kind: "file"; path?: string };
 
+/** Every site, by the folder the build keeps it in. */
+const FOLDERS = new Map<string, FromSite>([...Object.values(GAME_SITES), LIST_SITE].map((site) => [site.id, site]));
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
 /**
@@ -21,8 +23,8 @@ export function route(url: URL): Route {
   if (site && url.protocol === "http:")
     return { kind: "redirect", to: siteUrl(site) + url.pathname.slice(1) + url.search };
   if (url.pathname === "/api/servers") return { kind: "list" };
-  const folder = /^\/([a-z]+)\/$/.exec(url.pathname)?.[1];
-  const named = folder && Object.hasOwn(GAME_SITES, folder) ? GAME_SITES[folder as GameSiteId] : undefined;
+  const folder = /^\/([a-z0-9]+)\/$/.exec(url.pathname)?.[1];
+  const named = folder ? FOLDERS.get(folder) : undefined;
   if (named)
     return site || !LOCAL.has(url.hostname) ? { kind: "redirect", to: siteUrl(named) } : { kind: "page", site: named };
   const own = site ?? GAME_SITES.cstrike;

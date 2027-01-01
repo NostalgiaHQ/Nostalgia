@@ -20,6 +20,7 @@
       "/dayofdefeat/*",
       "/enemyterritory/*",
       "/openarena/*",
+      "/frag16/*",
       "/robots.txt",
       "/sitemap.xml",
       "/favicon.ico",
@@ -34,6 +35,8 @@
     { "pattern": "browser-dayofdefeat.win", "custom_domain": true },
     { "pattern": "browser-enemy-territory.win", "custom_domain": true },
     { "pattern": "browser-openarena.win", "custom_domain": true },
+    // Every game's servers on one page. The deploy takes the domain over from the Worker that had it, "frag16".
+    { "pattern": "frag16.com", "custom_domain": true },
   ],
   "observability": { "enabled": true },
 }

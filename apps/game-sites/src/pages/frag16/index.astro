@@ -1,0 +1,119 @@
+---
+// frag16.com: every game's servers on one page, and nothing else (design/frag16-servers.html, C). The Worker writes the
+// servers into the marked places (src/lib/frag16/fill.ts); src/scripts/frag16.ts keeps them fresh, and sorts and
+// filters them. Until it runs, the page is the list in its first order.
+import "../../styles/frag16.scss";
+import { LIST_SITE } from "@nostalgia/protocol/gameSites";
+import { MODE_TILES } from "@nostalgia/site/src/lib/games";
+import { GAME_ORDER } from "@nostalgia/site/src/lib/servers";
+import { MARKS } from "@nostalgia/theme/src/gameMarks";
+import { BALL, SHAFT, SHINE, STRIPE_WIDTH, STRIPES, MARK_COLORS } from "@nostalgia/theme/src/mark";
+import Head from "../../components/Head.astro";
+import { RETICLE } from "../../lib/frag16/mark";
+import { COLUMNS, STAR } from "../../lib/frag16/rows";
+import { LAYOUT_KEY } from "../../lib/frag16/saved";
+import { gameName } from "../../lib/frag16/view";
+import { HOST_GUIDE } from "../../lib/links";
+
+/** The picture behind the page while a game is chosen: its first mode's. */
+const scene = (game: string) => `/art/${MODE_TILES.find((tile) => tile.game === game)!.art}.webp`;
+// Before anything is drawn, so a visitor who likes cards never sees the table first.
+const early = `try{if(localStorage.getItem(${JSON.stringify(LAYOUT_KEY)})==="cards")document.documentElement.dataset.layout="cards"}catch{}`;
+---
+
+<!doctype html>
+<html lang="en" data-layout="table">
+  <head>
+    <Head site={LIST_SITE} />
+    <script is:inline set:html={early}></script>
+  </head>
+  <body>
+    <a class="skip" href="#servers">Skip to the servers</a>
+    <svg hidden>
+      {GAME_ORDER.map((game) => <symbol id={`mark-${game}`} viewBox={MARKS[game].box} set:html={MARKS[game].paths} />)}
+    </svg>
+    <div class="scene" data-scene></div>
+    <header class="top wrap">
+      <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true" set:html={RETICLE} />{LIST_SITE.id}</a>
+      <h1>Play classic shooters in your browser</h1>
+      <p class="now" data-now></p>
+    </header>
+    <nav class="games wrap" aria-label="Game">
+      <button type="button" data-pick="" data-art={scene("cs16")} aria-pressed="true">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 3h11v11H3zM18 3h11v11H18zM3 18h11v11H3zM18 18h11v11H18z" /></svg>
+        <span>All games</span><small data-count=""></small>
+      </button>
+      {
+        GAME_ORDER.map((game) => (
+          <button type="button" data-pick={game} data-art={scene(game)} aria-pressed="false">
+            <svg class="mark" viewBox={MARKS[game].box} aria-hidden="true"><use href={`#mark-${game}`} /></svg>
+            <span>{gameName(game)}</span><small data-count={game} />
+          </button>
+        ))
+      }
+    </nav>
+    <main class="wrap" id="servers">
+      <div class="panel" data-list="none">
+        <form class="tools" data-tools role="search">
+          <input type="search" name="query" placeholder="Search servers and maps" aria-label="Search servers and maps" autocomplete="off" />
+          <select name="mode" aria-label="Mode"><option value="">Mode</option></select>
+          <select name="country" aria-label="Country"><option value="">Country</option></select>
+          <span class="order">
+            <select name="by" aria-label="Sort by">
+              {COLUMNS.map(({ key, label }) => <option value={key} selected={key === "players"}>By {label.toLowerCase()}</option>)}
+            </select>
+            <button type="button" data-turn aria-label="Turn the order round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15m0 0-4-4m4 4 4-4M16 20V5m0 0-4 4m4-4 4 4" /></svg></button>
+          </span>
+          <button type="button" class="favourites" data-favourites aria-pressed="false"><Fragment set:html={String(STAR)} /><span>Favourites</span></button>
+          <span class="layout" role="group" aria-label="View">
+            <button type="button" data-layout="table" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg><span>Table</span></button>
+            <button type="button" data-layout="cards" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span>Cards</span></button>
+          </span>
+        </form>
+        <p class="sr-only" data-found aria-live="polite"></p>
+        {/* The roles are written out, because the cards' and the phone's layout take them from the elements. */}
+        <table role="table" aria-label="Servers">
+          <thead role="rowgroup">
+            <tr role="row">
+              {
+                COLUMNS.map(({ key, label, className }) => (
+                  <th role="columnheader" scope="col" class={className} aria-sort={key === "players" ? "descending" : undefined}>
+                    <button type="button" data-by={key}>
+                      {key === "favourite" ? <><Fragment set:html={String(STAR)} /><span class="sr-only">{label}</span></> : label}
+                    </button>
+                  </th>
+                ))
+              }
+              <th role="columnheader" scope="col" class="play"><span class="sr-only">Play</span></th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" data-rows></tbody>
+        </table>
+        <div class="note" data-note></div>
+      </div>
+    </main>
+    <footer class="wrap">
+      <a class="host" href={HOST_GUIDE}>
+        <svg viewBox="0 0 128 128" aria-hidden="true">
+          <g fill="none">
+            {STRIPES.map(({ d, color }) => <path d={d} stroke={color} stroke-width={STRIPE_WIDTH} />)}
+            <path d={SHAFT.d} stroke={MARK_COLORS.cream} stroke-width={SHAFT.width} />
+          </g>
+          <circle {...BALL} fill={MARK_COLORS.teal} /><circle {...SHINE} fill={MARK_COLORS.cream} />
+        </svg>
+        <span><b>Host your own game servers</b>Nostalgia is free and runs on your own computer. Your server shows up here by itself.</span>
+        <em>Get Nostalgia</em>
+      </a>
+      <div class="fine">
+        <p>{LIST_SITE.id} lists public game servers and opens them in a browser tab. Free, no account, nothing to install.</p>
+        <p>
+          Unofficial fan site, not affiliated with or endorsed by the games' makers. The games' names are trademarks of their
+          owners.
+        </p>
+      </div>
+    </footer>
+    <script>
+      import "../../scripts/frag16";
+    </script>
+  </body>
+</html>

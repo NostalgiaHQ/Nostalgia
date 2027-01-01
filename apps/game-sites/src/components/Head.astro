@@ -1,0 +1,52 @@
+---
+// What search engines and browsers read of a site: its names, icons, colours and the picture of a link to it.
+import { type FromSite, siteUrl } from "@nostalgia/protocol/gameSites";
+import { ART } from "@nostalgia/site/src/art";
+import { jsonLd } from "@nostalgia/site/src/lib/search";
+import { shareArt } from "../build";
+import {
+  colourOf,
+  description as descriptionOf,
+  files,
+  searchData,
+  SHARE_SIZE,
+  shortName,
+  siteName,
+  title as titleOf,
+} from "../lib/identity";
+
+const { site } = Astro.props as { site: FromSite };
+const title = titleOf(site);
+const description = descriptionOf(site);
+const own = files(site);
+const share = { url: new URL(own.share, siteUrl(site)), alt: ART[shareArt(site)].alt };
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={siteUrl(site)} />
+{/* Without it, Google may show only a small picture of the page. */}
+<meta name="robots" content="max-image-preview:large" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href={own.search} type="image/png" sizes="96x96" />
+<link rel="icon" href={own.svg} type="image/svg+xml" sizes="any" />
+<link rel="apple-touch-icon" href={own.touch} sizes="180x180" />
+<link rel="manifest" href={own.manifest} />
+<meta name="apple-mobile-web-app-title" content={shortName(site)} />
+<meta name="theme-color" content={colourOf(site)} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={siteName(site)} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={siteUrl(site)} />
+<meta property="og:image" content={share.url} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content={String(SHARE_SIZE.width)} />
+<meta property="og:image:height" content={String(SHARE_SIZE.height)} />
+<meta property="og:image:alt" content={share.alt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={share.url} />
+<meta name="twitter:image:alt" content={share.alt} />
+<script type="application/ld+json" is:inline set:html={jsonLd(searchData(site))}></script>

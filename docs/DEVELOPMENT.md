@@ -223,7 +223,7 @@ deploy, so a migration may only add tables and columns. The job needs two reposi
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
   Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
-  the five games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
+  the six games' sites and frag16.com (a domain added to `gameSites.ts` needs its zone added to the token first);
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
@@ -260,7 +260,22 @@ files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.
 `/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
 a server leaves the app for the main site's play page.
 
-CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all six at `/cstrike/`, `/quake/`,
+### frag16.com
+
+frag16.com is one page with every game's servers and nothing else (`design/frag16-servers.html`, C), from the same build
+and Worker. It is no game's site: `gameSites.ts` has it apart, as `LIST_SITE`. Its page is `src/pages/frag16`, its logic and
+rows `src/lib/frag16`, its script `scripts/frag16.ts` and its styles `styles/frag16`. It lists every server on the main site's
+list; one without browser play has its address to copy in place of Play. One row of markup is the table's row, the card and
+the phone's row: only the styles differ. Favourites (by address) and the choice of table or cards stay in the visitor's
+browser (`lib/frag16/saved.ts`). Its links end in `&from=frag16`: the play page then wears its own look, and every way out
+leads back to frag16.com.
+
+The domain belonged to the Worker `frag16`, the site's before it moved to nostalgia-games-server.download. A deploy from CI
+takes it over by itself; by hand, wrangler asks first.
+
+### Running and deploying them
+
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves frag16.com at `/frag16/` and the other six at `/cstrike/`, `/quake/`,
 `/halflife/`, `/dayofdefeat/`, `/enemyterritory/` and `/openarena/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 

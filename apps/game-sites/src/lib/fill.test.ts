@@ -184,7 +184,15 @@ describe("the domains", () => {
       body: expect.stringContaining("https://browser-quake.win/sitemap.xml"),
     });
   });
+  it("have frag16.com among them, with every game's servers", () => {
+    expect(at("https://frag16.com/")).toMatchObject({ kind: "page", site: { id: "frag16" } });
+    expect(at("http://frag16.com/")).toEqual({ kind: "redirect", to: "https://frag16.com/" });
+    expect(at("https://frag16.com/quake/")).toEqual({ kind: "redirect", to: "https://browser-quake.win/" });
+    expect(at("https://frag16.com/api/servers")).toEqual({ kind: "list" });
+    expect(at("https://frag16.com/favicon.ico")).toEqual({ kind: "file", path: "/frag16.ico" });
+  });
   it("open by folder in local development", () => {
+    expect(at("http://localhost:8787/frag16/")).toMatchObject({ kind: "page", site: { id: "frag16" } });
     expect(at("http://localhost:8787/halflife/")).toMatchObject({ kind: "page", site: { id: "halflife" } });
   });
 });

@@ -671,7 +671,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # The three games' own sites, after the Worker they read the list from.
+      # The games' own sites and frag16.com, after the Worker they read the list from.
       - name: Deploy the games' sites
         run: npm run deploy -w @nostalgia/game-sites -- --message "$GITHUB_SHA"
         env:
