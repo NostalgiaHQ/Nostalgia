@@ -14,7 +14,7 @@ export type Paint =
       fit?: readonly [width: number, height: number];
       part?: readonly [from: number, to: number];
     };
-export type Paints = Paint | { top?: Paint; bottom?: Paint; front?: Paint; side: Paint };
+export type Paints = Paint | { top?: Paint; bottom?: Paint; front?: Paint; back?: Paint; side: Paint };
 
 /** A frame whose front faces `yaw`, in degrees anticlockwise from east. */
 export function frame(at: Point, yaw: number): Frame {
@@ -49,7 +49,8 @@ function pick(paints: Paints, normal: Point, { out }: Frame): Paint {
   if (typeof paints === "string" || "t" in paints) return paints;
   if (normal[2] > 0.35) return paints.top ?? paints.side;
   if (normal[2] < -0.7) return paints.bottom ?? paints.side;
-  return (normal[0] * out[0] + normal[1] * out[1] > 0.7 ? paints.front : undefined) ?? paints.side;
+  const forward = normal[0] * out[0] + normal[1] * out[1];
+  return (forward > 0.7 ? paints.front : forward < -0.7 ? paints.back : undefined) ?? paints.side;
 }
 
 /** A side no one can see: the back of what is on a wall, or the underside of what is on the ground. */
@@ -212,10 +213,9 @@ export function random(seed: number): Random {
 export function rock(f: Frame, [width, deep, tall]: Point, paints: Paints, roll: Random): Solid {
   const corners: Point[] = [];
   for (const [z, size, sides] of [
-    [0, 0.82, 6],
-    [0.45, 1, 6],
-    [0.82, 0.68, 5],
-    [1, 0.25, 3],
+    [0, 0.9, 5],
+    [0.5, 1, 5],
+    [1, 0.5, 3],
   ] as const)
     for (const [a, o] of ring(sides, 1, 0, roll())) {
       const swell = size * roll.between(0.8, 1.05);

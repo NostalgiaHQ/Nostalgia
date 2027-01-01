@@ -12,7 +12,7 @@ export function cloth(
   [high, sag]: readonly [number, number],
   paint: Paint,
 ): Solid[] {
-  const parts = 6;
+  const parts = 5;
   const at = (i: number) => {
     const t = i / parts;
     return [t * span, high - sag * 4 * t * (1 - t)] as const;
@@ -37,7 +37,7 @@ export function garland(
   kind: "flags" | "lanterns",
 ): Solid[] {
   const at = (t: number): readonly [number, number] => [t * span, high - sag * 4 * t * (1 - t)];
-  const parts = 6;
+  const parts = 4;
   const line = Array.from({ length: parts }, (_, i) => {
     const [[o0, z0], [o1, z1]] = [at(i / parts), at((i + 1) / parts)];
     const end = (o: number, z: number): Point[] => [
@@ -45,9 +45,9 @@ export function garland(
       [0.9, o, z],
       [0, o, z + 1.6],
     ];
-    return solid(f, [...end(o0, z0), ...end(o1, z1)], { side: "DRKMTLT_BORD10", front: "NULL" });
+    return solid(f, [...end(o0, z0), ...end(o1, z1)], { side: "DRKMTLT_BORD10", bottom: "NULL" });
   });
-  const count = Math.round(span / (kind === "flags" ? 42 : 86));
+  const count = Math.round(span / (kind === "flags" ? 56 : 96));
   const hung = Array.from({ length: count }, (_, i) => {
     const [o, z] = at((i + 0.5) / count);
     const paint = paints[i % paints.length]!;
@@ -169,19 +169,19 @@ export function brazier(scene: Scene, at: Point, stone: Paints, tall = 52): void
 export function palmTree(scene: Scene, at: Point, tall: "low" | "high", yaw: number): void {
   scene.copy(`palm_${tall}`, at, yaw, () => {
     const height = tall === "low" ? 236 : 460;
-    const rings = tall === "low" ? 3 : 5;
+    const rings = tall === "low" ? 2 : 3;
     const bark: Paints = { side: "WoodCrateLidSm", top: "NULL", bottom: "NULL" };
     const foot = frame([0, 0, 0], 0);
     const bend = (i: number) => (i / rings) ** 2 * height * 0.16;
     const trunk = Array.from({ length: rings }, (_, i) =>
-      column(moved(foot, 0, bend(i + 0.5), (i / rings) * height), 6, 11 - i, 9 - i, [0, height / rings + 1], bark),
+      column(moved(foot, 0, bend(i + 0.5), (i / rings) * height), 5, 11 - i, 9 - i, [0, height / rings + 1], bark),
     );
     const crown = place(foot, [0, bend(rings), height - 4]);
-    const leaves = 8;
+    const leaves = 6;
     return [
       ...trunk,
       ...Array.from({ length: leaves }, (_, i) => {
-        const f = frame(crown, (360 / leaves) * i + (i % 3) * 9);
+        const f = frame(crown, (360 / leaves) * i + (i % 3) * 7);
         // Every other leaf starts higher, so that they don't cut into each other.
         let [o, z] = [7, i % 2 ? 4 : 16];
         return (

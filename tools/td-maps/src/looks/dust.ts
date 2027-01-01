@@ -3,7 +3,7 @@ import { CELL } from "@nostalgia/protocol/towerDefence";
 import { type Stretch, stretches, tallOf } from "../drawing.ts";
 import { awning, barrel, cloth, crate, crates, garland, lamp, palmTree, pot } from "../kit.ts";
 import type { Point } from "../mapFile.ts";
-import { bulk, crystal, enclose, type GateSkin, ground, onPlan, portal, type Scene } from "../scene.ts";
+import { bulk, crystal, enclose, type GateSkin, ground, onPlan, portal, type Scene, signBoard } from "../scene.ts";
 import {
   box,
   column,
@@ -30,7 +30,7 @@ const WALL: Record<string, Paint> = {
   "6": "-0csSandWall",
 };
 const ROOF = "SandCCrete";
-const TRIM: Paint = { t: "SandTrim", scale: 0.75 };
+const TRIM: Paint = "SandTrim";
 const WOOD = "oldWood";
 const STONE = "SandCCrete";
 const RUGS: readonly Paint[] = [
@@ -45,11 +45,10 @@ const CRATES = [
   ["64crate0", "64crateTop", 44],
 ] as const;
 
-/** A frame around an opening in the wall: posts, a lintel and a sill. */
+/** A frame around an opening in the wall: a flat stone border, a lintel and a sill. */
 function surround(f: Frame, a: number, half: number, [low, high]: readonly [number, number], stone: Paint) {
   return [
-    box(f, [a - half - 8, a - half], [0, 7], [low, high], stone),
-    box(f, [a + half, a + half + 8], [0, 7], [low, high], stone),
+    box(f, [a - half - 8, a + half + 8], [0, 2], [low, high], stone),
     box(f, [a - half - 12, a + half + 12], [0, 10], [high, high + 10], stone),
     box(f, [a - half - 12, a + half + 12], [0, 12], [low - 8, low], stone),
   ];
@@ -60,13 +59,13 @@ function windowAt(scene: Scene, f: Frame, a: number, low: number, roll: Random):
   scene.detail.push(...surround(f, a, half, [low, high], STONE));
   const pane = roll.of(["woodedWindow", "woodedWindow", "windowHalf"]);
   scene.detail.push(
-    box(f, [a - half, a + half], [0, 2], [low, high], { front: { t: pane, fit: [48, 80] }, side: WOOD }),
+    box(f, [a - half, a + half], [0, 4], [low, high], { front: { t: pane, fit: [48, 80] }, side: WOOD }),
   );
   if (roll() < 0.5)
     for (const side of [-1, 1]) {
       const [near, far] = [a + side * (half + 9), a + side * (half + 31)];
       scene.detail.push(
-        box(f, [Math.min(near, far), Math.max(near, far)], [0, 4], [low + 2, high - 2], {
+        box(f, [Math.min(near, far), Math.max(near, far)], [0, 2], [low + 2, high - 2], {
           front: { t: "oldDoor", fit: [64, 96] },
           side: WOOD,
         }),
@@ -123,7 +122,7 @@ function door(scene: Scene, f: Frame, a: number, roll: Random): void {
   }
   scene.detail.push(
     ...surround(f, a, 26, [8, 92], STONE),
-    box(f, [a - 26, a + 26], [0, 3], [8, 92], {
+    box(f, [a - 26, a + 26], [0, 4], [8, 92], {
       front: { t: roll.of(["oldDoor", "oakDoor"]), fit: [64, 96] },
       side: WOOD,
     }),
@@ -133,20 +132,26 @@ function door(scene: Scene, f: Frame, a: number, roll: Random): void {
 }
 
 /** A house front: a plinth, a door or two, windows above, beam ends, a carved trim and a broken line of roof stones. */
-function front(scene: Scene, s: Stretch, roll: Random): void {
+function front(scene: Scene, s: Stretch, roll: Random, roof = true): void {
   const f = onWall([...s.start, 0], s.yaw);
   const [length, tall] = [s.length, tallOf(s.mark)];
   const wall = WALL[s.mark] ?? "-0csSandWall";
   scene.detail.push(
     box(f, [0, length], [0, 5], [0, 18], STONE),
     box(f, [-4, length + 4], [0, 8], [tall - 24, tall], TRIM),
-    box(f, [-4, length + 4], [-10, 11], [tall, tall + 6], ROOF),
   );
-  for (let a = 24; a < length; a += 64)
+  if (roof)
+    scene.detail.push(
+      box(f, [-4, length + 4], [-10, 11], [tall, tall + 6], { side: ROOF, back: "NULL", bottom: "NULL" }),
+    );
+  // Beam ends, on the plastered houses.
+  for (let a = 30; a < length && "24".includes(s.mark); a += 110)
     scene.detail.push(box(f, [a - 3.5, a + 3.5], [0, 15], [tall - 46, tall - 39], WOOD));
-  for (let a = 16; a + 30 < length; a += 62)
-    if (roll() < 0.8)
-      scene.detail.push(box(f, [a, a + 30], [-10, 7], [tall + 6, tall + 26], { side: wall, top: ROOF }));
+  // Battlements, on the houses of stone and brick.
+  const battled = roof && !"24".includes(s.mark);
+  for (let a = 16; battled && a + 42 < length; a += 92)
+    if (roll() < 0.85)
+      scene.detail.push(box(f, [a, a + 42], [-10, 7], [tall + 6, tall + 28], { side: wall, top: ROOF, back: "NULL" }));
   const count = Math.max(1, Math.round(length / 136));
   for (let i = 0; i < count; i++) {
     const a = ((i + 0.5) * length) / count;
@@ -183,7 +188,8 @@ function palm(scene: Scene, [x, y]: Point, roll: Random): void {
 
 /** A yard behind the way's edge, by its size: a market stall, or palms and pots around a well. */
 function yards(scene: Scene, roll: Random): void {
-  for (const s of stretches(scene.drawing, /[1-9]/, /,/)) front(scene, s, roll);
+  // The sky comes down right onto these roofs (roofline), so nothing stands on them.
+  for (const s of stretches(scene.drawing, /[1-9]/, /,/)) front(scene, s, roll, false);
   for (const [i, s] of stretches(scene.drawing, /,/, /[.P-]/).entries()) {
     const f = frame([...s.start, 0], s.yaw);
     // A low wall marks where players can't go.
@@ -284,25 +290,6 @@ function horizon(scene: Scene, roll: Random): void {
     [21, plan.rows + 1.6],
   ] as const)
     palmTree(scene, at(col, row), "high", roll.between(0, 360));
-  // Cliffs in the west and south, behind everything.
-  for (let i = 0; i < 9; i++)
-    scene.detail.push(
-      rock(
-        frame(at(-6.5 + roll() * 2, i * 5), roll() * 90),
-        [420, 330, roll.between(420, 640)],
-        { t: "-0SandRock", scale: 2.5 },
-        roll,
-      ),
-    );
-  for (let i = 0; i < 8; i++)
-    scene.detail.push(
-      rock(
-        frame(at(i * 6, plan.rows + 6), roll() * 90),
-        [460, 330, roll.between(380, 600)],
-        { t: "-1SandRock", scale: 2.5 },
-        roll,
-      ),
-    );
 }
 
 /** Cloths and pennants over the three lanes, from wall to wall. */
@@ -354,6 +341,9 @@ export const dust: Look = {
     const from = frame(onPlan(scene.drawing, 3, 7), 0);
     const to = frame(onPlan(scene.drawing, plan.cols - 3, 31), 180);
     scene.keep.push([from.at[0], from.at[1], 260], [to.at[0], to.at[1], 260]);
+    // One sign at the end of the creatures' first street, one across from where players start.
+    signBoard(scene, onWall(onPlan(scene.drawing, plan.cols - 3, 9), 180), 180, -96, 196, [160, 80], WOOD);
+    signBoard(scene, onWall(onPlan(scene.drawing, 16, 15), 270), 270, 128, 154, [192, 96], WOOD);
     portal(scene, from, GATE);
     crystal(scene, to, { ...GATE, stone: "AzTrim", inside: "-0csSandWall" }, { side: "AzStatA", top: STONE });
     for (const s of stretches(scene.drawing, /[1-9]/, /[.P-]/)) front(scene, s, roll);

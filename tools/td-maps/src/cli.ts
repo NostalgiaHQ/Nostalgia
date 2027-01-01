@@ -2,6 +2,8 @@
 //   npm run td-maps -- <plan> --tools <SDHLT folder> --game <game folder> [--out <folder>] [--draft] [--roofs]
 // The tools are SDHLT's four programs (github.com/seedee/SDHLT), built for this system. The game folder is a licensed
 // copy's, with valve/ in it: its textures are read to compile, and stay out of the map.
+import { readDrawing } from "./drawing.ts";
+import { BUDGET, heaviest, places, views } from "./drawn.ts";
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
@@ -16,8 +18,10 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { wallLight } from "../../map-pictures/src/adverts/light.ts";
+import { readLevel } from "../../map-pictures/src/level.ts";
 import { embeddedTextures } from "../../map-pictures/src/textures.ts";
-import { buildMap, LOOKS, TOOL_WAD } from "./build.ts";
+import { LOOKS, makeMap, TOOL_WAD } from "./build.ts";
 import { type Entity, writeMap } from "./mapFile.ts";
 import { OWN_WAD, ownPictures, ownWad } from "./ownTextures.ts";
 
@@ -49,6 +53,7 @@ const out = resolve(here, values.out);
 
 const more = values.more ? (JSON.parse(readFileSync(resolve(here, values.more), "utf8")) as Entity[]) : [];
 const wads = LOOKS[name]?.wads ?? [];
+const map = makeMap(name, undefined, values.roofs);
 mkdirSync(out, { recursive: true });
 // The tools write the WADs' paths into the map, so they run where a bare name finds each.
 const work = mkdtempSync(join(tmpdir(), "td-maps-"));
@@ -60,7 +65,7 @@ try {
   }
   writeFileSync(join(work, OWN_WAD), ownWad());
   symlinkSync(join(tools, TOOL_WAD), join(work, TOOL_WAD));
-  writeFileSync(join(work, `${name}.map`), writeMap([...buildMap(name, undefined, values.roofs), ...more]));
+  writeFileSync(join(work, `${name}.map`), writeMap([...map.entities, ...more]));
   const run = (tool: string, ...args: string[]) => {
     const log = execFileSync(join(tools, tool), [...args, name], { cwd: work, encoding: "utf8", maxBuffer: 1 << 26 });
     for (const line of log.split("\n")) if (/warning|error|leak|seconds elapsed/i.test(line)) console.log(line.trim());
@@ -68,8 +73,7 @@ try {
   // Our own textures go into the map. The game's are only named.
   run("sdHLCSG", "-low", "-wadinclude", OWN_WAD);
   run("sdHLBSP", "-low");
-  // A draft is only to look at: without what sees what, it just draws slower.
-  if (!values.draft) run("sdHLVIS", "-low", "-full");
+  run("sdHLVIS", "-low", "-full");
   run("sdHLRAD", "-low", ...(values.draft ? ["-fast", "-bounce", "1"] : ["-extra", "-bounce", "4"]));
   const carried = [...embeddedTextures(readFileSync(join(work, `${name}.bsp`))).keys()].filter(
     (texture) => !OWN.has(texture),
@@ -77,6 +81,15 @@ try {
   if (carried.length) throw new Error(`the map would carry the game's own textures: ${carried.join(", ")}`);
   copyFileSync(join(work, `${name}.bsp`), join(out, `${name}.bsp`));
   copyFileSync(join(work, `${name}.map`), join(out, `${name}.map`));
+  // The lines for apps/server/native/adverts/spots.ini, each as bright as the map lights its wall.
+  const level = readLevel(readFileSync(join(work, `${name}.bsp`)));
+  for (const { at, yaw, width, height } of map.signs) {
+    const light = wallLight(level, { centre: at, yaw, width, height });
+    console.log(`sign: ${at.map(Math.round).join(" ")} 0 ${yaw} 0 ${width} ${height} ${light ?? 255}`);
+  }
+  const all = views(readFileSync(join(work, `${name}.bsp`)), places(readDrawing(name).plan));
+  console.log(heaviest(all));
+  if ((all[0]?.faces ?? 0) > BUDGET) throw new Error(`over the budget of ${BUDGET} faces in one view`);
   console.log(`${name}: ${join(out, `${name}.bsp`)}`);
 } finally {
   rmSync(work, { recursive: true, force: true });

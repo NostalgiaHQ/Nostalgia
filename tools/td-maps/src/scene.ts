@@ -8,7 +8,7 @@ import { CRYSTAL, GLOW, PORTAL } from "./ownTextures.ts";
 import { arch, box, column, type Frame, frame, moved, type Paint, type Paints, place } from "./solids.ts";
 
 /** How far beyond the plan the world goes on, and how high and deep. */
-export const SKIRT = 640;
+export const SKIRT = 384;
 const SKY = 1216;
 const DEEP = 192;
 /** The portal's and the crystal's openings. */
@@ -25,6 +25,8 @@ const shifted = (sides: Solid, by: Point): Solid =>
     };
   });
 
+export type Sign = { at: Point; yaw: number; width: number; height: number };
+
 export class Scene {
   /** Walls and ground: what splits the map for drawing and stops its light. */
   readonly world: Solid[] = [];
@@ -35,6 +37,8 @@ export class Scene {
   readonly entities: Entity[] = [];
   /** Places the walls' dressing keeps clear of, and how far: the arches. */
   readonly keep: (readonly [x: number, y: number, far: number])[] = [];
+  /** Places for Nostalgia's signs, as the server's sign plugin has them (apps/server/native/adverts/spots.ini). */
+  readonly signs: Sign[] = [];
   readonly drawing: Drawing;
   /** Roofs are only for pictures from above: no player gets to see one. */
   readonly roofs: boolean;
@@ -55,6 +59,7 @@ export class Scene {
       rendermode: 4,
       renderamt: 255,
       skin: -1,
+      zhlt_noclip: 1,
       angles: `0 ${Math.round(yaw)} 0`,
     };
     const name = `td_shape_${shape}`;
@@ -103,6 +108,32 @@ export class Scene {
     };
     this.entities.push({ keys: { ...all, framerate: 10, scale: 1, ...keys } });
   }
+}
+
+/**
+ * A framed board on a wall, for the plugin to hang its picture on: `a` along the wall, `z` its middle. Keep it above
+ * everyone's reach, and call it before the wall is dressed, so that no window lands on it.
+ */
+export function signBoard(
+  scene: Scene,
+  f: Frame,
+  yaw: number,
+  a: number,
+  z: number,
+  [width, height]: readonly [number, number],
+  wood: Paint,
+): void {
+  const [w, h, rim] = [width / 2, height / 2, 7];
+  scene.detail.push(
+    box(f, [a - w, a + w], [0, 3], [z - h, z + h], "BLACK"),
+    box(f, [a - w - rim, a + w + rim], [0, 8], [z + h, z + h + rim], wood),
+    box(f, [a - w - rim, a + w + rim], [0, 8], [z - h - rim, z - h], wood),
+    box(f, [a - w - rim, a - w], [0, 8], [z - h, z + h], wood),
+    box(f, [a + w, a + w + rim], [0, 8], [z - h, z + h], wood),
+  );
+  const at = place(f, [a, 3, z]);
+  scene.signs.push({ at, yaw, width, height });
+  scene.keep.push([at[0], at[1], w + 40]);
 }
 
 /** The middle of a square's edge or of any place on the plan, counted in squares from its north-west corner. */
@@ -156,6 +187,7 @@ export function ground(scene: Scene, { way, edge, yard, land, water }: Ground): 
 
 /** The sky around it all, the deep below, and the walls that keep players on the floor: shots pass through those. */
 export function enclose(scene: Scene): void {
+  if (!scene.roofs) roofline(scene);
   const { plan } = scene.drawing;
   const [west, north] = corner(plan);
   const [x, y] = [-west + SKIRT, north + SKIRT];
@@ -169,6 +201,73 @@ export function enclose(scene: Scene): void {
   const closed = (cell: Cell) => !isFloor(plan, cell) && markAt(plan, cell) !== "w";
   scene.world.push(...cover(scene, closed, 0, SKY, "CLIP"));
   scene.world.push(...cover(scene, (cell) => markAt(plan, cell) === "w", LINTEL, SKY, "CLIP"));
+}
+
+/** How thick the walls around a map are, in squares: buildings there only hide the land behind them. */
+const RIM = 3;
+
+/**
+ * The sky comes down onto the roofs between two streets, so that neither draws the other: over every building's square that
+ * isn't at the front of a street, where its parapet needs the room. At the rim it goes on across the land outside, or one
+ * would look around the end.
+ */
+export function roofline(scene: Scene): void {
+  const { plan } = scene.drawing;
+  const { cols, rows } = plan;
+  const mark = (cell: Cell) => drawnAt(scene.drawing, cell);
+  const behind = ([col, row]: Cell) =>
+    /[1-9w]/.test(mark([col, row])) &&
+    ![-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => isFloor(plan, [col + dx, row + dy])));
+  const inner = ([col, row]: Cell) => col >= RIM && row >= RIM && col < cols - RIM && row < rows - RIM;
+  // A square of the rim belongs to the building next to it further in, if that closes a street off.
+  const inward = ([col, row]: Cell): Cell => [
+    Math.min(cols - RIM - 1, Math.max(RIM, col)),
+    Math.min(rows - RIM - 1, Math.max(RIM, row)),
+  ];
+  const corners = ([col, row]: Cell) => (col < RIM || col >= cols - RIM) && (row < RIM || row >= rows - RIM);
+  const closes = (cell: Cell) => !corners(cell) && behind(inward(cell)) && (inner(cell) || behind(cell));
+  for (let tall = 1; tall <= 9; tall++)
+    scene.world.push(
+      ...cover(
+        scene,
+        (cell) => closes(cell) && (mark(cell) === "w" ? 2 : Number(mark(cell))) === tall,
+        tallOf(String(tall)),
+        SKY,
+        "SKY",
+      ),
+    );
+  const [west, north] = corner(plan);
+  const [x, y] = [-west, north];
+  const outside = (from: Point, to: Point) => scene.world.push(block(from, to, "SKY"));
+  for (let row = RIM; row < rows - RIM; row++) {
+    const [low, high] = [y - (row + 1) * CELL, y - row * CELL];
+    if (closes([0, row])) outside([-x - SKIRT, low, 0], [-x, high, SKY]);
+    if (closes([cols - 1, row])) outside([x, low, 0], [x + SKIRT, high, SKY]);
+  }
+  for (let col = RIM; col < cols - RIM; col++) {
+    const [low, high] = [-x + col * CELL, -x + (col + 1) * CELL];
+    if (closes([col, 0])) outside([low, y, 0], [high, y + SKIRT, SKY]);
+    if (closes([col, rows - 1])) outside([low, -y - SKIRT, 0], [high, -y, SKY]);
+  }
+}
+
+/** How far apart the cuts across the map are, in squares. */
+export const CUT = 6;
+
+/** Cuts through the open space every few squares, so that the engine looks no further down a street than it has to. */
+export function hints({ drawing: { plan } }: Scene): Solid[] {
+  const [west, north] = corner(plan);
+  const [x, y] = [-west + SKIRT, north + SKIRT];
+  // Only the side on the cut is a hint; the compiler skips the others.
+  const cut = (from: Point, to: Point, facing: 0 | 1) =>
+    block(from, to, "SKIP").map((side) =>
+      side.points.every((point) => point[facing] === from[facing]) ? { ...side, texture: "HINT" } : side,
+    );
+  const lines = (count: number) => Array.from({ length: Math.ceil(count / CUT) - 1 }, (_, i) => (i + 1) * CUT);
+  return [
+    ...lines(plan.cols).map((col) => cut([west + col * CELL, -y, 0], [west + col * CELL + 8, y, SKY], 0)),
+    ...lines(plan.rows).map((row) => cut([-x, north - row * CELL, 0], [x, north - row * CELL + 8, SKY], 1)),
+  ];
 }
 
 /** Walls without their roof, which only pictures from above show. */
@@ -241,7 +340,14 @@ export function portal(scene: Scene, f: Frame, skin: GateSkin): void {
   runes(scene, f, GLOW.violet);
   const whirl = (out: number, grow: number, amount: number) =>
     scene.entities.push({
-      keys: { classname: "func_illusionary", targetname: "td_portal", rendermode: 5, renderamt: amount, skin: -1 },
+      keys: {
+        classname: "func_illusionary",
+        targetname: "td_portal",
+        rendermode: 5,
+        renderamt: amount,
+        skin: -1,
+        zhlt_noclip: 1,
+      },
       solids: [
         box(f, [-122 * grow, 122 * grow], [out - 1, out], [0, 204 * grow], {
           front: { t: PORTAL.name, fit: [PORTAL.size, PORTAL.size] },
@@ -285,7 +391,14 @@ export function crystal(scene: Scene, f: Frame, skin: GateSkin, foot: Paints): v
     solids: shard(at, 30, [50, 186]),
   });
   scene.entities.push({
-    keys: { classname: "func_illusionary", targetname: "td_crystal", rendermode: 2, renderamt: 190, skin: -1 },
+    keys: {
+      classname: "func_illusionary",
+      targetname: "td_crystal",
+      rendermode: 2,
+      renderamt: 190,
+      skin: -1,
+      zhlt_noclip: 1,
+    },
     solids: [...shard(moved(at, -46, 8), 11, [42, 92]), ...shard(moved(at, 44, -6), 13, [42, 104])],
   });
   scene.light(place(at, [0, 40, 130]), "70 255 180 170");

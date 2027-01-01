@@ -36,7 +36,7 @@ export function windowLadders(plan: Plan): Entity[] {
       const box = { from: [middle - 16, low, 0] as Point, to: [middle + 16, high, SILL] as Point };
       return [
         {
-          keys: { classname: "func_illusionary", skin: -1, rendermode: 4, renderamt: 255 },
+          keys: { classname: "func_illusionary", skin: -1, rendermode: 4, renderamt: 255, zhlt_noclip: 1 },
           boxes: [{ ...box, skin: LADDER }],
         },
         { keys: LADDER_KEYS, boxes: [{ ...box, skin: "AAATRIGGER" }] },

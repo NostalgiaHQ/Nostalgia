@@ -3,17 +3,50 @@ import { store, players, gridEntity, windowLadders } from "./arena.ts";
 import { type Drawing, readDrawing } from "./drawing.ts";
 import { dust } from "./looks/dust.ts";
 import type { Look } from "./looks/look.ts";
-import type { Entity } from "./mapFile.ts";
+import type { Entity, Solid } from "./mapFile.ts";
 import { OWN_WAD } from "./ownTextures.ts";
-import { Scene, SKIRT } from "./scene.ts";
+import { CUT, hints, Scene, type Sign, SKIRT } from "./scene.ts";
 import { random } from "./solids.ts";
+import { eyesOf, withoutUnseen } from "./unseen.ts";
 import { CELL } from "@nostalgia/protocol/towerDefence";
 
 export const LOOKS: Readonly<Record<string, Look>> = { td_dust: dust };
 /** The textures the compiler itself needs: sky, clip, ladders. */
 export const TOOL_WAD = "sdhlt.wad";
 
-export function buildMap(name: string, drawing: Drawing = readDrawing(name), roofs = false): Entity[] {
+type Reach = { middle: number; long: number };
+
+/**
+ * The decoration, in pieces by where it stands. In one piece with the walls, each crate and awning would cut up every face
+ * around it; this way the engine also skips a whole piece when it is out of view. Players and shots pass through, and it
+ * still throws shadows.
+ */
+function trim(solids: readonly Solid[], size: number): Entity[] {
+  const pieces = new Map<string, Solid[]>();
+  for (const solid of solids) {
+    const points = solid.flatMap((side) => side.points);
+    const [x, y, z] = ([0, 1, 2] as const).map((axis) => {
+      const all = points.map((point) => point[axis]);
+      return { middle: (Math.min(...all) + Math.max(...all)) / 2, long: Math.max(...all) - Math.min(...all) };
+    }) as [Reach, Reach, Reach];
+    // A trim along a whole street would be cut by every window beside it, so the long parts are pieces of their own, and
+    // what is at roof height is another than what is at the doors.
+    const kind = Math.max(x.long, y.long) > 150 ? "long" : z.middle > 180 ? "high" : "low";
+    const place = [Math.floor(x.middle / size), Math.floor(y.middle / size), kind].join(" ");
+    pieces.set(place, [...(pieces.get(place) ?? []), solid]);
+  }
+  return [...pieces.values()].map((piece) => ({
+    keys: { classname: "func_illusionary", skin: -1, zhlt_noclip: 1, zhlt_lightflags: 2 },
+    solids: piece,
+  }));
+}
+
+/** A map's entities, and where its signs hang. */
+export function makeMap(
+  name: string,
+  drawing: Drawing = readDrawing(name),
+  roofs = false,
+): { entities: Entity[]; signs: readonly Sign[] } {
   const look = LOOKS[name];
   if (!look) throw new Error(`no look for ${name}: ${Object.keys(LOOKS).join(", ")}`);
   const { plan } = drawing;
@@ -22,7 +55,9 @@ export function buildMap(name: string, drawing: Drawing = readDrawing(name), roo
   // South of the map's sky, in a room of its own.
   const spare = store(plan, look.bases, -(plan.rows * CELL) / 2 - SKIRT - 320);
   const { light, yaw, pitch, sky } = look.sun;
-  return [
+  const eyes = eyesOf(plan);
+  const seen = (solids: readonly Solid[]) => (roofs ? solids : solids.map((solid) => withoutUnseen(solid, eyes)));
+  const entities: Entity[] = [
     {
       keys: {
         classname: "worldspawn",
@@ -32,11 +67,16 @@ export function buildMap(name: string, drawing: Drawing = readDrawing(name), roo
         MaxRange: 8192,
       },
       boxes: spare.boxes,
-      solids: scene.world,
+      solids: [...seen(scene.world), ...hints(scene)],
     },
-    { keys: { classname: "func_detail", zhlt_noclip: 1 }, solids: scene.detail },
+    ...trim(seen(scene.detail), CUT * CELL),
     ...(scene.masked.length
-      ? [{ keys: { classname: "func_illusionary", rendermode: 4, renderamt: 255, skin: -1 }, solids: scene.masked }]
+      ? [
+          {
+            keys: { classname: "func_illusionary", rendermode: 4, renderamt: 255, skin: -1, zhlt_noclip: 1 },
+            solids: scene.masked,
+          },
+        ]
       : []),
     {
       keys: {
@@ -55,4 +95,5 @@ export function buildMap(name: string, drawing: Drawing = readDrawing(name), roo
     ...(look.extra ?? []),
     ...spare.entities,
   ];
+  return { entities, signs: scene.signs };
 }
