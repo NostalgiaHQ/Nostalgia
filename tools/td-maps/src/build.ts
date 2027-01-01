@@ -5,6 +5,7 @@ import { aztec } from "./looks/aztec.ts";
 import { castle } from "./looks/castle.ts";
 import { dust } from "./looks/dust.ts";
 import type { Look } from "./looks/look.ts";
+import { siauliai } from "./looks/siauliai.ts";
 import { suburb } from "./looks/suburb.ts";
 import { xen } from "./looks/xen.ts";
 import type { Entity, Solid } from "./mapFile.ts";
@@ -22,6 +23,7 @@ export const LOOKS: Readonly<Record<string, Look>> = {
   td_castle: castle,
   td_suburb: suburb,
   td_xen: xen,
+  td_siauliai: siauliai,
 };
 /** The textures the compiler itself needs: sky, clip, ladders. */
 export const TOOL_WAD = "sdhlt.wad";
@@ -94,7 +96,14 @@ export function makeMap(
     ...(scene.masked.length
       ? [
           {
-            keys: { classname: "func_illusionary", rendermode: 4, renderamt: 255, skin: -1, zhlt_noclip: 1 },
+            keys: {
+              classname: "func_illusionary",
+              rendermode: 4,
+              renderamt: 255,
+              skin: -1,
+              zhlt_noclip: 1,
+              ...(scene.leafLight ? { _minlight: scene.leafLight } : {}),
+            },
             solids: scene.masked,
           },
         ]

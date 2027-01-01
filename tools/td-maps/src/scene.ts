@@ -62,6 +62,8 @@ export class Scene {
   readonly drawing: Drawing;
   /** Nothing hides anything from anyone, so cuts through the open space would only cost, and so would many small pieces. */
   airy = false;
+  /** The least light on see-through pieces (0 to 1), so that a tree's sheets that face away from the sun don't go black. */
+  leafLight = 0;
   /** Heights to cut the open space at, so that a low street doesn't draw what only shows over the roofs. */
   readonly cuts: number[] = [];
   /** Roofs are only for pictures from above: no player gets to see one. */

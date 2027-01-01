@@ -1,6 +1,7 @@
 // Our own textures for what the game has none of: the creatures' portal, the crystal the players defend, and glowing
 // signs. Drawn here pixel by pixel, packed in a WAD for the compiler, and carried inside the map.
 import { PUDDLE_SHAPES } from "@nostalgia/protocol/towerDefence";
+import { streetPictures } from "./photoTextures.ts";
 import { toonPictures } from "./toonTextures.ts";
 
 export type Picture = {
@@ -314,6 +315,7 @@ export const ownPictures = (): Picture[] => [
   ...METALS,
   ...Array.from({ length: GATE.frames }, (_, i) => portal(i, GATE)),
   ...toonPictures(),
+  ...streetPictures(),
   ...(Object.keys(WATERS) as PuddleWater[]).flatMap((water) => PUDDLE_SHAPES.map((shape) => puddle(water, shape))),
   // The compiler only looks at its name. Ours, so that the game's doesn't end up in the map.
   plain("SKY", [120, 170, 220], [120, 170, 220]),

@@ -485,9 +485,22 @@ test("maps whose rules have only the game's own turrets carry no others", () => 
     ).toBe(false);
 });
 
-test.each(open)("%s, all of it in sight at once, has few things for the server to send", (map) => {
+test.each([...open, "td_siauliai"])("%s, all of it in sight at once, has few things for the server to send", (map) => {
   const sent = makeMap(map).entities.filter(({ keys }) =>
     /^(func_(ill|rot|conv)|cycler|env_sprite)/.test(String(keys.classname)),
   );
   expect(sent.length).toBeLessThan(70);
+});
+
+test("nothing of the boulevard but the lamps' arms hangs over ground that turrets stand on", () => {
+  const { plan } = readDrawing("td_siauliai");
+  const [west, north] = corner(plan);
+  const { things } = makeMap("td_siauliai");
+  for (const { name, rooms } of things.filter((thing) => thing.name !== "a lamp"))
+    for (const { low, high } of rooms) {
+      const cells = [low[0], high[0]].flatMap((x) =>
+        [low[1], high[1]].map((y) => [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)] as const),
+      );
+      for (const cell of cells) expect(isBuildable(plan, cell), `${name} at ${cell.join()}`).toBe(false);
+    }
 });

@@ -30,6 +30,7 @@ export const VBO_MAPS: readonly string[] = [
   "td_aztec",
   "td_castle",
   "td_dust",
+  "td_siauliai",
   "td_suburb",
   "td_xen",
 ];
