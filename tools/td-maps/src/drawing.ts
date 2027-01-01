@@ -29,6 +29,50 @@ export type Stretch = {
   cells: Cell[];
 };
 
+/** A closed yard: its squares, its sides towards the way with the longest first, and how deep it is behind that one. */
+export type Yard = { cells: Cell[]; sides: Stretch[]; deep: number };
+
+/** Every yard once, however many of its sides players see. */
+export function yardsOf(drawing: Drawing): Yard[] {
+  const key = ([col, row]: Cell) => `${col} ${row}`;
+  const yards: Yard[] = [];
+  const known = new Map<string, Yard>();
+  for (let row = 0; row < drawing.plan.rows; row++)
+    for (let col = 0; col < drawing.plan.cols; col++) {
+      if (drawnAt(drawing, [col, row]) !== "," || known.has(key([col, row]))) continue;
+      const yard: Yard = { cells: [], sides: [], deep: 0 };
+      const next: Cell[] = [[col, row]];
+      for (let cell = next.pop(); cell; cell = next.pop()) {
+        if (drawnAt(drawing, cell) !== "," || known.has(key(cell))) continue;
+        known.set(key(cell), yard);
+        yard.cells.push(cell);
+        const [c, r] = cell;
+        next.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+      }
+      yards.push(yard);
+    }
+  for (const side of stretches(drawing, /,/, /[.P-]/)) known.get(key(side.cells[0]!))?.sides.push(side);
+  for (const yard of yards) {
+    yard.sides.sort((a, b) => b.length - a.length);
+    const [front] = yard.sides;
+    if (front) yard.deep = yard.cells.length / front.cells.length;
+  }
+  return yards;
+}
+
+/** Where a yard reaches the plan's edge: the sides of the houses that have to close it there, facing in. */
+export function yardBacks(drawing: Drawing, mark: string): Stretch[] {
+  const { cols, rows, name } = drawing.plan;
+  // The same drawing with a row of houses around it, whose sides towards the yards are the ones missing.
+  const around = mark.repeat(cols + 2);
+  const lines = [around, ...drawing.lines.map((line) => `${mark}${line.padEnd(cols, mark)}${mark}`), around];
+  const wider = { plan: { ...drawing.plan, name, cols: cols + 2, rows: rows + 2 }, lines };
+  const outside = ([col, row]: Cell) => col === 0 || row === 0 || col === cols + 1 || row === rows + 1;
+  return stretches(wider, /[1-9]/, /,/)
+    .filter(({ cells }) => cells.every(outside))
+    .map((side) => ({ ...side, cells: side.cells.map(([col, row]): Cell => [col - 1, row - 1]) }));
+}
+
 /** Every side of a `solid` square that faces an `open` one, joined while the mark stays the same. */
 export function stretches(drawing: Drawing, solid: RegExp, open: RegExp): Stretch[] {
   const { cols, rows } = drawing.plan;

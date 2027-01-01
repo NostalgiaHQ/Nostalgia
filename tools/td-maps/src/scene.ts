@@ -5,6 +5,8 @@ import { LINTEL, SILL } from "./arena.ts";
 import { type Drawing, drawnAt, tallOf } from "./drawing.ts";
 import type { Entity, Point, Solid } from "./mapFile.ts";
 import { CRYSTAL, GLOW, PORTAL } from "./ownTextures.ts";
+import { type Path, pathway } from "./pathway.ts";
+import { inTheWay, type Room, roomOf, type Thing } from "./room.ts";
 import { arch, box, column, type Frame, frame, moved, type Paint, type Paints, place } from "./solids.ts";
 
 /** How far beyond the plan the world goes on, and how high and deep. */
@@ -18,12 +20,17 @@ const GATE = { width: 256, spring: 72, top: 232, thick: 28 } as const;
 const shifted = (sides: Solid, by: Point): Solid =>
   sides.map((side) => {
     const along = (axis: Point) => axis[0] * by[0] + axis[1] * by[1] + axis[2] * by[2];
+    const moved = (point: Point) => point.map((value, i) => value + by[i]!) as unknown as Point;
     return {
       ...side,
-      points: side.points.map((point) => point.map((value, i) => value + by[i]!)) as unknown as typeof side.points,
+      points: side.points.map(moved) as unknown as typeof side.points,
+      corners: side.corners.map(moved),
       shift: [side.shift[0] - along(side.u) / side.scale[0], side.shift[1] - along(side.v) / side.scale[1]],
     };
   });
+
+/** How much of a wall's top its trim takes. */
+export const CORNICE = 24;
 
 export type Sign = { at: Point; yaw: number; width: number; height: number };
 
@@ -37,6 +44,8 @@ export class Scene {
   readonly entities: Entity[] = [];
   /** Places the walls' dressing keeps clear of, and how far: the arches. */
   readonly keep: (readonly [x: number, y: number, far: number])[] = [];
+  /** What stands or hangs somewhere, and the room it takes. */
+  readonly things: Thing[] = [];
   /** Places for Nostalgia's signs, as the server's sign plugin has them (apps/server/native/adverts/spots.ini). */
   readonly signs: Sign[] = [];
   readonly drawing: Drawing;
@@ -46,6 +55,35 @@ export class Scene {
   constructor(drawing: Drawing, roofs = false) {
     this.drawing = drawing;
     this.roofs = roofs;
+  }
+
+  /** What is where these rooms are: another thing, or a wall. */
+  private blocker(rooms: readonly Room[]): string | undefined {
+    const walls = this.world
+      .filter((solid) => !/^CLIP$/i.test(solid[0]!.texture))
+      .map(roomOf)
+      .filter((room) => room.high[2] > 0);
+    return inTheWay(rooms, this.things) ?? inTheWay(rooms, [{ name: "a wall", rooms: walls }]);
+  }
+  /** Puts a thing there if nothing else is, and tells whether it did. */
+  put(name: string, solids: readonly Solid[]): boolean {
+    const rooms = solids.map(roomOf);
+    if (this.blocker(rooms)) return false;
+    this.things.push({ name, rooms });
+    this.detail.push(...solids);
+    return true;
+  }
+  /** The same for what the map can't do without: throws when it doesn't fit. */
+  must(name: string, solids: readonly Solid[]): void {
+    this.reserve(name, solids.map(roomOf));
+    this.detail.push(...solids);
+  }
+  /** Room for a thing that is no decoration piece of its own, such as a tree. */
+  reserve(name: string, rooms: readonly Room[]): void {
+    const blocker = this.blocker(rooms);
+    if (blocker)
+      throw new Error(`no room for ${name} at ${rooms[0]?.low.map(Math.round).join(" ")}: ${blocker} is there`);
+    this.things.push({ name, rooms });
   }
 
   /**
@@ -110,9 +148,23 @@ export class Scene {
   }
 }
 
+/** What is drawn behind a place on a wall: a building's number, a yard, an opening. */
+export function markBehind(scene: Scene, f: Frame, a: number): string {
+  const [x, y] = place(f, [a, -CELL / 2, 0]);
+  const [west, north] = corner(scene.drawing.plan);
+  return drawnAt(scene.drawing, [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)]);
+}
+
+/** Every mark behind a wall from `from` to `to` along it. */
+export function marksBehind(scene: Scene, f: Frame, from: number, to: number): string[] {
+  const steps = Math.max(1, Math.ceil((to - from) / (CELL / 2)));
+  return Array.from({ length: steps + 1 }, (_, i) => markBehind(scene, f, from + ((to - from) * i) / steps));
+}
+
 /**
  * A framed board on a wall, for the plugin to hang its picture on: `a` along the wall, `z` its middle. Keep it above
- * everyone's reach, and call it before the wall is dressed, so that no window lands on it.
+ * everyone's reach, and call it before the wall is dressed, so that it has the room. Throws where there isn't a wall
+ * behind all of it: over an opening it would close the way through to the eye.
  */
 export function signBoard(
   scene: Scene,
@@ -124,16 +176,18 @@ export function signBoard(
   wood: Paint,
 ): void {
   const [w, h, rim] = [width / 2, height / 2, 7];
-  scene.detail.push(
+  for (const mark of marksBehind(scene, f, a - w - rim, a + w + rim))
+    if (!/[1-9]/.test(mark) || tallOf(mark) < z + h + rim + CORNICE)
+      throw new Error(`a sign of ${width} by ${height} at ${a} along its wall has "${mark}" behind it`);
+  scene.must("a sign", [
     box(f, [a - w, a + w], [0, 3], [z - h, z + h], "BLACK"),
     box(f, [a - w - rim, a + w + rim], [0, 8], [z + h, z + h + rim], wood),
     box(f, [a - w - rim, a + w + rim], [0, 8], [z - h - rim, z - h], wood),
     box(f, [a - w - rim, a - w], [0, 8], [z - h, z + h], wood),
     box(f, [a + w, a + w + rim], [0, 8], [z - h, z + h], wood),
-  );
+  ]);
   const at = place(f, [a, 3, z]);
   scene.signs.push({ at, yaw, width, height });
-  scene.keep.push([at[0], at[1], w + 40]);
 }
 
 /** The middle of a square's edge or of any place on the plan, counted in squares from its north-west corner. */
@@ -154,23 +208,22 @@ export function cover(scene: Scene, test: (cell: Cell) => boolean, low: number, 
 }
 
 export type Ground = {
-  /** The middle of the way, its edges along the walls, yards, and the land around the map. */
+  /** The way where no path is laid on it, yards, and the land around the map. */
   way: Paint;
-  edge: Paint;
+  path?: Path;
   yard: Paint;
   land: Paint;
   water?: { paint: Paint; down: number };
 };
 
-export function ground(scene: Scene, { way, edge, yard, land, water }: Ground): void {
+export function ground(scene: Scene, { way, path, yard, land, water }: Ground): void {
   const { plan } = scene.drawing;
   const mark = (cell: Cell) => drawnAt(scene.drawing, cell);
-  const beside = ([col, row]: Cell) =>
-    [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => !isFloor(plan, [col + dx, row + dy])));
+  const laid = path && pathway(scene.drawing, path, way);
   const floor = (cell: Cell) => isFloor(plan, cell);
   scene.world.push(
-    ...cover(scene, (cell) => floor(cell) && !beside(cell), -16, 0, way),
-    ...cover(scene, (cell) => floor(cell) && beside(cell), -16, 0, edge),
+    ...(laid?.solids ?? []),
+    ...cover(scene, (cell) => floor(cell) && !laid?.covers(cell), -16, 0, way),
     ...cover(scene, (cell) => mark(cell) === ",", -16, 0, yard),
     ...cover(scene, (cell) => !floor(cell) && !",~".includes(mark(cell)), -16, 0, land),
   );
@@ -226,6 +279,7 @@ export function roofline(scene: Scene): void {
   ];
   const corners = ([col, row]: Cell) => (col < RIM || col >= cols - RIM) && (row < RIM || row >= rows - RIM);
   const closes = (cell: Cell) => !corners(cell) && behind(inward(cell)) && (inner(cell) || behind(cell));
+  const before = scene.world.length;
   for (let tall = 1; tall <= 9; tall++)
     scene.world.push(
       ...cover(
@@ -249,6 +303,9 @@ export function roofline(scene: Scene): void {
     if (closes([col, 0])) outside([low, y, 0], [high, y + SKIRT, SKY]);
     if (closes([col, rows - 1])) outside([low, -y - SKIRT, 0], [high, -y, SKY]);
   }
+  // A tree that reaches into the sky's walls would be cut off there.
+  const cut = inTheWay(scene.world.slice(before).map(roomOf), scene.things);
+  if (cut) throw new Error(`the sky between the streets cuts ${cut}`);
 }
 
 /** How far apart the cuts across the map are, in squares. */

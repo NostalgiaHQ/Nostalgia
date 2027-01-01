@@ -37,7 +37,7 @@ export function windowLadders(plan: Plan): Entity[] {
       return [
         {
           keys: { classname: "func_illusionary", skin: -1, rendermode: 4, renderamt: 255, zhlt_noclip: 1 },
-          boxes: [{ ...box, skin: LADDER }],
+          boxes: [{ ...box, skin: LADDER, along: -box.from[0] }],
         },
         { keys: LADDER_KEYS, boxes: [{ ...box, skin: "AAATRIGGER" }] },
       ];
@@ -69,6 +69,7 @@ function ladder([dx, dy]: readonly [number, number], at: Point): Box[] {
       from: [at[0] + from(dx, across), at[1] + from(dy, across), at[2] + low],
       to: [at[0] + to(dx, across), at[1] + to(dy, across), at[2] + high],
       skin: LADDER,
+      along: across - at[dx ? 1 : 0],
     };
   };
   return [box([half, half + 4], RUNGS, 0, BASES.td_rampart), box([-FAR - 8, -FAR], 4, 0, 8)];

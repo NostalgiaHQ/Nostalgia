@@ -18,12 +18,15 @@ import {
 } from "@nostalgia/protocol/towerDefence";
 import { BASES, LADDERS } from "./arena.ts";
 import { LOOKS, makeMap } from "./build.ts";
-import { readDrawing } from "./drawing.ts";
+import { readDrawing, stretches, yardBacks, yardsOf } from "./drawing.ts";
 import { type Solid, writeMap } from "./mapFile.ts";
 import { pawnRules, RULES_FILE } from "./pawnRules.ts";
-import { roofline, Scene } from "./scene.ts";
+import { palmTree } from "./kit.ts";
+import { pathway } from "./pathway.ts";
+import { inTheWay, roomOf } from "./room.ts";
+import { roofline, Scene, signBoard } from "./scene.ts";
 import { simulate, SKILLS } from "./simulate.ts";
-import { box, frame } from "./solids.ts";
+import { box, frame, onWall } from "./solids.ts";
 import { eyesOf, withoutUnseen } from "./unseen.ts";
 
 const maps = Object.keys(LOOKS);
@@ -172,4 +175,119 @@ test("the sky comes down between two streets, and never over the floor", () => {
           expect(isFloor(drawing.plan, [Math.floor((x - left) / CELL), Math.floor((top - y) / CELL)])).toBe(false);
     }
   }
+});
+
+test.each(maps)("nothing on %s reaches into anything else, or into a wall", (map) => {
+  const { things, entities } = makeMap(map);
+  expect(things.length).toBeGreaterThan(50);
+  things.forEach((thing, i) => expect(inTheWay(thing.rooms, things.slice(i + 1)), thing.name).toBeUndefined());
+  const walls = entities[0]!
+    .solids!.filter((solid) => solid.every(({ texture }) => !/^(CLIP|HINT|SKIP)$/.test(texture)))
+    .map(roomOf)
+    .filter(({ high }) => high[2] > 0);
+  for (const { name, rooms } of things)
+    expect(inTheWay(rooms, [{ name: "a wall", rooms: walls }]), name).toBeUndefined();
+});
+
+test("a thing that doesn't fit is left out, and one the map needs stops the build", () => {
+  const scene = new Scene(readDrawing("td_dust"));
+  const post = (at: number) => [box(frame([at, 0, 0], 0), [-8, 8], [-8, 8], [0, 64], "STONE")];
+  expect(scene.put("a post", post(0))).toBe(true);
+  expect(scene.put("another", post(10))).toBe(false);
+  expect(scene.put("a neighbour", post(16))).toBe(true);
+  expect(scene.detail).toHaveLength(2);
+  expect(() => scene.must("a stall", post(4))).toThrow("no room for a stall");
+});
+
+test("a palm's trunk is one: each ring starts where the one below ends", () => {
+  for (const tall of ["low", "high"] as const) {
+    const scene = new Scene(readDrawing("td_dust"));
+    palmTree(scene, [0, 0, 0], tall, 0);
+    const trunk = scene.entities[0]!.solids!.filter((solid) =>
+      solid.some(({ texture }) => texture === "WoodCrateLidSm"),
+    );
+    expect(trunk.length).toBeGreaterThan(2);
+    const ring = (solid: Solid, high: boolean) => {
+      const room = roomOf(solid);
+      const level = (high ? room.high : room.low)[2];
+      const points = solid.flatMap(({ corners }) => corners).filter(([, , z]) => Math.abs(z - level) < 0.01);
+      return [...new Set(points.map((point) => point.map((value) => value.toFixed(2)).join(" ")))].toSorted();
+    };
+    for (let i = 1; i < trunk.length; i++) expect(ring(trunk[i]!, false)).toEqual(ring(trunk[i - 1]!, true));
+  }
+});
+
+test.each(maps)("every yard of %s has a wall on each side that isn't the way", (map) => {
+  const drawing = readDrawing(map);
+  const around = yardsOf(drawing).flatMap(({ sides }) => sides);
+  const walls = [...stretches(drawing, /[1-9w]/, /,/), ...yardBacks(drawing, "4")];
+  const sides = (list: readonly { cells: unknown[] }[]) => list.reduce((sum, { cells }) => sum + cells.length, 0);
+  const yard = ([col, row]: readonly [number, number]) => drawing.lines[row]?.[col] === ",";
+  let edges = 0;
+  drawing.lines.forEach((line, row) =>
+    [...line].forEach((mark, col) => {
+      if (mark !== ",") return;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const)
+        if (!yard([col + dx, row + dy])) edges++;
+    }),
+  );
+  expect(sides(around) + sides(walls)).toBe(edges);
+});
+
+test("a yard seen from two streets is one yard, furnished from its longest side", () => {
+  const yards = yardsOf(readDrawing("td_dust"));
+  const corner = yards.find(({ sides }) => sides.length === 2);
+  expect(corner?.sides[0]!.cells.length).toBeGreaterThan(corner!.sides[1]!.cells.length);
+  expect(new Set(yards.flatMap(({ cells }) => cells.map(String))).size).toBe(
+    yards.reduce((sum, { cells }) => sum + cells.length, 0),
+  );
+});
+
+test("a sign needs a wall behind all of it, not a way through", () => {
+  const scene = new Scene(readDrawing("td_dust"));
+  const [west, north] = corner(scene.drawing.plan);
+  const wall = onWall([west, north - 15 * CELL, 0], 270);
+  // The opening players climb through is in columns 16 to 18, a house five tall in 12 to 15.
+  expect(() => signBoard(scene, wall, 270, 17.5 * CELL, 154, [192, 96], "WOOD")).toThrow('"w" behind it');
+  expect(() => signBoard(scene, wall, 270, 14 * CELL, 340, [192, 96], "WOOD")).toThrow("behind it");
+  signBoard(scene, wall, 270, 14 * CELL, 210, [192, 96], "WOOD");
+  expect(scene.signs).toHaveLength(1);
+});
+
+test("a path covers its streets once, curves and all", () => {
+  const lines = Array.from({ length: 12 }, () => ".".repeat(12));
+  const drawing = { plan: { name: "bend", cols: 12, rows: 12, lines }, lines };
+  const road = { t: "ROAD", size: 256, scale: 1 };
+  const route = [
+    [0, 4],
+    [8, 4],
+    [8, 12],
+  ] as const;
+  const { solids, covers } = pathway(drawing, { route, street: 8, road }, "SAND");
+  const area = (solid: Solid) => {
+    const top = [
+      ...new Map(
+        solid
+          .flatMap(({ corners }) => corners)
+          .filter(([, , z]) => z === 0)
+          .map(([x, y]) => [`${x.toFixed(3)} ${y.toFixed(3)}`, [x, y] as const]),
+      ).values(),
+    ];
+    const [mx, my] = [0, 1].map((k) => top.reduce((sum, point) => sum + point[k]!, 0) / top.length) as [number, number];
+    top.sort((a, b) => Math.atan2(a[1] - my, a[0] - mx) - Math.atan2(b[1] - my, b[0] - mx));
+    return (
+      Math.abs(
+        top.reduce((sum, [x, y], i) => sum + x * top[(i + 1) % top.length]![1] - y * top[(i + 1) % top.length]![0], 0),
+      ) / 2
+    );
+  };
+  const taken = drawing.lines.flatMap((line, row) => [...line].map((_, col) => covers([col, row]))).filter(Boolean);
+  expect(taken).toHaveLength(12 * 8 + 8 * 4);
+  expect(solids.reduce((sum, solid) => sum + area(solid), 0)).toBeCloseTo(taken.length * CELL * CELL, -1);
+  expect(() => pathway(drawing, { route: [route[0], [8, 6]], street: 8, road }, "SAND")).toThrow("straight");
 });

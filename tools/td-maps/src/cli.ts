@@ -83,10 +83,11 @@ try {
   copyFileSync(join(work, `${name}.map`), join(out, `${name}.map`));
   // The lines for apps/server/native/adverts/spots.ini, each as bright as the map lights its wall.
   const level = readLevel(readFileSync(join(work, `${name}.bsp`)));
-  for (const { at, yaw, width, height } of map.signs) {
+  const signs = map.signs.map(({ at, yaw, width, height }) => {
     const light = wallLight(level, { centre: at, yaw, width, height });
-    console.log(`sign: ${at.map(Math.round).join(" ")} 0 ${yaw} 0 ${width} ${height} ${light ?? 255}`);
-  }
+    return `${at.map(Math.round).join(" ")} 0 ${yaw} 0 ${width} ${height} ${light ?? 255}`;
+  });
+  writeFileSync(join(out, `${name}.signs.ini`), [`[${name}]`, ...signs, ""].join("\n"));
   const all = views(readFileSync(join(work, `${name}.bsp`)), places(readDrawing(name).plan));
   console.log(heaviest(all));
   if ((all[0]?.faces ?? 0) > BUDGET) throw new Error(`over the budget of ${BUDGET} faces in one view`);

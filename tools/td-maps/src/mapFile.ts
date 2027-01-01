@@ -4,10 +4,13 @@
 export type Point = readonly [x: number, y: number, z: number];
 /** A box's textures: one for every side, or its top, bottom and sides. */
 export type Skin = string | { top: string; bottom: string; side: string };
-export type Box = { from: Point; to: Point; skin: Skin };
+/** `along` moves the texture on the sides, for one that has to start where the box does. */
+export type Box = { from: Point; to: Point; skin: Skin; along?: number };
 /** One side of a solid: three of its points, clockwise from outside, and how its texture lies on it. */
 export type Side = {
   points: readonly [Point, Point, Point];
+  /** All of its corners, in no order: for whoever measures the solid. */
+  corners: readonly Point[];
   texture: string;
   /** The texture's directions, how many units one of its pixels takes along each, and how far it is moved. */
   u: Point;
@@ -32,11 +35,11 @@ const SIDES = [
   { face: "top", at: (a: Point, b: Point) => [b, [b[0], a[1], b[2]], [a[0], a[1], b[2]]], u: "1 0 0", v: "0 -1 0" },
 ] as const;
 
-function brush({ from, to, skin }: Box): string {
+function brush({ from, to, skin, along = 0 }: Box): string {
   if (!from.every((low, axis) => low < (to[axis] ?? low))) throw new Error(`a box with no inside: ${from} to ${to}`);
   const sides = SIDES.map(({ face, at, u, v }) => {
     const corners = (at(from, to) as Point[]).map((point) => `( ${point.join(" ")} )`).join(" ");
-    return `${corners} ${typeof skin === "string" ? skin : skin[face]} [ ${u} 0 ] [ ${v} 0 ] 0 1 1`;
+    return `${corners} ${typeof skin === "string" ? skin : skin[face]} [ ${u} ${face === "side" ? along : 0} ] [ ${v} 0 ] 0 1 1`;
   });
   return `{\n${sides.join("\n")}\n}`;
 }

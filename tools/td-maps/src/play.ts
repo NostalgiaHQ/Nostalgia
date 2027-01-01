@@ -4,7 +4,7 @@
 // Needs the development engine, AMX Mod X's build and the game data of the main checkout, and in its
 // .cache/tower-defence the compiled map and plugin.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { cpSync, constants, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, constants, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { plan } from "../../../apps/server/src/games/cs16/launch.ts";
 import { defaults } from "../../../apps/server/src/main/config.ts";
@@ -78,6 +78,9 @@ function prepare(server: string, game: string) {
     .split("\n")
     .filter((line) => !line.startsWith("nostalgia_warmup"));
   writeFileSync(plugins, [...kept, `${PLUGIN} debug`, ""].join("\n"));
+  // The map's boards aren't among the server's own yet: without their places they would stay black.
+  const signs = join(built, `${MAP}.signs.ini`);
+  if (existsSync(signs)) appendFileSync(join(amxx, "configs/nostalgia_advert.ini"), readFileSync(signs));
   const list = join(amxx, "configs/modules.ini");
   const listed = readFileSync(list, "utf8");
   const has = new Set(listed.split(/\s+/));

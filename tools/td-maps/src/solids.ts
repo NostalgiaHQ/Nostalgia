@@ -62,7 +62,7 @@ function hidden(normal: Point, corners: readonly Point[], { at, out, flush }: Fr
 }
 
 /** A side's texture: upright on walls, down the slope on roofs, along the piece on floors. */
-function painted(paint: Paint, normal: Point, corners: readonly Point[], f: Frame): Omit<Side, "points"> {
+function painted(paint: Paint, normal: Point, corners: readonly Point[], f: Frame): Omit<Side, "points" | "corners"> {
   const flat = Math.abs(normal[2]) > 0.999;
   const u: Point = flat ? [f.along[0], f.along[1], 0] : unit(cross(times(normal, -1), [0, 0, 1]));
   const v: Point = flat
@@ -107,6 +107,7 @@ export function solid(f: Frame, corners: readonly Point[], paints: Paints): Soli
         // Clockwise from outside, where `facing` is what anticlockwise gives.
         sides.push({
           points: outward ? [a, b, c] : [a, c, b],
+          corners: on,
           ...painted(hidden(normal, on, f) ? "NULL" : pick(paints, normal, f), normal, on, f),
         });
       }
@@ -143,6 +144,19 @@ const ring = (sides: number, radius: number, z: number, turn = 0): Point[] =>
 /** A round post: `low` its radius at the foot, `high` at the top, where 0 makes it a cone. */
 export const column = (f: Frame, sides: number, low: number, high: number, [z0, z1]: Range, paints: Paints): Solid =>
   solid(f, [...ring(sides, low, z0, 0.5), ...(high ? ring(sides, high, z1, 0.5) : [[0, 0, z1] as Point])], paints);
+
+/** A post that leans: round at both ends, each with its own middle. Posts that share an end meet without a step. */
+export const leaning = (
+  f: Frame,
+  sides: number,
+  [foot, low]: readonly [middle: Point, radius: number],
+  [head, high]: readonly [middle: Point, radius: number],
+  paints: Paints,
+): Solid => {
+  const around = ([a, o, z]: Point, radius: number) =>
+    ring(sides, radius, z, 0.5).map(([x, y, up]): Point => [a + x, o + y, up]);
+  return solid(f, [...around(foot, low), ...around(head, high)], paints);
+};
 
 /** A dome, in bands. */
 export function dome(f: Frame, radius: number, height: number, paints: Paints, sides = 10, bands = 3): Solid[] {

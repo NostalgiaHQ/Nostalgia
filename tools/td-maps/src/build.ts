@@ -5,6 +5,7 @@ import { dust } from "./looks/dust.ts";
 import type { Look } from "./looks/look.ts";
 import type { Entity, Solid } from "./mapFile.ts";
 import { OWN_WAD } from "./ownTextures.ts";
+import type { Thing } from "./room.ts";
 import { CUT, hints, Scene, type Sign, SKIRT } from "./scene.ts";
 import { random } from "./solids.ts";
 import { eyesOf, withoutUnseen } from "./unseen.ts";
@@ -46,7 +47,7 @@ export function makeMap(
   name: string,
   drawing: Drawing = readDrawing(name),
   roofs = false,
-): { entities: Entity[]; signs: readonly Sign[] } {
+): { entities: Entity[]; signs: readonly Sign[]; things: readonly Thing[] } {
   const look = LOOKS[name];
   if (!look) throw new Error(`no look for ${name}: ${Object.keys(LOOKS).join(", ")}`);
   const { plan } = drawing;
@@ -95,5 +96,5 @@ export function makeMap(
     ...(look.extra ?? []),
     ...spare.entities,
   ];
-  return { entities, signs: scene.signs };
+  return { entities, signs: scene.signs, things: scene.things };
 }
