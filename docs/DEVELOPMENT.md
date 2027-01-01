@@ -333,6 +333,25 @@ pictures it writes on their own, apart from code. Browsers keep the files, so pi
 in the manifest. The play page's build copies the same files into its `maps/`
 folder, so Nostalgia Server's Docker image serves them too.
 
+### The other games' maps, for frag16.com
+
+frag16.com's list shows each server's map. Counter-Strike's come from the pictures above, Enemy Territory's are our own
+engravings (its licence doesn't let its pictures be shown), and the same tool draws the rest into
+`apps/game-sites/src/assets/maps/<game>`, 640 × 400, brightened so that they still tell apart as thumbnails
+(`src/cards`). It reads Quake III Arena's and OpenArena's maps out of their `.pk3` packs (`src/quake3/picture.ts`).
+
+```sh
+npm run map-cards -- hldm "/path/to/Half-Life" --map crossfire   # valve/maps; repeat --map, as the folder has the story's maps too
+npm run map-cards -- dod "/path/to/Half-Life"                    # every map in dod/maps
+npm run map-cards -- quake3 "/path/to/demoq3"                    # the folder with the .pk3 files in it
+npm run map-cards -- openarena "/path/to/baseoa"
+```
+
+Then add the maps' names to `DRAWN` in `apps/game-sites/src/lib/frag16/maps.ts`. Quake III Arena has only the demo's four
+so far: its other maps need a copy of the full game. A map without a picture shows a folded map in the table, and its
+mode's picture on its card. OpenArena's pictures show maps that are under the GPL, version 2 or later (oa_thor: version
+2), by the authors its packs name.
+
 ### Radar pictures
 
 The HUD's radar shows each map seen straight down with north up (`design/hud-radar-map.html`), from the same tool:

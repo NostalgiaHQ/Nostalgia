@@ -1,5 +1,5 @@
 // A Quake III Arena map (IBSP version 46), or one of Enemy Territory's (47, laid out the same), as the tools for the
-// advertisement signs need it: its flat faces, its curved surfaces and models as triangles, its brushes and its
+// advertisement signs and its picture need it: its flat faces, its curved surfaces and models as triangles, its brushes and its
 // lightmaps, which Enemy Territory keeps in pictures beside the map.
 import type { Vec3 } from "../vector";
 
@@ -32,7 +32,17 @@ const KIND = { planar: 1, patch: 2, mesh: 3 } as const;
 /** Pixels along each side of a lightmap. */
 export const LIGHTMAP = 128;
 
-export type Vertex = { at: Vec3; /** Where its light is in the lightmap, 0 to 1. */ light: readonly [number, number] };
+export type Vertex = {
+  at: Vec3;
+  /** Where its light is in the lightmap, 0 to 1. */
+  light: readonly [number, number];
+  /** Where it is on its picture, 1 being the whole picture. */
+  picture: readonly [number, number];
+  /** Facing whoever can see it. */
+  normal: Vec3;
+  /** Its own light, 0 to 255, for a surface without a lightmap. */
+  color: Vec3;
+};
 export type Triangle = readonly [Vertex, Vertex, Vertex];
 
 export type Surface = {
@@ -81,9 +91,17 @@ const STEPS = 6;
 const mix = (a: Vertex, b: Vertex, c: Vertex, t: number): Vertex => {
   const [p, q, r] = [(1 - t) * (1 - t), 2 * t * (1 - t), t * t];
   const blend = (x: number, y: number, z: number) => x * p + y * q + z * r;
+  const three = (x: Vec3, y: Vec3, z: Vec3): Vec3 => [
+    blend(x[0], y[0], z[0]),
+    blend(x[1], y[1], z[1]),
+    blend(x[2], y[2], z[2]),
+  ];
   return {
-    at: [blend(a.at[0], b.at[0], c.at[0]), blend(a.at[1], b.at[1], c.at[1]), blend(a.at[2], b.at[2], c.at[2])],
+    at: three(a.at, b.at, c.at),
     light: [blend(a.light[0], b.light[0], c.light[0]), blend(a.light[1], b.light[1], c.light[1])],
+    picture: [blend(a.picture[0], b.picture[0], c.picture[0]), blend(a.picture[1], b.picture[1], c.picture[1])],
+    normal: three(a.normal, b.normal, c.normal),
+    color: three(a.color, b.color, c.color),
   };
 };
 
@@ -150,6 +168,9 @@ export function readQuake3Map(bsp: Uint8Array): Quake3Map {
   const vertices = list(LUMP.vertices, 44, (at): Vertex => ({
     at: vec(at),
     light: [float(at + 20), float(at + 24)],
+    picture: [float(at + 12), float(at + 16)],
+    normal: vec(at + 28),
+    color: [bsp[at + 40]!, bsp[at + 41]!, bsp[at + 42]!],
   }));
   const indexes = list(LUMP.indexes, 4, int);
   const models = list(LUMP.models, 40, (at) => ({

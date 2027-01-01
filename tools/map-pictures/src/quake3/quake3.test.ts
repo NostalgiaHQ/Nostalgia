@@ -5,6 +5,8 @@ import { CONTENTS, readQuake3Map, tessellate, type Vertex } from "./bsp";
 import { crosses, quake3Collision } from "./collision";
 import { quake3Scene } from "./level";
 import { quake3WallLight } from "./light";
+import { drawQuake3Map } from "./picture";
+import type { Shader } from "./shaders";
 
 type Block = { mins: Vec3; maxs: Vec3; shader?: number };
 type Quad = { points: [Vec3, Vec3, Vec3, Vec3]; normal: Vec3; shader?: number };
@@ -197,8 +199,57 @@ describe("a Quake III Arena map", () => {
   });
 });
 
+describe("a picture of a map", () => {
+  const FLOOR: Quad = {
+    points: [
+      [-512, -512, 0],
+      [512, -512, 0],
+      [512, 512, 0],
+      [-512, 512, 0],
+    ],
+    normal: [0, 0, 1],
+  };
+  /** A Targa picture of one pixel. */
+  const red = new Uint8Array([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 24, 0, 0, 0, 255]);
+  const files = { names: [], read: (name: string) => (name === "textures/gothic_wall/plain.tga" ? red : undefined) };
+  const draw = (quads: Quad[], shaders: [string, Shader][] = [], light = 40) =>
+    drawQuake3Map(readQuake3Map(mapFile([], quads, [], START, light)), files, new Map(shaders), 1.6);
+
+  it("is painted with the map's images, in its light", async () => {
+    const [dim, bright] = [await draw([FLOOR], [], 20), await draw([FLOOR], [], 60)];
+    const middle = ({ width, height, color }: typeof dim.frame) => {
+      const i = (Math.floor(height / 2) * width + Math.floor(width / 2)) * 3;
+      return Array.from(color.subarray(i, i + 3));
+    };
+    expect(dim.missing).toEqual([]);
+    expect(middle(dim.frame)[0]).toBeGreaterThan(0.3);
+    expect(middle(bright.frame)[0]).toBeGreaterThan(middle(dim.frame)[0]! + 0.2);
+    expect(middle(bright.frame).slice(1)).toEqual([0, 0]);
+  });
+
+  it("leaves out what is only light in the air, and what lies far under the players", async () => {
+    const at = (x: number, y: number): Vec3 => [x, y, -4000];
+    const deep: Quad = { ...FLOOR, points: [at(-4096, -4096), at(4096, -4096), at(4096, 4096), at(-4096, 4096)] };
+    const [alone, both] = [await draw([FLOOR]), await draw([FLOOR, deep])];
+    expect(both.frame.height).toBe(alone.frame.height);
+    const beam: Shader = { image: "textures/gothic_wall/plain", faint: true, holes: false };
+    await expect(draw([FLOOR], [["textures/gothic_wall/plain", beam]])).rejects.toThrow("nothing to draw");
+  });
+
+  it("names the images it can't find", async () => {
+    const lost: Shader = { image: "textures/lost.tga", faint: false, holes: false };
+    expect((await draw([FLOOR], [["textures/gothic_wall/plain", lost]])).missing).toEqual(["textures/lost.tga"]);
+  });
+});
+
 describe("curves and lines", () => {
-  const at = (x: number, y: number, z: number): Vertex => ({ at: [x, y, z], light: [0, 0] });
+  const at = (x: number, y: number, z: number): Vertex => ({
+    at: [x, y, z],
+    light: [0, 0],
+    picture: [0, 0],
+    normal: [0, 0, 1],
+    color: [0, 0, 0],
+  });
 
   it("cuts a curve into triangles that keep its corners and bend between them", () => {
     const points = [0, 1, 2].flatMap((y) => [at(0, y, 0), at(1, y, 2), at(2, y, 0)]);

@@ -18,7 +18,7 @@ const UNTEXTURED = 0.55;
 export const brighten = (light: number): number => Math.min(1.6, Math.pow(light, 0.6) * 1.35);
 
 /** Where the camera sees the level, with a margin: [left, top, right, bottom] in map units across the view. */
-export function viewBounds(faces: readonly Face[], camera: Camera, margin = 0.02): Window {
+export function viewBounds(faces: readonly Pick<Face, "points">[], camera: Camera, margin = 0.02): Window {
   let x0 = Infinity;
   let x1 = -Infinity;
   let y0 = Infinity;
