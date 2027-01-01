@@ -11,6 +11,7 @@ import { defaults } from "../../../apps/server/src/main/config.ts";
 
 const MAP = process.argv[2] ?? "td_dust";
 const PLUGIN = "nostalgia_td.amxx";
+const SIGNS = "nostalgia_advert.amxx";
 const MODULES = ["engine", "fakemeta", "hamsandwich", "cstrike", "fun"];
 const PORTS = { game: 27395, content: 4200, bridge: 4201, page: 3100 };
 
@@ -37,13 +38,14 @@ function clone(from: string, to: string, leaveOut: readonly string[] = []) {
   });
 }
 
-/** What the plugin adds to the game's files, so that the browser has it before it joins. */
-function precached(): string {
+/** What the plugin and the signs add to the game's files, so that the browser has it before it joins. */
+function precached(server: string): string {
   const source = readFileSync(join(tree, "apps/server/native/plugins/nostalgia_td.sma"), "utf8");
   const files = [...source.matchAll(/"((?:models|sprites)\/[^"]+\.(?:mdl|spr)|[a-z]+\/\w+\.wav)"/g)].map(
     ([, file = ""]) => (file.endsWith(".wav") ? `sound/${file}` : file),
   );
-  return [...new Set(files)].join(",");
+  const signs = readFileSync(join(server, "cstrike/addons/amxmodx/configs/nostalgia_advert.ini"), "utf8");
+  return [...new Set([...files, ...[...signs.matchAll(/^sprite (\S+)/gm)].map(([, file = ""]) => file)])].join(",");
 }
 
 function prepare(server: string, game: string) {
@@ -72,6 +74,8 @@ function prepare(server: string, game: string) {
   const amxx = join(server, "cstrike/addons/amxmodx");
   mkdirSync(join(amxx, "modules"), { recursive: true });
   cpSync(join(built, PLUGIN), join(amxx, "plugins", PLUGIN));
+  // This computer's build of the sign plugin can be older than the signs' places, which it then refuses.
+  if (existsSync(join(built, SIGNS))) cpSync(join(built, SIGNS), join(amxx, "plugins", SIGNS));
   // Classic's warmup would put back the round rules that the mode sets. As a mode of its own it won't have that plugin.
   const plugins = join(amxx, "configs/plugins.ini");
   const kept = readFileSync(plugins, "utf8")
@@ -164,7 +168,7 @@ try {
     GAME_DATA_DIR: game,
     DEV_CONTENT_PORT: String(PORTS.content),
     DEV_SERVER_DIR: join(server, "cstrike"),
-    DEV_PRECACHE: precached(),
+    DEV_PRECACHE: precached(server),
   });
   start("The bridge", tool("tsx"), ["src/index.ts"], join(tree, "tools/dev-bridge"), {
     ...process.env,
