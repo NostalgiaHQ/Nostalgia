@@ -21,7 +21,7 @@ export function HudPreview({ address }: { address: PreviewAddress }) {
   return (
     <Stage back={address.back}>
       <AdminMenu hud={hud} paused={false} ask={0} typing={typing} onOpen={nothing} onResume={nothing} />
-      <EtHud hud={hud} emotes={emoteModeOf("etobj")} corner />
+      <EtHud hud={hud} emotes={emoteModeOf("etobj")} corner fps={62} />
     </Stage>
   );
 }

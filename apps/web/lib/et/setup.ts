@@ -50,6 +50,8 @@ export const EtSetup = z.object({
   volume: onStep(VOLUME),
   /** Emoticons in our HUD's chat show as pictures (packages/theme/src/emotes). */
   emotes: z.boolean(),
+  /** The frames a second, beside the round map. */
+  fps: z.boolean(),
   /** What they last joined as, to start from the next time. */
   joined: Joined.nullable(),
 });
@@ -65,6 +67,7 @@ export const startSetup = (random: () => number = Math.random): EtSetup => ({
   inverted: false,
   volume: VOLUME.start,
   emotes: true,
+  fps: false,
   joined: null,
 });
 

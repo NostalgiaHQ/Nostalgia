@@ -1,5 +1,6 @@
 // Every key and what it does, for the page's list of them. The keys come from what is bound (keys.ts), so the list can't
 // name another. Pure, so it is unit tested.
+import { FPS_KEY } from "../shared/keys";
 import { keyFor, keysFor, PAGE_KEYS } from "./keys";
 
 export interface KeyRow {
@@ -91,6 +92,7 @@ export const KEY_LIST: readonly KeyGroup[] = [
       page("Only the side, the class, or the starting place", "side", "class", "start"),
       page("Answer yes, or no", "yes", "no"),
       game("Say that you are ready to begin, or not", "ready", "notready"),
+      { keys: [FPS_KEY], does: "Show the FPS counter, or hide it" },
       { keys: ["Backquote"], does: "The admins’ menu, for those with a role" },
       { keys: ["Escape"], does: "The menu" },
     ],

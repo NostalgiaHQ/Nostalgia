@@ -27,7 +27,7 @@ describe("the setup", () => {
   it("starts as one it takes", () => {
     const start = startSetup(() => 0.5);
     expect(EtSetup.parse(start)).toEqual(start);
-    expect(start).toMatchObject({ size: "1080", fieldOfView: 90, sensitivity: 5, joined: null });
+    expect(start).toMatchObject({ size: "1080", fieldOfView: 90, sensitivity: 5, fps: false, joined: null });
   });
 
   it("comes back as it was kept", () => {
@@ -37,6 +37,7 @@ describe("the setup", () => {
       name: "Mole",
       volume: 25,
       inverted: true,
+      fps: true,
       joined: { side: "axis", cls: "engineer", first: 23, second: 0 },
     };
     keepSetup(here, setup);

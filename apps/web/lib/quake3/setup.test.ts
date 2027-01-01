@@ -29,6 +29,7 @@ describe("the setup kept in the browser", () => {
       hud: true,
       weaponList: true,
       emotes: true,
+      fps: true,
     });
   });
 
@@ -50,11 +51,13 @@ describe("the setup kept in the browser", () => {
       hud: true,
       weaponList: true,
       emotes: true,
+      fps: true,
     });
-    expect(readSetup(kept({ hud: false, weaponList: false, emotes: false }))).toMatchObject({
+    expect(readSetup(kept({ hud: false, weaponList: false, emotes: false, fps: false }))).toMatchObject({
       hud: false,
       weaponList: false,
       emotes: false,
+      fps: false,
     });
   });
 
