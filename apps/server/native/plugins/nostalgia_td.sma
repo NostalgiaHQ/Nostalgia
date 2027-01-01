@@ -241,7 +241,7 @@ public key_value(entity, data)
 		parse(value, cols, charsmax(cols), rows, charsmax(rows))
 		g_Cols = str_to_num(cols)
 		g_Rows = str_to_num(rows)
-		if (g_Cols * g_Rows > MAX_SQUARES) g_Cols = 0
+		if (g_Cols > PLAN_COLS || g_Rows > PLAN_ROWS || g_Cols * g_Rows > MAX_SQUARES) g_Cols = 0
 		place_rows()
 	}
 	else if (equal(key, "td_row", 6)) keep_row(str_to_num(key[6]), value)
@@ -250,9 +250,9 @@ public key_value(entity, data)
 }
 
 // Rows can come before the size that says where each belongs.
-new g_RowText[64][65], g_RowCount
+new g_RowText[PLAN_ROWS][PLAN_COLS + 1], g_RowCount
 // Each square's level as a letter, only of a map that goes up and down (levels.ts).
-new g_LevelText[64][65], bool:g_Hilly
+new g_LevelText[PLAN_ROWS][PLAN_COLS + 1], bool:g_Hilly
 keep_row(row, const text[])
 {
 	if (row < 0 || row >= sizeof g_RowText) return

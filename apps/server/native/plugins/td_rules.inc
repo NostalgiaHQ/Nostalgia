@@ -173,6 +173,11 @@ stock const RULES_OF_MAP[] = { 1 }
 
 #define GROUND_STEP 16.0
 
+// The largest plan (plan.ts).
+#define PLAN_COLS 89
+#define PLAN_ROWS 64
+#define PLAN_SQUARES 2048
+
 #define PUDDLE_USUAL 4
 #define PUDDLE_MOST 8
 #define PUDDLE_APART 5

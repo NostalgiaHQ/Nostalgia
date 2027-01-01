@@ -21,6 +21,8 @@ import {
   markAt,
   MATCH,
   NO_WAY,
+  parsePlan,
+  PLAN_MOST,
   puddleCells,
   PUDDLES,
   puddlesOf,
@@ -503,4 +505,18 @@ test("nothing of the boulevard but the lamps' arms hangs over ground that turret
       );
       for (const cell of cells) expect(isBuildable(plan, cell), `${name} at ${cell.join()}`).toBe(false);
     }
+});
+
+test("a plan larger than the plugin keeps is refused", () => {
+  const plan = (cols: number, rows: number) =>
+    Array.from({ length: rows }, (_, row) => (row === 1 ? `#SPE${"#".repeat(cols - 4)}` : "#".repeat(cols))).join("\n");
+  expect(parsePlan("long", plan(PLAN_MOST.cols, 3)).cols).toBe(PLAN_MOST.cols);
+  for (const [cols, rows] of [
+    [PLAN_MOST.cols + 1, 3],
+    [20, PLAN_MOST.rows + 1],
+    [50, 50],
+  ] as const)
+    expect(() => parsePlan("large", plan(cols, rows))).toThrow("more than the plugin keeps");
+  const plugins = join(import.meta.dirname, "../../../apps/server/native/plugins");
+  expect(readFileSync(join(plugins, "nostalgia_td.sma"), "utf8")).toContain("g_RowText[PLAN_ROWS][PLAN_COLS + 1]");
 });

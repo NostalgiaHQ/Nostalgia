@@ -5,7 +5,7 @@
 #endif
 #define _td_paths_included
 
-#define MAX_SQUARES 2048
+#define MAX_SQUARES PLAN_SQUARES
 #define PATH_STEP 10
 #define PATH_DIAGONAL 14
 #define PATH_BREAK 20000

@@ -15,6 +15,12 @@ export const CELL = 64;
  */
 export const WAY = { narrowest: 8, widest: 9 } as const;
 
+/**
+ * The largest plan the plugin keeps and the page can be told of: a place along it goes out as one of 90 letters
+ * (apps/web/lib/game/td/feed.ts).
+ */
+export const PLAN_MOST = { cols: 89, rows: 64, squares: 2048 } as const;
+
 const MARKS = "#.-SEPw/+_";
 
 export type Cell = readonly [col: number, row: number];
@@ -40,6 +46,8 @@ export function parsePlan(name: string, text: string, levels?: string): Plan {
     for (const mark of line)
       if (!MARKS.includes(mark)) throw new Error(`${name}: unknown mark "${mark}" in row ${row}`);
   });
+  if (cols > PLAN_MOST.cols || lines.length > PLAN_MOST.rows || cols * lines.length > PLAN_MOST.squares)
+    throw new Error(`${name}: ${cols} by ${lines.length} squares are more than the plugin keeps`);
   const plan: Plan = {
     name,
     cols,
