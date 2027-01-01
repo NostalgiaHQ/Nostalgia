@@ -79,12 +79,23 @@ test("the plugin's rules are these rules: npm run td-rules writes them", () => {
 
 test("waves get harder, the tenth is a boss, and every upgrade can be paid for", () => {
   for (let wave = 11; wave <= 100; wave++) {
-    expect(waveOf(wave, 1).kind).toBe(waveOf(wave - 10, 1).kind);
+    expect(waveOf(wave, 1).order).toEqual(waveOf(wave - 10, 1).order);
     expect(growth(wave)).toBeGreaterThan(growth(wave - 1));
   }
-  expect(waveOf(100, 1)).toMatchObject({ kind: "garg", count: 1 });
+  expect(waveOf(100, 1).groups[0]).toMatchObject({ kind: "garg", count: 1 });
   // Counter-Strike holds no more than $16,000.
   for (const kind of TURRET_KINDS) expect(turretCost(kind, 10)).toBeLessThanOrEqual(16_000);
+});
+
+test("waves come one by one, in packs and mixed, and every creature of a mixed one comes", () => {
+  const round = Array.from({ length: 10 }, (_, i) => waveOf(i + 1, 1));
+  expect(round.some(({ together }) => together === 1)).toBe(true);
+  expect(round.filter(({ together }) => together > 1).length).toBeGreaterThanOrEqual(5);
+  expect(round.filter(({ groups }) => groups.length > 1).length).toBeGreaterThanOrEqual(4);
+  for (const { groups, order } of round)
+    groups.forEach(({ count }, group) => expect(order.filter((each) => each === group)).toHaveLength(count));
+  // Mixed evenly, not one kind after the other.
+  expect(waveOf(5, 1).order.slice(0, 4)).toEqual([1, 0, 1, 0]);
 });
 
 test("the same match plays the same way again, and experts outlast beginners", () => {

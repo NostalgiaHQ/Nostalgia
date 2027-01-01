@@ -12,6 +12,8 @@ import {
   CREATURES,
   type Field,
   fieldOf,
+  gapAfter,
+  type Group,
   growth,
   HIGH,
   isBuildable,
@@ -62,6 +64,9 @@ const SIGHT = 900;
 
 type Turret = { kind: TurretKind; level: number; at: number; x: number; y: number; health: number; ready: number };
 type Creature = {
+  group: Group;
+  walker: Walker;
+  bounty: number;
   health: number;
   x: number;
   y: number;
@@ -106,6 +111,8 @@ export function simulate(plan: Plan, players: number, skill: Skill, seed: number
   const starts = cellsOf(plan, "S").map(index);
   const small: Walker = { size: 1, leaps: false };
   const big: Walker = { size: 2, leaps: false };
+  const leaper: Walker = { size: 1, leaps: true };
+  const bigLeaper: Walker = { size: 2, leaps: true };
   let fields = new Map<Walker, Field>();
   const field = (walker: Walker) => {
     const known = fields.get(walker);
@@ -211,36 +218,40 @@ export function simulate(plan: Plan, players: number, skill: Skill, seed: number
     clock += number === 1 ? MATCH.firstBuild : MATCH.build;
     shop();
     const wave = waveOf(number, players);
-    const rules = CREATURES[wave.kind];
-    const walker: Walker = { size: rules.size, leaps: (wave.powers & POWERS.leap) !== 0 };
-    const bounty = bountyOf(wave, players);
-    const shift = ((rules.size - 1) * 64) / 2;
-    const place = (at: number): readonly [number, number] => {
+    const walkerOf = ({ kind, powers }: Group) =>
+      CREATURES[kind].size === 2 ? (powers & POWERS.leap ? bigLeaper : big) : powers & POWERS.leap ? leaper : small;
+    const place = (at: number, { size }: Walker): readonly [number, number] => {
       const [x, y] = centreOf(plan, cellOf(at));
+      const shift = ((size - 1) * CELL) / 2;
       return [x + shift, y - shift];
     };
     const herd: Creature[] = [];
-    let coming: number = wave.count;
+    let coming = 0;
     let next = 0;
     let missed = 0;
-    for (let now = 0; (coming || herd.length) && lives > 0 && now < 600; now += TICK) {
+    for (let now = 0; (coming < wave.order.length || herd.length) && lives > 0 && now < 600; now += TICK) {
       clock += TICK;
-      if (coming && now >= next) {
-        const open = starts.filter((at) => toll(plan, standing, walker, cellOf(at)) !== NO_WAY);
-        const at = open[Math.floor(random() * open.length)]!;
-        const [x, y] = place(at);
-        herd.push({ health: wave.health, x, y, at, to: at, slowUntil: 0, slow: 0 });
-        coming--;
-        next += MATCH.gap * (rules.size === 2 ? 2 : 1);
+      if (coming < wave.order.length && now >= next) {
+        const pack = wave.order.slice(coming, coming + wave.together).map((group) => wave.groups[group]!);
+        for (const group of pack) {
+          const walker = walkerOf(group);
+          const open = starts.filter((at) => toll(plan, standing, walker, cellOf(at)) !== NO_WAY);
+          const at = open[Math.floor(random() * open.length)]!;
+          const [x, y] = place(at, walker);
+          const bounty = bountyOf(group, players);
+          herd.push({ group, walker, bounty, health: group.health, x, y, at, to: at, slowUntil: 0, slow: 0 });
+        }
+        coming += pack.length;
+        next += gapAfter(pack.map(({ kind }) => kind));
       }
-      const way = field(walker);
-      herd.sort((a, b) => (way[a.at] ?? 0) - (way[b.at] ?? 0));
+      const left = (creature: Creature) => field(creature.walker)[creature.at] ?? 0;
+      herd.sort((a, b) => left(a) - left(b));
       const hurt = (creature: Creature, damage: number) => {
         if (creature.health <= 0) return;
         creature.health -= damage;
         if (creature.health > 0) return;
-        money += bounty;
-        experience += bounty / players;
+        money += creature.bounty;
+        experience += creature.bounty / players;
       };
       for (const turret of turrets.values()) {
         if (now < turret.ready) continue;
@@ -267,6 +278,9 @@ export function simulate(plan: Plan, players: number, skill: Skill, seed: number
       }
       for (const creature of herd) {
         if (creature.health <= 0) continue;
+        const { walker, group } = creature;
+        const rules = CREATURES[group.kind];
+        const way = field(walker);
         if (way[creature.at] === 0) {
           lives -= rules.lives;
           missed += rules.lives;
@@ -287,15 +301,15 @@ export function simulate(plan: Plan, players: number, skill: Skill, seed: number
           broken++;
           break;
         }
-        let left = wave.speed * TICK * (now < creature.slowUntil ? 1 - creature.slow : 1);
-        const [x, y] = place(creature.to);
+        let step = group.speed * TICK * (now < creature.slowUntil ? 1 - creature.slow : 1);
+        const [x, y] = place(creature.to, walker);
         const far = Math.hypot(x - creature.x, y - creature.y);
-        left = Math.min(left, far);
+        step = Math.min(step, far);
         if (far > 0.01) {
-          creature.x += ((x - creature.x) / far) * left;
-          creature.y += ((y - creature.y) / far) * left;
+          creature.x += ((x - creature.x) / far) * step;
+          creature.y += ((y - creature.y) / far) * step;
         }
-        if (far - left < 1) creature.at = creature.to;
+        if (far - step < 1) creature.at = creature.to;
       }
       for (let i = herd.length - 1; i >= 0; i--) if (herd[i]!.health <= 0) herd.splice(i, 1);
     }

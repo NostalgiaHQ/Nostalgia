@@ -142,21 +142,73 @@ export function levelFor(experience: number): number {
   return level;
 }
 
-export type Wave = { kind: CreatureKind; count: number; powers: number; health: number; speed: number };
+/** Creatures of one kind in a wave. */
+export type Group = { kind: CreatureKind; count: number; powers: number; health: number; speed: number };
+export type Wave = {
+  groups: readonly Group[];
+  /** How many step out of the portal at once. */
+  together: number;
+  /** Which group each creature is of, in the order they come: the groups mixed evenly. */
+  order: readonly number[];
+};
 
-/** Ten waves that come again and again, harder each time: the last is the boss. */
-const ROUND: readonly { kind: CreatureKind; count: number; super?: true }[] = [
-  { kind: "chicken", count: 8 },
-  { kind: "headcrab", count: 8 },
-  { kind: "chicken", count: 8, super: true },
-  { kind: "houndeye", count: 7 },
-  { kind: "zombie", count: 6 },
-  { kind: "headcrab", count: 7, super: true },
-  { kind: "bullsquid", count: 4 },
-  { kind: "houndeye", count: 6, super: true },
-  { kind: "zombie", count: 6, super: true },
-  { kind: "garg", count: 1 },
+type Part = { kind: CreatureKind; count: number; super?: true };
+/** Ten waves that come again and again, harder each time: one by one, in packs, and mixed. The last is the boss. */
+const ROUND: readonly { together: number; parts: readonly Part[] }[] = [
+  { together: 1, parts: [{ kind: "chicken", count: 8 }] },
+  {
+    together: 2,
+    parts: [
+      { kind: "headcrab", count: 5 },
+      { kind: "chicken", count: 3 },
+    ],
+  },
+  { together: 4, parts: [{ kind: "chicken", count: 8, super: true }] },
+  { together: 1, parts: [{ kind: "houndeye", count: 7 }] },
+  {
+    together: 3,
+    parts: [
+      { kind: "zombie", count: 4 },
+      { kind: "headcrab", count: 5 },
+    ],
+  },
+  { together: 3, parts: [{ kind: "headcrab", count: 7, super: true }] },
+  {
+    together: 2,
+    parts: [
+      { kind: "bullsquid", count: 3 },
+      { kind: "houndeye", count: 3 },
+    ],
+  },
+  { together: 2, parts: [{ kind: "houndeye", count: 6, super: true }] },
+  {
+    together: 3,
+    parts: [
+      { kind: "zombie", count: 4, super: true },
+      { kind: "bullsquid", count: 1 },
+      { kind: "headcrab", count: 3 },
+    ],
+  },
+  {
+    together: 1,
+    parts: [
+      { kind: "garg", count: 1 },
+      { kind: "zombie", count: 2 },
+    ],
+  },
 ];
+
+/** The groups' creatures in one line: whichever group is furthest behind its share comes next, the first one first. */
+function mixed(counts: readonly number[]): number[] {
+  const all = counts.reduce((sum, count) => sum + count, 0);
+  const sent = counts.map(() => 0);
+  return Array.from({ length: all }, (_, i) => {
+    const behind = counts.map((count, group) => (count * (i + 1)) / all - sent[group]!);
+    const next = behind.indexOf(Math.max(...behind));
+    sent[next]!++;
+    return next;
+  });
+}
 
 /** A super wave's powers: one at first, two from wave 31, all three from wave 71. */
 function powersOf(wave: number): number {
@@ -170,22 +222,29 @@ function powersOf(wave: number): number {
 /** How many times the first wave's health, and bite, a wave has. */
 export const growth = (wave: number) => (1 + MATCH.step * (wave - 1)) ** MATCH.power;
 
+/** Seconds from a pack of these to the next. Big ones need room to step out. */
+export const gapAfter = (kinds: readonly CreatureKind[]) =>
+  MATCH.gap * kinds.reduce((sum, kind) => sum + CREATURES[kind].size, 0);
+
 /** A wave, from 1, with its creatures' health for this many players. */
 export function waveOf(wave: number, players: number): Wave {
-  const { kind, count, super: isSuper } = ROUND[(wave - 1) % ROUND.length] ?? ROUND[0]!;
-  const powers = isSuper ? powersOf(wave) : 0;
-  const base = CREATURES[kind];
-  const armour = powers & POWERS.shine ? SHINE_HEALTH : 1;
-  return {
-    kind,
-    count,
-    powers,
-    health: base.health * armour * growth(wave) * crowd(players),
-    speed: base.speed * Math.min(MATCH.quickest, 1 + MATCH.quicker * (wave - 1)),
-  };
+  const { together, parts } = ROUND[(wave - 1) % ROUND.length] ?? ROUND[0]!;
+  const groups = parts.map(({ kind, count, super: isSuper }): Group => {
+    const powers = isSuper ? powersOf(wave) : 0;
+    const base = CREATURES[kind];
+    const armour = powers & POWERS.shine ? SHINE_HEALTH : 1;
+    return {
+      kind,
+      count,
+      powers,
+      health: base.health * armour * growth(wave) * crowd(players),
+      speed: base.speed * Math.min(MATCH.quickest, 1 + MATCH.quicker * (wave - 1)),
+    };
+  });
+  return { groups, together, order: mixed(parts.map(({ count }) => count)) };
 }
 
 /** How much more health, and bounty to share, there is for this many players. */
 export const crowd = (players: number) => 1 + MATCH.perPlayer * (Math.max(1, players) - 1);
-export const bountyOf = ({ kind, powers }: Pick<Wave, "kind" | "powers">, players: number) =>
+export const bountyOf = ({ kind, powers }: Pick<Group, "kind" | "powers">, players: number) =>
   CREATURES[kind].bounty * (powers ? SUPER_BOUNTY : 1) * crowd(players);

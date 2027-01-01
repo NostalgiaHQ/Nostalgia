@@ -64,14 +64,14 @@ new Float:g_TurretHealth[MATCH_MAX_TURRETS], Float:g_TurretReady[MATCH_MAX_TURRE
 
 // Creatures, each in a slot.
 new g_Creature[MAX_CREATURES], g_CreatureOf[2048] = { -1, ... }
+new g_CreatureKind[MAX_CREATURES], g_CreaturePowers[MAX_CREATURES], Float:g_CreatureSpeed[MAX_CREATURES], Float:g_CreatureBounty[MAX_CREATURES]
 new g_CreatureAt[MAX_CREATURES], g_CreatureTo[MAX_CREATURES]
 new Float:g_CreatureHealth[MAX_CREATURES], Float:g_CreatureFull[MAX_CREATURES]
 new Float:g_CreatureSlow[MAX_CREATURES], Float:g_CreatureSlowUntil[MAX_CREATURES], Float:g_CreatureBiteAt[MAX_CREATURES]
 new Float:g_Share[MAX_CREATURES][MAXPLAYERS + 1]
 
 // The wave.
-new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Kind, g_Powers, g_Coming, Float:g_NextCreature
-new Float:g_WaveHealth, Float:g_WaveSpeed, Float:g_WaveBounty, g_Crowd
+new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Coming, Float:g_NextCreature, g_Crowd
 
 new Float:g_Experience[MAXPLAYERS + 1], g_Level[MAXPLAYERS + 1], bool:g_Ready[MAXPLAYERS + 1]
 new g_MenuSquare[MAXPLAYERS + 1] = { -1, ... }, Float:g_MarkUntil[MAXPLAYERS + 1]
@@ -248,20 +248,12 @@ start_build()
 	plan_wave()
 }
 
-// What the wave brings. The simulator's waveOf says the same.
-plan_wave()
-{
-	new turn = (g_Wave - 1) % sizeof WAVE_KIND
-	g_Crowd = max(1, players_in())
-	g_Kind = WAVE_KIND[turn]
-	g_Powers = WAVE_SUPER[turn] ? powers_of(g_Wave) : 0
-	new Float:crowd = 1.0 + MATCH_PER_PLAYER * float(g_Crowd - 1)
-	g_WaveHealth = CREATURE_HEALTH[g_Kind] * growth(g_Wave) * crowd
-	if (g_Powers & POWER_SHINE) g_WaveHealth *= SHINE_HEALTH
-	g_WaveSpeed = CREATURE_SPEED[g_Kind] * floatmin(MATCH_QUICKEST, 1.0 + MATCH_QUICKER * float(g_Wave - 1))
-	g_WaveBounty = CREATURE_BOUNTY[g_Kind] * crowd
-	if (g_Powers) g_WaveBounty *= SUPER_BOUNTY
-}
+// What the wave brings: td_rules.inc's list of its turn in the ten. The simulator's waveOf says the same.
+plan_wave() g_Crowd = max(1, players_in())
+
+wave_turn() return (max(1, g_Wave) - 1) % sizeof WAVE_COUNT
+
+Float:crowd() return 1.0 + MATCH_PER_PLAYER * float(g_Crowd - 1)
 
 Float:growth(wave) return floatpower(1.0 + MATCH_STEP * float(wave - 1), MATCH_POWER)
 
@@ -280,7 +272,7 @@ start_fight()
 {
 	plan_wave()
 	g_Phase = PHASE_FIGHT
-	g_Coming = WAVE_COUNT[(g_Wave - 1) % sizeof WAVE_COUNT]
+	g_Coming = WAVE_COUNT[wave_turn()]
 	g_NextCreature = get_gametime()
 	client_cmd(0, "spk ambience/siren")
 	set_task(2.0, "hush")
@@ -342,7 +334,7 @@ public tick(thinker)
 		case PHASE_WAITING: if (players_in()) start_build()
 		case PHASE_BUILD: if (now >= g_PhaseEnds || all_ready()) start_fight()
 		case PHASE_FIGHT: {
-			if (g_Coming && now >= g_NextCreature) creature_comes(now)
+			if (g_Coming && now >= g_NextCreature) pack_comes(now)
 			new left
 			for (new i = 0; i < MAX_CREATURES; i++) {
 				if (!g_Creature[i]) continue
@@ -377,69 +369,88 @@ next_map()
 
 // Creatures.
 
-creature_comes(Float:now)
+// As many as the wave sends at once. Whoever finds no room by the portal waits for it, and the rest with them.
+pack_comes(Float:now)
+{
+	new turn = wave_turn(), Float:gap
+	for (new i = 0; i < WAVE_TOGETHER[turn] && g_Coming; i++) {
+		new next = WAVE_COUNT[turn] - g_Coming
+		if (!creature_comes(WAVE_KIND[turn][next], WAVE_SUPER[turn][next] ? powers_of(g_Wave) : 0, now)) return
+		g_Coming--
+		gap += MATCH_GAP * float(CREATURE_SIZE[WAVE_KIND[turn][next]])
+	}
+	g_NextCreature = now + gap
+}
+
+bool:creature_comes(kind, powers, Float:now)
 {
 	new slot = -1
 	for (new i = 0; i < MAX_CREATURES && slot < 0; i++) if (!g_Creature[i]) slot = i
-	if (slot < 0) return
-	// A square of the plan's start it fits on.
-	new walker = walker_now(), spots[32], count
+	if (slot < 0) return false
+	g_CreatureKind[slot] = kind
+	g_CreaturePowers[slot] = powers
+	// A square of the plan's start it fits on, with nobody there.
+	new walker = walker_by(slot), spots[32], count, Float:origin[3]
 	path_ready(walker)
-	for (new at = 0; at < g_Cols * g_Rows && count < sizeof spots; at++)
-		if (g_Marks[at] == 'S' && g_Field[walker][at] != NO_WAY) spots[count++] = at
-	if (!count) return
+	for (new at = 0; at < g_Cols * g_Rows && count < sizeof spots; at++) {
+		if (g_Marks[at] != 'S' || g_Field[walker][at] == NO_WAY) continue
+		creature_spot(slot, at, origin)
+		if (crowded(slot, origin) < 0) spots[count++] = at
+	}
+	if (!count) return false
 	new entity = create_entity("info_target")
-	if (!entity) return
-	g_NextCreature = now + MATCH_GAP * float(CREATURE_SIZE[g_Kind])
-	g_Coming--
+	if (!entity) return false
 	new at = spots[random(count)]
 	g_Creature[slot] = entity
 	g_CreatureOf[entity] = slot
 	g_CreatureAt[slot] = at
 	g_CreatureTo[slot] = at
-	g_CreatureHealth[slot] = g_WaveHealth
-	g_CreatureFull[slot] = g_WaveHealth
+	g_CreatureSpeed[slot] = CREATURE_SPEED[kind] * floatmin(MATCH_QUICKEST, 1.0 + MATCH_QUICKER * float(g_Wave - 1))
+	g_CreatureBounty[slot] = CREATURE_BOUNTY[kind] * crowd() * (powers ? SUPER_BOUNTY : 1.0)
+	g_CreatureFull[slot] = CREATURE_HEALTH[kind] * growth(g_Wave) * crowd() * (powers & POWER_SHINE ? SHINE_HEALTH : 1.0)
+	g_CreatureHealth[slot] = g_CreatureFull[slot]
 	g_CreatureSlowUntil[slot] = 0.0
 	arrayset(_:g_Share[slot], _:0.0, sizeof g_Share[])
 
 	entity_set_string(entity, EV_SZ_classname, "td_creature")
-	entity_set_model(entity, CREATURE_MODEL[g_Kind])
-	new Float:low[3], Float:high[3], Float:wide = CREATURE_WIDE[g_Kind]
+	entity_set_model(entity, CREATURE_MODEL[kind])
+	new Float:low[3], Float:high[3], Float:wide = CREATURE_WIDE[kind]
 	xs_vec_set(low, -wide, -wide, 0.0)
-	xs_vec_set(high, wide, wide, CREATURE_TALL[g_Kind])
+	xs_vec_set(high, wide, wide, CREATURE_TALL[kind])
 	entity_set_size(entity, low, high)
 	entity_set_int(entity, EV_INT_solid, SOLID_BBOX)
 	entity_set_int(entity, EV_INT_movetype, MOVETYPE_NOCLIP)
 	entity_set_int(entity, EV_INT_flags, entity_get_int(entity, EV_INT_flags) | FL_MONSTER)
 	entity_set_float(entity, EV_FL_takedamage, 1.0)
 	entity_set_float(entity, EV_FL_health, 100000.0)
-	entity_set_int(entity, EV_INT_sequence, CREATURE_WALK[g_Kind])
+	entity_set_int(entity, EV_INT_sequence, CREATURE_WALK[kind])
 	entity_set_float(entity, EV_FL_animtime, now)
-	entity_set_float(entity, EV_FL_framerate, CREATURE_STRIDE[g_Kind] * g_WaveSpeed / CREATURE_SPEED[g_Kind])
+	entity_set_float(entity, EV_FL_framerate, CREATURE_STRIDE[kind] * g_CreatureSpeed[slot] / CREATURE_SPEED[kind])
 	// Powers show: armour shines, a leaper glows green, and a faint one is hard to see.
-	if (g_Powers & POWER_SHINE) set_rendering(entity, kRenderFxGlowShell, 255, 190, 40, kRenderNormal, 20)
-	else if (g_Powers & POWER_LEAP) set_rendering(entity, kRenderFxGlowShell, 60, 255, 90, kRenderNormal, 12)
-	if (g_Powers & POWER_FAINT) {
+	if (powers & POWER_SHINE) set_rendering(entity, kRenderFxGlowShell, 255, 190, 40, kRenderNormal, 20)
+	else if (powers & POWER_LEAP) set_rendering(entity, kRenderFxGlowShell, 60, 255, 90, kRenderNormal, 12)
+	if (powers & POWER_FAINT) {
 		entity_set_int(entity, EV_INT_rendermode, kRenderTransAlpha)
 		entity_set_float(entity, EV_FL_renderamt, 55.0)
-		if (!(g_Powers & ~POWER_FAINT)) entity_set_int(entity, EV_INT_renderfx, kRenderFxNone)
+		if (!(powers & ~POWER_FAINT)) entity_set_int(entity, EV_INT_renderfx, kRenderFxNone)
 	}
-	new Float:origin[3]
-	creature_spot(at, origin)
+	creature_spot(slot, at, origin)
 	entity_set_origin(entity, origin)
+	return true
 }
 
-walker_now() return walker_of(CREATURE_SIZE[g_Kind], g_Powers & POWER_LEAP)
+// Which of td_paths.inc's walkers a creature is.
+walker_by(i) return walker_of(CREATURE_SIZE[g_CreatureKind[i]], g_CreaturePowers[i] & POWER_LEAP)
 
 // Where a creature stands on a square: a big one between it and those east and south of it, a leaper on top of what it leaps.
-creature_spot(at, Float:origin[3])
+creature_spot(i, at, Float:origin[3])
 {
-	new Float:shift = float(CREATURE_SIZE[g_Kind] - 1) * g_Square / 2.0
+	new Float:shift = float(CREATURE_SIZE[g_CreatureKind[i]] - 1) * g_Square / 2.0
 	origin[0] = square_x(at) + shift
 	origin[1] = square_y(at) - shift
 	origin[2] = 1.0
-	if (!(g_Powers & POWER_LEAP)) return
-	new size = CREATURE_SIZE[g_Kind]
+	if (!(g_CreaturePowers[i] & POWER_LEAP)) return
+	new size = CREATURE_SIZE[g_CreatureKind[i]]
 	for (new r = 0; r < size; r++)
 		for (new c = 0; c < size; c++)
 			if (g_Standing[at + c + r * g_Cols] == STANDS_LOW) origin[2] = 88.0
@@ -447,10 +458,10 @@ creature_spot(at, Float:origin[3])
 
 creature_moves(i, Float:now)
 {
-	new entity = g_Creature[i], walker = walker_now()
+	new entity = g_Creature[i], walker = walker_by(i), kind = g_CreatureKind[i], powers = g_CreaturePowers[i]
 	path_ready(walker)
 	if (!g_Field[walker][g_CreatureAt[i]]) {
-		g_Lives -= CREATURE_LIVES[g_Kind]
+		g_Lives -= CREATURE_LIVES[kind]
 		client_cmd(0, "spk buttons/button10")
 		creature_gone(i)
 		if (g_Lives <= 0) lose()
@@ -458,22 +469,33 @@ creature_moves(i, Float:now)
 	}
 	new Float:origin[3], Float:spot[3], Float:velocity[3]
 	entity_get_vector(entity, EV_VEC_origin, origin)
-	new Float:speed = g_WaveSpeed
+	new Float:speed = g_CreatureSpeed[i]
 	if (now < g_CreatureSlowUntil[i]) speed *= 1.0 - g_CreatureSlow[i]
-	creature_spot(g_CreatureTo[i], spot)
+	creature_spot(i, g_CreatureTo[i], spot)
 	if (get_distance_2d(origin, spot) <= speed * TICK * 0.6) g_CreatureAt[i] = g_CreatureTo[i]
 	if (g_CreatureAt[i] == g_CreatureTo[i]) {
 		g_CreatureTo[i] = path_next(walker, g_CreatureAt[i])
-		creature_spot(g_CreatureTo[i], spot)
+		creature_spot(i, g_CreatureTo[i], spot)
 	}
 	creature_bites_players(i, entity, origin, now)
 	new blocker = turret_in_way(i)
 	if (blocker >= 0) {
-		g_TurretHealth[blocker] -= CREATURE_BITE[g_Kind] * growth(g_Wave) * TICK
+		g_TurretHealth[blocker] -= CREATURE_BITE[kind] * growth(g_Wave) * TICK
 		if (!(g_LastTick % 5)) sparks(g_TurretSquare[blocker])
 		if (g_TurretHealth[blocker] <= 0.0) turret_breaks(blocker)
 	}
-	if (blocker >= 0 || someone_ahead(i, walker, origin)) {
+	new bool:waits = blocker >= 0
+	if (!waits && someone_ahead(i, origin, spot)) {
+		// Round whoever is in front, if there is a free square beside them that is on the way too.
+		new beside = g_CreatureTo[i] == g_CreatureAt[i] ? -1 : square_beside(i, walker)
+		if (beside < 0) waits = true
+		else {
+			g_CreatureTo[i] = beside
+			creature_spot(i, beside, spot)
+			waits = someone_ahead(i, origin, spot)
+		}
+	}
+	if (waits) {
 		velocity[2] = (spot[2] - origin[2]) * 4.0
 		if (blocker >= 0) velocity[2] = 0.0
 		entity_set_vector(entity, EV_VEC_velocity, velocity)
@@ -489,7 +511,7 @@ creature_moves(i, Float:now)
 	entity_set_vector(entity, EV_VEC_angles, angles)
 	xs_vec_mul_scalar(velocity, speed / far, velocity)
 	// The chicken has no walk: it hops along.
-	if (g_Kind == CREATURE_CHICKEN && !(g_Powers & POWER_LEAP && spot[2] > 1.0)) rise = (g_LastTick + i) % 4 < 2 ? 12.0 - origin[2] : 1.0 - origin[2]
+	if (kind == CREATURE_CHICKEN && !(powers & POWER_LEAP && spot[2] > 1.0)) rise = (g_LastTick + i) % 4 < 2 ? 12.0 - origin[2] : 1.0 - origin[2]
 	velocity[2] = floatclamp(rise * 6.0, -400.0, 400.0)
 	entity_set_vector(entity, EV_VEC_velocity, velocity)
 }
@@ -502,29 +524,62 @@ Float:get_distance_2d(const Float:a[3], const Float:b[3])
 // The turret a creature has to break: one where it steps next, unless it can leap it.
 turret_in_way(i)
 {
-	new size = CREATURE_SIZE[g_Kind]
+	new size = CREATURE_SIZE[g_CreatureKind[i]]
 	for (new r = 0; r < size; r++)
 		for (new c = 0; c < size; c++) {
 			new at = g_CreatureTo[i] + c + r * g_Cols
-			if (g_Standing[at] == STANDS_NOTHING || (g_Standing[at] == STANDS_LOW && g_Powers & POWER_LEAP)) continue
+			if (g_Standing[at] == STANDS_NOTHING || (g_Standing[at] == STANDS_LOW && g_CreaturePowers[i] & POWER_LEAP)) continue
 			return g_TurretAt[at]
 		}
 	return -1
 }
 
-// Creatures don't walk through each other: one waits while another, nearer the exit, is right in front of it.
-bool:someone_ahead(i, walker, const Float:origin[3])
+// Creatures don't walk through each other: one waits while another, nearer the exit, stands where it is going.
+bool:someone_ahead(i, const Float:origin[3], const Float:spot[3])
 {
-	new Float:other[3], Float:room = CREATURE_WIDE[g_Kind] * 2.0 + 4.0
-	new far = g_Field[walker][g_CreatureAt[i]]
+	new Float:other[3], far = g_Field[walker_by(i)][g_CreatureAt[i]]
 	for (new j = 0; j < MAX_CREATURES; j++) {
 		if (j == i || !g_Creature[j]) continue
-		new theirs = g_Field[walker][g_CreatureAt[j]]
+		new theirs = g_Field[walker_by(j)][g_CreatureAt[j]]
 		if (theirs > far || (theirs == far && j > i)) continue
 		entity_get_vector(g_Creature[j], EV_VEC_origin, other)
-		if (get_distance_2d(origin, other) < room) return true
+		if (get_distance_2d(origin, other) >= room_for(i, j)) continue
+		// Only those on the side it walks to.
+		if ((other[0] - origin[0]) * (spot[0] - origin[0]) + (other[1] - origin[1]) * (spot[1] - origin[1]) > 0.0) return true
 	}
 	return false
+}
+
+Float:room_for(i, j) return CREATURE_WIDE[g_CreatureKind[i]] + CREATURE_WIDE[g_CreatureKind[j]] + 4.0
+
+// Who stands too near a place for a creature to be there too, or -1.
+crowded(i, const Float:spot[3])
+{
+	new Float:other[3]
+	for (new j = 0; j < MAX_CREATURES; j++) {
+		if (j == i || !g_Creature[j]) continue
+		entity_get_vector(g_Creature[j], EV_VEC_origin, other)
+		if (get_distance_2d(spot, other) < room_for(i, j)) return j
+	}
+	return -1
+}
+
+// Another square next to a creature's own that is nearer the exit, with nobody and no turret on it: -1 when there is none.
+square_beside(i, walker)
+{
+	new at = g_CreatureAt[i], col = at % g_Cols, row = at / g_Cols, best = -1, Float:spot[3]
+	for (new k = 0; k < sizeof AROUND_X; k++) {
+		new c = col + AROUND_X[k], r = row + AROUND_Y[k]
+		if (c < 0 || r < 0 || c >= g_Cols || r >= g_Rows) continue
+		new to = r * g_Cols + c
+		if (to == g_CreatureTo[i] || g_Field[walker][to] >= g_Field[walker][at] || path_toll(walker, c, r)) continue
+		// Diagonally, both squares it would cut across have to be free of walls and turrets too.
+		if (AROUND_X[k] && AROUND_Y[k] && (path_toll(walker, c, row) || path_toll(walker, col, r))) continue
+		creature_spot(i, to, spot)
+		if (crowded(i, spot) >= 0) continue
+		if (best < 0 || g_Field[walker][to] < g_Field[walker][best]) best = to
+	}
+	return best
 }
 
 creature_bites_players(i, entity, const Float:origin[3], Float:now)
@@ -534,9 +589,9 @@ creature_bites_players(i, entity, const Float:origin[3], Float:now)
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_alive(id)) continue
 		entity_get_vector(id, EV_VEC_origin, other)
-		if (floatabs(other[2] - 36.0 - origin[2]) > 60.0 || get_distance_2d(origin, other) > BITE_RANGE + CREATURE_WIDE[g_Kind]) continue
+		if (floatabs(other[2] - 36.0 - origin[2]) > 60.0 || get_distance_2d(origin, other) > BITE_RANGE + CREATURE_WIDE[g_CreatureKind[i]]) continue
 		g_CreatureBiteAt[i] = now + BITE_EVERY
-		ExecuteHamB(Ham_TakeDamage, id, entity, entity, CREATURE_BITE[g_Kind] * BITE_PLAYER * BITE_EVERY * 2.0, DMG_SLASH)
+		ExecuteHamB(Ham_TakeDamage, id, entity, entity, CREATURE_BITE[g_CreatureKind[i]] * BITE_PLAYER * BITE_EVERY * 2.0, DMG_SLASH)
 	}
 }
 
@@ -560,13 +615,13 @@ hurt(i, player, Float:damage)
 	// Each player gets the part of its bounty that they and their turrets earned.
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_connected(id) || g_Share[i][id] <= 0.0) continue
-		new Float:part = g_WaveBounty * g_Share[i][id] / g_CreatureFull[i]
+		new Float:part = g_CreatureBounty[i] * g_Share[i][id] / g_CreatureFull[i]
 		give_money(id, floatround(part))
-		gain(id, part / (1.0 + MATCH_PER_PLAYER * float(g_Crowd - 1)))
+		gain(id, part / crowd())
 	}
 	new entity = g_Creature[i], Float:origin[3]
 	entity_get_vector(entity, EV_VEC_origin, origin)
-	emit_sound(entity, CHAN_VOICE, DIE_SOUND[g_Kind], 0.8, ATTN_NORM, 0, PITCH_NORM)
+	emit_sound(entity, CHAN_VOICE, DIE_SOUND[g_CreatureKind[i]], 0.8, ATTN_NORM, 0, PITCH_NORM)
 	message_begin_f(MSG_PVS, SVC_TEMPENTITY, origin)
 	write_byte(TE_PARTICLEBURST)
 	write_coord_f(origin[0])
@@ -770,27 +825,35 @@ turret_breaks(i)
 	client_print(0, print_chat, "[TD] The creatures broke a turret.")
 }
 
+// How far a creature still has to go.
+way_left(i)
+{
+	new walker = walker_by(i)
+	path_ready(walker)
+	return g_Field[walker][g_CreatureAt[i]]
+}
+
 // Each turret shoots the creature in its sight that is nearest the exit.
 turrets_fire(Float:now)
 {
-	new walker = walker_now(), Float:muzzle[3], Float:origin[3]
+	new Float:muzzle[3], Float:origin[3]
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) {
 		if (!g_TurretUsed[i] || now < g_TurretReady[i]) continue
 		entity_get_vector(g_TurretGun[i], EV_VEC_origin, muzzle)
 		muzzle[2] += 34.0
 		new target = -1, least = NO_WAY, Float:range = turret_range(i)
 		for (new c = 0; c < MAX_CREATURES; c++) {
-			if (!g_Creature[c] || g_Field[walker][g_CreatureAt[c]] >= least) continue
+			if (!g_Creature[c] || way_left(c) >= least) continue
 			entity_get_vector(g_Creature[c], EV_VEC_origin, origin)
-			origin[2] += CREATURE_TALL[g_Kind] / 2.0
+			origin[2] += CREATURE_TALL[g_CreatureKind[c]] / 2.0
 			if (get_distance_2d(muzzle, origin) > range || !clear_line(muzzle, origin)) continue
 			target = c
-			least = g_Field[walker][g_CreatureAt[c]]
+			least = way_left(c)
 		}
 		if (target < 0) continue
 		g_TurretReady[i] = now + TURRET_EVERY[g_TurretKind[i]] - 0.01
 		entity_get_vector(g_Creature[target], EV_VEC_origin, origin)
-		origin[2] += CREATURE_TALL[g_Kind] / 2.0
+		origin[2] += CREATURE_TALL[g_CreatureKind[target]] / 2.0
 		turret_shoots(i, target, muzzle, origin, now)
 	}
 }
@@ -1047,17 +1110,30 @@ gain(id, Float:experience)
 	if (is_user_alive(id)) set_user_health(id, 100 + LEVEL_HEALTH * (g_Level[id] - 1))
 }
 
+// The wave's creatures in words: each kind once, and what makes the super ones special.
+wave_words(words[], size)
+{
+	new turn = wave_turn(), length, told, powers = powers_of(g_Wave)
+	words[0] = 0
+	for (new i = 0; i < WAVE_COUNT[turn]; i++) {
+		new kind = WAVE_KIND[turn][i]
+		if (told & (1 << kind)) continue
+		told |= 1 << kind
+		length += formatex(words[length], size - length, "%s", length ? ", " : " ")
+		if (WAVE_SUPER[turn][i]) length += formatex(words[length], size - length, "%s%s%s", powers & POWER_FAINT ? "faint " : "", powers & POWER_SHINE ? "armoured " : "", powers & POWER_LEAP ? "leaping " : "")
+		length += formatex(words[length], size - length, "%s", CREATURE_NAME[kind])
+	}
+}
+
 show_state(Float:now)
 {
-	new line[192], powers[48], length
-	if (g_Powers & POWER_FAINT) length += formatex(powers[length], charsmax(powers) - length, " faint")
-	if (g_Powers & POWER_SHINE) length += formatex(powers[length], charsmax(powers) - length, " armoured")
-	if (g_Powers & POWER_LEAP) length += formatex(powers[length], charsmax(powers) - length, " leaping")
+	new line[192], words[128]
+	wave_words(words, charsmax(words))
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_connected(id) || is_user_bot(id)) continue
 		switch (g_Phase) {
-			case PHASE_BUILD: formatex(line, charsmax(line), "Wave %d of %d in %d s:%s %s^nN builds turrets%s", g_Wave, MATCH_WAVES, floatround(g_PhaseEnds - now), powers, CREATURE_NAME[g_Kind], g_Ready[id] ? "  -  Ready" : "")
-			case PHASE_FIGHT: formatex(line, charsmax(line), "Wave %d of %d:%s %s", g_Wave, MATCH_WAVES, powers, CREATURE_NAME[g_Kind])
+			case PHASE_BUILD: formatex(line, charsmax(line), "Wave %d of %d in %d s:%s^nN builds turrets%s", g_Wave, MATCH_WAVES, floatround(g_PhaseEnds - now), words, g_Ready[id] ? "  -  Ready" : "")
+			case PHASE_FIGHT: formatex(line, charsmax(line), "Wave %d of %d:%s", g_Wave, MATCH_WAVES, words)
 			case PHASE_WON: formatex(line, charsmax(line), "VICTORY!^nAll %d waves held", MATCH_WAVES)
 			case PHASE_LOST: formatex(line, charsmax(line), "The creatures got through^nWave %d of %d", g_Wave, MATCH_WAVES)
 			default: continue
@@ -1175,7 +1251,6 @@ public server_wave()
 	start_fight()
 }
 
-// td_place <kind> <column> <row> <level>
 // Ends the wave as if every creature had been killed.
 public server_clear()
 {
@@ -1190,6 +1265,7 @@ public server_lives()
 	g_Lives = clamp(str_to_num(number), 1, MATCH_LIVES)
 }
 
+// td_place <kind> <column> <row> <level>
 public server_place()
 {
 	new kind[8], level[8]
@@ -1209,10 +1285,10 @@ public server_place()
 
 public server_status()
 {
-	new creatures, turrets, nearest = NO_WAY, walker = walker_now()
+	new creatures, turrets, nearest = NO_WAY
 	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) {
 		creatures++
-		nearest = min(nearest, g_Field[walker][g_CreatureAt[i]])
+		nearest = min(nearest, way_left(i))
 	}
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) turrets++
 	server_print("[TD] phase %d wave %d lives %d creatures %d coming %d turrets %d nearest %d", g_Phase, g_Wave, g_Lives, creatures, g_Coming, turrets, nearest)

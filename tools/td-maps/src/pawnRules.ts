@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   CREATURE_KINDS,
   CREATURES,
+  type Group,
   LEVELS,
   MATCH,
   POWERS,
@@ -40,6 +41,11 @@ const defines = (prefix: string, values: Readonly<Record<string, number>>, whole
 
 export function pawnRules(): string {
   const round = Array.from({ length: 10 }, (_, i) => waveOf(i + 1, 1));
+  const each = (name: string, of: (group: Group) => string | number) => [
+    `stock const ${name}[][] = {`,
+    ...round.map(({ groups, order }) => `\t{ ${order.map((group) => of(groups[group]!)).join(", ")} },`),
+    "}",
+  ];
   return [
     "// Written by tools/td-maps/src/pawnRules.ts from packages/protocol/src/towerDefence/rules.ts. Change them there, then run",
     "// npm run td-rules.",
@@ -60,10 +66,13 @@ export function pawnRules(): string {
     `#define SHINE_HEALTH ${real(SHINE_HEALTH)}`,
     `#define SUPER_BOUNTY ${real(SUPER_BOUNTY)}`,
     "",
-    "// Ten waves that come again and again: which creature, how many, and whether they are super.",
-    `stock const WAVE_KIND[] = { ${round.map(({ kind }) => `CREATURE_${upper(kind)}`).join(", ")} }`,
-    `stock const WAVE_COUNT[] = { ${round.map(({ count }) => count).join(", ")} }`,
-    `stock const WAVE_SUPER[] = { ${round.map(({ powers }) => (powers ? 1 : 0)).join(", ")} }`,
+    "// Ten waves that come again and again: how many creatures, how many step out at once, and each one in the order they",
+    "// come: its kind, and whether it is super.",
+    `#define WAVE_MOST ${Math.max(...round.map(({ order }) => order.length))}`,
+    `stock const WAVE_COUNT[] = { ${round.map(({ order }) => order.length).join(", ")} }`,
+    `stock const WAVE_TOGETHER[] = { ${round.map(({ together }) => together).join(", ")} }`,
+    ...each("WAVE_KIND", ({ kind }) => `CREATURE_${upper(kind)}`),
+    ...each("WAVE_SUPER", ({ powers }) => (powers ? 1 : 0)),
     "",
     ...defines("MATCH", MATCH, [
       "waves",
