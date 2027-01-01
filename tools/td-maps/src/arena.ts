@@ -1,8 +1,18 @@
 // What every Tower Defence map has, whatever it looks like: the players' starts, the plan for the server's plugin to read,
 // the ladders through its walls, and a sealed store with one of each turret base, which the plugin copies onto the floor.
 import { type Box, type Entity, type Point, type Skin } from "./mapFile.ts";
-import { LADDER } from "./ownTextures.ts";
-import { CELL, cellsOf, centreOf, corner, markAt, type Plan, rectangles } from "@nostalgia/protocol/towerDefence";
+import { LADDER, puddleTexture, type PuddleWater } from "./ownTextures.ts";
+import { box, frame } from "./solids.ts";
+import {
+  CELL,
+  cellsOf,
+  centreOf,
+  corner,
+  markAt,
+  type Plan,
+  PUDDLE_SHAPES,
+  rectangles,
+} from "@nostalgia/protocol/towerDefence";
 
 const THICK = 16;
 /** The sill of an opening in a wall, which players climb to and creatures can't, and its lintel. */
@@ -10,7 +20,7 @@ export const SILL = 80;
 export const LINTEL = 208;
 
 /** What the turret bases and ladders of a map are made of. */
-export type BaseSkins = { low: Skin; middle: Skin; rampart: Skin; store: string };
+export type BaseSkins = { low: Skin; middle: Skin; rampart: Skin; store: string; puddle: PuddleWater };
 
 /** The turret bases' heights. A player can jump onto the first, a "super" creature over the first two. */
 export const BASES = { td_base1: 32, td_base2: 56, td_rampart: 96 } as const;
@@ -75,6 +85,36 @@ function ladder([dx, dy]: readonly [number, number], at: Point): Box[] {
   return [box([half, half + 4], RUNGS, 0, BASES.td_rampart), box([-FAR - 8, -FAR], 4, 0, 8)];
 }
 
+/** How far a puddle lies above the ground: enough not to flicker with it from afar. */
+const PUDDLE_UP = 1;
+/** Where each kind of puddle is in the store, in one row behind the bases. */
+export const puddleName = (shape: number) => `td_puddle${shape + 1}`;
+
+/** One of each kind of puddle: only its top is drawn. */
+function puddles(y: number, foot: number, water: PuddleWater): Entity[] {
+  return PUDDLE_SHAPES.map(([cols, rows], shape): Entity => {
+    const x = -400 + shape * 200;
+    const [wide, deep] = [(cols * CELL) / 2, (rows * CELL) / 2];
+    return {
+      keys: {
+        classname: "func_illusionary",
+        targetname: puddleName(shape),
+        rendermode: 4,
+        renderamt: 255,
+        skin: -1,
+        zhlt_noclip: 1,
+      },
+      boxes: [{ from: [x - 4, y - 4, foot - 4], to: [x + 4, y + 4, foot + 4], skin: "ORIGIN" }],
+      solids: [
+        box(frame([x, y, foot], 270), [-wide, wide], [-deep, deep], [0, PUDDLE_UP], {
+          top: { t: puddleTexture(water, [cols, rows]), fit: [cols * CELL, rows * CELL] },
+          side: "NULL",
+        }),
+      ],
+    };
+  });
+}
+
 /** The sealed store, south of the tunnel: each base around its own origin, at the middle of its foot. */
 export function store(plan: Plan, skins: BaseSkins, y: number): { boxes: Box[]; entities: Entity[] } {
   const walls = (from: Point, to: Point): Box[] =>
@@ -96,7 +136,7 @@ export function store(plan: Plan, skins: BaseSkins, y: number): { boxes: Box[]; 
   const looks = { td_base1: skins.low, td_base2: skins.middle, td_rampart: skins.rampart };
   const bases = Object.keys(BASES) as (keyof typeof BASES)[];
   return {
-    boxes: walls([-640, y - 128, 0], [640, y + 128, 224]),
+    boxes: walls([-640, y - 160, 0], [640, y + 128, 224]),
     entities: [
       ...[-480, -160, 160, 480].map((x): Entity => ({
         keys: { classname: "light", origin: `${x} ${y} 200`, _light: "255 236 205 200" },
@@ -115,6 +155,7 @@ export function store(plan: Plan, skins: BaseSkins, y: number): { boxes: Box[]; 
         const x = -96 + i * 160;
         return made(name, "func_ladder", x, ladder(way, [x, y, foot]));
       }),
+      ...puddles(y - 64, foot, skins.puddle),
     ],
   };
 }

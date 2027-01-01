@@ -7,16 +7,20 @@ import {
   corner,
   fieldOf,
   growth,
+  isBuildable,
   isFloor,
   markAt,
   NO_WAY,
+  puddleCells,
+  PUDDLES,
+  puddlesOf,
   TURRET_KINDS,
   turretCost,
   WAY,
   waveOf,
   widths,
 } from "@nostalgia/protocol/towerDefence";
-import { BASES, LADDERS } from "./arena.ts";
+import { BASES, LADDERS, puddleName } from "./arena.ts";
 import { LOOKS, makeMap } from "./build.ts";
 import { readDrawing, stretches, yardBacks, yardsOf } from "./drawing.ts";
 import { type Solid, writeMap } from "./mapFile.ts";
@@ -25,7 +29,7 @@ import { palmTree } from "./kit.ts";
 import { pathway } from "./pathway.ts";
 import { inTheWay, roomOf } from "./room.ts";
 import { roofline, Scene, signBoard } from "./scene.ts";
-import { simulate, SKILLS } from "./simulate.ts";
+import { chance, simulate, SKILLS } from "./simulate.ts";
 import { box, frame, onWall } from "./solids.ts";
 import { eyesOf, withoutUnseen } from "./unseen.ts";
 
@@ -290,4 +294,30 @@ test("a path covers its streets once, curves and all", () => {
   expect(taken).toHaveLength(12 * 8 + 8 * 4);
   expect(solids.reduce((sum, solid) => sum + area(solid), 0)).toBeCloseTo(taken.length * CELL * CELL, -1);
   expect(() => pathway(drawing, { route: [route[0], [8, 6]], street: 8, road }, "SAND")).toThrow("straight");
+});
+
+test.each(maps)("puddles on %s take places for turrets only, apart from each other and from what matters", (map) => {
+  const plan = planOf(map);
+  const { entities } = makeMap(map);
+  for (const shape of [0, 1, 2]) expect(entities.some(({ keys }) => keys.targetname === puddleName(shape))).toBe(true);
+  const layouts = Array.from({ length: 20 }, (_, seed) => puddlesOf(plan, PUDDLES.usual, chance(seed)));
+  expect(new Set(layouts.map((layout) => JSON.stringify(layout))).size).toBe(20);
+  const near = (a: readonly number[], b: readonly number[]) =>
+    Math.max(Math.abs(a[0]! - b[0]!), Math.abs(a[1]! - b[1]!));
+  const matter = [..."SEPw"].flatMap((mark) => cellsOf(plan, mark));
+  for (const layout of layouts) {
+    expect(layout).toHaveLength(PUDDLES.usual);
+    const lakes = layout.map(puddleCells);
+    for (const cell of lakes.flat()) {
+      expect(isBuildable(plan, cell)).toBe(true);
+      expect(Math.min(...matter.map((other) => near(cell, other)))).toBeGreaterThan(PUDDLES.clear);
+    }
+    lakes.forEach((one, i) =>
+      lakes.slice(i + 1).forEach((other) => {
+        expect(Math.min(...one.flatMap((a) => other.map((b) => near(a, b))))).toBeGreaterThan(PUDDLES.apart);
+      }),
+    );
+  }
+  expect(puddlesOf(plan, 0, chance(1))).toEqual([]);
+  expect(puddlesOf(plan, 99, chance(1)).length).toBeLessThanOrEqual(PUDDLES.most);
 });

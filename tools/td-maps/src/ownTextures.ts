@@ -1,5 +1,7 @@
 // Our own textures for what the game has none of: the creatures' portal, the crystal the players defend, and glowing
 // signs. Drawn here pixel by pixel, packed in a WAD for the compiler, and carried inside the map.
+import { PUDDLE_SHAPES } from "@nostalgia/protocol/towerDefence";
+
 export type Picture = {
   name: string;
   width: number;
@@ -88,6 +90,50 @@ const frond: Picture = {
   },
 };
 
+/** A puddle's colours: the wet ground around it, the water where it is deep, and the sky in it. */
+type Water = { wet: Colour; deep: Colour; sky: Colour };
+const WATERS = { SAND: { wet: [126, 88, 48], deep: [66, 78, 80], sky: [158, 196, 228] } } satisfies Record<
+  string,
+  Water
+>;
+export type PuddleWater = keyof typeof WATERS;
+/** The picture of a puddle of `cols` by `rows` squares: its name has to start with "{" to be see-through around it. */
+export const puddleTexture = (water: PuddleWater, [cols, rows]: readonly [number, number]) =>
+  `{TD_${water}${cols}${rows}`;
+
+/** A puddle from above: water with a ragged shore, and the ground around it wet, more and more broken up outwards. */
+function puddle(water: PuddleWater, shape: readonly [number, number]): Picture {
+  const { wet, deep, sky } = WATERS[water] as Water;
+  const [width, height] = [shape[0] * 64, shape[1] * 64];
+  const noise = (x: number, y: number) => {
+    const value = Math.sin(x * 127.1 + y * 311.7 + shape[0] * 7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  return {
+    name: puddleTexture(water, shape),
+    width,
+    height,
+    at: (x, y) => {
+      const [dx, dy] = [((x + 0.5) / width - 0.5) * 2, ((y + 0.5) / height - 0.5) * 2];
+      const turn = Math.atan2(dy, dx);
+      // The shore swings in and out, a few times around.
+      const shore = 0.72 + 0.09 * Math.sin(3 * turn + shape[1]) + 0.06 * Math.sin(5 * turn + 2 * shape[0]);
+      const far = Math.hypot(dx, dy) / shore;
+      if (far > 1) {
+        const rim = (far - 1) / 0.24;
+        if (rim > 1 || noise(x, y) < rim ** 1.5) return undefined;
+        return mix(wet, [wet[0] * 0.8, wet[1] * 0.8, wet[2] * 0.8], noise(y, x));
+      }
+      // The sky in it: two soft clouds across, and a pale line just inside the shore, where the light catches it.
+      const cloud = 0.5 + 0.5 * Math.sin(x * 0.05 + Math.sin(y * 0.07) * 1.9 + y * 0.045);
+      const depth = Math.min(1, (1 - far) * 4);
+      const surface = mix(deep, sky, 0.3 + 0.7 * cloud ** 3);
+      const line = Math.max(0, 1 - Math.abs(far - 0.9) * 22) * (0.5 + 0.5 * Math.sin(turn + 2.4)) * 0.7;
+      return mix(mix(wet, surface, 0.25 + 0.75 * depth), [236, 244, 250], line);
+    },
+  };
+}
+
 const plain = (name: string, edge: Colour, middle: Colour): Picture => ({
   name,
   width: 16,
@@ -100,6 +146,7 @@ export const ownPictures = (): Picture[] => [
   crystal,
   ladder,
   frond,
+  ...(Object.keys(WATERS) as PuddleWater[]).flatMap((water) => PUDDLE_SHAPES.map((shape) => puddle(water, shape))),
   // The compiler only looks at its name. Ours, so that the game's doesn't end up in the map.
   plain("SKY", [120, 170, 220], [120, 170, 220]),
   plain(GLOW.violet, [150, 50, 255], [240, 200, 255]),

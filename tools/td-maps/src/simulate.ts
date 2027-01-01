@@ -27,6 +27,9 @@ import {
   NOTHING,
   type Plan,
   POWERS,
+  puddleCells,
+  PUDDLES,
+  puddlesOf,
   route,
   toll,
   TURRET_KINDS,
@@ -98,15 +101,24 @@ export function chance(seed: number): () => number {
   };
 }
 
-export function simulate(plan: Plan, players: number, skill: Skill, seed: number): Match {
+export function simulate(
+  plan: Plan,
+  players: number,
+  skill: Skill,
+  seed: number,
+  puddles: number = PUDDLES.usual,
+): Match {
   const random = chance(seed);
   const { cols } = plan;
   const standing = new Uint8Array(cols * plan.rows);
   const turrets = new Map<number, Turret>();
   const cellOf = (at: number): Cell => [at % cols, Math.floor(at / cols)];
   const index = ([col, row]: Cell) => row * cols + col;
+  const wet = new Set(puddlesOf(plan, puddles, random).flatMap(puddleCells).map(index));
   const buildable = plan.lines.flatMap((line, row) =>
-    [...line].flatMap((_, col) => (isBuildable(plan, [col, row]) ? [index([col, row])] : [])),
+    [...line].flatMap((_, col) =>
+      isBuildable(plan, [col, row]) && !wet.has(index([col, row])) ? [index([col, row])] : [],
+    ),
   );
   const starts = cellsOf(plan, "S").map(index);
   const small: Walker = { size: 1, leaps: false };

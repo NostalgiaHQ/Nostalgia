@@ -89,3 +89,10 @@ stock const WAVE_SUPER[][] = {
 #define LEVEL_DAMAGE 0.12
 #define LEVEL_SPEED 0.008
 #define LEVEL_HEALTH 5
+
+#define PUDDLE_USUAL 4
+#define PUDDLE_MOST 8
+#define PUDDLE_APART 5
+#define PUDDLE_CLEAR 2
+stock const PUDDLE_COLS[] = { 2, 2, 1 }
+stock const PUDDLE_ROWS[] = { 2, 1, 2 }

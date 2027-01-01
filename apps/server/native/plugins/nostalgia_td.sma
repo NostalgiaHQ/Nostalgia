@@ -53,6 +53,9 @@ new const Float:BASE_TALL[] = { 32.0, 56.0, 96.0 }
 // The map.
 new bool:g_Made, g_GridEntity, Float:g_Square, Float:g_CornerX, Float:g_CornerY
 new g_BaseModel[3][8], g_LadderModel[4][8]
+// Puddles lie on the way for a match, each kind a piece of the map (td_rules.inc's PUDDLE_COLS and PUDDLE_ROWS).
+new g_PuddleModel[sizeof PUDDLE_COLS][8], g_Puddle[PUDDLE_MOST], g_PuddleCvar, bool:g_PuddlesDue
+new bool:g_Wet[MAX_SQUARES]
 // A rampart's sides, in the order of AROUND_X and AROUND_Y: where its one ladder can be.
 new const LADDER_NAME[][] = { "td_ladder_e", "td_ladder_s", "td_ladder_w", "td_ladder_n" }
 
@@ -103,6 +106,9 @@ public plugin_init()
 {
 	register_plugin("Tower Defence", "0.1", "Nostalgia Server")
 	g_Sync = CreateHudSyncObj()
+	new usual[4]
+	num_to_str(PUDDLE_USUAL, usual, charsmax(usual))
+	g_PuddleCvar = register_cvar("td_puddles", usual)
 	g_Made = g_GridEntity && g_Cols && find_models()
 	if (!g_Made) {
 		server_print("[Nostalgia] Tower Defence: this map has no plan")
@@ -125,6 +131,7 @@ public plugin_init()
 	register_srvcmd("td_place", "server_place")
 	register_srvcmd("td_clear", "server_clear")
 	register_srvcmd("td_lives", "server_lives")
+	register_srvcmd("td_go", "server_go")
 	register_srvcmd("td_status", "server_status")
 	g_Thinker = create_entity("info_target")
 	entity_set_string(g_Thinker, EV_SZ_classname, "td_think")
@@ -209,6 +216,12 @@ bool:find_models()
 		if (!entity) return false
 		entity_get_string(entity, EV_SZ_model, g_LadderModel[i], charsmax(g_LadderModel[]))
 	}
+	for (new i = 0, name[12]; i < sizeof g_PuddleModel; i++) {
+		formatex(name, charsmax(name), "td_puddle%d", i + 1)
+		entity = find_ent_by_tname(-1, name)
+		if (!entity) return false
+		entity_get_string(entity, EV_SZ_model, g_PuddleModel[i], charsmax(g_PuddleModel[]))
+	}
 	return true
 }
 
@@ -232,12 +245,65 @@ new_match()
 	g_Coming = 0
 	g_Lives = MATCH_LIVES
 	g_Phase = PHASE_WAITING
+	// At the next tick: the server's settings aren't read yet when the map has just loaded.
+	g_PuddlesDue = true
 	for (new id = 1; id <= MaxClients; id++) {
 		g_Experience[id] = 0.0
 		g_Level[id] = 1
 		g_Ready[id] = false
 		if (is_user_connected(id)) cs_set_user_money(id, MATCH_MONEY)
 	}
+}
+
+// This match's puddles, by the rules of packages/protocol's puddles.ts: each of any kind, in any place that still fits.
+puddles_fall()
+{
+	g_PuddlesDue = false
+	for (new i = 0; i < PUDDLE_MOST; i++) if (g_Puddle[i]) {
+		remove_entity(g_Puddle[i])
+		g_Puddle[i] = 0
+	}
+	arrayset(g_Wet, false, sizeof g_Wet)
+	new shapes[PUDDLE_MOST], squares[PUDDLE_MOST], lying, count = clamp(get_pcvar_num(g_PuddleCvar), 0, PUDDLE_MOST)
+	for (new i = 0; i < count; i++) {
+		new shape = random(sizeof PUDDLE_COLS), places, chosen = -1
+		for (new at = 0; at < g_Cols * g_Rows; at++)
+			if (puddle_fits(shape, at, shapes, squares, lying) && !random(++places)) chosen = at
+		if (chosen < 0) continue
+		shapes[lying] = shape
+		squares[lying] = chosen
+		new entity = brush_entity("func_illusionary", g_PuddleModel[shape], chosen), Float:origin[3]
+		origin[0] = square_x(chosen) + float(PUDDLE_COLS[shape] - 1) * g_Square / 2.0
+		origin[1] = square_y(chosen) - float(PUDDLE_ROWS[shape] - 1) * g_Square / 2.0
+		entity_set_origin(entity, origin)
+		entity_set_int(entity, EV_INT_rendermode, kRenderTransAlpha)
+		entity_set_float(entity, EV_FL_renderamt, 255.0)
+		g_Puddle[lying++] = entity
+		for (new r = 0; r < PUDDLE_ROWS[shape]; r++)
+			for (new c = 0; c < PUDDLE_COLS[shape]; c++) g_Wet[chosen + c + r * g_Cols] = true
+	}
+}
+
+bool:puddle_fits(shape, at, const shapes[], const squares[], lying)
+{
+	new col = at % g_Cols, row = at / g_Cols, cols = PUDDLE_COLS[shape], rows = PUDDLE_ROWS[shape]
+	// Most squares are walls: the first look is enough for them.
+	if (g_Marks[at] != '.') return false
+	for (new r = row - PUDDLE_CLEAR; r < row + rows + PUDDLE_CLEAR; r++)
+		for (new c = col - PUDDLE_CLEAR; c < col + cols + PUDDLE_CLEAR; c++) {
+			new mark = r < 0 || c < 0 || r >= g_Rows || c >= g_Cols ? '#' : g_Marks[r * g_Cols + c]
+			if (r >= row && r < row + rows && c >= col && c < col + cols) {
+				if (mark != '.') return false
+			}
+			else if (mark == 'S' || mark == 'E' || mark == 'P' || mark == 'w') return false
+		}
+	for (new i = 0; i < lying; i++) {
+		new c = squares[i] % g_Cols, r = squares[i] / g_Cols
+		new across = max(c - (col + cols), col - (c + PUDDLE_COLS[shapes[i]]))
+		new along = max(r - (row + rows), row - (r + PUDDLE_ROWS[shapes[i]]))
+		if (max(across, along) < PUDDLE_APART) return false
+	}
+	return true
 }
 
 start_build()
@@ -332,6 +398,7 @@ public tick(thinker)
 	new Float:now = get_gametime()
 	entity_set_float(thinker, EV_FL_nextthink, now + TICK)
 	g_LastTick++
+	if (g_PuddlesDue) puddles_fall()
 	switch (g_Phase) {
 		case PHASE_WAITING: if (players_in()) start_build()
 		case PHASE_BUILD: if (now >= g_PhaseEnds || all_ready()) start_fight()
@@ -678,6 +745,7 @@ why_not(at, reason[], size)
 {
 	copy(reason, size, "")
 	if (at < 0 || !is_buildable(at)) return copy(reason, size, "Nothing can be built there.")
+	if (g_Wet[at]) return copy(reason, size, "Nothing can be built in a puddle.")
 	if (g_Standing[at] != STANDS_NOTHING) return copy(reason, size, "Something stands there already.")
 	new Float:origin[3]
 	for (new id = 1; id <= MaxClients; id++) {
@@ -1268,6 +1336,25 @@ public server_lives()
 	g_Lives = clamp(str_to_num(number), 1, MATCH_LIVES)
 }
 
+// td_go <column> <row> <yaw> [pitch]: puts the first living player there, to look at a place or measure it.
+public server_go()
+{
+	new at = read_square(1), turn[8], tilt[8], Float:origin[3], Float:angles[3], players[32], count
+	get_players(players, count, "a")
+	if (at < 0 || !count) return
+	read_argv(3, turn, charsmax(turn))
+	read_argv(4, tilt, charsmax(tilt))
+	origin[0] = square_x(at)
+	origin[1] = square_y(at)
+	origin[2] = 40.0
+	angles[0] = str_to_float(tilt)
+	angles[1] = str_to_float(turn)
+	entity_set_origin(players[0], origin)
+	entity_set_vector(players[0], EV_VEC_angles, angles)
+	entity_set_vector(players[0], EV_VEC_v_angle, angles)
+	entity_set_int(players[0], EV_INT_fixangle, 1)
+}
+
 // td_place <kind> <column> <row> <level>
 public server_place()
 {
@@ -1294,6 +1381,7 @@ public server_status()
 		nearest = min(nearest, way_left(i))
 	}
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) turrets++
+	for (new at = 0; at < g_Cols * g_Rows; at++) if (g_Wet[at]) server_print("[TD] puddle at %d,%d", at % g_Cols, at / g_Cols)
 	server_print("[TD] phase %d wave %d lives %d creatures %d coming %d turrets %d nearest %d", g_Phase, g_Wave, g_Lives, creatures, g_Coming, turrets, nearest)
 	new Float:origin[3]
 	for (new id = 1; id <= MaxClients; id++) {

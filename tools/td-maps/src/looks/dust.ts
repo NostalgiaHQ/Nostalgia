@@ -404,6 +404,7 @@ export const dust: Look = {
     middle: { top: "SandCCrete", bottom: "SandCCrete", side: "-0sandyBrick" },
     rampart: { top: "SandCCrete", bottom: "SandCCrete", side: "-0csSandWall" },
     store: "SandCCrete",
+    puddle: "SAND",
   },
   dress(scene, roll) {
     const { plan } = scene.drawing;

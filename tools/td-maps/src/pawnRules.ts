@@ -9,6 +9,8 @@ import {
   LEVELS,
   MATCH,
   POWERS,
+  PUDDLE_SHAPES,
+  PUDDLES,
   SHINE_HEALTH,
   SUPER_BOUNTY,
   TURRET_KINDS,
@@ -86,6 +88,10 @@ export function pawnRules(): string {
     ]),
     "",
     ...defines("LEVEL", LEVELS, ["most", "need", "health"]),
+    "",
+    ...defines("PUDDLE", PUDDLES, Object.keys(PUDDLES)),
+    `stock const PUDDLE_COLS[] = { ${PUDDLE_SHAPES.map(([cols]) => cols).join(", ")} }`,
+    `stock const PUDDLE_ROWS[] = { ${PUDDLE_SHAPES.map(([, rows]) => rows).join(", ")} }`,
     "",
   ].join("\n");
 }
