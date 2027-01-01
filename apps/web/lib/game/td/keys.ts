@@ -2,10 +2,10 @@
 // match/keys.ts, which asks here on servers of this mode.
 //
 //   N, while there is time to build, takes the tablet in hand and puts it away; Q puts it away too
-//   1 to 3, or the wheel, pick a turret · click builds it · E upgrades the turret looked at, X sells it · R is ready
+//   1 to 3, or to 6 where there are as many, or the wheel, pick a turret · click builds it · E upgrades the turret looked at, X sells it · R is ready
 //   F, while we are told that we are stuck, gets us out; at any other time it stays the flashlight
 //   Tab or right click brings the tablet up, and down again: the whole map from above, with a pointer on it
-import { type Cell, TURRET_KINDS } from "@nostalgia/protocol/towerDefence";
+import type { Cell } from "@nostalgia/protocol/towerDefence";
 import { digitOf } from "../../shared/keys";
 import type { TdTurret } from "./feed";
 
@@ -16,6 +16,8 @@ export type TdKeys = {
   stuck: boolean;
   /** The tablet is up: the map from above fills the screen. */
   screen: boolean;
+  /** How many of TURRET_KINDS the map has, from the first. */
+  kinds: number;
   /** The turret picked, by its place in TURRET_KINDS. */
   pick: number;
   /** The square looked at, or on the map the one pointed at, and the turret on it. */
@@ -29,11 +31,14 @@ const on = (command: string, cell: Cell | null): TdStep =>
   cell ? { commands: [`${command} ${cell[0]} ${cell[1]}`] } : {};
 
 /** What a key does; null for one that isn't ours, which goes on to the rest of the game. */
-export function tdKey(code: string, { building, tool, stuck, screen, pick, target, turret }: TdKeys): TdStep | null {
+export function tdKey(
+  code: string,
+  { building, tool, stuck, screen, kinds, pick, target, turret }: TdKeys,
+): TdStep | null {
   if (stuck && code === "KeyF") return { commands: ["td_unstuck"] };
   if (!tool) return building && code === "KeyN" ? { screen: false, commands: ["td_tool 1", `td_pick ${pick}`] } : null;
   const digit = digitOf(code);
-  if (digit !== null) return digit <= TURRET_KINDS.length ? picked(digit - 1) : {};
+  if (digit !== null) return digit <= kinds ? picked(digit - 1) : {};
   switch (code) {
     case "KeyN":
     case "KeyQ":
@@ -63,8 +68,7 @@ export function tdMouse(button: number, { tool, screen, pick, target, turret }: 
 }
 
 /** The turret the wheel goes to, one step down the list or up. */
-export function tdWheel(delta: number, { tool, pick }: Pick<TdKeys, "tool" | "pick">): TdStep | null {
+export function tdWheel(delta: number, { tool, kinds, pick }: Pick<TdKeys, "tool" | "kinds" | "pick">): TdStep | null {
   if (!tool || !delta) return null;
-  const count = TURRET_KINDS.length;
-  return picked((pick + (delta > 0 ? 1 : count - 1)) % count);
+  return picked((pick + (delta > 0 ? 1 : kinds - 1)) % kinds);
 }

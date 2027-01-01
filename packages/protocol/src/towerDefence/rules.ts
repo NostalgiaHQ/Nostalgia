@@ -2,7 +2,7 @@
 // written from here by tools/td-maps) and what the page shows. Money and experience follow a creature's bounty, shared by
 // the damage each player and their turrets did to it, so they don't grow with its health.
 
-export type TurretKind = "gun" | "cannon" | "frost";
+export type TurretKind = "gun" | "cannon" | "frost" | "coil" | "rail" | "flamer";
 export type TurretRules = {
   name: string;
   cost: number;
@@ -16,10 +16,33 @@ export type TurretRules = {
   slow: number;
   slowFor: number;
   health: number;
+  /** To how many more creatures a shot jumps, each at most `jump` units from the one before. */
+  jumps: number;
+  jump: number;
+  /** Half the width of a shot that goes on through everyone in its line, as far as it reaches; 0 for one that stops. */
+  pierce: number;
+  /** Half the angle, in degrees, in which a shot hits all it reaches; 0 for only its target. */
+  cone: number;
+  /** Damage a second of the fire it sets, and how long that burns on. */
+  burn: number;
+  burnFor: number;
 };
+/** A shot that hits one creature, or those around it. */
+const PLAIN = { jumps: 0, jump: 0, pierce: 0, cone: 0, burn: 0, burnFor: 0 } as const;
 
 export const TURRETS: Record<TurretKind, TurretRules> = {
-  gun: { name: "Gun", cost: 300, damage: 11, every: 0.25, range: 420, splash: 0, slow: 0, slowFor: 0, health: 400 },
+  gun: {
+    name: "Gun",
+    cost: 300,
+    damage: 11,
+    every: 0.25,
+    range: 420,
+    splash: 0,
+    slow: 0,
+    slowFor: 0,
+    health: 400,
+    ...PLAIN,
+  },
   cannon: {
     name: "Cannon",
     cost: 500,
@@ -30,6 +53,7 @@ export const TURRETS: Record<TurretKind, TurretRules> = {
     slow: 0,
     slowFor: 0,
     health: 500,
+    ...PLAIN,
   },
   frost: {
     name: "Frost",
@@ -41,6 +65,52 @@ export const TURRETS: Record<TurretKind, TurretRules> = {
     slow: 0.35,
     slowFor: 1.5,
     health: 400,
+    ...PLAIN,
+  },
+  // Lightning, for packs: it jumps from one to the next.
+  coil: {
+    name: "Coil",
+    cost: 600,
+    damage: 34,
+    every: 1,
+    range: 360,
+    splash: 0,
+    slow: 0,
+    slowFor: 0,
+    health: 400,
+    ...PLAIN,
+    jumps: 3,
+    jump: 170,
+  },
+  // One heavy shot down a whole street.
+  rail: {
+    name: "Rail gun",
+    cost: 650,
+    damage: 160,
+    every: 3,
+    range: 1100,
+    splash: 0,
+    slow: 0,
+    slowFor: 0,
+    health: 400,
+    ...PLAIN,
+    pierce: 30,
+  },
+  // Fire on all that is near, which burns on.
+  flamer: {
+    name: "Flamethrower",
+    cost: 450,
+    damage: 5,
+    every: 0.25,
+    range: 250,
+    splash: 0,
+    slow: 0,
+    slowFor: 0,
+    health: 500,
+    ...PLAIN,
+    cone: 35,
+    burn: 12,
+    burnFor: 4,
   },
 };
 export const TURRET_KINDS = Object.keys(TURRETS) as TurretKind[];
@@ -291,6 +361,22 @@ export const MATCH = {
   /** A turret is up to three of the game's entities: its base, its gun and its ladder. */
   maxTurrets: 96,
 } as const;
+
+/**
+ * What a map plays by that differs from the others: how many of TURRET_KINDS can be built there, the money everyone starts
+ * with, creatures' health and bounty as times the usual, and the most players. The plugin sends the page its number.
+ */
+export type RuleSet = { turrets: number; money: number; health: number; bounty: number; players: number };
+export const RULE_SETS = {
+  usual: { turrets: 3, money: MATCH.money, health: 1, bounty: 1, players: 16 },
+  // Turrets in fixed places: nobody can make the way longer, and money has nowhere to go but up.
+  places: { turrets: 6, money: 1500, health: 1, bounty: 1, players: 8 },
+} satisfies Record<string, RuleSet>;
+export type RuleSetName = keyof typeof RULE_SETS;
+export const RULE_SET_NAMES = Object.keys(RULE_SETS) as RuleSetName[];
+/** The maps that don't play by the usual ones. */
+export const MAP_RULES: Readonly<Record<string, RuleSetName>> = { td_xen: "places" };
+export const rulesOf = (map: string): RuleSet => RULE_SETS[MAP_RULES[map] ?? "usual"];
 
 /** Players' levels: what each needs, and what it gives. */
 export const LEVELS = {

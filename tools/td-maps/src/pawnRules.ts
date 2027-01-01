@@ -10,10 +10,13 @@ import {
   GROUND_STEP,
   type Group,
   LEVELS,
+  MAP_RULES,
   MATCH,
   POWERS,
   PUDDLE_SHAPES,
   PUDDLES,
+  RULE_SET_NAMES,
+  RULE_SETS,
   ROUND_WAVES,
   SHINE_HEALTH,
   SUPER_BOUNTY,
@@ -92,7 +95,7 @@ export function pawnRules(): string {
     "#define _td_rules_included",
     "",
     `enum { ${TURRET_KINDS.map((kind) => `TURRET_${upper(kind)}`).join(", ")}, TURRETS }`,
-    ...lists("TURRET", Object.values(TURRETS), ["cost"]),
+    ...lists("TURRET", Object.values(TURRETS), ["cost", "jumps"]),
     "",
     ...defines("UPGRADE", UPGRADES, ["levels", "rampart"]),
     "",
@@ -126,6 +129,15 @@ export function pawnRules(): string {
       "clearGrowth",
       "maxTurrets",
     ]),
+    "",
+    "// What some maps play by instead (RULE_SETS): the first are everyone else's.",
+    ...lists("RULES", Object.values(RULE_SETS), ["turrets", "money", "players"]),
+    `stock const RULES_MAP[][] = { ${Object.keys(MAP_RULES)
+      .map((map) => `"${map}"`)
+      .join(", ")} }`,
+    `stock const RULES_OF_MAP[] = { ${Object.values(MAP_RULES)
+      .map((name) => RULE_SET_NAMES.indexOf(name))
+      .join(", ")} }`,
     "",
     ...defines("LEVEL", LEVELS, ["most", "need", "health"]),
     "",

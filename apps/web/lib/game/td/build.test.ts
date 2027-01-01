@@ -8,6 +8,7 @@ import {
   isWet,
   lookedAt,
   middleOf,
+  mostTurrets,
   onGround,
   squareUnder,
   turretOn,
@@ -16,13 +17,13 @@ import {
 } from "./build";
 import { readTdLine, type Td, TD_LINES, type TdTurret } from "./feed";
 
-/** "#" wall, "-" floor that stays clear, "." floor to build on; its north-west corner is the map's middle. */
+/** "#" wall, "-" floor that stays clear, "." floor to build on, "+" a place beside it, "_" air; its north-west corner is the map's middle. */
 function tdOf(lines: readonly string[], more: Partial<Td> = {}): Td {
   const empty = readTdLine(null, TD_LINES.puddles, "", 0);
   const plan = {
     cols: lines[0]!.length,
     rows: lines.length,
-    squares: [...lines.join("")].map((c) => "#-.".indexOf(c)),
+    squares: [...lines.join("")].map((c) => "#-.+_".indexOf(c)),
   };
   return { ...empty, phase: "build", corner: { x: 0, y: 0 }, plan, ...more };
 }
@@ -49,6 +50,34 @@ describe("the square looked at", () => {
     const td = tdOf(HALL, { turrets: [gun(3, 2, 10)] });
     expect(lookedAt(td, from(td, 1, 2, 0, 10))).toEqual([3, 2]);
     expect(lookedAt(tdOf(HALL), from(td, 1, 2, 180, 10))).toBeNull();
+  });
+});
+
+describe("a map with places for turrets", () => {
+  const BRIDGE = ["########", "#_____##", "#_+_+_##", "#_____##", "#----+##", "#-----##", "########"];
+  const td = tdOf(BRIDGE, { turrets: [gun(4, 2, 3)] });
+
+  it("has one looked at when the look comes near it, and nothing but air elsewhere", () => {
+    // From the bridge, over the drop.
+    expect(lookedAt(td, from(td, 2, 5, 90, 20))).toEqual([2, 2]);
+    expect(lookedAt(td, from(td, 1, 5, 90, 22))).toEqual([2, 2]);
+    expect(lookedAt(td, from(td, 4, 5, 90, 5))).toEqual([4, 2]);
+    expect(lookedAt(td, from(td, 2, 5, 0, 70))).toEqual([2, 5]);
+  });
+
+  it("builds only there, as many as there are places", () => {
+    expect(whyNot(td, [2, 2])).toBeNull();
+    expect(whyNot(td, [2, 5])).toBe("Nothing can be built there");
+    expect(whyNot(td, [3, 1])).toBe("Nothing can be built there");
+    expect(mostTurrets(td)).toBe(3);
+    expect(mostTurrets(tdOf(HALL))).toBe(MATCH.maxTurrets);
+  });
+
+  it("lets shots pass over the drop, and has no way across it", () => {
+    const south = coverage(td, [2, 2], "gun", 1).reduce((least, { y }) => Math.min(least, y), 0);
+    expect(south).toBeLessThan(-5 * CELL);
+    const ends = { portal: middleOf(td, [1, 5]), crystal: middleOf(td, [5, 5]) };
+    expect(wayOf({ ...td, ...ends }).every(([, row]) => row >= 4)).toBe(true);
   });
 });
 

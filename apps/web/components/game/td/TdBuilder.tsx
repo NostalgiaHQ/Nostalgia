@@ -5,7 +5,6 @@
 // is brought up, the map from above (M1).
 import type { RadarPicture } from "@nostalgia/protocol/radar";
 import {
-  MATCH,
   TURRET_KINDS,
   TURRETS,
   turretDamage,
@@ -19,8 +18,8 @@ import type { CSSProperties } from "react";
 import type { MatchLink } from "@/lib/game/match/attach";
 import type { MatchStore } from "@/lib/game/match/store";
 import { useMatch } from "@/lib/game/match/useMatch";
-import { damageASecond, short, turretOn, upgradeCost, whyNot } from "@/lib/game/td/build";
-import type { TdTurret } from "@/lib/game/td/feed";
+import { damageASecond, mostTurrets, short, turretOn, upgradeCost, whyNot } from "@/lib/game/td/build";
+import { SQUARE, type TdTurret } from "@/lib/game/td/feed";
 import { countdown } from "@/lib/game/td/road";
 import { ClockIcon, Face, Gem, money, useNow } from "./parts";
 import css from "./Td.module.scss";
@@ -36,6 +35,9 @@ const FACTS: Record<TurretKind, string> = {
   gun: `${damageASecond("gun")} a second, reach ${TURRETS.gun.range}`,
   cannon: `${damageASecond("cannon")} a second, hits groups`,
   frost: "Slows by a third",
+  coil: `${damageASecond("coil")} a second, jumps to ${TURRETS.coil.jumps} more`,
+  rail: `${TURRETS.rail.damage} to all in a line`,
+  flamer: `Burns all near it, reach ${TURRETS.flamer.range}`,
 };
 
 /** A turret of the list: a button, for the pointer on the map. */
@@ -68,7 +70,10 @@ function Choice({ link, build, kind, at }: { link: Link; build: TdBuild; kind: T
 }
 
 function Choices({ link, build }: { link: Link; build: TdBuild }) {
-  return TURRET_KINDS.map((kind, at) => <Choice key={kind} link={link} build={build} kind={kind} at={at} />);
+  const count = useMatch(link.store, (s) => s.td?.rules.turrets ?? 0);
+  return TURRET_KINDS.slice(0, count).map((kind, at) => (
+    <Choice key={kind} link={link} build={build} kind={kind} at={at} />
+  ));
 }
 
 /** What a click, or E at a turret we look at, does here; or why it does nothing. */
@@ -81,7 +86,12 @@ function Say({ link, build }: { link: Link; build: TdBuild }) {
     ? [upgradeCost(turret), build.screen ? "Click upgrades it" : "E upgrades it"]
     : [TURRETS[build.pick].cost, "Click builds it"];
   const no = turret ? (cost === null ? "The highest level" : null) : whyNot(td, build.target);
-  if (!build.target) return <>Point at a square of the way.</>;
+  if (!build.target)
+    return (
+      <>
+        {td.plan?.squares.includes(SQUARE.place) ? "Point at a place beside the way." : "Point at a square of the way."}
+      </>
+    );
   if (no) return <span className={css.bad}>{no}.</span>;
   const missing = short(cash, cost!);
   if (missing) return <span className={css.bad}>You need {money(missing)} more.</span>;
@@ -112,6 +122,7 @@ function Ready({ link }: { link: Link }) {
 function Side({ link, build }: { link: Link; build: TdBuild }) {
   const cash = useMatch(link.store, (s) => s.hud.money);
   const count = useMatch(link.store, (s) => s.td?.turrets.length ?? 0);
+  const most = useMatch(link.store, (s) => (s.td ? mostTurrets(s.td) : 0));
   return (
     <aside className={css.side} aria-label="Build a turret">
       <header>
@@ -131,7 +142,7 @@ function Side({ link, build }: { link: Link; build: TdBuild }) {
           <kbd>N</kbd> put away
         </span>
         <span>
-          {count}/{MATCH.maxTurrets}
+          {count}/{most}
         </span>
       </footer>
     </aside>
@@ -217,6 +228,7 @@ function Above({ link, build, picture }: Props) {
   const cash = useMatch(store, (s) => s.hud.money);
   const endsAt = useMatch(store, (s) => s.td?.me.endsAt ?? null);
   const turret = useTarget(store, build);
+  const puddles = useMatch(store, (s) => (s.td?.puddles.length ?? 0) > 0);
   const left = countdown(endsAt, useNow(250));
   return (
     <section className={css.above} data-td-above="" aria-label="The map from above">
@@ -261,7 +273,7 @@ function Above({ link, build, picture }: Props) {
         )}
         <ul className={css.legend}>
           <li data-of="way">The creatures’ way</li>
-          <li data-of="puddle">Puddle: nothing stands in it</li>
+          {puddles && <li data-of="puddle">Puddle: nothing stands in it</li>}
         </ul>
         <Ready link={link} />
         <p>

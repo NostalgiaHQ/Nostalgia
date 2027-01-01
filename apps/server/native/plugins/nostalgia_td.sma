@@ -56,16 +56,22 @@ enum { PHASE_WAITING, PHASE_BUILD, PHASE_FIGHT, PHASE_WON, PHASE_LOST }
 new const GUNSHOT_SOUND[] = "hgrunt/gr_mgun1.wav"
 new const BUILT_SOUND[] = "turret/tu_deploy.wav"
 new const ZAP_SOUND[] = "debris/zap4.wav"
-new const TURRET_MODEL[][] = { "models/sentry.mdl", "models/miniturret.mdl", "models/sentry.mdl" }
-new const TURRET_SOUND[][] = { "turret/tu_fire1.wav", "weapons/explode3.wav", "debris/beamstart2.wav" }
+new const TURRET_MODEL[][] = { "models/sentry.mdl", "models/miniturret.mdl", "models/sentry.mdl", "", "", "" }
+// Those without a model of the game's are pieces of the map, by these names (tools/td-maps, turrets.ts).
+new const TURRET_PIECE[][] = { "", "", "", "td_coil", "td_rail", "td_flamer" }
+// How high over its base each shoots from.
+new const Float:TURRET_MUZZLE[] = { 34.0, 34.0, 34.0, 58.0, 30.0, 26.0 }
+new const TURRET_SOUND[][] = { "turret/tu_fire1.wav", "weapons/explode3.wav", "debris/beamstart2.wav", "debris/zap1.wav", "weapons/gauss2.wav", "ambience/flameburst1.wav" }
 // How loud a shot is. Dozens of turrets shoot at once, so each one is quiet, and heard only from near by.
-new const Float:TURRET_LOUD[] = { 0.12, 0.17, 0.13 }
+new const Float:TURRET_LOUD[] = { 0.12, 0.17, 0.13, 0.15, 0.2, 0.06 }
 new const BASE_NAME[][] = { "td_base1", "td_base2", "td_rampart" }
 new const Float:BASE_TALL[] = { 32.0, 56.0, 96.0 }
 
 // The map.
 new bool:g_Made, g_GridEntity, Float:g_Square, Float:g_CornerX, Float:g_CornerY
-new g_BaseModel[3][8], g_LadderModel[4][8]
+new g_BaseModel[3][8], g_LadderModel[4][8], g_TurretModel[TURRETS][32]
+// Which of the rule sets the map plays by.
+new g_Rules
 // Puddles lie on the way for a match, each kind a piece of the map (td_rules.inc's PUDDLE_COLS and PUDDLE_ROWS).
 new g_PuddleModel[sizeof PUDDLE_COLS][8], g_Puddle[PUDDLE_MOST], g_PuddleCvar, bool:g_PuddlesDue
 new bool:g_Wet[MAX_SQUARES], g_PuddleShape[PUDDLE_MOST], g_PuddleSquare[PUDDLE_MOST]
@@ -87,6 +93,8 @@ new g_CreatureAt[MAX_CREATURES], g_CreatureTo[MAX_CREATURES]
 new Float:g_CreatureHealth[MAX_CREATURES], Float:g_CreatureFull[MAX_CREATURES]
 new Float:g_CreatureSlow[MAX_CREATURES], Float:g_CreatureSlowUntil[MAX_CREATURES], Float:g_CreatureBiteAt[MAX_CREATURES]
 new Float:g_CreatureShootAt[MAX_CREATURES], g_CreatureRifle[MAX_CREATURES]
+// The fire it is in: its damage a second, until when, and who set it.
+new Float:g_CreatureBurn[MAX_CREATURES], Float:g_CreatureBurnUntil[MAX_CREATURES], g_CreatureBurnBy[MAX_CREATURES]
 new Float:g_Share[MAX_CREATURES][MAXPLAYERS + 1]
 
 // The wave.
@@ -105,7 +113,7 @@ new Float:g_HeldSince[MAXPLAYERS + 1], Float:g_HeldAt[MAXPLAYERS + 1][3], Float:
 new bool:g_Tell[MAXPLAYERS + 1], g_TextMessage, g_Told[32], g_ToldMe[MAXPLAYERS + 1][16]
 // Whether players of the game itself hear the music. The page plays its own.
 new g_MusicCvar
-new g_BeamSprite, g_BoomSprite, g_FireworkSprite, g_SmokeSprite
+new g_BeamSprite, g_BoomSprite, g_FireworkSprite, g_SmokeSprite, g_FlameSprite
 
 public plugin_precache()
 {
@@ -118,7 +126,7 @@ public plugin_precache()
 	precache_sound(GUNSHOT_SOUND)
 	precache_sound(ZAP_SOUND)
 	for (new i = 0; i < TURRETS; i++) {
-		precache_model(TURRET_MODEL[i])
+		if (TURRET_MODEL[i][0]) precache_model(TURRET_MODEL[i])
 		precache_sound(TURRET_SOUND[i])
 	}
 	g_HasTablet = bool:file_exists(TABLET_MODEL)
@@ -131,6 +139,7 @@ public plugin_precache()
 	g_BoomSprite = precache_model("sprites/zerogxplode.spr")
 	g_FireworkSprite = precache_model("sprites/blueflare2.spr")
 	g_SmokeSprite = precache_model("sprites/zbeam4.spr")
+	g_FlameSprite = precache_model("sprites/xfireball3.spr")
 }
 
 public plugin_init()
@@ -145,6 +154,9 @@ public plugin_init()
 		server_print("[Nostalgia] Tower Defence: this map has no plan")
 		return
 	}
+	new map[32]
+	get_mapname(map, charsmax(map))
+	for (new i = 0; i < sizeof RULES_MAP; i++) if (equali(map, RULES_MAP[i])) g_Rules = RULES_OF_MAP[i]
 	RegisterHam(Ham_TakeDamage, "info_target", "creature_hurt")
 	RegisterHam(Ham_TakeDamage, "player", "player_hurt")
 	RegisterHam(Ham_Spawn, "player", "player_spawned", 1)
@@ -201,7 +213,7 @@ public plugin_cfg()
 	// Whoever connects is on that side and in the game at once, with no menu for the team or the looks.
 	set_cvar_string("mp_auto_join_team", "1")
 	set_cvar_string("bot_join_team", "CT")
-	set_cvar_num("mp_startmoney", MATCH_MONEY)
+	set_cvar_num("mp_startmoney", RULES_MONEY[g_Rules])
 }
 
 // The map's plan, as its entity carries it.
@@ -250,7 +262,10 @@ place_rows()
 {
 	if (!g_Cols) return
 	for (new row = 0; row < g_RowCount && row < g_Rows; row++)
-		for (new col = 0; col < g_Cols; col++) g_Marks[row * g_Cols + col] = g_RowText[row][col]
+		for (new col = 0; col < g_Cols; col++) {
+			g_Marks[row * g_Cols + col] = g_RowText[row][col]
+			if (g_RowText[row][col] == '+') g_Places = true
+		}
 }
 
 keep_levels(row, const text[])
@@ -306,6 +321,13 @@ bool:find_models()
 		entity_get_string(entity, EV_SZ_model, g_LadderModel[i], charsmax(g_LadderModel[]))
 		ladder_room(entity)
 	}
+	for (new i = 0; i < TURRETS; i++) {
+		copy(g_TurretModel[i], charsmax(g_TurretModel[]), TURRET_MODEL[i])
+		if (!TURRET_PIECE[i][0]) continue
+		entity = find_ent_by_tname(-1, TURRET_PIECE[i])
+		if (!entity) continue
+		entity_get_string(entity, EV_SZ_model, g_TurretModel[i], charsmax(g_TurretModel[]))
+	}
 	for (new i = 0, name[12]; i < sizeof g_PuddleModel; i++) {
 		formatex(name, charsmax(name), "td_puddle%d", i + 1)
 		entity = find_ent_by_tname(-1, name)
@@ -341,7 +363,7 @@ new_match()
 		g_Experience[id] = 0.0
 		g_Level[id] = 1
 		g_Ready[id] = false
-		if (is_user_connected(id)) cs_set_user_money(id, MATCH_MONEY)
+		if (is_user_connected(id)) cs_set_user_money(id, RULES_MONEY[g_Rules])
 	}
 }
 
@@ -349,6 +371,8 @@ new_match()
 puddles_fall()
 {
 	g_PuddlesDue = false
+	// They take room from turrets on the way, where such a map has none.
+	if (g_Places) return
 	for (new i = 0; i < PUDDLE_MOST; i++) if (g_Puddle[i]) {
 		remove_entity(g_Puddle[i])
 		g_Puddle[i] = 0
@@ -519,6 +543,8 @@ public tick(thinker)
 			new left
 			for (new i = 0; i < MAX_CREATURES; i++) {
 				if (!g_Creature[i]) continue
+				creature_burns(i, now)
+				if (!g_Creature[i]) continue
 				creature_moves(i, now)
 				if (g_Phase != PHASE_FIGHT) break
 				if (g_Creature[i]) left++
@@ -592,10 +618,11 @@ bool:creature_comes(kind, powers, Float:now)
 	g_CreatureAt[slot] = at
 	g_CreatureTo[slot] = at
 	g_CreatureSpeed[slot] = CREATURE_SPEED[kind] * floatmin(MATCH_QUICKEST, 1.0 + MATCH_QUICKER * float(g_Wave - 1))
-	g_CreatureBounty[slot] = CREATURE_BOUNTY[kind] * crowd() * (powers ? SUPER_BOUNTY : 1.0)
-	g_CreatureFull[slot] = CREATURE_HEALTH[kind] * growth(g_Wave) * crowd() * (powers & POWER_SHINE ? SHINE_HEALTH : 1.0)
+	g_CreatureBounty[slot] = CREATURE_BOUNTY[kind] * crowd() * (powers ? SUPER_BOUNTY : 1.0) * RULES_BOUNTY[g_Rules]
+	g_CreatureFull[slot] = CREATURE_HEALTH[kind] * growth(g_Wave) * crowd() * (powers & POWER_SHINE ? SHINE_HEALTH : 1.0) * RULES_HEALTH[g_Rules]
 	g_CreatureHealth[slot] = g_CreatureFull[slot]
 	g_CreatureSlowUntil[slot] = 0.0
+	g_CreatureBurnUntil[slot] = 0.0
 	g_CreatureShootAt[slot] = now + random_float(0.5, 1.5)
 	arrayset(_:g_Share[slot], _:0.0, sizeof g_Share[])
 
@@ -959,6 +986,9 @@ turret_cost(kind, level)
 	return floatround(float(TURRET_COST[kind]) * floatpower(UPGRADE_COST, float(level - 1)) / 50.0) * 50
 }
 
+// Whether this map has a turret: by its rules, and the piece it is made of.
+bool:has_turret(kind) return 0 <= kind < RULES_TURRETS[g_Rules] && g_TurretModel[kind][0] != 0
+
 look_of(level) return level >= UPGRADE_RAMPART ? 2 : level - 1
 
 // Why a turret can't stand on a square, or an empty text when it can.
@@ -995,7 +1025,7 @@ build(at, kind, owner)
 	g_TurretBase[i] = brush_entity("func_wall", g_BaseModel[0], at)
 	g_TurretGun[i] = create_entity("info_target")
 	entity_set_string(g_TurretGun[i], EV_SZ_classname, "td_gun")
-	entity_set_model(g_TurretGun[i], TURRET_MODEL[kind])
+	entity_set_model(g_TurretGun[i], g_TurretModel[kind])
 	entity_set_int(g_TurretGun[i], EV_INT_solid, SOLID_NOT)
 	entity_set_int(g_TurretGun[i], EV_INT_movetype, MOVETYPE_NONE)
 	entity_set_int(g_TurretGun[i], EV_INT_sequence, 1)
@@ -1141,7 +1171,7 @@ turrets_fire(Float:now)
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) {
 		if (!g_TurretUsed[i] || now < g_TurretReady[i]) continue
 		entity_get_vector(g_TurretGun[i], EV_VEC_origin, muzzle)
-		muzzle[2] += 34.0
+		muzzle[2] += TURRET_MUZZLE[g_TurretKind[i]]
 		new target = -1, least = NO_WAY, Float:range = turret_range(i)
 		for (new c = 0; c < MAX_CREATURES; c++) {
 			if (!g_Creature[c] || way_left(c) >= least) continue
@@ -1183,6 +1213,14 @@ turret_shoots(i, target, const Float:muzzle[3], const Float:origin[3], Float:now
 		case TURRET_CANNON: explosion(origin, 10)
 		case TURRET_FROST: beam(muzzle, origin, 2, 12, 80, 170, 255)
 	}
+	if (TURRET_JUMPS[kind]) {
+		lightning(i, target, muzzle, origin)
+		return
+	}
+	if (TURRET_PIERCE[kind] > 0.0 || TURRET_CONE[kind] > 0.0) {
+		sweep(i, muzzle, origin, now)
+		return
+	}
 	if (TURRET_SLOW[kind] > 0.0) {
 		g_CreatureSlow[target] = TURRET_SLOW[kind]
 		g_CreatureSlowUntil[target] = now + TURRET_SLOW_FOR[kind]
@@ -1197,6 +1235,85 @@ turret_shoots(i, target, const Float:muzzle[3], const Float:origin[3], Float:now
 		entity_get_vector(g_Creature[c], EV_VEC_origin, other)
 		if (get_distance_2d(origin, other) <= TURRET_SPLASH[kind]) hurt(c, owner, damage)
 	}
+}
+
+// The middle of a creature, which is what is shot at.
+creature_middle(c, Float:origin[3])
+{
+	entity_get_vector(g_Creature[c], EV_VEC_origin, origin)
+	origin[2] += LOOK_TALL[g_CreatureKind[c]] / 2.0 - LOOK_RAISED[g_CreatureKind[c]]
+}
+
+// Lightning jumps from its target to the nearest one it hasn't hit, and on from there. The same as struck in
+// packages/protocol's shots.ts, and so is sweep.
+lightning(i, target, const Float:muzzle[3], const Float:origin[3])
+{
+	new kind = g_TurretKind[i], bool:hit[MAX_CREATURES], Float:from[3], Float:at[3], Float:other[3]
+	xs_vec_copy(muzzle, from)
+	xs_vec_copy(origin, at)
+	for (new jumps = 0; target >= 0; jumps++) {
+		beam(from, at, 3, 26, 190, 140, 255)
+		hit[target] = true
+		hurt(target, g_TurretOwner[i], turret_damage(i))
+		if (jumps >= TURRET_JUMPS[kind]) break
+		target = -1
+		new Float:least = TURRET_JUMP[kind]
+		for (new c = 0; c < MAX_CREATURES; c++) {
+			if (!g_Creature[c] || hit[c]) continue
+			creature_middle(c, other)
+			new Float:far = get_distance_2d(at, other)
+			if (far > least || !clear_line(at, other)) continue
+			least = far
+			target = c
+		}
+		if (target < 0) break
+		xs_vec_copy(at, from)
+		creature_middle(target, at)
+	}
+}
+
+// A shot that hits everyone ahead of the turret: in a line as wide as it pierces, or in a cone. Fire burns on.
+sweep(i, const Float:muzzle[3], const Float:origin[3], Float:now)
+{
+	new kind = g_TurretKind[i], Float:range = turret_range(i), Float:far = floatmax(1.0, get_distance_2d(muzzle, origin))
+	new Float:dx = (origin[0] - muzzle[0]) / far, Float:dy = (origin[1] - muzzle[1]) / far, Float:other[3]
+	if (TURRET_PIERCE[kind] > 0.0) {
+		new Float:end[3]
+		for (new k = 0; k < 3; k++) end[k] = muzzle[k] + (origin[k] - muzzle[k]) * range / far
+		trace_line(-1, muzzle, end, end)
+		beam(muzzle, end, 4, 40, 110, 255, 190)
+	}
+	else flames(muzzle, origin)
+	for (new c = 0; c < MAX_CREATURES; c++) {
+		if (!g_Creature[c]) continue
+		creature_middle(c, other)
+		new Float:x = other[0] - muzzle[0], Float:y = other[1] - muzzle[1]
+		new Float:ahead = x * dx + y * dy, Float:aside = floatabs(x * dy - y * dx)
+		if (ahead <= 0.0 || get_distance_2d(muzzle, other) > range) continue
+		if (aside > (TURRET_PIERCE[kind] > 0.0 ? TURRET_PIERCE[kind] : ahead * floattan(TURRET_CONE[kind], degrees))) continue
+		if (!clear_line(muzzle, other)) continue
+		if (TURRET_BURN[kind] > 0.0) {
+			new Float:burn = TURRET_BURN[kind] * floatpower(UPGRADE_DAMAGE, float(g_TurretLevel[i] - 1))
+			if (now >= g_CreatureBurnUntil[c] || burn >= g_CreatureBurn[c]) {
+				g_CreatureBurn[c] = burn
+				g_CreatureBurnBy[c] = g_TurretOwner[i]
+			}
+			g_CreatureBurnUntil[c] = now + TURRET_BURN_FOR[kind]
+		}
+		hurt(c, g_TurretOwner[i], turret_damage(i))
+	}
+}
+
+// A creature on fire loses health all the while, and shows it twice a second.
+creature_burns(i, Float:now)
+{
+	if (now >= g_CreatureBurnUntil[i]) return
+	if (!((g_LastTick + i) % 5)) {
+		new Float:origin[3]
+		creature_middle(i, origin)
+		flame(origin, 4)
+	}
+	hurt(i, g_CreatureBurnBy[i], g_CreatureBurn[i] * TICK)
 }
 
 // Building, by menu or by command.
@@ -1214,7 +1331,18 @@ looked_at(id)
 	// A little further, to be inside what was hit and not on its face.
 	xs_vec_normalize(ahead, ahead)
 	xs_vec_add(end, ahead, end)
-	return square_under(end)
+	return place_near(square_under(end))
+}
+
+// Beside the way a look needs only to be close to a place: the squares around it are nothing but air.
+place_near(at)
+{
+	if (!g_Places || at < 0 || is_buildable(at)) return at
+	for (new i = 0; i < 8; i++) {
+		new beside = at + AROUND_X[i] + AROUND_Y[i] * g_Cols
+		if (0 <= beside < g_Cols * g_Rows && is_buildable(beside)) return beside
+	}
+	return at
 }
 
 public open_menu(id)
@@ -1250,7 +1378,8 @@ public open_menu(id)
 		new reason[64]
 		why_not(at, reason, charsmax(reason))
 		length = formatex(text, charsmax(text), "\yBuild a turret^n\d%s^n", reason)
-		for (new kind = 0; kind < TURRETS; kind++) {
+		for (new kind = 0; kind < RULES_TURRETS[g_Rules]; kind++) {
+			if (!has_turret(kind)) continue
 			new bool:can = !reason[0] && money >= TURRET_COST[kind]
 			if (can) keys |= 1 << kind
 			length += formatex(text[length], charsmax(text) - length, "%s%d. %s  $%d^n", can ? "\w" : "\d", kind + 1, TURRET_NAME[kind], TURRET_COST[kind])
@@ -1339,7 +1468,7 @@ tool_moves(id)
 	entity_get_string(id, EV_SZ_viewmodel, model, charsmax(model))
 	if (!equal(model, g_HasTablet ? TABLET_MODEL : "")) hold_tablet(id, TABLET_HOLDS)
 	new at = looked_at(id), reason[64]
-	if (g_Picked[id] < 0 || g_Picked[id] >= TURRETS) at = -1
+	if (!has_turret(g_Picked[id])) at = -1
 	if (at >= 0) why_not(at, reason, charsmax(reason))
 	if (at < 0 || reason[0]) {
 		ghost_gone(id)
@@ -1363,11 +1492,13 @@ ghost_comes(id, at)
 	new base = brush_entity("func_illusionary", g_BaseModel[0], at), gun = create_entity("info_target")
 	if (!base || !gun || base >= sizeof g_GhostOf || gun >= sizeof g_GhostOf) return
 	entity_set_string(gun, EV_SZ_classname, "td_ghost")
-	entity_set_model(gun, TURRET_MODEL[g_Picked[id]])
+	entity_set_model(gun, g_TurretModel[g_Picked[id]])
 	entity_set_int(gun, EV_INT_solid, SOLID_NOT)
 	entity_set_int(gun, EV_INT_movetype, MOVETYPE_NONE)
 	entity_set_int(gun, EV_INT_sequence, 1)
-	set_rendering(gun, kRenderFxGlowShell, 70, 255, 180, kRenderTransAlpha, 150)
+	// A piece of the map can't glow.
+	if (TURRET_PIECE[g_Picked[id]][0]) set_rendering(gun, kRenderFxNone, 0, 0, 0, kRenderTransTexture, 150)
+	else set_rendering(gun, kRenderFxGlowShell, 70, 255, 180, kRenderTransAlpha, 150)
 	entity_set_int(base, EV_INT_rendermode, kRenderTransTexture)
 	entity_set_float(base, EV_FL_renderamt, 130.0)
 	g_GhostGun[id] = gun
@@ -1414,7 +1545,7 @@ bool:pay(id, cost)
 bool:try_build(id, kind, at)
 {
 	new reason[64]
-	if (!may_build(id) || kind < 0 || kind >= TURRETS) return false
+	if (!may_build(id) || !has_turret(kind)) return false
 	why_not(at, reason, charsmax(reason))
 	if (reason[0]) {
 		client_print(id, print_center, "%s", reason)
@@ -1598,10 +1729,11 @@ watch_stuck(id, Float:now)
 #define LINE_PLAN 24
 #define LINE_PUDDLES 25
 #define LINE_LEVELS 26
-#define SQUARES_A_TEXT 600
+// How long a text of runs, or of turrets, gets.
+#define RUNS_A_TEXT 150
 #define FIRST_LETTER 35
 #define LETTERS 90
-#define TURRETS_A_TEXT 50
+#define TURRETS_A_TEXT 36
 
 public reset_hud(id) g_Tell[id] = true
 
@@ -1705,26 +1837,13 @@ tell_me(id)
 	tell(id, LINE_ME, text, true)
 }
 
-// The map's plan, four squares in a letter: 0 for a wall, 1 for floor that stays clear, 2 for where a turret can stand.
-// The first letter is the text's number and the second the plan's width. Then the puddles: each one's kind and square.
+// The map's plan, in runs along it: how many squares, and what they are (plan_here). The first text begins with the plan's
+// width and the map's rules. Then the puddles: each one's kind and square.
 send_plan(id)
 {
-	static text[SQUARES_A_TEXT / 4 + 3]
-	new length, squares = g_Cols * g_Rows, part
-	for (new from = 0; from < squares; from += SQUARES_A_TEXT) {
-		length = 0
-		letter(text, length, part++)
-		letter(text, length, g_Cols)
-		for (new at = from; at < min(squares, from + SQUARES_A_TEXT); at += 4) {
-			new four
-			for (new k = 3; k >= 0; k--) four = four * 3 + (at + k >= squares || !is_floor(at + k) ? 0 : is_buildable(at + k) ? 2 : 1)
-			letter(text, length, four)
-		}
-		text[length] = 0
-		tell(id, LINE_PLAN, text, true)
-	}
-	if (g_Hilly) send_levels(id)
-	length = 0
+	new text[PUDDLE_MOST * 3 + 1], length
+	send_runs(id, LINE_PLAN)
+	if (g_Hilly) send_runs(id, LINE_LEVELS)
 	for (new i = 0; i < PUDDLE_MOST; i++) {
 		if (!g_Puddle[i]) continue
 		letter(text, length, g_PuddleShape[i])
@@ -1735,20 +1854,32 @@ send_plan(id)
 	tell(id, LINE_PUDDLES, text, true)
 }
 
-// The squares' levels, in runs along the plan: how many squares, and their level, with RAMP_LETTER added for a ramp's. In as
-// many texts as it takes, like the plan.
-#define RAMP_LETTER 36
-send_levels(id)
+// What a square is to the page: a wall, floor that stays clear, floor for turrets, a place beside the way, and open air.
+plan_here(at)
 {
-	static text[SQUARES_A_TEXT / 4 + 3]
+	if (is_floor(at)) return is_buildable(at) ? 2 : 1
+	if (is_buildable(at)) return 3
+	return g_Marks[at] == '_' ? 4 : 0
+}
+
+// The plan, or the squares' levels with RAMP_LETTER added for a ramp's, in as many texts as it takes: the first letter is the
+// text's number, and 0 starts afresh.
+#define RAMP_LETTER 36
+send_runs(id, line)
+{
+	static text[RUNS_A_TEXT + 1]
 	new length, part, squares = g_Cols * g_Rows
 	letter(text, length, part++)
+	if (line == LINE_PLAN) {
+		letter(text, length, g_Cols)
+		letter(text, length, g_Rules)
+	}
 	for (new at = 0, run; at < squares; at += run) {
-		new what = level_here(at)
-		for (run = 1; run < LETTERS - 1 && at + run < squares && level_here(at + run) == what; run++) {}
-		if (length + 2 >= charsmax(text)) {
+		new what = line == LINE_PLAN ? plan_here(at) : level_here(at)
+		for (run = 1; run < LETTERS - 1 && at + run < squares && (line == LINE_PLAN ? plan_here(at + run) : level_here(at + run)) == what; run++) {}
+		if (length + 2 > RUNS_A_TEXT) {
 			text[length] = 0
-			tell(id, LINE_LEVELS, text, true)
+			tell(id, line, text, true)
 			length = 0
 			letter(text, length, part++)
 		}
@@ -1756,7 +1887,7 @@ send_levels(id)
 		letter(text, length, what)
 	}
 	text[length] = 0
-	tell(id, LINE_LEVELS, text, true)
+	tell(id, line, text, true)
 }
 
 level_here(at) return level_at(at) + (g_Marks[at] == '/' ? RAMP_LETTER : 0)
@@ -1764,7 +1895,7 @@ level_here(at) return level_at(at) + (g_Marks[at] == '/' ? RAMP_LETTER : 0)
 // Every turret, in as many texts as it takes: the first letter says which text it is, and 0 starts afresh.
 send_turrets(id)
 {
-	static text[TURRETS_A_TEXT * 3 + 2]
+	static text[TURRETS_A_TEXT * 4 + 2]
 	new length, count, part
 	letter(text, length, part)
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) {
@@ -1777,7 +1908,8 @@ send_turrets(id)
 		}
 		letter(text, length, g_TurretSquare[i] % g_Cols)
 		letter(text, length, g_TurretSquare[i] / g_Cols)
-		letter(text, length, (g_TurretOwner[i] == id ? 30 : 0) + g_TurretKind[i] * 10 + g_TurretLevel[i] - 1)
+		letter(text, length, g_TurretKind[i] * 2 + (g_TurretOwner[i] == id ? 1 : 0))
+		letter(text, length, g_TurretLevel[i])
 		count++
 	}
 	text[length] = 0
@@ -1886,6 +2018,26 @@ explosion(const Float:at[3], scale)
 	write_byte(20)
 	write_byte(TE_EXPLFLAG_NOSOUND | TE_EXPLFLAG_NODLIGHTS)
 	message_end()
+}
+
+// One flame that burns out where it is, and a jet of them from a turret to its target.
+flame(const Float:at[3], scale)
+{
+	message_begin_f(MSG_PVS, SVC_TEMPENTITY, at)
+	write_byte(TE_SPRITE)
+	for (new k = 0; k < 3; k++) write_coord_f(at[k])
+	write_short(g_FlameSprite)
+	write_byte(scale)
+	write_byte(170)
+	message_end()
+}
+
+flames(const Float:from[3], const Float:to[3])
+{
+	// A new one each time it fires, further along, so that the jet moves and stays cheap.
+	new Float:at[3], Float:part = 0.25 + 0.25 * float(g_LastTick / 2 % 4)
+	for (new k = 0; k < 3; k++) at[k] = from[k] + (to[k] - from[k]) * part
+	flame(at, floatround(2.0 + part * 5.0))
 }
 
 tracer(const Float:from[3], const Float:to[3])
@@ -2047,7 +2199,11 @@ public server_place()
 		server_print("[TD] %s", reason)
 		return
 	}
-	new i = build(at, clamp(str_to_num(kind), 0, TURRETS - 1), 0)
+	if (!has_turret(str_to_num(kind))) {
+		server_print("[TD] This map has no turret %s", kind)
+		return
+	}
+	new i = build(at, str_to_num(kind), 0)
 	if (i < 0) return
 	g_TurretLevel[i] = clamp(str_to_num(level), 1, UPGRADE_LEVELS)
 	turret_looks(i)

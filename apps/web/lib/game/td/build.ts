@@ -13,7 +13,7 @@ import {
   UPGRADES,
 } from "@nostalgia/protocol/towerDefence";
 import type { Eye } from "../engine/view";
-import { type Place, SQUARE, type Td, type TdTurret } from "./feed";
+import { isFloorKind, type Place, SQUARE, type Td, type TdTurret } from "./feed";
 
 /** How far from the eye a turret can be built (REACH), and the step of a look along the way there. */
 const REACH = 260;
@@ -59,13 +59,33 @@ export function groundAt(td: Td, { x, y }: Place): number {
   // A ramp's end has half a step to the level ground beside it, and a whole one to the next square.
   const rise = (step: number) => {
     const [before = 0, after = 0] = [-step, step].map((by) =>
-      plan.squares[at + by] ? ((plan.heights?.[at + by] ?? here) - here) * Math.sign(by) : 0,
+      isFloorKind(plan.squares[at + by] ?? 0) ? ((plan.heights?.[at + by] ?? here) - here) * Math.sign(by) : 0,
     );
     return Math.abs(before) > Math.abs(after) ? before : after;
   };
   const [across, down] = [(x - corner.x) / CELL - col - 0.5, (corner.y - y) / CELL - row - 0.5];
   return here + across * rise(1) + down * rise(plan.cols);
 }
+
+/** The place a turret can stand in on this square or right beside it: around it there is nothing but air (place_near). */
+function placeNear(td: Td, [col, row]: Cell): Cell | null {
+  for (const [dx, dy] of NEAR) {
+    const beside: Cell = [col + dx, row + dy];
+    if (squareKind(td, beside) === SQUARE.place) return beside;
+  }
+  return null;
+}
+const NEAR = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+  [1, 1],
+  [-1, 1],
+  [-1, -1],
+  [1, -1],
+] as const;
 
 /** The square looked at: a turret's where the look meets one, else the floor's; null for a wall or past the map. */
 export function lookedAt(td: Td, view: Eye): Cell | null {
@@ -75,7 +95,15 @@ export function lookedAt(td: Td, view: Eye): Cell | null {
   for (let far = STEP; far <= REACH; far += STEP) {
     const [x, y, z] = [view.x + way[0] * far, view.y + way[1] * far, view.z + way[2] * far];
     const cell = squareUnder(td, { x, y });
-    if (!cell || squareKind(td, cell) === SQUARE.wall) return null;
+    const kind = cell ? squareKind(td, cell) : SQUARE.wall;
+    if (!cell || kind === SQUARE.wall) return null;
+    if (kind === SQUARE.place || kind === SQUARE.air) {
+      const place = placeNear(td, cell);
+      const stands = place && turretOn(td, place);
+      if (place && z <= (stands ? baseOf(stands.level) + GUN : 0)) return place;
+      last = place;
+      continue;
+    }
     const turret = turretOn(td, cell);
     const ground = groundAt(td, { x, y });
     if (z <= ground || (turret && z < ground + baseOf(turret.level) + GUN)) return cell;
@@ -86,11 +114,16 @@ export function lookedAt(td: Td, view: Eye): Cell | null {
 
 /** Why a turret can't be built on a square, in the server's words; null when it can. Who stands there only it knows. */
 export function whyNot(td: Td, cell: Cell | null): string | null {
-  if (!cell || squareKind(td, cell) !== SQUARE.open) return "Nothing can be built there";
+  if (!cell || (squareKind(td, cell) !== SQUARE.open && squareKind(td, cell) !== SQUARE.place))
+    return "Nothing can be built there";
   if (isWet(td, cell)) return "Nothing can be built in a puddle";
   if (turretOn(td, cell)) return "Something stands there already";
   return td.turrets.length >= MATCH.maxTurrets ? `${MATCH.maxTurrets} turrets is the most there can be` : null;
 }
+
+/** How many turrets there can be: on a map with places for them, as many as those. */
+export const mostTurrets = ({ plan }: Td): number =>
+  plan?.squares.filter((square) => square === SQUARE.place).length || MATCH.maxTurrets;
 
 /** What is missing for a price; 0 when there is enough. */
 export const short = (money: number, cost: number): number => Math.max(0, cost - money);

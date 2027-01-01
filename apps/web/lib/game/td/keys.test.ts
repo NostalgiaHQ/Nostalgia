@@ -9,6 +9,7 @@ const building: TdKeys = {
   tool: true,
   stuck: false,
   screen: false,
+  kinds: 3,
   pick: 1,
   target: [4, 5],
   turret: undefined,
@@ -32,6 +33,8 @@ describe("the keys of building", () => {
   it("picks with digits and the wheel, round the list, and keeps other digits from the game's guns", () => {
     expect(tdKey("Digit3", building)).toEqual({ pick: 2, commands: ["td_pick 2"] });
     expect(tdKey("Digit5", building)).toEqual({});
+    expect(tdKey("Digit5", { ...building, kinds: 6 })?.pick).toBe(4);
+    expect(tdWheel(100, { ...building, kinds: 6, pick: 2 })?.pick).toBe(3);
     expect(tdWheel(100, { ...building, pick: 2 })?.pick).toBe(0);
     expect(tdWheel(-100, { ...building, pick: 0 })?.pick).toBe(2);
   });

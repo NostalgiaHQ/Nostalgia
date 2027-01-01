@@ -17,7 +17,7 @@ import {
   UPGRADES,
 } from "@nostalgia/protocol/towerDefence";
 import { coverage, squareUnder, turretOn, whyNot } from "./build";
-import { creatureAt, type Place, SQUARE, type Td } from "./feed";
+import { creatureAt, isFloorKind, type Place, SQUARE, type Td } from "./feed";
 import { colourOf, CRYSTAL, halfOf, PORTAL, TURRET_COLOURS } from "./radarMarks";
 
 /** The squares a board shows, from its top left one. */
@@ -26,7 +26,9 @@ export type Box = { col: number; row: number; cols: number; rows: number };
 /** All the floor there is, with a square of wall round it. */
 export function boardBox(td: Td): Box {
   const { cols = 1, squares = [] } = td.plan ?? {};
-  const floor = squares.flatMap((square, at) => (square === SQUARE.wall ? [] : [[at % cols, Math.floor(at / cols)]]));
+  const floor = squares.flatMap((square, at) =>
+    square === SQUARE.wall || square === SQUARE.air ? [] : [[at % cols, Math.floor(at / cols)]],
+  );
   if (!floor.length) return { col: 0, row: 0, cols: 1, rows: 1 };
   const [x, y] = [floor.map(([c]) => c!), floor.map(([, r]) => r!)];
   const [col, row] = [Math.min(...x) - 1, Math.min(...y) - 1];
@@ -51,7 +53,7 @@ function planOf(td: Td): { plan: Plan; start: number } | null {
   const [portal, crystal] = [squareUnder(td, td.portal), squareUnder(td, td.crystal)];
   if (!td.plan || !portal || !crystal) return null;
   const { cols, rows, squares } = td.plan;
-  const marks = squares.map((square) => "#-."[square] ?? "#");
+  const marks = squares.map((square) => "#-.+_"[square] ?? "#");
   marks[crystal[1] * cols + crystal[0]] = "E";
   const lines = Array.from({ length: rows }, (_, row) => marks.slice(row * cols, (row + 1) * cols).join(""));
   return { plan: { name: "", cols, rows, lines }, start: portal[1] * cols + portal[0] };
@@ -142,8 +144,8 @@ function drawGround(pen: CanvasRenderingContext2D, td: Td, { small }: BoardLook)
   const { cols, squares } = td.plan ?? { cols: 1, squares: [] };
   squares.forEach((square, i) => {
     const [col, row] = [i % cols, Math.floor(i / cols)];
-    if (square === SQUARE.open) return;
-    pen.fillStyle = square === SQUARE.wall ? "rgb(8 10 15 / 62%)" : "rgb(0 0 0 / 30%)";
+    if (square === SQUARE.open || square === SQUARE.place) return;
+    pen.fillStyle = !isFloorKind(square) ? "rgb(8 10 15 / 62%)" : "rgb(0 0 0 / 30%)";
     // A hair over its square, so no seams show between walls.
     pen.fillRect(col, row, 1.02, 1.02);
   });
@@ -171,7 +173,7 @@ function drawGround(pen: CanvasRenderingContext2D, td: Td, { small }: BoardLook)
   pen.lineWidth = 0.03;
   pen.beginPath();
   squares.forEach((square, i) => {
-    if (square !== SQUARE.wall) pen.rect(i % cols, Math.floor(i / cols), 1, 1);
+    if (isFloorKind(square) || square === SQUARE.place) pen.rect(i % cols, Math.floor(i / cols), 1, 1);
   });
   pen.stroke();
 }
@@ -188,7 +190,14 @@ function drawWay(pen: CanvasRenderingContext2D, way: readonly Cell[]): void {
   pen.setLineDash([]);
 }
 
-/** A turret's sign: a barrel for the gun, a wide one for the cannon, a flake for the frost. */
+// A turret's sign: a barrel for the gun, a wide one for the cannon, a flake for the frost, a bolt for the coil,
+// two rails and a flame.
+const BOLT = [
+  [0.12, -0.34],
+  [-0.14, 0.02],
+  [0.14, -0.02],
+  [-0.12, 0.34],
+] as const;
 function drawGlyph(pen: CanvasRenderingContext2D, kind: TurretKind, x: number, y: number): void {
   pen.fillStyle = pen.strokeStyle = TURRET_COLOURS[kind];
   pen.beginPath();
@@ -199,6 +208,20 @@ function drawGlyph(pen: CanvasRenderingContext2D, kind: TurretKind, x: number, y
   } else if (kind === "cannon") {
     pen.rect(x - 0.25, y - 0.24, 0.42, 0.48);
     pen.rect(x, y - 0.12, 0.36, 0.24);
+    pen.fill();
+  } else if (kind === "coil") {
+    pen.lineWidth = 0.11;
+    for (const [px, py] of BOLT) pen.lineTo(x + px, y + py);
+    pen.stroke();
+  } else if (kind === "rail") {
+    pen.rect(x - 0.34, y - 0.15, 0.7, 0.09);
+    pen.rect(x - 0.34, y + 0.06, 0.7, 0.09);
+    pen.rect(x - 0.34, y - 0.2, 0.2, 0.4);
+    pen.fill();
+  } else if (kind === "flamer") {
+    pen.moveTo(x, y - 0.34);
+    pen.quadraticCurveTo(x + 0.34, y + 0.06, x, y + 0.32);
+    pen.quadraticCurveTo(x - 0.34, y + 0.06, x, y - 0.34);
     pen.fill();
   } else {
     pen.lineWidth = 0.11;

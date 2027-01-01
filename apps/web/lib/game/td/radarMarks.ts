@@ -19,8 +19,15 @@ export type TdMark = {
   turn: number;
 };
 
-/** As the turrets' shots look in the game: brass, fire and ice. */
-export const TURRET_COLOURS: Record<TurretKind, string> = { gun: "#ffd75a", cannon: "#ff9a3d", frost: "#6fc8ff" };
+/** As the turrets' shots look in the game: brass, fire, ice, lightning, a green ray and flames. */
+export const TURRET_COLOURS: Record<TurretKind, string> = {
+  gun: "#ffd75a",
+  cannon: "#ff9a3d",
+  frost: "#6fc8ff",
+  coil: "#c79bff",
+  rail: "#7dffc4",
+  flamer: "#ff6a3c",
+};
 const CREATURE = "#ff4b3e";
 const ARMOURED = "#ffc23c";
 const LEAPING = "#62f06e";

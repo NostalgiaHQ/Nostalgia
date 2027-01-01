@@ -73,6 +73,7 @@ export function useTdBuild(link: MatchLink, me: number | null, busy: boolean): T
       tool,
       stuck: td.me.stuck,
       building,
+      kinds: td.rules.turrets,
       pick,
       screen,
       target,

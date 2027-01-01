@@ -52,6 +52,8 @@ function fits(plan: Plan, puddle: Puddle, others: readonly Puddle[]): boolean {
 /** Up to `count` puddles: each of any kind, in any place that still fits. */
 export function puddlesOf(plan: Plan, count: number, random: () => number): Puddle[] {
   const puddles: Puddle[] = [];
+  // They take room from turrets on the way, where such a map has none.
+  if (plan.places) return puddles;
   const open = Array.from({ length: plan.cols * plan.rows }, (_, i): Cell => [
     i % plan.cols,
     Math.floor(i / plan.cols),

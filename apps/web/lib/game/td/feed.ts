@@ -7,6 +7,9 @@ import {
   GROUND_STEP,
   type Puddle,
   PUDDLE_SHAPES,
+  RULE_SET_NAMES,
+  RULE_SETS,
+  type RuleSet,
   TURRET_KINDS,
   type TurretKind,
 } from "@nostalgia/protocol/towerDefence";
@@ -41,8 +44,12 @@ export type TdMe = {
   readyCount: number;
   players: number;
 };
-/** A wall, floor that stays clear, and floor a turret can stand on. */
-export const SQUARE = { wall: 0, clear: 1, open: 2 } as const;
+/**
+ * A wall, floor that stays clear, floor a turret can stand on, a place for a turret beside the way, and open air, which
+ * shots pass over (the plugin's plan_here).
+ */
+export const SQUARE = { wall: 0, clear: 1, open: 2, place: 3, air: 4 } as const;
+export const isFloorKind = (kind: number): boolean => kind === SQUARE.clear || kind === SQUARE.open;
 export type TdPlan = {
   cols: number;
   rows: number;
@@ -81,6 +88,8 @@ export type Td = {
   /** The map's floor plan; null until it has come. */
   plan: TdPlan | null;
   puddles: readonly Puddle[];
+  /** What the map plays by. */
+  rules: RuleSet;
 };
 
 /** Reads letters one by one; 0 past the end. */
@@ -108,6 +117,7 @@ const START: Td = {
   gain: null,
   plan: null,
   puddles: [],
+  rules: RULE_SETS.usual,
 };
 
 function readMatch(td: Td, text: string, now: number): Td {
@@ -134,10 +144,10 @@ function readMatch(td: Td, text: string, now: number): Td {
 function readTurrets(td: Td, text: string): Td {
   const { one, more } = reader(text);
   const turrets: TdTurret[] = one() === 0 ? [] : [...td.turrets];
-  while (more(3)) {
-    const [col, row, what] = [one(), one(), one()];
-    const kind = TURRET_KINDS[Math.floor((what % 30) / 10)];
-    if (kind) turrets.push({ kind, level: (what % 10) + 1, col, row, mine: what >= 30 });
+  while (more(4)) {
+    const [col, row, what, level] = [one(), one(), one(), one()];
+    const kind = TURRET_KINDS[Math.floor(what / 2)];
+    if (kind) turrets.push({ kind, level, col, row, mine: what % 2 === 1 });
   }
   return { ...td, turrets };
 }
@@ -175,13 +185,21 @@ function readMe(td: Td, text: string, now: number): Td {
   return { ...td, me, gain: { amount: more + (last?.amount ?? 0), at: now, id: last?.id ?? (td.gain?.id ?? 0) + 1 } };
 }
 
-/** Four squares in a letter. The plan comes in parts like the turrets: the first letter is the part's number. */
+/**
+ * Runs along the plan: how many squares, and what they are. It comes in parts like the turrets: the first letter is the
+ * part's number, and the first part has the plan's width and the map's rules.
+ */
 function readPlan(td: Td, text: string): Td {
   const { one, more } = reader(text);
-  const [part, cols] = [one(), one()];
-  const squares: number[] = part === 0 ? [] : [...(td.plan?.squares ?? [])];
-  while (more(1)) for (let four = one(), k = 0; k < 4; k++, four = Math.floor(four / 3)) squares.push(four % 3);
-  return cols ? { ...td, plan: { cols, rows: Math.floor(squares.length / cols), squares } } : td;
+  const first = one() === 0;
+  const cols = first ? one() : (td.plan?.cols ?? 0);
+  const rules = first ? RULE_SETS[RULE_SET_NAMES[one()] ?? "usual"] : td.rules;
+  const squares: number[] = first ? [] : [...(td.plan?.squares ?? [])];
+  while (more(2)) {
+    const [run, what] = [one(), one()];
+    for (let i = 0; i < run; i++) squares.push(what);
+  }
+  return cols ? { ...td, rules, plan: { cols, rows: Math.floor(squares.length / cols), squares } } : td;
 }
 
 const RAMP_LETTER = 36;

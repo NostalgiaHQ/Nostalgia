@@ -1,4 +1,4 @@
-import { CELL } from "@nostalgia/protocol/towerDefence";
+import { CELL, RULE_SETS } from "@nostalgia/protocol/towerDefence";
 import { describe, expect, it } from "vitest";
 import { radarRim } from "../match/radar";
 import { apply, initialState } from "../match/state";
@@ -19,7 +19,7 @@ const MATCH = [
 const creature = (slot: number, kind: number, state: number, east: number, south: number) =>
   one(slot) + one(kind) + one(state) + two(east) + two(south);
 const turret = (col: number, row: number, kind: number, level: number) =>
-  one(col) + one(row) + one(kind * 10 + level - 1);
+  one(col) + one(row) + one((kind % 3) * 2 + (kind >= 3 ? 1 : 0)) + one(level);
 
 const started = (): Td => readTdLine(null, TD_LINES.match, MATCH, 0);
 
@@ -84,10 +84,17 @@ describe("Tower Defence's lines from the server", () => {
   });
 
   it("puts the floor plan together from its parts, and reads the puddles", () => {
-    const four = (a: number, b: number, c: number, d: number) => one(a + b * 3 + c * 9 + d * 27);
-    let td = readTdLine(started(), TD_LINES.plan, one(0) + one(4) + four(0, 0, 0, 0) + four(0, 1, 2, 0), 0);
-    td = readTdLine(td, TD_LINES.plan, one(1) + one(4) + four(0, 2, 2, 0), 0);
+    const run = (count: number, what: number) => one(count) + one(what);
+    const first = one(0) + one(4) + one(0) + run(5, 0) + run(1, 1) + run(1, 2);
+    let td = readTdLine(started(), TD_LINES.plan, first, 0);
+    td = readTdLine(td, TD_LINES.plan, one(1) + run(2, 0) + run(2, 2) + run(1, 0), 0);
     expect(td.plan).toEqual({ cols: 4, rows: 3, squares: [0, 0, 0, 0, 0, 1, 2, 0, 0, 2, 2, 0] });
+    expect(td.rules).toBe(RULE_SETS.usual);
+    const places = one(0) + one(4) + one(1) + run(1, 3) + run(3, 4);
+    expect(readTdLine(td, TD_LINES.plan, places, 0)).toMatchObject({
+      rules: RULE_SETS.places,
+      plan: { squares: [3, 4, 4, 4] },
+    });
     td = readTdLine(td, TD_LINES.puddles, one(0) + one(5) + one(6), 0);
     expect(td.puddles).toEqual([{ shape: 0, cell: [5, 6] }]);
   });

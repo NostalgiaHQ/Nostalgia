@@ -3,6 +3,8 @@
 //   S  creatures come in   E  what the players defend        P  players start here (turrets may stand here too)
 //   w  a wall with an opening above head height, which players climb through and creatures can't use
 //   /  a ramp between two levels: floor that stays clear (levels.ts)
+//   +  a place for one turret beside the way: no floor, and on a map that has any, turrets stand nowhere else
+//   _  open air, such as a drop: nobody walks there, and shots pass over it
 
 /** A square's side. A turret fills one; a player is half as wide. */
 export const CELL = 64;
@@ -13,7 +15,7 @@ export const CELL = 64;
  */
 export const WAY = { narrowest: 8, widest: 9 } as const;
 
-const MARKS = "#.-SEPw/";
+const MARKS = "#.-SEPw/+_";
 
 export type Cell = readonly [col: number, row: number];
 export type Plan = {
@@ -24,6 +26,8 @@ export type Plan = {
   lines: readonly string[];
   /** Each square's level, drawn the same way; none where all of the map is as high (levels.ts). */
   levels?: readonly string[];
+  /** Turrets stand only in the places made for them (`+`), so nobody can make the way longer. */
+  places?: true;
 };
 
 const linesOf = (text: string): string[] => text.split("\n").filter((line) => line.length > 0);
@@ -36,7 +40,14 @@ export function parsePlan(name: string, text: string, levels?: string): Plan {
     for (const mark of line)
       if (!MARKS.includes(mark)) throw new Error(`${name}: unknown mark "${mark}" in row ${row}`);
   });
-  const plan: Plan = { name, cols, rows: lines.length, lines, ...(levels ? { levels: linesOf(levels) } : {}) };
+  const plan: Plan = {
+    name,
+    cols,
+    rows: lines.length,
+    lines,
+    ...(levels ? { levels: linesOf(levels) } : {}),
+    ...(text.includes("+") ? { places: true } : {}),
+  };
   for (const mark of "SEP") if (!cellsOf(plan, mark).length) throw new Error(`${name}: no ${mark} on the plan`);
   for (let col = 0; col < cols; col++)
     for (let row = 0; row < plan.rows; row++)
@@ -47,10 +58,12 @@ export function parsePlan(name: string, text: string, levels?: string): Plan {
 
 export const markAt = ({ lines }: Plan, [col, row]: Cell): string => lines[row]?.[col] ?? "#";
 /** Where creatures and players walk. */
-export const isFloor = (plan: Plan, cell: Cell): boolean => !"#w".includes(markAt(plan, cell));
+export const isFloor = (plan: Plan, cell: Cell): boolean => !"#w+_".includes(markAt(plan, cell));
+/** Where shots pass: over the floor, the places beside it and the air between them. */
+export const isOpen = (plan: Plan, cell: Cell): boolean => isFloor(plan, cell) || "+_".includes(markAt(plan, cell));
 export const isRamp = (plan: Plan, cell: Cell): boolean => markAt(plan, cell) === "/";
 /** Where a turret may stand. */
-export const isBuildable = (plan: Plan, cell: Cell): boolean => ".P".includes(markAt(plan, cell));
+export const isBuildable = (plan: Plan, cell: Cell): boolean => (plan.places ? "+" : ".P").includes(markAt(plan, cell));
 
 export function cellsOf(plan: Plan, mark: string): Cell[] {
   const found: Cell[] = [];

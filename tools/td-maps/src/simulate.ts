@@ -17,7 +17,7 @@ import {
   growth,
   HIGH,
   isBuildable,
-  isFloor,
+  isOpen,
   levelFor,
   LEVELS,
   LOW,
@@ -31,6 +31,8 @@ import {
   PUDDLES,
   puddlesOf,
   route,
+  rulesOf,
+  struck,
   toll,
   TURRET_KINDS,
   turretCost,
@@ -77,6 +79,9 @@ type Creature = {
   to: number;
   slowUntil: number;
   slow: number;
+  burnUntil: number;
+  /** Damage a second of the fire it is in. */
+  burn: number;
 };
 export type Match = {
   /** The last wave cleared. */
@@ -110,6 +115,8 @@ export function simulate(
 ): Match {
   const random = chance(seed);
   const { cols } = plan;
+  const rules = rulesOf(plan.name);
+  const kinds = TURRET_KINDS.slice(0, rules.turrets);
   const standing = new Uint8Array(cols * plan.rows);
   const turrets = new Map<number, Turret>();
   const cellOf = (at: number): Cell => [at % cols, Math.floor(at / cols)];
@@ -148,13 +155,13 @@ export function simulate(
     let clear = true;
     for (let i = 1; i < steps && clear; i++) {
       const [px, py] = [a[0] + ((b[0] - a[0]) * i) / steps, a[1] + ((b[1] - a[1]) * i) / steps];
-      clear = isFloor(plan, [Math.floor((px - left) / CELL), Math.floor((top - py) / CELL)]);
+      clear = isOpen(plan, [Math.floor((px - left) / CELL), Math.floor((top - py) / CELL)]);
     }
     sights.set(pair, clear);
     return clear;
   };
 
-  let money = MATCH.money * players;
+  let money = rules.money * players;
   let lives = MATCH.lives as number;
   let experience = 0;
   let clock = 0;
@@ -188,9 +195,12 @@ export function simulate(
         points.reduce((sum, [px, py]) => sum + (Math.hypot(px - x, py - y) <= range && sees(at, px, py) ? 1 : 0), 0);
       const length = wayLength();
       const worth = (kind: TurretKind, level: number, at: number, x: number, y: number) => {
-        const { every, splash, slow } = TURRETS[kind];
-        const shots = (turretDamage(kind, level) / every) * (splash ? 1.9 : 1);
-        return (shots + (slow ? 30 * UPGRADES.damage ** (level - 1) : 0)) * covered(at, x, y, turretRange(kind, level));
+        const { every, splash, slow, jumps, pierce, cone, burn } = TURRETS[kind];
+        const grown = UPGRADES.damage ** (level - 1);
+        // How many a shot hits, as a guess before the wave comes.
+        const many = splash ? 1.9 : jumps ? 2.2 : pierce ? 2.4 : cone ? 2 : 1;
+        const shots = (turretDamage(kind, level) / every + burn * grown) * many;
+        return (shots + (slow ? 30 * grown : 0)) * covered(at, x, y, turretRange(kind, level));
       };
       let best: { value: number; cost: number; buy: () => void } | undefined;
       const mistaken = random() < skill.mistakes;
@@ -217,7 +227,7 @@ export function simulate(
           standing[at] = NOTHING;
           fields = new Map();
           if (after === NO_WAY) continue;
-          const kind = TURRET_KINDS[Math.floor(random() ** 1.5 * TURRET_KINDS.length)] ?? "gun";
+          const kind = kinds[Math.floor(random() ** (kinds.length > 3 ? 1 : 1.5) * kinds.length)] ?? "gun";
           const [x, y] = centreOf(plan, cellOf(at));
           const longer = skill.mazes ? 1 + (3 * (after - length)) / length : 1;
           offer(worth(kind, 1, at, x, y) * longer, turretCost(kind, 1), () => {
@@ -265,8 +275,9 @@ export function simulate(
           const open = starts.filter((at) => toll(plan, standing, walker, cellOf(at)) !== NO_WAY);
           const at = open[Math.floor(random() * open.length)]!;
           const [x, y] = place(at, walker);
-          const bounty = bountyOf(group, players);
-          herd.push({ group, walker, bounty, health: group.health, x, y, at, to: at, slowUntil: 0, slow: 0 });
+          const bounty = bountyOf(group, players) * rules.bounty;
+          const health = group.health * rules.health;
+          herd.push({ group, walker, bounty, health, x, y, at, to: at, slowUntil: 0, slow: 0, burnUntil: 0, burn: 0 });
         }
         coming += pack.length;
         next += gapAfter(pack.map(({ kind }) => kind));
@@ -282,7 +293,7 @@ export function simulate(
       };
       for (const turret of turrets.values()) {
         if (now < turret.ready) continue;
-        const { every, splash, slow, slowFor } = TURRETS[turret.kind];
+        const { every, slow, slowFor, burn, burnFor } = TURRETS[turret.kind];
         const range = turretRange(turret.kind, turret.level);
         const target = herd.find(
           (c) => c.health > 0 && Math.hypot(c.x - turret.x, c.y - turret.y) <= range && sees(turret.at, c.x, c.y),
@@ -291,12 +302,20 @@ export function simulate(
         turret.ready = now + every;
         // Guns fire more than once in a tick.
         const damage = turretDamage(turret.kind, turret.level) * Math.max(1, TICK / every);
-        const hit = splash ? herd.filter((c) => Math.hypot(c.x - target.x, c.y - target.y) <= splash) : [target];
-        for (const creature of hit) {
+        const inSight = herd.filter((c) => c.health > 0 && (c === target || sees(turret.at, c.x, c.y)));
+        for (const creature of struck(turret.kind, turret, target, inSight, range)) {
           hurt(creature, damage);
+          if (burn) {
+            creature.burn = Math.max(
+              now < creature.burnUntil ? creature.burn : 0,
+              burn * UPGRADES.damage ** (turret.level - 1),
+            );
+            creature.burnUntil = now + burnFor;
+          }
           if (slow) [creature.slow, creature.slowUntil] = [slow, now + slowFor];
         }
       }
+      for (const creature of herd) if (now < creature.burnUntil) hurt(creature, creature.burn * TICK);
       const power = skill.shooting * (1 + LEVELS.damage * (levelFor(experience) - 1)) * TICK;
       for (let player = 0; player < players; player++) {
         const target = herd.find((c) => c.health > 0);
@@ -306,31 +325,31 @@ export function simulate(
       for (const creature of herd) {
         if (creature.health <= 0) continue;
         const { walker, group } = creature;
-        const rules = CREATURES[group.kind];
+        const beast = CREATURES[group.kind];
         const way = field(walker);
         if (way[creature.at] === 0) {
-          lives -= rules.lives;
-          missed += rules.lives;
+          lives -= beast.lives;
+          missed += beast.lives;
           creature.health = -1;
           continue;
         }
         // Those with guns shoot as they walk, at the nearest turret they see.
-        if (rules.shot) {
-          let [mark, near] = [undefined as Turret | undefined, rules.reach as number];
+        if (beast.shot) {
+          let [mark, near] = [undefined as Turret | undefined, beast.reach as number];
           for (const turret of turrets.values()) {
             const far = Math.hypot(turret.x - creature.x, turret.y - creature.y);
             if (far <= near && sees(turret.at, creature.x, creature.y)) [mark, near] = [turret, far];
           }
-          if (mark) mark.health -= rules.shot * growth(number) * TICK;
+          if (mark) mark.health -= beast.shot * growth(number) * TICK;
           if (mark && mark.health <= 0) fall(mark);
         }
         if (creature.to === creature.at) creature.to = nextStep(plan, standing, walker, way, creature.at);
         const blocker = [0, 1, cols, cols + 1]
-          .slice(0, rules.flies ? 0 : rules.size === 2 ? 4 : 1)
+          .slice(0, beast.flies ? 0 : beast.size === 2 ? 4 : 1)
           .map((offset) => turrets.get(creature.to + offset))
           .find((turret) => turret && !(walker.leaps && turret.level < UPGRADES.rampart));
         if (blocker) {
-          blocker.health -= rules.bite * growth(number) * TICK;
+          blocker.health -= beast.bite * growth(number) * TICK;
           if (blocker.health > 0) continue;
           fall(blocker);
           break;

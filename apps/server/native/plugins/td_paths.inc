@@ -26,18 +26,21 @@ stock g_Cols, g_Rows
 // The plan's characters, and what stands on each square.
 stock g_Marks[MAX_SQUARES]
 stock g_Standing[MAX_SQUARES]
+// Turrets stand only in the places made for them, beside the way.
+stock bool:g_Places
 stock g_Field[WALKERS][MAX_SQUARES]
 stock g_Tolls[WALKERS][MAX_SQUARES]
 stock bool:g_FieldReady[WALKERS]
 
 stock bool:is_floor(at)
 {
-	return g_Marks[at] != '#' && g_Marks[at] != 'w' && g_Marks[at] != 0
+	new mark = g_Marks[at]
+	return mark != '#' && mark != 'w' && mark != '+' && mark != '_' && mark != 0
 }
 
 stock bool:is_buildable(at)
 {
-	return g_Marks[at] == '.' || g_Marks[at] == 'P'
+	return g_Places ? g_Marks[at] == '+' : g_Marks[at] == '.' || g_Marks[at] == 'P'
 }
 
 stock paths_changed()
