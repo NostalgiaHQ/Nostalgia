@@ -149,7 +149,7 @@ export function Quake3Screen(props: Quake3ScreenProps) {
       )}
       {playing && (
         <GamePills
-          fps={view.fps}
+          fps={setup.fps ? view.fps : null}
           ping={view.ping}
           hidden={menu}
           ours={ours && setup.hud}

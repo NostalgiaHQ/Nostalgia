@@ -142,7 +142,11 @@ in the player profile, read back with Zod part by part.
   `cl_righthand` (Right hand mode) and `cl_bob` (Hand bob while running, 0 to 200% of its 0.01). The bob's amount is
   `cl_bob`; `cl_bobcycle` is only how long one bob takes, and cs16-client divides by it. Taste, so a preset leaves
   them as they are.
-- **FPS counter:** ours, a tag under the radar (`overlay/FpsCounter.tsx`; `design/hud-fps.html`, option A), not the
+- **FPS counter in Quake III Arena, OpenArena and Enemy Territory:** the setup's `fps`, kept in the browser (and with the
+  profile in the desktop client) like the rest of it; a switch in the settings and F8 (`lib/shared/keys.ts`) turn it on
+  or off. On from the start beside the ping in the first two, which always showed it; off in Enemy Territory, where it
+  stands beside the round map (`components/et/hud/Fps.tsx`).
+- **FPS counter in the games Xash3D runs:** ours, a tag under the radar (`overlay/FpsCounter.tsx`; `design/hud-fps.html`, option A), not the
   engine's `cl_showfps` text, which sat over the kill feed: every join sets `cl_showfps 0`, in every game. Shift+F or F8 turns it on or
   off in game, kept in the player profile. It counts the ticks of the engine's main loop (`Module.postMainLoop`) in
   which the engine drew, which its WebGL context's `clear` tells (`engine/display.ts`, `engine/frames.ts`): with an

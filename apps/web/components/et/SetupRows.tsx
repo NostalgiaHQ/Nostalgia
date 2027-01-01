@@ -46,6 +46,9 @@ export function SetupRows({ setup, box, onChange }: SetupRowsProps) {
       <Row label="Show my weapon">
         <Switch label="Show my weapon" on={setup.weapon} onChange={(weapon) => set({ weapon })} />
       </Row>
+      <Row label="FPS counter (F8)">
+        <Switch label="FPS counter" on={setup.fps} onChange={(fps) => set({ fps })} />
+      </Row>
       <Row label="Emoticons in chat">
         <Switch label="Emoticons in chat" on={setup.emotes} onChange={(emotes) => set({ emotes })} />
       </Row>

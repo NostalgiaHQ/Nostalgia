@@ -17,6 +17,7 @@ import { Crosshair } from "./Crosshair";
 import { Down } from "./Down";
 import css from "./EtHud.module.scss";
 import { Fireteam } from "./Fireteam";
+import { Fps } from "./Fps";
 import { Kills, News } from "./Lines";
 import { Own } from "./Own";
 import { Radar } from "./Radar";
@@ -36,6 +37,8 @@ export interface EtHudProps {
   emotes: EmoteMode | null;
   /** The page's round buttons are in the top right corner, so the kills start under them. */
   corner?: boolean;
+  /** Frames in the last second for the FPS counter; null while it is off. */
+  fps?: number | null;
   /** The player holds the key that gives up (SessionView.givingUp). */
   givingUp?: boolean;
   /** The chat box has the keyboard, or gives it back. */
@@ -52,6 +55,7 @@ export function EtHud({
   covered = false,
   emotes,
   corner = false,
+  fps = null,
   givingUp = false,
   onTyping = nothing,
   onResume = nothing,
@@ -104,6 +108,7 @@ export function EtHud({
       <div className={css.corner}>
         <Radar hud={hud} scale={stage.scale} />
         <News parts={parts} />
+        {fps !== null && <Fps fps={fps} />}
       </div>
       <Top parts={parts} />
       <div className={css.feed}>

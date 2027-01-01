@@ -33,6 +33,9 @@ export function SetupRows({ setup, box, onChange }: Props) {
           show={(value) => value.toFixed(1)}
         />
       </Row>
+      <Row label="FPS counter (F8)">
+        <Switch label="FPS counter" on={setup.fps} onChange={(fps) => set({ fps })} />
+      </Row>
       <Row label="Nostalgia HUD">
         <Switch label="Nostalgia HUD" on={setup.hud} onChange={(hud) => set({ hud })} />
       </Row>

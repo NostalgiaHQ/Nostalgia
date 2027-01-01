@@ -134,6 +134,7 @@ export function EtScreen(props: EtScreenProps) {
           onSetup={screen.change}
           paused={menu}
           corner={corner}
+          fps={setup.fps ? view.fps : null}
           givingUp={session.snapshot().givingUp}
           onTyping={screen.onTyping}
           onResume={screen.takeMouse}
@@ -142,7 +143,7 @@ export function EtScreen(props: EtScreenProps) {
       {playing && (
         <div className={`${page.screen} ${page.clear} ${css.pills}`}>
           <GamePills
-            fps={view.fps}
+            fps={null}
             ping={view.ping}
             hidden={menu}
             ours

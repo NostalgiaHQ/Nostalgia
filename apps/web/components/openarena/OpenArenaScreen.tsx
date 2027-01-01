@@ -196,7 +196,7 @@ export function OpenArenaScreen(props: OpenArenaScreenProps) {
       )}
       {playing && (
         <GamePills
-          fps={view.fps}
+          fps={setup.fps ? view.fps : null}
           ping={view.ping}
           hidden={menu}
           ours={ours && setup.hud}
