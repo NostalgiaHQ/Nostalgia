@@ -5,9 +5,11 @@ import { LADDER, puddleTexture, type PuddleWater } from "./ownTextures.ts";
 import { box, frame } from "./solids.ts";
 import {
   CELL,
+  type Cell,
   cellsOf,
   centreOf,
   corner,
+  heightOf,
   markAt,
   type Plan,
   PUDDLE_SHAPES,
@@ -18,6 +20,20 @@ const THICK = 16;
 /** The sill of an opening in a wall, which players climb to and creatures can't, and its lintel. */
 export const SILL = 80;
 export const LINTEL = 208;
+
+/** How high the sill of an opening's square is, and its ceiling: where a passage goes down, the shaft is as tall as both. */
+export const sillOf = (plan: Plan, cell: Cell): number => heightOf(plan, cell) + SILL;
+export const lintelOf = (plan: Plan, [col, row]: Cell): number =>
+  Math.max(
+    ...[
+      [0, 0],
+      [0, 1],
+      [0, -1],
+    ]
+      .map(([dx = 0, dy = 0]): Cell => [col + dx, row + dy])
+      .filter((cell, i) => !i || markAt(plan, cell) === "w")
+      .map((cell) => heightOf(plan, cell) + LINTEL),
+  );
 
 /** What the turret bases and ladders of a map are made of. */
 export type BaseSkins = { low: Skin; middle: Skin; rampart: Skin; store: string; puddle: PuddleWater };
@@ -39,11 +55,23 @@ const LADDER_KEYS = { classname: "func_ladder" };
 
 /** A ladder on both sides of each opening in a wall: rungs to see, and the volume the game climbs. */
 export function windowLadders(plan: Plan): Entity[] {
-  return rectangles(plan, (cell) => markAt(plan, cell) === "w").flatMap((rect) => {
+  const levels = new Set(cellsOf(plan, "w").map((cell) => heightOf(plan, cell)));
+  const openings = [...levels].flatMap((level) =>
+    rectangles(plan, (cell) => markAt(plan, cell) === "w" && heightOf(plan, cell) === level),
+  );
+  /** What one stands on beside an opening: the ground, or a lower part of the same passage. */
+  const footOf = (cell: Cell) => (markAt(plan, cell) === "w" ? sillOf(plan, cell) : heightOf(plan, cell));
+  return openings.flatMap((rect) => {
     const { from, to } = slab(plan, rect, 0, SILL, "");
     const middle = (from[0] + to[0]) / 2;
-    return [[from[1] - 4, from[1]] as const, [to[1], to[1] + 4] as const].flatMap(([low, high]): Entity[] => {
-      const box = { from: [middle - 16, low, 0] as Point, to: [middle + 16, high, SILL] as Point };
+    const level = heightOf(plan, [rect.col, rect.row]);
+    const sides = [
+      [from[1] - 4, from[1], footOf([rect.col, rect.row + rect.rows])],
+      [to[1], to[1] + 4, footOf([rect.col, rect.row - 1])],
+    ] as const;
+    return sides.flatMap(([low, high, foot]): Entity[] => {
+      if (foot >= level + SILL) return [];
+      const box = { from: [middle - 16, low, foot] as Point, to: [middle + 16, high, level + SILL] as Point };
       return [
         {
           keys: { classname: "func_illusionary", skin: -1, rendermode: 4, renderamt: 255, zhlt_noclip: 1 },
@@ -168,7 +196,7 @@ export function players(plan: Plan): Entity[] {
         // Alternately each team's, so a server with teams still has room for both.
         keys: {
           classname: i % 2 ? "info_player_deathmatch" : "info_player_start",
-          origin: `${x} ${y} 37`,
+          origin: `${x} ${y} ${heightOf(plan, cell) + 37}`,
           angles: "0 0 0",
         },
       },
@@ -178,7 +206,8 @@ export function players(plan: Plan): Entity[] {
 
 /** What the plugin and the web page read: the squares' size, the north-west corner and each row of the plan. */
 export function gridEntity(plan: Plan): Entity {
-  const rows = Object.fromEntries(plan.lines.map((line, row) => [`td_row${String(row).padStart(2, "0")}`, line]));
+  const keyed = (key: string, lines: readonly string[]) =>
+    Object.fromEntries(lines.map((line, row) => [`${key}${String(row).padStart(2, "0")}`, line]));
   return {
     keys: {
       classname: "info_target",
@@ -187,7 +216,9 @@ export function gridEntity(plan: Plan): Entity {
       td_cell: CELL,
       td_corner: corner(plan).join(" "),
       td_size: `${plan.cols} ${plan.rows}`,
-      ...rows,
+      ...keyed("td_row", plan.lines),
+      // Only of a map that goes up and down.
+      ...keyed("td_high", plan.levels ?? []),
     },
   };
 }

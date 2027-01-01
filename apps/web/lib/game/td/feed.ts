@@ -4,14 +4,15 @@
 import {
   CREATURE_KINDS,
   type CreatureKind,
+  GROUND_STEP,
   type Puddle,
   PUDDLE_SHAPES,
   TURRET_KINDS,
   type TurretKind,
 } from "@nostalgia/protocol/towerDefence";
 
-export const TD_LINES = { match: 20, turrets: 21, creatures: 22, me: 23, plan: 24, puddles: 25 } as const;
-export const isTdLine = (line: number): boolean => line >= TD_LINES.match && line <= TD_LINES.puddles;
+export const TD_LINES = { match: 20, turrets: 21, creatures: 22, me: 23, plan: 24, puddles: 25, levels: 26 } as const;
+export const isTdLine = (line: number): boolean => line >= TD_LINES.match && line <= TD_LINES.levels;
 
 const FIRST_LETTER = 35;
 const LETTERS = 90;
@@ -40,7 +41,14 @@ export type TdMe = {
 };
 /** A wall, floor that stays clear, and floor a turret can stand on. */
 export const SQUARE = { wall: 0, clear: 1, open: 2 } as const;
-export type TdPlan = { cols: number; rows: number; squares: readonly number[] };
+export type TdPlan = {
+  cols: number;
+  rows: number;
+  squares: readonly number[];
+  /** How high the ground is at each square's middle, and which squares are ramps; none on a map that is level. */
+  heights?: readonly number[];
+  ramps?: ReadonlySet<number>;
+};
 /** Experience just earned, added up while more comes. */
 export type TdGain = { amount: number; at: number; id: number };
 export type TdCreature = {
@@ -173,6 +181,24 @@ function readPlan(td: Td, text: string): Td {
   return cols ? { ...td, plan: { cols, rows: Math.floor(squares.length / cols), squares } } : td;
 }
 
+const RAMP_LETTER = 36;
+/** Runs along the plan: how many squares, and their level. Parts as the plan's, which comes first. */
+function readLevels(td: Td, text: string): Td {
+  if (!td.plan) return td;
+  const { one, more } = reader(text);
+  const first = one() === 0;
+  const heights = first ? [] : [...(td.plan.heights ?? [])];
+  const ramps = new Set(first ? [] : td.plan.ramps);
+  while (more(2)) {
+    const [run, what] = [one(), one()];
+    for (let i = 0; i < run; i++) {
+      if (what >= RAMP_LETTER) ramps.add(heights.length);
+      heights.push((what % RAMP_LETTER) * GROUND_STEP);
+    }
+  }
+  return { ...td, plan: { ...td.plan, heights, ramps } };
+}
+
 function readPuddles(td: Td, text: string): Td {
   const { one, more } = reader(text);
   const puddles: Puddle[] = [];
@@ -216,5 +242,6 @@ export function readTdLine(td: Td | null, line: number, text: string, now: numbe
   if (line === TD_LINES.me) return readMe(before, text, now);
   if (line === TD_LINES.plan) return readPlan(before, text);
   if (line === TD_LINES.puddles) return readPuddles(before, text);
+  if (line === TD_LINES.levels) return readLevels(before, text);
   return readCreatures(before, text, now);
 }

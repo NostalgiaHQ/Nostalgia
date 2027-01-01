@@ -2,6 +2,7 @@
 //   #  rock or wall        .  floor turrets may stand on     -  floor that stays clear
 //   S  creatures come in   E  what the players defend        P  players start here (turrets may stand here too)
 //   w  a wall with an opening above head height, which players climb through and creatures can't use
+//   /  a ramp between two levels: floor that stays clear (levels.ts)
 
 /** A square's side. A turret fills one; a player is half as wide. */
 export const CELL = 64;
@@ -12,7 +13,7 @@ export const CELL = 64;
  */
 export const WAY = { narrowest: 8, widest: 9 } as const;
 
-const MARKS = "#.-SEPw";
+const MARKS = "#.-SEPw/";
 
 export type Cell = readonly [col: number, row: number];
 export type Plan = {
@@ -21,17 +22,21 @@ export type Plan = {
   rows: number;
   /** Each row's characters, north first. */
   lines: readonly string[];
+  /** Each square's level, drawn the same way; none where all of the map is as high (levels.ts). */
+  levels?: readonly string[];
 };
 
-export function parsePlan(name: string, text: string): Plan {
-  const lines = text.split("\n").filter((line) => line.length > 0);
+const linesOf = (text: string): string[] => text.split("\n").filter((line) => line.length > 0);
+
+export function parsePlan(name: string, text: string, levels?: string): Plan {
+  const lines = linesOf(text);
   const cols = lines[0]?.length ?? 0;
   lines.forEach((line, row) => {
     if (line.length !== cols) throw new Error(`${name}: row ${row} has ${line.length} squares, not ${cols}`);
     for (const mark of line)
       if (!MARKS.includes(mark)) throw new Error(`${name}: unknown mark "${mark}" in row ${row}`);
   });
-  const plan = { name, cols, rows: lines.length, lines };
+  const plan: Plan = { name, cols, rows: lines.length, lines, ...(levels ? { levels: linesOf(levels) } : {}) };
   for (const mark of "SEP") if (!cellsOf(plan, mark).length) throw new Error(`${name}: no ${mark} on the plan`);
   for (let col = 0; col < cols; col++)
     for (let row = 0; row < plan.rows; row++)
@@ -43,6 +48,7 @@ export function parsePlan(name: string, text: string): Plan {
 export const markAt = ({ lines }: Plan, [col, row]: Cell): string => lines[row]?.[col] ?? "#";
 /** Where creatures and players walk. */
 export const isFloor = (plan: Plan, cell: Cell): boolean => !"#w".includes(markAt(plan, cell));
+export const isRamp = (plan: Plan, cell: Cell): boolean => markAt(plan, cell) === "/";
 /** Where a turret may stand. */
 export const isBuildable = (plan: Plan, cell: Cell): boolean => ".P".includes(markAt(plan, cell));
 

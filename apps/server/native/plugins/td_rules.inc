@@ -156,6 +156,8 @@ stock const WAVE_SUPER[][] = {
 #define LEVEL_SPEED 0.008
 #define LEVEL_HEALTH 5
 
+#define GROUND_STEP 16.0
+
 #define PUDDLE_USUAL 4
 #define PUDDLE_MOST 8
 #define PUDDLE_APART 5

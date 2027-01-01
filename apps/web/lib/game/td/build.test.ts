@@ -1,7 +1,19 @@
 import { CELL, MATCH, puddleCells } from "@nostalgia/protocol/towerDefence";
 import { describe, expect, it } from "vitest";
 import { boardBox, fitBox, squareAt, wayOf } from "./board";
-import { aheadOf, coverage, isWet, lookedAt, middleOf, squareUnder, turretOn, upgradeCost, whyNot } from "./build";
+import {
+  aheadOf,
+  coverage,
+  groundAt,
+  isWet,
+  lookedAt,
+  middleOf,
+  onGround,
+  squareUnder,
+  turretOn,
+  upgradeCost,
+  whyNot,
+} from "./build";
 import { readTdLine, type Td, TD_LINES, type TdTurret } from "./feed";
 
 /** "#" wall, "-" floor that stays clear, "." floor to build on; its north-west corner is the map's middle. */
@@ -37,6 +49,32 @@ describe("the square looked at", () => {
     const td = tdOf(HALL, { turrets: [gun(3, 2, 10)] });
     expect(lookedAt(td, from(td, 1, 2, 0, 10))).toEqual([3, 2]);
     expect(lookedAt(tdOf(HALL), from(td, 1, 2, 180, 10))).toBeNull();
+  });
+});
+
+describe("a map that goes up and down", () => {
+  // Four squares high, a ramp of two down to the east, and low ground.
+  const row = "#..--..#";
+  const level = [4, 4, 4, 3, 1, 0, 0, 0];
+  const letters = (values: readonly number[]) => String.fromCharCode(...values.map((value) => value + 35));
+  const runs = [
+    0,
+    ...Array.from({ length: 3 }, () => level.flatMap((l, col) => [1, l + (col === 3 || col === 4 ? 36 : 0)])).flat(),
+  ];
+  const td = readTdLine(tdOf(["########", row, "########"]), TD_LINES.levels, letters(runs), 0);
+  const at = (col: number) => groundAt(td, { x: col * CELL, y: -1.5 * CELL });
+
+  it("has its height everywhere, along ramps too", () => {
+    expect([1.5, 2.9, 3, 3.5, 4, 4.5, 5, 6.5].map(at).map((z) => Math.round(z))).toEqual([
+      64, 64, 64, 48, 32, 16, 0, 0,
+    ]);
+  });
+
+  it("is looked at where its ground is", () => {
+    // From the high ground, 64 over it: level, the look would pass over the low ground.
+    const eye = { x: 1.5 * CELL, y: -1.5 * CELL, z: 128, yaw: 0, pitch: 45 };
+    expect(lookedAt(td, eye)).toEqual([2, 1]);
+    expect(lookedAt(td, { ...eye, pitch: 27 })).toEqual([5, 1]);
   });
 });
 
@@ -88,10 +126,11 @@ describe("the ground a turret reaches", () => {
       { x: 100, y: -50 },
       { x: -100, y: -50 },
     ];
-    const ahead = aheadOf(eye, square, 0);
+    const td = tdOf(HALL);
+    const ahead = aheadOf(eye, onGround(td, square, 0));
     expect(ahead).toHaveLength(4);
     for (const { x } of ahead) expect(x).toBeGreaterThan(0);
-    expect(aheadOf({ ...eye, x: 200 }, square, 0)).toEqual([]);
+    expect(aheadOf({ ...eye, x: 200 }, onGround(td, square, 0))).toEqual([]);
   });
 });
 

@@ -1,24 +1,34 @@
 // A map as it is drawn in plans/: the floor plan the game uses, with its walls told apart by what stands there.
 //   1-9  a building, the number telling its height     ^  a cliff     ,  a yard: seen, but closed to players
 //   ~    water, closed too                             H  the niche the crystal stands in
+// A map that goes up and down has its levels beside it, in <map>.levels.txt: a building's is the ground it is measured from.
 // Everything else is the plan's own (packages/protocol/src/towerDefence/plan.ts).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CELL, type Cell, parsePlan, type Plan } from "@nostalgia/protocol/towerDefence";
+import { CELL, type Cell, heightOf, levelFault, parsePlan, type Plan } from "@nostalgia/protocol/towerDefence";
 
 export type Drawing = { plan: Plan; lines: readonly string[] };
 const SCENERY = /[1-9^,~H]/g;
 
-export function parseDrawing(name: string, text: string): Drawing {
+export function parseDrawing(name: string, text: string, levels?: string): Drawing {
   const lines = text.split("\n").filter((line) => line.length > 0);
-  return { plan: parsePlan(name, lines.map((line) => line.replace(SCENERY, "#")).join("\n")), lines };
+  const plan = parsePlan(name, lines.map((line) => line.replace(SCENERY, "#")).join("\n"), levels);
+  const fault = levelFault(plan);
+  if (fault) throw new Error(`${name}: ${fault}`);
+  return { plan, lines };
 }
-export const readDrawing = (name: string): Drawing =>
-  parseDrawing(name, readFileSync(join(import.meta.dirname, "..", "plans", `${name}.txt`), "utf8"));
+export function readDrawing(name: string): Drawing {
+  const file = (kind: string) => join(import.meta.dirname, "..", "plans", `${name}${kind}.txt`);
+  const levels = existsSync(file(".levels")) ? readFileSync(file(".levels"), "utf8") : undefined;
+  return parseDrawing(name, readFileSync(file(""), "utf8"), levels);
+}
 
 export const drawnAt = ({ lines }: Drawing, [col, row]: Cell): string => lines[row]?.[col] ?? " ";
 /** How tall a building is, by its number. */
 export const tallOf = (mark: string): number => (Number(mark) + 1) * CELL;
+/** How high its roof is over the map's lowest ground. */
+export const roofOf = (drawing: Drawing, cell: Cell): number =>
+  heightOf(drawing.plan, cell) + tallOf(drawnAt(drawing, cell));
 
 /** A wall's stretch between two corners: where it starts, seen from in front of it, which way it faces and how long it is. */
 export type Stretch = {
@@ -27,6 +37,9 @@ export type Stretch = {
   length: number;
   mark: string;
   cells: Cell[];
+  /** How high the ground in front of it is, and how tall the wall is from there. */
+  foot: number;
+  tall: number;
 };
 
 /** A closed yard: its squares, its sides towards the way with the longest first, and how deep it is behind that one. */
@@ -66,7 +79,10 @@ export function yardBacks(drawing: Drawing, mark: string): Stretch[] {
   // The same drawing with a row of houses around it, whose sides towards the yards are the ones missing.
   const around = mark.repeat(cols + 2);
   const lines = [around, ...drawing.lines.map((line) => `${mark}${line.padEnd(cols, mark)}${mark}`), around];
-  const wider = { plan: { ...drawing.plan, name, cols: cols + 2, rows: rows + 2 }, lines };
+  // Each edge keeps the level of the squares beside it.
+  const wide = drawing.plan.levels?.map((line) => `${line[0]}${line}${line.at(-1)}`);
+  const levels = wide && { levels: [wide[0]!, ...wide, wide.at(-1)!] };
+  const wider = { plan: { ...drawing.plan, name, cols: cols + 2, rows: rows + 2, ...levels }, lines };
   const outside = ([col, row]: Cell) => col === 0 || row === 0 || col === cols + 1 || row === rows + 1;
   return stretches(wider, /[1-9]/, /,/)
     .filter(({ cells }) => cells.every(outside))
@@ -87,19 +103,26 @@ export function stretches(drawing: Drawing, solid: RegExp, open: RegExp): Stretc
   ] as const;
   for (const { yaw, dx, dy, step, corner } of faces) {
     const faced = (col: number, row: number) => solid.test(at(col, row)) && open.test(at(col + dx, row + dy));
+    const footOf = (col: number, row: number) => heightOf(drawing.plan, [col + dx, row + dy]);
+    /** What a stretch keeps from end to end: the kind of wall, the ground before it and its own level. */
+    const kindOf = (col: number, row: number) =>
+      `${at(col, row)} ${footOf(col, row)} ${heightOf(drawing.plan, [col, row])}`;
     for (let row = 0; row < rows; row++)
       for (let col = 0; col < cols; col++) {
         const mark = at(col, row);
         const before = [col - step[0], row - step[1]] as const;
-        if (!faced(col, row) || (faced(...before) && at(...before) === mark)) continue;
+        const kind = kindOf(col, row);
+        if (!faced(col, row) || (faced(...before) && kindOf(...before) === kind)) continue;
         const cells: Cell[] = [];
-        for (let c = col, r = row; faced(c, r) && at(c, r) === mark; c += step[0], r += step[1]) cells.push([c, r]);
+        for (let c = col, r = row; faced(c, r) && kindOf(c, r) === kind; c += step[0], r += step[1]) cells.push([c, r]);
         found.push({
           start: [west + (col + corner[0]) * CELL, north - (row + corner[1]) * CELL],
           yaw,
           length: cells.length * CELL,
           mark,
           cells,
+          foot: footOf(col, row),
+          tall: /[1-9]/.test(mark) ? roofOf(drawing, [col, row]) - footOf(col, row) : 0,
         });
       }
   }

@@ -154,8 +154,8 @@ function door(scene: Scene, f: Frame, a: number, roll: Random, room: number, yar
  */
 function front(scene: Scene, s: Stretch, roll: Random, yard = false): void {
   const roof = !yard;
-  const f = onWall([...s.start, 0], s.yaw);
-  const [length, tall] = [s.length, tallOf(s.mark)];
+  const f = onWall([...s.start, s.foot], s.yaw);
+  const { length, tall } = s;
   const wall = wallOf(s.mark);
   scene.detail.push(box(f, [-4, length + 4], [0, 8], [tall - CORNICE, tall], TRIM));
   if (roof)

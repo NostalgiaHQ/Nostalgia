@@ -1,13 +1,24 @@
 // Gathers what a map is made of, and builds the parts that all looks share: the ground, the buildings' bulk, the walls no
 // one sees that keep players on the floor, the sky, the creatures' portal and the crystal.
-import { CELL, type Cell, corner, isFloor, markAt, rectangles } from "@nostalgia/protocol/towerDefence";
-import { LINTEL, SILL } from "./arena.ts";
-import { type Drawing, drawnAt, tallOf } from "./drawing.ts";
+import {
+  CELL,
+  type Cell,
+  cellsOf,
+  corner,
+  heightOf,
+  isFloor,
+  isRamp,
+  markAt,
+  rectangles,
+  riseOf,
+} from "@nostalgia/protocol/towerDefence";
+import { lintelOf, SILL } from "./arena.ts";
+import { type Drawing, drawnAt, roofOf, tallOf } from "./drawing.ts";
 import type { Entity, Point, Solid } from "./mapFile.ts";
 import { CRYSTAL, GLOW, PORTAL } from "./ownTextures.ts";
 import { type Path, pathway } from "./pathway.ts";
 import { inTheWay, type Room, roomOf, type Thing } from "./room.ts";
-import { arch, box, column, type Frame, frame, moved, type Paint, type Paints, place } from "./solids.ts";
+import { arch, box, column, type Frame, frame, moved, type Paint, type Paints, place, slab } from "./solids.ts";
 
 /** How far beyond the plan the world goes on, and how high and deep. */
 export const SKIRT = 384;
@@ -49,6 +60,8 @@ export class Scene {
   /** Places for Nostalgia's signs, as the server's sign plugin has them (apps/server/native/adverts/spots.ini). */
   readonly signs: Sign[] = [];
   readonly drawing: Drawing;
+  /** Heights to cut the open space at, so that a low street doesn't draw what only shows over the roofs. */
+  readonly cuts: number[] = [];
   /** Roofs are only for pictures from above: no player gets to see one. */
   readonly roofs: boolean;
   private readonly shapes = new Map<string, number>();
@@ -77,6 +90,12 @@ export class Scene {
   must(name: string, solids: readonly Solid[]): void {
     this.reserve(name, solids.map(roomOf));
     this.detail.push(...solids);
+  }
+  /** Room for a thing if nothing else is there, and whether it got it. */
+  offer(name: string, rooms: readonly Room[]): boolean {
+    if (this.blocker(rooms)) return false;
+    this.things.push({ name, rooms });
+    return true;
   }
   /** Room for a thing that is no decoration piece of its own, such as a tree. */
   reserve(name: string, rooms: readonly Room[]): void {
@@ -148,17 +167,20 @@ export class Scene {
   }
 }
 
-/** What is drawn behind a place on a wall: a building's number, a yard, an opening. */
-export function markBehind(scene: Scene, f: Frame, a: number): string {
+/** What is behind a place on a wall: a building's number, a yard or an opening, and how tall it is from the wall's foot. */
+export type Behind = { mark: string; tall: number };
+function behind(scene: Scene, f: Frame, a: number): Behind {
   const [x, y] = place(f, [a, -CELL / 2, 0]);
   const [west, north] = corner(scene.drawing.plan);
-  return drawnAt(scene.drawing, [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)]);
+  const cell: Cell = [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)];
+  const mark = drawnAt(scene.drawing, cell);
+  return { mark, tall: /[1-9]/.test(mark) ? roofOf(scene.drawing, cell) - f.at[2] : 0 };
 }
 
-/** Every mark behind a wall from `from` to `to` along it. */
-export function marksBehind(scene: Scene, f: Frame, from: number, to: number): string[] {
+/** Everything behind a wall from `from` to `to` along it. */
+export function allBehind(scene: Scene, f: Frame, from: number, to: number): Behind[] {
   const steps = Math.max(1, Math.ceil((to - from) / (CELL / 2)));
-  return Array.from({ length: steps + 1 }, (_, i) => markBehind(scene, f, from + ((to - from) * i) / steps));
+  return Array.from({ length: steps + 1 }, (_, i) => behind(scene, f, from + ((to - from) * i) / steps));
 }
 
 /**
@@ -176,8 +198,8 @@ export function signBoard(
   wood: Paint,
 ): void {
   const [w, h, rim] = [width / 2, height / 2, 7];
-  for (const mark of marksBehind(scene, f, a - w - rim, a + w + rim))
-    if (!/[1-9]/.test(mark) || tallOf(mark) < z + h + rim + CORNICE)
+  for (const { mark, tall } of allBehind(scene, f, a - w - rim, a + w + rim))
+    if (!/[1-9]/.test(mark) || tall < z + h + rim + CORNICE)
       throw new Error(`a sign of ${width} by ${height} at ${a} along its wall has "${mark}" behind it`);
   scene.must("a sign", [
     box(f, [a - w, a + w], [0, 3], [z - h, z + h], "BLACK"),
@@ -207,26 +229,107 @@ export function cover(scene: Scene, test: (cell: Cell) => boolean, low: number, 
   );
 }
 
+/** Every height the map's squares have, lowest first. */
+function heights({ drawing: { plan } }: Scene): number[] {
+  const all = new Set<number>();
+  for (let row = 0; row < plan.rows; row++)
+    for (let col = 0; col < plan.cols; col++) all.add(heightOf(plan, [col, row]));
+  return [...all].toSorted((a, b) => a - b);
+}
+
+/** The same, each square from the map's foot to `low` and `high` over its own ground. */
+function coverLevels(
+  scene: Scene,
+  test: (cell: Cell) => boolean,
+  low: number | undefined,
+  high: number,
+  paints: Paints,
+) {
+  const { plan } = scene.drawing;
+  return heights(scene).flatMap((level) =>
+    cover(
+      scene,
+      (cell) => heightOf(plan, cell) === level && test(cell),
+      low === undefined ? -16 : level + low,
+      level + high,
+      paints,
+    ),
+  );
+}
+
+/** How high and how deep a ramp's steps are: even, and low enough to run up. */
+const STEP = { high: 8, deep: 16 } as const;
+
+/**
+ * The ramps: broad stairs to look at, over an even slope to walk on, which is what the creatures go by too. The steps'
+ * edges touch the slope.
+ */
+function ramps(scene: Scene, tread: Paint, riser: Paint): void {
+  const { plan } = scene.drawing;
+  for (const { col, row, cols, rows } of rectangles(plan, (cell) => isRamp(plan, cell))) {
+    const [east, south] = riseOf(plan, [col, row]);
+    // Seen from its foot: `out` goes down the ramp, `along` across it.
+    const down = south < 0 ? 270 : south > 0 ? 90 : east < 0 ? 0 : 180;
+    const [wide, long] = south ? [cols * CELL, rows * CELL] : [rows * CELL, cols * CELL];
+    const rise = (Math.abs(east || south) * long) / CELL;
+    const low = Math.min(heightOf(plan, [col, row]), heightOf(plan, [col + cols - 1, row + rows - 1]));
+    const foot = low - Math.abs(east || south) / 2;
+    const f = frame(
+      [...(onPlan(scene.drawing, col + cols / 2, row + rows / 2).slice(0, 2) as [number, number]), foot],
+      down,
+    );
+    const across = { ...f, along: f.out, out: [-f.along[0], -f.along[1]] as const };
+    const wedge = (under: number, paint: Paints) =>
+      slab(
+        across,
+        [
+          [-long / 2, -16 - foot],
+          [long / 2, -16 - foot],
+          [long / 2, 0.01 - under],
+          [-long / 2, rise - under],
+        ],
+        [-wide / 2, wide / 2],
+        paint,
+      );
+    scene.world.push(wedge(STEP.high, riser), wedge(0, "CLIP"));
+    for (let i = 0; i * STEP.high < rise; i++) {
+      const top = rise - i * STEP.high;
+      const edge = -long / 2 + i * STEP.deep;
+      scene.detail.push(
+        box(f, [-wide / 2, wide / 2], [edge, edge + STEP.deep], [top - 2 * STEP.high, top - STEP.high], {
+          side: riser,
+          top: tread,
+          bottom: "NULL",
+        }),
+      );
+    }
+  }
+}
+
 export type Ground = {
   /** The way where no path is laid on it, yards, and the land around the map. */
   way: Paint;
   path?: Path;
   yard: Paint;
-  land: Paint;
+  /** Where it is higher than the way, its sides are cliffs. */
+  land: Paints;
   water?: { paint: Paint; down: number };
+  /** The stairs between two levels. */
+  stairs?: { tread: Paint; riser: Paint };
 };
 
-export function ground(scene: Scene, { way, path, yard, land, water }: Ground): void {
+export function ground(scene: Scene, { way, path, yard, land, water, stairs }: Ground): void {
   const { plan } = scene.drawing;
   const mark = (cell: Cell) => drawnAt(scene.drawing, cell);
   const laid = path && pathway(scene.drawing, path, way);
   const floor = (cell: Cell) => isFloor(plan, cell);
   scene.world.push(
     ...(laid?.solids ?? []),
-    ...cover(scene, (cell) => floor(cell) && !laid?.covers(cell), -16, 0, way),
-    ...cover(scene, (cell) => mark(cell) === ",", -16, 0, yard),
-    ...cover(scene, (cell) => !floor(cell) && !",~".includes(mark(cell)), -16, 0, land),
+    ...coverLevels(scene, (cell) => floor(cell) && !isRamp(plan, cell) && !laid?.covers(cell), undefined, 0, way),
+    ...coverLevels(scene, (cell) => mark(cell) === ",", undefined, 0, yard),
+    ...coverLevels(scene, (cell) => !floor(cell) && !",~".includes(mark(cell)), undefined, 0, land),
   );
+  if (stairs) ramps(scene, stairs.tread, stairs.riser);
   if (water) scene.world.push(...cover(scene, (cell) => mark(cell) === "~", -DEEP, -water.down, water.paint));
   const [west, north] = corner(plan);
   const [x, y] = [-west, north];
@@ -239,8 +342,8 @@ export function ground(scene: Scene, { way, path, yard, land, water }: Ground): 
 }
 
 /** The sky around it all, the deep below, and the walls that keep players on the floor: shots pass through those. */
-export function enclose(scene: Scene): void {
-  if (!scene.roofs) roofline(scene);
+export function enclose(scene: Scene, open?: (cell: Cell) => boolean): void {
+  if (!scene.roofs) roofline(scene, open);
   const { plan } = scene.drawing;
   const [west, north] = corner(plan);
   const [x, y] = [-west + SKIRT, north + SKIRT];
@@ -253,8 +356,17 @@ export function enclose(scene: Scene): void {
   sky([-x - 16, y, -DEEP], [x + 16, y + 16, SKY]);
   const closed = (cell: Cell) => !isFloor(plan, cell) && markAt(plan, cell) !== "w";
   scene.world.push(...cover(scene, closed, 0, SKY, "CLIP"));
-  scene.world.push(...cover(scene, (cell) => markAt(plan, cell) === "w", LINTEL, SKY, "CLIP"));
+  scene.world.push(
+    ...lintels(scene).flatMap((high) =>
+      cover(scene, (cell) => markAt(plan, cell) === "w" && lintelOf(plan, cell) === high, high, SKY, "CLIP"),
+    ),
+  );
 }
+
+/** The heights of the openings' ceilings. */
+const lintels = ({ drawing: { plan } }: Scene): number[] => [
+  ...new Set(cellsOf(plan, "w").map((cell) => lintelOf(plan, cell))),
+];
 
 /** How thick the walls around a map are, in squares: buildings there only hide the land behind them. */
 const RIM = 3;
@@ -262,9 +374,9 @@ const RIM = 3;
 /**
  * The sky comes down onto the roofs between two streets, so that neither draws the other: over every building's square that
  * isn't at the front of a street, where its parapet needs the room. At the rim it goes on across the land outside, or one
- * would look around the end.
+ * would look around the end. A look keeps the roofs clear that it has more to show on (`open`).
  */
-export function roofline(scene: Scene): void {
+export function roofline(scene: Scene, open: (cell: Cell) => boolean = () => false): void {
   const { plan } = scene.drawing;
   const { cols, rows } = plan;
   const mark = (cell: Cell) => drawnAt(scene.drawing, cell);
@@ -278,18 +390,14 @@ export function roofline(scene: Scene): void {
     Math.min(rows - RIM - 1, Math.max(RIM, row)),
   ];
   const corners = ([col, row]: Cell) => (col < RIM || col >= cols - RIM) && (row < RIM || row >= rows - RIM);
-  const closes = (cell: Cell) => !corners(cell) && behind(inward(cell)) && (inner(cell) || behind(cell));
+  const closes = (cell: Cell) => !open(cell) && !corners(cell) && behind(inward(cell)) && (inner(cell) || behind(cell));
   const before = scene.world.length;
-  for (let tall = 1; tall <= 9; tall++)
-    scene.world.push(
-      ...cover(
-        scene,
-        (cell) => closes(cell) && (mark(cell) === "w" ? 2 : Number(mark(cell))) === tall,
-        tallOf(String(tall)),
-        SKY,
-        "SKY",
-      ),
-    );
+  const roof = (cell: Cell) => heightOf(plan, cell) + tallOf(mark(cell) === "w" ? "2" : mark(cell));
+  const roofs = new Set<number>();
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++) if (closes([col, row])) roofs.add(roof([col, row]));
+  for (const high of roofs)
+    scene.world.push(...cover(scene, (cell) => closes(cell) && roof(cell) === high, high, SKY, "SKY"));
   const [west, north] = corner(plan);
   const [x, y] = [-west, north];
   const outside = (from: Point, to: Point) => scene.world.push(block(from, to, "SKY"));
@@ -312,16 +420,17 @@ export function roofline(scene: Scene): void {
 export const CUT = 6;
 
 /** Cuts through the open space every few squares, so that the engine looks no further down a street than it has to. */
-export function hints({ drawing: { plan } }: Scene): Solid[] {
+export function hints({ cuts, drawing: { plan } }: Scene): Solid[] {
   const [west, north] = corner(plan);
   const [x, y] = [-west + SKIRT, north + SKIRT];
   // Only the side on the cut is a hint; the compiler skips the others.
-  const cut = (from: Point, to: Point, facing: 0 | 1) =>
+  const cut = (from: Point, to: Point, facing: 0 | 1 | 2) =>
     block(from, to, "SKIP").map((side) =>
       side.points.every((point) => point[facing] === from[facing]) ? { ...side, texture: "HINT" } : side,
     );
   const lines = (count: number) => Array.from({ length: Math.ceil(count / CUT) - 1 }, (_, i) => (i + 1) * CUT);
   return [
+    ...cuts.map((z) => cut([-x, -y, z], [x, y, z + 8], 2)),
     ...lines(plan.cols).map((col) => cut([west + col * CELL, -y, 0], [west + col * CELL + 8, y, SKY], 0)),
     ...lines(plan.rows).map((row) => cut([-x, north - row * CELL, 0], [x, north - row * CELL + 8, SKY], 1)),
   ];
@@ -331,22 +440,45 @@ export function hints({ drawing: { plan } }: Scene): Solid[] {
 const roofed = (scene: Scene, paints: Paints): Paints =>
   scene.roofs || typeof paints === "string" || "t" in paints ? paints : { ...paints, top: "NULL" };
 
+export type Bulk = {
+  /** How tall the wall over an opening is, or how high it is over each of its squares. */
+  over?: number | ((cell: Cell) => number);
+  /** The roofs are low enough for players to see. */
+  tops?: boolean;
+};
 /** The bulk of each building, and of the walls players climb through. */
-export function bulk(scene: Scene, paint: (mark: string) => Paints, sill: Paints, over = 2): void {
+export function bulk(
+  scene: Scene,
+  paint: (mark: string) => Paints,
+  sill: Paints,
+  { over = 2, tops = false }: Bulk = {},
+): void {
+  const { plan } = scene.drawing;
+  const skin = (tall: string) => (tops ? paint(tall) : roofed(scene, paint(tall)));
   const mark = (cell: Cell) => drawnAt(scene.drawing, cell);
   for (let tall = 1; tall <= 9; tall++)
     scene.world.push(
-      ...cover(
-        scene,
-        (cell) => mark(cell) === String(tall),
-        0,
-        tallOf(String(tall)),
-        roofed(scene, paint(String(tall))),
-      ),
+      ...coverLevels(scene, (cell) => mark(cell) === String(tall), 0, tallOf(String(tall)), skin(String(tall))),
     );
   const opening = (cell: Cell) => mark(cell) === "w";
-  scene.world.push(...cover(scene, opening, 0, SILL, sill));
-  scene.world.push(...cover(scene, opening, LINTEL, tallOf(String(over)), roofed(scene, paint(String(over)))));
+  scene.world.push(...coverLevels(scene, opening, 0, SILL, sill));
+  const topOf = (cell: Cell) => (typeof over === "function" ? over(cell) : heightOf(plan, cell) + tallOf(String(over)));
+  const walls = new Map(
+    cellsOf(plan, "w").map((cell) => {
+      const [low, high] = [lintelOf(plan, cell), topOf(cell)];
+      return [`${low} ${high}`, [low, high] as const];
+    }),
+  );
+  for (const [low, high] of walls.values())
+    scene.world.push(
+      ...cover(
+        scene,
+        (cell) => opening(cell) && lintelOf(plan, cell) === low && topOf(cell) === high,
+        low,
+        high,
+        skin(typeof over === "number" ? String(over) : "3"),
+      ),
+    );
 }
 
 export type GateSkin = { stone: Paints; wall: Paint; inside: Paint; tall: number };

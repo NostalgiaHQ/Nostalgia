@@ -1,6 +1,7 @@
 // A whole map from its drawing and its look.
 import { store, players, gridEntity, windowLadders } from "./arena.ts";
 import { type Drawing, readDrawing } from "./drawing.ts";
+import { aztec } from "./looks/aztec.ts";
 import { dust } from "./looks/dust.ts";
 import type { Look } from "./looks/look.ts";
 import type { Entity, Solid } from "./mapFile.ts";
@@ -11,7 +12,7 @@ import { random } from "./solids.ts";
 import { eyesOf, withoutUnseen } from "./unseen.ts";
 import { CELL } from "@nostalgia/protocol/towerDefence";
 
-export const LOOKS: Readonly<Record<string, Look>> = { td_dust: dust };
+export const LOOKS: Readonly<Record<string, Look>> = { td_dust: dust, td_aztec: aztec };
 /** The textures the compiler itself needs: sky, clip, ladders. */
 export const TOOL_WAD = "sdhlt.wad";
 

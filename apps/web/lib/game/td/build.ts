@@ -47,6 +47,26 @@ export const turretOn = (td: Td, [col, row]: Cell): TdTurret | undefined =>
 export const isWet = (td: Td, [col, row]: Cell): boolean =>
   td.puddles.some((puddle) => puddleCells(puddle).some(([c, r]) => c === col && r === row));
 
+/** How high the ground is at a place: the server's ground_at, by the levels it sent. */
+export function groundAt(td: Td, { x, y }: Place): number {
+  const { plan, corner } = td;
+  const cell = squareUnder(td, { x, y });
+  if (!plan?.heights || !cell) return 0;
+  const [col, row] = cell;
+  const at = row * plan.cols + col;
+  const here = plan.heights[at] ?? 0;
+  if (!plan.ramps?.has(at)) return here;
+  // A ramp's end has half a step to the level ground beside it, and a whole one to the next square.
+  const rise = (step: number) => {
+    const [before = 0, after = 0] = [-step, step].map((by) =>
+      plan.squares[at + by] ? ((plan.heights?.[at + by] ?? here) - here) * Math.sign(by) : 0,
+    );
+    return Math.abs(before) > Math.abs(after) ? before : after;
+  };
+  const [across, down] = [(x - corner.x) / CELL - col - 0.5, (corner.y - y) / CELL - row - 0.5];
+  return here + across * rise(1) + down * rise(plan.cols);
+}
+
 /** The square looked at: a turret's where the look meets one, else the floor's; null for a wall or past the map. */
 export function lookedAt(td: Td, view: Eye): Cell | null {
   const [yaw, pitch] = [(view.yaw * Math.PI) / 180, (view.pitch * Math.PI) / 180];
@@ -57,7 +77,8 @@ export function lookedAt(td: Td, view: Eye): Cell | null {
     const cell = squareUnder(td, { x, y });
     if (!cell || squareKind(td, cell) === SQUARE.wall) return null;
     const turret = turretOn(td, cell);
-    if (z <= 0 || (turret && z < baseOf(turret.level) + GUN)) return cell;
+    const ground = groundAt(td, { x, y });
+    if (z <= ground || (turret && z < ground + baseOf(turret.level) + GUN)) return cell;
     last = cell;
   }
   return last;
@@ -100,17 +121,23 @@ export function coverage(td: Td, cell: Cell, kind: TurretKind, level: number): P
   });
 }
 
+/** A place on the ground with its height, `up` above it. */
+export type Spot = Place & { z: number };
+export const onGround = (td: Td, ground: readonly Place[], up: number): Spot[] =>
+  ground.map((point) => ({ ...point, z: groundAt(td, point) + up }));
+
 /** Points on the ground as the part of their shape that is ahead of the eye: what is behind it has no place on the screen. */
-export function aheadOf(view: Eye, ground: readonly Place[], height: number): Place[] {
+export function aheadOf(view: Eye, ground: readonly Spot[]): Spot[] {
   const [yaw, pitch] = [(view.yaw * Math.PI) / 180, (view.pitch * Math.PI) / 180];
   const way = [Math.cos(yaw) * Math.cos(pitch), Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch)] as const;
-  const far = ({ x, y }: Place) => (x - view.x) * way[0] + (y - view.y) * way[1] + (height - view.z) * way[2] - NEAREST;
+  const far = ({ x, y, z }: Spot) => (x - view.x) * way[0] + (y - view.y) * way[1] + (z - view.z) * way[2] - NEAREST;
   return ground.flatMap((point, i) => {
     const next = ground[(i + 1) % ground.length]!;
     const [a, b] = [far(point), far(next)];
     const kept = a >= 0 ? [point] : [];
     if (a >= 0 === b >= 0) return kept;
     const t = a / (a - b);
-    return [...kept, { x: point.x + (next.x - point.x) * t, y: point.y + (next.y - point.y) * t }];
+    const between = (from: number, to: number) => from + (to - from) * t;
+    return [...kept, { x: between(point.x, next.x), y: between(point.y, next.y), z: between(point.z, next.z) }];
   });
 }

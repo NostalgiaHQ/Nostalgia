@@ -1,8 +1,7 @@
 // Pieces any look can use: cloths and pennants over the way, lanterns, crates, barrels, awnings.
 import type { Point, Solid } from "./mapFile.ts";
-import { FROND, GLOW } from "./ownTextures.ts";
-import { tallOf } from "./drawing.ts";
-import { CORNICE, marksBehind, type Scene } from "./scene.ts";
+import { FROND, GLOW, LEAVES } from "./ownTextures.ts";
+import { allBehind, CORNICE, type Scene } from "./scene.ts";
 import {
   box,
   column,
@@ -25,11 +24,11 @@ const IRON = "DRKMTLT_BORD10";
  * Gives how far out of the wall the end hangs, and what holds it. Throws at an opening or over the floor, where nothing could hold it.
  */
 function tie(scene: Scene, f: Frame, half: number, high: number, wood: Paint): [out: number, parts: Solid[]] {
-  const marks = marksBehind(scene, f, -half, half);
-  const wrong = marks.find((mark) => !/[1-9,]/.test(mark));
-  if (wrong) throw new Error(`nothing to tie a cloth to at ${f.at.join(" ")}: "${wrong}"`);
-  const yard = marks.includes(",");
-  const low = Math.min(...marks.filter((mark) => mark !== ",").map(tallOf));
+  const walls = allBehind(scene, f, -half, half);
+  const wrong = walls.find(({ mark }) => !/[1-9,]/.test(mark));
+  if (wrong) throw new Error(`nothing to tie a cloth to at ${f.at.join(" ")}: "${wrong.mark}"`);
+  const yard = walls.some(({ mark }) => mark === ",");
+  const low = Math.min(...walls.filter(({ mark }) => mark !== ",").map(({ tall }) => tall));
   const hooked = !yard && low - CORNICE - 8 >= high;
   const out = yard ? -8 : hooked ? 6 : 15;
   const parts: Solid[] = [];
@@ -321,3 +320,63 @@ export function palmTree(scene: Scene, [x, y, z]: Point, tall: "low" | "high", y
     ];
   });
 }
+
+/** Sheets of leaves that cross in one upright line: every sheet more would cut all the others up. */
+const crossed = (wide: number, [low, high]: readonly [number, number]): Solid[] =>
+  [30, 90, 150].map((turn, i) =>
+    box(
+      frame([0, 0, 0], turn),
+      [-0.25, 0.25],
+      [-wide * (1 - i * 0.08), wide * (1 - i * 0.08)],
+      [low, high * (1 + i * 0.03)],
+      {
+        side: { t: LEAVES.t, fit: LEAVES.size },
+        front: "NULL",
+        back: "NULL",
+        top: "NULL",
+        bottom: "NULL",
+      },
+    ),
+  );
+
+/** A bush, if there is room for it. Made once. */
+export function bush(scene: Scene, at: Point, yaw: number): boolean {
+  const [wide, tall] = [36, 52];
+  const room = {
+    low: [at[0] - wide, at[1] - wide, at[2]] as Point,
+    high: [at[0] + wide, at[1] + wide, at[2] + tall] as Point,
+  };
+  if (!scene.offer("a bush", [room])) return false;
+  scene.copy("bush", at, yaw, () => crossed(wide, [-6, tall]));
+  return true;
+}
+
+/** A jungle tree with a broad crown, for the land outside. Made once. */
+export function jungleTree(scene: Scene, at: Point, yaw: number, bark: Paint): void {
+  scene.copy("jungle", at, yaw, () => [
+    // The sheets go through the trunk's edges, so they don't cut its sides.
+    column(frame([0, 0, 0], 0), 6, 16, 9, [0, 200], { side: bark, top: "NULL", bottom: "NULL" }),
+    ...crossed(150, [112, 310]),
+  ]);
+}
+
+/** Leaves hanging down a wall from `z`, over whatever is there. */
+export const vines = (
+  scene: Scene,
+  f: Frame,
+  a: number,
+  z: number,
+  wide: number,
+  tall: number,
+  picture: Paint,
+): void => {
+  scene.masked.push(
+    box(f, [a - wide / 2, a + wide / 2], [3, 3.5], [z - tall, z], {
+      front: picture,
+      side: "NULL",
+      back: "NULL",
+      top: "NULL",
+      bottom: "NULL",
+    }),
+  );
+};

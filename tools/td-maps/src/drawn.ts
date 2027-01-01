@@ -3,7 +3,7 @@
 // frame rate, so the compile prints it and holds each map to a budget.
 import { readEntities } from "@nostalgia/content";
 import type { Plan } from "@nostalgia/protocol/towerDefence";
-import { CELL, corner, isFloor } from "@nostalgia/protocol/towerDefence";
+import { CELL, corner, heightOf, isFloor } from "@nostalgia/protocol/towerDefence";
 import type { Vec3 } from "../../map-pictures/src/vector.ts";
 
 /**
@@ -35,7 +35,9 @@ export function places(plan: Plan): Vec3[] {
   const [left, top] = corner(plan);
   return Array.from({ length: plan.rows * plan.cols }, (_, i) => [i % plan.cols, Math.floor(i / plan.cols)] as const)
     .filter((cell) => cell.every((each) => each % 2 === 0) && isFloor(plan, cell))
-    .flatMap(([col, row]) => EYES.map((z): Vec3 => [left + (col + 0.5) * CELL, top - (row + 0.5) * CELL, z]));
+    .flatMap(([col, row]) =>
+      EYES.map((z): Vec3 => [left + (col + 0.5) * CELL, top - (row + 0.5) * CELL, heightOf(plan, [col, row]) + z]),
+    );
 }
 
 export function views(bsp: Uint8Array, from: readonly Vec3[]): View[] {

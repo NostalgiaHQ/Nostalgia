@@ -218,11 +218,14 @@ public key_value(entity, data)
 		place_rows()
 	}
 	else if (equal(key, "td_row", 6)) keep_row(str_to_num(key[6]), value)
+	else if (equal(key, "td_high", 7)) keep_levels(str_to_num(key[7]), value)
 	return FMRES_IGNORED
 }
 
 // Rows can come before the size that says where each belongs.
 new g_RowText[64][65], g_RowCount
+// Each square's level as a letter, only of a map that goes up and down (levels.ts).
+new g_LevelText[64][65], bool:g_Hilly
 keep_row(row, const text[])
 {
 	if (row < 0 || row >= sizeof g_RowText) return
@@ -236,6 +239,45 @@ place_rows()
 	if (!g_Cols) return
 	for (new row = 0; row < g_RowCount && row < g_Rows; row++)
 		for (new col = 0; col < g_Cols; col++) g_Marks[row * g_Cols + col] = g_RowText[row][col]
+}
+
+keep_levels(row, const text[])
+{
+	if (row < 0 || row >= sizeof g_LevelText) return
+	copy(g_LevelText[row], charsmax(g_LevelText[]), text)
+	g_Hilly = true
+}
+
+// A square's level: 0 to 35, each GROUND_STEP higher than the one before.
+level_at(at)
+{
+	if (!g_Hilly) return 0
+	new letter = g_LevelText[at / g_Cols][at % g_Cols]
+	return letter >= 'a' ? letter - 'a' + 10 : max(0, letter - '0')
+}
+
+// How high the ground is at a square's middle.
+Float:square_z(at) return float(level_at(at)) * GROUND_STEP
+
+// How much a ramp's square rises from its middle to the next one's, a step of `dx` and `dy` squares away.
+Float:ramp_rise(at, dx, dy)
+{
+	new step = dx + dy * g_Cols, Float:here = square_z(at)
+	new Float:before = is_floor(at - step) ? here - square_z(at - step) : 0.0
+	new Float:after = is_floor(at + step) ? square_z(at + step) - here : 0.0
+	return floatabs(before) > floatabs(after) ? before : after
+}
+
+// How high the ground is at any place, the same as groundAt in packages/protocol's levels.ts.
+Float:ground_at(Float:x, Float:y)
+{
+	if (!g_Hilly) return 0.0
+	new Float:across = (x - g_CornerX) / g_Square, Float:down = (g_CornerY - y) / g_Square
+	new col = floatround(across, floatround_floor), row = floatround(down, floatround_floor)
+	if (col < 0 || row < 0 || col >= g_Cols || row >= g_Rows) return 0.0
+	new at = row * g_Cols + col, Float:high = square_z(at)
+	if (g_Marks[at] != '/') return high
+	return high + (across - float(col) - 0.5) * ramp_rise(at, 1, 0) + (down - float(row) - 0.5) * ramp_rise(at, 0, 1)
 }
 
 bool:find_models()
@@ -310,6 +352,7 @@ puddles_fall()
 		new entity = brush_entity("func_illusionary", g_PuddleModel[shape], chosen), Float:origin[3]
 		origin[0] = square_x(chosen) + float(PUDDLE_COLS[shape] - 1) * g_Square / 2.0
 		origin[1] = square_y(chosen) - float(PUDDLE_ROWS[shape] - 1) * g_Square / 2.0
+		origin[2] = square_z(chosen)
 		entity_set_origin(entity, origin)
 		entity_set_int(entity, EV_INT_rendermode, kRenderTransAlpha)
 		entity_set_float(entity, EV_FL_renderamt, 255.0)
@@ -571,7 +614,7 @@ bool:creature_comes(kind, powers, Float:now)
 	}
 	creature_spot(slot, at, origin)
 	// Those who fly come out of the portal like everyone, and rise from there.
-	if (CREATURE_FLIES[kind]) origin[2] = 1.0 + LOOK_RAISED[kind]
+	if (CREATURE_FLIES[kind]) origin[2] = square_z(at) + 1.0 + LOOK_RAISED[kind]
 	entity_set_origin(entity, origin)
 	if (LOOK_RIFLE[kind][0]) g_CreatureRifle[slot] = rifle(entity, LOOK_RIFLE[kind])
 	if (LOOK_TRAILS[kind]) trail(entity, powers, LOOK_TRAIL[kind][0], LOOK_TRAIL[kind][1], LOOK_TRAIL[kind][2])
@@ -619,7 +662,7 @@ creature_spot(i, at, Float:origin[3])
 	new Float:shift = float(CREATURE_SIZE[g_CreatureKind[i]] - 1) * g_Square / 2.0
 	origin[0] = square_x(at) + shift
 	origin[1] = square_y(at) - shift
-	origin[2] = 1.0 + LOOK_RAISED[g_CreatureKind[i]]
+	origin[2] = ground_at(origin[0], origin[1]) + 1.0 + LOOK_RAISED[g_CreatureKind[i]]
 	if (CREATURE_FLIES[g_CreatureKind[i]]) {
 		if (g_Field[WALKER_FLIES][at] > LANDS_FROM) origin[2] += LOOK_HOVER[g_CreatureKind[i]]
 		return
@@ -628,7 +671,7 @@ creature_spot(i, at, Float:origin[3])
 	new size = CREATURE_SIZE[g_CreatureKind[i]]
 	for (new r = 0; r < size; r++)
 		for (new c = 0; c < size; c++)
-			if (g_Standing[at + c + r * g_Cols] == STANDS_LOW) origin[2] = 88.0 + LOOK_RAISED[g_CreatureKind[i]]
+			if (g_Standing[at + c + r * g_Cols] == STANDS_LOW) origin[2] = square_z(at) + 88.0 + LOOK_RAISED[g_CreatureKind[i]]
 }
 
 creature_moves(i, Float:now)
@@ -671,6 +714,9 @@ creature_moves(i, Float:now)
 			waits = someone_ahead(i, origin, spot)
 		}
 	}
+	// Who walks keeps to the ground under their feet, not to the next square's, which a ramp has lower or higher.
+	new Float:ground = ground_at(origin[0], origin[1])
+	if (!CREATURE_FLIES[kind]) spot[2] += ground - ground_at(spot[0], spot[1])
 	if (waits) {
 		velocity[2] = (spot[2] - origin[2]) * 4.0
 		if (blocker >= 0) velocity[2] = 0.0
@@ -688,8 +734,10 @@ creature_moves(i, Float:now)
 	entity_set_vector(entity, EV_VEC_angles, angles)
 	xs_vec_mul_scalar(velocity, speed / far, velocity)
 	// The chicken has no walk: it hops along.
-	if (kind == CREATURE_CHICKEN && !(powers & POWER_LEAP && spot[2] > 1.0)) rise = (g_LastTick + i) % 4 < 2 ? 12.0 - origin[2] : 1.0 - origin[2]
-	velocity[2] = CREATURE_FLIES[kind] ? floatclamp(rise * 3.0, -CLIMB, CLIMB) : floatclamp(rise * 6.0, -400.0, 400.0)
+	if (kind == CREATURE_CHICKEN && !(powers & POWER_LEAP && spot[2] > ground + 1.5)) rise = ground + ((g_LastTick + i) % 4 < 2 ? 12.0 : 1.0) - origin[2]
+	// And goes as steeply as the ground does until the next tick.
+	new Float:slope = CREATURE_FLIES[kind] ? 0.0 : (ground_at(origin[0] + velocity[0] * TICK, origin[1] + velocity[1] * TICK) - ground) / TICK
+	velocity[2] = CREATURE_FLIES[kind] ? floatclamp(rise * 3.0, -CLIMB, CLIMB) : slope + floatclamp(rise * 6.0, -400.0, 400.0)
 	entity_set_vector(entity, EV_VEC_velocity, velocity)
 }
 
@@ -911,7 +959,7 @@ why_not(at, reason[], size)
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_alive(id)) continue
 		entity_get_vector(id, EV_VEC_origin, origin)
-		if (floatabs(origin[0] - square_x(at)) < g_Square / 2.0 + 17.0 && floatabs(origin[1] - square_y(at)) < g_Square / 2.0 + 17.0 && origin[2] < 80.0)
+		if (floatabs(origin[0] - square_x(at)) < g_Square / 2.0 + 17.0 && floatabs(origin[1] - square_y(at)) < g_Square / 2.0 + 17.0 && origin[2] < square_z(at) + 80.0)
 			return copy(reason, size, "Someone is standing there.")
 	}
 	return 0
@@ -950,6 +998,7 @@ brush_entity(const class[], const model[], at)
 	DispatchSpawn(entity)
 	origin[0] = square_x(at)
 	origin[1] = square_y(at)
+	origin[2] = square_z(at)
 	entity_set_origin(entity, origin)
 	return entity
 }
@@ -960,9 +1009,10 @@ turret_looks(i)
 	new look = look_of(g_TurretLevel[i]), at = g_TurretSquare[i], Float:origin[3]
 	origin[0] = square_x(at)
 	origin[1] = square_y(at)
+	origin[2] = square_z(at)
 	entity_set_model(g_TurretBase[i], g_BaseModel[look])
 	entity_set_origin(g_TurretBase[i], origin)
-	origin[2] = BASE_TALL[look]
+	origin[2] += BASE_TALL[look]
 	entity_set_origin(g_TurretGun[i], origin)
 	g_Standing[at] = look == 2 ? STANDS_HIGH : STANDS_LOW
 	place_ladders()
@@ -1029,8 +1079,8 @@ lift_players(at, Float:tall)
 		if (!is_user_alive(id)) continue
 		entity_get_vector(id, EV_VEC_origin, origin)
 		if (floatabs(origin[0] - square_x(at)) > g_Square / 2.0 + 17.0 || floatabs(origin[1] - square_y(at)) > g_Square / 2.0 + 17.0) continue
-		if (origin[2] < 40.0 || origin[2] > tall + 37.0) continue
-		origin[2] = tall + 38.0
+		if (origin[2] < square_z(at) + 40.0 || origin[2] > square_z(at) + tall + 37.0) continue
+		origin[2] = square_z(at) + tall + 38.0
 		entity_set_origin(id, origin)
 	}
 }
@@ -1284,8 +1334,9 @@ tool_moves(id)
 	new Float:origin[3]
 	origin[0] = square_x(at)
 	origin[1] = square_y(at)
+	origin[2] = square_z(at)
 	entity_set_origin(g_GhostBase[id], origin)
-	origin[2] = BASE_TALL[0]
+	origin[2] += BASE_TALL[0]
 	entity_set_origin(g_GhostGun[id], origin)
 }
 
@@ -1477,7 +1528,7 @@ set_free(id)
 	if (best < 0) return
 	spot[0] = square_x(best)
 	spot[1] = square_y(best)
-	spot[2] = 38.0 + (g_TurretAt[best] < 0 ? 0.0 : BASE_TALL[look_of(g_TurretLevel[g_TurretAt[best]])])
+	spot[2] = square_z(best) + 38.0 + (g_TurretAt[best] < 0 ? 0.0 : BASE_TALL[look_of(g_TurretLevel[g_TurretAt[best]])])
 	entity_set_origin(id, spot)
 	entity_set_vector(id, EV_VEC_velocity, Float:{ 0.0, 0.0, 0.0 })
 	g_HeldSince[id] = 0.0
@@ -1524,6 +1575,7 @@ watch_stuck(id, Float:now)
 #define LINE_ME 23
 #define LINE_PLAN 24
 #define LINE_PUDDLES 25
+#define LINE_LEVELS 26
 #define SQUARES_A_TEXT 600
 #define FIRST_LETTER 35
 #define LETTERS 90
@@ -1649,6 +1701,7 @@ send_plan(id)
 		text[length] = 0
 		tell(id, LINE_PLAN, text, true)
 	}
+	if (g_Hilly) send_levels(id)
 	length = 0
 	for (new i = 0; i < PUDDLE_MOST; i++) {
 		if (!g_Puddle[i]) continue
@@ -1659,6 +1712,32 @@ send_plan(id)
 	text[length] = 0
 	tell(id, LINE_PUDDLES, text, true)
 }
+
+// The squares' levels, in runs along the plan: how many squares, and their level, with RAMP_LETTER added for a ramp's. In as
+// many texts as it takes, like the plan.
+#define RAMP_LETTER 36
+send_levels(id)
+{
+	static text[SQUARES_A_TEXT / 4 + 3]
+	new length, part, squares = g_Cols * g_Rows
+	letter(text, length, part++)
+	for (new at = 0, run; at < squares; at += run) {
+		new what = level_here(at)
+		for (run = 1; run < LETTERS - 1 && at + run < squares && level_here(at + run) == what; run++) {}
+		if (length + 2 >= charsmax(text)) {
+			text[length] = 0
+			tell(id, LINE_LEVELS, text, true)
+			length = 0
+			letter(text, length, part++)
+		}
+		letter(text, length, run)
+		letter(text, length, what)
+	}
+	text[length] = 0
+	tell(id, LINE_LEVELS, text, true)
+}
+
+level_here(at) return level_at(at) + (g_Marks[at] == '/' ? RAMP_LETTER : 0)
 
 // Every turret, in as many texts as it takes: the first letter says which text it is, and 0 starts afresh.
 send_turrets(id)
@@ -1822,7 +1901,7 @@ mark_square(id, at)
 	new reason[64], Float:half = g_Square / 2.0 - 2.0, Float:a[3], Float:b[3]
 	new const X[] = { -1, 1, 1, -1, -1 }, Y[] = { -1, -1, 1, 1, -1 }
 	if (g_TurretAt[at] < 0) why_not(at, reason, charsmax(reason))
-	a[2] = b[2] = g_TurretAt[at] < 0 ? 3.0 : BASE_TALL[look_of(g_TurretLevel[g_TurretAt[at]])] + 2.0
+	a[2] = b[2] = square_z(at) + (g_TurretAt[at] < 0 ? 3.0 : BASE_TALL[look_of(g_TurretLevel[g_TurretAt[at]])] + 2.0)
 	for (new i = 0; i < 4; i++) {
 		a[0] = square_x(at) + half * float(X[i])
 		a[1] = square_y(at) + half * float(Y[i])
@@ -1843,7 +1922,7 @@ firework()
 	new Float:origin[3]
 	origin[0] = square_x(at)
 	origin[1] = square_y(at)
-	origin[2] = random_float(90.0, 200.0)
+	origin[2] = square_z(at) + random_float(90.0, 200.0)
 	message_begin_f(MSG_BROADCAST, SVC_TEMPENTITY, origin)
 	write_byte(TE_SPRITETRAIL)
 	for (new k = 0; k < 3; k++) write_coord_f(origin[k])
@@ -1904,7 +1983,7 @@ public server_go()
 	read_argv(5, height, charsmax(height))
 	origin[0] = square_x(at)
 	origin[1] = square_y(at)
-	origin[2] = height[0] ? str_to_float(height) : 40.0
+	origin[2] = square_z(at) + (height[0] ? str_to_float(height) : 40.0)
 	angles[0] = str_to_float(tilt)
 	angles[1] = str_to_float(turn)
 	entity_set_origin(players[0], origin)

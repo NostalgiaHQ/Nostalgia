@@ -8,8 +8,7 @@ import { useEffect, useRef } from "react";
 import type { ViewSource } from "@/lib/game/engine/view";
 import type { ViewModelSource } from "@/lib/game/engine/viewModel";
 import type { MatchStore } from "@/lib/game/match/store";
-import { aheadOf, baseOf, coverage, middleOf, turretOn, whyNot } from "@/lib/game/td/build";
-import type { Place } from "@/lib/game/td/feed";
+import { aheadOf, baseOf, coverage, middleOf, onGround, type Spot, turretOn, whyNot } from "@/lib/game/td/build";
 import { TABLET_MODEL } from "@/lib/game/td/tablet";
 import css from "./Td.module.scss";
 
@@ -28,7 +27,7 @@ export function TdGround({ store, view, hands, target: [col, row], pick }: Props
     const cell: Cell = [col, row];
     let frame = 0;
     /** Worked out again only when the turrets or the plan change. */
-    let known: { turrets: unknown; plan: unknown; edge: Place[] } | null = null;
+    let known: { turrets: unknown; plan: unknown; edge: Spot[] } | null = null;
     const draw = () => {
       frame = requestAnimationFrame(draw);
       const { td } = store.get();
@@ -42,20 +41,20 @@ export function TdGround({ store, view, hands, target: [col, row], pick }: Props
         known = {
           turrets: td.turrets,
           plan: td.plan,
-          edge: coverage(td, cell, turret?.kind ?? pick, turret?.level ?? 1),
+          edge: onGround(td, coverage(td, cell, turret?.kind ?? pick, turret?.level ?? 1), LIFT),
         };
       const can = turret !== undefined || !whyNot(td, cell);
       const eye = view.read();
-      const shape = (ground: readonly Place[], up: number) => {
+      const shape = (ground: readonly Spot[]) => {
         pen.beginPath();
-        for (const { x, y } of aheadOf(eye, ground, up)) {
-          const at = hands.toScreen([x, y, up]);
+        for (const { x, y, z } of aheadOf(eye, ground)) {
+          const at = hands.toScreen([x, y, z]);
           if (at) pen.lineTo((0.5 + at.x / 2) * width, (0.5 - at.y / 2) * height);
         }
         pen.closePath();
       };
       if (can) {
-        shape(known.edge, LIFT);
+        shape(known.edge);
         pen.fillStyle = "rgb(92 240 184 / 7%)";
         pen.strokeStyle = "rgb(92 240 184 / 85%)";
         pen.lineWidth = Math.max(1.5, width / 700);
@@ -72,7 +71,7 @@ export function TdGround({ store, view, hands, target: [col, row], pick }: Props
         { x: x + half, y: y - half },
         { x: x - half, y: y - half },
       ];
-      shape(corners, turret ? baseOf(turret.level) + LIFT : LIFT);
+      shape(onGround(td, corners, turret ? baseOf(turret.level) + LIFT : LIFT));
       pen.fillStyle = can ? `rgb(92 240 184 / ${turret ? 14 : 30}%)` : "rgb(255 90 70 / 32%)";
       pen.strokeStyle = can ? "#eafff6" : "#ffd9d3";
       pen.lineWidth = Math.max(2, width / 520);

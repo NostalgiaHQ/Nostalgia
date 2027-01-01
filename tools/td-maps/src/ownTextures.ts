@@ -57,6 +57,7 @@ const crystal: Picture = {
 
 export const LADDER = "{TD_LADDER";
 export const FROND = { t: "{TD_FROND", size: [64, 128] } as const;
+export const LEAVES = { t: "{TD_LEAVES", size: [128, 128] } as const;
 
 /** Two posts and the rungs between them. */
 const ladder: Picture = {
@@ -90,12 +91,41 @@ const frond: Picture = {
   },
 };
 
+/** A mass of leaves, ragged at its edge: dark between them, and lighter towards the top. */
+const leaves: Picture = {
+  name: LEAVES.t,
+  width: LEAVES.size[0],
+  height: LEAVES.size[1],
+  at: (x, y) => {
+    // Each leaf is an oval around a point of a loose grid, and the nearest one is on top.
+    const near = { far: 9, leaf: 0 };
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++) {
+        const [c, r] = [Math.floor(x / 9) + i, Math.floor(y / 9) + j];
+        const roll = Math.abs(Math.sin(c * 91.7 + r * 47.3) * 9871.3) % 1;
+        const [cx, cy] = [(c + 0.2 + roll * 0.6) * 9, (r + 0.2 + ((roll * 7) % 1) * 0.6) * 9];
+        const turn = roll * 6.28;
+        const [a, b] = [
+          (x - cx) * Math.cos(turn) + (y - cy) * Math.sin(turn),
+          (y - cy) * Math.cos(turn) - (x - cx) * Math.sin(turn),
+        ];
+        const far = Math.hypot(a / 8, b / 4.4);
+        if (far < near.far) Object.assign(near, { far, leaf: roll });
+      }
+    const [dx, dy] = [(x - 63.5) / 63.5, (y - 63.5) / 63.5];
+    const edge = Math.hypot(dx, dy) + 0.13 * Math.sin(Math.atan2(dy, dx) * 7 + 1) + near.leaf * 0.16;
+    if (edge > 0.98 || near.far > 1.25) return edge > 0.7 || near.far > 1.6 ? undefined : [18, 34, 12];
+    const light = (1 - near.far) * 0.45 + near.leaf * 0.3 + (1 - y / 128) * 0.4;
+    return mix([26, 54, 16], [124, 164, 58], light);
+  },
+};
+
 /** A puddle's colours: the wet ground around it, the water where it is deep, and the sky in it. */
 type Water = { wet: Colour; deep: Colour; sky: Colour };
-const WATERS = { SAND: { wet: [126, 88, 48], deep: [66, 78, 80], sky: [158, 196, 228] } } satisfies Record<
-  string,
-  Water
->;
+const WATERS = {
+  SAND: { wet: [126, 88, 48], deep: [66, 78, 80], sky: [158, 196, 228] },
+  MUD: { wet: [84, 66, 40], deep: [52, 70, 58], sky: [150, 186, 190] },
+} satisfies Record<string, Water>;
 export type PuddleWater = keyof typeof WATERS;
 /** The picture of a puddle of `cols` by `rows` squares: its name has to start with "{" to be see-through around it. */
 export const puddleTexture = (water: PuddleWater, [cols, rows]: readonly [number, number]) =>
@@ -146,6 +176,7 @@ export const ownPictures = (): Picture[] => [
   crystal,
   ladder,
   frond,
+  leaves,
   ...(Object.keys(WATERS) as PuddleWater[]).flatMap((water) => PUDDLE_SHAPES.map((shape) => puddle(water, shape))),
   // The compiler only looks at its name. Ours, so that the game's doesn't end up in the map.
   plain("SKY", [120, 170, 220], [120, 170, 220]),

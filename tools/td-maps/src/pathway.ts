@@ -1,6 +1,6 @@
 // A road laid along the middle of the streets: straight pieces between the corners, and a curve at each. Its texture runs
 // with it, so that what is one road in the texture is one road on the ground.
-import { CELL, type Cell, corner } from "@nostalgia/protocol/towerDefence";
+import { CELL, type Cell, corner, groundAt, heightOf, isRamp } from "@nostalgia/protocol/towerDefence";
 import type { Drawing } from "./drawing.ts";
 import type { Point, Solid } from "./mapFile.ts";
 import { type Frame, frame, type Paint, place, solid } from "./solids.ts";
@@ -19,25 +19,25 @@ const BENDS = 6;
 const LOW = -16;
 
 /** A piece with this outline, seen from above. */
-const flat = (f: Frame, outline: readonly (readonly [a: number, o: number])[], paint: Paint): Solid =>
+const flat = (f: Frame, outline: readonly (readonly [a: number, o: number])[], paint: Paint, high: number): Solid =>
   solid(
     f,
     outline.flatMap(([a, o]): Point[] => [
       [a, o, LOW],
-      [a, o, 0],
+      [a, o, high],
     ]),
     paint,
   );
 
 /** The texture of a piece's top, going along the frame's `out`, with the road's middle on the frame's own. */
-function along(piece: Solid, f: Frame, { t, size, scale }: Path["road"], gone: number): Solid {
+function along(piece: Solid, f: Frame, { t, size, scale }: Path["road"], gone: number, high: number): Solid {
   const [u, v]: [Point, Point] = [
     [f.along[0], f.along[1], 0],
     [f.out[0], f.out[1], 0],
   ];
   const at = (axis: Point) => (f.at[0] * axis[0] + f.at[1] * axis[1]) / scale;
   return piece.map((side) =>
-    side.points.every((point) => Math.abs(point[2]) < 0.01)
+    side.points.every((point) => Math.abs(point[2] - high) < 0.01)
       ? { ...side, texture: t, u, v, scale: [scale, scale], shift: [size / 2 - at(u), ((gone / scale) % size) - at(v)] }
       : side,
   );
@@ -65,7 +65,8 @@ export function pathway(
     // A corner's square belongs to the curve there.
     const [start, end] = [i ? half : 0, Math.hypot(to[0] - from[0], to[1] - from[1]) - (last ? 0 : half)];
     const f = frame(from, yaw);
-    const strip = (a0: number, a1: number, paint: Paint) =>
+    const ground = (out: number) => place(f, [0, out, 0]);
+    const strip = (a0: number, a1: number, [start, end]: readonly [number, number], high: number, paint: Paint) =>
       flat(
         f,
         [
@@ -75,18 +76,35 @@ export function pathway(
           [a0, end],
         ],
         paint,
+        high,
       );
-    if (end > start) {
-      solids.push(strip(-half, -wide, beside), strip(wide, half, beside));
-      solids.push(along(strip(-wide, wide, road.t), f, road, gone - start));
-      gone += end - start;
+    // Square by square, joined while the ground is level. Ramps are laid by themselves (scene.ts).
+    for (let at = start; at < end;) {
+      const cellAt = (out: number): Cell => {
+        const [x, y] = ground(out + 1);
+        return [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)];
+      };
+      const ramp = isRamp(plan, cellAt(at));
+      const high = heightOf(plan, cellAt(at));
+      const goesOn = (cell: Cell) => isRamp(plan, cell) === ramp && (ramp || heightOf(plan, cell) === high);
+      let to = at;
+      while (to < end && goesOn(cellAt(to))) to += CELL;
+      to = Math.min(to, end);
+      if (!ramp) {
+        const part = [at, to] as const;
+        solids.push(strip(-half, -wide, part, high, beside), strip(wide, half, part, high, beside));
+        solids.push(along(strip(-wide, wide, part, high, road.t), f, road, gone - start, high));
+      }
+      at = to;
     }
+    gone += Math.max(0, end - start);
     if (last) break;
     const turn = ((yaws[i + 1]! - yaw + 540) % 360) - 180;
     if (Math.abs(Math.abs(turn) - 90) > 0.01) throw new Error(`the path turns back at ${route[i + 1]!.join(" ")}`);
     const left = Math.sign(turn);
     // Around the street's inner corner. `frame` has its `along` to the left of `out`.
     const pivot = place(frame(to, yaw), [left * half, -half, 0]);
+    const high = groundAt(plan, to[0] - 1, to[1] - 1);
     const middle = frame(pivot, 0);
     // A place by how far from the pivot it is and how much of the turn is done; the frame's `along` is north here.
     const around = (radius: number, part: number): [number, number] => {
@@ -94,7 +112,7 @@ export function pathway(
       return [Math.sin(angle) * radius, Math.cos(angle) * radius];
     };
     const seams = Array.from({ length: BENDS + 1 }, (_, part) => part);
-    solids.push(flat(middle, [[0, 0], ...seams.map((part) => around(half - wide, part))], beside));
+    solids.push(flat(middle, [[0, 0], ...seams.map((part) => around(half - wide, part))], beside, high));
     for (let part = 0; part < BENDS; part++) {
       const [inner, outer] = [half - wide, half + wide];
       const edge = (at: number) => (2 * half) / Math.cos((Math.min(at, BENDS - at) / BENDS) * (Math.PI / 2));
@@ -108,8 +126,8 @@ export function pathway(
         around(r1[0], part),
       ];
       solids.push(
-        along(flat(middle, four([inner, inner], [outer, outer]), road.t), f, road, gone + long / 2),
-        flat(middle, four([outer, outer], [edge(part), edge(part + 1)]), beside),
+        along(flat(middle, four([inner, inner], [outer, outer]), road.t, high), f, road, gone + long / 2, high),
+        flat(middle, four([outer, outer], [edge(part), edge(part + 1)]), beside, high),
       );
       gone += long;
     }

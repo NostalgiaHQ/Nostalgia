@@ -1,6 +1,6 @@
 // What no player can see costs nothing: the sides turned away from every place where a player's eyes can be, and the thin
 // edges of cloths and boards, become NULL, which the compiler leaves out.
-import { CELL, corner, isFloor, type Plan } from "@nostalgia/protocol/towerDefence";
+import { CELL, corner, heightOf, isFloor, type Plan } from "@nostalgia/protocol/towerDefence";
 import type { Point, Side, Solid } from "./mapFile.ts";
 
 /** The highest eyes: jumping on a rampart. */
@@ -23,9 +23,13 @@ export function eyesOf(plan: Plan): Point[] {
   const eyes: Point[] = [];
   for (let row = 0; row <= plan.rows; row++)
     for (let col = 0; col <= plan.cols; col++) {
-      // Only the floor's outer corners can be the furthest in any direction.
-      if ([0, 1, 2, 3].filter((i) => isFloor(plan, [col - (i & 1), row - (i >> 1)])).length !== 1) continue;
-      for (const z of [0, HIGHEST_EYES]) eyes.push([left + col * CELL, top - row * CELL, z]);
+      // Only the floor's outer corners can be the furthest in any direction, and where it goes up and down its edges too.
+      const around = [0, 1, 2, 3].map((i) => [col - (i & 1), row - (i >> 1)] as const);
+      const floor = around.filter((cell) => isFloor(plan, cell));
+      if (!floor.length || (plan.levels ? floor.length === 4 : floor.length !== 1)) continue;
+      const heights = floor.map((cell) => heightOf(plan, cell));
+      for (const z of [Math.min(...heights), Math.max(...heights) + HIGHEST_EYES])
+        eyes.push([left + col * CELL, top - row * CELL, z]);
     }
   return eyes;
 }
