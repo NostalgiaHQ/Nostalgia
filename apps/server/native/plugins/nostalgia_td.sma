@@ -107,7 +107,7 @@ new Float:g_Share[MAX_CREATURES][MAXPLAYERS + 1]
 // Which of its looks the crystal has: -1 before the first.
 new g_CrystalLook = -1, g_GlassModel
 // The server's rotation: the map to go on with, and since when (td_next). A match is played to its end first.
-new g_NextMap[32], g_NextDue
+new g_NextMap[32], g_NextDue, bool:g_Leaving
 new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Coming, Float:g_NextCreature, g_Crowd
 
 new Float:g_Experience[MAXPLAYERS + 1], g_Level[MAXPLAYERS + 1], bool:g_Ready[MAXPLAYERS + 1]
@@ -546,6 +546,8 @@ bool:all_ready()
 
 public tick(thinker)
 {
+	// The match is over and the map about to change.
+	if (g_Leaving) return
 	new Float:now = get_gametime()
 	entity_set_float(thinker, EV_FL_nextthink, now + TICK)
 	g_LastTick++
@@ -596,7 +598,7 @@ public tick(thinker)
 // change that is due waits until the server sends the new time.
 public nostalgia_new_game()
 {
-	if (!g_Made) return
+	if (!g_Made || g_Leaving) return
 	g_NextMap[0] = 0
 	new_match()
 }
@@ -606,10 +608,14 @@ next_map()
 	new map[32]
 	if (g_NextMap[0]) copy(map, charsmax(map), g_NextMap)
 	else get_mapname(map, charsmax(map))
-	g_NextMap[0] = 0
-	g_Phase = PHASE_WAITING
-	server_cmd("changelevel %s", map)
+	copy(g_NextMap, charsmax(g_NextMap), map)
+	g_Leaving = true
+	// As nostalgia_mapchange.sma tells them: the players' pages then get the map's files before they join it.
+	client_print(0, print_console, "[nostalgia-map] change %s", map)
+	set_task(1.0, "change_level")
 }
+
+public change_level() server_cmd("changelevel %s", g_NextMap)
 
 bool:rotation_due() return g_NextMap[0] && get_systime() >= g_NextDue
 
@@ -617,6 +623,7 @@ bool:rotation_due() return g_NextMap[0] && get_systime() >= g_NextDue
 // is won before it. Without them there is no next map.
 public server_next()
 {
+	if (g_Leaving) return
 	g_NextMap[0] = 0
 	if (read_argc() != 3) return
 	new map[32], due[16]

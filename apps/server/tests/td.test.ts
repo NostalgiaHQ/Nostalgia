@@ -82,3 +82,9 @@ test('the songs keep their own notes and come with their licence', () => {
     assert.match(fs.readFileSync(path.join(NATIVE, file), 'latin1').slice(0, 400), /made with suno/)
   assert.match(fs.readFileSync(path.join(NATIVE, 'td/LICENSE.txt'), 'utf8'), /not under the licence of the code/)
 })
+
+test('the next map is announced to the play pages, which fetch it before they rejoin', () => {
+  const read = (file: string) => fs.readFileSync(path.join(NATIVE, 'plugins', file), 'utf8')
+  const line = '"[nostalgia-map] change %s"'
+  for (const plugin of ['nostalgia_td.sma', 'nostalgia_mapchange.sma']) assert.ok(read(plugin).includes(line), plugin)
+})

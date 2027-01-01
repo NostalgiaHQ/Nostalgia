@@ -1,5 +1,5 @@
-// Plays Tower Defence on this computer, while it is no mode of the server app yet: a game server on one of its maps with the
-// plugin, and the browser game screen to join it. Ctrl+C stops everything.
+// Plays Tower Defence on this computer without building the server app or the map pack: a game server on one of its maps with
+// the plugin as just compiled, and the browser game screen to join it. Ctrl+C stops everything.
 //   npm run td-play -- [map]
 // Needs the development engine, AMX Mod X's build and the game data of the main checkout, and in its
 // .cache/tower-defence the compiled map and plugin.
