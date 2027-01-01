@@ -74,6 +74,90 @@ const ladder: Picture = {
   },
 };
 
+export const RUNNER = { t: "TD_RUNNER", size: 256 } as const;
+export const BANNER = { t: "TD_BANNER", size: [64, 128] } as const;
+export const GLASS = { t: "~TD_GLASS", size: [64, 128] } as const;
+
+/** Threads: a little lighter and darker, the same each time. */
+const thread = (x: number, y: number) => (Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1) * 0.16 - 0.08;
+const woven = (colour: Colour, x: number, y: number): Colour => {
+  const by = 1 + thread(x, y) + (y % 2 ? 0.03 : -0.03);
+  return colour.map((value) => Math.min(255, Math.max(0, value * by))) as unknown as Colour;
+};
+
+/** A red carpet with gold borders that runs on from top to bottom, a row of diamonds down its middle. */
+const runner: Picture = {
+  name: RUNNER.t,
+  width: RUNNER.size,
+  height: RUNNER.size,
+  at: (x, y) => {
+    const side = Math.min(x, 255 - x);
+    const red: Colour = [92, 17, 21];
+    const dark: Colour = [58, 11, 16];
+    const gold: Colour = [150, 114, 54];
+    const pick = () => {
+      if (side < 5) return dark;
+      if (side < 11 || (side > 33 && side < 37)) return gold;
+      // Between the two gold lines, small diamonds.
+      if (side < 34) return Math.abs(side - 22) + Math.abs((y % 32) - 15.5) < 8 ? gold : dark;
+      const [dx, dy] = [Math.abs(x - 127.5), Math.abs((y % 128) - 63.5)];
+      const far = dx * 0.9 + dy;
+      // Down the middle, diamonds that are only a shade darker, each with a small gold one in it.
+      if (far < 8) return gold;
+      return (far > 14 && far < 40) || Math.abs(dx - 62) + Math.abs(((y + 64) % 128) - 63.5) < 12 ? dark : red;
+    };
+    return woven(pick(), x, y);
+  },
+};
+
+/** A long banner: a white tower on crimson and blue, with a gold edge. */
+const banner: Picture = {
+  name: BANNER.t,
+  width: BANNER.size[0],
+  height: BANNER.size[1],
+  at: (x, y) => {
+    const gold: Colour = [206, 160, 70];
+    if (x < 3 || x > 60 || y < 3 || y > 124) return woven(gold, x, y);
+    const [dx, up] = [Math.abs(x - 31.5), 92 - y];
+    // The tower: a broad foot, a shaft, three battlements and a door.
+    const door = dx < 4.5 && up < 12 + Math.sqrt(Math.max(0, 20 - dx * dx));
+    const shaft = up >= 0 && up < 34 && dx < 11 + Math.max(0, 5 - up);
+    const head = up >= 34 && up < 42 && dx < 15;
+    const teeth = up >= 42 && up < 49 && (dx < 3.5 || (dx > 8 && dx < 15));
+    if ((shaft && !door) || head || teeth) return woven([226, 218, 198], x, y);
+    return woven(x < 32 ? [132, 22, 28] : [30, 46, 104], x, y);
+  },
+};
+
+/** Stained glass: coloured panes in lead, around a green crystal, as the chapel keeps one. */
+const glass: Picture = {
+  name: GLASS.t,
+  width: GLASS.size[0],
+  height: GLASS.size[1],
+  at: (x, y) => {
+    const [dx, dy] = [x - 31.5, y - 60];
+    const gem = Math.abs(dx) / 13 + Math.abs(dy) / 27;
+    const panes: readonly Colour[] = [
+      [176, 34, 44],
+      [34, 74, 176],
+      [214, 156, 44],
+      [96, 46, 150],
+      [40, 120, 160],
+    ];
+    const ring = Math.hypot(dx, dy * 0.8);
+    const turn = Math.floor(((Math.atan2(dy * 0.8, dx) / (2 * Math.PI) + 1) % 1) * 10);
+    const lead =
+      Math.abs((((Math.atan2(dy * 0.8, dx) / (2 * Math.PI) + 1) * 10) % 1) - 0.5) > 0.5 - 0.22 / (1 + ring / 9);
+    const edge = x < 2 || x > 61 || y < 2 || y > 125;
+    if (edge || Math.abs(gem - 1) < 0.1 || (gem > 1 && lead) || Math.abs(ring - 30) < 1.2 || Math.abs(ring - 46) < 1.2)
+      return [16, 14, 16];
+    const light = 0.82 + 0.18 * Math.sin(x * 0.4 + y * 0.23);
+    if (gem < 1) return mix([20, 130, 90], [150, 255, 210], (dx + 13) / 26);
+    const colour = panes[(turn + (ring < 30 ? 0 : ring < 46 ? 2 : 3)) % panes.length]!;
+    return colour.map((value) => value * light) as unknown as Colour;
+  },
+};
+
 /** A palm's leaf, from its stem at the top to its tip. */
 const frond: Picture = {
   name: FROND.t,
@@ -124,6 +208,7 @@ const leaves: Picture = {
 type Water = { wet: Colour; deep: Colour; sky: Colour };
 const WATERS = {
   SAND: { wet: [126, 88, 48], deep: [66, 78, 80], sky: [158, 196, 228] },
+  STONE: { wet: [70, 68, 66], deep: [44, 54, 62], sky: [134, 152, 168] },
   MUD: { wet: [84, 66, 40], deep: [52, 70, 58], sky: [150, 186, 190] },
 } satisfies Record<string, Water>;
 export type PuddleWater = keyof typeof WATERS;
@@ -177,6 +262,9 @@ export const ownPictures = (): Picture[] => [
   ladder,
   frond,
   leaves,
+  runner,
+  banner,
+  glass,
   ...(Object.keys(WATERS) as PuddleWater[]).flatMap((water) => PUDDLE_SHAPES.map((shape) => puddle(water, shape))),
   // The compiler only looks at its name. Ours, so that the game's doesn't end up in the map.
   plain("SKY", [120, 170, 220], [120, 170, 220]),

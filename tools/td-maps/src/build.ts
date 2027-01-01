@@ -2,6 +2,7 @@
 import { store, players, gridEntity, windowLadders } from "./arena.ts";
 import { type Drawing, readDrawing } from "./drawing.ts";
 import { aztec } from "./looks/aztec.ts";
+import { castle } from "./looks/castle.ts";
 import { dust } from "./looks/dust.ts";
 import type { Look } from "./looks/look.ts";
 import type { Entity, Solid } from "./mapFile.ts";
@@ -10,9 +11,9 @@ import type { Thing } from "./room.ts";
 import { CUT, hints, Scene, type Sign, SKIRT } from "./scene.ts";
 import { random } from "./solids.ts";
 import { eyesOf, withoutUnseen } from "./unseen.ts";
-import { CELL } from "@nostalgia/protocol/towerDefence";
+import { CELL, cellsOf, centreOf, heightOf } from "@nostalgia/protocol/towerDefence";
 
-export const LOOKS: Readonly<Record<string, Look>> = { td_dust: dust, td_aztec: aztec };
+export const LOOKS: Readonly<Record<string, Look>> = { td_dust: dust, td_aztec: aztec, td_castle: castle };
 /** The textures the compiler itself needs: sky, clip, ladders. */
 export const TOOL_WAD = "sdhlt.wad";
 
@@ -59,6 +60,9 @@ export function makeMap(
   const { light, yaw, pitch, sky } = look.sun;
   const eyes = eyesOf(plan);
   const seen = (solids: readonly Solid[]) => (roofs ? solids : solids.map((solid) => withoutUnseen(solid, eyes)));
+  // Where it stands changes nothing, but it has to be inside: a map with a roof has nothing but void over it.
+  const [start] = cellsOf(plan, "P");
+  const [sunX, sunY] = centreOf(plan, start!);
   const entities: Entity[] = [
     {
       keys: {
@@ -83,7 +87,7 @@ export function makeMap(
     {
       keys: {
         classname: "light_environment",
-        origin: "0 0 900",
+        origin: `${sunX} ${sunY} ${heightOf(plan, start!) + 96}`,
         _light: light,
         angles: `0 ${yaw} 0`,
         pitch,

@@ -264,7 +264,7 @@ const STEP = { high: 8, deep: 16 } as const;
  * The ramps: broad stairs to look at, over an even slope to walk on, which is what the creatures go by too. The steps'
  * edges touch the slope.
  */
-function ramps(scene: Scene, tread: Paint, riser: Paint): void {
+export function ramps(scene: Scene, tread: Paint, riser: Paint): void {
   const { plan } = scene.drawing;
   for (const { col, row, cols, rows } of rectangles(plan, (cell) => isRamp(plan, cell))) {
     const [east, south] = riseOf(plan, [col, row]);

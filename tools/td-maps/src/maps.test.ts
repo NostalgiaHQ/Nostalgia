@@ -245,8 +245,9 @@ test("decoration is in pieces beside the walls, with nothing to collide with", (
     const pieces = entities.filter(({ keys }) => keys.classname === "func_illusionary" && !keys.zhlt_usemodel);
     expect(pieces.length).toBeGreaterThan(10);
     for (const { keys } of pieces) expect(keys.zhlt_noclip).toBe(1);
-    // The walls and the ground alone are few: everything else would cut them up.
-    expect(entities[0]!.solids!.length).toBeLessThan(260);
+    // The walls and the ground alone are few: everything else would cut them up. Indoors every room has a ceiling too.
+    const indoors = !entities[0]!.solids!.some((solid) => solid.every(({ texture }) => texture === "SKY"));
+    expect(entities[0]!.solids!.length).toBeLessThan(indoors ? 300 : 260);
   }
 });
 
