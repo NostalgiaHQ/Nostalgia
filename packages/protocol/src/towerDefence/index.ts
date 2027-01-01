@@ -1,3 +1,4 @@
+export * from "./music.ts";
 export * from "./paths.ts";
 export * from "./plan.ts";
 export * from "./puddles.ts";
