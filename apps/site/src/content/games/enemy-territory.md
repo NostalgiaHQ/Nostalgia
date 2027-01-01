@@ -7,7 +7,7 @@ lead: Oasis, Battery, Gold Rush and the rest, in a browser tab, on servers peopl
 playing: et
 art: etobj
 shots: []
-order: 9
+order: 10
 ---
 
 ## Play Enemy Territory in a browser
