@@ -61,7 +61,16 @@ describe("Tower Defence's lines from the server", () => {
     const me = (seconds: number, flags: number, experience: number) =>
       one(seconds) + one(flags) + one(0) + two(experience) + one(1) + one(3);
     let td = readTdLine({ ...started(), phase: "build" }, TD_LINES.me, me(20, 2, 100), 1000);
-    expect(td.me).toEqual({ endsAt: 21_000, ready: false, tool: true, experience: 100, readyCount: 1, players: 3 });
+    expect(td.me).toEqual({
+      endsAt: 21_000,
+      ready: false,
+      tool: true,
+      stuck: false,
+      experience: 100,
+      readyCount: 1,
+      players: 3,
+    });
+    expect(readTdLine(td, TD_LINES.me, me(20, 6, 100), 1000).me).toMatchObject({ tool: true, stuck: true });
     expect(td.gain).toBeNull();
     // A second counted a little late leaves the clock where it was.
     td = readTdLine(td, TD_LINES.me, me(19, 3, 130), 2400);

@@ -35,8 +35,11 @@
 // How far from the exit, in path steps, those who fly come down, and how fast they rise and sink.
 #define LANDS_FROM 40
 #define CLIMB 90.0
-// A player who pushes against something this long without moving is told how to get out, and can ask for it this often.
+// A player who pushes this long without moving is told how to get out: on the ground it may be just a wall, in the air it
+// never is. Told for this long after they stop pushing. Without being told they can ask this often.
 #define HELD_SECONDS 3.0
+#define HUNG_SECONDS 1.0
+#define HINT_SECONDS 4.0
 #define UNSTUCK_EVERY 10.0
 #define RESTART_SECONDS 12.0
 #define PARTY_SECONDS 20.0
@@ -95,8 +98,9 @@ new g_Sync, g_Thinker, g_LastTick
 // Who holds the tablet, the turret they have picked, and the see-through one that shows them where it would stand.
 new bool:g_HasTablet, bool:g_Tool[MAXPLAYERS + 1], g_Picked[MAXPLAYERS + 1], g_GhostGun[MAXPLAYERS + 1], g_GhostBase[MAXPLAYERS + 1]
 new g_GhostAt[MAXPLAYERS + 1] = { -1, ... }, g_GhostOf[2048]
-// For Unstuck: since when a player pushes without moving, from where, and when they were last let out.
-new Float:g_HeldSince[MAXPLAYERS + 1], Float:g_HeldAt[MAXPLAYERS + 1][3], Float:g_FreedAt[MAXPLAYERS + 1], g_StuckFor[MAXPLAYERS + 1]
+// For Unstuck: since when a player pushes without moving, from where, when they were last let out, and until when they are
+// told how.
+new Float:g_HeldSince[MAXPLAYERS + 1], Float:g_HeldAt[MAXPLAYERS + 1][3], Float:g_FreedAt[MAXPLAYERS + 1], g_StuckFor[MAXPLAYERS + 1], Float:g_HintUntil[MAXPLAYERS + 1]
 // Nostalgia's page shows the match itself: what it was last told, and who has to hear of the turrets again.
 new bool:g_Tell[MAXPLAYERS + 1], g_TextMessage, g_Told[32], g_ToldMe[MAXPLAYERS + 1][16]
 // Whether players of the game itself hear the music. The page plays its own.
@@ -1486,7 +1490,7 @@ public command_unstuck(id)
 {
 	new Float:now = get_gametime()
 	if (!is_user_alive(id)) return PLUGIN_HANDLED
-	if (now < g_FreedAt[id] + UNSTUCK_EVERY && !is_stuck(id)) {
+	if (now < g_FreedAt[id] + UNSTUCK_EVERY && now >= g_HintUntil[id] && !is_stuck(id)) {
 		client_print(id, print_center, "Unstuck works again in %d s.", floatround(g_FreedAt[id] + UNSTUCK_EVERY - now, floatround_ceil))
 		return PLUGIN_HANDLED
 	}
@@ -1538,6 +1542,7 @@ set_free(id)
 	entity_set_origin(id, spot)
 	entity_set_vector(id, EV_VEC_velocity, Float:{ 0.0, 0.0, 0.0 })
 	g_HeldSince[id] = 0.0
+	g_HintUntil[id] = 0.0
 	g_StuckFor[id] = 0
 }
 
@@ -1563,14 +1568,17 @@ watch_stuck(id, Float:now)
 	new Float:origin[3]
 	entity_get_vector(id, EV_VEC_origin, origin)
 	new bool:pushes = bool:(get_user_button(id) & (IN_FORWARD | IN_BACK | IN_MOVELEFT | IN_MOVERIGHT))
-	if (!pushes || g_HeldSince[id] <= 0.0 || get_distance_f(origin, g_HeldAt[id]) > 8.0) {
+	new bool:moved = get_distance_f(origin, g_HeldAt[id]) > 8.0
+	if (moved) g_HintUntil[id] = 0.0
+	if (!pushes || g_HeldSince[id] <= 0.0 || moved) {
 		g_HeldSince[id] = pushes ? now : 0.0
 		xs_vec_copy(origin, g_HeldAt[id])
 		return
 	}
-	if (now < g_HeldSince[id] + HELD_SECONDS) return
-	g_HeldSince[id] = now + UNSTUCK_EVERY
-	client_print(id, print_center, nostalgia_web_hud(id) ? "Stuck? Press Esc, then Unstuck." : "Stuck? Say /unstuck.")
+	if (now < g_HeldSince[id] + (entity_get_int(id, EV_INT_flags) & FL_ONGROUND ? HELD_SECONDS : HUNG_SECONDS)) return
+	// The page shows it itself, with a key for it (tell_me).
+	if (now >= g_HintUntil[id] && !nostalgia_web_hud(id)) client_print(id, print_center, "Stuck? Say /unstuck.")
+	g_HintUntil[id] = now + HINT_SECONDS
 }
 
 // What Nostalgia's page draws itself, in the game's status text on lines no game uses: numbers as letters, two for a place.
@@ -1666,8 +1674,8 @@ tell_pages()
 	had = !empty
 }
 
-// What is a player's own, when it changes: the seconds left to build, whether they are ready and hold the tablet, their
-// experience, and how many are ready and of how many. Which turrets are theirs is in the turrets' own text.
+// What is a player's own, when it changes: the seconds left to build, whether they are ready, hold the tablet and are stuck,
+// their experience, and how many are ready and of how many. Which turrets are theirs is in the turrets' own text.
 tell_me(id)
 {
 	new text[16], length, ready, count, experience = floatround(g_Experience[id], floatround_floor)
@@ -1677,7 +1685,7 @@ tell_me(id)
 		if (g_Ready[each]) ready++
 	}
 	letter(text, length, g_Phase == PHASE_BUILD ? floatround(g_PhaseEnds - get_gametime(), floatround_ceil) : 0)
-	letter(text, length, (g_Ready[id] ? 1 : 0) | (g_Tool[id] ? 2 : 0))
+	letter(text, length, (g_Ready[id] ? 1 : 0) | (g_Tool[id] ? 2 : 0) | (is_user_alive(id) && get_gametime() < g_HintUntil[id] ? 4 : 0))
 	letter(text, length, experience / (LETTERS * LETTERS))
 	letter(text, length, experience / LETTERS % LETTERS)
 	letter(text, length, experience % LETTERS)

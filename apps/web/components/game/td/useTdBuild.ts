@@ -69,7 +69,15 @@ export function useTdBuild(link: MatchLink, me: number | null, busy: boolean): T
     const { td } = store.get();
     if (!td) return null;
     const { tool, building, pick, screen, target } = now.current;
-    return { tool, building, pick, screen, target, turret: target ? turretOn(td, target) : undefined };
+    return {
+      tool,
+      stuck: td.me.stuck,
+      building,
+      pick,
+      screen,
+      target,
+      turret: target ? turretOn(td, target) : undefined,
+    };
   }, [store]);
 
   const step = useCallback(({ pick, screen }: TdStep) => {

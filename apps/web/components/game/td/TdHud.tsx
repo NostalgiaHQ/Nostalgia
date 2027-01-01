@@ -114,6 +114,20 @@ export function TdBanner({ store, pictures }: Props) {
   );
 }
 
+/** What gets us out when we push and get nowhere. Esc would leave full screen, so it has a key of its own (lib/game/td/keys). */
+export function TdStuck({ store }: { store: MatchStore }) {
+  const stuck = useMatch(store, (s) => s.td?.me.stuck === true);
+  if (!stuck) return null;
+  return (
+    <div className={css.stuck} role="status">
+      <b>You are stuck</b>
+      <span>
+        Press <kbd>F</kbd> to get free
+      </span>
+    </div>
+  );
+}
+
 /** Our level in a ring that closes as the next one nears, and what we earned just now beside it. */
 export function TdLevel({ store }: { store: MatchStore }) {
   const experience = useMatch(store, (s) => s.td?.me.experience ?? 0);

@@ -180,6 +180,29 @@ $bad: #ff6a5a;
     }
   }
 
+  // ---- Stuck: under the crosshair, where we look ----
+  .stuck {
+    position: absolute;
+    inset-block-start: 60%;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: hud(6);
+    padding: hud(12) hud(24);
+    border-radius: hud(16);
+    background: $glass;
+    box-shadow: inset 0 0 0 hud(2) $gold;
+    font: 600 hud(17) / 1.3 var(--ui);
+    white-space: nowrap;
+
+    > b {
+      font-size: hud(22);
+      font-weight: 800;
+      color: $gold;
+    }
+  }
+
   // ---- Our level ----
   .vitals {
     display: flex;

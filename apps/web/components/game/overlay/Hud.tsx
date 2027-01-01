@@ -48,7 +48,7 @@ import { BackIn, CsdmStrip, GunGamePop, GunGameStrip, LevelCard, ProtectedTag } 
 import { slideAnnouncements } from "./slideAnnouncements";
 import { StatusLine } from "./StatusLine";
 import { teamClass } from "./teams";
-import { TdBanner, TdLevel, TdRoad } from "../td/TdHud";
+import { TdBanner, TdLevel, TdRoad, TdStuck } from "../td/TdHud";
 import tdCss from "../td/Td.module.scss";
 import { VoteKick } from "./VoteKick";
 import css from "./Overlay.module.scss";
@@ -454,6 +454,7 @@ export function Hud({
         {fps && frames && <FpsTag frames={frames} />}
       </div>
       {td && <TdBanner store={store} pictures={pictures} />}
+      {td && <TdStuck store={store} />}
       {zombie && <ZombieBanner store={store} me={me} players={players} pictures={pictures} />}
       <KillFeed store={store} me={me} players={players} pictures={pictures} />
       <div className={css.corner}>

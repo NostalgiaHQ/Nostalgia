@@ -4,7 +4,15 @@ import { type KeyContext, routeKey } from "../match/keys";
 import { tdKey, type TdKeys, tdMouse, tdWheel } from "./keys";
 
 const turret = { kind: "gun", level: 2, col: 4, row: 5, mine: true } as const;
-const building: TdKeys = { building: true, tool: true, screen: false, pick: 1, target: [4, 5], turret: undefined };
+const building: TdKeys = {
+  building: true,
+  tool: true,
+  stuck: false,
+  screen: false,
+  pick: 1,
+  target: [4, 5],
+  turret: undefined,
+};
 
 describe("the keys of building", () => {
   it("takes the tablet in hand with N while there is time to build, with the turret picked last", () => {
@@ -37,6 +45,12 @@ describe("the keys of building", () => {
     expect(tdKey("KeyE", at)).toEqual({ commands: ["td_upgrade 4 5"] });
     expect(tdKey("KeyX", at)).toEqual({ commands: ["td_sell 4 5"] });
     expect(tdKey("KeyX", { ...at, turret: { ...turret, mine: false } })).toEqual({});
+  });
+
+  it("gets us out with F while we are stuck, tablet or not, and leaves F to the flashlight otherwise", () => {
+    for (const tool of [true, false])
+      expect(tdKey("KeyF", { ...building, tool, stuck: true })).toEqual({ commands: ["td_unstuck"] });
+    expect(tdKey("KeyF", building)).toBeNull();
   });
 
   it("brings the map up and down, with Esc for down alone, and leaves walking to the game", () => {

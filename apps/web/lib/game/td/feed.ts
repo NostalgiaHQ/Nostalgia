@@ -34,6 +34,8 @@ export type TdMe = {
   ready: boolean;
   /** The builder's tablet is in our hands. */
   tool: boolean;
+  /** We push and get nowhere: the server lets us out when asked. */
+  stuck: boolean;
   experience: number;
   /** How many players are ready, and of how many. */
   readyCount: number;
@@ -102,7 +104,7 @@ const START: Td = {
   crystal: { x: 0, y: 0 },
   turrets: [],
   creatures: {},
-  me: { endsAt: null, ready: false, tool: false, experience: 0, readyCount: 0, players: 0 },
+  me: { endsAt: null, ready: false, tool: false, stuck: false, experience: 0, readyCount: 0, players: 0 },
   gain: null,
   plan: null,
   puddles: [],
@@ -161,6 +163,7 @@ function readMe(td: Td, text: string, now: number): Td {
     endsAt,
     ready: (flags & 1) !== 0,
     tool: (flags & 2) !== 0,
+    stuck: (flags & 4) !== 0,
     experience,
     readyCount: one(),
     players: one(),
