@@ -312,6 +312,9 @@ td.play {
   }
 }
 
+/// How tall the picture on a card is.
+$art: 160px;
+
 [data-layout="cards"] {
   @include stacked;
 
@@ -333,18 +336,30 @@ td.play {
     background: rgb(28 28 34 / 80%);
     overflow: hidden;
 
-    // The map, as wide as the card.
+    // The mode's picture, as wide as the card.
     &::before {
       content: "";
       grid-column: 1 / -1;
-      aspect-ratio: 16 / 9;
+      block-size: $art;
       margin: 0 -15px 13px;
       background: var(--pic) 50% 50% / cover no-repeat;
     }
   }
 
+  // The map, as a tile over the picture's corner.
   .shot {
-    display: none;
+    position: absolute;
+    inset: $art - 84px auto auto 10px;
+    inline-size: 118px;
+    block-size: 74px;
+    margin: 0;
+    border-radius: 9px;
+    outline: 2px solid rgb(255 255 255 / 85%);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 55%);
+
+    &.none {
+      display: none;
+    }
   }
 
   td.star {

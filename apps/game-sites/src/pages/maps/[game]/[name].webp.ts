@@ -1,5 +1,4 @@
-// The maps' pictures for frag16.com, for its cards (/maps/cs16/de_dust2.webp) and its rows (/maps/cs16/de_dust2.small.webp):
-// see lib/frag16/maps.ts for where each game's come from.
+// The maps' pictures for frag16.com's list (/maps/cs16/de_dust2.webp): lib/frag16/maps.ts says where each game's come from.
 import { join } from "node:path";
 import type { ListedGame } from "@nostalgia/protocol";
 import { MAP_PICTURES } from "@nostalgia/protocol/maps";
@@ -7,7 +6,7 @@ import type { APIRoute } from "astro";
 import sharp from "sharp";
 import { ETCHINGS } from "../../../components/radio/etchings";
 import type { EtMap } from "../../../lib/etMaps";
-import { MAP_SIZES, PICTURED } from "../../../lib/frag16/maps";
+import { MAP_SIZE, PICTURED } from "../../../lib/frag16/maps";
 
 /** An engraving on a dark card, with room around it. */
 const engraved = (map: EtMap): Buffer =>
@@ -24,15 +23,10 @@ function source(game: ListedGame, map: string): string | Buffer {
 
 export const getStaticPaths = () =>
   Object.entries(PICTURED).flatMap(([game, maps]) =>
-    maps.flatMap((map) =>
-      Object.entries(MAP_SIZES).map(([suffix, size]) => ({
-        params: { game, name: map + suffix },
-        props: { game, map, size },
-      })),
-    ),
+    maps.map((map) => ({ params: { game, name: map }, props: { game, map } })),
   );
 
 export const GET: APIRoute = async ({ props }) => {
-  const picture = await sharp(source(props.game, props.map)).resize(props.size).webp({ quality: 76 }).toBuffer();
+  const picture = await sharp(source(props.game, props.map)).resize(MAP_SIZE).webp({ quality: 76 }).toBuffer();
   return new Response(new Uint8Array(picture), { headers: { "Content-Type": "image/webp" } });
 };

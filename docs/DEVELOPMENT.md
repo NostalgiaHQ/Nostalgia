@@ -348,8 +348,8 @@ npm run map-cards -- openarena "/path/to/baseoa"
 ```
 
 Then add the maps' names to `DRAWN` in `apps/game-sites/src/lib/frag16/maps.ts`. Quake III Arena has only the demo's four
-so far: its other maps need a copy of the full game. A map without a picture shows a folded map in the table, and its
-mode's picture on its card. OpenArena's pictures show maps that are under the GPL, version 2 or later (oa_thor: version
+so far: its other maps need a copy of the full game. A map without a picture shows a folded map in the table, and
+nothing over the mode's picture on its card. OpenArena's pictures show maps that are under the GPL, version 2 or later (oa_thor: version
 2), by the authors its packs name.
 
 ### Radar pictures

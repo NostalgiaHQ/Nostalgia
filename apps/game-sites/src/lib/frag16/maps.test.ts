@@ -21,10 +21,10 @@ describe("the maps' pictures", () => {
   });
 
   it("are found by the game and the map's name in any case", () => {
-    expect(mapPicture("cs16", "de_dust2", "")).toBe("/maps/cs16/de_dust2.webp");
-    expect(mapPicture("quake3", "Q3DM17", ".small")).toBe("/maps/quake3/q3dm17.small.webp");
-    expect(mapPicture("et", "oasis", "")).toBe("/maps/et/oasis.webp");
-    expect(mapPicture("cs16", "crossfire", "")).toBeNull();
+    expect(mapPicture("cs16", "de_dust2")).toBe("/maps/cs16/de_dust2.webp");
+    expect(mapPicture("quake3", "Q3DM17")).toBe("/maps/quake3/q3dm17.webp");
+    expect(mapPicture("et", "oasis")).toBe("/maps/et/oasis.webp");
+    expect(mapPicture("cs16", "crossfire")).toBeNull();
   });
 });
 
@@ -39,17 +39,16 @@ describe("a server's map", () => {
       ),
     );
 
-  it("is shown beside its name and on the card", () => {
+  it("is shown beside its name, and on a card over the mode's picture", () => {
     const row = html({ map: "dod_anzio" });
-    expect(row).toContain('src="/maps/dod/dod_anzio.small.webp" alt=""');
-    expect(row).toContain("--pic:url(/maps/dod/dod_anzio.webp)");
+    expect(row).toContain('src="/maps/dod/dod_anzio.webp" alt=""');
+    expect(row).toMatch(/--pic:url\(\/art\/[a-z0-9]+\.card\.webp\)/);
     expect(row).toContain("<span>dod_anzio</span>");
   });
 
-  it("without a picture shows a folded map, and the mode's picture on the card", () => {
+  it("without a picture shows a folded map, which a card leaves out", () => {
     const row = html({ map: "dod_homemade" });
     expect(row).not.toContain("/maps/");
-    expect(row).toContain('<span class="shot"');
-    expect(row).toMatch(/--pic:url\(\/art\/[a-z0-9]+\.card\.webp\)/);
+    expect(row).toContain('<span class="shot none"');
   });
 });

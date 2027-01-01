@@ -116,11 +116,11 @@ export const PICTURED: Readonly<Record<ListedGame, readonly string[]>> = {
   ...DRAWN,
 };
 
-/** The sizes it is served in: for a card, and for a row at twice its pixels. */
-export const MAP_SIZES = { "": { width: 640, height: 400 }, ".small": { width: 192, height: 120 } } as const;
+/** The size they are served in: twice the pixels of the largest one shown, a card's. */
+export const MAP_SIZE = { width: 240, height: 150 } as const;
 
 /** Where a map's picture is, or null for a map without one. */
-export function mapPicture(game: ListedGame, map: string, size: keyof typeof MAP_SIZES): string | null {
+export function mapPicture(game: ListedGame, map: string): string | null {
   const name = map.toLowerCase();
-  return PICTURED[game].includes(name) ? `/maps/${game}/${name}${size}.webp` : null;
+  return PICTURED[game].includes(name) ? `/maps/${game}/${name}.webp` : null;
 }

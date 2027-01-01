@@ -43,11 +43,11 @@ const flag = (server: Server): Html | false => {
 };
 
 /** What a map without a picture shows in its place: a folded map. */
-const NO_PICTURE: Html = markup`<span class="shot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"></path></svg></span>`;
+const NO_PICTURE: Html = markup`<span class="shot none" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"></path></svg></span>`;
 
 /** The map as it looks from above, and its name. The name says it all to who can't see the picture. */
 function mapCell({ game, map }: Server): Html {
-  const src = mapPicture(game, map, ".small");
+  const src = mapPicture(game, map);
   const shot = src ? markup`<img class="shot" src="${src}" alt="" width="96" height="60" loading="lazy">` : NO_PICTURE;
   return markup`${shot}<span>${map}</span>`;
 }
@@ -75,9 +75,7 @@ function row(server: Server, favourites: Favourites): Html {
   const mode = modeName(server);
   const cell = (className: string, content: Html | string) =>
     markup`<td role="cell" class="${className}">${content}</td>`;
-  // A card shows the map, or the mode's picture where the map has none.
-  const picture = mapPicture(server.game, server.map, "") ?? `/art/${artOf(server)}.card.webp`;
-  return markup`<tr role="row" data-address="${server.address}" data-game="${server.game}" style="--pic:url(${picture})">${[
+  return markup`<tr role="row" data-address="${server.address}" data-game="${server.game}" style="--pic:url(/art/${artOf(server)}.card.webp)">${[
     cell(
       "star",
       markup`<button type="button" data-star aria-pressed="${starred(server, favourites)}">${STAR}<span class="sr-only">Favourite ${server.name}</span></button>`,
