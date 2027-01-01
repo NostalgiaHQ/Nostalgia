@@ -9,6 +9,7 @@ import { spectatorSource, type SpectatorSource } from "../engine/spectator";
 import type { FrameCounter } from "../engine/frames";
 import { weaponReader } from "../engine/weapons";
 import { viewSource, type ViewSource } from "../engine/view";
+import { viewModelSource, type ViewModelSource } from "../engine/viewModel";
 import { hookUserMessages, type MessageHooks, type MessageListener } from "../engine/userMessages";
 import { blobUrl, type Pictures, picturesFrom } from "../model/pictures";
 import {
@@ -94,6 +95,10 @@ export type MatchLink = Pictures & {
    * switched off, and the game's radar stays.
    */
   view: ViewSource | undefined;
+  /** What is in our hands, and where points of the world are on the screen; undefined when the client can't tell. */
+  hands: ViewModelSource | undefined;
+  /** A file of the game by its path under cstrike/, as the server sent it. */
+  file(path: string): Uint8Array | undefined;
   /** The engine's frames, for the FPS counter. */
   frames: FrameCounter;
   /** Runs a console command, as if typed in the game's console. */
@@ -355,6 +360,14 @@ export function attachMatch(booted: Booted, rotate: (map: string) => void): Matc
     weapons,
     spectator,
     view,
+    hands: viewModelSource(runtime),
+    file(path) {
+      try {
+        return readGameFile(`cstrike/${path}`);
+      } catch {
+        return undefined;
+      }
+    },
     frames: booted.frames,
     command: (text) => engine.Cmd_ExecuteString(text),
     customAmmo:

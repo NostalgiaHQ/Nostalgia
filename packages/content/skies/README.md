@@ -4,7 +4,7 @@ Each folder is a sky, named as maps ask for it. `packages/content/src/skies.ts` 
 `docs/DEVELOPMENT.md` says how they reach players.
 
 All but `simpsons` are made from [Poly Haven](https://polyhaven.com/hdris)'s panoramas, which are CC0 (public domain): the
-land of one under the clouds of another, coloured to fit the map. `simpsons` is our own drawing.
+land of one under the clouds of another, coloured to fit the map. `simpsons` and `td_toon` are our own drawings.
 
 | Sky | Maps, among others | Panoramas |
 |---|---|---|
@@ -23,6 +23,7 @@ land of one under the clouds of another, coloured to fit the map. `simpsons` is 
 | `pripyat_` | de_pripyat | construction_yard |
 | `simpsons` | gg_simpsons | none: drawn by us |
 | `sky_wasteland02` | zm_dust2 | goegap, overcast_soil_puresky |
+| `td_toon` | td_suburb (Tower Defence) | none: drawn by us |
 | `tornsky` | de_torn, de_airstrip | goegap, table_mountain_2_puresky |
 | `trainyard` | de_train, de_mirage, de_overpass | kloofendal_48d_partly_cloudy_puresky |
 | `tsccity_` | de_vertigo | canary_wharf |

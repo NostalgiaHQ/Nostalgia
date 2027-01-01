@@ -7,7 +7,7 @@
  * `ET_MODES` and `OPENARENA_MODES` in packages/protocol).
  * Released servers send them, so an id is never renamed; a new mode goes at the end of its game's, there first.
  */
-export const CS16_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame'] as const
+export const CS16_MODES = ['classic', 'zombie', 'war3', 'csdm', 'gungame', 'td'] as const
 export const QUAKE3_MODES = ['q3ffa', 'q3tdm', 'q3duel', 'q3ctf'] as const
 export const HLDM_MODES = ['hlffa', 'hltdm', 'hlinstagib', 'hllms', 'hlctf'] as const
 export const DOD_MODES = ['dodobj', 'dodtdm', 'dodsnipers', 'dodrealism'] as const
@@ -31,6 +31,7 @@ export const MODE_NAMES: Readonly<Record<GameMode, string>> = {
   war3: 'War3FT',
   csdm: 'CSDM',
   gungame: 'GunGame',
+  td: 'Tower Defence',
   q3ffa: 'Free for All',
   q3tdm: 'Team Deathmatch',
   q3duel: 'Tournament',

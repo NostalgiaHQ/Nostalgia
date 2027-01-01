@@ -299,6 +299,8 @@ def main():
         (OUTPUT / 'adverts').mkdir(parents=True, exist_ok=True)
         for spots in ('spots.ini', 'halflife.ini', 'quake3.ini', 'dod.ini', 'et.ini'):
             shutil.copy2(HERE / 'adverts' / spots, OUTPUT / 'adverts' / spots)
+        # Tower Defence's songs, with their own licence.
+        shutil.copytree(HERE / 'td', OUTPUT / 'td', dirs_exist_ok=True)
         shutil.copy('amxx/plugins/lang/statsx.txt', OUTPUT)
         shutil.copy('war3ft/data/lang/war3FT.txt', OUTPUT)
         shutil.copy('war3ft/wc3.css', OUTPUT)

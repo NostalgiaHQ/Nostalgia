@@ -7,7 +7,7 @@ lead: Quake III Arena in a browser tab, on servers people run themselves. Host o
 playing: quake3
 art: q3ffa
 shots: [quake3-ready]
-order: 6
+order: 7
 ---
 
 ## Play Quake 3 in a browser

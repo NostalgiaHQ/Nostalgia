@@ -184,3 +184,13 @@ Add its name to `Picture` in `apps/server/src/games/game.ts`, put the WebP in `a
 > their weapons, their beams cutting through the rain. On the wet tiles between them lie dropped weapons and empty
 > helmets, no bodies. Silence and tension. All armour, clothes, walls and flags are plain, without any emblem, symbol
 > or writing. Dominant colour: deep violet and cold lavender moonlight against near-black.
+
+## `td`: the tablet over the turret maze (rose pink, accent `#e79bd8`)
+
+> Seen from high above and behind a stone wall at dusk: a maze of steel gun turrets and cannons on square stone
+> pedestals fills a wide walled street, and a long line of monsters of original design winds through the maze in
+> zigzags, lit by muzzle flashes, lightning from a coil tower and a flamethrower's jet. At the left edge, very large
+> in the foreground, a soldier in dark navy tactical gear and helmet stands on the wall, seen from the side, holding a
+> glowing tablet computer in one gloved hand and pointing at the street with the other. Far at the top of the picture
+> a violet portal burns in a stone arch under a pink and purple storm sky. All armour, clothes, walls and flags are
+> plain, without any emblem, symbol or writing. Dominant colour: rose pink and violet dusk.

@@ -56,7 +56,15 @@ export function picturesFrom(read: FileReader, encode: Encoder, mod: WebMod = "c
     if (!model) {
       model = quietly(async () => {
         const bytes = await read(path);
-        return bytes && parseModel(bytes);
+        if (!bytes) return undefined;
+        const model = parseModel(bytes);
+        if (model.textures.length) return model;
+        // Half-Life's keep their textures in a file of their own beside them.
+        // A reader can throw for a file that isn't there, and their names come with a large T and with a small one.
+        const [large, small] = ["T.mdl", "t.mdl"].map((end) => path.replace(/\.mdl$/, end)) as [string, string];
+        const beside = (await quietly(() => read(small))) ?? (await quietly(() => read(large)));
+        const painted = beside && parseModel(beside);
+        return painted ? { ...model, textures: painted.textures, skins: painted.skins } : model;
       });
       models.set(path, model);
     }

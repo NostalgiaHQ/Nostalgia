@@ -125,7 +125,7 @@ test('every game mode plugin names the mode it reports, by an id the site knows'
   }
   assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'welcome'], options: {} } }), 'classic')
   // Released servers send these ids: they never change, and new modes only add to them.
-  assert.deepEqual(CS16_MODES, ['classic', 'zombie', 'war3', 'csdm', 'gungame'])
+  assert.deepEqual(CS16_MODES, ['classic', 'zombie', 'war3', 'csdm', 'gungame', 'td'])
 })
 
 test('the status reply answers only its own path, with the nonce it was sent', () => {

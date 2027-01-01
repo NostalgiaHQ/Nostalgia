@@ -1,7 +1,7 @@
 // Made-up moments of a match for the HUD preview (/dev/hud): the server messages that bring the HUD to each one,
 // so the HUD can be looked at in every state without a game running. Pure, so each moment is tested.
 import type { PlayerInfo } from "../engine/players";
-import type { View } from "../engine/view";
+import type { Eye } from "../engine/view";
 import { SPEC } from "../engine/spectator";
 import { parseAnnouncement } from "./announce";
 import { ADMIN_SLOT, BADGE_SLOT, type AdminLists, type Role } from "./admin";
@@ -99,7 +99,7 @@ export const PREVIEW_SERVER = "Friday 5v5";
 export const previewMap = (moment: Moment): string => (moment === "radarGrid" ? "de_survey" : PREVIEW_MAP);
 
 /** The camera the preview's radar turns with: in its map's middle, facing north. */
-export const PREVIEW_VIEW: View = { x: -400, y: 1100, z: 0, yaw: 90 };
+export const PREVIEW_VIEW: Eye = { x: -400, y: 1100, z: 0, yaw: 90, pitch: 0 };
 
 export const MOMENTS = {
   classic: "Classic round",

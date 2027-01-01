@@ -16,6 +16,7 @@
 //   H is the race key (Shadow Hunter's Serpent Ward, Undead's levitation); middle click is the ultimate (routeMouse).
 //   In its race menu, ← → (or ↑ ↓) open another race in the film strip and Enter picks it
 //   In its race menu, B does nothing: the game's buy menu would take the race menu's place and leave no race picked
+//   On Tower Defence servers N takes the builder's tablet in hand, which has keys of its own (td/keys.ts)
 import { digitOf } from "../../shared/keys";
 import type { Role } from "./admin";
 import { AMMO_KEYS, AMMO_SHORTCUTS, type BuyRules, type BuyTeam, findGroup, findItem } from "./buy";
@@ -26,6 +27,7 @@ import type { Menu } from "./state";
 import { VOTE_KICK_COMMAND } from "./voteKick";
 import { RACE_ACTIONS, ULTIMATE_COMMAND } from "./war3Races";
 import { SHOP_COMMANDS, SHOP_KEYS, type ShopPage, shopPageOf } from "./war3Shop";
+import { tdKey, type TdKeys, type TdStep } from "../td/keys";
 
 export type KeyContext = {
   menu: Menu | null;
@@ -52,6 +54,8 @@ export type KeyContext = {
   war3?: { race: number; level: number } | null;
   /** While War3FT's race menu is open: the key of the race its film strip has open, which Enter picks. */
   raceKey?: number | null;
+  /** On Tower Defence servers, what building needs to know (td/keys.ts); absent or null elsewhere. */
+  td?: TdKeys | null;
 };
 
 export type KeyResult = {
@@ -81,6 +85,8 @@ export type KeyResult = {
   quick?: false;
   /** War3FT's race menu: open the race before or after in the film strip. */
   raceFocus?: -1 | 1;
+  /** Tower Defence: another turret picked, or the tablet brought up or down. */
+  td?: TdStep;
 };
 
 const CLOSED = { open: false, first: null };
@@ -126,12 +132,19 @@ export function routeKey(code: string, down: boolean, ctx: KeyContext, shift = f
   // The game never sees Y or U, so its own chat line never opens; ours opens over any screen.
   if (code === "KeyY" || code === "KeyU")
     return down ? { take: true, chat: code === "KeyY" ? "all" : "team" } : { take: true };
-  if (code === "Tab") return { take: true, scoreboard: down };
+  // With Tower Defence's tablet in hand, Tab brings the map up, and nothing else of ours has the keys.
+  const builds = ctx.td && !ctx.buy.open && !ctx.menu ? ctx.td : null;
+  if (code === "Tab" && !builds?.tool) return { take: true, scoreboard: down };
   if (code === "F2" && ctx.admin !== null) return down ? openBar : { take: true };
   const screen = ctx.csdm?.screen ?? null;
   const war3 = war3Command(code, ctx);
   // War3FT's race menu is open: B would replace it with the buy menu (server and client), leaving the player raceless.
   if (code === "KeyB" && ctx.menu?.kind === "text" && ctx.raceKey != null) return { take: true };
+  if (builds) {
+    const step = tdKey(code, builds);
+    // A key let go goes on to the game, which may have seen it pressed before the tablet was in hand.
+    if (step) return down ? { take: true, td: step, commands: step.commands } : { take: code === "Tab" };
+  }
   if (!down)
     return {
       take: war3 !== null || (digitOf(code) !== null && (ctx.buy.open || ctx.menu !== null || screen !== null)),

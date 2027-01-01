@@ -150,6 +150,13 @@ update during team selection. Slot 104 plus the player number carries the public
 Its three five-bit fields are level, weapon ID and zero-based place, from high to low. Zero clears
 the entry. The HUD and TAB both exclude spectators and break ties by who reached the level first.
 
+## Tower Defence
+
+`plugins/nostalgia_td.sma` runs the mode on maps made for it (`tools/td-maps`), which carry their own plan. Its numbers are in
+`plugins/td_rules.inc`, written by `npm run td-rules` from `packages/protocol/src/towerDefence`. The server app makes the
+builder's tablet from the host's own copy of the game (`tablet/`) and adds the songs in `td/`, which have a licence of their
+own. `td_next <map> <time>` from the host is the rotation: the map changes once a match has ended.
+
 ## Zombie Plague 5.0.8
 
 Zombie Plague by MeRcyLeZZ and the ZP Dev Team ([plugin thread](https://forums.alliedmods.net/showthread.php?p=636755)). Every script keeps its GPL notice. The build downloads the 5.0.8 release and its media pack from [nostalgia-other-assets](https://github.com/NostalgiaHQ/nostalgia-other-assets/releases/tag/zombie-plague-5.0.8), which holds the archives byte for byte as the [AMXX.pl mirror](https://amxx.pl/topic/91656-zombie-mod-plague-50/) published them; the mirror now asks for a login to download them. They have no publisher signature, so `zombie.py` pins both archives by SHA-256. The build compiles all 76 scripts from source after applying `zp508.patch`; the release's compiled plugins are never used. The bundle's `zombie_plague` folder holds the plugins, the ammo packs edition's plugin list (as `plugins-zombie_plague.ini`, which Nostalgia Server installs without the game modes its **Modes** setting leaves out), the configuration files, the CSDM spawn points, both language files and the media pack: one player model, five weapon models, 39 sounds and a sprite. Everything else ZP precaches is stock Half-Life or Counter-Strike data. The patched scripts are in `source/native-sources.tar.gz`.

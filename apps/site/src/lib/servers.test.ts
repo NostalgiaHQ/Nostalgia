@@ -124,6 +124,7 @@ describe("the server list", () => {
       { mode: "war3", count: 1 },
       { mode: "csdm", count: 0 },
       { mode: "gungame", count: 0 },
+      { mode: "td", count: 0 },
       { mode: "q3ffa", count: 0 },
       { mode: "q3tdm", count: 0 },
       { mode: "q3duel", count: 0 },
@@ -145,7 +146,7 @@ describe("the server list", () => {
       { mode: "oaelim", count: 0 },
     ]);
     expect(modeChoices(all, { ...none, query: "night" }).map((c) => c.count)).toEqual([
-      1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     ]);
   });
 

@@ -38,7 +38,7 @@ config files and a plugin manager. Nostalgia does that part for you, for six of 
 
 | | Game modes | Game files |
 |---|---|---|
-| **Counter-Strike 1.6** | Classic, Zombie Plague, Warcraft 3, Deathmatch, GunGame | From Steam, with no account |
+| **Counter-Strike 1.6** | Classic, Zombie Plague, Warcraft 3, Deathmatch, GunGame, Tower Defence | From Steam, with no account |
 | **Quake III Arena** | Free for All, Team Deathmatch, Tournament, Capture the Flag | id Software's free demo, or the full game if you own it |
 | **Half-Life Deathmatch** | Deathmatch, Team Deathmatch, Instagib, Last Man Standing, Capture the Flag | The ones Counter-Strike already has |
 | **Day of Defeat** | Objectives, Team Deathmatch, Snipers Only, Realism | From Steam, with no account |
@@ -130,7 +130,8 @@ Each slideshow goes through the pictures beside it. Click a picture to open it f
 **[Counter-Strike 1.6](docs/FEATURES.md#a-real-counter-strike-16-server)**, on Xash3D FWGS with ReGameDLL, Metamod-P and
 AMX Mod X
 
-- **[Game modes](docs/FEATURES.md#game-modes)**: Zombie Plague, Warcraft 3, CSDM and GunGame, one switch each
+- **[Game modes](docs/FEATURES.md#game-modes)**: Zombie Plague, Warcraft 3, CSDM, GunGame and Tower Defence, one switch
+  each
 - **[Plugins built in](docs/FEATURES.md#plugins)**: Ultimate Sounds, StatsX, vote kick, grenade drops and more
 - **[Bots that make room](docs/FEATURES.md#bots-and-game-rules)**: they fill the server and leave as people join
 - **[Admins without Steam](docs/FEATURES.md#admins-without-steam)**: invite codes, and a menu in the game
@@ -343,3 +344,4 @@ same licence and keep the copyright notices.
 The game engines, plugins, fonts and packages Nostalgia works with keep their own licences. Counter-Strike and Half-Life
 are Valve's, Quake III Arena is id Software's, and Wolfenstein: Enemy Territory is id Software's and Splash Damage's;
 Nostalgia ships none of their game files. OpenArena is the OpenArena team's, under the GNU General Public License.
+Tower Defence's two songs have [terms of their own](apps/server/native/td/LICENSE.txt).

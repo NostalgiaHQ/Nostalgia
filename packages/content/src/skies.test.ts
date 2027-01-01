@@ -71,7 +71,7 @@ describe("building the skies", () => {
 describe("the skies we ship", () => {
   it("are whole, and leave the maps alone whose own sky the owner kept", async () => {
     const names = skyNames(skySources(REPO));
-    expect(names).toHaveLength(18);
+    expect(names).toHaveLength(19);
     for (const kept of ["arcn", "backalley", "blue", "city", "cx", "desert", "hs_", "morningdew", "snow", "snowlake_"])
       expect(names).not.toContain(kept);
     for (const name of names)

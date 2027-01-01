@@ -43,6 +43,7 @@ export const MODES: Record<ListedMode, string> = {
   war3: "Warcraft 3",
   csdm: "CSDM",
   gungame: "GunGame",
+  td: "Tower Defence",
   q3ffa: "Free for All",
   q3tdm: "Team Deathmatch",
   q3duel: "Tournament",

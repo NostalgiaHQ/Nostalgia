@@ -59,8 +59,16 @@ test('Zombie Plague and GunGame maps show only on their mode, and first there', 
   for (const mode of GAME_MODES) {
     const maps = mapsFor(mode)
     assert.equal(new Set(maps).size, maps.length, mode)
-    assert.ok(
-      STOCK_MAPS.every(map => maps.includes(map)),
+    // Tower Defence plays on maps made for it, and on no others.
+    if (mode === 'td') assert.ok(maps.every(map => map.startsWith('td_')))
+    else
+      assert.ok(
+        STOCK_MAPS.every(map => maps.includes(map)),
+        mode
+      )
+    assert.equal(
+      maps.some(map => map.startsWith('td_')),
+      mode === 'td',
       mode
     )
     assert.equal(zombieMaps(maps).length > 0, mode === 'zombie', mode)

@@ -37,6 +37,13 @@ export const HEAD_ART: Readonly<Record<EmoteMode, Drawing>> = {
     inked("M4.5 27.5h23V31h-23z", "#c4932a"),
     line("M8 11.5v14", "#fff0b8", 1.6),
   ],
+  // The first wave's chicken.
+  td: [
+    inked("M9 9C6 4 9 1 12 3c0-3.5 6-4 7-.5 3-2 7 1 4 6.5z", "#e2392f"),
+    inked("M4 18C4 10 9 5.5 16 5.5S28 10 28 18c0 8-5 13-12 13S4 26 4 18z", "#fbfaf4"),
+    inked("M3.5 20L.5 17l1 7 3.5 2zM28.5 20l3-3-1 7-3.5 2z", "#e9e6da"),
+    line("M9 10.5c1.5-1.5 3.5-2.300 5.5-2.5", "#d4d0c0", 1.5),
+  ],
   q3ffa: [
     inked("M7 10C1 9 .5 4 2 0c1.5 3 4 4 8 5zM25 10c6-1 6.5-6 5-10-1.5 3-4 4-8 5z", "#a3342a"),
     inked("M4 15C4 7 9 3.5 16 3.5S28 7 28 15c0 4-1.5 6-3.5 7v5l-3 3.5h-11l-3-3.5v-5C5.5 21 4 19 4 15z", "#eadfc2"),

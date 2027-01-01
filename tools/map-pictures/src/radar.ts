@@ -44,27 +44,42 @@ export type RadarTweaks = {
   unseen?: readonly string[];
   /** The heights the play area spans: faces wholly above or below are left out. */
   heights?: readonly [low: number, high: number];
+  /** The part of the map players can be in: what reaches beyond it, such as scenery and a mode's store, is left out. */
+  area?: readonly [west: number, south: number, east: number, north: number];
 };
 
 /**
  * Each map's tweaks. csgo_mirage caps its walls with a texture players never see (nowallshot), and its white roofs,
  * 200 units over the highest floor, hide its streets; de_vertigo's sheet 240 units over its roof, and the hall roof over
  * fy_pool_day's pool, cover their play areas; zm_gorod_new's shaft runs thousands of units up and down. de_inferno's
- * out-of-bounds blocks are topped, level with the roofs, with a blue wall texture. (The map pictures' own tweaks, in
- * pictures.ts, are for a view at an angle.)
+ * out-of-bounds blocks are topped, level with the roofs, with a blue wall texture. td_dust has a desert around its walls and
+ * a sealed store of turret parts south of them. td_castle is indoors, under ceilings, and td_xen has islands that hang over
+ * its streets. (The map pictures' own tweaks, in pictures.ts, are for a view at an angle.)
  */
 export const RADAR_TWEAKS: Readonly<Record<string, RadarTweaks>> = {
   csgo_mirage: { unseen: ["nowallshot"], heights: [-Infinity, 260] },
   de_inferno: { unseen: ["babtech_wall03"] },
   de_vertigo: { heights: [-Infinity, 200] },
   fy_pool_day: { heights: [-Infinity, 170] },
+  td_aztec: { area: [-1344, -1290, 1344, 1290] },
+  td_castle: { area: [-1216, -1280, 1216, 1280], heights: [-Infinity, 250] },
+  td_dust: { area: [-1216, -1230, 1216, 1230] },
+  td_siauliai: { area: [-2432, -768, 2432, 768] },
+  td_suburb: { area: [-1216, -1344, 1216, 1344] },
+  td_xen: { area: [-1540, -1220, 1540, 1220], heights: [-Infinity, 190] },
   zm_gorod_new: { heights: [-200, 900] },
 };
 
+const EVERYWHERE = [-Infinity, -Infinity, Infinity, Infinity] as const;
+
 /** `level` with the faces its tweaks leave out taken away. */
-export function tweakedLevel(level: Level, { unseen = [], heights = [-Infinity, Infinity] }: RadarTweaks = {}): Level {
+export function tweakedLevel(
+  level: Level,
+  { unseen = [], heights = [-Infinity, Infinity], area: [west, south, east, north] = EVERYWHERE }: RadarTweaks = {},
+): Level {
   const within = (face: Level["faces"][number]) =>
-    face.points.some((point) => point[2] >= heights[0] && point[2] <= heights[1]);
+    face.points.some((point) => point[2] >= heights[0] && point[2] <= heights[1]) &&
+    face.points.every(([x, y]) => x >= west && x <= east && y >= south && y <= north);
   return { ...level, faces: level.faces.filter((face) => !unseen.includes(face.texture) && within(face)) };
 }
 

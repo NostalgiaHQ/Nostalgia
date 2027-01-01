@@ -4,7 +4,7 @@ import type { ListedGame } from "@nostalgia/protocol";
 import { GAME_SITES, type GameSite, siteUrl } from "@nostalgia/protocol/gameSites";
 
 const TEXTS: Readonly<Record<ListedGame, string>> = {
-  cs16: "Bomb and hostage maps by the original rules, plus Zombie Plague, Warcraft 3, Deathmatch and GunGame.",
+  cs16: "Bomb and hostage maps by the original rules, plus Zombie Plague, Warcraft 3, Deathmatch, GunGame and Tower Defence.",
   quake3: "Rockets and railguns in Free for All, Team Deathmatch, Tournament and Capture the Flag.",
   hldm: "Crossfire, Stalkyard and the rest, in Deathmatch, Instagib, Last Man Standing and Capture the Flag.",
   dod: "Allies against Axis on Anzio, Avalanche and 20 more maps. Take every flag, or blow up what the other side guards.",

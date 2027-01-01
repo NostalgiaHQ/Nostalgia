@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { fixtureBsp, floor } from "./fixture";
 import { readLevel } from "./level";
 import { type Channels, encodePng } from "./png";
-import { drawRadar, encodeRadar, RADAR_LOOK, radarManifestSource, radarPlacement, tone } from "./radar";
+import { drawRadar, encodeRadar, RADAR_LOOK, radarManifestSource, radarPlacement, tone, tweakedLevel } from "./radar";
 import { embeddedTextures } from "./textures";
 
 describe("a radar picture's placement", () => {
@@ -54,6 +54,14 @@ describe("drawing a radar picture", () => {
     expect(placement).toEqual({ left: -64, top: 320, unitsPerPixel: 3, width: 86, height: 128 });
     expect(at(64, 64).rgba).toEqual([200, 160, 100, 255]);
     expect(at(64, 192).rgba).toEqual([40, 50, 60, 255]); // the ceiling under it faces away
+  });
+
+  it("leaves out what reaches beyond the area players can be in", () => {
+    const south = level.faces.filter(({ points }) => points.every(([, y]) => y <= 128));
+    expect(south.length).toBeGreaterThan(0);
+    expect(south.length).toBeLessThan(level.faces.length);
+    expect(tweakedLevel(level, { area: [-Infinity, -Infinity, Infinity, 128] }).faces).toEqual(south);
+    expect(tweakedLevel(level).faces).toEqual(level.faces);
   });
 
   it("is see-through around the map, and partly so on its edges", () => {

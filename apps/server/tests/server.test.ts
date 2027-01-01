@@ -33,6 +33,7 @@ import { validate } from './cs16.ts'
 import { stdioLink } from '../src/main/console.ts'
 import { library, metamodPlatform, moduleFile } from '../src/games/goldsrc/libraries.ts'
 import { plan, refreshConfig } from '../src/games/cs16/launch.ts'
+import { tdFiles } from '../src/games/cs16/td.ts'
 import { checkPort } from '../src/main/console.ts'
 import { parseInfo, parsePlayers, queryPlayers } from '../src/games/goldsrc/query.ts'
 import { botPath, build } from '../src/main/runtime.ts'
@@ -43,6 +44,7 @@ import { climb, climbs, killXp, quickXp, savedXp } from '../src/games/cs16/war3.
 import * as zombie from '../src/games/cs16/zombie.ts'
 import { defaultRules } from '../src/games/cs16/options.ts'
 import { PALETTE_SIZE, writeSprite } from '../src/shared/sprite.ts'
+import { MODE_MAPS } from '../../../packages/protocol/src/maps.ts'
 import { STOCK_MAPS } from '../src/games/cs16/maps.ts'
 import {
   choiceClimbs,
@@ -198,7 +200,8 @@ test('a launch loads YaPB after AMX Mod X when it is installed', { skip: !build 
   fs.writeFileSync(path.join(root, 'cstrike/dlls', build[3]), '')
   fs.writeFileSync(path.join(root, build[2]), '')
   fs.writeFileSync(path.join(root, 'cstrike', botPath), '')
-  const launch = plan({ ...defaults(), folder }, root, fakeBundle(t))
+  const bundle = fakeBundle(t)
+  const launch = plan({ ...defaults(), folder }, root, bundle)
   assert.equal(launch.bots, true)
   if (supported) {
     const plugins = fs.readFileSync(path.join(root, 'cstrike/addons/metamod/plugins.ini'), 'utf8').trim().split('\n')
@@ -206,6 +209,21 @@ test('a launch loads YaPB after AMX Mod X when it is installed', { skip: !build 
       `${metamodPlatform()} addons/amxmodx/dlls/${library('amxmodx')}`,
       `${metamodPlatform()} ${botPath}`
     ])
+    // Tower Defence has no bots, whatever the settings say, so nothing studies its maps for them.
+    const pack = temp(t)
+    for (const file of MODE_MAPS.td
+      .map(map => path.join(pack, 'cstrike/maps', map + '.bsp'))
+      .concat(
+        ['engine', 'fun', 'fakemeta', 'hamsandwich'].map(name => path.join(bundle, moduleFile(name))),
+        tdFiles.map(file => path.join(bundle, file))
+      )) {
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      fs.writeFileSync(file, '')
+    }
+    const td = defaults('td')
+    const without = plan({ ...td, folder, bots: { ...td.bots, enabled: true } }, root, bundle, pack)
+    assert.equal(without.bots, false)
+    assert.doesNotMatch(fs.readFileSync(path.join(root, 'cstrike/addons/metamod/plugins.ini'), 'utf8'), /yapb/)
   } else {
     assert.deepEqual(launch.args.slice(0, 2), ['-dll', botPath])
   }
@@ -319,6 +337,13 @@ test('rotation sends one schedule, cancels it on edits and uses timed warnings f
     assert.match(sent.at(-1)!, /^nostalgia_rotation de_inferno [0-9]+ 1$/)
     server.configure({ ...settings, rotate: false })
   }
+  // A Tower Defence match is played to its end: its own plugin changes the map then.
+  run.notes.readyPlugins.add('nostalgia_td')
+  server.configure({ ...settings, amxx: defaults('td').amxx })
+  await server.poll(run, port)
+  assert.match(sent.at(-1)!, /^td_next de_inferno [0-9]+$/)
+  server.configure({ ...settings, amxx: defaults('td').amxx, rotate: false })
+  assert.equal(sent.at(-1), 'td_next')
   assert.ok(!sent.some(command => command.startsWith('changelevel ')))
 
   // The host may not hear the ready line until after the first poll. Never rotate
@@ -393,6 +418,7 @@ const defaultOptions = {
   war3ft: { xp: 'quick', rate: 'normal', start: '0' },
   nostalgia_csdm: { mode: 'ffa' },
   nostalgia_gungame: { mode: 'ffa', kills: '2' },
+  nostalgia_td: { puddles: 'some' },
   ping_kicker: { limit: '200' },
   nostalgia_advert: { picture: '' }
 }
@@ -1063,7 +1089,8 @@ test('plugin choices set only variables their plugins create', () => {
   )
   assert.ok(cvars.length > 0)
   for (const [name, value] of cvars) {
-    assert.match(name, /^(nostalgia_|mp_|wc3_)\w+$/)
+    assert.match(name, /^(nostalgia_|mp_|wc3_|td_)\w+$/)
+    if (name.startsWith('td_')) assert.match(sources, new RegExp(`register_cvar\\("${name}"`))
     if (!name.startsWith('nostalgia_')) continue
     const created = new RegExp(`create_cvar\\("${name}",[^\\n]*, true, ([\\d.]+), true, ([\\d.]+)\\)`).exec(sources)
     assert.ok(created, `${name} is created by a plugin`)

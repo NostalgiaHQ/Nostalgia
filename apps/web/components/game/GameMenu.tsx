@@ -26,19 +26,23 @@ import {
   FullscreenIcon,
   LeaveIcon,
   LinkIcon,
+  MusicIcon,
   PictureIcon,
   PlayIcon,
   PowerIcon,
   RadarIcon,
   ShieldIcon,
+  UnstuckIcon,
 } from "../Icons";
 import { BRIGHTNESS, GAMMA, type Picture, showBrightness, showGamma, snap } from "@/lib/game/setup/picture";
 import type { RadarStyle } from "@/lib/game/setup/radarStyle";
+import type { MusicChoice } from "@/lib/game/td/music";
 import type { SuitCrosshair } from "@/lib/game/setup/suitCrosshair";
 import { choiceIndex } from "./setup/choiceKeys";
 import { Slider } from "./setup/controls";
 import { RadarRows } from "./setup/RadarPicker";
 import { SuitCrosshairRows } from "./setup/SuitCrosshairPicker";
+import { MusicRows } from "./td/MusicRows";
 import css from "./GameMenu.module.scss";
 
 /** What a client adds to the menu. */
@@ -79,6 +83,9 @@ type Props = {
   /** The radar as set now; the Radar item is offered with `onRadar`, as the Picture item is. */
   radar?: RadarStyle;
   onRadar?: (radar: RadarStyle) => void;
+  /** Tower Defence's music as set now; the Music item is offered with `onMusic`, on servers of that mode. */
+  music?: MusicChoice;
+  onMusic?: (music: MusicChoice) => void;
   /**
    * Set to a function that goes back from a panel to the tiles and returns true, or returns false when the
    * tiles are showing: the game screen asks it first on Esc.
@@ -115,6 +122,15 @@ function useAdmin(store: MatchStore | undefined): boolean {
       const admin = store?.get().admin;
       return !!admin && admin.role !== "none";
     },
+    () => false,
+  );
+}
+
+/** Whether the server runs Tower Defence, which has music and lets a player out of where they can't move. */
+function useTowerDefence(store: MatchStore | undefined): boolean {
+  return useSyncExternalStore(
+    store?.subscribe ?? noStore,
+    () => !!store?.get().td,
     () => false,
   );
 }
@@ -195,12 +211,15 @@ export function GameMenu({
   onCrosshair,
   radar,
   onRadar,
+  music,
+  onMusic,
   back,
 }: Props) {
   const root = useRef<HTMLElement>(null);
   /** What the menu showed before, for where focus goes. */
   const showed = useRef<"tiles" | MenuPanel | null>(null);
   const admin = useAdmin(store);
+  const towerDefence = useTowerDefence(store);
   const [copy, setCopy] = useState<Copy>("idle");
   const [panel, setPanel] = useState<MenuPanel | null>(null);
   const panelOpen = useRef(panel);
@@ -210,6 +229,8 @@ export function GameMenu({
     picture: !!picture && !!onPicture,
     crosshair: !!crosshair && !!onCrosshair,
     radar: !!radar && !!onRadar,
+    music: towerDefence && !!music && !!onMusic,
+    unstuck: towerDefence,
     admin,
     invite: !!extras.invite,
     quit: !!extras.quit,
@@ -239,6 +260,7 @@ export function GameMenu({
       picture: '[data-tile="picture"]',
       crosshair: '[data-tile="crosshair"]',
       radar: '[data-tile="radar"]',
+      music: '[data-tile="music"]',
     }[to];
     root.current?.querySelector<HTMLElement>(at)?.focus({ preventScroll: true });
   }, [panel]);
@@ -304,6 +326,8 @@ export function GameMenu({
       picture: { icon: <PictureIcon />, label: "Picture", title: "Brightness and gamma" },
       crosshair: { icon: <CrosshairIcon />, label: "Crosshair", title: "Its shape, colour and size" },
       radar: { icon: <RadarIcon />, label: "Radar", title: "Its size and shape" },
+      music: { icon: <MusicIcon />, label: "Music", title: "Its volume" },
+      unstuck: { icon: <UnstuckIcon />, label: "Unstuck", title: "Moves you to the nearest open ground" },
       admin: { icon: <ShieldIcon />, label: "Admin menu", title: "The admin command bar", keys: "F2" },
       invite: {
         icon: copy === "copied" ? <CheckIcon /> : <LinkIcon />,
@@ -319,7 +343,7 @@ export function GameMenu({
         ? () => void invite()
         : item === "quit"
           ? () => extras.quit?.run()
-          : item === "picture" || item === "crosshair" || item === "radar"
+          : item === "picture" || item === "crosshair" || item === "radar" || item === "music"
             ? () => setPanel(item)
             : () => onPick(item);
     return (
@@ -353,6 +377,21 @@ export function GameMenu({
           <h2>Radar</h2>
           <RadarRows radar={radar} onChange={onRadar} inPanel />
           <small>It changes in the game as you pick, and is saved for your next one.</small>
+          <button type="button" className={css.tile} onClick={() => setPanel(null)}>
+            <span>Back</span>
+            <kbd>Esc</kbd>
+          </button>
+        </section>
+      </div>
+    );
+
+  if (panel === "music" && music && onMusic)
+    return (
+      <div className={`glass ${css.cover} ${css.clear} ${css.across}`}>
+        <section ref={root} className={css.panel} role="dialog" aria-modal="true" aria-label="Music">
+          <h2>Music</h2>
+          <MusicRows music={music} onChange={onMusic} />
+          <small>It plays while creatures walk. It changes as you pick, and is saved for your next game.</small>
           <button type="button" className={css.tile} onClick={() => setPanel(null)}>
             <span>Back</span>
             <kbd>Esc</kbd>

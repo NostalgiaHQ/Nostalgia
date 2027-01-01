@@ -22,7 +22,7 @@ describe("the play page's map pictures", () => {
         Object.keys(RADAR_PLACEMENTS).length * 2 +
         Object.keys(FIELD_PLACEMENTS).length +
         PORTRAIT_FILES.length +
-        16,
+        17,
     );
     for (const file of [
       "war3-scoreboard.webp",
@@ -30,6 +30,7 @@ describe("the play page's map pictures", () => {
       "outbreak-squad.webp",
       "quarantine.webp",
       "switchback.webp",
+      "turret-maze.webp",
       "dead-heat.webp",
       "desert-squad.webp",
       "canyon-base.webp",
