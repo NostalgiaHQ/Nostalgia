@@ -9,10 +9,12 @@
     "render": "tsx src/cli.ts",
     "radar": "tsx src/radarCli.ts",
     "field": "tsx src/fieldCli.ts",
+    "cards": "tsx src/cards/cli.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@nostalgia/content": "0.1.0",
-    "@nostalgia/protocol": "0.1.0"
+    "@nostalgia/protocol": "0.1.0",
+    "sharp": "0.35.6"
   }
 }

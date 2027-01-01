@@ -20,10 +20,19 @@
       "/dayofdefeat/*",
       "/enemyterritory/*",
       "/openarena/*",
+      "/frag16/*",
       "/robots.txt",
       "/sitemap.xml",
       "/favicon.ico",
       "/apple-touch-icon.png",
+      // frag16.com's addresses from before it was the page with every game's servers (src/lib/route.ts).
+      "/servers*",
+      "/games*",
+      "/docs*",
+      "/host*",
+      "/downloads*",
+      "/play*",
+      "/install.sh",
     ],
     "not_found_handling": "404-page",
   },
@@ -34,6 +43,8 @@
     { "pattern": "browser-dayofdefeat.win", "custom_domain": true },
     { "pattern": "browser-enemy-territory.win", "custom_domain": true },
     { "pattern": "browser-openarena.win", "custom_domain": true },
+    // Every game's servers on one page. The deploy takes the domain over from the Worker that had it, "frag16".
+    { "pattern": "frag16.com", "custom_domain": true },
   ],
   "observability": { "enabled": true },
 }

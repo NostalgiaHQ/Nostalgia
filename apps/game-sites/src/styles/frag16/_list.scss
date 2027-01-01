@@ -1,0 +1,572 @@
+// The servers: a table, or the same rows as cards, or on a phone as short rows.
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+[data-list="none"] table,
+[data-list="some"] .note {
+  display: none;
+}
+
+th {
+  padding: 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 42px;
+    padding-inline: 12px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &::after {
+      content: "";
+      border: 4px solid transparent;
+      border-block-start: 5px solid currentColor;
+      translate: 0 2px;
+      opacity: 0;
+    }
+
+    &:hover {
+      color: var(--text);
+
+      &::after {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  svg {
+    inline-size: 15px;
+    fill: currentColor;
+  }
+
+  &[aria-sort] button {
+    color: var(--text);
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  &[aria-sort="ascending"] button::after {
+    rotate: 180deg;
+    translate: 0 -3px;
+  }
+}
+
+td {
+  block-size: 60px;
+  padding: 6px 12px;
+  border-block-end: 1px solid rgb(255 255 255 / 8%);
+}
+
+tbody tr {
+  @each $game in cs16, quake3, hldm, dod, et, openarena {
+    &[data-game="#{$game}"] {
+      --game: var(--#{$game});
+    }
+  }
+
+  &:hover td {
+    background: var(--row);
+  }
+
+  &:last-child td {
+    border-block-end: 0;
+  }
+}
+
+td.star {
+  inline-size: 48px;
+  padding: 0 0 0 2px;
+}
+
+th.star button {
+  padding-inline: 15px 4px;
+  gap: 2px;
+}
+
+[data-star] {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 99px;
+  color: var(--muted);
+
+  svg {
+    inline-size: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--star);
+
+    svg {
+      fill: currentColor;
+    }
+  }
+}
+
+td.name {
+  min-inline-size: 190px;
+  max-inline-size: 340px;
+
+  // A long name's next lines start under its first word, not under the mark.
+  padding-inline-start: 44px;
+  text-indent: -32px;
+
+  .mark {
+    display: inline-block;
+    inline-size: 22px;
+    block-size: 22px;
+    margin-inline-end: 10px;
+    vertical-align: -5px;
+  }
+
+  strong {
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+}
+
+.lock svg {
+  display: inline-block;
+  inline-size: 16px;
+  margin-inline-start: 7px;
+  vertical-align: -2px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+td.game,
+td.country,
+td.players {
+  white-space: nowrap;
+}
+
+// The map's picture beside its name.
+td.map {
+  white-space: nowrap;
+
+  > span:last-child {
+    display: inline-block;
+    max-inline-size: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+}
+
+.shot {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 84px;
+  block-size: 52px;
+  margin-inline-end: 12px;
+  border-radius: 7px;
+  outline: 1px solid rgb(255 255 255 / 14%);
+  outline-offset: -1px;
+  background: rgb(255 255 255 / 6%);
+  object-fit: cover;
+  vertical-align: middle;
+
+  svg {
+    inline-size: 24px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+}
+
+.flag {
+  inline-size: 21px;
+  block-size: 15px;
+  margin-inline-end: 9px;
+  border-radius: 2px;
+  object-fit: cover;
+  vertical-align: -2px;
+}
+
+td.players {
+  inline-size: 145px;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    color: var(--muted);
+    font-size: 14px;
+  }
+}
+
+.bar {
+  display: block;
+  block-size: 4px;
+  margin-block-start: 5px;
+  border-radius: 9px;
+  background: var(--off);
+  overflow: hidden;
+
+  i {
+    display: block;
+    block-size: 100%;
+    border-radius: 9px;
+    background: var(--game);
+  }
+}
+
+td.play {
+  inline-size: 112px;
+  text-align: end;
+}
+
+.go {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 88px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--on-fill);
+  font-weight: 700;
+  white-space: nowrap;
+
+  &:not(span):hover {
+    filter: brightness(0.88);
+  }
+
+  &.plain {
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.note {
+  padding: 56px 20px 64px;
+  text-align: center;
+
+  h2 {
+    font-size: 24px;
+  }
+
+  p {
+    max-inline-size: 52ch;
+    margin: 10px auto 0;
+    color: var(--text-2);
+  }
+
+  button {
+    min-block-size: 44px;
+    margin-block-start: 18px;
+    padding-inline: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--field);
+  }
+}
+
+// A row out of its columns: what the cards and the phone's rows share.
+@mixin stacked {
+  table,
+  tbody {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody td {
+    display: block;
+    block-size: auto;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  tbody tr:hover td {
+    background: none;
+  }
+}
+
+/// How tall the picture on a card is.
+$art: 160px;
+
+[data-layout="cards"] {
+  @include stacked;
+
+  tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr));
+    gap: 14px;
+    padding: 6px 4px 4px;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto auto 1fr;
+    position: relative;
+    padding: 0 15px 15px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgb(28 28 34 / 80%);
+    overflow: hidden;
+
+    // The mode's picture, as wide as the card.
+    &::before {
+      content: "";
+      grid-column: 1 / -1;
+      block-size: $art;
+      margin: 0 -15px 13px;
+      background: var(--pic) 50% 50% / cover no-repeat;
+    }
+  }
+
+  // The map, as a tile over the picture's corner.
+  .shot {
+    position: absolute;
+    inset: $art - 84px auto auto 10px;
+    inline-size: 118px;
+    block-size: 74px;
+    margin: 0;
+    border-radius: 9px;
+    outline: 2px solid rgb(255 255 255 / 85%);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 55%);
+
+    &.none {
+      display: none;
+    }
+  }
+
+  td.star {
+    position: absolute;
+    inset: 8px 8px auto auto;
+
+    button {
+      background: rgb(0 0 0 / 62%);
+      color: #fff;
+
+      &[aria-pressed="true"] {
+        color: var(--star);
+      }
+    }
+  }
+
+  tbody td.name {
+    grid-column: 1 / -1;
+    margin-block-end: 6px;
+    padding-inline-start: 32px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  td.game,
+  td.country {
+    grid-column: 1 / -1;
+  }
+
+  td.mode,
+  td.map,
+  td.country {
+    color: var(--text-2);
+    font-size: 15px;
+  }
+
+  // "Classic, de_dust2" on one line.
+  td.mode {
+    white-space: nowrap;
+
+    &::after {
+      content: ", ";
+      white-space: pre;
+    }
+  }
+
+  td.map {
+    grid-column: 2 / -1;
+
+    > span:last-child {
+      display: inline;
+      vertical-align: baseline;
+    }
+  }
+
+  td.players {
+    grid-column: 1 / 3;
+    align-self: end;
+    padding: 12px 12px 0 0;
+  }
+
+  td.play {
+    align-self: end;
+    padding-block-start: 12px;
+  }
+}
+
+// A row of text between the star and the way in: the name, "Counter-Strike, Classic", "de_dust2, Germany", the players.
+// Any narrower, and the columns would squeeze the names.
+@media (width <= 1160px) {
+  html:not([data-layout="cards"]) {
+    @include stacked;
+
+    tbody tr {
+      display: block;
+      position: relative;
+      min-block-size: 94px;
+      padding: 12px 100px 13px 170px;
+
+      + tr {
+        border-block-start: 1px solid rgb(255 255 255 / 10%);
+      }
+    }
+
+    td.star {
+      position: absolute;
+      inset: 0 auto 0 0;
+      display: grid;
+      align-items: center;
+    }
+
+    td.play {
+      position: absolute;
+      inset: 0 4px 0 auto;
+      display: grid;
+      align-items: center;
+    }
+
+    tbody td.name {
+      padding-inline-start: 32px;
+      line-height: 1.35;
+    }
+
+    td.game,
+    td.mode,
+    td.map,
+    td.country {
+      display: inline;
+      color: var(--text-2);
+      font-size: 14.5px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    td.game::after,
+    td.map::after {
+      content: ", ";
+    }
+
+    td.map > span:last-child {
+      display: inline;
+      vertical-align: baseline;
+    }
+
+    // The picture stands before the row's text.
+    .shot {
+      position: absolute;
+      inset: 14px auto auto 50px;
+      inline-size: 106px;
+      block-size: 66px;
+      margin: 0;
+    }
+
+    td.map::before {
+      content: "\a";
+      white-space: pre;
+    }
+
+    .flag {
+      inline-size: 18px;
+      block-size: 13px;
+      margin-inline-end: 6px;
+      vertical-align: -1px;
+    }
+
+    td.players {
+      max-inline-size: 190px;
+      margin-block-start: 5px;
+    }
+
+    .go {
+      inline-size: 84px;
+      min-inline-size: 0;
+      padding-inline: 6px;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.2;
+    }
+  }
+}
+
+// On a phone the star goes under the picture, so that the names keep their room.
+@media (width <= 620px) {
+  html:not([data-layout="cards"]) {
+    tbody tr {
+      padding-inline-start: 92px;
+    }
+
+    .shot {
+      inset-inline-start: 4px;
+      inline-size: 76px;
+      block-size: 48px;
+    }
+
+    td.star {
+      inset: 64px auto auto 20px;
+    }
+  }
+}
+
+// The narrowest phones: a smaller picture, and no mark before the name, as the game's name stands under it.
+@media (width <= 359px) {
+  html:not([data-layout="cards"]) {
+    tbody tr {
+      padding-inline: 72px 88px;
+    }
+
+    .shot {
+      inline-size: 60px;
+      block-size: 38px;
+    }
+
+    td.star {
+      inset: 54px auto auto 12px;
+    }
+
+    tbody td.name {
+      padding-inline-start: 0;
+      text-indent: 0;
+
+      .mark {
+        display: none;
+      }
+    }
+
+    .go {
+      inline-size: 76px;
+    }
+  }
+}

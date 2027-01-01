@@ -1,0 +1,148 @@
+// The row above the list: the search, the filters, the order, the favourites, and the table or the cards.
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 2px 4px 8px;
+
+  input,
+  select,
+  button {
+    min-block-size: 44px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--field);
+    padding-inline: 14px;
+  }
+
+  input {
+    flex: 1 1 200px;
+    // Under 16 pixels, iPhones zoom into a field.
+    font-size: 16px;
+
+    &::placeholder {
+      color: var(--muted);
+      opacity: 1;
+    }
+  }
+
+  select {
+    inline-size: 158px;
+    cursor: pointer;
+  }
+
+  option {
+    background: #1c1c20;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    &:hover {
+      background: rgb(255 255 255 / 14%);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--fill);
+      background: var(--fill);
+      color: var(--on-fill);
+    }
+  }
+
+  svg {
+    flex: none;
+    inline-size: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.favourites[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.layout {
+  display: flex;
+
+  button:first-child {
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+
+  button + button {
+    margin-inline-start: -1px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+}
+
+// The table's own headings sort it. Cards have none, and neither has a phone.
+.order {
+  display: none;
+
+  select {
+    flex: 1;
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+
+  button {
+    margin-inline-start: -1px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding-inline: 11px;
+  }
+}
+
+[data-layout="cards"] .order {
+  display: flex;
+}
+
+@media (width <= 1160px) {
+  .order {
+    display: flex;
+  }
+}
+
+// Three rows: the search, the two filters, and the rest as icons beside the order.
+@media (width <= 760px) {
+  .tools {
+    gap: 8px;
+
+    input {
+      flex-basis: 100%;
+    }
+
+    > select {
+      flex: 1 1 40%;
+      inline-size: auto;
+    }
+  }
+
+  .order {
+    flex: 1 1 130px;
+
+    button {
+      flex: none;
+    }
+  }
+
+  // The words stay for screen readers.
+  .favourites span,
+  .layout button span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .favourites,
+  .layout button {
+    inline-size: 46px;
+    padding-inline: 0;
+  }
+}

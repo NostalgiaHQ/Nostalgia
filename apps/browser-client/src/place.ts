@@ -1,7 +1,7 @@
 // Which server a play page joins, and where. A link names a game address only: the site's own registry says whether that
 // server is listed, and gives the port and certificates of its direct connection.
 import { servicePath } from "@nostalgia/protocol";
-import { FROM, type GameSite, siteUrl } from "@nostalgia/protocol/gameSites";
+import { FROM, type FromSite, type GameSite, isFromList, LIST_SITE, siteUrl } from "@nostalgia/protocol/gameSites";
 import { formatServerAddress, parseServerAddress } from "./contract";
 
 export type Get = (url: string, init: RequestInit) => Promise<Response>;
@@ -38,11 +38,15 @@ export async function findPlace<S extends Entry>(
 /** The page runs on the developer's own computer, where servers on this computer may be joined too. */
 export const isLocal = (hostname: string): boolean => ["127.0.0.1", "localhost"].includes(hostname);
 
+/** Where a player came from: the site whose costume the page wears, or the page with every game's servers. */
+export const cameFrom = (search: string, site?: GameSite): FromSite | undefined =>
+  site ?? (isFromList(search) ? LIST_SITE : undefined);
+
 /**
- * Where the pages go back to: this site's list, or the game's own site that a player came from. That one can't be told
+ * Where the pages go back to: this site's list, or the site that a player came from. That one can't be told
  * why a match ended, so the page says it before the player goes.
  */
-export const exitTo = (site?: GameSite): { href: string; label: string; stays: boolean } =>
+export const exitTo = (site?: FromSite): { href: string; label: string; stays: boolean } =>
   site
     ? { href: siteUrl(site), label: `Back to ${site.host}`, stays: true }
     : { href: "/servers/", label: "Back to servers", stays: false };
@@ -51,5 +55,5 @@ export const exitTo = (site?: GameSite): { href: string; label: string; stays: b
  * The link the Esc menu's Copy invite link copies: this page, at `page` (its address without query or hash), for the
  * server at `address`. Anyone opening it joins the same server, on the page as the player who sent it sees it.
  */
-export const inviteLink = (page: string, address: string, site?: GameSite): string =>
+export const inviteLink = (page: string, address: string, site?: FromSite): string =>
   `${page}?server=${address}${site ? `&${FROM}=${site.id}` : ""}`;
