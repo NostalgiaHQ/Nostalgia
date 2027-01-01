@@ -342,8 +342,8 @@ export function ground(scene: Scene, { way, path, yard, land, water, stairs }: G
 }
 
 /** The sky around it all, the deep below, and the walls that keep players on the floor: shots pass through those. */
-export function enclose(scene: Scene, open?: (cell: Cell) => boolean): void {
-  if (!scene.roofs) roofline(scene, open);
+export function enclose(scene: Scene, open?: (cell: Cell) => boolean, over = "2"): void {
+  if (!scene.roofs) roofline(scene, open, over);
   const { plan } = scene.drawing;
   const [west, north] = corner(plan);
   const [x, y] = [-west + SKIRT, north + SKIRT];
@@ -374,9 +374,10 @@ const RIM = 3;
 /**
  * The sky comes down onto the roofs between two streets, so that neither draws the other: over every building's square that
  * isn't at the front of a street, where its parapet needs the room. At the rim it goes on across the land outside, or one
- * would look around the end. A look keeps the roofs clear that it has more to show on (`open`).
+ * would look around the end. A look keeps the roofs clear that it has more to show on (`open`). `over` is the number of the
+ * building over an opening (Bulk). What is no part of the walls shows through that sky, so nothing may stand taller behind it.
  */
-export function roofline(scene: Scene, open: (cell: Cell) => boolean = () => false): void {
+export function roofline(scene: Scene, open: (cell: Cell) => boolean = () => false, over = "2"): void {
   const { plan } = scene.drawing;
   const { cols, rows } = plan;
   const mark = (cell: Cell) => drawnAt(scene.drawing, cell);
@@ -392,7 +393,7 @@ export function roofline(scene: Scene, open: (cell: Cell) => boolean = () => fal
   const corners = ([col, row]: Cell) => (col < RIM || col >= cols - RIM) && (row < RIM || row >= rows - RIM);
   const closes = (cell: Cell) => !open(cell) && !corners(cell) && behind(inward(cell)) && (inner(cell) || behind(cell));
   const before = scene.world.length;
-  const roof = (cell: Cell) => heightOf(plan, cell) + tallOf(mark(cell) === "w" ? "2" : mark(cell));
+  const roof = (cell: Cell) => heightOf(plan, cell) + tallOf(mark(cell) === "w" ? over : mark(cell));
   const roofs = new Set<number>();
   for (let row = 0; row < rows; row++)
     for (let col = 0; col < cols; col++) if (closes([col, row])) roofs.add(roof([col, row]));

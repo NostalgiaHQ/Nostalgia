@@ -55,9 +55,8 @@ function endsOf(scene: Scene, s: Stretch): readonly [boolean, boolean] {
 }
 
 /** A shingled roof over a wall: it slopes back from its white eaves, and down at the ends where the house stands free. */
-function roof(scene: Scene, f: Frame, s: Stretch): void {
+function roof(scene: Scene, f: Frame, s: Stretch, [first, last] = endsOf(scene, s)): void {
   const { length, tall, mark } = s;
-  const [first, last] = endsOf(scene, s);
   const [low, high] = [first ? -8 : 0, length + (last ? 8 : 0)];
   const corners = (z: number): Point[] =>
     [low, high].flatMap((a) => [ROOF.eaves, -ROOF.deep].map((o): Point => [a, o, z]));
@@ -237,7 +236,7 @@ function gardens(scene: Scene, roll: Random): void {
     for (const s of sides) {
       const f = frame([...s.start, 0], s.yaw);
       scene.masked.push(
-        box(f, [0, s.length], [-9, -8], [0, 64], { front: TOON.picket.t, back: TOON.picket.t, side: "NULL" }),
+        box(f, [0, s.length], [-9, -8], [0, 62], { front: TOON.picket.t, back: TOON.picket.t, side: "NULL" }),
       );
     }
     const [s] = sides;
@@ -329,6 +328,9 @@ function joystick(scene: Scene, f: Frame): void {
   ]);
 }
 
+/** The house over each garage players climb through: taller than what stands on the shops' roofs across the block. */
+const OVER = 4;
+
 /** The passages players climb through are garages whose doors have stuck half way, each with a lamp inside. */
 function passages(scene: Scene): void {
   for (const [col, north, south] of [
@@ -348,6 +350,11 @@ function passages(scene: Scene): void {
         box(f, [-half - 12, half + 12], [-10, 9], [184, 198], { side: WHITE, back: "NULL" }),
         box(f, [-half - 12, half + 12], [0, 9.6], [181, 184], INK),
       );
+      const start = moved(f, -half, 0);
+      const length = 2 * half;
+      const house = { start: [start.at[0], start.at[1]], yaw, length, mark: String(OVER), foot: 0 } as const;
+      roof(scene, start, { ...house, tall: tallOf(String(OVER)), cells: [] }, [true, true]);
+      for (const a of [-44, 44]) windowAt(scene, f, a, 226, 52, flat("RED"), false);
     }
     scene.light(onPlan(scene.drawing, col, (north + south) / 2, 150), "255 236 190 120");
   }
@@ -383,7 +390,12 @@ export const suburb: Look = {
   dress(scene, roll) {
     const { drawing } = scene;
     ground(scene, { way: TOON.grass, path: PATH, yard: TOON.grass, land: TOON.grass });
-    bulk(scene, (mark) => ({ side: wallOf(mark), top: WHITE, bottom: WHITE }), { side: WHITE, top: flat("GREY") });
+    bulk(
+      scene,
+      (mark) => ({ side: wallOf(mark), top: WHITE, bottom: WHITE }),
+      { side: WHITE, top: flat("GREY") },
+      { over: OVER },
+    );
     const from = frame(onPlan(drawing, 35, 7), 180);
     const to = frame(onPlan(drawing, 3, 35), 0);
     scene.keep.push([from.at[0], from.at[1], 230], [to.at[0], to.at[1], 230]);
@@ -400,6 +412,6 @@ export const suburb: Look = {
       else house(scene, s, roll);
     }
     gardens(scene, roll);
-    enclose(scene);
+    enclose(scene, undefined, String(OVER));
   },
 };
