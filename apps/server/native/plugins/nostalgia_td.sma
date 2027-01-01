@@ -592,8 +592,14 @@ public tick(thinker)
 	tell_pages()
 }
 
-// An admin's new game (nostalgia_admin.sma): the match starts over at its first wave.
-public nostalgia_new_game() if (g_Made) new_match()
+// An admin's new game (nostalgia_admin.sma): the match starts over at its first wave. The map's time starts over too, so a
+// change that is due waits until the server sends the new time.
+public nostalgia_new_game()
+{
+	if (!g_Made) return
+	g_NextMap[0] = 0
+	new_match()
+}
 
 next_map()
 {
