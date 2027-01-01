@@ -14,10 +14,10 @@ export type PackRelease = { version: string; url: string; size: number; sha256: 
 
 /** The release this build ships. A new release of the pack is a new pin here, and its maps in packages/protocol. */
 export const MAP_PACK: PackRelease = {
-  version: '1.4.0',
-  url: 'https://github.com/NostalgiaHQ/nostalgia-maps/releases/download/v1.4.0/frag16-maps-1.4.0.tar.gz',
-  size: 119_560_705,
-  sha256: '807d44da46764dd3e44839ce84ec792531a898d25c33a7372a1265b082c02c56'
+  version: '1.5.0',
+  url: 'https://github.com/NostalgiaHQ/nostalgia-maps/releases/download/v1.5.0/frag16-maps-1.5.0.tar.gz',
+  size: 124_861_880,
+  sha256: 'a055f92dc0f724640118cc229dcef0683101a5702093ddf5ba5ce1cef57fc51f'
 }
 
 export function checkDigest(size: number, digest: string, release: PackRelease): void {
