@@ -25,12 +25,20 @@ A match has 100 waves. Every tenth brings a boss, and the last one brings them a
 - **Gun**: quick shots at one creature.
 - **Cannon**: slower, and it hits groups.
 - **Frost**: slows creatures down.
-- **Coil**, **Rail gun** and **Flamethrower**: on `td_xen` only. Lightning that jumps from one to the next, a shot that goes
-  through a whole line, and fire that keeps burning.
+- **Coil**: lightning that jumps from one creature to the next.
+- **Rail gun**: one heavy shot that goes through a whole line.
+- **Flamethrower**: burns all that is near it, and the fire keeps burning.
 
-Each can be upgraded. From level 3 a turret stands on a rampart with a ladder, and you can fight from up there. Turrets
+Each has ten levels, and you can see which one it is at. It gets a new shape at levels 4, 7 and 10, and its lamps count
+the levels in between. From level 3 a turret stands on a rampart with a ladder, and you can fight from up there. Turrets
 in the way make creatures walk around them, so a good maze keeps them under fire for longer. Wall the way off, and they
 bite through.
+
+## Supply crates
+
+Every 15 waves a crate comes down by parachute, somewhere along the way. Whoever gets to it first keeps what is in it: a
+rifle, grenades, or an M249 with armour. It fills up your ammunition too. An arrow on the screen and a mark on the radar
+show where it is. `td_castle` has a roof, so nothing comes down there.
 
 ## Six maps of our own
 
