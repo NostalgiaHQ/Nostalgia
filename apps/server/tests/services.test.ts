@@ -1,8 +1,6 @@
 import { appendFile, mkdtemp, rename, rm, truncate, writeFile } from 'node:fs/promises'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import dgram from 'node:dgram'
-import net from 'node:net'
 import { X509Certificate, createPrivateKey } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -12,6 +10,7 @@ import { contentOf, type SiteState } from '../src/main/site-content.ts'
 import { localAccess } from '../src/main/local-play.ts'
 import { type Game, pacer, playRoute, sendFile, transferQueue } from '../src/main/direct.ts'
 import { downloadUrl } from '../src/main/downloads.ts'
+import { freePort } from './free-port.ts'
 test('a pinned certificate can rotate repeatedly, with an overlap for the server list', async () => {
   const day = 86400000
   let now = Date.now()
@@ -158,22 +157,6 @@ test('an unlisted Docker game can use WebTransport without advertising public we
   assert.equal(host.localPlay(27015, origin), undefined)
 })
 
-/** A port free for both TCP and UDP, which the listener opens together. Windows sets ranges of each aside on its own. */
-async function freePort(): Promise<number> {
-  for (let tries = 0; tries < 50; tries++) {
-    const udp = dgram.createSocket('udp4')
-    await new Promise<void>(resolve => udp.bind(0, '127.0.0.1', resolve))
-    const { port } = udp.address()
-    const tcp = net.createServer()
-    const free = await new Promise<boolean>(resolve => {
-      tcp.once('error', () => resolve(false)).listen(port, '127.0.0.1', () => resolve(true))
-    })
-    if (free) await new Promise(resolve => tcp.close(resolve))
-    await new Promise<void>(resolve => udp.close(resolve))
-    if (free) return port
-  }
-  throw Error('No port is free for both TCP and UDP.')
-}
 const handlers = { file: () => undefined, status: () => undefined }
 const arena: SiteState = {
   game: 'quake3',
