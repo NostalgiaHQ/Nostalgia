@@ -126,6 +126,8 @@ export function whyNot(td: Td, cell: Cell | null): string | null {
     return "Nothing can be built there";
   if (isWet(td, cell)) return "Nothing can be built in a puddle";
   if (turretOn(td, cell)) return "Something stands there already";
+  if (td.crate && td.crate.cell[0] === cell[0] && td.crate.cell[1] === cell[1])
+    return td.crate.falling ? "A crate is coming down there" : "Open the crate first";
   return td.turrets.length >= MATCH.maxTurrets ? `${MATCH.maxTurrets} turrets is the most there can be` : null;
 }
 

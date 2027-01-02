@@ -8,6 +8,7 @@ $mint: #5cf0b8;
 $gold: #ffd27a;
 $cash: #a9dc5e;
 $bad: #ff6a5a;
+$crate: #ff8a3c;
 
 @layer game-overlay {
   .face {
@@ -22,10 +23,6 @@ $bad: #ff6a5a;
       block-size: 100%;
       object-fit: contain;
       filter: drop-shadow(0 hud(1) hud(1) rgb(0 0 0 / 80%));
-    }
-
-    &[data-kind="frost"] img {
-      filter: hue-rotate(150deg) saturate(2.2) brightness(1.15);
     }
   }
 
@@ -200,6 +197,90 @@ $bad: #ff6a5a;
       font-size: hud(22);
       font-weight: 800;
       color: $gold;
+    }
+  }
+
+  // ---- The supply crate ----
+  .crateNews {
+    position: absolute;
+    // Under the "Build turrets" prompt.
+    inset-block-start: hud(146);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: hud(12);
+    padding: hud(10) hud(20) hud(10) hud(16);
+    border-radius: hud(16);
+    background: $glass;
+    box-shadow: inset 0 0 0 hud(2) $crate;
+    font: 600 hud(15) / 1.3 var(--ui);
+    white-space: nowrap;
+
+    b {
+      display: block;
+      font-size: hud(20);
+      font-weight: 800;
+      color: $crate;
+    }
+
+    .icon {
+      inline-size: hud(34);
+      block-size: hud(34);
+      color: $crate;
+    }
+  }
+
+  .crates {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .crateMark {
+    position: absolute;
+    inset: 0 auto auto 0;
+    will-change: transform;
+
+    > div {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: hud(2);
+      translate: -50% -100%;
+      padding: hud(6) hud(9);
+      border-radius: hud(12);
+      background: $glass;
+      color: $crate;
+      font: 700 hud(14) / 1 var(--ui);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      // Points down at the crate, or to the side it is past.
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 100%;
+        border: hud(11) solid transparent;
+        border-block-start-color: $crate;
+      }
+    }
+
+    &[data-past="left"] > div::after,
+    &[data-past="right"] > div::after {
+      inset-block-start: calc(50% - #{hud(11)});
+      border-block-start-color: transparent;
+    }
+
+    &[data-past="left"] > div::after {
+      inset-inline-end: 100%;
+      border-inline-end-color: $crate;
+    }
+
+    &[data-past="right"] > div::after {
+      inset-inline-start: 100%;
+      border-inline-start-color: $crate;
     }
   }
 
@@ -641,6 +722,10 @@ $bad: #ff6a5a;
 
     .gain {
       animation: rise 0.3s;
+    }
+
+    .crateNews {
+      animation: rise 0.4s;
     }
 
     .above {

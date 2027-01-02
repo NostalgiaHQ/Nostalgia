@@ -50,6 +50,7 @@ import { useRadarScale } from "./useRadarScale";
 import { useMe } from "./useMe";
 import { useShowing } from "./useShowing";
 import { TdBuilder } from "../td/TdBuilder";
+import { TdCrate } from "../td/TdCrate";
 import { useTdBuild } from "../td/useTdBuild";
 import { useTdMusic } from "../td/useTdMusic";
 import { War3ShopAlone } from "./War3Shop";
@@ -430,6 +431,7 @@ export function GameOverlay({
         chatBox={chat ? { ...chat, team, onText: typeChat } : null}
         emotes={emotes}
       />
+      <TdCrate link={link} />
       <TdBuilder link={link} build={td} picture={radar} />
       {menu?.kind === "game" && menu.screen === "team" && <TeamPicker store={store} keys={menu.keys} pick={pick} />}
       {menu?.kind === "game" && menu.screen === "skin" && team && (

@@ -2,7 +2,7 @@
 // match/keys.ts, which asks here on servers of this mode.
 //
 //   N, while there is time to build, takes the tablet in hand and puts it away; Q puts it away too
-//   1 to 3, or to 6 where there are as many, or the wheel, pick a turret · click builds it · E upgrades the turret looked at, X sells it · R is ready
+//   1 to 6, or the wheel, pick a turret · click builds it · E upgrades the turret looked at, X sells it · R is ready
 //   F, while we are told that we are stuck, gets us out; at any other time it stays the flashlight
 //   Tab or right click brings the tablet up, and down again: the whole map from above, with a pointer on it
 import type { Cell } from "@nostalgia/protocol/towerDefence";

@@ -9,6 +9,7 @@ import {
   cellsOf,
   centreOf,
   corner,
+  crateAfter,
   CREATURES,
   type Field,
   fieldOf,
@@ -27,9 +28,11 @@ import {
   NOTHING,
   type Plan,
   POWERS,
+  prizeOf,
   puddleCells,
   PUDDLES,
   puddlesOf,
+  ROOFED,
   route,
   rulesOf,
   struck,
@@ -64,6 +67,11 @@ export const SKILLS = {
 } satisfies Record<string, Skill>;
 
 const TICK = 0.2;
+/** How much better whoever opens a crate shoots from then on, by what was in it, and what its grenades do to those they hit. */
+const BETTER = { rifle: 1.25, grenades: 1, machineGun: 1.6 } as const;
+const GRENADES = { damage: 200, hits: 3 } as const;
+/** How often a crate is opened at all. */
+const FETCHED = 0.85;
 /** How far players see to shoot, and how often they are in place to. */
 const SIGHT = 900;
 
@@ -93,6 +101,8 @@ export type Match = {
   turrets: number;
   level: number;
   broken: number;
+  /** The damage each kind of turret did, fire included. */
+  dealt: Record<TurretKind, number>;
 };
 
 /** A small, fast, seeded source of chance (mulberry32), so every match can be played again. */
@@ -167,6 +177,9 @@ export function simulate(
   let clock = 0;
   let broken = 0;
   const lost: number[] = [];
+  const guns = Array.from({ length: players }, () => 1);
+  let grenades = 0;
+  const dealt = Object.fromEntries(TURRET_KINDS.map((kind) => [kind, 0])) as Record<TurretKind, number>;
 
   const stand = (turret: Turret) => {
     standing[turret.at] = turret.level >= UPGRADES.rampart ? HIGH : LOW;
@@ -284,8 +297,9 @@ export function simulate(
       }
       const left = (creature: Creature) => field(creature.walker)[creature.at] ?? 0;
       herd.sort((a, b) => left(a) - left(b));
-      const hurt = (creature: Creature, damage: number) => {
+      const hurt = (creature: Creature, damage: number, by?: TurretKind) => {
         if (creature.health <= 0) return;
+        if (by) dealt[by] += Math.min(damage, creature.health);
         creature.health -= damage;
         if (creature.health > 0) return;
         money += creature.bounty;
@@ -304,7 +318,7 @@ export function simulate(
         const damage = turretDamage(turret.kind, turret.level) * Math.max(1, TICK / every);
         const inSight = herd.filter((c) => c.health > 0 && (c === target || sees(turret.at, c.x, c.y)));
         for (const creature of struck(turret.kind, turret, target, inSight, range)) {
-          hurt(creature, damage);
+          hurt(creature, damage, turret.kind);
           if (burn) {
             creature.burn = Math.max(
               now < creature.burnUntil ? creature.burn : 0,
@@ -315,12 +329,16 @@ export function simulate(
           if (slow) [creature.slow, creature.slowUntil] = [slow, now + slowFor];
         }
       }
-      for (const creature of herd) if (now < creature.burnUntil) hurt(creature, creature.burn * TICK);
+      for (const creature of herd) if (now < creature.burnUntil) hurt(creature, creature.burn * TICK, "flamer");
       const power = skill.shooting * (1 + LEVELS.damage * (levelFor(experience) - 1)) * TICK;
       for (let player = 0; player < players; player++) {
         const target = herd.find((c) => c.health > 0);
         const seen = target && random() < SIGHT / 1500 ? target : undefined;
-        if (seen) hurt(seen, power);
+        if (seen) hurt(seen, power * guns[player]!);
+      }
+      if (grenades && herd.length >= GRENADES.hits) {
+        for (const creature of herd.slice(0, GRENADES.hits)) hurt(creature, GRENADES.damage);
+        grenades--;
       }
       for (const creature of herd) {
         if (creature.health <= 0) continue;
@@ -373,10 +391,15 @@ export function simulate(
     money += (MATCH.clear + MATCH.clearGrowth * number) * players;
     for (const turret of turrets.values()) turret.health = turretHealth(turret.kind, turret.level);
     for (const turret of turrets.values()) turret.ready = 0;
+    if (crateAfter(number) && !ROOFED.includes(plan.name) && random() < FETCHED) {
+      const [prize, opener] = [prizeOf(random()), Math.floor(random() * players)];
+      guns[opener] = Math.max(guns[opener]!, BETTER[prize]);
+      if (prize === "grenades") grenades += 2;
+    }
   }
   return { ...summary(), wave: MATCH.waves, won: true };
 
   function summary() {
-    return { minutes: clock / 60, lost, turrets: turrets.size, level: levelFor(experience), broken };
+    return { minutes: clock / 60, lost, turrets: turrets.size, level: levelFor(experience), broken, dealt };
   }
 }

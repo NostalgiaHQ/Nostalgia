@@ -267,36 +267,28 @@ const leaves: Picture = {
   },
 };
 
-/** What our own turrets are made of (turrets.ts): steel with a seam and rivets, dark gunmetal, copper wire and red paint. */
-export const METAL = { steel: "TD_STEEL", dark: "TD_GUNMETAL", copper: "TD_COPPER", red: "TD_REDTANK" } as const;
-const METALS: readonly Picture[] = (
-  [
-    [METAL.steel, [126, 136, 146], 12],
-    [METAL.dark, [58, 66, 76], 9],
-    [METAL.copper, [196, 108, 66], 10],
-    [METAL.red, [172, 52, 40], 9],
-  ] as const
-).map(([name, colour, grain]) => ({
-  name,
-  width: 32,
-  height: 32,
-  at: (x, y) => {
-    const noise = Math.sin(x * 12.9898 + y * 0.7) * 43758.5453;
-    const brushed = (noise - Math.floor(noise) - 0.5) * grain;
-    // Wire is wound around; plates have a dark seam with light beside it, and a rivet in each corner.
-    const wound = name === METAL.copper ? Math.sin((y / 32) * Math.PI * 16) * 34 : 0;
-    const edge = name === METAL.copper ? 9 : Math.min(x, y, 31 - x, 31 - y);
-    const rivet =
-      name === METAL.steel || name === METAL.dark ? Math.hypot(Math.abs(x - 15.5) - 11, Math.abs(y - 15.5) - 11) : 9;
-    const light =
-      brushed +
-      wound +
-      (edge === 0 ? -34 : edge === 1 ? 20 : 0) +
-      (rivet < 1.8 ? 30 : rivet < 2.8 ? -24 : 0) +
-      (16 - y) * 0.7;
-    return colour.map((value) => Math.min(255, Math.max(0, value + light))) as unknown as Colour;
+/** Steel with a seam and rivets, for the bases turrets stand on in space. */
+export const METAL = { steel: "TD_STEEL" } as const;
+const METALS: readonly Picture[] = [
+  {
+    name: METAL.steel,
+    width: 32,
+    height: 32,
+    at: (x, y) => {
+      const noise = Math.sin(x * 12.9898 + y * 0.7) * 43758.5453;
+      const brushed = (noise - Math.floor(noise) - 0.5) * 12;
+      // A dark seam with light beside it, and a rivet in each corner.
+      const edge = Math.min(x, y, 31 - x, 31 - y);
+      const rivet = Math.hypot(Math.abs(x - 15.5) - 11, Math.abs(y - 15.5) - 11);
+      const light =
+        brushed +
+        (edge === 0 ? -34 : edge === 1 ? 20 : 0) +
+        (rivet < 1.8 ? 30 : rivet < 2.8 ? -24 : 0) +
+        (16 - y) * 0.7;
+      return [126, 136, 146].map((value) => Math.min(255, Math.max(0, value + light))) as unknown as Colour;
+    },
   },
-}));
+];
 
 /** A puddle's colours: the wet ground around it, the water where it is deep, and the sky in it. */
 type Water = { wet: Colour; deep: Colour; sky: Colour };

@@ -15,6 +15,7 @@
 enum { STANDS_NOTHING, STANDS_LOW, STANDS_HIGH }
 // A walker: how many squares it takes, and whether it leaps. The last is for all who fly: one square, over everything.
 #define WALKERS 5
+#define WALKER_SMALL 0
 #define WALKER_FLIES 4
 #define walker_size(%1) ((%1) == WALKER_FLIES ? 1 : (%1) / 2 + 1)
 #define walker_of(%1,%2) (((%1) - 1) * 2 + ((%2) ? 1 : 0))

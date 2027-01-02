@@ -2,6 +2,7 @@
 // turrets and the creatures, each in a line of the game's status text that no game uses. Numbers come as letters from
 // "#" up, and places as two letters each: units east and south of the map's north-west corner. Pure, so it is unit tested.
 import {
+  type Cell,
   CREATURE_KINDS,
   type CreatureKind,
   GROUND_STEP,
@@ -14,8 +15,17 @@ import {
   type TurretKind,
 } from "@nostalgia/protocol/towerDefence";
 
-export const TD_LINES = { match: 20, turrets: 21, creatures: 22, me: 23, plan: 24, puddles: 25, levels: 26 } as const;
-export const isTdLine = (line: number): boolean => line >= TD_LINES.match && line <= TD_LINES.levels;
+export const TD_LINES = {
+  match: 20,
+  turrets: 21,
+  creatures: 22,
+  me: 23,
+  plan: 24,
+  puddles: 25,
+  levels: 26,
+  crate: 27,
+} as const;
+export const isTdLine = (line: number): boolean => line >= TD_LINES.match && line <= TD_LINES.crate;
 
 const FIRST_LETTER = 35;
 const LETTERS = 90;
@@ -58,6 +68,8 @@ export type TdPlan = {
   heights?: readonly number[];
   ramps?: ReadonlySet<number>;
 };
+/** The supply crate: on its way down or on the ground, over which square, and since when there is one. */
+export type TdCrate = { falling: boolean; cell: Cell; since: number };
 /** Experience just earned, added up while more comes. */
 export type TdGain = { amount: number; at: number; id: number };
 export type TdCreature = {
@@ -88,6 +100,7 @@ export type Td = {
   /** The map's floor plan; null until it has come. */
   plan: TdPlan | null;
   puddles: readonly Puddle[];
+  crate: TdCrate | null;
   /** What the map plays by. */
   rules: RuleSet;
 };
@@ -117,6 +130,7 @@ const START: Td = {
   gain: null,
   plan: null,
   puddles: [],
+  crate: null,
   rules: RULE_SETS.usual,
 };
 
@@ -230,6 +244,16 @@ function readPuddles(td: Td, text: string): Td {
   return { ...td, puddles };
 }
 
+function readCrate(td: Td, text: string, now: number): Td {
+  const { one } = reader(text);
+  const [state, col, row] = [one(), one(), one()];
+  if (!state) return { ...td, crate: null };
+  const falling = state === 1;
+  const before = td.crate;
+  const same = before && before.cell[0] === col && before.cell[1] === row && (before.falling || !falling);
+  return { ...td, crate: { falling, cell: [col, row], since: same ? before.since : now } };
+}
+
 /** Where a creature is drawn at `now`. */
 export function creatureAt({ from, to, at }: TdCreature, now: number): Place {
   const t = Math.min(1, Math.max(0, (now - at) / GLIDE_MS));
@@ -264,5 +288,6 @@ export function readTdLine(td: Td | null, line: number, text: string, now: numbe
   if (line === TD_LINES.plan) return readPlan(before, text);
   if (line === TD_LINES.puddles) return readPuddles(before, text);
   if (line === TD_LINES.levels) return readLevels(before, text);
+  if (line === TD_LINES.crate) return readCrate(before, text, now);
   return readCreatures(before, text, now);
 }

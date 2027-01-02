@@ -6,7 +6,7 @@ import { RADAR_SIDE, type RadarRim, radarScale, radarSpot } from "../match/radar
 import { creatureAt, type Place, type Td } from "./feed";
 
 export type TdMark = {
-  shape: "turret" | "creature" | "portal" | "crystal";
+  shape: "turret" | "creature" | "portal" | "crystal" | "crate";
   /** Pixels from the radar's centre, right and down. */
   x: number;
   y: number;
@@ -33,6 +33,7 @@ const ARMOURED = "#ffc23c";
 const LEAPING = "#62f06e";
 export const PORTAL = "#c08cff";
 export const CRYSTAL = "#5ff0e6";
+export const CRATE = "#ff8a3c";
 
 /** Half a creature's mark on a radar of RADAR_SIDE: the more lives it takes, the larger, and a boss largest. */
 export const halfOf = (kind: CreatureKind) => ({ 1: 2.5, 2: 3, 3: 3.8 })[CREATURES[kind].lives] ?? 5.5;
@@ -40,7 +41,7 @@ export const halfOf = (kind: CreatureKind) => ({ 1: 2.5, 2: 3, 3: 3.8 })[CREATUR
 export const colourOf = (powers: number) =>
   powers & POWERS.shine ? ARMOURED : powers & POWERS.leap ? LEAPING : CREATURE;
 
-/** The marks for a camera at `view` on a radar `side` pixels wide, in the order they are drawn: creatures on top. */
+/** The marks for a camera at `view` on a radar `side` pixels wide, in the order they are drawn: creatures on top, and the crate over all. */
 export function tdMarks(td: Td, view: View, side: number, rim: RadarRim, now: number): TdMark[] {
   const { reach, perUnit } = radarScale(side);
   const grow = side / RADAR_SIDE;
@@ -70,6 +71,11 @@ export function tdMarks(td: Td, view: View, side: number, rim: RadarRim, now: nu
     const strength = (creature.powers & POWERS.faint ? 0.45 : 1) * (edge ? 0.6 : 1);
     const size = halfOf(creature.kind) * grow * (edge ? 0.8 : 1);
     marks.push({ shape: "creature", x, y, size, colour: colourOf(creature.powers), strength, turn: 0 });
+  }
+  if (td.crate) {
+    const [col, row] = td.crate.cell;
+    const { x, y } = spot({ x: td.corner.x + (col + 0.5) * CELL, y: td.corner.y - (row + 0.5) * CELL });
+    marks.push({ shape: "crate", x, y, size: 4 * grow, colour: CRATE, strength: 1, turn: 0 });
   }
   return marks;
 }
@@ -107,7 +113,7 @@ export function drawMarks(pen: Pen, marks: readonly TdMark[], grow: number): voi
     pen.strokeStyle = OUTLINE;
     pen.lineWidth = grow;
     pen.beginPath();
-    if (shape === "turret") pen.rect(-size, -size, size * 2, size * 2);
+    if (shape === "turret" || shape === "crate") pen.rect(-size, -size, size * 2, size * 2);
     else if (shape === "crystal") {
       pen.moveTo(0, -size * 1.35);
       pen.lineTo(size * 0.85, 0);
@@ -122,6 +128,8 @@ export function drawMarks(pen: Pen, marks: readonly TdMark[], grow: number): voi
       pen.stroke();
     } else {
       pen.fill();
+      // Ringed in white, so that it isn't taken for a turret.
+      if (shape === "crate") [pen.strokeStyle, pen.lineWidth] = ["#fff", 1.5 * grow];
       pen.stroke();
     }
     pen.restore();
