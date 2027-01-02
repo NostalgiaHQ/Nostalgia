@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { buildSkies, SKIES, skySources } from '../../../packages/content/src/skies.ts'
 import { LIST_PAGE, SERVER_PAGE } from '../src/web/http.ts'
 import { isEntry } from './entry.ts'
+import { copyFileLists } from './file-lists.ts'
 import { installLinks, writeWebApp } from './web-app.ts'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -57,8 +58,7 @@ const node: BuildOptions = {
 async function directHost(out: string) {
   const dir = path.join(out, 'direct')
   fs.mkdirSync(dir, { recursive: true })
-  for (const list of ['base-files.txt', 'base-files-valve.txt'])
-    fs.copyFileSync(from(`../../packages/content/data/${list}`), path.join(dir, list))
+  copyFileLists(dir)
   await buildSkies(skySources(from('../..')), path.join(dir, SKIES), sharp)
   await build({
     ...node,

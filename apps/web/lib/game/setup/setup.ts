@@ -3,7 +3,7 @@
 // (design/picture-settings.html, option A), the FPS counter, the radar's size and shape, its luck roulette and the chat's emoticons. Kept in the browser
 // between visits, read back with Zod, and turned into the console commands a join runs. Pure, so it is unit tested.
 import { checkPlayerName, type WebMod } from "@nostalgia/protocol";
-import { z } from "zod";
+import * as z from "zod";
 import { FlagChoice } from "../country";
 import { GAME_CLIENTS } from "../gameClients";
 import { Crosshair, crosshairCommands, DEFAULT_CROSSHAIR } from "./crosshair";

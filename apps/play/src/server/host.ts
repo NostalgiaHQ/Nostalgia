@@ -8,6 +8,7 @@ import {
   contentReply,
   createContentHost,
   GAME_CONTENT,
+  keepManifests,
   parseFileList,
   pluginPrecache,
   sendContent,
@@ -63,7 +64,7 @@ const json = (res: ServerResponse, status: number, value: unknown) =>
 
 export function createPlayHost(context: PlayContext): PlayHost {
   const { dir, mod } = context;
-  const content = createContentHost({
+  const host = createContentHost({
     mod,
     game: context.game,
     server: context.server,
@@ -81,6 +82,9 @@ export function createPlayHost(context: PlayContext): PlayHost {
     // None of the other games' plugins needs a file the game doesn't already send.
     precache: () => (mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });
+  const manifest = keepManifests(host.manifest);
+  // Only while players can join: a server that is starting still changes its files.
+  const content = { ...host, manifest: (map: string) => manifest(map, context.running() && context.run?.()) };
 
   return {
     request(_req, res, pathname, query) {

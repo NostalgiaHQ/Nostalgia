@@ -35,6 +35,7 @@ function open(place: Place, over: Partial<SessionDeps<OpenArenaSetup>> = {}) {
   const added: string[] = [];
   const session = openSession({
     setup: { ...startSetup(() => 0), name: "Moth", character: "penguin" },
+    adminKey: "k3y",
     box: BOX,
     transport,
     fetchEngine: async () => ({ start: async () => {}, code: {} as WebAssembly.Module }),

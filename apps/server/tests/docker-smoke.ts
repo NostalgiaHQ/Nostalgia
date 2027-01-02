@@ -295,6 +295,19 @@ async function main(): Promise<void> {
   )
   assert.ok('8080/tcp' in exposed, 'the image exposes the page')
 
+  // Each copy into the image is a layer of its own, which brings the folders above it too: none may change whose they are.
+  const owners = ['/opt', '/opt/steamcmd', '/opt/nostalgia-game-server', '/opt/nostalgia-game-server/map-pack', '/data']
+  assert.deepEqual(
+    (await docker('run', '--rm', '--entrypoint', 'stat', image!, '-c', '%n %U', ...owners)).split('\n'),
+    [
+      '/opt root',
+      '/opt/steamcmd node',
+      '/opt/nostalgia-game-server root',
+      '/opt/nostalgia-game-server/map-pack root',
+      '/data node'
+    ]
+  )
+
   // SteamCMD is a 32-bit program: it runs only if the image has its libraries. The image build already updated it, but
   // each run still asks Steam for updates, which sometimes fails on the first try.
   for (let attempt = 1; ; attempt++) {

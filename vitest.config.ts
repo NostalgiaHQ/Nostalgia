@@ -14,6 +14,7 @@ export default defineConfig({
       "apps/web/components/**/*.test.ts",
       "apps/play/scripts/**/*.test.ts",
       "apps/browser-client/scripts/**/*.test.ts",
+      "apps/client/scripts/**/*.test.ts",
       "scripts/**/*.test.ts",
     ],
   },

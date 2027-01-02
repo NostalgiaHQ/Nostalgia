@@ -2,7 +2,7 @@
 // draws, the view, the mouse and the sound, and what they last joined as. Kept in the browser. Pure, so it is unit
 // tested.
 import { guestNick } from "@nostalgia/protocol";
-import { z } from "zod";
+import * as z from "zod";
 import { type Range, snap } from "../game/setup/picture";
 import { nameInGame } from "../shared/gameName";
 import { keep, readKept } from "../shared/keptSetup";

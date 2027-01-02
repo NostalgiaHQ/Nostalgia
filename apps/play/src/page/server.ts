@@ -2,7 +2,7 @@
 // browser support for web play, and what the page kept in the browser before player profiles (profiles.ts makes the
 // first profile from it). Kept free of the DOM so it is unit tested.
 import { guestNick, ReportedMode } from "@nostalgia/protocol";
-import { z } from "zod";
+import * as z from "zod";
 import type { GameServerInfo } from "@/components/game/GameScreen";
 import { usablePicture } from "../../../web/lib/game/setup/profileStore";
 import { type PlaySetup, readSetup } from "../../../web/lib/game/setup/setup";

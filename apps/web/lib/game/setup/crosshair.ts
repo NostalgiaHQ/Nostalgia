@@ -1,5 +1,5 @@
 // The crosshair the game draws, as cs16-client sets it (its ammo HUD's cl_crosshair_* settings). Pure.
-import { z } from "zod";
+import * as z from "zod";
 
 /** Counter-Strike 1.6's crosshair colours, as its options offer them. */
 export const CROSSHAIR_COLOURS = [

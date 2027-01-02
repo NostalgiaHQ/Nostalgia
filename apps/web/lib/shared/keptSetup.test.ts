@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { z } from "zod";
+import * as z from "zod";
 import { keep, readKept } from "./keptSetup";
 
 const SHAPE = { name: z.string().min(1), volume: z.number() };

@@ -2,7 +2,7 @@
 // cleared. The files come with the game's own (the server has them for players of the game itself as well); the page plays
 // them, so it can fade them and keep the player's own volume. What to play is pure and unit tested.
 import { isBossWave, TD_MUSIC, TD_MUSIC_LATE, type TdTrack } from "@nostalgia/protocol/towerDefence";
-import { z } from "zod";
+import * as z from "zod";
 import type { Td } from "./feed";
 
 export const MUSIC_VOLUMES = [

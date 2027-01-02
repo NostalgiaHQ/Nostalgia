@@ -1,6 +1,6 @@
 import { COUNTRY_PATH, CountryReply } from "@nostalgia/protocol";
 import flags from "flag-icons/country.json";
-import { z } from "zod";
+import * as z from "zod";
 import { WEBSITE } from "@nostalgia/protocol/website";
 
 /** Public Xash userinfo, unlike the private _oa and _pw. Only ever a display preference. */

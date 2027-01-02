@@ -1,5 +1,5 @@
 import { type LocalPlay, servicePath } from "@nostalgia/protocol";
-import { z } from "zod";
+import * as z from "zod";
 import type { Transport } from "./types";
 import { connect } from "./webTransport";
 

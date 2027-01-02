@@ -5,17 +5,31 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PlayServer } from "../../../server/src/web/play.ts";
+import { ALL_BUILD_FILES } from "../../../../packages/content/src/client";
+import { bsp } from "../../../../packages/content/src/fixtures";
 import { createPlayHost, LAYOUT, pageFile } from "./host";
 
 let dir: string;
 let running: PlayServer | null;
+let run: object | null;
 let http: Server | undefined;
 
-function put(path: string, data: string): void {
+function put(path: string, data: string | Uint8Array): void {
   const file = join(dir, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, data);
 }
+
+const ONLINE: PlayServer = {
+  mode: "classic",
+  name: "My server",
+  map: "de_dust2",
+  players: 1,
+  slots: 12,
+  amxx: true,
+  port: 27015,
+  locked: false,
+};
 
 /** The play host behind a web server that mounts it as Nostalgia Server's does, at /play/. */
 async function serve(): Promise<string> {
@@ -25,6 +39,7 @@ async function serve(): Promise<string> {
     game: join(dir, "game"),
     server: join(dir, "server"),
     running: () => running,
+    run: () => run,
   });
   http = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://nostalgia");
@@ -37,6 +52,7 @@ async function serve(): Promise<string> {
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "play-host-"));
   running = null;
+  run = null;
   put("play/page/index.html", "<!doctype html><title>Play</title>");
   put("play/page/play.js", "start()");
   put(`play/base-files.txt`, "# base\ncstrike/liblist.gam\n");
@@ -95,16 +111,7 @@ describe("the play page's server side", () => {
   it("says which server to join while it is online, and that it isn't otherwise", async () => {
     const base = await serve();
     expect((await fetch(`http://${base}server.json`)).status).toBe(503);
-    running = {
-      mode: "classic",
-      name: "My server",
-      map: "de_dust2",
-      players: 1,
-      slots: 12,
-      amxx: true,
-      port: 27015,
-      locked: false,
-    };
+    running = ONLINE;
     expect(await (await fetch(`http://${base}server.json`)).json()).toEqual(running);
   });
 
@@ -115,5 +122,27 @@ describe("the play page's server side", () => {
     expect(await engine.text()).toBe("xash.wasm");
     expect(await (await fetch(`http://${base}content/files/cstrike/liblist.gam?h=1`)).text()).toBe("game");
     expect((await fetch(`http://${base}content/manifest.json?map=de_none`)).status).toBe(404);
+  });
+
+  it("lists a map's files once for all its players, and again after the server starts anew", async () => {
+    for (const { from, path } of ALL_BUILD_FILES) put(`play/${from}/${path}`, path);
+    const base = await serve();
+    put("game/cstrike/maps/de_dust2.bsp", bsp("{}", []));
+    const custom = async () => {
+      const list = (await (await fetch(`http://${base}content/manifest.json?map=de_dust2`)).json()) as {
+        custom: { path: string }[];
+      };
+      return list.custom.map(({ path }) => path);
+    };
+    // Still starting: what it sends isn't settled.
+    run = {};
+    expect(await custom()).toEqual([]);
+    put("server/sound/one.wav", "1");
+    running = ONLINE;
+    expect(await custom()).toEqual(["cstrike/sound/one.wav"]);
+    put("server/sound/two.wav", "2");
+    expect(await custom()).toEqual(["cstrike/sound/one.wav"]);
+    run = {};
+    expect(await custom()).toEqual(["cstrike/sound/one.wav", "cstrike/sound/two.wav"]);
   });
 });

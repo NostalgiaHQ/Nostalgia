@@ -2,7 +2,7 @@
 // from this device where it has them, else from the server (packDownload.ts), kept for the next game. Quake III Arena's
 // largest pack is 479 MB, so a pack is held once: it is read into one buffer of its size, which the engine's file system
 // then takes as it is.
-import { z } from "zod";
+import * as z from "zod";
 import { download, type DownloadDeps, type Fetch } from "./packDownload";
 
 const Folder = z.string().regex(/^[a-z0-9_-]{1,32}$/i);

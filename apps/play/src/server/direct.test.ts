@@ -3,7 +3,24 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { bsp } from "../../../../packages/content/src/fixtures";
+import { webMods } from "../../../../packages/protocol/src/gameMods";
+import { copyFileLists } from "../../../server/scripts/file-lists.ts";
 import { createDirectContent } from "./direct";
+
+it("starts for every game on the file lists the server's build puts beside it", () => {
+  const dir = mkdtempSync(join(tmpdir(), "direct-lists-"));
+  try {
+    copyFileLists(dir);
+    for (const mod of webMods)
+      expect(
+        () => createDirectContent({ dir, mod, game: dir, server: join(dir, "server"), running: () => null }),
+        mod,
+      ).not.toThrow();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 it("serves only the running map and public files, without local configs or executable modules", () => {
   const dir = mkdtempSync(join(tmpdir(), "direct-play-"));
   try {

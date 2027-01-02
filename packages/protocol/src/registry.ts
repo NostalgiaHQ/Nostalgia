@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { LISTED_GAMES } from "./listedGames.ts";
 import { DOD_MODES, ET_MODES, GAME_MODES, HLDM_MODES, OPENARENA_MODES, QUAKE3_MODES } from "./modes.ts";
 
