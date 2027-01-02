@@ -33,12 +33,12 @@ them for every release of Nostalgia Server, under the same version (`.github/wor
   chosen in the same way and kept beside the first. Joining its servers needs this set alone (`GameSet`
   in the same file).
 - **Quake III Arena's files.** Nothing to install: the server's host sends the packs its maps need over the connection
-  the game then plays on, and Chromium's Cache Storage keeps them (`src/renderer/quake3/main.tsx`). A host that may not
+  the game then plays on, and Chromium's Cache Storage keeps them (`src/renderer/directPage.tsx`). A host that may not
   send the full game asks for the player's own `pak0.pk3`.
 - **Enemy Territory's files.** Nothing to install either: the server's host sends the whole game, about 247 MB, on the
-  first join, and Cache Storage keeps it (`src/renderer/et/main.tsx`).
+  first join, and Cache Storage keeps it (the same file).
 - **OpenArena's files.** Nothing to install: the host sends the packs every map needs, about 80 MB, and the map's own pack, and
-  Cache Storage keeps them (`src/renderer/openarena/main.tsx`).
+  Cache Storage keeps them (the same file).
 - **Servers.** Nostalgia's server list of every game (`GET /api/servers?games=all`), fetched at most every 30 seconds, with
   each server's ping and players asked over UDP in its game's own words (`src/main/a2s.ts`, `src/main/idtech3.ts`), as a
   game's server browser does.

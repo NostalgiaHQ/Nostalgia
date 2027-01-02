@@ -18,6 +18,7 @@ export const SHIPPED = [
   "apps/client/",
   "apps/browser-client/src/contract.ts",
   "apps/browser-client/src/direct/join.ts",
+  "apps/browser-client/src/direct/page.ts",
   "apps/browser-client/src/place.ts",
   "apps/site/src/lib/games.ts",
   "apps/site/src/lib/servers.ts",
