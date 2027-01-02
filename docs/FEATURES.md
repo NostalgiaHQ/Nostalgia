@@ -154,7 +154,9 @@ Docker and the desktop app run Enemy Territory servers beside the others, on
 [our build](https://github.com/NostalgiaHQ/Nostalgia-etlegacy) of [ET: Legacy](https://github.com/etlegacy/etlegacy).
 
 - **Objective** is the game itself: one team attacks and the other holds, until the map's last objective is done or the time
-  is up, on the six maps the game comes with.
+  is up, on the six maps the game comes with and our own:
+  [Šiauliai](https://github.com/NostalgiaHQ/nostalgia-maps/tree/main/sources/et-siauliai), from Sundial Square past the
+  cathedral to Resurrection Square.
 - **The whole game, free**, with one button: about 276 MB, straight from Splash Damage, once you accept its licence.
 - **Bots that make room**: our own, built into the game library, with five skills. You set how many players the server fills to.
 - **Rules**: the time limit (each map has its own unless you set one), the warm-up, friendly fire, even teams, players'

@@ -13,6 +13,7 @@ import { HOME, installed, MOD, modFolder, serverFile } from './engine.ts'
 import { checkData } from './game-folder.ts'
 import { GAME_TYPES } from './modes.ts'
 import type { Variable } from './options.ts'
+import { checkOwnMap } from './own-maps.ts'
 import { type Secrets, SERVER_FILE, serverConfig } from './server-config.ts'
 import type { EtSettings } from './settings.ts'
 
@@ -74,6 +75,7 @@ export function plan(data: unknown, root: string, desk?: AdminDesk, bundle: stri
   checkData(settings.folder)
   checkFolders([settings.folder, root])
   if (!installed(root)) throw Error('Install the engine first, under Game files.')
+  checkOwnMap(modFolder(root), settings.map)
   const args = [
     ...startVariables(settings, root).flatMap(([name, value]) => ['+set', name, value]),
     '+exec',

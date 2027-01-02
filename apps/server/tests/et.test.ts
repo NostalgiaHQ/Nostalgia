@@ -77,8 +77,8 @@ test('settings an older release saved get what a new server has for what they la
   assert.deepEqual(kept, defaults(), 'nothing unknown is kept')
 })
 
-test('the game has six maps, all in one group, and a rotation has each for as long as its match lasts', () => {
-  assert.deepEqual(ALL_MAPS.toSorted(), ['battery', 'fueldump', 'goldrush', 'oasis', 'radar', 'railgun'])
+test('the game has six maps and ours, all in one group, and a rotation has each for as long as its match lasts', () => {
+  assert.deepEqual(ALL_MAPS.toSorted(), ['battery', 'fueldump', 'goldrush', 'oasis', 'radar', 'railgun', 'siauliai'])
   assert.deepEqual(mapGroups(ALL_MAPS), [{ label: 'Objective', maps: [...ALL_MAPS] }])
   assert.deepEqual(mapGroups(['q3dm17']), [])
   assert.deepEqual(startingMaps(), {

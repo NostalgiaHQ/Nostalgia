@@ -1,11 +1,13 @@
 // Enemy Territory's engine in a server's engine folder: ET: Legacy's dedicated server, the library with its game code, and
-// the pack players' games need to match it. It installs the build engine-pin.ts pins, from a release of our fork of ET:
-// Legacy (pinned-engine.ts). For development, NOSTALGIA_ET_ENGINE names a folder on this computer to install a build
-// from instead.
+// the pack players' games need to match it, with Nostalgia's own maps beside that (own-maps.ts). It installs the build
+// engine-pin.ts pins, from a release of our fork of ET: Legacy (pinned-engine.ts). For development, NOSTALGIA_ET_ENGINE
+// names a folder on this computer to install a build from instead.
 import fs from 'node:fs'
 import path from 'node:path'
+import type { GameEngine, Log } from '../driver.ts'
 import { pinnedEngine } from '../pinned-engine.ts'
 import { ET_ENGINE_PIN, ET_ENGINE_RELEASES, etBackupFolder } from './engine-pin.ts'
+import { installMaps, mapsInstalled, OWN_MAPS } from './own-maps.ts'
 
 /** The release's file for each system. The macOS one runs on both of Apple's processors. */
 export const builds: Readonly<Record<string, string>> = {
@@ -73,13 +75,15 @@ export function copyBuild(from: string, root: string): void {
   fs.mkdirSync(modFolder(root), { recursive: true })
   replace(path.join(built, pack), path.join(modFolder(root), PACK))
   replace(path.join(built, LIBRARY), path.join(modFolder(root), LIBRARY))
+  for (const { file } of OWN_MAPS)
+    if (isFile(path.join(built, file))) replace(path.join(built, file), path.join(modFolder(root), file))
   for (const name of LICENCES) if (isFile(path.join(from, name))) replace(path.join(from, name), path.join(root, name))
   replace(path.join(from, SERVER), serverFile(root))
   fs.chmodSync(serverFile(root), 0o755)
 }
 
 /** The build engine-pin.ts pins, or the one NOSTALGIA_ET_ENGINE names. */
-export const { engine, install, outdated } = pinnedEngine({
+const legacy = pinnedEngine({
   name: 'ET: Legacy',
   game: 'Enemy Territory',
   pin: ET_ENGINE_PIN,
@@ -90,3 +94,26 @@ export const { engine, install, outdated } = pinnedEngine({
   installed,
   copy: copyBuild
 })
+
+/**
+ * Puts Nostalgia's maps and the engine into `root`. The engine goes last: only with it is anything installed, so an
+ * install cut short is offered again. A developer's own build comes as it is, with the maps its folder has.
+ */
+export async function install(
+  root: string,
+  log: Log,
+  signal?: AbortSignal,
+  pin = ET_ENGINE_PIN,
+  maps = OWN_MAPS
+): Promise<void> {
+  if (!process.env[ENGINE_ENV]) await installMaps(root, modFolder(root), log, signal, maps)
+  await legacy.install(root, log, signal, pin)
+}
+
+/** The engine in `root` is another build than the pinned one, or lacks one of Nostalgia's maps. */
+export const outdated = (root: string, pin = ET_ENGINE_PIN, maps = OWN_MAPS): boolean =>
+  legacy.outdated(root, pin) ||
+  (installed(root) && !process.env[ENGINE_ENV] && !mapsInstalled(root, modFolder(root), maps))
+
+const put: GameEngine['install'] = (root, log, signal) => install(root, log, signal)
+export const engine: GameEngine = { installed, outdated: root => outdated(root), install: put, update: put }

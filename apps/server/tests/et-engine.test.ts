@@ -6,7 +6,13 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import test, { type TestContext } from 'node:test'
-import { engineRelease, etEngineRelease, pinnedReleases, quake3EngineRelease } from '../scripts/backup.ts'
+import {
+  engineRelease,
+  etEngineRelease,
+  etMapsRelease,
+  pinnedReleases,
+  quake3EngineRelease
+} from '../scripts/backup.ts'
 import { pinOf, withForkPin } from '../scripts/fork-engine.ts'
 import { engineDigest } from '../scripts/install-engine.ts'
 import { installStamped } from '../scripts/install-et-engine.ts'
@@ -27,6 +33,8 @@ import {
   SERVER,
   serverFile
 } from '../src/games/et/engine.ts'
+import { ALL_MAPS } from '../src/games/et/maps.ts'
+import { OWN_MAPS, type OwnMap } from '../src/games/et/own-maps.ts'
 import type { ForkRelease } from '../src/games/pinned-engine.ts'
 import { builds as cs16Builds, RELEASE_FILE, tar } from '../src/main/runtime.ts'
 import { seedEngine, STAMP } from '../src/web/seed.ts'
@@ -75,15 +83,29 @@ async function developerBuild<T>(folder: string | undefined, run: () => T | Prom
   }
 }
 
-/** Packs `folder` as this system's file of a release and pins it. Downloads answer with it, or with `served`. */
-function release(t: TestContext, folder: string, served?: Buffer): { pin: ForkRelease; asked: string[] } {
+const MAP = 'a map of ours'
+/** A map of Nostalgia's own as a release would have it, whose pack says `text`. */
+const ownMap = (text = MAP): OwnMap => ({
+  map: 'siauliai',
+  file: 'siauliai.pk3',
+  release: 'et-test',
+  size: text.length,
+  sha256: createHash('sha256').update(text).digest('hex')
+})
+const mapFile = (root: string): string => path.join(modFolder(root), 'siauliai.pk3')
+
+/**
+ * Packs `folder` as this system's file of a release and pins it. Downloads answer with it, or with `served`, and those of
+ * a map's pack with `map`.
+ */
+function release(t: TestContext, folder: string, served?: Buffer, map = MAP): { pin: ForkRelease; asked: string[] } {
   const file = path.join(temp('archive'), 'build.tar.gz')
   execFileSync(tar, ['-czf', file, '-C', folder, '.'])
   const data = fs.readFileSync(file)
   const asked: string[] = []
   t.mock.method(globalThis, 'fetch', async (input: string | URL) => {
     asked.push(String(input))
-    return new Response(new Uint8Array(served ?? data))
+    return new Response(String(input).endsWith('.pk3') ? map : new Uint8Array(served ?? data))
   })
   const pinned = { size: data.length, sha256: createHash('sha256').update(data).digest('hex') }
   return { pin: { release: 'engine-test', commit: '', files: { [engineBuild ?? '']: pinned } }, asked }
@@ -143,7 +165,7 @@ test(
     const root = newRoot()
     write(path.join(modFolder(root), 'etconfig_server.cfg'), 'kept')
     const lines: string[] = []
-    await developerBuild(undefined, () => install(root, line => lines.push(line), undefined, pin))
+    await developerBuild(undefined, () => install(root, line => lines.push(line), undefined, pin, []))
     assert.equal(installed(root), true)
     assert.deepEqual(contents(root), all('one'))
     assert.equal(fs.readFileSync(path.join(modFolder(root), 'etconfig_server.cfg'), 'utf8'), 'kept')
@@ -154,8 +176,8 @@ test(
     assert.deepEqual(lines, ['Downloading and verifying ET: Legacy…', 'ET: Legacy and its game code installed.'])
     assert.deepEqual(fs.readdirSync(path.dirname(root)), ['engine-v1'], 'the download is cleared away')
     await developerBuild(undefined, () => {
-      assert.equal(outdated(root, pin), false)
-      assert.equal(outdated(root, { ...pin, release: 'engine-next' }), true)
+      assert.equal(outdated(root, pin, []), false)
+      assert.equal(outdated(root, { ...pin, release: 'engine-next' }, []), true)
     })
   }
 )
@@ -168,7 +190,7 @@ test(
     const root = newRoot()
     copyBuild(buildFolder('one'), root)
     await developerBuild(undefined, () =>
-      assert.rejects(install(root, noLog, undefined, pin), /download verification failed/)
+      assert.rejects(install(root, noLog, undefined, pin, []), /download verification failed/)
     )
     assert.deepEqual(asked, [
       `https://github.com/NostalgiaHQ/Nostalgia-etlegacy/releases/download/engine-test/${engineBuild}`,
@@ -178,14 +200,67 @@ test(
   }
 )
 
-test("a developer's own build is installed from its folder, and is never outdated", async () => {
+test(
+  "Nostalgia's own map comes with the engine, and a server from before it is offered an update that brings it",
+  { skip: !engineBuild },
+  async t => {
+    const { pin, asked } = release(t, buildFolder())
+    const root = newRoot()
+    await developerBuild(undefined, async () => {
+      await install(root, noLog, undefined, pin, [])
+      assert.equal(outdated(root, pin, [ownMap()]), true)
+      asked.length = 0
+      await install(root, noLog, undefined, pin, [ownMap()])
+      assert.equal(asked[0], 'https://github.com/NostalgiaHQ/nostalgia-maps/releases/download/et-test/siauliai.pk3')
+      assert.equal(fs.readFileSync(mapFile(root), 'utf8'), MAP)
+      assert.equal(outdated(root, pin, [ownMap()]), false)
+
+      asked.length = 0
+      await install(root, noLog, undefined, pin, [ownMap()])
+      assert.ok(!asked.some(url => url.endsWith('.pk3')), 'the same map is not downloaded again')
+      assert.equal(outdated(root, pin, [ownMap('the next version')]), true)
+      fs.rmSync(mapFile(root))
+      assert.equal(outdated(root, pin, [ownMap()]), true, 'a map that is gone comes back')
+    })
+  }
+)
+
+test(
+  'a map other than the pinned one is refused, from the backup too, and nothing of it stays',
+  { skip: !engineBuild },
+  async t => {
+    const { pin, asked } = release(t, buildFolder(), undefined, 'another file')
+    const root = newRoot()
+    await developerBuild(undefined, () =>
+      assert.rejects(install(root, noLog, undefined, pin, [ownMap()]), /Cannot download siauliai\.pk3/)
+    )
+    assert.deepEqual(asked, [
+      'https://github.com/NostalgiaHQ/nostalgia-maps/releases/download/et-test/siauliai.pk3',
+      'https://downloads.nostalgia-games-server.download/maps-et-test/siauliai.pk3'
+    ])
+    assert.equal(installed(root), false, 'so the install is offered again')
+    assert.deepEqual(fs.readdirSync(modFolder(root)), [])
+  }
+)
+
+test("every map of Nostalgia's own is one a server offers, and the backup holds its release", () => {
+  for (const { map, file, release: tag } of OWN_MAPS) {
+    assert.ok(ALL_MAPS.includes(map), map)
+    assert.equal(file, `${map}.pk3`, 'the game finds a map by the name of its file')
+    assert.ok(pinnedReleases().some(({ folder }) => folder === etMapsRelease(tag).folder))
+  }
+})
+
+test("a developer's own build is installed from its folder, with the maps it has, and is never outdated", async () => {
   const folder = buildFolder()
+  write(path.join(folder, 'legacy', 'siauliai.pk3'), MAP)
   const root = newRoot()
   await developerBuild(folder, async () => {
     await engine.install(root, noLog)
     assert.equal(engine.outdated(root), false)
   })
   assert.deepEqual(contents(root), all('one'))
+  assert.equal(fs.readFileSync(mapFile(root), 'utf8'), MAP)
   assert.equal(fs.existsSync(path.join(root, RELEASE_FILE)), false, 'it is no release')
   await developerBuild(undefined, () => assert.equal(engine.outdated(root), true))
 })
@@ -200,15 +275,15 @@ test(
     for (const version of ['one', 'two']) {
       const { pin } = release(t, buildFolder(version))
       const seed = path.join(temp('image'), 'et-engine-v1')
-      await developerBuild(undefined, () => installStamped(seed, pin))
+      await developerBuild(undefined, () => installStamped(seed, pin, [ownMap()]))
       assert.equal(fs.readFileSync(path.join(seed, STAMP), 'utf8'), engineDigest(seed) + '\n')
       assert.equal(seedEngine(seed, root), true)
       assert.equal(installed(root), true)
       assert.deepEqual(contents(root), all(version))
       assert.deepEqual(
         fs.readdirSync(modFolder(root)).toSorted(),
-        ['etconfig_server.cfg', PACK, LIBRARY].toSorted(),
-        'one pack of the engine, whichever image came before'
+        ['etconfig_server.cfg', PACK, LIBRARY, 'siauliai.pk3'].toSorted(),
+        'one pack of the engine, whichever image came before, and the map'
       )
       assert.equal(seedEngine(seed, root), false, 'the same engine is not copied again')
     }
