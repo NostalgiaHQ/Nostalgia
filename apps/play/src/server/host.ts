@@ -5,6 +5,7 @@ import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
 import { join, resolve, sep } from "node:path";
 import {
   buildFiles,
+  bundleIn,
   contentReply,
   createContentHost,
   GAME_CONTENT,
@@ -12,6 +13,7 @@ import {
   parseFileList,
   pluginPrecache,
   sendContent,
+  withBundles,
 } from "@nostalgia/content/node";
 import { catalog } from "../../../server/src/games/cs16/amxx.ts";
 import type { PlayContext, PlayHost } from "../../../server/src/web/play.ts";
@@ -65,7 +67,8 @@ const json = (res: ServerResponse, status: number, value: unknown) =>
 
 export function createPlayHost(context: PlayContext): PlayHost {
   const { dir, mod } = context;
-  const host = createContentHost({
+  const base = parseFileList(readFileSync(join(dir, GAME_CONTENT[mod].baseList), "utf8"));
+  const files = createContentHost({
     mod,
     game: context.game,
     server: context.server,
@@ -79,10 +82,11 @@ export function createPlayHost(context: PlayContext): PlayHost {
       },
       mod,
     ),
-    base: parseFileList(readFileSync(join(dir, GAME_CONTENT[mod].baseList), "utf8")),
+    base,
     // None of the other games' plugins needs a file the game doesn't already send.
     precache: () => (mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });
+  const host = withBundles(files, context.bundles, [...base, ...GAME_CONTENT[mod].screens]);
   const manifest = keepManifests(host.manifest);
   // Only while players can join: a server that is starting still changes its files.
   const content = { ...host, manifest: (map: string) => manifest(map, context.running() && context.run?.()) };
@@ -100,10 +104,19 @@ export function createPlayHost(context: PlayContext): PlayHost {
         return server ? json(res, 200, server) : json(res, 503, { error: "The server isn't running." });
       }
       if (path.startsWith("content/")) {
+        const failed = (error: unknown) =>
+          send(res, 500, "text/plain; charset=utf-8", error instanceof Error ? error.message : String(error));
         try {
-          return sendContent(res, contentReply(content, path.slice("content/".length), query), HEADERS);
+          const asked = path.slice("content/".length);
+          const bundle = bundleIn(asked);
+          if (!bundle) return sendContent(res, contentReply(content, asked, query), HEADERS);
+          void host
+            .bundle(bundle)
+            .then((reply) => sendContent(res, reply, HEADERS))
+            .catch(failed);
+          return;
         } catch (error) {
-          return send(res, 500, "text/plain; charset=utf-8", error instanceof Error ? error.message : String(error));
+          return failed(error);
         }
       }
       const file = pageFile(join(dir, LAYOUT.page), path);

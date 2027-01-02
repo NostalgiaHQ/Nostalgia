@@ -34,6 +34,17 @@ export const engineModules = ["xash", "filesystem", "render", "menu", "client", 
 export type EngineModuleName = (typeof engineModules)[number];
 
 /**
+ * Some of a manifest's files as one download: their bytes one after another, in the order of `files`, as a gzip stream.
+ * A browser that misses most of them takes the bundle, and checks each file's size and hash as if it came alone.
+ */
+export const ContentBundle = z.object({
+  id: Sha256,
+  /** The files' SHA-256, as the manifest lists them, or its engine modules'. */
+  files: z.array(Sha256).min(1).max(8000),
+});
+export type ContentBundle = z.infer<typeof ContentBundle>;
+
+/**
  * GET {content}/manifest.json?map=<map>: everything a browser needs to join a server on `map`.
  * Every entry names its content hash, so the browser keeps one copy per hash across servers and visits
  * and fetches a file only when its hash is new. Hosts serve it over the bridge; the dev content server
@@ -57,6 +68,8 @@ export const ContentManifest = z.object({
    * so it only fills gaps, such as stock files a plugin precaches that the manifest didn't list.
    */
   custom: z.array(ContentFile).max(4000).default([]),
+  /** Hosts before 2027 have none, and any bundle may be missing: every file can also be fetched by itself. */
+  bundles: z.array(ContentBundle).max(4000).optional(),
 });
 export type ContentManifest = z.infer<typeof ContentManifest>;
 /** A direct game host supplies only game data. The site supplies its own engine. */
@@ -67,6 +80,7 @@ export type GameManifest = z.infer<typeof GameManifest>;
 export const contentUrl = {
   engine: (name: EngineModuleName, sha256: string) => `engine/${name}.wasm?h=${sha256}`,
   file: (f: ContentFile) => `files/${f.path.split("/").map(encodeURIComponent).join("/")}?h=${f.sha256}`,
+  bundle: (id: string) => `bundles/${id}.bin`,
   custom: (f: ContentFile) => `custom/${f.path.split("/").map(encodeURIComponent).join("/")}?h=${f.sha256}`,
 } as const;
 

@@ -3,9 +3,11 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PlayServer } from "../../../server/src/web/play.ts";
 import { ALL_BUILD_FILES } from "../../../../packages/content/src/client";
+import { ContentManifest } from "../../../../packages/protocol/src/content";
 import { bsp } from "../../../../packages/content/src/fixtures";
 import { createPlayHost, LAYOUT, pageFile } from "./host";
 
@@ -38,6 +40,7 @@ async function serve(): Promise<string> {
     mod: "cstrike",
     game: join(dir, "game"),
     server: join(dir, "server"),
+    bundles: join(dir, "bundles"),
     running: () => running,
     run: () => run,
   });
@@ -71,6 +74,24 @@ afterEach(async () => {
 });
 
 describe("the play page's server side", () => {
+  it("sends the game's and the engine's files in compressed bundles", async () => {
+    for (const { from, path } of ALL_BUILD_FILES) put(`play/${LAYOUT[from]}/${path}`, `${from} ${path}`);
+    put("game/cstrike/maps/de_dust2.bsp", bsp("{}", []));
+    running = ONLINE;
+    run = {};
+    const base = `http://${await serve()}content/`;
+    const manifest = ContentManifest.parse(await (await fetch(`${base}manifest.json?map=de_dust2`)).json());
+    const parts = await Promise.all(
+      manifest.bundles!.map(async ({ id }) => {
+        const res = await fetch(`${base}bundles/${id}.bin`);
+        expect(res.status).toBe(200);
+        return gunzipSync(await res.arrayBuffer()).toString("latin1");
+      }),
+    );
+    for (const part of ["engine xash.wasm", "game"]) expect(parts).toContain(part);
+    expect((await fetch(`${base}bundles/${"0".repeat(64)}.bin`)).status).toBe(404);
+  });
+
   it("serves the page from its folder, and nothing outside it", async () => {
     const base = await serve();
     const page = await fetch(`http://${base}`);

@@ -10,6 +10,6 @@ declare module "*.scss";
 declare const NOSTALGIA_BUILDS: Readonly<
   Record<
     import("@nostalgia/protocol").WebMod,
-    Pick<import("../../../web/lib/game/content/plan").Builds, "engine" | "files">
+    Pick<import("../../../web/lib/game/content/plan").Builds, "engine" | "files" | "bundles">
   >
 >;

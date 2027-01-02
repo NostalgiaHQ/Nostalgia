@@ -373,6 +373,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
   await Promise.race([
     download(plan.items, {
       base,
+      bundles: plan.bundles,
       fetchContent: opts.transport.fetchContent,
       store,
       signal,
@@ -435,6 +436,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
     const fs = engine.em!.FS;
     await download(missingFiles(next.items, written), {
       base,
+      bundles: next.bundles,
       fetchContent: opts.transport.fetchContent,
       store,
       signal: abort,

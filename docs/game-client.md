@@ -301,6 +301,14 @@ server. Nostalgia Server serves the same manifest for both browser clients.
 2. `content/plan.ts` orders the work: engine modules first, then shared files, then the map and custom files,
    biggest first, skipping hashes already in Cache Storage (`content/store.ts`, `nostalgia-content-v1`).
 3. `content/download.ts` streams each file and checks size and SHA-256 before storing and using it.
+   **Bundles** (`packages/content` `bundles.ts`, `content/bundles.ts` in the page): the manifest also lists its files
+   as gzip downloads of about 4 MB, small files together and large ones alone. The page takes a bundle when at least
+   half of its bytes are missing on the device, unpacks it as it arrives, never past the sizes the manifest gave, and
+   checks every file as before. Whatever a bundle doesn't bring is fetched file by file, so pages and hosts of before
+   2027 work with newer ones. A first join on de_dust2: 76.9 → 41.1 MB of game files, 789 → 26 requests (2 January
+   2027). A host makes each bundle when it is first asked for (3 s for all of de_dust2's on an M1) and keeps up to
+   256 MB of them in `web-bundles` in its data folder, for all its servers; deleting that folder is harmless. The
+   game client reads its files from the same computer and has none.
 4. The engine boots from the module bytes once they are in and the join's `setup` promise has resolved
    (`engine/boot.ts`), while game files keep downloading; each file is written into the engine's file system as it
    arrives, or as soon as the engine is up for those that came first. The boot waits for Emscripten's run
