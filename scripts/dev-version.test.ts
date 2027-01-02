@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { releaseVersion } from "../packages/protocol/src/releases.ts";
-import { devVersion, newestRelease } from "./dev-version.ts";
+import { devVersion, isNewest, newestRelease } from "./dev-version.ts";
+
+it("knows an old release that is published after a newer one", () => {
+  expect(isNewest("v2.22.0", ["v2.22.1", "v2.21.0", "engine-2026-12-31"])).toBe(false);
+  expect(isNewest("v2.22.10", ["v2.22.9", "v2.3.0"])).toBe(true);
+  expect(isNewest("v2.22.0", ["v2.22.0"])).toBe(true);
+  expect(isNewest("v0.0.1", [])).toBe(true);
+});
 
 describe("a develop build's version", () => {
   it("follows the newest release, by number, whatever else is tagged", () => {

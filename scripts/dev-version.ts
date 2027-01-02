@@ -1,6 +1,7 @@
 // The version of a build from develop, printed for CI: the newest release's next patch, as a pre-release numbered by the
 // commits since that release, such as 2.30.1-dev.4. It sorts after that release and before whatever comes next, and
-// the apps' version checks don't take it for a release. Only Node's standard library, so CI needs no npm install.
+// the apps' version checks don't take it for a release. With `--newest <tag> <published tags>` it prints whether that
+// release is the newest. Only Node's standard library, so CI needs no npm install.
 import { execFileSync } from "node:child_process";
 
 const RELEASE = /^v(\d+)\.(\d+)\.(\d+)$/;
@@ -17,13 +18,19 @@ export function newestRelease(tags: readonly string[]): string | null {
   return newest ?? null;
 }
 
+/** Whether no published release is newer than `tag`, the one being published. */
+export const isNewest = (tag: string, published: readonly string[]): boolean =>
+  newestRelease([...published, tag]) === tag;
+
 /** The version of a build `commits` commits after `release`. */
 export function devVersion(release: string | null, commits: number): string {
   const [, major, minor, patch] = RELEASE.exec(release ?? "v0.0.0")!;
   return `${major}.${minor}.${Number(patch) + 1}-dev.${commits}`;
 }
 
-if (import.meta.main) {
+const [asked, tag, ...published] = process.argv.slice(2);
+if (import.meta.main && asked === "--newest") console.log(isNewest(tag!, published));
+else if (import.meta.main) {
   const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
   // Every tag, not only those develop holds: a release's tag is on main's merge commit.
   const release = newestRelease(git("tag", "--list").split("\n"));
