@@ -60,6 +60,7 @@ export const STOCK_MAPS = [
  */
 export const PACK_MAPS = [
   "aim_map",
+  "aim_siauliai",
   "awp_india",
   "cs_mansion",
   "cs_rio",
@@ -73,6 +74,8 @@ export const PACK_MAPS = [
   "de_dust2_extra",
   "de_dust2_xmas",
   "de_mirage",
+  "de_nostalgia",
+  "de_siauliai",
   "de_westwood",
   "ffa_mongs",
   "fy_iceworld",

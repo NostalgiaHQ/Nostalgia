@@ -3,6 +3,7 @@ import type { RadarManifest } from "./radar";
 
 export const RADAR_PLACEMENTS: RadarManifest = {
   aim_map: { left: -913, top: -184, unitsPerPixel: 3, width: 539, height: 776 },
+  aim_siauliai: { left: -1824, top: 1600, unitsPerPixel: 3, width: 1696, height: 896 },
   as_oilrig: { left: -768, top: 464, unitsPerPixel: 3, width: 955, height: 800 },
   awp_india: { left: -1088, top: 1472, unitsPerPixel: 3, width: 726, height: 1067 },
   cs_747: { left: -1856, top: 1984, unitsPerPixel: 3, width: 1259, height: 1707 },
@@ -35,11 +36,13 @@ export const RADAR_PLACEMENTS: RadarManifest = {
   de_dust2_xmas: { left: -3456, top: 3520, unitsPerPixel: 3, width: 1579, height: 1728 },
   de_inferno: { left: -2176, top: 3584, unitsPerPixel: 3, width: 1728, height: 1515 },
   de_mirage: { left: -2992, top: 1984, unitsPerPixel: 3, width: 1448, height: 1184 },
+  de_nostalgia: { left: -2176, top: 2032, unitsPerPixel: 3, width: 1435, height: 1456 },
   de_nuke: { left: -3416, top: 1056, unitsPerPixel: 3, width: 2419, height: 1328 },
   de_overpass: { left: -3016, top: 2112, unitsPerPixel: 3, width: 1912, height: 1867 },
   de_piranesi: { left: -2976, top: 2784, unitsPerPixel: 3, width: 2016, height: 1270 },
   de_pripyat: { left: -3872, top: 3994, unitsPerPixel: 3, width: 2571, height: 2558 },
   de_prodigy: { left: -696, top: 1152, unitsPerPixel: 3, width: 1448, height: 950 },
+  de_siauliai: { left: -3136, top: 3521, unitsPerPixel: 3, width: 1926, height: 1419 },
   de_storm: { left: -2042, top: 2626, unitsPerPixel: 3, width: 1480, height: 1815 },
   de_survivor: { left: -2048, top: 3168, unitsPerPixel: 3, width: 1920, height: 1526 },
   de_torn: { left: -2368, top: 3288, unitsPerPixel: 3, width: 1638, height: 1774 },

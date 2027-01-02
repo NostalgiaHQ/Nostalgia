@@ -373,7 +373,7 @@ npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps --map d
 
 `--pack` is the folder holding the pack's `cstrike/`. The look is `RADAR_LOOK` in
 `tools/map-pictures/src/radar.ts`; `RADAR_TWEAKS` there leaves out what would hide a map's play area from above
-(a roof, a sheet over it, a texture on tops no player sees). The 56 maps come to about 15 MB. Look at every picture
+(a roof, a sheet over it, a texture on tops no player sees). The 65 maps come to about 17 MB. Look at every picture
 before committing it, and commit them on their own, apart from code.
 
 ### Day of Defeat's field maps
