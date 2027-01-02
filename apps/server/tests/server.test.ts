@@ -10,12 +10,6 @@ import {
   available,
   bloodPlugin,
   botsPlugin,
-  catalog,
-  gamedata,
-  gamedataMismatch,
-  gameLibrary,
-  gameRevision,
-  gunLevels,
   mapChangePlugin,
   prepare,
   rulesPlugin,
@@ -23,9 +17,11 @@ import {
   smokeSprite,
   sounds,
   validateAmxx,
-  warmupPlugin,
-  war3Config
+  warmupPlugin
 } from '../src/games/cs16/amxx.ts'
+import { catalog, gunLevels } from '../src/games/cs16/catalog.ts'
+import { gamedata, gamedataMismatch, gameLibrary, gameRevision } from '../src/games/cs16/gamedata.ts'
+import { war3Config } from '../src/games/cs16/war3-config.ts'
 import { bundleName, supported, mapList } from '../src/games/goldsrc/amxx.ts'
 import { advertConfig, advertSpots, advertSprite, spriteName } from '../src/main/advert.ts'
 import { defaults, saveAndRefresh, saveSettings } from '../src/main/config.ts'

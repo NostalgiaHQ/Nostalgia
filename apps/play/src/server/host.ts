@@ -15,7 +15,7 @@ import {
   sendContent,
   withBundles,
 } from "@nostalgia/content/node";
-import { catalog } from "../../../server/src/games/cs16/amxx.ts";
+import { catalog } from "../../../server/src/games/cs16/catalog.ts";
 import type { PlayContext, PlayHost } from "../../../server/src/web/play.ts";
 import { sendStatic } from "../../../server/src/web/static-files.ts";
 import { addOns } from "./addOns";
