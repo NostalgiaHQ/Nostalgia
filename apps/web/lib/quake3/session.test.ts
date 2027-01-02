@@ -26,6 +26,7 @@ function open(over: Partial<SessionDeps> = {}) {
   const setup = { ...startSetup(), name: "BunnyHop" };
   const session = openSession({
     setup,
+    adminKey: "k3y",
     box: BOX,
     transport,
     fetchEngine: async () => ({ start: async () => {}, code: {} as WebAssembly.Module }),

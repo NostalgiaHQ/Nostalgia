@@ -65,7 +65,7 @@ export type SessionDeps<Hud> = {
   setup: EtSetup;
   box: Box;
   /** This browser's secret for the server, by which it knows the player again. */
-  adminKey?: string;
+  adminKey: string;
   /** The password of a server that has one. */
   serverPassword?: string;
   transport: Transport;
