@@ -154,8 +154,9 @@ the entry. The HUD and TAB both exclude spectators and break ties by who reached
 
 `plugins/nostalgia_td.sma` runs the mode on maps made for it (`tools/td-maps`), which carry their own plan. Its numbers are in
 `plugins/td_rules.inc`, written by `npm run td-rules` from `packages/protocol/src/towerDefence`. The server app makes the
-builder's tablet from the host's own copy of the game (`tablet/`) and adds the songs in `td/`, which have a licence of their
-own. `td_next <map> <time>` from the host is the rotation: the map changes once a match has ended.
+builder's tablet from the host's own copy of the game (`tablet/`) and adds what is in `td/`: the songs, which have a licence of
+their own, and our models of the turrets and the supply crate, written by `npm run build:td-models` from `turrets/`. For
+tests, `td_crate [column row]` from the host brings a crate down at once. `td_next <map> <time>` from the host is the rotation: the map changes once a match has ended.
 
 ## Zombie Plague 5.0.8
 
