@@ -121,6 +121,13 @@ describe("the maps each game mode offers", () => {
     }
   });
 
+  it("offers Nostalgia's own classic maps on every server but a Tower Defence one", () => {
+    for (const map of ["aim_siauliai", "de_nostalgia", "de_siauliai"]) {
+      for (const mode of ["classic", "csdm", "war3", "zombie", "gungame"]) expect(mapsForMode(mode)).toContain(map);
+      expect(mapsForMode("td")).not.toContain(map);
+    }
+  });
+
   it("lists a mode's own maps first, then the rest once each, and never only another mode's", () => {
     const rest = (own: readonly string[]) => [...STOCK_MAPS, ...PACK_MAPS].filter((map) => !own.includes(map));
     expect(mapsForMode("zombie")).toEqual([...zombie, ...rest(zombie)]);
