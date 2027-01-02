@@ -4,28 +4,16 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { prepare, required } from '../src/games/hldm/amxx.ts'
 import { botCommands, botConfig, botsAvailable } from '../src/games/hldm/bots.ts'
 import { defaults, validate } from '../src/games/hldm/config.ts'
 import { checkData, hasGameData, mapsIn } from '../src/games/hldm/game-folder.ts'
 import { hldm } from '../src/games/hldm/game.ts'
-import { plan, refreshConfig } from '../src/games/hldm/launch.ts'
 import { cycleFile } from '../src/games/goldsrc/map-cycle.ts'
 import { BUNDLE_FOLDER, hasLibrary, installLibrary, libraryName } from '../src/games/hldm/library.ts'
 import { ALL_MAPS, CLASSIC_MAPS, FLAG_MAPS } from '../src/games/hldm/maps.ts'
 import { formatLimit, limitLabel, pluginCvars, ruleCvars, ruleUnused, stepLimit } from '../src/games/hldm/options.ts'
 import { catalog } from '../src/games/hldm/plugins.ts'
-import {
-  begin,
-  changeMap,
-  commands,
-  configure,
-  heard,
-  type HldmRun,
-  mapChanged,
-  online,
-  rotate
-} from '../src/games/hldm/run.ts'
+import { type HldmRun, hldmServer } from '../src/games/hldm/driver.ts'
 import type { HldmSettings } from '../src/games/hldm/settings.ts'
 import { supported } from '../src/games/goldsrc/amxx.ts'
 import { defaultBots, names } from '../src/games/bots.ts'
@@ -40,6 +28,21 @@ import { advertSprite, halfLifeSpots, spriteName } from '../src/main/advert.ts'
 import { build } from '../src/main/runtime.ts'
 import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
 import { writeSprite } from '../src/shared/sprite.ts'
+
+const {
+  begin,
+  changeMap,
+  commands,
+  configure,
+  heard,
+  mapChanged,
+  online,
+  plan,
+  prepare,
+  refresh: refreshConfig,
+  required,
+  rotate
+} = hldmServer
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-hldm-${name}-`))
 

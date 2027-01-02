@@ -29,18 +29,21 @@ import { names } from '../src/games/bots.ts'
 import { query, queryPlayers } from '../src/games/goldsrc/query.ts'
 import * as dod from '../src/games/dod/config.ts'
 import { hasGameData as hasDod } from '../src/games/dod/game-folder.ts'
-import { plan as planDod } from '../src/games/dod/launch.ts'
+import { dodServer } from '../src/games/dod/driver.ts'
 import { library as dodLibrary } from '../src/games/dod/library.ts'
 import * as et from '../src/games/et/config.ts'
 import { install as installEt, installed as etInstalled } from '../src/games/et/engine.ts'
 import { hasGameData as hasEt } from '../src/games/et/game-folder.ts'
 import { plan as planEt } from '../src/games/et/launch.ts'
 import * as hldm from '../src/games/hldm/config.ts'
-import { plan as planHldm } from '../src/games/hldm/launch.ts'
+import { hldmServer } from '../src/games/hldm/driver.ts'
 import { BUNDLE_FOLDER, libraryName } from '../src/games/hldm/library.ts'
 import { query as queryStatus } from '../src/games/idtech3/query.ts'
 import { botsInstalled, install, installBots, installed } from '../src/main/runtime.ts'
 import { Server } from '../src/main/server.ts'
+
+const { plan: planDod } = dodServer
+const { plan: planHldm } = hldmServer
 
 const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const GAME = path.resolve(process.env.GAME_DATA_DIR ?? path.join(SERVER_APP, 'server-data'))

@@ -1,5 +1,5 @@
 // How a GoldSrc game's server starts on Xash3D: the engine's program, its command line and the console variables every
-// such server has. What a game adds is in its own folder (cs16/launch.ts, hldm/launch.ts).
+// such server has. What a game adds is in cs16/launch.ts, and in built-launch.ts for the games whose library we build.
 import path from 'node:path'
 import { type ConsoleKind, consoleKind } from '../../main/console.ts'
 import { build } from '../../main/runtime.ts'

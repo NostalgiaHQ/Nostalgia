@@ -5,14 +5,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { required as dodFiles } from '../src/games/dod/amxx.ts'
-import { dodDriver } from '../src/games/dod/driver.ts'
+import { dodServer } from '../src/games/dod/driver.ts'
 import { dod } from '../src/games/dod/game.ts'
 import type { GameDriver } from '../src/games/driver.ts'
 import { supported } from '../src/games/goldsrc/amxx.ts'
 import { library } from '../src/games/goldsrc/libraries.ts'
-import { required as hldmFiles } from '../src/games/hldm/amxx.ts'
-import { hldmDriver } from '../src/games/hldm/driver.ts'
+import { hldmServer } from '../src/games/hldm/driver.ts'
 import { hldm } from '../src/games/hldm/game.ts'
 import { advertSprite, dodSpots, halfLifeSpots } from '../src/main/advert.ts'
 import { build } from '../src/main/runtime.ts'
@@ -22,8 +20,8 @@ import { writeSprite } from '../src/shared/sprite.ts'
 const GAMES = [
   {
     game: hldm,
-    driver: hldmDriver as GameDriver<Settings>,
-    required: hldmFiles,
+    driver: hldmServer.driver as GameDriver<Settings>,
+    required: hldmServer.required,
     spots: halfLifeSpots,
     own: ['valve/gfx.wad', 'valve/liblist.gam'],
     bots: [`halflife/${library('jk_botti_mm')}`, 'halflife/jk_botti/waypoints/crossfire.wpt'],
@@ -31,8 +29,8 @@ const GAMES = [
   },
   {
     game: dod,
-    driver: dodDriver as GameDriver<Settings>,
-    required: dodFiles,
+    driver: dodServer.driver as GameDriver<Settings>,
+    required: dodServer.required,
     spots: dodSpots,
     own: ['valve/gfx.wad', 'dod/gfx.wad', 'dod/liblist.gam'],
     bots: [
