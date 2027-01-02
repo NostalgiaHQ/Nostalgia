@@ -13,24 +13,24 @@ export const ET_ENGINE_RELEASES = `https://github.com/${ET_ENGINE_REPOSITORY}/re
 export const etBackupFolder = (release: string): string => `etlegacy-${release}`
 
 export const ET_ENGINE_PIN: ForkRelease = {
-  release: 'engine-2026-12-31.2',
-  commit: 'd385aab994314cf97e8ae89d5756a2a0220c363d',
+  release: 'engine-2027-01-02',
+  commit: '025a354e778a8395bb0ea5ff3af55025e76a79c9',
   files: {
     'etlded-linux-x64.tar.gz': {
-      size: 17768655,
-      sha256: '2c1dfebd26dd28a71f0d12f516313c60d247796c24478bca14c17a069851f5bc'
+      size: 17826773,
+      sha256: 'c31950f36924ad11f4f2a5a89ebb1e89b0de366dec40f619d7725cab1da929df'
     },
     'etlded-macos.tar.gz': {
-      size: 18495173,
-      sha256: 'd974c159d0d24f8a39f3f5a1c952e2f89d785f6a3d26a7e2c8ff41577191d93f'
+      size: 18593155,
+      sha256: '99f3150d65fbff05e46553b1e461314bfc2a6c223ebff435ad565de4e415af01'
     },
     'etlded-windows-x64.tar.gz': {
-      size: 17713489,
-      sha256: '9125cc6e95a6675cfb3c20d04128f499c3512916f4b16ca656752ad079ac6d1c'
+      size: 17765415,
+      sha256: 'e1491732934ef9a924b1beabb73f76d69a3f249297c308491a31fbc09bbfdeb5'
     },
     'etlegacy-web.tar.gz': {
-      size: 1184172,
-      sha256: 'b5b0c8dd815846b38df40e7a76e7cc3e983d4b2eb24a34ff4dfd5e52c309a5c6'
+      size: 1183750,
+      sha256: 'c66d303bed154b706df6f897fea8a690db9fe4ec64887e962e10cbd678e9946a'
     }
   }
 }
