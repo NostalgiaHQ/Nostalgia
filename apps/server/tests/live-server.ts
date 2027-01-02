@@ -278,6 +278,9 @@ async function checkEnemyTerritory(root: string, log: (message: string, level?: 
     server.changeMap('goldrush')
     await on('goldrush')
     await until("Enemy Territory's bots on the next map", 60, async () => (await bots()) === 2)
+    server.changeMap('siauliai')
+    await on('siauliai')
+    await until("Enemy Territory's bots on Nostalgia's own map", 60, async () => (await bots()) === 2)
     await stop(server, () => queryStatus(PORT))
     console.log('Live Enemy Territory checks passed.')
   } finally {

@@ -155,7 +155,8 @@ const FILES = [
     three: ['q3dm1', 'q3dm7', 'q3tourney2']
   },
   { file: 'dod.ini', maps: DOD_MAPS, without: [], unlit: [], three: [] },
-  { file: 'et.ini', maps: ET_MAPS, without: [], unlit: [], three: ET_MAPS }
+  // Nostalgia's own map has none yet: the owner chooses each from its picture.
+  { file: 'et.ini', maps: ET_MAPS, without: ['siauliai'], unlit: [], three: ET_MAPS }
 ] as const satisfies {
   file: string
   maps: readonly string[]

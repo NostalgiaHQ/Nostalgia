@@ -12,5 +12,11 @@ export const ET_MAPS = {
 export type EtMap = keyof typeof ET_MAPS;
 export const ET_MAP_IDS = Object.keys(ET_MAPS) as EtMap[];
 
+/** Nostalgia's own maps, which its servers have besides. */
+const OWN_MAPS: Readonly<Record<string, string>> = { siauliai: "Šiauliai" };
+
 /** A map as people know it: "Gold Rush". One the site doesn't know keeps the name its server gives. */
-export const mapName = (map: string): string => (Object.hasOwn(ET_MAPS, map) ? ET_MAPS[map as EtMap].name : map);
+export function mapName(map: string): string {
+  if (Object.hasOwn(ET_MAPS, map)) return ET_MAPS[map as EtMap].name;
+  return Object.hasOwn(OWN_MAPS, map) ? (OWN_MAPS[map] ?? map) : map;
+}

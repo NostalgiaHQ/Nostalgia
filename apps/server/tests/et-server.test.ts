@@ -12,6 +12,7 @@ import { etDriver } from '../src/games/et/driver.ts'
 import { HOME, modFolder, serverFile } from '../src/games/et/engine.ts'
 import { plan } from '../src/games/et/launch.ts'
 import { ALL_MAPS, matchMinutes } from '../src/games/et/maps.ts'
+import { OWN_MAPS } from '../src/games/et/own-maps.ts'
 import { begin, changeMap, configure, type EtRun, heard, online, rotate } from '../src/games/et/run.ts'
 import { SERVER_FILE } from '../src/games/et/server-config.ts'
 import type { EtSettings } from '../src/games/et/settings.ts'
@@ -48,7 +49,10 @@ test("Nostalgia's signs go where the server and its players' games read them, fr
   plan(settings(), root, undefined, bundle)
   assert.deepEqual(
     Object.keys(unpacked(fs.readFileSync(signs))).filter(name => name.startsWith('signs/')),
-    ALL_MAPS.map(map => `signs/${map}.txt`).toSorted()
+    ALL_MAPS.filter(map => !OWN_MAPS.some(own => own.map === map))
+      .map(map => `signs/${map}.txt`)
+      .toSorted(),
+    "Nostalgia's own maps have no signs"
   )
 })
 
@@ -170,6 +174,27 @@ test('a map is changed by way of what comes after the match, so loading it is no
   fs.rmSync(run.settings.folder, { recursive: true })
   assert.throws(() => changeMap(run, 'battery'), /Missing etmain/)
   assert.deepEqual(told(), [])
+})
+
+test("Nostalgia's own map is played only where the server has its pack, and a host is told how to get it", () => {
+  const root = engineFolder()
+  const own = settings({ map: 'siauliai' })
+  const missing = /doesn't have the map siauliai yet\. Update the engine under Game files/
+  const { run, logged, tools, join, told } = running()
+  run.root = root
+  join(0, 'Rasa')
+  const due = { next: 'siauliai', until: 30 * MINUTE, players: 1 }
+  assert.throws(() => plan(own, root), missing)
+  assert.throws(() => changeMap(run, 'siauliai'), missing)
+  rotate(run, due, tools, 2000)
+  assert.match(logged.at(-1) ?? '', missing)
+  assert.deepEqual(told(), [], 'the game is never told of a map it lacks')
+
+  fs.writeFileSync(path.join(modFolder(root), 'siauliai.pk3'), 'a map')
+  assert.deepEqual(plan(own, root).args.slice(-2), ['+map', 'siauliai'])
+  assert.equal(changeMap(run, 'siauliai'), 'vstr nextmap')
+  assert.deepEqual(told(), ['set nextmap "map siauliai"'])
+  assert.equal(matchMinutes('siauliai', 0), 20)
 })
 
 test('each map has the length of its own match, unless the host limits them all', () => {
