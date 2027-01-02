@@ -44,6 +44,9 @@ describe("Nostalgia Server's releases", () => {
   it("counts commits to Nostalgia's game client, released with it, and the list helpers it shares with the site", () => {
     expect(ships(files.gameClient!)).toBe(true);
     expect(ships(files.modeNames!)).toBe(true);
+    expect(ships(["apps/browser-client/src/direct/join.ts"])).toBe(true);
+    // The rest of the site's play page is the site's alone.
+    expect(ships(["apps/browser-client/src/quake3/main.tsx"])).toBe(false);
   });
 
   it("leaves out the site, the registry and the docs", () => {
