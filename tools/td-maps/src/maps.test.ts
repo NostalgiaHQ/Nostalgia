@@ -455,42 +455,22 @@ test.each(open)("%s has 24 places for turrets, out of the creatures' reach and n
   }
 });
 
-test.each(open)(
-  "%s brings the turrets the game has no models of, and a way between its streets for players only",
-  (map) => {
-    const { entities } = makeMap(map);
-    const named = (name: string) => entities.filter(({ keys }) => keys.targetname === name);
-    for (const piece of ["td_coil", "td_rail", "td_flamer"]) {
-      const [made, ...more] = named(piece);
-      expect(more, piece).toHaveLength(0);
-      const [origin, ...parts] = made!.solids!.map(roomOf);
-      expect(made!.solids![0]!.every(({ texture }) => texture === "ORIGIN")).toBe(true);
-      // It stands on its origin, and what shoots looks east.
-      const foot = (origin!.low[2] + origin!.high[2]) / 2;
-      expect(Math.min(...parts.map(({ low }) => low[2]))).toBe(foot);
-    }
-    const gates = entities.filter(({ keys }) => keys.classname === "trigger_teleport");
-    expect(gates).toHaveLength(2);
-    for (const { keys } of gates) {
-      expect(keys.spawnflags).toBeUndefined();
-      const [x, y, z] = String(named(String(keys.target))[0]!.keys.origin)
-        .split(" ")
-        .map(Number) as [number, number, number];
-      const plan = planOf(map);
-      const [west, north] = corner(plan);
-      const cell = [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)] as const;
-      expect(markAt(plan, cell)).toBe(".");
-      expect(z - heightOf(plan, cell)).toBeGreaterThan(0);
-    }
-  },
-);
-
-test("maps whose rules have only the game's own turrets carry no others", () => {
-  for (const map of streets)
-    expect(
-      makeMap(map).entities.some(({ keys }) => keys.targetname === "td_coil"),
-      map,
-    ).toBe(false);
+test.each(open)("%s has a way between its streets for players only", (map) => {
+  const { entities } = makeMap(map);
+  const named = (name: string) => entities.filter(({ keys }) => keys.targetname === name);
+  const gates = entities.filter(({ keys }) => keys.classname === "trigger_teleport");
+  expect(gates).toHaveLength(2);
+  for (const { keys } of gates) {
+    expect(keys.spawnflags).toBeUndefined();
+    const [x, y, z] = String(named(String(keys.target))[0]!.keys.origin)
+      .split(" ")
+      .map(Number) as [number, number, number];
+    const plan = planOf(map);
+    const [west, north] = corner(plan);
+    const cell = [Math.floor((x - west) / CELL), Math.floor((north - y) / CELL)] as const;
+    expect(markAt(plan, cell)).toBe(".");
+    expect(z - heightOf(plan, cell)).toBeGreaterThan(0);
+  }
 });
 
 test.each([...open, "td_siauliai"])("%s, all of it in sight at once, has few things for the server to send", (map) => {

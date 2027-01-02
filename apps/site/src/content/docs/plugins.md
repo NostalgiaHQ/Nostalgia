@@ -52,12 +52,12 @@ turns the others off.
   victim; one on the last level, the knife's, wins, and a new race starts on the same map. Nothing can be bought or
   picked up. Its cog chooses the **Kills per level** each gun takes: **2**, the default, for a race of 44 kills, **1**
   for 23 or **3** for 65. The grenade and the knife take one each.
-- **Tower Defence.** Creatures come out of a portal in waves and walk to a crystal; each one that gets there costs lives.
-  Everyone is on one side and can't hurt each other. Between waves, press <kbd>N</kbd> to build, upgrade and sell
-  turrets with the money creatures pay; during a wave, shoot. A match has 100 waves with a boss in every tenth. It plays
-  on its own six `td_` maps, for up to 16 players, and has no bots. With map rotation on, the map changes when a
-  match has ended, never in the middle of one. Its cog chooses the **Puddles**, where nothing can be built: **Some**, the
-  default, **None** or **Many**.
+- **Tower Defence.** Creatures come out of a portal in waves and walk to a crystal; each one that gets there costs
+  lives. Everyone is on one side and can't hurt each other. Between waves, press <kbd>N</kbd> to build, upgrade and sell
+  turrets with the money creatures pay; during a wave, shoot. Every 15 waves a crate with a gun or grenades comes down
+  by parachute. A match has 100 waves with a boss in every tenth. It plays on its own six `td_` maps, for up to 16
+  players, and has no bots. With map rotation on, the map changes when a match has ended, never in the middle of one.
+  Its cog chooses the **Puddles**, where nothing can be built: **Some**, the default, **None** or **Many**.
 
 CSDM's and GunGame's cogs also choose the **Mode**. **Free for all**, the default, makes everyone an enemy, and players
 come back at a spawn of either team away from everyone else. **Teams** is terrorists against counter-terrorists, each

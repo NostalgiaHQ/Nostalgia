@@ -1,6 +1,15 @@
 // What Tower Defence's creatures look and sound like: the game's own models, named and never shipped. The server's plugin
 // gets its lists from here (td_rules.inc, written by tools/td-maps), and the page draws their pictures from the same.
-import type { CreatureKind } from "./rules.ts";
+import { type CreatureKind, type TurretKind, UPGRADES } from "./rules.ts";
+
+/** Our own turrets' models, with the game's folder in front (apps/server/native/turrets). */
+export const turretModel = (kind: TurretKind): string => `cstrike/models/nostalgia/td_${kind}.mdl`;
+/** The levels a turret gets a new shape at. In between, its lamps tell the level: one, two or three of them lit. */
+export const SHAPE_LEVELS = [1, 4, 7, 10] as const;
+export const turretShape = (level: number): number => SHAPE_LEVELS.filter((from) => level >= from).length - 1;
+/** Which of its model's parts a turret shows at a level, as `pev->body` has it: a shape, and the level's own lamps. */
+export const turretBody = (level: number): number =>
+  turretShape(level) + SHAPE_LEVELS.length * (Math.min(UPGRADES.levels, Math.max(1, level)) - 1);
 
 /** One of a model's sequences: its number for the engine, its name for the page. */
 type Walk = { at: number; name: string };

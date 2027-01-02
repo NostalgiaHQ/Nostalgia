@@ -62,9 +62,8 @@ enum { PHASE_WAITING, PHASE_BUILD, PHASE_FIGHT, PHASE_WON, PHASE_LOST }
 new const GUNSHOT_SOUND[] = "hgrunt/gr_mgun1.wav"
 new const BUILT_SOUND[] = "turret/tu_deploy.wav"
 new const ZAP_SOUND[] = "debris/zap4.wav"
-new const TURRET_MODEL[][] = { "models/sentry.mdl", "models/miniturret.mdl", "models/sentry.mdl", "", "", "" }
-// Those without a model of the game's are pieces of the map, by these names (tools/td-maps, turrets.ts).
-new const TURRET_PIECE[][] = { "", "", "", "td_coil", "td_rail", "td_flamer" }
+// Our own, each with a look for every level (native/turrets).
+new const TURRET_MODEL[][] = { "models/nostalgia/td_gun.mdl", "models/nostalgia/td_cannon.mdl", "models/nostalgia/td_frost.mdl", "models/nostalgia/td_coil.mdl", "models/nostalgia/td_rail.mdl", "models/nostalgia/td_flamer.mdl" }
 // How high over its base each shoots from.
 new const Float:TURRET_MUZZLE[] = { 34.0, 34.0, 34.0, 58.0, 30.0, 26.0 }
 new const TURRET_SOUND[][] = { "turret/tu_fire1.wav", "weapons/explode3.wav", "debris/beamstart2.wav", "debris/zap1.wav", "weapons/gauss2.wav", "ambience/flameburst1.wav" }
@@ -73,9 +72,29 @@ new const Float:TURRET_LOUD[] = { 0.12, 0.17, 0.13, 0.15, 0.2, 0.06 }
 new const BASE_NAME[][] = { "td_base1", "td_base2", "td_rampart" }
 new const Float:BASE_TALL[] = { 32.0, 56.0, 96.0 }
 
+// The supply crate (td_rules.inc's CRATE_ and PRIZE_ numbers): our own model, which has its parachute only in the air, a
+// siren on its way down, and the wood it lands and breaks with.
+new const CRATE_MODEL[] = "models/nostalgia/td_crate.mdl"
+new const CRATE_COMES[] = "ambience/siren.wav"
+new const CRATE_LANDS[] = "debris/wood2.wav"
+new const CRATE_OPENS[] = "debris/bustcrate1.wav"
+#define CRATE_LOUD 0.35
+#define CRATE_IN_AIR 0
+#define CRATE_ON_GROUND 1
+#define PARACHUTE_TALL 150.0
+#define CRATE_HALF 18.0
+enum { CRATE_NONE, CRATE_FALLS, CRATE_STANDS }
+new const CRATE_RIFLE[][] = { "weapon_ak47", "weapon_m4a1", "weapon_aug", "weapon_sg552", "weapon_awp" }
+new const CRATE_RIFLE_NAME[][] = { "an AK-47", "an M4A1", "an AUG", "an SG 552", "an AWP" }
+new const CRATE_GRENADE[][] = { "weapon_hegrenade", "weapon_flashbang", "weapon_smokegrenade" }
+new const CRATE_GRENADE_ID[] = { CSW_HEGRENADE, CSW_FLASHBANG, CSW_SMOKEGRENADE }
+#define CRATE_GRENADES 2
+// What a player can carry for each gun, by the game's numbers for them.
+new const MOST_ROUNDS[] = { 0, 52, 0, 90, 0, 32, 0, 100, 90, 0, 120, 100, 100, 90, 90, 90, 100, 120, 30, 120, 200, 32, 90, 120, 90, 0, 35, 90, 90, 0, 100 }
+
 // The map.
 new bool:g_Made, g_GridEntity, Float:g_Square, Float:g_CornerX, Float:g_CornerY
-new g_BaseModel[3][8], g_LadderModel[4][8], g_TurretModel[TURRETS][32]
+new g_BaseModel[3][8], g_LadderModel[4][8]
 // Which of the rule sets the map plays by.
 new g_Rules
 // Puddles lie on the way for a match, each kind a piece of the map (td_rules.inc's PUDDLE_COLS and PUDDLE_ROWS).
@@ -108,6 +127,8 @@ new Float:g_Share[MAX_CREATURES][MAXPLAYERS + 1]
 new g_CrystalLook = -1, g_GlassModel
 // The server's rotation: the map to go on with, and since when (td_next). A match is played to its end first.
 new g_NextMap[32], g_NextDue, bool:g_Leaving
+// The supply crate: where it is, and the wave after which it is gone.
+new g_Crate, g_CrateState, g_CrateSquare, g_CrateUntil
 new g_Phase, g_Wave, g_Lives, Float:g_PhaseEnds, g_Coming, Float:g_NextCreature, g_Crowd
 
 new Float:g_Experience[MAXPLAYERS + 1], g_Level[MAXPLAYERS + 1], bool:g_Ready[MAXPLAYERS + 1]
@@ -136,7 +157,7 @@ public plugin_precache()
 	precache_sound(GUNSHOT_SOUND)
 	precache_sound(ZAP_SOUND)
 	for (new i = 0; i < TURRETS; i++) {
-		if (TURRET_MODEL[i][0]) precache_model(TURRET_MODEL[i])
+		precache_model(TURRET_MODEL[i])
 		precache_sound(TURRET_SOUND[i])
 	}
 	g_HasTablet = bool:file_exists(TABLET_MODEL)
@@ -147,6 +168,9 @@ public plugin_precache()
 	precache_sound("ambience/goal_1.wav")
 	precache_sound("debris/glass2.wav")
 	precache_sound("debris/bustglass2.wav")
+	precache_model(CRATE_MODEL)
+	precache_sound(CRATE_LANDS)
+	precache_sound(CRATE_OPENS)
 	g_GlassModel = precache_model("models/glassgibs.mdl")
 	g_BeamSprite = precache_model("sprites/lgtning.spr")
 	g_BoomSprite = precache_model("sprites/zerogxplode.spr")
@@ -200,6 +224,7 @@ public plugin_init()
 	register_srvcmd("td_lives", "server_lives")
 	register_srvcmd("td_go", "server_go")
 	register_srvcmd("td_respawn", "server_respawn")
+	register_srvcmd("td_crate", "server_crate")
 	register_srvcmd("td_status", "server_status")
 	g_Thinker = create_entity("info_target")
 	entity_set_string(g_Thinker, EV_SZ_classname, "td_think")
@@ -335,13 +360,6 @@ bool:find_models()
 		entity_get_string(entity, EV_SZ_model, g_LadderModel[i], charsmax(g_LadderModel[]))
 		ladder_room(entity)
 	}
-	for (new i = 0; i < TURRETS; i++) {
-		copy(g_TurretModel[i], charsmax(g_TurretModel[]), TURRET_MODEL[i])
-		if (!TURRET_PIECE[i][0]) continue
-		entity = find_ent_by_tname(-1, TURRET_PIECE[i])
-		if (!entity) continue
-		entity_get_string(entity, EV_SZ_model, g_TurretModel[i], charsmax(g_TurretModel[]))
-	}
 	for (new i = 0, name[12]; i < sizeof g_PuddleModel; i++) {
 		formatex(name, charsmax(name), "td_puddle%d", i + 1)
 		entity = find_ent_by_tname(-1, name)
@@ -367,6 +385,7 @@ new_match()
 {
 	for (new i = 0; i < MATCH_MAX_TURRETS; i++) if (g_TurretUsed[i]) turret_gone(i)
 	for (new i = 0; i < MAX_CREATURES; i++) if (g_Creature[i]) creature_gone(i)
+	crate_gone()
 	g_Wave = 0
 	g_Coming = 0
 	g_Lives = MATCH_LIVES
@@ -509,6 +528,8 @@ end_fight()
 	for (new id = 1; id <= MaxClients; id++) if (is_user_connected(id)) give_money(id, money)
 	if (g_Wave < MATCH_WAVES) {
 		client_print(0, print_chat, "[TD] Wave %d cleared: $%d each.", g_Wave, money)
+		if (g_Crate && g_Wave >= g_CrateUntil) crate_gone()
+		if (g_Wave % CRATE_EVERY == 0) crate_comes(-1)
 		start_build()
 		return
 	}
@@ -584,6 +605,7 @@ public tick(thinker)
 		}
 	}
 	for (new id = 1; id <= MaxClients; id++) if (g_Tool[id]) tool_moves(id)
+	if (g_Crate) crate_moves()
 	if (!(g_LastTick % 5)) {
 		show_state(now)
 		for (new id = 1; id <= MaxClients; id++) {
@@ -1100,9 +1122,13 @@ turret_cost(kind, level)
 	return floatround(float(TURRET_COST[kind]) * floatpower(UPGRADE_COST, float(level - 1)) / 50.0) * 50
 }
 
-// Whether this map has a turret: by its rules, and the piece it is made of.
-bool:has_turret(kind) return 0 <= kind < RULES_TURRETS[g_Rules] && g_TurretModel[kind][0] != 0
+// Whether this map has a turret, by its rules.
+bool:has_turret(kind) return 0 <= kind < RULES_TURRETS[g_Rules]
 
+// A turret's model at a level: which of its four shapes, and the level's own lamps (bodyOf in native/turrets/turrets.ts).
+body_of(level) return (level - 1) / 3 + 4 * (level - 1)
+
+// Which base a level stands on.
 look_of(level) return level >= UPGRADE_RAMPART ? 2 : level - 1
 
 // Why a turret can't stand on a square, or an empty text when it can.
@@ -1112,6 +1138,7 @@ why_not(at, reason[], size)
 	if (at < 0 || !is_buildable(at)) return copy(reason, size, "Nothing can be built there.")
 	if (g_Wet[at]) return copy(reason, size, "Nothing can be built in a puddle.")
 	if (g_Standing[at] != STANDS_NOTHING) return copy(reason, size, "Something stands there already.")
+	if (g_Crate && g_CrateSquare == at) return copy(reason, size, g_CrateState == CRATE_FALLS ? "A crate is coming down there." : "Open the crate first.")
 	new Float:origin[3]
 	for (new id = 1; id <= MaxClients; id++) {
 		if (!is_user_alive(id)) continue
@@ -1139,11 +1166,9 @@ build(at, kind, owner)
 	g_TurretBase[i] = brush_entity("func_wall", g_BaseModel[0], at)
 	g_TurretGun[i] = create_entity("info_target")
 	entity_set_string(g_TurretGun[i], EV_SZ_classname, "td_gun")
-	entity_set_model(g_TurretGun[i], g_TurretModel[kind])
+	entity_set_model(g_TurretGun[i], TURRET_MODEL[kind])
 	entity_set_int(g_TurretGun[i], EV_INT_solid, SOLID_NOT)
 	entity_set_int(g_TurretGun[i], EV_INT_movetype, MOVETYPE_NONE)
-	entity_set_int(g_TurretGun[i], EV_INT_sequence, 1)
-	if (kind == TURRET_FROST) set_rendering(g_TurretGun[i], kRenderFxGlowShell, 40, 140, 255, kRenderNormal, 12)
 	turret_looks(i)
 	return i
 }
@@ -1171,6 +1196,7 @@ turret_looks(i)
 	entity_set_origin(g_TurretBase[i], origin)
 	origin[2] += BASE_TALL[look]
 	entity_set_origin(g_TurretGun[i], origin)
+	entity_set_int(g_TurretGun[i], EV_INT_body, body_of(g_TurretLevel[i]))
 	g_Standing[at] = look == 2 ? STANDS_HIGH : STANDS_LOW
 	place_ladders()
 	g_TurretHealth[i] = turret_health(i)
@@ -1631,13 +1657,10 @@ ghost_comes(id, at)
 	new base = brush_entity("func_illusionary", g_BaseModel[0], at), gun = create_entity("info_target")
 	if (!base || !gun || base >= sizeof g_GhostOf || gun >= sizeof g_GhostOf) return
 	entity_set_string(gun, EV_SZ_classname, "td_ghost")
-	entity_set_model(gun, g_TurretModel[g_Picked[id]])
+	entity_set_model(gun, TURRET_MODEL[g_Picked[id]])
 	entity_set_int(gun, EV_INT_solid, SOLID_NOT)
 	entity_set_int(gun, EV_INT_movetype, MOVETYPE_NONE)
-	entity_set_int(gun, EV_INT_sequence, 1)
-	// A piece of the map can't glow.
-	if (TURRET_PIECE[g_Picked[id]][0]) set_rendering(gun, kRenderFxNone, 0, 0, 0, kRenderTransTexture, 150)
-	else set_rendering(gun, kRenderFxGlowShell, 70, 255, 180, kRenderTransAlpha, 150)
+	set_rendering(gun, kRenderFxGlowShell, 70, 255, 180, kRenderTransAlpha, 150)
 	entity_set_int(base, EV_INT_rendermode, kRenderTransTexture)
 	entity_set_float(base, EV_FL_renderamt, 130.0)
 	g_GhostGun[id] = gun
@@ -1869,6 +1892,7 @@ watch_stuck(id, Float:now)
 #define LINE_PLAN 24
 #define LINE_PUDDLES 25
 #define LINE_LEVELS 26
+#define LINE_CRATE 27
 // How long a text of runs, or of turrets, gets.
 #define RUNS_A_TEXT 150
 #define FIRST_LETTER 35
@@ -1945,6 +1969,7 @@ tell_pages()
 		if (g_Tell[id]) {
 			send_plan(id)
 			send_turrets(id)
+			send_crate(id)
 			g_ToldMe[id][0] = 0
 		}
 		tell_me(id)
@@ -2054,6 +2079,180 @@ send_turrets(id)
 	}
 	text[length] = 0
 	tell(id, LINE_TURRETS, text, true)
+}
+
+// Supply crates.
+
+// Where one can come down: a square that is still on the creatures' way, so players get there too, with nothing standing on
+// it, and nothing but sky over it. A map with a roof has none.
+bool:crate_fits(at, &Float:room)
+{
+	if (!is_floor(at) || g_Marks[at] == 'S' || g_Marks[at] == 'E' || g_Marks[at] == '/' || g_Standing[at] != STANDS_NOTHING) return false
+	path_ready(WALKER_SMALL)
+	if (g_Field[WALKER_SMALL][at] >= PATH_BREAK) return false
+	// Straight up from its middle and its corners: nothing may hang over any of them.
+	new const X[] = { 0, -1, 1, 1, -1 }, Y[] = { 0, -1, -1, 1, 1 }
+	new Float:from[3], Float:to[3], Float:end[3]
+	room = CRATE_FROM + PARACHUTE_TALL
+	for (new i = 0; i < sizeof X; i++) {
+		from[0] = to[0] = square_x(at) + CRATE_HALF * float(X[i])
+		from[1] = to[1] = square_y(at) + CRATE_HALF * float(Y[i])
+		from[2] = square_z(at) + 8.0
+		to[2] = from[2] + 4000.0
+		trace_line(-1, from, to, end)
+		if (point_contents(end) != CONTENTS_SKY) return false
+		room = floatmin(room, end[2] - square_z(at))
+	}
+	return true
+}
+
+// A crate over the square, or over one of chance for -1.
+bool:crate_comes(at)
+{
+	crate_gone()
+	new Float:room, Float:origin[3]
+	if (at < 0) for (new square = 0, places; square < g_Cols * g_Rows; square++)
+		if (crate_fits(square, room) && !random(++places)) at = square
+	if (at < 0 || !crate_fits(at, room)) return false
+	new entity = create_entity("info_target")
+	if (!entity) return false
+	g_Crate = entity
+	g_CrateSquare = at
+	g_CrateState = CRATE_FALLS
+	g_CrateUntil = g_Wave + CRATE_LASTS
+	entity_set_string(entity, EV_SZ_classname, "td_crate")
+	entity_set_model(entity, CRATE_MODEL)
+	entity_set_size(entity, Float:{ -40.0, -40.0, 0.0 }, Float:{ 40.0, 40.0, PARACHUTE_TALL })
+	entity_set_int(entity, EV_INT_solid, SOLID_NOT)
+	entity_set_int(entity, EV_INT_movetype, MOVETYPE_NOCLIP)
+	entity_set_int(entity, EV_INT_body, CRATE_IN_AIR)
+	origin[0] = square_x(at)
+	origin[1] = square_y(at)
+	origin[2] = square_z(at) + floatclamp(room - PARACHUTE_TALL, 0.0, CRATE_FROM)
+	entity_set_origin(entity, origin)
+	new Float:falls[3], Float:turns[3]
+	falls[2] = -CRATE_SINKS
+	turns[1] = 25.0
+	entity_set_vector(entity, EV_VEC_velocity, falls)
+	entity_set_vector(entity, EV_VEC_avelocity, turns)
+	emit_sound(entity, CHAN_STATIC, CRATE_COMES, CRATE_LOUD, ATTN_NONE, 0, PITCH_NORM)
+	client_print(0, print_chat, "[TD] A supply crate is coming down. Whoever gets to it first keeps what is in it.")
+	tell_crate()
+	return true
+}
+
+crate_gone()
+{
+	if (!g_Crate) return
+	crate_quiet()
+	remove_entity(g_Crate)
+	g_Crate = 0
+	g_CrateState = CRATE_NONE
+	tell_crate()
+}
+
+crate_quiet() if (g_CrateState == CRATE_FALLS) emit_sound(g_Crate, CHAN_STATIC, CRATE_COMES, 0.0, ATTN_NONE, SND_STOP, PITCH_NORM)
+
+// Ten times a second: whether it is down, and who is near enough to open it.
+crate_moves()
+{
+	new Float:origin[3], Float:ground = square_z(g_CrateSquare), Float:player[3]
+	entity_get_vector(g_Crate, EV_VEC_origin, origin)
+	if (g_CrateState == CRATE_FALLS) {
+		if (origin[2] > ground + CRATE_SINKS * TICK / 2.0) return
+		crate_quiet()
+		origin[2] = ground
+		entity_set_vector(g_Crate, EV_VEC_velocity, Float:{ 0.0, 0.0, 0.0 })
+		entity_set_vector(g_Crate, EV_VEC_avelocity, Float:{ 0.0, 0.0, 0.0 })
+		entity_set_origin(g_Crate, origin)
+		entity_set_int(g_Crate, EV_INT_body, CRATE_ON_GROUND)
+		emit_sound(g_Crate, CHAN_BODY, CRATE_LANDS, 1.0, ATTN_NORM, 0, PITCH_LOW)
+		g_CrateState = CRATE_STANDS
+		tell_crate()
+	}
+	new Float:near = CRATE_NEAR, opener
+	for (new id = 1; id <= MaxClients; id++) {
+		if (!is_user_alive(id) || is_user_bot(id)) continue
+		entity_get_vector(id, EV_VEC_origin, player)
+		new Float:far = get_distance_2d(player, origin)
+		if (far > near || floatabs(player[2] - 36.0 - ground) > 64.0) continue
+		near = far
+		opener = id
+	}
+	if (opener) crate_opens(opener)
+}
+
+crate_opens(id)
+{
+	new name[32], prize, chance = random(100), what[64]
+	while (prize < sizeof PRIZE_SHARE - 1 && chance >= PRIZE_SHARE[prize]) chance -= PRIZE_SHARE[prize++]
+	emit_sound(g_Crate, CHAN_BODY, CRATE_OPENS, 1.0, ATTN_NORM, 0, PITCH_NORM)
+	sparks(g_CrateSquare)
+	switch (prize) {
+		case PRIZE_GRENADES: {
+			for (new i = 0; i < sizeof CRATE_GRENADE; i++) {
+				if (!user_has_weapon(id, CRATE_GRENADE_ID[i])) give_item(id, CRATE_GRENADE[i])
+				cs_set_user_bpammo(id, CRATE_GRENADE_ID[i], CRATE_GRENADES)
+			}
+			copy(what, charsmax(what), "two grenades of each kind")
+		}
+		case PRIZE_MACHINE_GUN: {
+			give_gun(id, "weapon_m249")
+			cs_set_user_armor(id, 100, CS_ARMOR_VESTHELM)
+			copy(what, charsmax(what), "an M249 and armour")
+		}
+		default: {
+			// One they don't hold, so that it is always something new.
+			new gun, count
+			for (new i = 0; i < sizeof CRATE_RIFLE; i++)
+				if (!user_has_weapon(id, get_weaponid(CRATE_RIFLE[i])) && !random(++count)) gun = i
+			give_gun(id, CRATE_RIFLE[gun])
+			copy(what, charsmax(what), CRATE_RIFLE_NAME[gun])
+		}
+	}
+	// And all the rounds they can carry, for every gun they have.
+	for (new weapon = 1; weapon < sizeof MOST_ROUNDS; weapon++)
+		if (MOST_ROUNDS[weapon] && user_has_weapon(id, weapon)) cs_set_user_bpammo(id, weapon, max(cs_get_user_bpammo(id, weapon), MOST_ROUNDS[weapon]))
+	get_user_name(id, name, charsmax(name))
+	client_print(0, print_chat, "[TD] %s opened the crate: %s.", name, what)
+	client_print(id, print_center, "You got %s", what)
+	crate_gone()
+}
+
+// A gun in the place of the one they carry, which they drop, and it is in their hands at once.
+give_gun(id, const gun[])
+{
+	new guns[32], count, name[24]
+	get_user_weapons(id, guns, count)
+	for (new i = 0; i < count; i++) {
+		if (!(CSW_ALL_GUNS & ~CSW_ALL_PISTOLS & (1 << guns[i]))) continue
+		get_weaponname(guns[i], name, charsmax(name))
+		engclient_cmd(id, "drop", name)
+	}
+	give_item(id, gun)
+	if (!g_Tool[id]) engclient_cmd(id, gun)
+}
+
+// To the page: whether there is one, and where.
+tell_crate() for (new id = 1; id <= MaxClients; id++) if (is_user_connected(id) && !is_user_bot(id) && nostalgia_web_hud(id)) send_crate(id)
+
+send_crate(id)
+{
+	new text[6], length
+	letter(text, length, g_CrateState)
+	if (g_Crate) {
+		letter(text, length, g_CrateSquare % g_Cols)
+		letter(text, length, g_CrateSquare / g_Cols)
+	}
+	text[length] = 0
+	tell(id, LINE_CRATE, text, true)
+}
+
+// td_crate [column row]: one comes down at once, for tests.
+public server_crate()
+{
+	if (crate_comes(read_argc() == 3 ? read_square(1) : -1)) server_print("[TD] a crate comes down on %d %d", g_CrateSquare % g_Cols, g_CrateSquare / g_Cols)
+	else server_print("[TD] no crate can come down there")
 }
 
 // Players.

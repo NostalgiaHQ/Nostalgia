@@ -20,6 +20,7 @@ for changing the code are in [AGENTS.md](../AGENTS.md).
 | `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), the glass look (`scss/glass`), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Nostalgia Server and the site. |
 | `tools/dev-content`, `tools/dev-bridge` | Development-only file server, game server launcher and WebTransport-to-UDP bridge for the web client. |
 | `tools/map-pictures` | Renders the maps' pictures for the server list, the loading screen and the radar from a game folder (below). |
+| `tools/td-maps`, `tools/td-music` | Tower Defence's maps, rules and balance, and the loops of its two songs (below). |
 | `tools/readme-art` | Makes the README's slideshows, thumbnails and cards from the site's screenshots (below). |
 | `scripts/setup.ts` | `npm run setup`: everything a fresh clone needs. |
 | `design/` | Theme, layout and logo option pages. |
@@ -389,6 +390,34 @@ npm run map-field -- "/path/to/Half-Life"                  # every map in dod/ma
 npm run map-field -- "/path/to/Half-Life" --map dod_anzio  # one map (repeat --map)
 npm run map-field -- "/path/to/Half-Life" --out /tmp/maps  # a trial elsewhere, which leaves the places alone
 ```
+
+## Tower Defence
+
+The mode's numbers are in one place, `packages/protocol/src/towerDefence`: turrets, creatures, waves, money, puddles and
+supply crates. The page and the simulator read them from there, and `npm run td-rules` writes them for the server's plugin
+(`apps/server/native/plugins/td_rules.inc`). A test fails when the two differ.
+
+```sh
+npm run td-rules                                          # after any change to the numbers
+npm run td-balance -- --map td_dust,td_xen --matches 12   # how far beginners, regulars and experts get, without the game
+npm run td-maps -- td_dust --tools <SDHLT> --game <game>  # a map from its plan: --draft compiles it roughly and quickly
+npm run td-play -- td_dust                                # plays it here: a game server and the page to join it
+npm run td-music -- --out <folder> --walk <song.wav> --boss <song.wav>   # loops of the two songs; needs ffmpeg
+npm run build:td-models --prefix apps/server              # the turrets' and the crate's models
+```
+
+- **Maps** are drawn in text (`tools/td-maps/plans`), a character for each 64-unit square; `plan.ts` and `drawing.ts` say
+  what each one is. Each map has a look of its own in `src/looks`. The compile prints the heaviest view and holds the map to
+  a budget of faces, and the compiled maps go into [nostalgia-maps](https://github.com/NostalgiaHQ/nostalgia-maps), not here.
+  The compilers are [SDHLT](https://github.com/seedee/SDHLT)'s, and the textures are read from a licensed game folder.
+- **Balance**: the simulator's shots always land, so it tells how waves compare and what a change does, not how hard the
+  game feels. Play it as well.
+- **td-play** needs a compiled map and plugin in the main checkout's `.cache/tower-defence`.
+- **To test a match**, a server's console takes `td_wave <n>`, `td_clear`, `td_lives <n>`, `td_crate [column row]`,
+  `td_place <turret> <column> <row> <level>` and `td_status`.
+
+How the page shows it is in [game-client.md](game-client.md#tower-defences-hud), and the plugin in
+[the plugins' README](../apps/server/native/README.md#tower-defence).
 
 ## The README's pictures
 

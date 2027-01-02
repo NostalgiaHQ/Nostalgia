@@ -16,6 +16,7 @@ import { defaults } from '../src/main/config.ts'
 import { modeSlots } from '../src/renderer/fleet/view.ts'
 import { sectionsOf } from '../src/shared/games.ts'
 
+const songs = tdPrecache.filter(file => file.endsWith('.mp3'))
 const NATIVE = path.join(import.meta.dirname, '..', 'native')
 const temp = (t: TestContext) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-td-'))
@@ -40,27 +41,31 @@ test('everything the plugin precaches is in the list players get before they joi
   assert.equal(catalog.find(({ id }) => id === 'nostalgia_td')?.precache, tdPrecache)
 })
 
-test('the tablet and the songs are in the engine folder of a Tower Defence server alone', { skip: !supported }, t => {
-  const [root, folder, bundle] = [temp(t), temp(t), temp(t)]
-  fs.mkdirSync(path.join(folder, 'cstrike/models'), { recursive: true })
-  fs.writeFileSync(path.join(folder, 'cstrike/models/v_c4.mdl'), 'hands')
-  fs.mkdirSync(path.join(bundle, 'td'))
-  for (const file of tdFiles) fs.copyFileSync(path.join(NATIVE, file), path.join(bundle, file))
-  const there = () =>
-    [TABLET, ...tdPrecache.filter(file => file.endsWith('.mp3'))].map(file =>
-      fs.existsSync(path.join(root, 'cstrike', file))
-    )
-  const td = { ...defaults('td'), folder }
-  placeTd(root, td, bundle, hands => Buffer.from(`tablet of ${Buffer.from(hands).toString()}`))
-  assert.deepEqual(there(), [true, true, true])
-  assert.equal(fs.readFileSync(path.join(root, 'cstrike', TABLET), 'utf8'), 'tablet of hands')
-  placeTd(root, { ...defaults('csdm'), folder }, bundle)
-  assert.deepEqual(there(), [false, false, false])
+test(
+  'the tablet, our models and the songs are in the engine folder of a Tower Defence server alone',
+  { skip: !supported },
+  t => {
+    const [root, folder, bundle] = [temp(t), temp(t), temp(t)]
+    fs.mkdirSync(path.join(folder, 'cstrike/models'), { recursive: true })
+    fs.writeFileSync(path.join(folder, 'cstrike/models/v_c4.mdl'), 'hands')
+    fs.mkdirSync(path.join(bundle, 'td'))
+    for (const file of tdFiles) fs.copyFileSync(path.join(NATIVE, file), path.join(bundle, file))
+    const there = () =>
+      [TABLET, 'models/nostalgia/td_coil.mdl', 'models/nostalgia/td_crate.mdl', ...songs].map(file =>
+        fs.existsSync(path.join(root, 'cstrike', file))
+      )
+    const td = { ...defaults('td'), folder }
+    placeTd(root, td, bundle, hands => Buffer.from(`tablet of ${Buffer.from(hands).toString()}`))
+    assert.deepEqual(there(), [true, true, true, true, true])
+    assert.equal(fs.readFileSync(path.join(root, 'cstrike', TABLET), 'utf8'), 'tablet of hands')
+    placeTd(root, { ...defaults('csdm'), folder }, bundle)
+    assert.deepEqual(there(), [false, false, false, false, false])
 
-  // A model the tablet can't be made from leaves the builder's hands empty, and the server starts.
-  placeTd(root, td, bundle)
-  assert.deepEqual(there(), [false, true, true])
-})
+    // A model the tablet can't be made from leaves the builder's hands empty, and the server starts.
+    placeTd(root, td, bundle)
+    assert.deepEqual(there(), [false, true, true, true, true])
+  }
+)
 
 test('a Tower Defence server takes 16 players, runs no bots and shows no Bots section', { skip: !supported }, () => {
   const td = defaults('td')
@@ -78,7 +83,7 @@ test('a Tower Defence server takes 16 players, runs no bots and shows no Bots se
 })
 
 test('the songs keep their own notes and come with their licence', () => {
-  for (const file of tdFiles)
+  for (const file of tdFiles.filter(each => each.endsWith('.mp3')))
     assert.match(fs.readFileSync(path.join(NATIVE, file), 'latin1').slice(0, 400), /made with suno/)
   assert.match(fs.readFileSync(path.join(NATIVE, 'td/LICENSE.txt'), 'utf8'), /not under the licence of the code/)
 })

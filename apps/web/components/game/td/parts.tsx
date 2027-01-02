@@ -8,18 +8,21 @@ import css from "./Td.module.scss";
 
 export const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/** A creature or a turret. Frost is the gun in blue, as it glows in the game. */
+/** A creature, or a turret as it looks at its level. */
 export function Face({
   kind,
+  level = 1,
   pictures,
   size,
 }: {
   kind: FaceKind;
+  /** A turret's. */
+  level?: number;
   pictures: Pick<Pictures, "model"> | undefined;
   /** Its side, in the HUD's designed pixels. */
   size: number;
 }) {
-  const url = useFace(pictures, kind);
+  const url = useFace(pictures, kind, level);
   return (
     <span className={css.face} style={{ "--side": size } as CSSProperties} data-kind={kind} aria-hidden="true">
       {url && <img src={url} alt="" />}

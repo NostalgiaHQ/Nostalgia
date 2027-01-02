@@ -81,8 +81,9 @@ One switch each, and one at a time: turning one on turns the others off. A liste
 - **GunGame**: climb a ladder of 23 weapons, 1, 2 or 3 kills a gun; a knife kill steals a level, and one on the last
   level wins. Free for all or teams.
 - **Tower Defence**: everyone together against 100 waves of creatures on their way from a portal to your crystal. Shoot
-  them, and between waves build turrets with a tablet (<kbd>N</kbd>): gun, cannon and frost, and on `td_xen` a coil, a
-  rail gun and a flamethrower too. Six maps of our own, up to 16 players, and a song for waves and one for bosses.
+  them, and between waves build turrets with a tablet (<kbd>N</kbd>): gun, cannon, frost, coil,
+  rail gun and flamethrower, each with ten levels you can tell apart. Every 15 waves a crate with a gun or grenades comes
+  down by parachute. Six maps of our own, up to 16 players, and a song for waves and one for bosses.
 
 Zombie Plague's `zm_` maps, GunGame's `gg_` maps and Tower Defence's `td_` maps show only on a server running that mode,
 and a new server of the mode starts on them. Tower Defence plays on no others.
@@ -198,6 +199,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
   (`3 + 3 bots / 22`).
 - **Sprays of their own**: Counter-Strike's bots spray one of six Nostalgia pictures on a wall or the floor now and then, which
   players can't pick. **Bots allowed to spray** turns that off.
+- Tower Defence has none: everyone plays against its creatures.
 - Nostalgia's map pack brings a navigation graph for most of its maps; YaPB downloads one for others.
 - **Game rules without config files**: friendly fire, the tactical shield, the bomb countdown, team balance, all talk,
   flashlight, footsteps, kicking team killers and idle players, and what dead players may watch; round time (1–9
@@ -290,7 +292,7 @@ screens over the game, on any server:
   of 14, in the other games too. Players can turn them off.
 - Each game mode's own: Zombie Plague's infection meter, ammo packs and night vision; Warcraft 3's race emblem filling
   with XP, its level, items and ultimate; GunGame's level card; CSDM's gun bar at each spawn;
-  Tower Defence's waves ahead, lives and turrets, and the map from above to build on.
+  Tower Defence's waves ahead, lives, turrets and supply crate, and the map from above to build on.
 - An **Esc menu** under glass, the match going on behind it: Resume, Full screen and Leave server.
 - Waiting for a seat on a full server, and our own loading screen with the map's picture.
 

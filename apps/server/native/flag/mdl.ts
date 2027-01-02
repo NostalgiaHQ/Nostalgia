@@ -1,6 +1,8 @@
 // Writes a GoldSrc studio model (.mdl, version 10): bones that move, meshes of flat triangles, paletted textures, one skin
 // for each team. Only what our own models need; valve/hlsdk's engine/studio.h has the whole format.
 
+import { runsOf } from './strips.ts'
+
 export type Point = readonly [x: number, y: number, z: number]
 /** A corner: where it is with every bone at rest, the bone it moves with, and its texel. */
 export type Corner = { at: Point; bone: number; s: number; t: number }
@@ -12,10 +14,13 @@ export type Bone = { name: string; parent: number; at: Point }
 /** How far a bone is from its rest: moved, and turned about x, y and z, in radians. */
 export type Pose = { move?: Point; turn?: Point }
 export type Sequence = { name: string; fps: number; frames: number; pose: (bone: number, frame: number) => Pose }
-export type Texture = { name: string; width: number; height: number; rgb: Uint8Array }
+/** `flags` are the engine's own, such as 4 for one that is lit whatever the light around it. */
+export type Texture = { name: string; width: number; height: number; rgb: Uint8Array; flags?: number }
 export type Model = {
   name: string
   bones: Bone[]
+  /** Smaller and quicker to draw (writePacked). */
+  packed?: true
   /** Parts of the body, each with the variants `pev->body` picks from. A variant may be empty. */
   parts: { name: string; variants: Mesh[][] }[]
   textures: Texture[]
@@ -167,6 +172,82 @@ export function writeMeshes(
   out.ints(at + 92, normals.length, normalBones, normalsAt)
 }
 
+/** The same as writeMeshes, with what corners share written once and the triangles joined into strips and fans (strips.ts). */
+export function writePacked(
+  out: Writer,
+  at: number,
+  name: string,
+  meshes: readonly Mesh[],
+  bones: readonly Pick<Bone, 'at'>[]
+): void {
+  const list = <T>() => {
+    const [known, all] = [new Map<string, number>(), [] as T[]]
+    const add = (key: string, value: T): number => {
+      const old = known.get(key)
+      if (old !== undefined) return old
+      known.set(key, all.length)
+      return all.push(value) - 1
+    }
+    return { add, all }
+  }
+  const near = (numbers: readonly number[]) => numbers.map(n => n.toFixed(3)).join(' ')
+  const places = list<Corner>()
+  const normals = list<{ way: Point; bone: number }>()
+  const drawn = meshes.map(({ texture, triangles }, mesh) => {
+    const corners = list<readonly number[]>()
+    // The engine lights the normals mesh after mesh, as many as each says it has, so meshes share none.
+    const before = normals.all.length
+    const threes = triangles.map(triangle => {
+      const way = normal(triangle)
+      const [a, b, c] = triangle.map(corner => {
+        const command = [
+          places.add(`${corner.bone} ${near(corner.at)}`, corner),
+          normals.add(`${mesh} ${corner.bone} ${near(way)}`, { way, bone: corner.bone }),
+          Math.round(corner.s),
+          Math.round(corner.t)
+        ]
+        return corners.add(command.join(' '), command)
+      })
+      // The format wants them clockwise.
+      return [a!, c!, b!] as const
+    })
+    return {
+      texture,
+      count: triangles.length,
+      runs: runsOf(threes),
+      corners: corners.all,
+      lit: normals.all.length - before
+    }
+  })
+  const bonesAt = [places.all.map(({ bone }) => bone), normals.all.map(({ bone }) => bone)].map(each => {
+    const start = out.reserve(each.length)
+    out.put(start, Uint8Array.from(each))
+    return start
+  })
+  out.align()
+  const placesAt = out.reserve(12 * places.all.length)
+  places.all.forEach((corner, n) => out.floats(placesAt + 12 * n, ...minus(corner.at, bones[corner.bone]!.at)))
+  const normalsAt = out.reserve(12 * normals.all.length)
+  normals.all.forEach(({ way }, n) => out.floats(normalsAt + 12 * n, ...way))
+  const meshesAt = out.reserve(20 * meshes.length)
+  drawn.forEach(({ texture, count, runs, corners, lit }, n) => {
+    const commands = [
+      ...runs.flatMap(run => [
+        run.fan ? -run.corners.length : run.corners.length,
+        ...run.corners.flatMap(corner => corners[corner]!)
+      ]),
+      0
+    ]
+    const start = out.reserve(2 * commands.length)
+    out.shorts(start, ...commands)
+    out.align()
+    out.ints(meshesAt + 20 * n, count, start, texture, lit, 0)
+  })
+  out.name(at, name, 64)
+  out.ints(at + 72, meshes.length, meshesAt, places.all.length, bonesAt[0]!, placesAt)
+  out.ints(at + 92, normals.all.length, bonesAt[1]!, normalsAt)
+}
+
 /** A texture's pixels and colours at the end of the file, and its own entry at `at`. */
 export function writeTexture(out: Writer, at: number, { name, width, height, rgb }: Texture, flags = 0): void {
   const { colours, pixels } = palette(rgb)
@@ -229,14 +310,17 @@ export function writeModel(model: Model): Uint8Array {
   out.name(groupAt, 'default', 32)
 
   const partsAt = out.reserve(76 * model.parts.length)
+  // Some engines read all parts' variants as one list from the first, so a packed model has them side by side.
+  const sideBySide = model.packed && model.parts.map(part => out.reserve(112 * part.variants.length))
   let base = 1
   model.parts.forEach((part, i) => {
-    const variantsAt = out.reserve(112 * part.variants.length)
+    const variantsAt = sideBySide ? sideBySide[i]! : out.reserve(112 * part.variants.length)
     out.name(partsAt + 76 * i, part.name, 64)
     out.ints(partsAt + 76 * i + 64, part.variants.length, base, variantsAt)
     base *= part.variants.length
     part.variants.forEach((meshes, variant) => {
-      writeMeshes(out, variantsAt + 112 * variant, `${part.name}${variant}`, meshes, bones)
+      const write = model.packed ? writePacked : writeMeshes
+      write(out, variantsAt + 112 * variant, `${part.name}${variant}`, meshes, bones)
     })
   })
 
@@ -245,13 +329,14 @@ export function writeModel(model: Model): Uint8Array {
   model.skins.forEach((skin, i) => out.shorts(skinsAt + 2 * textures.length * i, ...skin))
   out.align()
   const pixelsAt = out.length
-  textures.forEach((texture, i) => writeTexture(out, texturesAt + 80 * i, texture))
+  textures.forEach((texture, i) => writeTexture(out, texturesAt + 80 * i, texture, texture.flags))
 
   out.name(0, 'IDST', 5)
   out.ints(4, 10)
   out.name(8, model.name, 64)
   out.ints(72, out.length)
-  // The eye, then the hull and the clipping box, which the engine takes from the sequences when they are zero.
+  // The eye, then the hull and the clipping box. Where they are zero, the engine works them out from the corners.
+  if (model.packed) for (const at of [88, 112]) out.floats(at, ...model.bounds[0], ...model.bounds[1])
   out.ints(136, 0, bones.length, bonesAt, 0, 0, 0, 0, sequences.length, sequencesAt, 1, groupAt)
   out.ints(180, textures.length, texturesAt, pixelsAt, textures.length, model.skins.length, skinsAt)
   out.ints(204, model.parts.length, partsAt)

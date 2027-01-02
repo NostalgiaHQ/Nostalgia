@@ -174,7 +174,7 @@ function Deck({ link, turret }: { link: Link; turret: TdTurret }) {
   const part = (value: number, most: number) => `${Math.round(Math.sqrt(value / most) * 100)}%`;
   return (
     <section className={css.deck} aria-label={`${TURRETS[kind].name}, level ${level}`}>
-      <Face kind={kind} pictures={link} size={84} />
+      <Face kind={kind} level={level} pictures={link} size={84} />
       <div>
         <header>
           <span>

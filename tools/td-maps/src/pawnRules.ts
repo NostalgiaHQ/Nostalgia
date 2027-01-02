@@ -4,6 +4,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   BOSS_LIVES,
+  CRATES,
   CREATURE_LOOKS,
   CREATURE_KINDS,
   CREATURES,
@@ -16,6 +17,7 @@ import {
   MATCH,
   PLAN_MOST,
   POWERS,
+  PRIZES,
   PUDDLE_SHAPES,
   PUDDLES,
   RULE_SET_NAMES,
@@ -157,6 +159,13 @@ export function pawnRules(): string {
     ...defines("PUDDLE", PUDDLES, Object.keys(PUDDLES)),
     `stock const PUDDLE_COLS[] = { ${PUDDLE_SHAPES.map(([cols]) => cols).join(", ")} }`,
     `stock const PUDDLE_ROWS[] = { ${PUDDLE_SHAPES.map(([, rows]) => rows).join(", ")} }`,
+    "",
+    "// Supply crates, and how often each thing is in one, of 100 (crates.ts).",
+    ...defines("CRATE", CRATES, ["every", "lasts"]),
+    `enum { ${Object.keys(PRIZES)
+      .map((prize) => `PRIZE_${upper(prize)}`)
+      .join(", ")} }`,
+    `stock const PRIZE_SHARE[] = { ${Object.values(PRIZES).join(", ")} }`,
     "",
   ].join("\n");
 }

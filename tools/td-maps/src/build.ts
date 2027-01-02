@@ -13,7 +13,6 @@ import { OWN_WAD } from "./ownTextures.ts";
 import type { Thing } from "./room.ts";
 import { CUT, hints, Scene, type Sign, SKIRT } from "./scene.ts";
 import { random } from "./solids.ts";
-import { turretPieces } from "./turrets.ts";
 import { eyesOf, withoutUnseen } from "./unseen.ts";
 import { CELL, cellsOf, centreOf, heightOf } from "@nostalgia/protocol/towerDefence";
 
@@ -124,7 +123,6 @@ export function makeMap(
     ...scene.entities,
     ...(look.extra ?? []),
     ...spare.entities,
-    ...turretPieces(name, [0, south + 76, 16]),
   ];
   return { entities, signs: scene.signs, things: scene.things };
 }

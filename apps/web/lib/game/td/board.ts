@@ -18,7 +18,7 @@ import {
 } from "@nostalgia/protocol/towerDefence";
 import { coverage, squareUnder, turretOn, whyNot } from "./build";
 import { creatureAt, isFloorKind, type Place, SQUARE, type Td } from "./feed";
-import { colourOf, CRYSTAL, halfOf, PORTAL, TURRET_COLOURS } from "./radarMarks";
+import { colourOf, CRATE, CRYSTAL, halfOf, PORTAL, TURRET_COLOURS } from "./radarMarks";
 
 /** The squares a board shows, from its top left one. */
 export type Box = { col: number; row: number; cols: number; rows: number };
@@ -123,6 +123,16 @@ export function drawBoard(pen: CanvasRenderingContext2D, td: Td, width: number, 
     if (!look.small) drawLevel(pen, level, col + 0.95, row + 0.06);
   }
   drawEnds(pen, at(td.portal), at(td.crystal));
+  if (td.crate) {
+    const [col, row] = td.crate.cell;
+    pen.fillStyle = CRATE;
+    pen.strokeStyle = "#fff";
+    pen.lineWidth = 0.14;
+    pen.beginPath();
+    pen.rect(col + 0.1, row + 0.1, 0.8, 0.8);
+    pen.fill();
+    pen.stroke();
+  }
   for (const creature of Object.values(td.creatures)) {
     const [x, y] = at(creatureAt(creature, look.now));
     pen.globalAlpha = creature.powers & POWERS.faint ? 0.5 : 1;

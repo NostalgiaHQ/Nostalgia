@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Tower Defence: turret levels and supply crates</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--card:#14161b;--mint:#5cf0b8;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1380px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,h3,p,ul,figure{margin:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-top:60px}
+h3{font-size:18px;font-weight:600}
+p{color:var(--soft);max-width:74ch}h1+p,h2+p,p+p,h3+p{margin-top:8px}
+img{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.looks{display:grid;gap:44px;margin-top:20px}.looks img+p{margin-top:12px}.looks .far{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:20px}
+figcaption{margin-top:10px}figcaption p{margin-top:4px}.small{font-size:14px}
+.letter{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--mint);color:#10241b;font-weight:700;font-size:15px;margin-right:10px}
+.tag{font-size:12px;font-weight:600;color:#3a2600;background:var(--gold);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:1px}
+.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 0 0 1px var(--line)}
+table{border-collapse:collapse;width:100%;margin-top:12px;color:var(--soft);font-variant-numeric:tabular-nums}td{padding:7px 0;border-top:1px solid var(--line)}td:last-child{text-align:right;color:var(--ink)}
+li+li{margin-top:8px}ul{color:var(--soft);padding-left:20px;margin-top:12px}li b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Tower Defence: turret levels and supply crates</h1>
+<p>Picked on 2 January 2027: <b>A</b> for the turrets and <b>2</b> for the crates, opened by walking up to them.</p>
+<p>Two things to pick: how a turret shows its level (A to C), and what is in the crates (1 or 2). The pictures are the real models, drawn outside the game.</p>
+
+<h2>How a turret shows its level</h2>
+<p>Each picture has the gun at levels 1 to 5 in the top row and 6 to 10 below. The strip under it is what you see from across a street.</p>
+<div class="looks">
+<div><h3><span class="letter">A</span>New shapes, and lamps to count<span class="tag">my pick</span></h3><img src="tower-defence-turrets/a.webp" alt="The gun at ten levels: one barrel, then two, then four, then two rotating drums in gold"><img class="far" src="tower-defence-turrets/a-far.webp" alt="The same ten from far away"><p>A new shape at levels 4, 7 and 10: one barrel, two, four, then two drums of six. One, two or three lamps on the back and sides show the level in between. At level 10 they turn gold.</p></div>
+<div><h3><span class="letter">B</span>Same shape, other metal</h3><img src="tower-defence-turrets/b.webp" alt="The gun at ten levels in green, copper, pale blue and gold"><img class="far" src="tower-defence-turrets/b-far.webp" alt="The same ten from far away"><p>Green, copper, pale blue, then gold, and a little bigger each time. The lamps count as in A. Quick to read by colour, but a level 10 gun is still a small gun.</p></div>
+<div><h3><span class="letter">C</span>One more part at every level</h3><img src="tower-defence-turrets/c.webp" alt="The gun at ten levels, each with one part more than the one before"><img class="far" src="tower-defence-turrets/c-far.webp" alt="The same ten from far away"><p>An ammunition box, a second barrel, a shield and so on. Every level is different with no lamps, but you have to know the parts, and from far away neighbours look alike.</p></div>
+</div>
+
+<h2>The other five in look A</h2>
+<p>Levels 1, 4, 7 and 10. All six turrets would be on every map.</p>
+<div class="grid">
+<figure><img src="tower-defence-turrets/cannon.webp" alt="Cannon at levels 1, 4, 7 and 10"><figcaption><h3>Cannon</h3></figcaption></figure>
+<figure><img src="tower-defence-turrets/frost.webp" alt="Frost at levels 1, 4, 7 and 10"><figcaption><h3>Frost</h3><p class="small">It no longer looks like the gun.</p></figcaption></figure>
+<figure><img src="tower-defence-turrets/coil.webp" alt="Coil at levels 1, 4, 7 and 10"><figcaption><h3>Coil</h3></figcaption></figure>
+<figure><img src="tower-defence-turrets/rail.webp" alt="Rail gun at levels 1, 4, 7 and 10"><figcaption><h3>Rail gun</h3></figcaption></figure>
+<figure><img src="tower-defence-turrets/flamer.webp" alt="Flamethrower at levels 1, 4, 7 and 10"><figcaption><h3>Flamethrower</h3></figcaption></figure>
+</div>
+
+<h2>The crate</h2>
+<div class="grid">
+<figure><img src="tower-defence-turrets/crate-air.webp" alt="A wooden crate under an orange and white parachute"></figure>
+<div><ul>
+<li><b>When:</b> as wave 15, 30, 45, 60, 75 and 90 is cleared, so there is time to fetch it before the next one.</li>
+<li><b>Where:</b> a random place on the way that players can walk to, never on a turret. None in the castle, which has a roof.</li>
+<li><b>Finding it:</b> a siren and a line on the screen, a lamp on the crate, a mark on the radar and an arrow with the distance.</li>
+<li><b>Opening it:</b> walk up to it. Whoever gets there first takes a gun or grenades; money and repairs are for the whole team.</li>
+<li><b>It always refills</b> the ammunition of whoever opens it, and goes away after two waves.</li>
+</ul></div>
+</div>
+
+<h2>What is in it</h2>
+<div class="grid">
+<div class="card"><h3><span class="letter">1</span>Guns, and rare treats<span class="tag">my pick</span></h3><p class="small">At wave 15 most players can buy a rifle, so some crates should hold what money can't buy.</p><table>
+<tr><td>A rifle: AK-47, M4A1 or AWP</td><td>30%</td></tr>
+<tr><td>Grenades: two of each kind</td><td>20%</td></tr>
+<tr><td>The M249 machine gun and armour</td><td>15%</td></tr>
+<tr><td>Money for everyone</td><td>15%</td></tr>
+<tr><td>All turrets repaired</td><td>10%</td></tr>
+<tr><td>A free level for the opener's best turret</td><td>10%</td></tr></table></div>
+<div class="card"><h3><span class="letter">2</span>Guns and grenades only</h3><p class="small">Simple, as you first described it. It changes the balance least, and matters less the later it is.</p><table>
+<tr><td>A rifle: AK-47, M4A1, AUG, SG 552 or AWP</td><td>50%</td></tr>
+<tr><td>Grenades: two of each kind</td><td>30%</td></tr>
+<tr><td>The M249 machine gun and armour</td><td>20%</td></tr></table></div>
+</div>
+</main>
+</body>
+</html>

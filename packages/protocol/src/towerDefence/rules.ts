@@ -34,7 +34,7 @@ export const TURRETS: Record<TurretKind, TurretRules> = {
   gun: {
     name: "Gun",
     cost: 300,
-    damage: 11,
+    damage: 14,
     every: 0.25,
     range: 420,
     splash: 0,
@@ -71,7 +71,7 @@ export const TURRETS: Record<TurretKind, TurretRules> = {
   coil: {
     name: "Coil",
     cost: 600,
-    damage: 55,
+    damage: 62,
     every: 1,
     range: 420,
     splash: 0,
@@ -88,7 +88,7 @@ export const TURRETS: Record<TurretKind, TurretRules> = {
     cost: 650,
     damage: 108,
     every: 3,
-    range: 950,
+    range: 740,
     splash: 0,
     slow: 0,
     slowFor: 0,
@@ -368,10 +368,10 @@ export const MATCH = {
  */
 export type RuleSet = { turrets: number; money: number; health: number; bounty: number; players: number };
 export const RULE_SETS = {
-  usual: { turrets: 3, money: MATCH.money, health: 1, bounty: 1, players: 16 },
+  usual: { turrets: 6, money: MATCH.money, health: 1, bounty: 1, players: 16 },
   // Turrets in fixed places: nobody can make the way longer, and money has nowhere to go but up. With these numbers teams get
   // about as far as on the other maps (npm run td-balance -- --map td_xen).
-  places: { turrets: 6, money: 1800, health: 0.9, bounty: 1, players: 8 },
+  places: { turrets: 6, money: 2000, health: 0.76, bounty: 1, players: 8 },
 } satisfies Record<string, RuleSet>;
 export type RuleSetName = keyof typeof RULE_SETS;
 export const RULE_SET_NAMES = Object.keys(RULE_SETS) as RuleSetName[];
