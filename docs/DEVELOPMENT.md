@@ -172,7 +172,7 @@ that change what it ships: `apps/server`, the play page (`apps/play`) and the br
 pictures in `apps/site/public/maps`), `packages/content`,
 `packages/protocol`, `packages/theme`, the engine action and the licence, and Nostalgia's game client (`apps/client`,
 with what it shares with the site: the list helpers `servers.ts` and `games.ts` in `apps/site/src/lib`, and how its play
-page joins a server, `contract.ts`, `place.ts` and `direct/join.ts` in `apps/browser-client/src`) (`SHIPPED` in `scripts/server-release.ts`). A `feat` makes a minor release, a `fix` or `perf` a patch, a breaking change
+page joins a server, `contract.ts`, `place.ts`, `direct/join.ts` and `direct/page.ts` in `apps/browser-client/src`) (`SHIPPED` in `scripts/server-release.ts`). A `feat` makes a minor release, a `fix` or `perf` a patch, a breaking change
 (`feat!:` or `BREAKING CHANGE:`) a major one. After every check on main passes, CI tags the version, builds the
 desktop apps for macOS (Apple Silicon), Windows and Linux on a draft GitHub release, adds the game client's
 installers for the same three systems (`nostalgia-client-windows-x64.exe`, `nostalgia-client-macos-arm64.dmg`,

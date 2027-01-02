@@ -17,9 +17,6 @@ import { backTo } from "../page/back";
 import { playSupport } from "../page/support";
 import { ART } from "./art";
 
-/** How long the server has to list its packs before the page opens. It reads each once, the largest for a second. */
-const LIST_MS = 15_000;
-
 const exit = backTo(location.search);
 const root = createRoot(document.getElementById("root")!);
 const unsupported = playSupport(window.isSecureContext, typeof WebTransport !== "undefined");
@@ -30,7 +27,7 @@ else {
   const mode = quake3.modes.find(({ id }) => id === server.mode);
   dressPage(server);
   const { storage, store, screen, session } = openPage("quake3", server, loadServer);
-  const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);
+  const own = await ownFileFor(server, (signal) => listPacks(get, signal), store);
   root.render(
     <Quake3Screen
       {...screen}

@@ -45,8 +45,10 @@ describe("Nostalgia Server's releases", () => {
     expect(ships(files.gameClient!)).toBe(true);
     expect(ships(files.modeNames!)).toBe(true);
     expect(ships(["apps/browser-client/src/direct/join.ts"])).toBe(true);
+    expect(ships(["apps/browser-client/src/direct/page.ts"])).toBe(true);
     // The rest of the site's play page is the site's alone.
     expect(ships(["apps/browser-client/src/quake3/main.tsx"])).toBe(false);
+    expect(ships(["apps/browser-client/src/direct/sitePage.tsx"])).toBe(false);
   });
 
   it("leaves out the site, the registry and the docs", () => {

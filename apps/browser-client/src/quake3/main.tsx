@@ -1,100 +1,42 @@
-// the site's page for playing a Quake III Arena server: the web client's Quake III Arena screen. The site supplies the
-// page and the engine; the server's own host supplies the game's files and carries its packets, over one direct
-// connection. scripts/page.ts bundles it, apart from Counter-Strike's page.
-import { createRoot } from "react-dom/client";
+// The site's page for playing a Quake III Arena server: the web client's Quake III Arena screen, in the page every game that
+// connects by itself has (direct/sitePage.tsx). scripts/page.ts bundles it, apart from Counter-Strike's page.
 import "../../../play/src/quake3/page.scss";
 import "../costume/quake3.scss";
 import { Quake3Offline } from "@/components/quake3/Quake3Offline";
 import { Quake3Screen } from "@/components/quake3/Quake3Screen";
-import { adminKey } from "@/lib/game/adminKey";
-import { keepOnDevice } from "@/lib/game/content/store";
-import { askHost, passwordDoor } from "@/lib/game/serverPassword";
-import { hostConnection } from "@/lib/game/transport/webTransport";
 import { fetchEngine, startEngine } from "@/lib/quake3/engine";
 import { ownFileFor } from "@/lib/quake3/ownFile";
-import { listPacks, loadPacks, openPackStore } from "@/lib/shared/packs";
-import { openSession } from "@/lib/quake3/session";
 import { loadServer } from "@/lib/quake3/server";
+import { openSession } from "@/lib/quake3/session";
 import { keepSetup, readSetup } from "@/lib/quake3/setup";
-import { ART } from "../../../play/src/quake3/art";
 import { quake3 } from "../../../server/src/games/quake3/game.ts";
 import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
-import { brandOf } from "../costume/brand";
-import { costumeOf, titleOf, wear } from "../costume/costume";
-import { cameFrom, exitTo, inviteLink, isLocal } from "../place";
-import { type DirectPlace, directPlace, hostGet, loadPlace } from "../direct/join";
-import { pageStorage, tabStorage } from "../../../play/src/page/storage";
+import { startSitePage } from "../direct/sitePage";
 
-/** How long the server has to list its packs before the page opens. It reads each once, the largest for a second. */
-const LIST_MS = 15_000;
-
-const site = costumeOf(location.search, ["quake3"]);
-wear(site, document.documentElement);
-const from = cameFrom(location.search, site);
-const exit = exitTo(from);
-const root = createRoot(document.getElementById("root")!);
-const offline = (message: string) => root.render(<Quake3Offline message={message} exit={exit} />);
-
-async function show(place: DirectPlace<"quake3">): Promise<void> {
-  const host = hostConnection(place);
-  window.addEventListener("pagehide", () => host.close());
-  const load = await loadPlace(loadServer, host.get, place);
-  if (load.kind === "offline") return offline(load.message);
-  const { server } = load;
-  const mode = quake3.modes.find(({ id }) => id === server.mode);
-  // On the root, beside the theme: the light theme has darker accents for each mode.
-  document.documentElement.dataset.mode = server.mode;
-  document.title = titleOf(server.name, from);
-  const storage = pageStorage();
-  const get = hostGet(host.get, place);
-  const store = openPackStore(typeof caches === "undefined" ? undefined : caches, "quake3");
-  const own = await ownFileFor(server, () => listPacks(get, AbortSignal.timeout(LIST_MS)), store);
-  root.render(
+await startSitePage(
+  {
+    id: "quake3",
+    modes: quake3.modes,
+    load: loadServer,
+    Offline: Quake3Offline,
+  },
+  async ({ server, store, listPacks, storage, screen, session }) => (
     <Quake3Screen
-      server={{ ...server, modeName: mode?.name ?? "" }}
-      picture={mode?.picture ? `${ART}/${mode.picture}.webp` : null}
+      {...screen}
       setup={readSetup(storage)}
-      own={own}
+      own={await ownFileFor(server, listPacks, store)}
       licence={ID_LICENCE}
       keep={(setup) => keepSetup(storage, setup)}
-      password={
-        server.locked
-          ? passwordDoor({ storage: tabStorage(), server: place.address, ask: askHost(host.get, place.base) })
-          : undefined
-      }
       open={(setup, box, canvas, serverPassword) =>
         openSession({
+          ...session(),
           setup,
           serverPassword,
           box,
-          adminKey: adminKey(storage, place.address),
-          // Open from here to the game's end: the packs come over the connection the game then plays on.
-          transport: host.open(),
           fetchEngine: (signal) => fetchEngine(location.href, signal),
-          listPacks: (signal) => listPacks(get, signal),
-          loadPacks: async (list, install, deps) => {
-            void keepOnDevice();
-            await loadPacks(list, install, { ...deps, fetch: get, store: await store, parts: true });
-          },
           startEngine: (program, size, packs, hooks) => startEngine(program, canvas, size, packs, hooks),
         })
       }
-      look={async () => {
-        const now = await loadPlace(loadServer, host.get, place);
-        return now.kind === "ready" ? { map: now.server.map, players: now.server.players } : null;
-      }}
-      invite={inviteLink(location.origin + location.pathname, place.address, from)}
-      exit={exit}
-      brand={brandOf(site)}
-    />,
-  );
-}
-
-if (typeof WebTransport === "undefined")
-  offline("Web play needs a browser with WebTransport support. Update your browser, then try again.");
-else {
-  const get = (url: string, init: RequestInit) => fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
-  const place = await directPlace("quake3", location.search, get, isLocal(location.hostname)).catch(() => undefined);
-  if (place) await show(place);
-  else offline("This server isn't listed for web play right now. Choose another server.");
-}
+    />
+  ),
+);

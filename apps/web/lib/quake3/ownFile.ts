@@ -22,6 +22,9 @@ export type OwnFile = {
   remove(): Promise<void>;
 };
 
+/** How long a server has to list its packs before the page opens. It reads each once, the largest for a second. */
+const LIST_MS = 15_000;
+
 /** The file players of a server with these packs bring themselves, or null when it sends every pack. */
 export async function openOwnFile({ base, packs }: PackList, store: PackStore): Promise<OwnFile | null> {
   // Only ever this one: a server can't have the page ask a player for some other file.
@@ -67,12 +70,12 @@ export async function openOwnFile({ base, packs }: PackList, store: PackStore): 
  */
 export async function ownFileFor(
   server: { ownFiles: boolean },
-  list: () => Promise<PackList>,
+  list: (signal: AbortSignal) => Promise<PackList>,
   store: Promise<PackStore>,
 ): Promise<OwnFile | null> {
   if (!server.ownFiles) return null;
   try {
-    return await openOwnFile(await list(), await store);
+    return await openOwnFile(await list(AbortSignal.timeout(LIST_MS)), await store);
   } catch (error) {
     console.warn("[quake3] the server's game files couldn't be listed:", error);
     return null;
