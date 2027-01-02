@@ -2,9 +2,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { checkGroups } from "../apps/server/tests/check-groups.ts";
 
-type Step = { if?: string; uses?: string; run?: string; with?: Record<string, string> };
-type Job = { needs?: string[]; if?: string; steps: Step[]; strategy?: { matrix: { include: { app: string }[] } } };
+type Step = {
+  if?: string;
+  uses?: string;
+  run?: string;
+  with?: Record<string, string>;
+  env?: Record<string, string | number>;
+};
+type Matrix = { include: { app: string; amxx?: string }[]; os?: string[]; group?: string[] };
+type Job = { needs?: string[]; if?: string; steps: Step[]; strategy?: { matrix: Matrix } };
 const ci = parse(readFileSync(join(import.meta.dirname, "..", ".github", "workflows", "ci.yml"), "utf8")) as {
   concurrency: { "cancel-in-progress": string };
   jobs: Record<string, Job>;
@@ -70,6 +78,64 @@ describe("Nostalgia's game client", () => {
     expect(client.steps.some((s) => s.run?.includes('npm pkg set "version=$VERSION"'))).toBe(true);
     expect(client.steps.some((s) => s.run?.startsWith('gh release upload "v$VERSION"'))).toBe(true);
     expect(ci.jobs.finish!.needs).toContain("client");
+  });
+});
+
+describe("the image's layers", () => {
+  it("are read from the cache by every branch, and kept there only by main and develop", () => {
+    const build = ci.jobs.docker!.steps.find((s) => s.uses?.startsWith("docker/build-push-action@"))!.with!;
+    expect(build["cache-from"]).toBe("type=gha,scope=nostalgia-game-server");
+    expect(build["cache-to"]).toBe(
+      `\${{ (${MAIN} || ${DEVELOP}) && 'type=gha,mode=max,scope=nostalgia-game-server' || '' }}`,
+    );
+  });
+});
+
+describe("the in-server checks", () => {
+  const { strategy, steps } = ci.jobs.live!;
+  const { os, group } = strategy!.matrix;
+
+  it("run every group on Linux and Windows", () => {
+    expect(os).toEqual(["ubuntu-latest", "windows-latest"]);
+    expect(group).toEqual([...checkGroups]);
+    const checks = steps.find((s) => s.run?.endsWith("tests/amxx-runtime.ts"))!;
+    expect(checks.env!.CHECK_GROUP).toBe("${{ matrix.group }}");
+  });
+
+  it("run the live server test in one of the groups' jobs", () => {
+    const live = steps.find((s) => s.run?.endsWith("tests/live-server.ts"))!;
+    expect(group!.filter((name) => live.if === `matrix.group == '${name}'`)).toHaveLength(1);
+  });
+});
+
+describe("AMX Mod X's build", () => {
+  const action = parse(
+    readFileSync(join(import.meta.dirname, "..", ".github", "actions", "amxx", "action.yml"), "utf8"),
+  ) as { runs: { steps: Step[] } };
+  const restore = action.runs.steps.find((s) => s.uses?.startsWith("actions/cache/restore@"))!;
+
+  it("comes from the cache only while nothing it is built from changed", () => {
+    expect(restore.with!.key).toContain("hashFiles('apps/server/native/**', '.github/actions/amxx/action.yml')");
+    // Another key's build would be of other sources.
+    expect(restore.with!["restore-keys"]).toBeUndefined();
+  });
+
+  it("is made only when the cache has none, and then kept", () => {
+    const after = action.runs.steps.slice(action.runs.steps.indexOf(restore) + 1);
+    for (const s of after) expect(s.if).toContain("steps.cache.outputs.cache-hit != 'true'");
+    expect(after.at(-1)!.uses).toMatch(/^actions\/cache\/save@/);
+  });
+
+  it("is in place before each desktop app is packed, which doesn't build it again", () => {
+    const { needs, steps, strategy } = ci.jobs.desktop!;
+    expect(needs).toContain("amxx");
+    const dist = steps.findIndex((s) => s.run?.startsWith("npm run dist"));
+    expect(steps[dist]!.env!.NOSTALGIA_AMXX_BUILT).toBe(1);
+    const before = steps.slice(0, dist);
+    expect(before.find((s) => s.with?.name === "amxx-${{ matrix.amxx }}")!.if).toBe("matrix.amxx");
+    expect(before.find((s) => s.uses === "./.github/actions/amxx")!.if).toBe("runner.os == 'macOS'");
+    // Every system but macOS names the amxx job's build for it.
+    expect(strategy!.matrix.include.map((system) => system.amxx)).toEqual([undefined, "win32-x64", "linux-x64"]);
   });
 });
 

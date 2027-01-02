@@ -4,7 +4,7 @@ These are local 64-bit adaptations for Apple Silicon, Linux x64 and Windows x64,
 
 ## Runtime checks
 
-`checks/` holds Pawn plugins that test the runtime from inside a server. The build compiles them into `checks/` in the bundle, apart from the plugins Nostalgia Server installs. `npm run test:amxx --prefix apps/server` starts a headless server with every check and every module, then a second one with Zombie Plague and its checks, and fails on any check that reports a failure or never reports, and on any check plugin that never loads. It copies the engine to a temporary folder first. Set `NOSTALGIA_ENGINE` and `GAME_DATA_DIR` when the engine isn't in `.cache/dev-server/engine` or the game data isn't in `server-data`.
+`checks/` holds Pawn plugins that test the runtime from inside a server. The build compiles them into `checks/` in the bundle, apart from the plugins Nostalgia Server installs. `npm run test:amxx --prefix apps/server` starts a headless server with every check and every module, then a second one with Zombie Plague and its checks, and fails on any check that reports a failure or never reports, and on any check plugin that never loads. It copies the engine to a temporary folder first. Set `NOSTALGIA_ENGINE` and `GAME_DATA_DIR` when the engine isn't in `.cache/dev-server/engine` or the game data isn't in `server-data`. `CHECK_GROUP` runs one group of the checks (`tests/check-groups.ts`); CI runs each group in a job of its own.
 
 ## Builds
 
