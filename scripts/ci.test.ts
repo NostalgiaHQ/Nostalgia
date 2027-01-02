@@ -9,9 +9,9 @@ type Step = {
   uses?: string;
   run?: string;
   with?: Record<string, string>;
-  env?: Record<string, string>;
+  env?: Record<string, string | number>;
 };
-type Matrix = { include: { app: string }[]; os?: string[]; group?: string[] };
+type Matrix = { include: { app: string; amxx?: string }[]; os?: string[]; group?: string[] };
 type Job = { needs?: string[]; if?: string; steps: Step[]; strategy?: { matrix: Matrix } };
 const ci = parse(readFileSync(join(import.meta.dirname, "..", ".github", "workflows", "ci.yml"), "utf8")) as {
   concurrency: { "cancel-in-progress": string };
@@ -114,6 +114,18 @@ describe("AMX Mod X's build", () => {
     const after = action.runs.steps.slice(action.runs.steps.indexOf(restore) + 1);
     for (const s of after) expect(s.if).toContain("steps.cache.outputs.cache-hit != 'true'");
     expect(after.at(-1)!.uses).toMatch(/^actions\/cache\/save@/);
+  });
+
+  it("is in place before each desktop app is packed, which doesn't build it again", () => {
+    const { needs, steps, strategy } = ci.jobs.desktop!;
+    expect(needs).toContain("amxx");
+    const dist = steps.findIndex((s) => s.run?.startsWith("npm run dist"));
+    expect(steps[dist]!.env!.NOSTALGIA_AMXX_BUILT).toBe(1);
+    const before = steps.slice(0, dist);
+    expect(before.find((s) => s.with?.name === "amxx-${{ matrix.amxx }}")!.if).toBe("matrix.amxx");
+    expect(before.find((s) => s.uses === "./.github/actions/amxx")!.if).toBe("runner.os == 'macOS'");
+    // Every system but macOS names the amxx job's build for it.
+    expect(strategy!.matrix.include.map((system) => system.amxx)).toEqual([undefined, "win32-x64", "linux-x64"]);
   });
 });
 

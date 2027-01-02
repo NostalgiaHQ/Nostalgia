@@ -371,7 +371,7 @@ jobs:
   # workflow artifacts: on develop for the dev job, on another branch for a manual run with "desktop" ticked.
   desktop:
     name: Nostalgia Server for ${{ matrix.system }}
-    needs: release
+    needs: [amxx, release]
     if: ${{ !cancelled() && (needs.release.outputs.version != '' || inputs.desktop) }}
     strategy:
       fail-fast: false
@@ -383,10 +383,11 @@ jobs:
           - system: Windows
             os: windows-latest
             app: release/*.exe
-          # The oldest supported runner, as for the amxx job: AMX Mod X's libraries ask for no newer C library.
+            amxx: win32-x64
           - system: Linux
             os: ubuntu-22.04
             app: release/*.AppImage
+            amxx: linux-x64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     permissions:
@@ -404,12 +405,14 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: apps/server/package-lock.json
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang zlib1g-dev
-      - uses: actions/cache@v6
+      # The AMX Mod X the checks ran with. No job before this one builds macOS's.
+      - if: matrix.amxx
+        uses: actions/download-artifact@v8
         with:
-          path: apps/server/.runtime/amxx-cache
-          key: amxx-archives-${{ hashFiles('apps/server/native/sources.json', 'apps/server/native/zombie.py') }}
+          name: amxx-${{ matrix.amxx }}
+          path: apps/server/build/amxx-${{ matrix.amxx }}
+      - if: runner.os == 'macOS'
+        uses: ./.github/actions/amxx
       - run: npm ci
       - if: env.VERSION != ''
         run: npm pkg set "version=$VERSION"
@@ -417,9 +420,10 @@ jobs:
       - uses: ./.github/actions/map-pack
         with:
           path: apps/server/build/map-pack
-      # predist builds AMX Mod X for this system, renders the icons and checks the map pack; the apps aren't signed yet.
+      # predist checks that AMX Mod X and the map pack are in place and renders the icons; the apps aren't signed yet.
       - run: npm run dist -- --publish never
         env:
+          NOSTALGIA_AMXX_BUILT: 1
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - if: github.ref == 'refs/heads/main' && env.VERSION != ''
         run: gh release upload "v$VERSION" ${{ matrix.app }} --clobber
