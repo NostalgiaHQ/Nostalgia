@@ -140,6 +140,9 @@ async function bytes(req: http.IncomingMessage, limit: number): Promise<Buffer |
 const body = async (req: http.IncomingMessage, limit = LIMIT): Promise<string | undefined> =>
   (await bytes(req, limit))?.toString('utf8')
 
+/** Where the web server says that it runs. */
+const HEALTH_PATH = '/healthz'
+
 const COOKIE = 'nostalgia_admin'
 function session(req: http.IncomingMessage) {
   return (
@@ -434,6 +437,8 @@ export function createWebServer(
       })
       return
     }
+    // The image's health check (Dockerfile) asks for this every half a minute. It needs no sign-in, and tells nothing.
+    if (pathname === HEALTH_PATH) return text(res, 200, 'ok')
     const target = serverScope(pathname)
     if (target) {
       if (!target.scope) return text(res, 404, 'No such server')
