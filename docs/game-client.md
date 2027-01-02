@@ -651,6 +651,28 @@ any server, because they read what the server already sends every client:
   (role, real health, armour, the bar), from the bridge's slots 57 to 61, in place of ZP's "Spectating" text, which
   `zp508.patch` leaves out for the web client.
 
+### Tower Defence's HUD
+
+`components/game/td` and `lib/game/td`, from `design/tower-defence.html` (W2, A1, X2, B3, T2, H1 and M1) and
+`design/tower-defence-turrets.html`. Health, ammunition, chat, the radar and the buy screen stay Counter-Strike's.
+
+- **Where it reads from:** the server's plugin tells the page the match, the turrets, the creatures, the plan, the puddles
+  and the crate in lines of the game's status text that no game uses (`TD_LINES`, read by `feed.ts`). The rules are
+  `packages/protocol/src/towerDefence`, which the plugin plays by too, so the page can say before the server does whether a
+  turret fits and what it costs (`build.ts`). The server decides.
+- **The road ahead** (`TdHud.tsx`) takes the score's place: the crystal's lives, this wave and the four after it, each with
+  its creature's face, and the time left to build. A banner names a wave as it comes.
+- **Building** (`TdBuilder.tsx`, `keys.ts`): N takes the tablet in hand, 1 to 6 or the wheel pick a turret, a click builds
+  it, E upgrades and X sells the one looked at, R is ready, and Tab brings up the map from above. The square and its reach
+  are drawn over the game (`TdGround.tsx`).
+- **The tablet** is a model the server makes from the host's own copy of the game. The page asks the engine for the corners
+  of its glass each frame and lays the live map on them (`tablet.ts`, `TdTablet.tsx`).
+- **The supply crate** (`TdCrate.tsx`, `crate.ts`) has a notice as it comes down, a mark with how far it is, at the side of
+  the screen while it is out of sight, and a place on the radar.
+- **Stuck:** F gets a player out, offered only when the server says they are stuck. Never Esc, which leaves full screen.
+- **Music** (`music.ts`): a song while creatures walk and another for a boss, played by the page so it can fade them. Its
+  volume is in the Esc menu.
+
 ### Half-Life's HUD
 
 `components/game/halflife` and `lib/game/halflife`, from `design/half-life-hud.html` (C, the suit). It shares what the two

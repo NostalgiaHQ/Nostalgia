@@ -8,7 +8,7 @@ search: CS 1.6 server admins, moderators and invite codes
 Admins come in three roles:
 
 - **Moderators** slap, slay, move players between teams, kick, ban for up to a day and start a map vote.
-- **Admins** can also change the map, restart the round or the whole map (scores, GunGame levels, Quick War3FT XP and the map timer start over; Saved XP, bans and roles stay), add and remove bots, ban for longer and make moderators.
+- **Admins** can also change the map, restart the round or the whole map (scores, GunGame levels, Quick War3FT XP and the map timer start over, and a Tower Defence match goes back to its first wave; Saved XP, bans and roles stay), add and remove bots, ban for longer and make moderators.
 - **Owners** can also make admins and take roles away. Only the host makes owners.
 
 No one can act on another admin in the game, and every action is announced in chat.
