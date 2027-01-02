@@ -167,7 +167,7 @@ export function EngineSpike({
       // Two extras packs ship with our builds, not with the game: the engine's (menu images) and the client's.
       const extras: Entry[] = [
         { p: "valve/extras.pk3", s: 1488559, url: `${base}/engine/valve/extras.pk3` },
-        { p: "cstrike/extras.pk3", s: 25111596, url: `${base}/cs16/extras.pk3` },
+        { p: "cstrike/extras.pk3", s: 15105934, url: `${base}/cs16/extras.pk3` },
       ];
       const queue: Entry[] = noFiles ? [] : [...index.files, ...extras];
       const total = queue.reduce((n, f) => n + f.s, 0);
