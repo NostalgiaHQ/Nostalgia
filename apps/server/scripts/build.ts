@@ -7,6 +7,7 @@ import { build, type BuildOptions } from 'esbuild'
 import * as sass from 'sass'
 import sharp from 'sharp'
 import { buildSkies, SKIES, skySources } from '../../../packages/content/src/skies.ts'
+import { writeGzipCopies } from '../src/web/gzip-copies.ts'
 import { LIST_PAGE, SERVER_PAGE } from '../src/web/http.ts'
 import { isEntry } from './entry.ts'
 import { copyFileLists } from './file-lists.ts'
@@ -164,6 +165,7 @@ export async function buildWeb(): Promise<void> {
       platform: 'browser',
       format: 'iife',
       target: BROWSERS,
+      minify: true,
       entryPoints: [from('src/renderer/docker/main.ts')],
       outfile: path.join(page, 'docker.js')
     }),
@@ -172,6 +174,7 @@ export async function buildWeb(): Promise<void> {
       platform: 'browser',
       format: 'iife',
       target: BROWSERS,
+      minify: true,
       entryPoints: [from('src/renderer/login.ts')],
       outfile: path.join(page, 'login.js')
     }),
@@ -187,6 +190,7 @@ export async function buildWeb(): Promise<void> {
   fs.copyFileSync(from('src/assets/mark.svg'), path.join(page, 'mark.svg'))
   fs.copyFileSync(from('src/renderer/login.html'), path.join(page, 'login.html'))
   writeWebApp(page)
+  writeGzipCopies(page)
 }
 
 if (isEntry(import.meta.url)) await (process.argv.includes('--web') ? buildWeb() : buildApp())

@@ -57,6 +57,17 @@ describe("Nostalgia Server's Docker image on GHCR", () => {
     expect(major).toContain("&& !startsWith(needs.release.outputs.version, '0.') }}");
   });
 
+  // 2.22.0's run, started again, once made it the latest release over 2.22.1.
+  it("moves latest and the version lines only for the newest release, as the release page does", () => {
+    const moving = step("docker/metadata-action")
+      .with!.tags!.trim()
+      .split("\n")
+      .filter((tag) => /value=latest|\{\{major\}\}/.test(tag));
+    expect(moving).toHaveLength(3);
+    for (const tag of moving) expect(tag).toContain("needs.release.outputs.newest == 'true'");
+    expect(ci.jobs.finish!.steps[0]!.run).toContain("--latest=${{ needs.release.outputs.newest }}");
+  });
+
   it("is one image per release, without a separate attestation entry", () => {
     expect(step("docker/build-push-action").with!.provenance).toBe(false);
   });

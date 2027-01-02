@@ -87,6 +87,14 @@ describe("the play page's server side", () => {
     expect(pageFile("/play/page", "")).toBe("/play/page/index.html");
   });
 
+  it("sends a file the browser has only once", async () => {
+    const base = await serve();
+    const script = await fetch(`http://${base}play.js`);
+    expect(script.headers.get("cache-control")).toBe("no-cache");
+    const again = await fetch(`http://${base}play.js`, { headers: { "if-none-match": script.headers.get("etag")! } });
+    expect(again.status).toBe(304);
+  });
+
   it("serves the radar's pictures: the map's colours and its mask", async () => {
     const base = await serve();
     put("play/page/maps/de_dust2.radar.jpg", "colours");

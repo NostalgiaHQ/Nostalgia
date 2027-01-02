@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { EngineModuleName, WebMod } from "@nostalgia/protocol";
+import { withoutFiles } from "./pack";
 
 export const CS16_VERSION = "0.1.2";
 export const HALFLIFE_VERSION = "0.0.2";
@@ -18,7 +19,13 @@ export const HALFLIFE_CLIENT_RELEASE = "halflife-client-2026-12-28.2";
 export const DOD_CLIENT_RELEASE = "dod-client-2026-12-31";
 const RELEASES = "https://github.com/NostalgiaHQ/Nostalgia/releases/download";
 
-export type PinnedFile = { path: string; size: number; sha256: string };
+export type PinnedFile = {
+  path: string;
+  size: number;
+  sha256: string;
+  /** For a pack we leave files out of: the download's own pin, and the files that don't stay. */
+  madeFrom?: { size: number; sha256: string; without: RegExp };
+};
 
 export const CS16_FILES: readonly PinnedFile[] = [
   {
@@ -36,7 +43,18 @@ export const CS16_FILES: readonly PinnedFile[] = [
     size: 1323625,
     sha256: "9c838823ddec4f65986a0f8e715d7b22f01e2e9dc9de59fe03752bcdebdc0b97",
   },
-  { path: "extras.pk3", size: 25111596, sha256: "49d5e00ce50ed01aace3a1c2035a2959c3f7e4457ca2b6c31d01e4cd2a7a5d69" },
+  {
+    path: "extras.pk3",
+    size: 15105934,
+    sha256: "7fe2f8653ce835b4ce4331489560fc6199ff307962d2c8e7a5b5ca98fbe06107",
+    // Without the training missions' maps and voices, which no server plays: 10 MB less for everyone who joins. The rest
+    // of the package's pack is as it was.
+    madeFrom: {
+      size: 25111596,
+      sha256: "49d5e00ce50ed01aace3a1c2035a2959c3f7e4457ca2b6c31d01e4cd2a7a5d69",
+      without: /^(sound\/training\/|maps\/tr_)/,
+    },
+  },
 ];
 
 /** What `npm run client -w @nostalgia/goldsrc-client -- halflife` builds. */
@@ -89,9 +107,13 @@ export async function fetchClient(
   for (const pin of pins) {
     const file = join(dir, pin.path);
     if (existsSync(file) && !pinMismatch(pin, readFileSync(file))) continue;
-    const data = await download(pin.path);
-    const wrong = pinMismatch(pin, data);
+    const from = pin.madeFrom;
+    const downloaded = await download(pin.path);
+    const wrong = pinMismatch({ ...pin, ...from }, downloaded);
     if (wrong) throw new Error(`The game client download isn't the pinned file. ${wrong}`);
+    const data = from ? withoutFiles(downloaded, from.without) : downloaded;
+    const changed = pinMismatch(pin, data);
+    if (changed) throw new Error(`The pack made from the game client download isn't the pinned one. ${changed}`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, data);
   }

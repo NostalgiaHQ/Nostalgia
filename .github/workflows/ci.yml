@@ -65,6 +65,14 @@ jobs:
         with:
           path: .cache/vendor
           key: cs16-client-${{ hashFiles('packages/content/src/client.ts') }}
+      # The sites' pictures, made once for each source and size (Astro keeps them by both), not again on every run.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            apps/site/node_modules/.astro/assets
+            apps/game-sites/node_modules/.astro/assets
+          key: site-pictures-${{ hashFiles('apps/site/src/**', 'apps/game-sites/src/**', 'apps/server/src/assets/**', 'package-lock.json') }}
+          restore-keys: site-pictures-
       # The site's pages: a build catches what the type check can't see in .astro files. It builds the web play page
       # into them too.
       - run: npm run build -w @nostalgia/site
@@ -344,6 +352,7 @@ jobs:
       contents: write
     outputs:
       version: ${{ steps.version.outputs.version }}
+      newest: ${{ steps.newest.outputs.newest }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -369,6 +378,15 @@ jobs:
             version=$(node scripts/dev-version.ts)
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Whether no later version is out already: an old run that finishes late, or is run again, must not take "latest" back.
+      - id: newest
+        if: github.ref == 'refs/heads/main' && steps.version.outputs.version != ''
+        run: |
+          published=$(gh release list --limit 200 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName')
+          echo "newest=$(node scripts/dev-version.ts --newest "v$VERSION" $published)" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
 
   # The desktop apps, for a release on main, with its version: they're added to its draft. Anywhere else only a manual run
   # with "desktop" ticked builds them, and keeps them as workflow artifacts.
@@ -546,9 +564,9 @@ jobs:
           # No major line while it is 0: a 0.x minor may break things (semver), so :0 would mean nothing.
           tags: |
             type=semver,pattern={{version}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' }}
-            type=semver,pattern={{major}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && !startsWith(needs.release.outputs.version, '0.') }}
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && needs.release.outputs.newest == 'true' }}
+            type=semver,pattern={{major}},value=${{ needs.release.outputs.version }},enable=${{ github.ref == 'refs/heads/main' && needs.release.outputs.newest == 'true' && !startsWith(needs.release.outputs.version, '0.') }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' && needs.release.outputs.newest == 'true' }}
             type=raw,value=dev,enable=${{ github.ref == 'refs/heads/develop' }}
           labels: |
             org.opencontainers.image.version=${{ needs.release.outputs.version }}
@@ -588,7 +606,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - run: gh release edit "v${{ needs.release.outputs.version }}" --draft=false --latest --repo "$GITHUB_REPOSITORY"
+      - run: gh release edit "v${{ needs.release.outputs.version }}" --draft=false --latest=${{ needs.release.outputs.newest }} --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -630,6 +648,14 @@ jobs:
         with:
           path: .cache/vendor
           key: cs16-client-${{ hashFiles('packages/content/src/client.ts') }}
+      # The sites' pictures, made once for each source and size (Astro keeps them by both), not again on every run.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            apps/site/node_modules/.astro/assets
+            apps/game-sites/node_modules/.astro/assets
+          key: site-pictures-${{ hashFiles('apps/site/src/**', 'apps/game-sites/src/**', 'apps/server/src/assets/**', 'package-lock.json') }}
+          restore-keys: site-pictures-
       # Before the code that needs them. The old code keeps running until the deploy, so migrations only add.
       - name: Apply new database migrations
         run: npm run migrate -w @nostalgia/registry

@@ -178,7 +178,8 @@ desktop apps for macOS (Apple Silicon), Windows and Linux on a draft GitHub rele
 installers for the same three systems (`nostalgia-client-windows-x64.exe`, `nostalgia-client-macos-arm64.dmg`,
 `nostalgia-client-linux-x64.AppImage`), publishes the Docker image under the same version and as `latest`, then
 publishes the release. Commits that make no release publish no image,
-so `latest` stays on the newest release. The installers keep the same file names on every release
+so `latest` stays on the newest release. An older release's run that finishes late, or is run again, leaves `latest`
+on the image and on GitHub where they are. The installers keep the same file names on every release
 (`nostalgia-game-server-windows-x64.exe` and so on), so the README's `releases/latest/download/` links always fetch the
 newest. Both desktop apps' version checks read the published releases from GitHub's API and show their notes in an
 Updates drawer (`apps/server/src/main/updates.ts`, `apps/client/src/main/updates.ts`, both on

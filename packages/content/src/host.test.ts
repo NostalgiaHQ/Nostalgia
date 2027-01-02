@@ -3,7 +3,7 @@ import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { bsp, wad } from "./fixtures";
+import { bsp, pack, wad } from "./fixtures";
 import { createContentHost, parseFileList, type ContentSources } from "./host";
 import { contentReply, contentType } from "./http";
 import { enabledPlugins, pluginPrecache } from "./plugins";
@@ -391,5 +391,21 @@ describe("client download", () => {
     const wrong = at("wrong");
     await expect(fetchClient(wrong, { pins, download: async () => new Uint8Array(6) })).rejects.toThrow(/pinned/);
     expect(existsSync(join(wrong, "cl_dlls/client.wasm"))).toBe(false);
+  });
+
+  it("keeps a pack without the files left out of it, made only from the pinned download", async () => {
+    const [whole, made] = [pack({ "tr.bsp": "1", "go.wav": "2" }), pack({ "go.wav": "2" })];
+    const pin = (bytes: Uint8Array) => ({ size: bytes.length, sha256: sha256(bytes) });
+    const pins = [{ path: "x.pk3", ...pin(made), madeFrom: { ...pin(whole), without: /^tr/ } }];
+    const dir = at("vendor");
+    // One of an older version, with every file, is replaced.
+    put("vendor/x.pk3", whole);
+    const asked: string[] = [];
+    const download = async (path: string) => (asked.push(path), whole);
+    await fetchClient(dir, { pins, download });
+    await fetchClient(dir, { pins, download });
+    expect(asked).toEqual(["x.pk3"]);
+    expect(readFileSync(join(dir, "x.pk3"))).toEqual(Buffer.from(made));
+    await expect(fetchClient(at("other"), { pins, download: async () => made })).rejects.toThrow(/pinned/);
   });
 });

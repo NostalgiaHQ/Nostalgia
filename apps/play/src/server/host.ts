@@ -15,6 +15,7 @@ import {
 } from "@nostalgia/content/node";
 import { catalog } from "../../../server/src/games/cs16/amxx.ts";
 import type { PlayContext, PlayHost } from "../../../server/src/web/play.ts";
+import { sendStatic } from "../../../server/src/web/static-files.ts";
 import { addOns } from "./addOns";
 
 /** The play folder's layout, as scripts/build.ts writes it. */
@@ -54,7 +55,7 @@ export function pageFile(page: string, path: string): string | undefined {
   return file.startsWith(resolve(page) + sep) ? file : undefined;
 }
 
-function send(res: ServerResponse, status: number, type: string, body: string | Buffer): void {
+function send(res: ServerResponse, status: number, type: string, body: string): void {
   res.writeHead(status, { ...HEADERS, "Content-Type": type, "Content-Length": Buffer.byteLength(body) });
   res.end(body);
 }
@@ -87,7 +88,7 @@ export function createPlayHost(context: PlayContext): PlayHost {
   const content = { ...host, manifest: (map: string) => manifest(map, context.running() && context.run?.()) };
 
   return {
-    request(_req, res, pathname, query) {
+    request(req, res, pathname, query) {
       let path: string;
       try {
         path = decodeURIComponent(pathname);
@@ -107,14 +108,8 @@ export function createPlayHost(context: PlayContext): PlayHost {
       }
       const file = pageFile(join(dir, LAYOUT.page), path);
       const type = file && TYPES[file.slice(file.lastIndexOf("."))];
-      let body: Buffer | undefined;
-      try {
-        body = file && type ? readFileSync(file) : undefined;
-      } catch {
-        body = undefined;
-      }
-      if (!body || !type) return send(res, 404, "text/plain; charset=utf-8", "Not found");
-      send(res, 200, type, body);
+      if (!file || !type || !sendStatic(req, res, file, type, HEADERS))
+        send(res, 404, "text/plain; charset=utf-8", "Not found");
     },
   };
 }

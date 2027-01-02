@@ -12,11 +12,13 @@
 //   quake3/, et/, openarena/
 //                   Quake III Arena's page, Enemy Territory's and OpenArena's (quake3.ts, et.ts, openarena.ts), which each
 //                   game's server side in Nostalgia Server serves by itself
+// Each page's scripts, styles and engine have a compressed copy beside them (.gz), which is what browsers get.
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { build } from "esbuild";
 import { ALL_BUILD_FILES, BUILD_LICENSES, type BuildFile, fetchClients, GAME_CONTENT } from "@nostalgia/content/node";
+import { writeGzipCopies } from "../../server/src/web/gzip-copies.ts";
 import { PICTURES } from "../src/page/pictures";
 import { LAYOUT } from "../src/server/host";
 import { copyEtPage, ET_PAGE } from "./et";
@@ -60,6 +62,7 @@ await Promise.all([
 await ownPage(OPENARENA_PAGE, copyOpenArenaPage);
 copyFileSync(join(app, "src", "page", "index.html"), join(page, "index.html"));
 copyMapPictures(join(repo, "apps", "site", "public", "maps"), join(page, PICTURES));
+for (const folder of [page, QUAKE3_PAGE, ET_PAGE, OPENARENA_PAGE]) writeGzipCopies(resolve(out, folder));
 const data = join(repo, "packages", "content", "data");
 for (const { baseList } of Object.values(GAME_CONTENT)) copyFileSync(join(data, baseList), join(out, baseList));
 
