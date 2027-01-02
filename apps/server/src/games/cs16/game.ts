@@ -2,7 +2,7 @@
 import { type GameMode, MODE_NAMES } from '../../shared/modes.ts'
 import type { Game, ModeInfo, Picture } from '../game.ts'
 import { mapGroups } from './maps.ts'
-import { inMode, modeOf } from './modes.ts'
+import { inMode, modeOf, TD_PLAYERS } from './modes.ts'
 import { TEAMS } from './options.ts'
 import type { Cs16Settings } from './settings.ts'
 
@@ -34,7 +34,13 @@ export const cs16 = {
     mode('war3', 'Races and ultimates', 'war3'),
     mode('zombie', 'Outlast the infection', 'zombie'),
     mode('csdm', 'Back in a second', 'csdm'),
-    mode('gungame', 'A gun every two kills', 'gungame')
+    mode('gungame', 'A gun every two kills', 'gungame'),
+    {
+      ...mode('td', 'Turrets against a hundred waves', 'td'),
+      // Everyone defends together, so there is no side for bots to play.
+      most: TD_PLAYERS,
+      without: ['bots']
+    }
   ],
   teams: () => TEAMS,
   mapGroups,

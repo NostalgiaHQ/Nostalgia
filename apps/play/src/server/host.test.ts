@@ -3,19 +3,35 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { PlayServer } from "../../../server/src/web/play.ts";
+import { ALL_BUILD_FILES } from "../../../../packages/content/src/client";
+import { ContentManifest } from "../../../../packages/protocol/src/content";
+import { bsp } from "../../../../packages/content/src/fixtures";
 import { createPlayHost, LAYOUT, pageFile } from "./host";
 
 let dir: string;
 let running: PlayServer | null;
+let run: object | null;
 let http: Server | undefined;
 
-function put(path: string, data: string): void {
+function put(path: string, data: string | Uint8Array): void {
   const file = join(dir, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, data);
 }
+
+const ONLINE: PlayServer = {
+  mode: "classic",
+  name: "My server",
+  map: "de_dust2",
+  players: 1,
+  slots: 12,
+  amxx: true,
+  port: 27015,
+  locked: false,
+};
 
 /** The play host behind a web server that mounts it as Nostalgia Server's does, at /play/. */
 async function serve(): Promise<string> {
@@ -24,7 +40,9 @@ async function serve(): Promise<string> {
     mod: "cstrike",
     game: join(dir, "game"),
     server: join(dir, "server"),
+    bundles: join(dir, "bundles"),
     running: () => running,
+    run: () => run,
   });
   http = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://nostalgia");
@@ -37,6 +55,7 @@ async function serve(): Promise<string> {
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "play-host-"));
   running = null;
+  run = null;
   put("play/page/index.html", "<!doctype html><title>Play</title>");
   put("play/page/play.js", "start()");
   put(`play/base-files.txt`, "# base\ncstrike/liblist.gam\n");
@@ -55,6 +74,24 @@ afterEach(async () => {
 });
 
 describe("the play page's server side", () => {
+  it("sends the game's and the engine's files in compressed bundles", async () => {
+    for (const { from, path } of ALL_BUILD_FILES) put(`play/${LAYOUT[from]}/${path}`, `${from} ${path}`);
+    put("game/cstrike/maps/de_dust2.bsp", bsp("{}", []));
+    running = ONLINE;
+    run = {};
+    const base = `http://${await serve()}content/`;
+    const manifest = ContentManifest.parse(await (await fetch(`${base}manifest.json?map=de_dust2`)).json());
+    const parts = await Promise.all(
+      manifest.bundles!.map(async ({ id }) => {
+        const res = await fetch(`${base}bundles/${id}.bin`);
+        expect(res.status).toBe(200);
+        return gunzipSync(await res.arrayBuffer()).toString("latin1");
+      }),
+    );
+    for (const part of ["engine xash.wasm", "game"]) expect(parts).toContain(part);
+    expect((await fetch(`${base}bundles/${"0".repeat(64)}.bin`)).status).toBe(404);
+  });
+
   it("serves the page from its folder, and nothing outside it", async () => {
     const base = await serve();
     const page = await fetch(`http://${base}`);
@@ -71,12 +108,20 @@ describe("the play page's server side", () => {
     expect(pageFile("/play/page", "")).toBe("/play/page/index.html");
   });
 
+  it("sends a file the browser has only once", async () => {
+    const base = await serve();
+    const script = await fetch(`http://${base}play.js`);
+    expect(script.headers.get("cache-control")).toBe("no-cache");
+    const again = await fetch(`http://${base}play.js`, { headers: { "if-none-match": script.headers.get("etag")! } });
+    expect(again.status).toBe(304);
+  });
+
   it("serves the radar's pictures: the map's colours and its mask", async () => {
     const base = await serve();
-    put("play/page/maps/de_dust2.radar.jpg", "colours");
+    put("play/page/maps/de_dust2.radar.avif", "colours");
     put("play/page/maps/de_dust2.radar-mask.png", "mask");
-    const colours = await fetch(`http://${base}maps/de_dust2.radar.jpg`);
-    expect(colours.headers.get("content-type")).toBe("image/jpeg");
+    const colours = await fetch(`http://${base}maps/de_dust2.radar.avif`);
+    expect(colours.headers.get("content-type")).toBe("image/avif");
     const mask = await fetch(`http://${base}maps/de_dust2.radar-mask.png`);
     expect(mask.status).toBe(200);
     expect(mask.headers.get("content-type")).toBe("image/png");
@@ -95,16 +140,7 @@ describe("the play page's server side", () => {
   it("says which server to join while it is online, and that it isn't otherwise", async () => {
     const base = await serve();
     expect((await fetch(`http://${base}server.json`)).status).toBe(503);
-    running = {
-      mode: "classic",
-      name: "My server",
-      map: "de_dust2",
-      players: 1,
-      slots: 12,
-      amxx: true,
-      port: 27015,
-      locked: false,
-    };
+    running = ONLINE;
     expect(await (await fetch(`http://${base}server.json`)).json()).toEqual(running);
   });
 
@@ -115,5 +151,27 @@ describe("the play page's server side", () => {
     expect(await engine.text()).toBe("xash.wasm");
     expect(await (await fetch(`http://${base}content/files/cstrike/liblist.gam?h=1`)).text()).toBe("game");
     expect((await fetch(`http://${base}content/manifest.json?map=de_none`)).status).toBe(404);
+  });
+
+  it("lists a map's files once for all its players, and again after the server starts anew", async () => {
+    for (const { from, path } of ALL_BUILD_FILES) put(`play/${from}/${path}`, path);
+    const base = await serve();
+    put("game/cstrike/maps/de_dust2.bsp", bsp("{}", []));
+    const custom = async () => {
+      const list = (await (await fetch(`http://${base}content/manifest.json?map=de_dust2`)).json()) as {
+        custom: { path: string }[];
+      };
+      return list.custom.map(({ path }) => path);
+    };
+    // Still starting: what it sends isn't settled.
+    run = {};
+    expect(await custom()).toEqual([]);
+    put("server/sound/one.wav", "1");
+    running = ONLINE;
+    expect(await custom()).toEqual(["cstrike/sound/one.wav"]);
+    put("server/sound/two.wav", "2");
+    expect(await custom()).toEqual(["cstrike/sound/one.wav"]);
+    run = {};
+    expect(await custom()).toEqual(["cstrike/sound/one.wav", "cstrike/sound/two.wav"]);
   });
 });

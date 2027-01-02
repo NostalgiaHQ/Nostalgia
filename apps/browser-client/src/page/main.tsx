@@ -13,7 +13,7 @@ import { leaveNote } from "../../../play/src/page/back";
 import { Offline } from "../../../play/src/page/Offline";
 import { brandOf } from "../costume/brand";
 import { costumeOf, titleOf, wear } from "../costume/costume";
-import { exitTo, inviteLink, isLocal } from "../place";
+import { cameFrom, exitTo, inviteLink, isLocal } from "../place";
 import { countPlayers, DOWNLOADS, joinPlace, loadServer } from "./join";
 
 function storage(kind: "localStorage" | "sessionStorage"): Storage | null {
@@ -30,7 +30,8 @@ const site = costumeOf(
 );
 wear(site, document.documentElement);
 const brand = brandOf(site);
-const exit = exitTo(site);
+const from = cameFrom(location.search, site);
+const exit = exitTo(from);
 const root = createRoot(document.getElementById("root")!);
 const get = (url: string, init: RequestInit) =>
   fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(15000) });
@@ -58,7 +59,7 @@ else {
   const load = await loadServer(host.get, place);
   if (load.kind === "offline") root.render(<Offline message={load.message} exit={exit} brand={brand} />);
   else {
-    document.title = titleOf(load.server.name, site);
+    document.title = titleOf(load.server.name, from);
     const mod = modOf(load.server.mode);
     // Answer the WebAssembly engine's emulated HTTP downloads over this same session.
     installDownloads(contentReader(host.get, contentBase), mod);
@@ -97,7 +98,7 @@ else {
         }
         pictures="/maps"
         builds={{ base: new URL(`build/${mod}/`, location.href).href, ...NOSTALGIA_BUILDS[mod] }}
-        menu={{ invite: inviteLink(location.origin + location.pathname, place.address, site), appHref: DOWNLOADS }}
+        menu={{ invite: inviteLink(location.origin + location.pathname, place.address, from), appHref: DOWNLOADS }}
       />,
     );
   }

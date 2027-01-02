@@ -6,10 +6,10 @@ let current: PlayServer | null = null;
 const respond = createDirectContent({ ...(workerData as Omit<PlayContext, "running">), running: () => current });
 parentPort?.on(
   "message",
-  ({ id, path, search, server }: { id: number; path: string; search: string; server: PlayServer }) => {
+  async ({ id, path, search, server }: { id: number; path: string; search: string; server: PlayServer }) => {
     current = server;
     try {
-      parentPort?.postMessage({ id, result: respond(path, new URLSearchParams(search)) }, []);
+      parentPort?.postMessage({ id, result: await respond(path, new URLSearchParams(search)) }, []);
     } catch {
       parentPort?.postMessage({ id, result: { kind: "missing" } }, []);
     }

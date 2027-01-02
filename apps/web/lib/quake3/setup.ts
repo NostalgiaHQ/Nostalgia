@@ -2,7 +2,7 @@
 // their name, how many pixels the engine draws, their weapon, the field of view and the mouse. Kept in the browser.
 // Pure, so it is unit tested.
 import { guestNick } from "@nostalgia/protocol";
-import { z } from "zod";
+import * as z from "zod";
 import { type Range, snap } from "../game/setup/picture";
 import { nameInGame } from "../shared/gameName";
 import { keep, readKept } from "../shared/keptSetup";
@@ -38,6 +38,8 @@ export const Quake3Setup = z.object({
   weaponList: z.boolean(),
   /** Emoticons in our HUD's chat show as pictures (packages/theme/src/emotes). */
   emotes: z.boolean(),
+  /** The frames a second, beside the ping. */
+  fps: z.boolean(),
 });
 export type Quake3Setup = z.infer<typeof Quake3Setup>;
 
@@ -51,6 +53,7 @@ export const startSetup = (random: () => number = Math.random): Quake3Setup => (
   hud: true,
   weaponList: true,
   emotes: true,
+  fps: true,
 });
 
 export const SETUP_KEY = "nostalgia.quake3.setup";

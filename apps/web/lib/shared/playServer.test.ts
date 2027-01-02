@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
+import * as z from "zod";
 import { loadPlayServer } from "./playServer";
 
 const Shape = z.object({ game: z.literal("et"), name: z.string() });

@@ -1,5 +1,5 @@
 // The map as the engine describes it (onMap), and the places on its picture and in its grid.
-import { z } from "zod";
+import * as z from "zod";
 import type { ClassName, Side } from "./classes";
 import { classNumber } from "./classes";
 import { linesOf, plain } from "./text";

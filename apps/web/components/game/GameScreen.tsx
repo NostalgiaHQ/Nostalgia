@@ -48,6 +48,7 @@ import { type PasswordDoor, WRONG_PASSWORD } from "@/lib/game/serverPassword";
 import { DEFAULT_PICTURE, type Picture } from "@/lib/game/setup/picture";
 import type { PlaySetup } from "@/lib/game/setup/setup";
 import { DEFAULT_RADAR_STYLE, type RadarStyle } from "@/lib/game/setup/radarStyle";
+import { DEFAULT_MUSIC, keepMusic, type MusicChoice, readMusic } from "@/lib/game/td/music";
 import { DEFAULT_SUIT_CROSSHAIR, type SuitCrosshair } from "@/lib/game/setup/suitCrosshair";
 import type { SlotCount, WaitStatus } from "@/lib/game/slotWait";
 import { contentReader, installDownloads } from "@/lib/game/engine/downloads";
@@ -225,6 +226,9 @@ export function GameScreen({
   const [emotes, setEmotes] = useState(true);
   // The radar, from the profile's setup at join; the menu's Radar panel changes it live.
   const [radarStyle, setRadarStyle] = useState<RadarStyle>(DEFAULT_RADAR_STYLE);
+  // Tower Defence's music, kept in this browser; the menu's Music panel changes it live.
+  const [music, setMusic] = useState<MusicChoice>(DEFAULT_MUSIC);
+  useEffect(() => setMusic(readMusic(pageStorage())), []);
   // Half-Life's crosshair, from the profile's setup at join; the menu's Crosshair panel changes it live.
   const [suitCrosshair, setSuitCrosshair] = useState<SuitCrosshair>(DEFAULT_SUIT_CROSSHAIR);
   // The player profile playing, which keeps the FPS counter's switch.
@@ -551,6 +555,11 @@ export function GameScreen({
     if (setup && chosen.current !== undefined) keepRadarStyle(setup.book, chosen.current, next);
   };
 
+  const onMusic = (next: MusicChoice) => {
+    setMusic(next);
+    keepMusic(pageStorage(), next);
+  };
+
   const resume = useCallback(() => {
     setPaused(false);
     canvas.current?.focus();
@@ -592,7 +601,10 @@ export function GameScreen({
     // The menu stays, in the window.
     else if (item === "exitFullscreen") void toggleFullscreen();
     else if (item === "admin") openAdmin();
-    else leave();
+    else if (item === "unstuck") {
+      match?.command("td_unstuck");
+      resume();
+    } else leave();
   };
 
   return (
@@ -618,6 +630,7 @@ export function GameScreen({
             fps={fps}
             roulette={roulette}
             radarStyle={radarStyle}
+            music={music}
             emotes={emotes ? emoteModeOf(server.mode) : null}
             onFps={onFps}
             guns={guns}
@@ -714,6 +727,8 @@ export function GameScreen({
             onCrosshair={onSuitCrosshair}
             radar={showsRadar(mod, server.mode) ? radarStyle : undefined}
             onRadar={onRadarStyle}
+            music={match ? music : undefined}
+            onMusic={onMusic}
             back={menuBack}
           />
         )}

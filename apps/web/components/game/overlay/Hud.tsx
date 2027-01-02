@@ -48,6 +48,8 @@ import { BackIn, CsdmStrip, GunGamePop, GunGameStrip, LevelCard, ProtectedTag } 
 import { slideAnnouncements } from "./slideAnnouncements";
 import { StatusLine } from "./StatusLine";
 import { teamClass } from "./teams";
+import { TdBanner, TdLevel, TdRoad, TdStuck } from "../td/TdHud";
+import tdCss from "../td/Td.module.scss";
 import { VoteKick } from "./VoteKick";
 import css from "./Overlay.module.scss";
 
@@ -416,6 +418,9 @@ export function Hud({
   const zombie = useMatch(store, (s) => s.zombie !== null);
   const gunGame = useMatch(store, (s) => s.gunGame !== null);
   const csdm = useMatch(store, (s) => s.csdm !== null);
+  const td = useMatch(store, (s) => s.td !== null);
+  // The builder's tablet is in hand: its own screens show the money, and there is no gun.
+  const builds = useMatch(store, (s) => s.td?.me.tool === true);
   const alive = useMatch(store, (s) => playing(s, me));
   return (
     <div className={css.hud}>
@@ -426,6 +431,8 @@ export function Hud({
         <GunGameStrip store={store} me={me} players={players} />
       ) : csdm ? (
         <CsdmStrip store={store} />
+      ) : td ? (
+        <TdRoad store={store} pictures={pictures} />
       ) : (
         <Strip store={store} players={players} />
       )}
@@ -446,6 +453,8 @@ export function Hud({
         )}
         {fps && frames && <FpsTag frames={frames} />}
       </div>
+      {td && <TdBanner store={store} pictures={pictures} />}
+      {td && <TdStuck store={store} />}
       {zombie && <ZombieBanner store={store} me={me} players={players} pictures={pictures} />}
       <KillFeed store={store} me={me} players={players} pictures={pictures} />
       <div className={css.corner}>
@@ -456,7 +465,16 @@ export function Hud({
             <MyWar3 store={store} portraits={portraits} />
             <Flags store={store} />
             {csdm && <ProtectedTag store={store} />}
-            {zombie ? <ZombieVitals store={store} /> : <Vitals store={store} />}
+            {zombie ? (
+              <ZombieVitals store={store} />
+            ) : td ? (
+              <div className={tdCss.vitals}>
+                <TdLevel store={store} />
+                <Vitals store={store} />
+              </div>
+            ) : (
+              <Vitals store={store} />
+            )}
           </>
         ) : (
           <>
@@ -471,11 +489,11 @@ export function Hud({
           <AmmoPacks store={store} />
         ) : gunGame ? (
           <LevelCard store={store} pictures={pictures} />
-        ) : csdm ? null : (
+        ) : csdm || builds ? null : (
           <Wallet store={store} />
         ))}
-      {alive && customAmmo && <Ammunition store={store} />}
-      {alive && <Inventory store={store} />}
+      {alive && !builds && customAmmo && <Ammunition store={store} />}
+      {alive && !builds && <Inventory store={store} />}
       <Keypad store={store} me={me} alive={alive} />
       <Notice store={store} />
       {!alive && <WatchLabel store={store} me={me} players={players} command={command} />}

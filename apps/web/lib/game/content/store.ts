@@ -11,7 +11,10 @@ export type ContentStore = {
   /** Hashes already on this device. */
   hashes(): Promise<Set<string>>;
   get(sha256: string): Promise<Uint8Array | undefined>;
-  /** Stores bytes; a full disk or a private window just means no caching. */
+  /**
+   * Stores bytes, as they are when it's called: the engine has them too meanwhile. A full disk or a private window just
+   * means no caching.
+   */
   put(sha256: string, data: Uint8Array): Promise<void>;
 };
 

@@ -60,6 +60,7 @@ export const STOCK_MAPS = [
  */
 export const PACK_MAPS = [
   "aim_map",
+  "aim_siauliai",
   "awp_india",
   "cs_mansion",
   "cs_rio",
@@ -73,6 +74,8 @@ export const PACK_MAPS = [
   "de_dust2_extra",
   "de_dust2_xmas",
   "de_mirage",
+  "de_nostalgia",
+  "de_siauliai",
   "de_westwood",
   "ffa_mongs",
   "fy_iceworld",
@@ -86,17 +89,21 @@ export const PACK_MAPS = [
 ] as const;
 
 /** The game modes whose own maps the pack has: their ids in GAME_MODES (registry.ts). */
-export type MapPackMode = "zombie" | "gungame";
+export type MapPackMode = "zombie" | "gungame" | "td";
 
 /**
  * The pack's maps for one game mode, by that mode, which servers running it list first. Those named for the mode
- * (Zombie Plague's zm_ maps, GunGame's gg_ maps) are made for it, and only its servers offer them; the rest are
- * PACK_MAPS, which every server offers, that suit the mode too.
+ * (Zombie Plague's zm_ maps, GunGame's gg_ maps, Tower Defence's td_ maps) are made for it, and only its servers offer
+ * them; the rest are PACK_MAPS, which every server offers, that suit the mode too.
  */
 export const MODE_MAPS: Readonly<Record<MapPackMode, readonly string[]>> = {
   zombie: ["zm_dust2", "zm_gorod_new", "zm_kievpass", "de_pripyat"],
   gungame: ["gg_bikini", "gg_adrenalin", "gg_dust", "gg_simpsons", "cs_deathmatch", "de_dust2_xmas"],
+  td: ["td_dust", "td_aztec", "td_castle", "td_suburb", "td_siauliai", "td_xen"],
 };
+
+/** The modes that play on nothing but their own maps, which carry what the mode needs. */
+const ONLY_OWN_MAPS: readonly string[] = ["td"] satisfies MapPackMode[];
 
 /** Every map in the pack, once: the maps for every mode, then those only one mode offers. */
 export const ALL_PACK_MAPS: readonly string[] = [...new Set([...PACK_MAPS, ...Object.values(MODE_MAPS).flat()])];
@@ -104,10 +111,11 @@ export const ALL_PACK_MAPS: readonly string[] = [...new Set([...PACK_MAPS, ...Ob
 /**
  * The maps a server running `mode` (an id in GAME_MODES) offers, each once: the mode's own maps first, then `stock`
  * (the stock maps, in the order the app lists them) and the pack's maps for every mode. The maps only another mode
- * offers never show.
+ * offers never show, and Tower Defence has no others than its own.
  */
 export function mapsForMode(mode: string, stock: readonly string[] = STOCK_MAPS): string[] {
   const own = Object.hasOwn(MODE_MAPS, mode) ? MODE_MAPS[mode as MapPackMode] : [];
+  if (ONLY_OWN_MAPS.includes(mode)) return [...own];
   return [...own, ...[...stock, ...PACK_MAPS].filter((map) => !own.includes(map))];
 }
 

@@ -90,7 +90,7 @@ describe("game modes", () => {
   });
 
   it("keeps the ids released servers send", () => {
-    expect(GAME_MODES).toEqual(["classic", "zombie", "war3", "csdm", "gungame"]);
+    expect(GAME_MODES).toEqual(["classic", "zombie", "war3", "csdm", "gungame", "td"]);
     for (const mode of GAME_MODES) expect(StatusReply.parse(reply(mode)).mode).toBe(mode);
   });
 

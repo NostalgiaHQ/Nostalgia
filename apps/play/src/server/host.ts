@@ -5,15 +5,19 @@ import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
 import { join, resolve, sep } from "node:path";
 import {
   buildFiles,
+  bundleIn,
   contentReply,
   createContentHost,
   GAME_CONTENT,
+  keepManifests,
   parseFileList,
   pluginPrecache,
   sendContent,
+  withBundles,
 } from "@nostalgia/content/node";
-import { catalog } from "../../../server/src/games/cs16/amxx.ts";
+import { catalog } from "../../../server/src/games/cs16/catalog.ts";
 import type { PlayContext, PlayHost } from "../../../server/src/web/play.ts";
+import { sendStatic } from "../../../server/src/web/static-files.ts";
 import { addOns } from "./addOns";
 
 /** The play folder's layout, as scripts/build.ts writes it. */
@@ -39,11 +43,12 @@ const TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".map": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
-  // The map pictures: the loading screen's JPEGs, and the radar's, whose PNG mask says where the map is. A mask that
+  // The map pictures: the loading screen's JPEGs, and the radar's AVIFs, whose PNG mask says where the map is. A mask that
   // doesn't load hides its whole picture. War3FT's race portraits are WebP (apps/web lib/game/match/war3Art.ts).
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".svg": "image/svg+xml",
 };
 
@@ -53,7 +58,7 @@ export function pageFile(page: string, path: string): string | undefined {
   return file.startsWith(resolve(page) + sep) ? file : undefined;
 }
 
-function send(res: ServerResponse, status: number, type: string, body: string | Buffer): void {
+function send(res: ServerResponse, status: number, type: string, body: string): void {
   res.writeHead(status, { ...HEADERS, "Content-Type": type, "Content-Length": Buffer.byteLength(body) });
   res.end(body);
 }
@@ -63,7 +68,8 @@ const json = (res: ServerResponse, status: number, value: unknown) =>
 
 export function createPlayHost(context: PlayContext): PlayHost {
   const { dir, mod } = context;
-  const content = createContentHost({
+  const base = parseFileList(readFileSync(join(dir, GAME_CONTENT[mod].baseList), "utf8"));
+  const files = createContentHost({
     mod,
     game: context.game,
     server: context.server,
@@ -77,13 +83,17 @@ export function createPlayHost(context: PlayContext): PlayHost {
       },
       mod,
     ),
-    base: parseFileList(readFileSync(join(dir, GAME_CONTENT[mod].baseList), "utf8")),
+    base,
     // None of the other games' plugins needs a file the game doesn't already send.
     precache: () => (mod === "cstrike" ? pluginPrecache(context.server, catalog) : []),
   });
+  const host = withBundles(files, context.bundles, [...base, ...GAME_CONTENT[mod].screens]);
+  const manifest = keepManifests(host.manifest);
+  // Only while players can join: a server that is starting still changes its files.
+  const content = { ...host, manifest: (map: string) => manifest(map, context.running() && context.run?.()) };
 
   return {
-    request(_req, res, pathname, query) {
+    request(req, res, pathname, query) {
       let path: string;
       try {
         path = decodeURIComponent(pathname);
@@ -95,22 +105,25 @@ export function createPlayHost(context: PlayContext): PlayHost {
         return server ? json(res, 200, server) : json(res, 503, { error: "The server isn't running." });
       }
       if (path.startsWith("content/")) {
+        const failed = (error: unknown) =>
+          send(res, 500, "text/plain; charset=utf-8", error instanceof Error ? error.message : String(error));
         try {
-          return sendContent(res, contentReply(content, path.slice("content/".length), query), HEADERS);
+          const asked = path.slice("content/".length);
+          const bundle = bundleIn(asked);
+          if (!bundle) return sendContent(res, contentReply(content, asked, query), HEADERS);
+          void host
+            .bundle(bundle)
+            .then((reply) => sendContent(res, reply, HEADERS))
+            .catch(failed);
+          return;
         } catch (error) {
-          return send(res, 500, "text/plain; charset=utf-8", error instanceof Error ? error.message : String(error));
+          return failed(error);
         }
       }
       const file = pageFile(join(dir, LAYOUT.page), path);
       const type = file && TYPES[file.slice(file.lastIndexOf("."))];
-      let body: Buffer | undefined;
-      try {
-        body = file && type ? readFileSync(file) : undefined;
-      } catch {
-        body = undefined;
-      }
-      if (!body || !type) return send(res, 404, "text/plain; charset=utf-8", "Not found");
-      send(res, 200, type, body);
+      if (!file || !type || !sendStatic(req, res, file, type, HEADERS))
+        send(res, 404, "text/plain; charset=utf-8", "Not found");
     },
   };
 }

@@ -55,15 +55,19 @@ function name16(buf: Uint8Array, at: number): string {
     .toLowerCase();
 }
 
-/** The brush models a picture draws: the world (0) and each visible brush entity's. */
-function drawnModels(entities: Record<string, string>[]): Set<number> {
-  const models = new Set([0]);
+/** The brush models a picture draws, the world (0) and each visible brush entity's, and where each stands. */
+function drawnModels(entities: Record<string, string>[]): { model: number; origin: Vec3; yaw: number }[] {
+  const models: { model: number; origin: Vec3; yaw: number }[] = [{ model: 0, origin: [0, 0, 0], yaw: 0 }];
   for (const entity of entities) {
     const model = /^\*(\d+)$/.exec(entity.model ?? "")?.[1];
     if (!model || HIDDEN_ENTITY.test(entity.classname ?? "")) continue;
     // A see-through render mode draws at the entity's amount, which, like every key a map leaves out, starts at 0.
     const faint = entity.rendermode && entity.rendermode !== "0" && Number(entity.renderamt ?? 0) < 40;
-    if (!faint) models.add(Number(model));
+    if (faint) continue;
+    // One that turns, or stands in several places, keeps its faces around its own middle.
+    const three = (text = "") => text.split(" ").map((value) => Number(value) || 0);
+    const [x = 0, y = 0, z = 0] = three(entity.origin);
+    models.push({ model: Number(model), origin: [x, y, z], yaw: ((three(entity.angles)[1] ?? 0) * Math.PI) / 180 });
   }
   return models;
 }
@@ -110,8 +114,10 @@ export function readFaces(bsp: Uint8Array): Level {
   const entities = readEntities(bsp);
 
   const out: Face[] = [];
-  for (const model of drawnModels(entities)) {
+  for (const { model, origin, yaw } of drawnModels(entities)) {
     if ((model + 1) * 64 > models.length) continue;
+    const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+    const turned = ([x, y, z]: Vec3): Vec3 => [x * cos - y * sin, x * sin + y * cos, z];
     const first = view.getInt32(models.offset + model * 64 + 56, true);
     const count = view.getInt32(models.offset + model * 64 + 60, true);
     for (let f = first; f < first + count; f++) {
@@ -134,11 +140,18 @@ export function readFaces(bsp: Uint8Array): Level {
         t: [f32(info + 16), f32(info + 20), f32(info + 24), f32(info + 28)],
       };
       const lit = bsp[at + 12] !== 255 && view.getInt32(at + 16, true) >= 0;
+      const moved = (axis: TexAxes["s"]): TexAxes["s"] => {
+        const [x, y, z] = turned([axis[0], axis[1], axis[2]]);
+        return [x, y, z, axis[3] - x * origin[0] - y * origin[1] - z * origin[2]];
+      };
       out.push({
-        points,
-        normal,
+        points: points.map((point): Vec3 => {
+          const [x, y, z] = turned(point);
+          return [x + origin[0], y + origin[1], z + origin[2]];
+        }),
+        normal: turned(normal),
         texture,
-        axes,
+        axes: { s: moved(axes.s), t: moved(axes.t) },
         light: lit ? lightmap(points, axes, view.getInt32(at + 16, true)) : null,
       });
     }

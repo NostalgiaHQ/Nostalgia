@@ -1,9 +1,10 @@
 import { inflateSync } from "node:zlib";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { fixtureBsp, floor } from "./fixture";
 import { readLevel } from "./level";
 import { type Channels, encodePng } from "./png";
-import { drawRadar, encodeRadar, RADAR_LOOK, radarManifestSource, radarPlacement, tone } from "./radar";
+import { drawRadar, encodeRadar, RADAR_LOOK, radarManifestSource, radarPlacement, tone, tweakedLevel } from "./radar";
 import { embeddedTextures } from "./textures";
 
 describe("a radar picture's placement", () => {
@@ -56,6 +57,14 @@ describe("drawing a radar picture", () => {
     expect(at(64, 192).rgba).toEqual([40, 50, 60, 255]); // the ceiling under it faces away
   });
 
+  it("leaves out what reaches beyond the area players can be in", () => {
+    const south = level.faces.filter(({ points }) => points.every(([, y]) => y <= 128));
+    expect(south.length).toBeGreaterThan(0);
+    expect(south.length).toBeLessThan(level.faces.length);
+    expect(tweakedLevel(level, { area: [-Infinity, -Infinity, Infinity, 128] }).faces).toEqual(south);
+    expect(tweakedLevel(level).faces).toEqual(level.faces);
+  });
+
   it("is see-through around the map, and partly so on its edges", () => {
     expect(at(-30, 64).rgba).toEqual([0, 0, 0, 0]);
     // y = 256 is the map's north edge: the pixel from 254 to 257 covers two of its four samples.
@@ -68,12 +77,15 @@ describe("drawing a radar picture", () => {
     expect(Buffer.from(tiled.rgba).equals(Buffer.from(rgba))).toBe(true);
   });
 
-  it("stores the toned colours as a JPEG and where the map is as the mask's alpha", () => {
-    const { picture, mask } = encodeRadar(image);
-    const sof = picture.findIndex((byte, i) => byte === 0xff && picture[i + 1] === 0xc0);
-    expect([(picture[sof + 5]! << 8) | picture[sof + 6]!, (picture[sof + 7]! << 8) | picture[sof + 8]!]).toEqual([
-      128, 86,
-    ]);
+  it("stores the toned colours as an AVIF and where the map is as the mask's alpha", async () => {
+    const { picture, mask } = await encodeRadar(image);
+    const { format, compression, width, height } = await sharp(picture).metadata();
+    expect({ format, compression, width, height }).toEqual({
+      format: "heif",
+      compression: "av1",
+      width: 86,
+      height: 128,
+    });
     const alpha = decodePng(mask);
     expect([alpha.width, alpha.height, alpha.channels]).toEqual([86, 128, 2]);
     for (const [x, y, a] of [

@@ -80,9 +80,13 @@ One switch each, and one at a time: turning one on turns the others off. A liste
   chose. Press **B** in Nostalgia or use `/guns` in the regular game to change weapons. Free for all or teams.
 - **GunGame**: climb a ladder of 23 weapons, 1, 2 or 3 kills a gun; a knife kill steals a level, and one on the last
   level wins. Free for all or teams.
+- **Tower Defence**: everyone together against 100 waves of creatures on their way from a portal to your crystal. Shoot
+  them, and between waves build turrets with a tablet (<kbd>N</kbd>): gun, cannon, frost, coil,
+  rail gun and flamethrower, each with ten levels you can tell apart. Every 15 waves a crate with a gun or grenades comes
+  down by parachute. Six maps of our own, up to 16 players, and a song for waves and one for bosses.
 
-Zombie Plague's `zm_` maps and GunGame's `gg_` maps show only on a server running that mode, and a new server of the
-mode starts on them.
+Zombie Plague's `zm_` maps, GunGame's `gg_` maps and Tower Defence's `td_` maps show only on a server running that mode,
+and a new server of the mode starts on them. Tower Defence plays on no others.
 
 ## Quake III Arena
 
@@ -195,6 +199,9 @@ Each switch saves at once and applies at the next start. The plugin list is in
   server** is on.
 - **Skill** from Newbie to Godlike, and the **team** bots join. The control page counts people and bots apart
   (`3 + 3 bots / 22`).
+- **Sprays of their own**: Counter-Strike's bots spray one of six Nostalgia pictures on a wall or the floor now and then, which
+  players can't pick. **Bots allowed to spray** turns that off.
+- Tower Defence has none: everyone plays against its creatures.
 - Nostalgia's map pack brings a navigation graph for most of its maps; YaPB downloads one for others.
 - **Game rules without config files**: friendly fire, the tactical shield, the bomb countdown, team balance, all talk,
   flashlight, footsteps, kicking team killers and idle players, and what dead players may watch; round time (1–9
@@ -206,7 +213,7 @@ Each switch saves at once and applies at the next start. The plugin list is in
 
 - The 25 stock maps, plus **Nostalgia's map pack**
   ([nostalgia-maps](https://github.com/NostalgiaHQ/nostalgia-maps)): community maps such as `de_mirage`, `de_alps`
-  and `cs_rio`, and the game modes' own.
+  and `cs_rio`, our own `de_nostalgia`, `de_siauliai` and `aim_siauliai`, and the game modes' own.
 - **Map rotation**: add, remove and reorder maps, with 1 to 180 minutes each.
 - **Fast map downloads**: a player missing a map gets it over HTTP from the server's game port in seconds, instead of
   the engine's own transfer at about 35 KB/s.
@@ -286,7 +293,8 @@ screens over the game, on any server:
 - **Emoticons** in the chat: `:)` or `:bomb:` shows as a picture, and typing `:` offers them. Every mode has its own set
   of 14, in the other games too. Players can turn them off.
 - Each game mode's own: Zombie Plague's infection meter, ammo packs and night vision; Warcraft 3's race emblem filling
-  with XP, its level, items and ultimate; GunGame's level card; CSDM's gun bar at each spawn.
+  with XP, its level, items and ultimate; GunGame's level card; CSDM's gun bar at each spawn;
+  Tower Defence's waves ahead, lives, turrets and supply crate, and the map from above to build on.
 - An **Esc menu** under glass, the match going on behind it: Resume, Full screen and Leave server.
 - Waiting for a seat on a full server, and our own loading screen with the map's picture.
 

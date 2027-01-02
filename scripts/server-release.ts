@@ -10,12 +10,16 @@ import { generateNotes as notes } from "@semantic-release/release-notes-generato
  * What goes into Nostalgia Server's desktop app and Docker image: Nostalgia Server itself, the play page the image serves
  * (apps/play, the parts of the web app it builds from and the stock maps' pictures, as the Dockerfile copies them), the
  * shared packages, the engine the image bundles, and the licence. Then Nostalgia's game client: apps/client, which builds
- * from all of those, and the site's list helpers its server list shares (the modes' names). A path ending in "/" is a
- * folder.
+ * from all of those, the site's list helpers its server list shares (the modes' names and pictures), and how the site's
+ * play page finds and joins a server (apps/client/scripts/bundles.test.ts compares them). A path ending in "/" is a folder.
  */
 export const SHIPPED = [
   "apps/server/",
   "apps/client/",
+  "apps/browser-client/src/contract.ts",
+  "apps/browser-client/src/direct/join.ts",
+  "apps/browser-client/src/place.ts",
+  "apps/site/src/lib/games.ts",
   "apps/site/src/lib/servers.ts",
   "apps/play/",
   "apps/web/lib/et/",

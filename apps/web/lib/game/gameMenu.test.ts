@@ -9,6 +9,8 @@ describe("the Esc menu's items", () => {
     picture: false,
     crosshair: false,
     radar: false,
+    music: false,
+    unstuck: false,
     admin: false,
     invite: false,
     quit: false,
@@ -26,6 +28,17 @@ describe("the Esc menu's items", () => {
     expect(menuItems({ ...plain, fullscreen: null })).toEqual(["resume", "leave"]);
   });
 
+  it("offers music where the mode has it, and a way out where it can close a player in", () => {
+    expect(menuItems({ ...plain, radar: true, music: true, unstuck: true })).toEqual([
+      "resume",
+      "fullscreen",
+      "radar",
+      "music",
+      "unstuck",
+      "leave",
+    ]);
+  });
+
   it("adds the admin bar for admins, the invite link where the client has one, and Quit in the app, in order", () => {
     expect(
       menuItems({
@@ -33,6 +46,8 @@ describe("the Esc menu's items", () => {
         picture: true,
         crosshair: false,
         radar: false,
+        music: false,
+        unstuck: false,
         admin: true,
         invite: true,
         quit: true,
@@ -51,6 +66,7 @@ describe("the Esc menu's items", () => {
     ]);
     expect(focusOn("tiles", "radar")).toBe("control");
     expect(focusOn("radar", "tiles")).toBe("radar");
+    expect(focusOn("music", "tiles")).toBe("music");
   });
 });
 
@@ -148,6 +164,8 @@ describe("the Picture item", () => {
     picture: false,
     crosshair: false,
     radar: false,
+    music: false,
+    unstuck: false,
     admin: false,
     invite: false,
     quit: false,
@@ -171,6 +189,8 @@ describe("the Crosshair item", () => {
       picture: true,
       crosshair: true,
       radar: false,
+      music: false,
+      unstuck: false,
       admin: true,
       invite: false,
       quit: false,

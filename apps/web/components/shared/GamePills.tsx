@@ -5,7 +5,8 @@ import { FullscreenIcon, MenuIcon } from "../Icons";
 import css from "./GamePills.module.scss";
 
 type Props = {
-  fps: number;
+  /** Null while the player has the FPS counter off. */
+  fps: number | null;
   ping: number;
   /** The menu is open. */
   hidden: boolean;
@@ -25,8 +26,12 @@ export function GamePills({ fps, ping, hidden, ours, counts = true, corner, take
     <div className={css.hud} hidden={hidden} data-ours={ours || undefined}>
       {counts && (
         <p className={css.pill}>
-          {fps} fps
-          <i />
+          {fps !== null && (
+            <>
+              {fps} fps
+              <i />
+            </>
+          )}
           {ping} ms
         </p>
       )}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import fs from 'node:fs'
 import type { AddressInfo } from 'node:net'
@@ -93,6 +94,36 @@ test('the web server serves the page with headers that keep other sites from fra
     close()
   }
 })
+
+// Bash on Windows may have no /dev/tcp, and the image isn't built there.
+test(
+  "the image's health check passes while the web server answers, signed in or not",
+  { skip: process.platform === 'win32' },
+  async t => {
+    const dir = temp('health')
+    const { base, close, server } = await serve({}, {}, createAdminLock(dir))
+    t.after(() => {
+      close()
+      fs.rmSync(dir, { recursive: true, force: true })
+    })
+    const answer = await fetch(base + '/healthz')
+    assert.equal(answer.status, 200)
+    assert.equal(await answer.text(), 'ok')
+    const dockerfile = fs.readFileSync(path.join(import.meta.dirname, '../Dockerfile'), 'utf8')
+    const [program, ...args] = JSON.parse(/^HEALTHCHECK [^[]*(\[.*\])$/m.exec(dockerfile)![1]!) as string[]
+    const { port } = server.address() as AddressInfo
+    const check = () =>
+      new Promise<number | null>(resolve =>
+        spawn(program!, args, { env: { ...process.env, NOSTALGIA_WEB_PORT: String(port) }, stdio: 'ignore' }).on(
+          'close',
+          resolve
+        )
+      )
+    assert.equal(await check(), 0)
+    close()
+    assert.notEqual(await check(), 0)
+  }
+)
 
 test('the Docker page installs the same control panel under the proxy path', async t => {
   const { base, ui, close } = await serve()

@@ -36,7 +36,9 @@ export function control(host: ControlHost<EtSettings>): GameControl<EtSettings> 
       // The game's own looks for somebody with that number for a name first.
       moveLine: (slot, team) => `oa_team ${slot} ${team}`,
       // The game reads what a vote is on from the command itself.
-      voteLine: (slot, map) => `oa_vote map ${map} ${slot}`
+      voteLine: (slot, map) => `oa_vote map ${map} ${slot}`,
+      // Said, it would be chat from "console".
+      newsLine: text => `oa_news ${text}`
     },
     {
       ...deskFile(root),

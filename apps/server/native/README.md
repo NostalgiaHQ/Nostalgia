@@ -4,7 +4,7 @@ These are local 64-bit adaptations for Apple Silicon, Linux x64 and Windows x64,
 
 ## Runtime checks
 
-`checks/` holds Pawn plugins that test the runtime from inside a server. The build compiles them into `checks/` in the bundle, apart from the plugins Nostalgia Server installs. `npm run test:amxx --prefix apps/server` starts a headless server with every check and every module, then a second one with Zombie Plague and its checks, and fails on any check that reports a failure or never reports, and on any check plugin that never loads. It copies the engine to a temporary folder first. Set `NOSTALGIA_ENGINE` and `GAME_DATA_DIR` when the engine isn't in `.cache/dev-server/engine` or the game data isn't in `server-data`.
+`checks/` holds Pawn plugins that test the runtime from inside a server. The build compiles them into `checks/` in the bundle, apart from the plugins Nostalgia Server installs. `npm run test:amxx --prefix apps/server` starts a headless server with every check and every module, then a second one with Zombie Plague and its checks, and fails on any check that reports a failure or never reports, and on any check plugin that never loads. It copies the engine to a temporary folder first. Set `NOSTALGIA_ENGINE` and `GAME_DATA_DIR` when the engine isn't in `.cache/dev-server/engine` or the game data isn't in `server-data`. `CHECK_GROUP` runs one group of the checks (`tests/check-groups.ts`); CI runs each group in a job of its own.
 
 ## Builds
 
@@ -41,6 +41,8 @@ Its bots are [whamemer's YaPB](https://github.com/whamemer/yapb) (`yapb.py`, pub
 ## Counter-Strike's bots
 
 Counter-Strike's bots are [our version of YaPB](https://github.com/NostalgiaHQ/Nostalgia-yapb) (`yapb.py`, public domain), a fork whose bots play like people. The build puts the library and the three settings files that belong to it in `counterstrike/`; `src/games/cs16/bots.ts` copies them into the engine folder at each start, and loads them instead of the YaPB that comes with the engine. Its skill levels are other numbers than upstream's, so the settings always go with the library. It exports only what Metamod and the engine look for, as Day of Defeat's does.
+
+They spray six pictures of Nostalgia's own, new for it (`sprays/*.svg`, in the fonts of `packages/theme`), instead of the game's decals. A decal would have to be in every player's `decals.wad`, so these are sprites (`sprites/nostalgia_spray_<n>.spr`, which `npm run build:bot-sprays` draws in Google Chrome): YaPB looks for them by number from 1 up and hangs one flat on a wall, as the advertisement plugin does, or lays it on the floor where no wall is near, one for each bot at a time. Players' games get them from the server with its other files, and no spray picker lists them. To add one, draw it and add its name to `src/games/cs16/bot-sprays.ts`.
 
 It downloads graphs for maps that have none over HTTPS, with [Mbed TLS](https://github.com/yapb/mbedtls) (Apache 2.0 or GPL 2.0 or later) built in, as upstream does. To move the bots to a newer revision, change it in `sources.json` and run `npm run pin:sources`.
 
@@ -99,6 +101,29 @@ which clients are bots, but do not publish that fact as the `*bot` userinfo key 
 plugin sets that public key for connected fake clients and reasserts it if their userinfo changes. Its runtime check
 creates a fake client and verifies AMX Mod X recognizes it as a bot and exposes `*bot=1`.
 
+## Bots in game modes
+
+A bot has no menus, and AMX Mod X never sees the console commands a bot library runs for one, so the modes' plugins
+decide for bots by chance: guns, races, skills, items and zombie classes. Our bots ([above](#counter-strikes-bots))
+choose for themselves with one server command, `nostalgia_bot <player> <verb> [arguments]`
+(`plugins/nostalgia_bot_command.inc`). Players can't reach the server's console. A bot library writes the command only
+where the console variable `nostalgia_bot_api` is above 0, and each mode registers both with its own verbs:
+
+| Mode | Verbs |
+| --- | --- |
+| CSDM | `guns <primary> <pistol>` |
+| Zombie Plague | `guns <primary> <pistol>`, `zclass <name>`, `item <name>` |
+| War3FT | `race <1-8>`, `skills <1-3> ...`, `item <name>`, `ultimate`, `ability` |
+
+Prices, levels, waits and limits hold as they do in the players' menus. Bots that never send the command still get what
+chance gives them, with two exceptions in War3FT: it no longer uses Suicide, Vengeance or Blink for a bot, because each of
+them kills the bot or takes it somewhere else at a random moment.
+
+In War3FT a bot that chose a race reads what a player sees on the screen from `StatusValue` slots 170 to 173, sent to that
+bot alone: `race * 16 + level`, the ultimate (0 none, 1 not ready, 2 ready), the items (the first one's number from 1 up,
+and the second's times 32) and the serpent wards left. In Zombie Plague a bot that chose a class leaps as players do, with
+jump and duck. The plugin leaps for every other bot as soon as it can, wherever the bot looks.
+
 ## Admins
 
 Nostalgia Server's own plugin (`plugins/nostalgia_admin.sma`), after AMX Mod X's `admin.sma`. Each role sets AMX Mod X access flags too, so other plugins know an admin (the vote kick's immunity, say). Without Steam IDs, a player is known by the secret their web client keeps for each server and sends as userinfo `_oa`, or by name and password (`_pw`, AMX Mod X's own password field). Keys starting with `_` never reach other players, and only SHA-256 hashes of secrets, passwords and invite codes are saved. Desktop players who redeem an invite code (`admin CODE` in the console, or `/admin CODE` in chat, which no one else sees) get a secret set with `setinfo`, and a console line to keep it. Bans match the secret, then the Xash3D ID, then the name, as the vote kick's records do, never the address: a ban by address would keep out every web player at once. A ban by address that an earlier version made no longer applies.
@@ -124,6 +149,14 @@ A plugin precaches before `amxx.cfg` runs, so it can't read console variables. N
 update during team selection. Slot 104 plus the player number carries the public standings for TAB.
 Its three five-bit fields are level, weapon ID and zero-based place, from high to low. Zero clears
 the entry. The HUD and TAB both exclude spectators and break ties by who reached the level first.
+
+## Tower Defence
+
+`plugins/nostalgia_td.sma` runs the mode on maps made for it (`tools/td-maps`), which carry their own plan. Its numbers are in
+`plugins/td_rules.inc`, written by `npm run td-rules` from `packages/protocol/src/towerDefence`. The server app makes the
+builder's tablet from the host's own copy of the game (`tablet/`) and adds what is in `td/`: the songs, which have a licence of
+their own, and our models of the turrets and the supply crate, written by `npm run build:td-models` from `turrets/`. For
+tests, `td_crate [column row]` from the host brings a crate down at once. `td_next <map> <time>` from the host is the rotation: the map changes once a match has ended.
 
 ## Zombie Plague 5.0.8
 

@@ -14,6 +14,8 @@ import { library, libraryNames, metamodPlatform } from '../src/games/goldsrc/lib
 import { Server } from '../src/main/server.ts'
 import { notes } from '../src/games/cs16/run.ts'
 import { defaultBots } from '../src/games/cs16/options.ts'
+import { SPRAY_PICTURES, SPRAY_SIZE, spraySprites } from '../src/games/cs16/bot-sprays.ts'
+import { readSprite, spriteFormats, spriteTypes } from '../src/shared/sprite.ts'
 import { botCount, names } from '../src/games/bots.ts'
 import type { Bots } from '../src/games/cs16/settings.ts'
 import type { Cs16Settings as Settings } from '../src/games/cs16/settings.ts'
@@ -50,6 +52,13 @@ test('bots stay off an empty server unless the host says so, and older profiles 
   assert.ok(!('waitForPlayer' in validateBots({ waitForPlayer: false }, 16)))
 })
 
+test('bots spray unless the host says no, also on servers saved before the switch', () => {
+  assert.equal(defaultBots().spray, true)
+  assert.equal(validateBots({ enabled: true, team: 'CT' }, 16).spray, true)
+  assert.equal(validateBots(undefined, 16).spray, true)
+  assert.equal(validateBots({ spray: false }, 16).spray, false)
+})
+
 test('bot settings of the wrong kind or out of range are refused', () => {
   for (const bad of [
     null,
@@ -65,7 +74,8 @@ test('bot settings of the wrong kind or out of range are refused', () => {
     { waitForPlayer: 1 },
     { playWhenEmpty: 'yes' },
     { team: 'ct' },
-    { team: 'spectator' }
+    { team: 'spectator' },
+    { spray: 'yes' }
   ]) {
     assert.throws(() => validateBots(bad, 32), /bot|Bots/, JSON.stringify(bad))
   }
@@ -87,8 +97,10 @@ test("YaPB's variables follow the bot settings", () => {
     'yb_quota 8',
     'yb_difficulty 4',
     'yb_join_after_player 0',
-    'yb_join_team CT'
+    'yb_join_team CT',
+    'yb_spraypaints 30'
   ])
+  assert.ok(botCvars(on({ spray: false }).bots).includes('yb_spraypaints 0'))
   // By default YaPB keeps its bots out of an empty server.
   assert.ok(botCvars(on().bots).includes('yb_join_after_player 1'))
   // Turned off, the quota drops to nothing and YaPB kicks its bots.
@@ -163,6 +175,8 @@ function ownBundle(t: TestContext): string {
   fs.writeFileSync(path.join(folder, library('yapb')), 'ours')
   for (const file of ['difficulty.cfg', 'gamedef.cfg', 'weapon.cfg'])
     fs.writeFileSync(path.join(folder, 'yapb/conf', file), 'our ' + file)
+  fs.mkdirSync(path.join(folder, 'sprites'))
+  for (const sprite of spraySprites) fs.writeFileSync(path.join(folder, sprite), 'our ' + sprite)
   return bundle
 }
 
@@ -177,6 +191,7 @@ test(
     assert.deepEqual(prepareBots(root, on(), false, bundle), ['-dll', bots])
     assert.equal(read(bots), 'ours')
     assert.equal(read('addons/yapb/conf/difficulty.cfg'), 'our difficulty.cfg')
+    for (const sprite of spraySprites) assert.equal(read(sprite), 'our ' + sprite)
     assert.match(read('addons/yapb/conf/yapb.cfg'), /^yb_quota 6$/m)
     // With Metamod, and a newer build over the last one.
     fs.writeFileSync(path.join(bundle, 'counterstrike', library('yapb')), 'newer')
@@ -188,6 +203,7 @@ test(
     if (!botPath) return
     assert.deepEqual(prepareBots(root, on(), false, null), ['-dll', botPath])
     assert.ok(!fs.existsSync(path.join(root, 'cstrike/addons/yapb/conf/difficulty.cfg')))
+    assert.ok(!fs.existsSync(path.join(root, 'cstrike', spraySprites[0]!)))
   }
 )
 
@@ -209,5 +225,20 @@ test('bot changes reach a running server only when YaPB loaded with it', () => {
     sent.length = 0
     server.configure({ ...settings, bots: { ...settings.bots, enabled: true, skill: 3 } })
     assert.deepEqual(sent, bots ? ['yb_quota 6\n', 'yb_difficulty 3\n'] : [])
+  }
+})
+
+test('every picture bots spray is drawn and built, flat on the wall and see-through around it', () => {
+  const native = path.resolve(import.meta.dirname, '../native')
+  for (const name of SPRAY_PICTURES) assert.ok(fs.existsSync(path.join(native, 'sprays', `${name}.svg`)), name)
+  const built = fs.readdirSync(path.join(native, 'sprites')).filter(file => file.startsWith('nostalgia_spray_'))
+  // YaPB counts up from 1 and stops at the first that is missing.
+  assert.deepEqual(built.map(file => `sprites/${file}`).sort(), spraySprites)
+  for (const file of spraySprites) {
+    const sprite = readSprite(new Uint8Array(fs.readFileSync(path.join(native, file))))
+    assert.deepEqual([sprite.width, sprite.height, sprite.frames.length], [SPRAY_SIZE, SPRAY_SIZE, 1])
+    assert.deepEqual([sprite.type, sprite.format], [spriteTypes.oriented, spriteFormats.alphatest])
+    const clear = sprite.frames[0]!.filter(index => index === 255).length / SPRAY_SIZE ** 2
+    assert.ok(clear > 0.15 && clear < 0.6, `${file}: ${clear}`)
   }
 })

@@ -32,8 +32,7 @@ export function append(entry: LogEntry): void {
 /** Replaces the lines with `entries` (start-up and refreshes). */
 export function reset(entries: LogEntry[]): void {
   const box = $('#logs')
-  box.replaceChildren()
-  entries.forEach(append)
+  box.replaceChildren(...entries.slice(-LIMIT).map(row))
   box.scrollTop = box.scrollHeight
 }
 

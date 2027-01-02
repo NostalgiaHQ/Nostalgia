@@ -7,7 +7,7 @@ lead: Anzio, Avalanche, Donner and the rest, in a browser tab, on servers people
 playing: dod
 art: dodobj
 shots: [dayofdefeat-anzio]
-order: 8
+order: 9
 ---
 
 ## Play Day of Defeat in a browser

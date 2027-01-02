@@ -2,7 +2,7 @@
 // graphics profiles, the resolution the engine draws at, and the console commands for the rest. Pure, so it is unit tested.
 import type { WebMod } from "@nostalgia/protocol";
 import { type Effect, GAME_CLIENTS } from "../gameClients";
-import { z } from "zod";
+import * as z from "zod";
 
 /** Heights the engine can draw at; "native" is every pixel the screen has. */
 export const RESOLUTIONS = ["720", "1080", "1440", "native"] as const;

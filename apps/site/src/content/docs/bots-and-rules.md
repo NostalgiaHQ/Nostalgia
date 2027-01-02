@@ -16,6 +16,9 @@ server** is on.
 Skill runs from Newbie to Godlike. **Bots' team** applies to bots that join after the change; the other settings apply
 at once. The control page counts people and bots apart, for example `3 + 3 bots / 22`.
 
+Counter-Strike's bots spray a picture on a wall or the floor now and then, from a set of their own that players can't pick. Turn off
+**Bots allowed to spray** to keep the map clean.
+
 Nostalgia's map pack brings a navigation graph for most of its maps. For a map without one, YaPB downloads one from its
 graph database, or makes its own the first time bots play it. Nothing is uploaded.
 
@@ -31,6 +34,9 @@ the smaller side, and play all four modes.
 
 Enemy Territory's bots are our own, built into its game library, with five skills. They work on the
 map's objectives, and leave as people join.
+
+Tower Defence has no bots: its creatures are the ones to beat. The bot settings of its server stay saved, and count again
+when the server goes back to another mode.
 
 OpenArena's bots are the game's own and play all 52 maps. They behave as Quake's do: they join the smaller team, and
 Tournament has two at most.
@@ -54,4 +60,5 @@ Saving while the server runs changes only what you changed, and nothing restarts
 effect: **now**, **next round**, or for start money **new players**, since players already in a team keep their money.
 
 The shield rule and the bomb countdown need AMX Mod X. Zombie Plague sets flashlight and buy time itself, so those are
-locked while it's on.
+locked while it's on. Tower Defence does the same with friendly fire, the bomb countdown, team balance, the round,
+freeze and buy times and the start money: it has one side, no rounds and no bomb.

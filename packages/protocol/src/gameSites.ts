@@ -1,6 +1,6 @@
 // The games' own sites, each a themed way to that game's servers (apps/game-sites). They list the servers of the
 // main site and send players to its play page, which then wears the site's look and leads back to it. No dependencies,
-// so the play page can read this file alone.
+// so the play page can read this file alone. The page with every game's servers is the same Worker's.
 import type { ListedGame } from "./registry";
 
 export type GameSiteId = "cstrike" | "quake" | "halflife" | "dayofdefeat" | "enemyterritory" | "openarena";
@@ -66,7 +66,16 @@ export const GAME_SITES: Record<GameSiteId, GameSite> = {
   },
 };
 
-export const siteUrl = ({ host }: Pick<GameSite, "host">): string => `https://${host}/`;
+/**
+ * The page that lists every game's servers, frag16.com. Players come to the play page from it too, but it is no one
+ * game's site, so the play page wears its own look for them.
+ */
+export const LIST_SITE = { id: "frag16", host: "frag16.com" } as const;
+export type ListSite = typeof LIST_SITE;
+/** A site that sends players to the play page. */
+export type FromSite = GameSite | ListSite;
+
+export const siteUrl = ({ host }: Pick<FromSite, "host">): string => `https://${host}/`;
 
 /** The part of a play link that names the site a player came from. */
 export const FROM = "from";
@@ -77,6 +86,9 @@ export function siteFrom(search: string): GameSite | undefined {
   return id !== null && Object.hasOwn(GAME_SITES, id) ? GAME_SITES[id as GameSiteId] : undefined;
 }
 
+/** Whether a play page's query says that the player came from the page with every game's servers. */
+export const isFromList = (search: string): boolean => new URLSearchParams(search).get(FROM) === LIST_SITE.id;
+
 /** The site at a host name. */
-export const siteAt = (hostname: string): GameSite | undefined =>
-  Object.values(GAME_SITES).find(({ host }) => host === hostname);
+export const siteAt = (hostname: string): FromSite | undefined =>
+  [...Object.values(GAME_SITES), LIST_SITE].find(({ host }) => host === hostname);

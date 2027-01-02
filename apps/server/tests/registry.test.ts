@@ -13,7 +13,7 @@ import {
 } from '../src/main/registry.ts'
 import { MODE_PLUGINS, modeOf } from '../src/games/cs16/modes.ts'
 import { CS16_MODES } from '../src/shared/modes.ts'
-import { catalog } from '../src/games/cs16/amxx.ts'
+import { catalog } from '../src/games/cs16/catalog.ts'
 import { defaults } from '../src/main/config.ts'
 import type { LogLevel } from '../src/shared/types.ts'
 
@@ -125,7 +125,7 @@ test('every game mode plugin names the mode it reports, by an id the site knows'
   }
   assert.equal(modeOf({ amxx: { enabled: true, plugins: ['statsx', 'welcome'], options: {} } }), 'classic')
   // Released servers send these ids: they never change, and new modes only add to them.
-  assert.deepEqual(CS16_MODES, ['classic', 'zombie', 'war3', 'csdm', 'gungame'])
+  assert.deepEqual(CS16_MODES, ['classic', 'zombie', 'war3', 'csdm', 'gungame', 'td'])
 })
 
 test('the status reply answers only its own path, with the nonce it was sent', () => {

@@ -83,6 +83,32 @@ export const NAMED_ART: Readonly<Record<NamedEmote, Drawing>> = {
     inked("M21 11c0-5 2-8 3.5-9.5C26 3 28 6 28 11z", "#c9683a"),
     inked("M21 11h7v18h-7z", "#e9b93c"),
   ],
+  turret: [
+    line("M16 19L7 30M16 19l9 11M16 19v11", INK, 3.4),
+    line("M16 19L7 30M16 19l9 11M16 19v11", "#8a94a3", 1.6),
+    inked("M17 7.5h14v4H17z", "#5f6b7c"),
+    inked(box(5, 4, 15, 13, 3), "#3fcf9f"),
+    flat(circle(12.5, 10.5, 2.6), "#0e3b30"),
+    inked("M8 17h9v3.5H8z", "#5f6b7c"),
+  ],
+  crystal: [
+    inked("M16 .8L25 15l-9 12L7 15z", "#4fe0b5"),
+    flat("M16 .8L16 27 7 15z", "#a5f5dc"),
+    line("M7 15h18", "#1f9a78", 1.2),
+    inked("M5 26h22l2.5 5h-27z", "#9a9488"),
+  ],
+  portal: [
+    inked("M3 31V15C3 6 9 1 16 1s13 5 13 14v16h-6V15c0-5-3-8-7-8s-7 3-7 8v16z", "#a79b8b"),
+    flat("M9 31V15c0-5 3-8 7-8s7 3 7 8v16z", "#7b35d6"),
+    line("M16 13c3 0 4.5 2.5 4 5s-3.5 4-6 3-3-4-1-5 4 1 3 2.5", "#e3c2ff", 1.6),
+  ],
+  coins: [
+    inked(oval(12, 26, 10, 4.5), "#d99a1e"),
+    inked(oval(12, 21, 10, 4.5), "#e9b93c"),
+    inked(oval(12, 16, 10, 4.5), "#f5cf5a"),
+    inked(circle(23, 10, 8), "#f5cf5a"),
+    line("M25.5 7.5c-1.5-1.5-5-1-5 1s5 1.5 5 3.5-3.5 2.5-5 1M23 5.5v9", "#9a6a10", 1.4),
+  ],
   knife: [
     inked("M30 2c1 8-5 15-14 19l-5-5z", "#dfe6ee"),
     line("M28 5L14 18", "#98a5b5", 1.4),

@@ -10,7 +10,7 @@ import type { DodSettings, DodView } from '../games/dod/settings.ts'
 import { et } from '../games/et/game.ts'
 import type { EtMode } from '../games/et/modes.ts'
 import type { EtSettings, EtView } from '../games/et/settings.ts'
-import type { Game as AnyGame, ModeInfo } from '../games/game.ts'
+import type { Game as AnyGame, ModeInfo, Section } from '../games/game.ts'
 import { hldm } from '../games/hldm/game.ts'
 import type { HldmMode } from '../games/hldm/modes.ts'
 import type { HldmSettings, HldmView } from '../games/hldm/settings.ts'
@@ -112,6 +112,12 @@ export const gameOf = (settings: Pick<Settings, 'game'>): Game => GAMES[settings
 
 /** The mode a server with these settings runs, as its game reads it. */
 export const modeOf = (settings: Settings): GameMode => gameOf(settings).modeOf(settings)
+
+/** The sections a server with these settings has: its game's, but for those its mode has no use for. */
+export function sectionsOf(settings: Settings): Section[] {
+  const { without = [] } = modeInfo(modeOf(settings))
+  return gameOf(settings).sections.filter(section => !without.includes(section))
+}
 
 /** The settings running `mode`, which must be one of their game's: a server keeps its game. */
 export function withMode(settings: Settings, mode: GameMode): Settings {

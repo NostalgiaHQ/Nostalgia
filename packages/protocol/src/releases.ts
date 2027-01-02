@@ -28,7 +28,8 @@ export function parseVersion(text: string): VersionParts | null {
 
 /**
  * The release an install runs, as x.y.z; null for a build that isn't a release: a local Docker build says "dev",
- * and the desktop app's package.json holds 0.0.0 until CI sets the release's version.
+ * the desktop app's package.json holds 0.0.0 until CI sets the release's version, and a build from develop has a
+ * version such as 2.30.1-dev.4 (scripts/dev-version.ts).
  */
 export function releaseVersion(text: string | null | undefined): string | null {
   const parts = text ? parseVersion(text) : null;

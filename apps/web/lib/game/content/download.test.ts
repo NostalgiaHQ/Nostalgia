@@ -98,6 +98,53 @@ describe("content download", () => {
     expect(onItem).toHaveBeenCalledWith(cached, data);
   });
 
+  it("hands every file on though the device never finishes keeping them", async () => {
+    const files = await Promise.all(["a", "b", "c"].map((name) => item(name, bytes(`the bytes of ${name}`))));
+    serve(
+      Object.fromEntries(["a", "b", "c"].map((name) => [`http://content/f/${name}`, bytes(`the bytes of ${name}`)])),
+    );
+    const store = { ...memoryStore(), put: () => new Promise<void>(() => {}) };
+    const onItem = vi.fn();
+    await run(files, store, onItem);
+    expect(onItem.mock.calls.map(([{ url }]) => url).sort()).toEqual(["f/a", "f/b", "f/c"]);
+  });
+
+  it("goes on when a file can't be kept", async () => {
+    const data = bytes("map bytes");
+    serve({ "http://content/f/a": data });
+    const store = { ...memoryStore(), put: () => Promise.reject(new Error("disk full")) };
+    const onItem = vi.fn();
+    await run([await item("a", data)], store, onItem);
+    expect(onItem).toHaveBeenCalledOnce();
+  });
+
+  it("waits with the next download while too much is still to be kept", async () => {
+    const names = ["a", "b", "c"];
+    const files = await Promise.all(names.map((name) => item(name, bytes(`the bytes of ${name}`))));
+    const fetch = serve(
+      Object.fromEntries(names.map((name) => [`http://content/f/${name}`, bytes(`the bytes of ${name}`)])),
+    );
+    const kept: (() => void)[] = [];
+    const store = { ...memoryStore(), put: () => new Promise<void>((resolve) => kept.push(resolve)) };
+    const onItem = vi.fn();
+    const all = download(files, {
+      base: "http://content/",
+      store,
+      signal: new AbortController().signal,
+      concurrency: 1,
+      maxStoring: 10,
+      onBytes: () => {},
+      onItem,
+    });
+    for (const count of [1, 2, 3]) {
+      await vi.waitFor(() => expect(onItem).toHaveBeenCalledTimes(count));
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      expect(fetch).toHaveBeenCalledTimes(count);
+      if (count < 3) kept.shift()!();
+    }
+    await all;
+  });
+
   it("rejects a file whose bytes don't match its checksum, and doesn't store it", async () => {
     const good = await item("cstrike/maps/de_dust2.bsp", bytes("the real map"));
     serve({ "http://content/f/cstrike/maps/de_dust2.bsp": bytes("a forged map") });

@@ -58,6 +58,8 @@ export type Host = {
   /** The site's server list, which a listed server registers with; undefined keeps it off that list. */
   registry?: string
   directDir?: string
+  /** Where compressed downloads for players' browsers are kept (web/play.ts BUNDLES). */
+  bundles?: string
   services?: ReturnType<typeof createServices>
   /** This app's version, in the status the list shows and for the version check. */
   version?: string
@@ -186,7 +188,15 @@ export function createController(host: Host) {
     // Only a listed server has anything for the site's play page.
     const dir = listed && host.registry ? host.directDir : undefined
     const folders = dir &&
-      mod && { dir, mod, game: running().folder, server: own, pack: packFiles, skies: path.join(dir, SKIES) }
+      mod && {
+        dir,
+        mod,
+        game: running().folder,
+        server: own,
+        pack: packFiles,
+        skies: path.join(dir, SKIES),
+        bundles: host.bundles
+      }
     const goldSrc =
       folders && mod
         ? (): SiteState => ({

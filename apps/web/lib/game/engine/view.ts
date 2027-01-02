@@ -11,19 +11,25 @@ export type View = {
   /** Degrees, counterclockwise from the world's +x axis, as the game keeps it (angles[1]). */
   yaw: number;
 };
+/** The view with its tilt. */
+export type Eye = View & {
+  /** Degrees below the horizon (angles[0]). */
+  pitch: number;
+};
 
 /** Reads the view from the two vectors. Pure, so it is tested on a made-up memory. */
-export function readView(bytes: Uint8Array, originAt: number, anglesAt: number): View {
+export function readView(bytes: Uint8Array, originAt: number, anglesAt: number): Eye {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   return {
     x: view.getFloat32(originAt, true),
     y: view.getFloat32(originAt + 4, true),
     z: view.getFloat32(originAt + 8, true),
     yaw: view.getFloat32(anglesAt + 4, true),
+    pitch: view.getFloat32(anglesAt, true),
   };
 }
 
-export type ViewSource = { read(): View };
+export type ViewSource = { read(): Eye };
 
 export function viewSource(rt: EngineRuntime): ViewSource | undefined {
   const originAt = symbol(rt, "v_origin");

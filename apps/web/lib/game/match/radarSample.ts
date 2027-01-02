@@ -1,12 +1,12 @@
 // A made-up moment for the radar's picture in the settings window: a Counter-Terrorist in the middle of de_dust2 with
 // teammates near, on another floor and out of reach. Pure, so it is tested against the radar's own maths.
-import type { View } from "../engine/view";
+import type { Eye } from "../engine/view";
 import { withMark } from "./radar";
 import { apply, initialState, type MatchState } from "./state";
 
 export const SAMPLE_MAP = "de_dust2";
 export const SAMPLE_ME = 1;
-export const SAMPLE_VIEW: View = { x: -400, y: 1100, z: 0, yaw: 70 };
+export const SAMPLE_VIEW: Eye = { x: -400, y: 1100, z: 0, yaw: 70, pitch: 0 };
 
 const MATES = [
   { x: -250, y: 1650, z: 0 },

@@ -1,6 +1,6 @@
 ---
 title: Plugins and game modes
-description: The AMX Mod X plugins that come with the server, and its Zombie Plague, Warcraft 3, CSDM and GunGame game modes.
+description: The AMX Mod X plugins that come with the server, and its Zombie Plague, Warcraft 3, CSDM, GunGame and Tower Defence game modes.
 order: 4
 search: CS 1.6 server plugins and game modes
 ---
@@ -20,12 +20,13 @@ cog at the end of its row, which opens them; they save and apply the same way.
 | Warcraft 3 Frozen Throne | Off | Game mode: eight races, XP, skills, ultimates and a shop. Type `/war3menu` in chat. |
 | CSDM | Off | Game mode: deathmatch with no rounds and free guns of your choice. Type `/guns` in chat. |
 | GunGame | Off | Game mode: climb a ladder of 23 weapons; a knife kill on the last level wins. |
+| Tower Defence | Off | Game mode: everyone together against a hundred waves of creatures, with guns and turrets. Press <kbd>N</kbd> to build. |
 | Welcome message | Off | Greets people in chat when they join. |
 | High ping kicker | Off | Warns players whose ping is above the limit, and kicks them if it stays there for 30 seconds. |
 
 ## Game modes
 
-Zombie Plague, Warcraft 3, CSDM and GunGame each change the whole game, so only one runs at a time: turning one on
+Zombie Plague, Warcraft 3, CSDM, GunGame and Tower Defence each change the whole game, so only one runs at a time: turning one on
 turns the others off.
 
 - **Zombie Plague 5.0.8.** Zombies turn the humans they hit into zombies; the last human takes normal damage so the
@@ -51,13 +52,19 @@ turns the others off.
   victim; one on the last level, the knife's, wins, and a new race starts on the same map. Nothing can be bought or
   picked up. Its cog chooses the **Kills per level** each gun takes: **2**, the default, for a race of 44 kills, **1**
   for 23 or **3** for 65. The grenade and the knife take one each.
+- **Tower Defence.** Creatures come out of a portal in waves and walk to a crystal; each one that gets there costs
+  lives. Everyone is on one side and can't hurt each other. Between waves, press <kbd>N</kbd> to build, upgrade and sell
+  turrets with the money creatures pay; during a wave, shoot. Every 15 waves a crate with a gun or grenades comes down
+  by parachute. A match has 100 waves with a boss in every tenth. It plays on its own six `td_` maps, for up to 16
+  players, and has no bots. With map rotation on, the map changes when a match has ended, never in the middle of one.
+  Its cog chooses the **Puddles**, where nothing can be built: **Some**, the default, **None** or **Many**.
 
 CSDM's and GunGame's cogs also choose the **Mode**. **Free for all**, the default, makes everyone an enemy, and players
 come back at a spawn of either team away from everyone else. **Teams** is terrorists against counter-terrorists, each
 back at their own spawns.
 
 A listed server's mode shows on [Servers](/servers/): Classic without a game mode, or Zombie Plague, Warcraft 3,
-CSDM or GunGame.
+CSDM, GunGame or Tower Defence.
 
 ## Half-Life servers
 

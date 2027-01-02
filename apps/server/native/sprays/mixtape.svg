@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="24" width="118" height="76" rx="9" fill="#1d1a24"/>
+    <rect x="10" y="29" width="108" height="66" rx="5" fill="#ee4540"/>
+    <rect x="17" y="35" width="94" height="42" rx="4" fill="#fff0cf"/>
+    <path fill="#ff8a34" d="M17 57h94v5H17z"/><path fill="#ffd046" d="M17 62h94v5H17z"/><path fill="#22b8a7" d="M17 67h94v5H17z"/>
+    <text x="64" y="52" text-anchor="middle" font-family="stencil" font-size="19" textLength="84" lengthAdjust="spacingAndGlyphs" fill="#1d1a24">NOSTALGIA</text>
+    <rect x="31" y="56" width="66" height="20" rx="10" fill="#1d1a24"/>
+    <g fill="#fff0cf"><circle cx="42" cy="66" r="7.5"/><circle cx="86" cy="66" r="7.5"/></g>
+    <g fill="#1d1a24"><circle cx="42" cy="66" r="3"/><circle cx="86" cy="66" r="3"/></g>
+    <path stroke="#fff0cf" stroke-width="2.5" d="M54 66h20"/>
+    <path fill="#1d1a24" d="M33 95l5-13h52l5 13z"/>
+    <g fill="#fff0cf"><circle cx="47" cy="89" r="2.6"/><circle cx="64" cy="89" r="2.6"/><circle cx="81" cy="89" r="2.6"/></g>
+    <path d="M20 98v12" fill="none" stroke="#ee4540" stroke-width="4"/>
+    <path d="M104 98v19" fill="none" stroke="#ee4540" stroke-width="4"/>
+    <path d="M112 97v8" fill="none" stroke="#ee4540" stroke-width="4"/>
+  </g>
+</svg>

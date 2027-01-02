@@ -189,10 +189,13 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
     const data: unknown = await res.json();
     return opts.builds ? { ...GameManifest.parse(data), engine: opts.builds.engine } : ContentManifest.parse(data);
   };
-  const manifest = await manifestFor(opts.map, signal);
-  const store = await (opts.store ?? openStore)();
+  const openKept = async () => {
+    const store = await (opts.store ?? openStore)();
+    return { store, kept: await store.hashes() };
+  };
+  const [manifest, { store, kept }] = await Promise.all([manifestFor(opts.map, signal), openKept()]);
   if (!opts.store) void keepOnDevice();
-  const plan = planJoin(manifest, await store.hashes(), opts.builds);
+  const plan = planJoin(manifest, kept, opts.builds);
   status.toDownload = plan.items.reduce((n, i) => n + (i.cached ? 0 : i.size), 0);
   status.detail = status.toDownload ? "Downloading game files" : "Loading game files from this device";
   emit();
@@ -373,6 +376,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
   await Promise.race([
     download(plan.items, {
       base,
+      bundles: plan.bundles,
       fetchContent: opts.transport.fetchContent,
       store,
       signal,
@@ -385,8 +389,8 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
         }
         const { path } = item.target;
         const write = fsReady.promise.then((fs) => {
-          for (const place of placesOf(path)) writeGameFile(fs, place, data);
-          for (const wall of repaints(path, data)) writeGameFile(fs, wall.path, wall.data);
+          for (const place of placesOf(path)) writeGameFile(fs, place, data, true);
+          for (const wall of repaints(path, data)) writeGameFile(fs, wall.path, wall.data, true);
           written.set(path, item.sha256);
         });
         // Awaited below, after the engine starts; if it never does, that failure is the one reported.
@@ -435,6 +439,7 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
     const fs = engine.em!.FS;
     await download(missingFiles(next.items, written), {
       base,
+      bundles: next.bundles,
       fetchContent: opts.transport.fetchContent,
       store,
       signal: abort,
@@ -444,8 +449,8 @@ export async function joinServer(opts: JoinOptions): Promise<Engine> {
       onItem: (item, data) => {
         if (item.target.kind !== "file") return;
         abort.throwIfAborted();
-        for (const place of placesOf(item.target.path)) writeGameFile(fs, place, data);
-        for (const wall of repaints(item.target.path, data)) writeGameFile(fs, wall.path, wall.data);
+        for (const place of placesOf(item.target.path)) writeGameFile(fs, place, data, true);
+        for (const wall of repaints(item.target.path, data)) writeGameFile(fs, wall.path, wall.data, true);
         written.set(item.target.path, item.sha256);
       },
     });

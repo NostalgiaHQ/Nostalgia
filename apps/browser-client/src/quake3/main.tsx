@@ -21,7 +21,7 @@ import { quake3 } from "../../../server/src/games/quake3/game.ts";
 import { ID_LICENCE } from "../../../server/src/games/quake3/licence.ts";
 import { brandOf } from "../costume/brand";
 import { costumeOf, titleOf, wear } from "../costume/costume";
-import { exitTo, inviteLink, isLocal } from "../place";
+import { cameFrom, exitTo, inviteLink, isLocal } from "../place";
 import { type DirectPlace, directPlace, hostGet, loadPlace } from "../direct/join";
 import { pageStorage, tabStorage } from "../../../play/src/page/storage";
 
@@ -30,7 +30,8 @@ const LIST_MS = 15_000;
 
 const site = costumeOf(location.search, ["quake3"]);
 wear(site, document.documentElement);
-const exit = exitTo(site);
+const from = cameFrom(location.search, site);
+const exit = exitTo(from);
 const root = createRoot(document.getElementById("root")!);
 const offline = (message: string) => root.render(<Quake3Offline message={message} exit={exit} />);
 
@@ -43,7 +44,7 @@ async function show(place: DirectPlace<"quake3">): Promise<void> {
   const mode = quake3.modes.find(({ id }) => id === server.mode);
   // On the root, beside the theme: the light theme has darker accents for each mode.
   document.documentElement.dataset.mode = server.mode;
-  document.title = titleOf(server.name, site);
+  document.title = titleOf(server.name, from);
   const storage = pageStorage();
   const get = hostGet(host.get, place);
   const store = openPackStore(typeof caches === "undefined" ? undefined : caches, "quake3");
@@ -82,7 +83,7 @@ async function show(place: DirectPlace<"quake3">): Promise<void> {
         const now = await loadPlace(loadServer, host.get, place);
         return now.kind === "ready" ? { map: now.server.map, players: now.server.players } : null;
       }}
-      invite={inviteLink(location.origin + location.pathname, place.address, site)}
+      invite={inviteLink(location.origin + location.pathname, place.address, from)}
       exit={exit}
       brand={brandOf(site)}
     />,

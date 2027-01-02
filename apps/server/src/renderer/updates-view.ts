@@ -47,7 +47,7 @@ export function cellView({ status, running, latest }: Updates): { text: string; 
     case 'unreachable':
       return { text: `${own} · Couldn't check`, tone: 'dim' }
     case 'development':
-      return { text: `${own} · Local build`, tone: 'dim' }
+      return { text: `${own} · Dev build`, tone: 'dim' }
   }
 }
 
@@ -90,7 +90,7 @@ export function cardView(
     case 'development':
       return {
         tone: 'dim',
-        title: 'A local build',
+        title: 'A dev build',
         text: `This build (${running}) isn't a release, so there's no version to compare.${latest ? ` The newest release is ${latest}.` : ''}`,
         last: null
       }

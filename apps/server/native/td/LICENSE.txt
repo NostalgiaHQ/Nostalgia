@@ -1,0 +1,5 @@
+Tower Defence's songs: td_walk.mp3 ("Scuttling Swarm") and td_boss.mp3 ("Boss Impact")
+
+Made by the owner of Nostalgia with Suno, on a paid plan. They are not software and not under the licence of the code around
+them (LICENSE). They may be played by and passed on unchanged with Nostalgia Game Server and the games it serves. Any other
+use needs the owner's permission. The notes inside each file, which say how it was made, have to stay in it.

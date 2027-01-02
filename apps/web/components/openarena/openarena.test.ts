@@ -8,8 +8,9 @@ import { previewMoment } from "@/lib/openarena/hud/preview";
 import { startSetup } from "@/lib/openarena/setup";
 import { Store } from "@/lib/shared/store";
 import { Cast } from "./Cast";
+import { coloursOf } from "./colours";
 import { Menu } from "./Menu";
-import { coloursOf } from "./OpenArenaScreen";
+import { OpenArenaOffline } from "./OpenArenaOffline";
 import { Settings } from "./Settings";
 import { SetupForm } from "./SetupForm";
 import { Sides } from "./Sides";
@@ -33,6 +34,12 @@ describe("the select screen", () => {
     expect(html.match(/checked=""/g)).toHaveLength(1);
     expect(html).toMatch(/checked="" value="merman"|value="merman" checked=""/);
     expect(coloursOf("merman")).toMatchObject({ "--c": "#1f78e8", "--letters": 6 });
+  });
+
+  it("has colours for its buttons when there is no server to join, and nobody chosen", () => {
+    const exit = { href: "/", label: "Back" };
+    const html = renderToStaticMarkup(createElement(OpenArenaOffline, { message: "Stopped.", exit }));
+    expect(html).toMatch(/<main[^>]* style="[^"]*--c-light:#[0-9a-f]{6}/);
   });
 
   it("folds the HUD's own settings away, and has none without our HUD", () => {

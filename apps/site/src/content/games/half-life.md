@@ -7,7 +7,7 @@ lead: Crossfire, Stalkyard and the rest, in a browser tab, on servers people run
 playing: hldm
 art: hlffa
 shots: [halflife-crossfire]
-order: 7
+order: 8
 ---
 
 ## Play Half-Life in a browser

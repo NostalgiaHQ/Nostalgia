@@ -7,12 +7,10 @@ import test from 'node:test'
 import type { AdvertStore } from '../src/main/advert-store.ts'
 import { advertSprite, dodSpots, spriteName } from '../src/main/advert.ts'
 import { type BotSettings, defaultBots, names } from '../src/games/bots.ts'
-import { prepare, required } from '../src/games/dod/amxx.ts'
 import { botCommands, botsAvailable } from '../src/games/dod/bots.ts'
 import { defaults, validate } from '../src/games/dod/config.ts'
 import { checkData, hasGameData, mapsIn } from '../src/games/dod/game-folder.ts'
 import { dod } from '../src/games/dod/game.ts'
-import { plan, refreshConfig } from '../src/games/dod/launch.ts'
 import { library } from '../src/games/dod/library.ts'
 import { ALL_MAPS, FLAG_MAPS } from '../src/games/dod/maps.ts'
 import { rulesFor, startingRules } from '../src/games/dod/modes.ts'
@@ -26,7 +24,7 @@ import {
   TEAMS
 } from '../src/games/dod/options.ts'
 import { catalog } from '../src/games/dod/plugins.ts'
-import { begin, changeMap, configure, type DodRun, heard, online } from '../src/games/dod/run.ts'
+import { type DodRun, dodServer } from '../src/games/dod/driver.ts'
 import type { DodSettings } from '../src/games/dod/settings.ts'
 import { downloadGame } from '../src/games/dod/steam.ts'
 import { readLog } from '../src/games/goldsrc/chat.ts'
@@ -38,6 +36,8 @@ import { build } from '../src/main/runtime.ts'
 import { filesOf, gameOfMode, withMode } from '../src/shared/games.ts'
 import { writeSprite } from '../src/shared/sprite.ts'
 import { siteMod, webMod } from '../src/web/play.ts'
+
+const { begin, changeMap, configure, heard, online, plan, prepare, refresh: refreshConfig, required } = dodServer
 
 const temp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `nostalgia-dod-${name}-`))
 

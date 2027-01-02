@@ -7,25 +7,32 @@ import type { Bots, Cs16Settings as Settings } from './settings.ts'
 import { managedAddons } from '../goldsrc/addons.ts'
 import { inBundle } from '../goldsrc/amxx.ts'
 import { names, validateBots as validateCommon } from '../bots.ts'
+import { spraySprites } from './bot-sprays.ts'
+import { defaultBots } from './options.ts'
 import { library, libraryNames, metamodPlatform } from '../goldsrc/libraries.ts'
 import { botPath, botsInstalled } from '../../main/runtime.ts'
 
 const teams = ['any', 'T', 'CT'] as const
 
 /**
- * Checks bot settings from disk or IPC (untrusted) and returns a clean copy: those every game's bots have, and the team.
+ * Checks bot settings from disk or IPC (untrusted) and returns a clean copy: those every game's bots have, the team, and
+ * whether they spray.
  * An older profile's "wait for a person" becomes its opposite, playing on an empty server.
  */
 export function validateBots(input: unknown, slots: number): Bots {
-  if (typeof input !== 'object' || input === null) return { ...validateCommon(input, slots), team: 'any' }
+  if (typeof input !== 'object' || input === null) return { ...defaultBots(), ...validateCommon(input, slots) }
   const { waitForPlayer, ...given } = input as Partial<Record<keyof Bots | 'waitForPlayer', unknown>>
   if (waitForPlayer !== undefined && typeof waitForPlayer !== 'boolean') throw Error('Invalid bot settings.')
   const playWhenEmpty = given.playWhenEmpty ?? (waitForPlayer === undefined ? undefined : !waitForPlayer)
   const bots = validateCommon(Array.isArray(input) ? input : { ...given, playWhenEmpty }, slots)
   const team = given.team ?? 'any'
   if (!teams.includes(team as Bots['team'])) throw Error('Invalid bot team.')
-  return { ...bots, team: team as Bots['team'] }
+  const spray = given.spray ?? defaultBots().spray
+  if (typeof spray !== 'boolean') throw Error('Invalid bot settings.')
+  return { ...bots, team: team as Bots['team'], spray }
 }
+
+const SPRAY_CHANCE = 30
 
 /** YaPB's console variables for these settings, one "name value" line each, for yapb.cfg or the live console. */
 export function botCvars(bots: Bots): string[] {
@@ -35,7 +42,9 @@ export function botCvars(bots: Bots): string[] {
     'yb_difficulty ' + bots.skill,
     // Off, YaPB keeps its bots out of an empty server and kicks them when the last person leaves.
     'yb_join_after_player ' + (bots.playWhenEmpty ? '0' : '1'),
-    'yb_join_team ' + bots.team
+    'yb_join_team ' + bots.team,
+    // The chance in a hundred that a bot sprays where it could: YaPB's own, or never.
+    'yb_spraypaints ' + (bots.spray ? SPRAY_CHANCE : 0)
   ]
 }
 
@@ -84,10 +93,26 @@ export const ownBots = (bundle: string | null): bundle is string =>
 export const botsReady = (root: string, bundle: string | null): boolean => ownBots(bundle) || botsInstalled(root)
 
 /**
+ * Puts the pictures our bots spray beside the game's sprites, where players' games get them. Without them (another
+ * build's bots) the bots spray the game's own decals.
+ */
+function placeSprays(root: string, bundle: string | null): void {
+  for (const sprite of spraySprites) {
+    const target = path.join(root, 'cstrike', sprite)
+    const source = ownBots(bundle) && path.join(bundle, FOLDER, sprite)
+    if (source && fs.existsSync(source)) {
+      fs.mkdirSync(path.dirname(target), { recursive: true })
+      fs.copyFileSync(source, target)
+    } else fs.rmSync(target, { force: true })
+  }
+}
+
+/**
  * Puts our bots into the engine folder and returns their library's path there, or the engine's own YaPB where this
  * build has none of ours. Its settings mean other things than ours, so ours go with it.
  */
 function placeBots(root: string, bundle: string | null): string | undefined {
+  placeSprays(root, bundle)
   if (!ownBots(bundle)) {
     for (const file of SETTINGS) fs.rmSync(conf(root, file), { force: true })
     return botPath

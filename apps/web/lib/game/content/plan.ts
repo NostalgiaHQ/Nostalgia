@@ -1,6 +1,7 @@
 // Pure planning for a join: which files each loading stage needs, which are already on this device,
 // and how far along the whole load is. No browser APIs, so it is unit tested.
 import {
+  type ContentBundle,
   type ContentFile,
   type ContentManifest,
   contentUrl,
@@ -25,7 +26,19 @@ export type Item = {
   cached: boolean;
 };
 
-export type Plan = { items: Item[]; bytes: Record<Exclude<Stage, "connect">, { total: number; toFetch: number }> };
+/** Some of the files as one compressed download (bundles.ts), in the order they are in it. */
+export type Bundle = {
+  files: readonly { sha256: string; size: number }[];
+  /** As an item's. */
+  url: string;
+  base?: string;
+};
+
+export type Plan = {
+  items: Item[];
+  bundles: Bundle[];
+  bytes: Record<Exclude<Stage, "connect">, { total: number; toFetch: number }>;
+};
 
 /**
  * The engine modules and the packs that ship with them, from the page's own build instead of the content host. The
@@ -38,7 +51,11 @@ export type Builds = {
   engine: ContentManifest["engine"];
   /** The packs, by the game path the engine loads them from (valve/extras.pk3, cstrike/extras.pk3). */
   files: readonly ContentFile[];
+  /** Those packs compressed, for a site that doesn't compress them itself. */
+  bundles?: readonly ContentBundle[];
 };
+
+type EngineOrFile = Pick<ContentFile, "sha256" | "size">;
 
 /** Files that differ per map: the map itself, its sky, overview, and its trimmed texture WADs. */
 export function isMapFile(path: string): boolean {
@@ -84,6 +101,22 @@ export function planJoin(manifest: ContentManifest, cachedHashes: ReadonlySet<st
   // The server's own files come with the map: they change with the server, not with the game.
   for (const f of manifest.custom) items.push(file(f, "map", contentUrl.custom(f)));
 
+  // A bundle of files the list doesn't have can't be unpacked: their sizes aren't known.
+  const bundlesOf = (bundles: readonly ContentBundle[] = [], files: readonly EngineOrFile[], at: { base?: string }) => {
+    const sizes = new Map(files.map((f) => [f.sha256, f.size]));
+    return bundles.flatMap((bundle): Bundle[] => {
+      const known = bundle.files.flatMap((hash) => {
+        const size = sizes.get(hash);
+        return size === undefined ? [] : [{ sha256: hash, size }];
+      });
+      return known.length === bundle.files.length ? [{ files: known, url: contentUrl.bundle(bundle.id), ...at }] : [];
+    });
+  };
+  const bundles = [
+    ...bundlesOf(manifest.bundles, [...Object.values(manifest.engine), ...manifest.files, ...manifest.custom], {}),
+    ...bundlesOf(builds?.bundles, builds?.files ?? [], from),
+  ];
+
   const bytes = { engine: { total: 0, toFetch: 0 }, files: { total: 0, toFetch: 0 }, map: { total: 0, toFetch: 0 } };
   for (const item of items) {
     bytes[item.stage].total += item.size;
@@ -94,7 +127,7 @@ export function planJoin(manifest: ContentManifest, cachedHashes: ReadonlySet<st
     (a, b) =>
       stages.indexOf(a.stage) - stages.indexOf(b.stage) || Number(a.cached) - Number(b.cached) || b.size - a.size,
   );
-  return { items, bytes };
+  return { items, bundles, bytes };
 }
 
 /**

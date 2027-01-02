@@ -15,7 +15,8 @@ import { lockedPlugins, requiredOf } from './plugin-settings.ts'
 import type { Mod } from './query.ts'
 import type { PluginSettings } from './settings.ts'
 
-type BuiltSettings = Extract<Settings, PluginSettings & { mode: GameMode; bots: BotSettings }>
+/** The settings of a server of such a game. */
+export type BuiltSettings = Extract<Settings, PluginSettings & { mode: GameMode; bots: BotSettings }>
 
 export type BuiltControl<S extends BuiltSettings> = {
   mod: Mod

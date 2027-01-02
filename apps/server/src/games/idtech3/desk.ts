@@ -53,9 +53,13 @@ export type DeskGame<Mode> = {
   teams(mode: Mode): readonly DeskTeam[]
   /** The console line that starts the match again. */
   newMatch: string
-  /** The console lines that move someone and that start their vote on a map, for a game whose own differ from Quake's. */
+  /**
+   * The console lines that move someone, that start their vote on a map and that tell everyone news (`text` is in
+   * quotes already), for a game whose own differ from Quake's.
+   */
   moveLine?(slot: number, team: string): string
   voteLine?(slot: number, map: string): string
+  newsLine?(text: string): string
 }
 
 /** What the desk needs of the server it is for. */
@@ -159,7 +163,8 @@ export function openDesk<Mode>(
     teams,
     newMatch,
     moveLine = (slot, team) => `forceteam ${slot} ${team}`,
-    voteLine = (slot, map) => `oa_vote ${slot} ${map}`
+    voteLine = (slot, map) => `oa_vote ${slot} ${map}`,
+    newsLine = text => `say ${text}`
   }: DeskGame<Mode>,
   host: DeskHost<Mode>
 ): AdminDesk {
@@ -203,7 +208,7 @@ export function openDesk<Mode>(
   /** What an admin did, for everyone and for the server's log. */
   function announce(said: string): void {
     const text = said[0]!.toUpperCase() + said.slice(1)
-    host.send(`say ${quoted(text)}`)
+    host.send(newsLine(quoted(text)))
     host.log(text)
   }
   /** The game tells everyone "<name> <reason>", and the player's page has the reason alone. */

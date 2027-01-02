@@ -1,10 +1,10 @@
 // Each site's icons, manifest and pictures (src/build.ts), at addresses with its name: /quake.svg, /quake.webmanifest.
-import { GAME_SITES } from "@nostalgia/protocol/gameSites";
+import { GAME_SITES, LIST_SITE } from "@nostalgia/protocol/gameSites";
 import type { APIRoute } from "astro";
 import { filesOf } from "../build";
 
 export const getStaticPaths = () =>
-  Object.values(GAME_SITES).flatMap((site) =>
+  [...Object.values(GAME_SITES), LIST_SITE].flatMap((site) =>
     Object.keys(filesOf(site)).map((path) => ({ params: { file: path.slice(1) }, props: { site, path } })),
   );
 

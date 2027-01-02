@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { pythonCommand } from '../scripts/build-amxx.ts'
+import { prepareAmxx, pythonCommand } from '../scripts/build-amxx.ts'
 import { isEntry } from '../scripts/entry.ts'
 import { keep, trim } from '../scripts/trim-game-data.ts'
 import { engineDigest } from '../scripts/install-engine.ts'
@@ -51,6 +51,24 @@ test('AMX Mod X builds with the Python 3 command each system has', () => {
   assert.equal(pythonCommand('win32'), 'python')
   assert.equal(pythonCommand('linux'), 'python3')
   assert.equal(pythonCommand('darwin'), 'python3')
+})
+
+test('a desktop app gets a fresh AMX Mod X, or the whole one CI built, and never goes without', () => {
+  const bundle = fs.mkdtempSync(path.join(os.tmpdir(), 'nostalgia-bundle-'))
+  try {
+    let builds = 0
+    const build = () => void builds++
+    // A build from before is replaced: its sources may have changed since.
+    prepareAmxx(false, bundle, build)
+    assert.equal(builds, 1)
+    assert.throws(() => prepareAmxx(true, bundle, build), /no whole build/)
+    fs.mkdirSync(path.join(bundle, 'source'))
+    fs.writeFileSync(path.join(bundle, 'source', 'native-sources.tar.gz'), '')
+    prepareAmxx(true, bundle, build)
+    assert.equal(builds, 1)
+  } finally {
+    fs.rmSync(bundle, { recursive: true, force: true })
+  }
 })
 
 test('the game data CI caches holds what a server reads, and no sounds, textures or other maps', () => {

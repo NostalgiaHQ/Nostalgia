@@ -82,9 +82,9 @@ test('the secret of the desk is in the file the server reads, and not on its com
 
 test("an admin moves, slays and sends away by the game code's own commands, which go by the slot", t => {
   const { says } = setUp(t)
-  assert.deepEqual(says(0, 'oa_team 2 Axis'), ['oa_team 3 axis', 'say "Rasa moved Jonas to the Axis."'])
-  assert.deepEqual(says(0, 'oa_team 2 SPEC'), ['oa_team 3 spectator', 'say "Rasa moved Jonas to the spectators."'])
-  assert.deepEqual(says(0, 'oa_slay 2'), ['oa_slay 3', 'say "Rasa slew Jonas."'])
+  assert.deepEqual(says(0, 'oa_team 2 Axis'), ['oa_team 3 axis', 'oa_news "Rasa moved Jonas to the Axis."'])
+  assert.deepEqual(says(0, 'oa_team 2 SPEC'), ['oa_team 3 spectator', 'oa_news "Rasa moved Jonas to the spectators."'])
+  assert.deepEqual(says(0, 'oa_slay 2'), ['oa_slay 3', 'oa_news "Rasa slew Jonas."'])
   assert.deepEqual(says(0, 'oa_kick 2'), ['oa_drop 3 "was kicked by Rasa"'])
   assert.deepEqual(says(3, 'oa_kick 1'), ['oa_tell 3 "You don\'t have a role on this server."'])
 })
@@ -92,9 +92,9 @@ test("an admin moves, slays and sends away by the game code's own commands, whic
 test('a vote on a map, a new map and a new match', t => {
   const { says } = setUp(t)
   assert.deepEqual(says(0, 'oa_vote radar'), ['oa_vote map radar 0'])
-  assert.deepEqual(says(0, 'oa_map radar'), ['map radar', 'say "Rasa changed the map to radar."'])
+  assert.deepEqual(says(0, 'oa_map radar'), ['map radar', 'oa_news "Rasa changed the map to radar."'])
   assert.deepEqual(says(0, 'oa_map dust2'), ['oa_tell 0 "This server doesn\'t offer that map."'])
-  assert.deepEqual(says(0, 'oa_newgame'), ['reset_match', 'say "Rasa restarted the match."'])
+  assert.deepEqual(says(0, 'oa_newgame'), ['reset_match', 'oa_news "Rasa restarted the match."'])
 })
 
 test('the host makes a code, and who types it has the role from then on', t => {
@@ -109,7 +109,7 @@ test('the host acts by the same way, and a kicked player hears who did it', t =>
   assert.deepEqual(act({ kind: 'kick', userid: 2 }), ['oa_drop 3 "was kicked by the host"'])
   assert.deepEqual(act({ kind: 'team', userid: 2, team: 'Allies' }), [
     'oa_team 3 allies',
-    'say "The host moved Jonas to the Allies."'
+    'oa_news "The host moved Jonas to the Allies."'
   ])
 })
 

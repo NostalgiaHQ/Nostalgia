@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { MapName, ReportedMode } from "@nostalgia/protocol";
 
 /** A server's address as the list gives it: an IPv4 address and its game port. */

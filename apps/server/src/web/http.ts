@@ -15,6 +15,7 @@ import { UPLOAD_PART, UPLOAD_PATH } from '../shared/upload.ts'
 import { adminRequest } from '../shared/admin.ts'
 import { type AdminLock, SESSION_MS } from './admin-lock.ts'
 import type { PlayHost } from './play.ts'
+import { sendStatic } from './static-files.ts'
 
 /** The part of a server's controller the web server drives. */
 export type ServerBackend = { handlers: Record<Channel, (arg: unknown) => unknown>; server: EventEmitter }
@@ -138,6 +139,9 @@ async function bytes(req: http.IncomingMessage, limit: number): Promise<Buffer |
 
 const body = async (req: http.IncomingMessage, limit = LIMIT): Promise<string | undefined> =>
   (await bytes(req, limit))?.toString('utf8')
+
+/** Where the web server says that it runs. */
+const HEALTH_PATH = '/healthz'
 
 const COOKIE = 'nostalgia_admin'
 function session(req: http.IncomingMessage) {
@@ -400,9 +404,11 @@ export function createWebServer(
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return text(res, 405, 'Method not allowed')
     const file = staticFile(ui, pathname, scope.page)
-    if (!file || path.basename(file) === scope.other || !fs.statSync(file, { throwIfNoEntry: false })?.isFile())
-      return text(res, 404, 'Not found')
-    send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] ?? 'application/octet-stream')
+    const type = TYPES[path.extname(file ?? '')] ?? 'application/octet-stream'
+    // The page itself is never kept: the same address is the sign-in page once the host has signed out.
+    const headers = { ...HEADERS, 'Cache-Control': type === TYPES['.html'] ? 'no-store' : 'no-cache' }
+    if (!file || path.basename(file) === scope.other || !sendStatic(req, res, file, type, headers))
+      text(res, 404, 'Not found')
   }
 
   /** The server a path under /servers/ names, with the rest of the path, or undefined for none. */
@@ -431,6 +437,8 @@ export function createWebServer(
       })
       return
     }
+    // The image's health check (Dockerfile) asks for this every half a minute. It needs no sign-in, and tells nothing.
+    if (pathname === HEALTH_PATH) return text(res, 200, 'ok')
     const target = serverScope(pathname)
     if (target) {
       if (!target.scope) return text(res, 404, 'No such server')

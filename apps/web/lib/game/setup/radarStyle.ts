@@ -2,7 +2,7 @@
 // for Counter-Strike's and Day of Defeat's. Everyone starts with Medium and round. The square one is kept as
 // `rectangular`, its name until Day of Defeat had one.
 // Pure, so it is unit tested.
-import { z } from "zod";
+import * as z from "zod";
 
 /** The sizes, as a share of Large's: match/radar's RADAR_SIDE, or dod/radar's FRONT_RADAR_SIDE. */
 export const RADAR_SIZES = [

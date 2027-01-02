@@ -7,6 +7,7 @@ import browser from "../../browser-client/package.json";
 import web from "../../web/package.json";
 import { ships } from "../../../scripts/server-release";
 import play from "../package.json";
+import { spareLanguages } from "./languages";
 import { pageBundle } from "./page";
 
 describe("the play page's script", () => {
@@ -40,7 +41,7 @@ describe("the play page's script", () => {
 
 describe("what the pages take from the web app", () => {
   // Docker copies only the folders its file names, and a release counts only commits to those it knows.
-  it("is in the Docker image's build and in what a release counts", async () => {
+  it("is in the Docker image's build and in what a release counts, with zod's errors in English only", async () => {
     const server = join(import.meta.dirname, "../../server");
     const lines = (file: string) => readFileSync(join(server, file), "utf8").split("\n");
     const copied = lines("Dockerfile").flatMap((line) => /^COPY (apps\/web\/\S+) \S+$/.exec(line)?.[1] ?? []);
@@ -56,6 +57,28 @@ describe("what the pages take from the web app", () => {
       expect(files.filter((file) => !within(copied, file))).toEqual([]);
       expect(files.filter((file) => !within(allowed, file))).toEqual([]);
       expect(files.filter((file) => !ships([file]))).toEqual([]);
+      expect(spareLanguages(metafile)).toEqual([]);
+    }
+  }, 60_000);
+});
+
+describe("the play page's server side", () => {
+  // It reads Counter-Strike's plugin catalog, which once brought the code that installs and starts servers along.
+  it("has nothing of what starts a server", async () => {
+    for (const entry of ["host.ts", "directWorker.ts"]) {
+      const { metafile } = await build({
+        entryPoints: [join(import.meta.dirname, "../src/server", entry)],
+        bundle: true,
+        format: "cjs",
+        platform: "node",
+        write: false,
+        metafile: true,
+      });
+      const files = Object.keys(metafile.inputs);
+      expect(files.some((file) => file.endsWith("games/cs16/catalog.ts"))).toBe(true);
+      expect(
+        files.filter((file) => /server\/src\/(main\/(runtime|advert|server)|games\/.*\/(amxx|launch))\.ts$/.test(file)),
+      ).toEqual([]);
     }
   }, 60_000);
 });

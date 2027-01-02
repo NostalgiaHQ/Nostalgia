@@ -11,6 +11,9 @@ import type { WebMod } from "@nostalgia/protocol";
  * to 167–173. On de_dust2 it ran 10–20% slower, and cs_italy and de_inferno, which stay above 120 without it, gain
  * too little to be here: the WebGL build also skips bullet holes on walls when drawing from vertex buffers.
  *
+ * Tower Defence's maps are made heavy: wide streets full of detail. td_dust's worst view asks the browser for 44,000 calls
+ * a frame without this, four times de_dust2's.
+ *
  * To add a map, write its name here in lower case, once its frame rate with and without shows it gains
  * a lot at the worst view a player can reach.
  */
@@ -24,6 +27,12 @@ export const VBO_MAPS: readonly string[] = [
   "de_westwood",
   "ffa_mongs",
   "gg_adrenalin",
+  "td_aztec",
+  "td_castle",
+  "td_dust",
+  "td_siauliai",
+  "td_suburb",
+  "td_xen",
 ];
 
 /**

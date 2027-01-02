@@ -1,9 +1,11 @@
-// The Worker of the games' sites: the front page of the domain it's asked at, with the servers written into it,
-// and the main site's server list on the site's own origin. Cloudflare serves the other files without it.
-import type { GameSite } from "@nostalgia/protocol/gameSites";
+// The Worker of the games' sites and of frag16.com, which lists every game's servers: the front page of the domain it's
+// asked at, with the servers written into it, and the main site's server list on the site's own origin. Cloudflare serves
+// the other files without it.
+import { type FromSite, LIST_SITE } from "@nostalgia/protocol/gameSites";
 import { WEBSITE } from "@nostalgia/protocol/website";
 import { LIST_PATH } from "@nostalgia/site/src/lib/site";
 import { fillings } from "./lib/fill";
+import { listFillings } from "./lib/frag16/fill";
 import { route } from "./lib/route";
 import type { Server } from "./lib/view";
 
@@ -21,7 +23,7 @@ const HEADERS = {
 const askList = (env: Env): Promise<Response> => env.REGISTRY.fetch(`${WEBSITE}${LIST_PATH}`);
 
 /** The page with its servers. When the list can't be read it goes out as built, and its own script asks again. */
-async function page(site: GameSite, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+async function page(site: FromSite, url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
   const cache = caches.default;
   const key = new Request(new URL(`/${site.id}/`, url));
   const cached = await cache.match(key);
@@ -39,8 +41,9 @@ async function page(site: GameSite, url: URL, env: Env, ctx: ExecutionContext): 
     headers.set("cache-control", "no-store");
     return new Response(built.body, { headers });
   }
+  const places = site.id === LIST_SITE.id ? listFillings(servers) : fillings(site, servers);
   const rewriter = new HTMLRewriter();
-  for (const { selector, write } of fillings(site, servers)) rewriter.on(selector, { element: write });
+  for (const { selector, write } of places) rewriter.on(selector, { element: write });
   headers.set("cache-control", `public, max-age=${MAX_AGE}`);
   const filled = rewriter.transform(new Response(built.body, { headers }));
   ctx.waitUntil(cache.put(key, filled.clone()));

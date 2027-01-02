@@ -14,7 +14,7 @@ import {
   MODS,
 } from "@nostalgia/protocol";
 import { JOINS } from "@nostalgia/protocol/joins";
-import { z } from "zod";
+import * as z from "zod";
 import type { ClientApi, Prepared, SyncProgress } from "../shared/api";
 import { WEBSITE } from "@nostalgia/protocol/website";
 

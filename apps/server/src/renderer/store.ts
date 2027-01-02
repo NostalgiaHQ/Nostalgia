@@ -2,6 +2,7 @@
 import type { PluginView } from '../games/goldsrc/settings.ts'
 import type { GameId } from '../shared/games.ts'
 import type { Progress, ServerState, Snapshot, Updates } from '../shared/types.ts'
+import { sameData } from './same-data.ts'
 
 /** A snapshot without its log and its chat, which their sections keep: each game's own, so `game` still tells them apart. */
 type Shown<S> = S extends unknown ? Omit<S, 'logs' | 'chat'> : never
@@ -49,8 +50,9 @@ export function currentPlugins(): PluginData {
   return value
 }
 
-/** Takes a server state update. */
+/** Takes a server state update. A running server sends one every 2 seconds, mostly with nothing new to draw. */
 export function setState(state: ServerState): void {
+  if (sameData(state, current().state)) return
   data = { ...current(), state }
   emit()
 }

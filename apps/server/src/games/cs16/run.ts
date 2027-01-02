@@ -20,7 +20,7 @@ import {
   type ReadyLines
 } from '../goldsrc/plugin-run.ts'
 import { heardStatus, statusRoster, type StatusNotes } from '../goldsrc/status-roster.ts'
-import { modeOf } from './modes.ts'
+import { botsOf, modeOf } from './modes.ts'
 import { changes, ruleCvars } from './rules.ts'
 import type { Cs16Settings } from './settings.ts'
 
@@ -47,13 +47,15 @@ const pluginReady: ReadyLines = new Map([
   ['[Nostalgia] War3FT ready', 'war3ft'],
   ['[Nostalgia] Zombie Plague 5.0.8 ready', 'zombie_plague'],
   ['[Nostalgia] CSDM ready', 'nostalgia_csdm'],
-  ['[Nostalgia] GunGame ready', 'nostalgia_gungame']
+  ['[Nostalgia] GunGame ready', 'nostalgia_gungame'],
+  ['[Nostalgia] Tower Defence ready', 'nostalgia_td']
 ])
 
 export function heard(run: Cs16Run, text: string): boolean {
   const plugin = heardPlugins(run, text, pluginReady)
   // The map's clock started over, or the plugin did: the next answer sends it the deadline.
-  if (text === NEW_GAME_LINE || plugin === 'nostalgia_mapchange') run.notes.rotation = undefined
+  if (text === NEW_GAME_LINE || plugin === 'nostalgia_mapchange' || plugin === 'nostalgia_td')
+    run.notes.rotation = undefined
   return heardStatus(run, text)
 }
 
@@ -61,15 +63,15 @@ export function configure(run: Cs16Run, next: Cs16Settings, rotationChanged: boo
   const lines = run.settings.name === next.name ? [] : [`hostname "${next.name}"`]
   if (run.settings.joinPassword !== next.joinPassword) lines.push(READ_PASSWORD)
   // Each rule reaches the game when it next reads its variable: some at once, others at the next round.
-  const cvars = ({ rules, amxx, bots }: Cs16Settings) => [
-    ...ruleCvars(rules),
-    ...(amxx.enabled ? pluginCvars(rules) : []),
-    ...(run.notes.bots ? botCvars(bots) : [])
+  const cvars = (settings: Cs16Settings) => [
+    ...ruleCvars(settings.rules),
+    ...(settings.amxx.enabled ? pluginCvars(settings.rules) : []),
+    ...(run.notes.bots ? botCvars(botsOf(settings)) : [])
   ]
   lines.push(...changes(cvars(run.settings), cvars(next)))
   if (rotationChanged) {
     // Without arguments the plugin drops the change it was told of; the next answer tells it the new one.
-    if (run.notes.rotation) lines.push('nostalgia_rotation')
+    if (run.notes.rotation) lines.push(modeOf(run.settings) === 'td' ? 'td_next' : 'nostalgia_rotation')
     run.notes.rotation = undefined
   }
   return lines
@@ -102,11 +104,16 @@ export function rotate(
 ): void {
   const { notes } = run
   const mode = modeOf(run.settings)
+  const deadline = Math.ceil(until / 1000)
   const continuous = mode === 'csdm' || mode === 'gungame'
-  const command = `nostalgia_rotation ${next} ${Math.ceil(until / 1000)} ${continuous ? 1 : 0}`
+  // A Tower Defence match is never cut short: its own plugin changes the map once a match has ended.
+  const [plugin, command] =
+    mode === 'td'
+      ? ['nostalgia_td', `td_next ${next} ${deadline}`]
+      : ['nostalgia_mapchange', `nostalgia_rotation ${next} ${deadline} ${continuous ? 1 : 0}`]
   if (notes.rotation === command) return
   try {
-    if (notes.readyPlugins.has('nostalgia_mapchange')) {
+    if (notes.readyPlugins.has(plugin)) {
       checkData(run.settings.folder, next, pack)
       run.link?.send(command)
       notes.rotation = command

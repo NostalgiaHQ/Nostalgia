@@ -25,7 +25,7 @@ describe("the launcher's version check, in words", () => {
     expect(versionLabel(view({ status: "current" })).text).toBe("0.23.0 · Up to date");
     expect(versionLabel(view({ status: "checking" })).text).toBe("0.23.0 · Checking");
     expect(versionLabel(view({ status: "unreachable" })).text).toBe("0.23.0 · Couldn't check");
-    expect(versionLabel(view({ running: "0.0.0", status: "development" })).text).toBe("Local build");
+    expect(versionLabel(view({ running: "0.0.0", status: "development" })).text).toBe("Dev build");
   });
 
   it("says how far behind only when it's more than one release", () => {

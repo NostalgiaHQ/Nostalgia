@@ -20,6 +20,7 @@ for changing the code are in [AGENTS.md](../AGENTS.md).
 | `packages/theme` | The Retro Panel theme in SCSS (tokens, mixins, primitives, the app shell), the glass look (`scss/glass`), and the festive logo (`src/festive`): the days, their drawings and the card, shared by Nostalgia Server and the site. |
 | `tools/dev-content`, `tools/dev-bridge` | Development-only file server, game server launcher and WebTransport-to-UDP bridge for the web client. |
 | `tools/map-pictures` | Renders the maps' pictures for the server list, the loading screen and the radar from a game folder (below). |
+| `tools/td-maps`, `tools/td-music` | Tower Defence's maps, rules and balance, and the loops of its two songs (below). |
 | `tools/readme-art` | Makes the README's slideshows, thumbnails and cards from the site's screenshots (below). |
 | `scripts/setup.ts` | `npm run setup`: everything a fresh clone needs. |
 | `design/` | Theme, layout and logo option pages. |
@@ -100,7 +101,7 @@ npm run dev:web               # http://localhost:3000  the web client's developm
 
 Then open http://localhost:3000/dev/play to join that server in the browser; http://localhost:3000 lists the other
 development pages.
-`AMXX_PLUGINS=war3ft npm run dev:server` adds plugins (catalog IDs from `apps/server/src/games/cs16/amxx.ts`),
+`AMXX_PLUGINS=war3ft npm run dev:server` adds plugins (catalog IDs from `apps/server/src/games/cs16/catalog.ts`),
 `BOTS=6` adds YaPB bots that fill the server to six players once you join, and `MAP` and `SERVER_PORT` change the
 map and port. AMX Mod X is built only for Apple Silicon; on other machines the dev server starts without plugins.
 The dev server uses the server app's own launch code: it copies the engine from an installed server app or
@@ -143,18 +144,42 @@ them side by side and is the default test task. A new part goes in both the list
 
 ## Releases
 
+Work goes to `develop`, the default branch, and `main` holds what is released.
+
+| | `develop` | `main` |
+| --- | --- | --- |
+| Gets | every pull request | `develop` when it's time for a release, and hotfixes |
+| Docker image | `:dev` | `:latest`, `:2.30.0`, `:2.30`, `:2` |
+| Desktop apps and game client | none | a release of their own |
+| Version | the last release's next patch and the commits since, `2.30.1-dev.4` (`scripts/dev-version.ts`) | from the commits |
+| The sites and the server list | no deploy | deployed after the release |
+
+**To release**, open a pull request from `develop` to `main` and merge it with a merge commit. Never squash it: the
+version and the notes come from develop's commits, and a squash would also make the next release conflict. `develop`
+stays, and needs nothing merged back.
+
+**For a hotfix**, branch from `main`, open the pull request against `main`, and once it's released merge `main` into
+`develop` through a pull request, again with a merge commit.
+
+A dev build may be broken. Try one beside your own server, on a volume of its own, as settings a newer build wrote may not
+suit an older one, and with `NOSTALGIA_LISTED=0` unless it should be on the public list, which knows only released
+games. Pushes that arrive while develop builds wait, and only the newest of them is built. To try develop's desktop apps,
+start a CI run by hand with **desktop** ticked (below): they call themselves a dev build and don't look for updates.
+
 The server app's version comes from the commits on `main` (semantic-release, `.releaserc.json`), and only from those
 that change what it ships: `apps/server`, the play page (`apps/play`) and the browser client it builds from
 (`apps/web/lib/game`, `apps/web/components/game`, the web app's icons and global styles, and the stock maps'
 pictures in `apps/site/public/maps`), `packages/content`,
 `packages/protocol`, `packages/theme`, the engine action and the licence, and Nostalgia's game client (`apps/client`,
-with the site's list helpers it shares, `apps/site/src/lib/servers.ts`) (`SHIPPED` in `scripts/server-release.ts`). A `feat` makes a minor release, a `fix` or `perf` a patch, a breaking change
+with what it shares with the site: the list helpers `servers.ts` and `games.ts` in `apps/site/src/lib`, and how its play
+page joins a server, `contract.ts`, `place.ts` and `direct/join.ts` in `apps/browser-client/src`) (`SHIPPED` in `scripts/server-release.ts`). A `feat` makes a minor release, a `fix` or `perf` a patch, a breaking change
 (`feat!:` or `BREAKING CHANGE:`) a major one. After every check on main passes, CI tags the version, builds the
 desktop apps for macOS (Apple Silicon), Windows and Linux on a draft GitHub release, adds the game client's
 installers for the same three systems (`nostalgia-client-windows-x64.exe`, `nostalgia-client-macos-arm64.dmg`,
 `nostalgia-client-linux-x64.AppImage`), publishes the Docker image under the same version and as `latest`, then
 publishes the release. Commits that make no release publish no image,
-so `latest` stays on the newest release. The installers keep the same file names on every release
+so `latest` stays on the newest release. An older release's run that finishes late, or is run again, leaves `latest`
+on the image and on GitHub where they are. The installers keep the same file names on every release
 (`nostalgia-game-server-windows-x64.exe` and so on), so the README's `releases/latest/download/` links always fetch the
 newest. Both desktop apps' version checks read the published releases from GitHub's API and show their notes in an
 Updates drawer (`apps/server/src/main/updates.ts`, `apps/client/src/main/updates.ts`, both on
@@ -173,7 +198,7 @@ Nostalgia's server list is a Cloudflare Worker (`apps/registry`) with a D1 datab
    `NOSTALGIA_LISTED=0`) shares a TCP listener on port 27023 that answers
    `GET /servers/<gamePort>/nostalgia/status?nonce=…` with its name, map, players, game mode and the nonce. Then it sends
    `POST /api/servers` with its game and services ports and WebTransport fingerprints. Workers can't send UDP, so this TCP reply stands in for the game's own query.
-   The mode ids (`GAME_MODES`: `classic`, `zombie`, `war3`, `csdm`, `gungame`) are what released servers send, so
+   The mode ids (`GAME_MODES`: `classic`, `zombie`, `war3`, `csdm`, `gungame`, `td`) are what released servers send, so
    they're never renamed and a new one is appended; a missing or unknown mode is listed as `unknown` rather than
    refused.
 2. The Worker takes the address from `CF-Connecting-IP` (IPv4 only, no private ranges, at most 8 servers per
@@ -195,13 +220,13 @@ curl "http://127.0.0.1:8787/__scheduled?cron=*+*+*+*+*"   # runs the checks once
 
 Then start the server app with `NOSTALGIA_REGISTRY=http://127.0.0.1:8787/api/servers`.
 
-CI deploys it: each run on main, once the checks pass, applies new migrations to the D1 database, then builds the
+CI deploys it: each run on main, after the release if there is one, applies new migrations to the D1 database, then builds the
 site and deploys it with the Worker (the `site` job in `.github/workflows/ci.yml`). The old Worker serves until the
 deploy, so a migration may only add tables and columns. The job needs two repository settings:
 
 - the secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the "Edit Cloudflare Workers" template, with
   Account > D1 > Edit added, limited to the account and the zones of nostalgia-games-server.download and
-  the five games' sites (a domain added to `gameSites.ts` needs its zone added to the token first);
+  the six games' sites and frag16.com (a domain added to `gameSites.ts` needs its zone added to the token first);
 - the variable `CLOUDFLARE_ACCOUNT_ID`: that account's id.
 
 To deploy by hand, log in with `npx wrangler login` to the Cloudflare account that holds nostalgia-games-server.download; its database id
@@ -238,7 +263,27 @@ files (`src/build.ts`), named after the site: `/quake.webmanifest`, `/quake-512.
 `/apple-touch-icon.png` with the domain's own. The sites install as apps from the browser, with no service worker; joining
 a server leaves the app for the main site's play page.
 
-CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves all six at `/cstrike/`, `/quake/`,
+### frag16.com
+
+frag16.com is one page with every game's servers and nothing else (`design/frag16-servers.html`, C), from the same build
+and Worker. It is no game's site: `gameSites.ts` has it apart, as `LIST_SITE`. Its page is `src/pages/frag16`, its logic and
+rows `src/lib/frag16`, its script `scripts/frag16.ts` and its styles `styles/frag16`. It lists every server on the main site's
+list; one without browser play has its address to copy in place of Play. One row of markup is the table's row, the card and
+the phone's row: only the styles differ. Favourites (by address) and the choice of table or cards stay in the visitor's
+browser (`lib/frag16/saved.ts`). Its links end in `&from=frag16`: the play page then wears its own look, and every way out
+leads back to frag16.com.
+
+The domain belonged to the Worker `frag16`, the site's before it moved to nostalgia-games-server.download. A deploy from CI
+takes it over by itself; by hand, wrangler asks first.
+
+For search engines it has a few words about each game under the list (`lib/frag16/about.ts`), which link to the games' own
+sites. The old site's addresses still work: `/servers/` leads to the front page, and the guides, games, downloads, play page
+and `install.sh` to the same addresses on the main site (`lib/route.ts`). The picture of a link to it is
+`src/assets/frag16-share.webp`, a screenshot of `design/frag16-share.html` at 1200 × 630.
+
+### Running and deploying them
+
+CI deploys it after the main site. `npm run dev -w @nostalgia/game-sites` serves frag16.com at `/frag16/` and the other six at `/cstrike/`, `/quake/`,
 `/halflife/`, `/dayofdefeat/`, `/enemyterritory/` and `/openarena/` on localhost. The headings' fonts are in `packages/theme/fonts`, under the SIL
 Open Font Licence; these sites and the main one each serve them at `/fonts/`.
 
@@ -296,11 +341,30 @@ pictures it writes on their own, apart from code. Browsers keep the files, so pi
 in the manifest. The play page's build copies the same files into its `maps/`
 folder, so Nostalgia Server's Docker image serves them too.
 
+### The other games' maps, for frag16.com
+
+frag16.com's list shows each server's map. Counter-Strike's come from the pictures above, Enemy Territory's are our own
+engravings (its licence doesn't let its pictures be shown), and the same tool draws the rest into
+`apps/game-sites/src/assets/maps/<game>`, 640 × 400, brightened so that they still tell apart as thumbnails
+(`src/cards`). It reads Quake III Arena's and OpenArena's maps out of their `.pk3` packs (`src/quake3/picture.ts`).
+
+```sh
+npm run map-cards -- hldm "/path/to/Half-Life" --map crossfire   # valve/maps; repeat --map, as the folder has the story's maps too
+npm run map-cards -- dod "/path/to/Half-Life"                    # every map in dod/maps
+npm run map-cards -- quake3 "/path/to/demoq3"                    # the folder with the .pk3 files in it
+npm run map-cards -- openarena "/path/to/baseoa"
+```
+
+Then add the maps' names to `DRAWN` in `apps/game-sites/src/lib/frag16/maps.ts`. Quake III Arena has only the demo's four
+so far: its other maps need a copy of the full game. A map without a picture shows a folded map in the table, and
+nothing over the mode's picture on its card. OpenArena's pictures show maps that are under the GPL, version 2 or later (oa_thor: version
+2), by the authors its packs name.
+
 ### Radar pictures
 
 The HUD's radar shows each map seen straight down with north up (`design/hud-radar-map.html`), from the same tool:
 the stock maps and Nostalgia's map pack, at 3 map units a pixel, drawn at twice that detail and averaged down, toned
-down so the radar's marks lead. Each map gets a JPEG of its colours (`<map>.radar.jpg`) and a PNG of where the map is
+down so the radar's marks lead. Each map gets an AVIF of its colours (`<map>.radar.avif`) and a PNG of where the map is
 (`<map>.radar-mask.png`), beside the other pictures, and its place in the map goes into
 `packages/protocol/src/radarPlacements.ts`, which the tool writes (keeping the maps it didn't draw).
 
@@ -311,7 +375,7 @@ npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps --map d
 
 `--pack` is the folder holding the pack's `cstrike/`. The look is `RADAR_LOOK` in
 `tools/map-pictures/src/radar.ts`; `RADAR_TWEAKS` there leaves out what would hide a map's play area from above
-(a roof, a sheet over it, a texture on tops no player sees). The 56 maps come to about 15 MB. Look at every picture
+(a roof, a sheet over it, a texture on tops no player sees). The 65 maps come to about 7 MB. Look at every picture
 before committing it, and commit them on their own, apart from code.
 
 ### Day of Defeat's field maps
@@ -328,6 +392,34 @@ npm run map-field -- "/path/to/Half-Life"                  # every map in dod/ma
 npm run map-field -- "/path/to/Half-Life" --map dod_anzio  # one map (repeat --map)
 npm run map-field -- "/path/to/Half-Life" --out /tmp/maps  # a trial elsewhere, which leaves the places alone
 ```
+
+## Tower Defence
+
+The mode's numbers are in one place, `packages/protocol/src/towerDefence`: turrets, creatures, waves, money, puddles and
+supply crates. The page and the simulator read them from there, and `npm run td-rules` writes them for the server's plugin
+(`apps/server/native/plugins/td_rules.inc`). A test fails when the two differ.
+
+```sh
+npm run td-rules                                          # after any change to the numbers
+npm run td-balance -- --map td_dust,td_xen --matches 12   # how far beginners, regulars and experts get, without the game
+npm run td-maps -- td_dust --tools <SDHLT> --game <game>  # a map from its plan: --draft compiles it roughly and quickly
+npm run td-play -- td_dust                                # plays it here: a game server and the page to join it
+npm run td-music -- --out <folder> --walk <song.wav> --boss <song.wav>   # loops of the two songs; needs ffmpeg
+npm run build:td-models --prefix apps/server              # the turrets' and the crate's models
+```
+
+- **Maps** are drawn in text (`tools/td-maps/plans`), a character for each 64-unit square; `plan.ts` and `drawing.ts` say
+  what each one is. Each map has a look of its own in `src/looks`. The compile prints the heaviest view and holds the map to
+  a budget of faces, and the compiled maps go into [nostalgia-maps](https://github.com/NostalgiaHQ/nostalgia-maps), not here.
+  The compilers are [SDHLT](https://github.com/seedee/SDHLT)'s, and the textures are read from a licensed game folder.
+- **Balance**: the simulator's shots always land, so it tells how waves compare and what a change does, not how hard the
+  game feels. Play it as well.
+- **td-play** needs a compiled map and plugin in the main checkout's `.cache/tower-defence`.
+- **To test a match**, a server's console takes `td_wave <n>`, `td_clear`, `td_lives <n>`, `td_crate [column row]`,
+  `td_place <turret> <column> <row> <level>` and `td_status`.
+
+How the page shows it is in [game-client.md](game-client.md#tower-defences-hud), and the plugin in
+[the plugins' README](../apps/server/native/README.md#tower-defence).
 
 ## The README's pictures
 

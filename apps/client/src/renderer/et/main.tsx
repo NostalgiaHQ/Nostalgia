@@ -55,6 +55,7 @@ async function show({ address, base, fingerprints, profile, locked, server: list
       open={(setup, box, canvas, serverPassword) =>
         openSession({
           setup,
+          adminKey: book.adminKey(profile),
           serverPassword,
           box,
           // Open from here to the game's end: the packs come over the connection the game then plays on.

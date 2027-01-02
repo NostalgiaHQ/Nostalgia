@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#1d1a24" d="M13 10h88l16 16v86a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5V12z"/>
+    <path fill="#22b8a7" d="M17 15h82l13 13v82a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V16z"/>
+    <path fill="#fff0cf" d="M36 15h52v28H36z"/><path fill="#1d1a24" d="M69 19h12v20H69z"/>
+    <rect x="25" y="53" width="78" height="52" rx="3" fill="#fff0cf"/>
+    <path fill="#ee4540" d="M25 53h78v8H25z"/>
+    <text x="64" y="81" text-anchor="middle" font-family="stencil" font-size="21" textLength="64" lengthAdjust="spacingAndGlyphs" fill="#1d1a24">THE OLD</text>
+    <text x="64" y="101" text-anchor="middle" font-family="stencil" font-size="21" textLength="64" lengthAdjust="spacingAndGlyphs" fill="#ee4540">SCHOOL</text>
+    <path d="M24 112v9" fill="none" stroke="#22b8a7" stroke-width="4"/>
+    <path d="M91 112v13" fill="none" stroke="#22b8a7" stroke-width="4"/>
+    <path d="M100 112v6" fill="none" stroke="#22b8a7" stroke-width="4"/>
+  </g>
+</svg>

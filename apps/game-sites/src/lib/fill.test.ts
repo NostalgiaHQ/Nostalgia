@@ -184,7 +184,24 @@ describe("the domains", () => {
       body: expect.stringContaining("https://browser-quake.win/sitemap.xml"),
     });
   });
+  it("have frag16.com among them, with every game's servers", () => {
+    expect(at("https://frag16.com/")).toMatchObject({ kind: "page", site: { id: "frag16" } });
+    expect(at("http://frag16.com/")).toEqual({ kind: "redirect", to: "https://frag16.com/" });
+    expect(at("https://frag16.com/quake/")).toEqual({ kind: "redirect", to: "https://browser-quake.win/" });
+    expect(at("https://frag16.com/api/servers")).toEqual({ kind: "list" });
+    expect(at("https://frag16.com/favicon.ico")).toEqual({ kind: "file", path: "/frag16.ico" });
+  });
+  it("lead frag16.com's old addresses to where those pages are now", () => {
+    const to = (path: string) => at(`https://frag16.com${path}`);
+    for (const path of ["/servers/", "/servers"])
+      expect(to(path)).toEqual({ kind: "redirect", to: "https://frag16.com/" });
+    for (const path of ["/games/quake-3/", "/docs/", "/host/", "/downloads/", "/install.sh", "/play/?server=a%3A1"])
+      expect(to(path)).toEqual({ kind: "redirect", to: `https://nostalgia-games-server.download${path}` });
+    expect(to("/playground/")).toEqual({ kind: "file" });
+    expect(at("https://browser-quake.win/docs/")).toEqual({ kind: "file" });
+  });
   it("open by folder in local development", () => {
+    expect(at("http://localhost:8787/frag16/")).toMatchObject({ kind: "page", site: { id: "frag16" } });
     expect(at("http://localhost:8787/halflife/")).toMatchObject({ kind: "page", site: { id: "halflife" } });
   });
 });

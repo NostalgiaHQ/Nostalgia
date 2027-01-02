@@ -96,12 +96,15 @@ COPY apps/server/package.json apps/server/package-lock.json ./
 RUN ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci --no-audit --no-fund
 COPY apps/server/scripts scripts
 COPY apps/server/src src
+# Tower Defence's tablet is made from the host's own game files as a server starts.
+COPY apps/server/native/flag native/flag
+COPY apps/server/native/tablet native/tablet
 # Direct play uses the shared content protocol and WebTransport session limits.
 COPY packages/protocol /repo/packages/protocol
 COPY packages/content /repo/packages/content
 COPY apps/play/src/server /repo/apps/play/src/server
 COPY tsconfig.base.json /repo/tsconfig.base.json
-RUN npm run build:web
+RUN npm run build:web && node scripts/image-parts.ts dist-web /parts
 FROM app AS runtime-deps
 RUN npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 
@@ -134,13 +137,14 @@ COPY apps/web/lib/openarena apps/web/lib/openarena
 COPY apps/web/lib/quake3 apps/web/lib/quake3
 COPY apps/web/lib/shared apps/web/lib/shared
 COPY apps/server/src apps/server/src
+COPY apps/server/scripts/entry.ts apps/server/scripts/image-parts.ts apps/server/scripts/
 COPY apps/play apps/play
 COPY apps/site/public/maps apps/site/public/maps
 COPY apps/site/src/assets/shots/game/classic-bomb-planted.webp apps/site/src/assets/shots/game/
-RUN npm run build --workspace @nostalgia/play -- /play
+RUN npm run build --workspace @nostalgia/play -- /play && node apps/server/scripts/image-parts.ts /play /parts
 
 FROM scratch AS play
-COPY --from=play-build /play /
+COPY --from=play-build /parts /
 
 # SteamCMD, which downloads the game data. Its first run updates it from Steam, which sometimes takes more than one try
 # (as in CI's game-data job), so the image ships it updated and a container's first run doesn't depend on that.
@@ -172,24 +176,32 @@ FROM node:24-trixie-slim
 RUN apt-get update -qq \
   && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates lib32gcc-s1 libssl3t64 libstdc++6 tini \
   && rm -rf /var/lib/apt/lists/*
-COPY --from=steamcmd --chown=node:node /opt/steamcmd /opt/steamcmd
-COPY --from=depotdownloader /opt/depotdownloader /opt/depotdownloader
-COPY --from=amxx / /opt/nostalgia-game-server/amxx-linux-x64
-COPY --from=engine / /opt/nostalgia-game-server/engine-v1
-COPY --from=quake3-engine / /opt/nostalgia-game-server/quake3-engine-v1
-COPY --from=et-engine / /opt/nostalgia-game-server/et-engine-v1
-COPY --from=openarena-engine / /opt/nostalgia-game-server/openarena-engine-v1
-COPY --from=maps / /opt/nostalgia-game-server/map-pack
-COPY --from=runtime-deps /repo/apps/server/node_modules /opt/nostalgia-game-server/node_modules
-COPY --from=app /repo/apps/server/dist-web /opt/nostalgia-game-server
-# Render the login symbols as PNGs using the same native renderer that builds the app icons.
-COPY --from=app /repo/apps/server/node_modules/@resvg /opt/nostalgia-game-server/node_modules/@resvg
-COPY --from=play / /opt/nostalgia-game-server/play
-COPY LICENSE /opt/nostalgia-game-server/LICENSE
 RUN mkdir /data && chown node:node /data
+# Every copy is a layer of its own (--link), whatever the ones before it hold, so an update downloads only those that
+# changed. What changes least comes first. 1000 is the user node: a linked copy can't look names up.
+COPY --link --from=steamcmd --chown=1000:1000 /opt/steamcmd /opt/steamcmd
+COPY --link --from=depotdownloader /opt/depotdownloader /opt/depotdownloader
 USER node
 # It has to start as the user that runs it. What it keeps in its home isn't wanted in the image.
 RUN mkdir /tmp/tool && HOME=/tmp/tool XDG_DATA_HOME=/tmp/tool /opt/depotdownloader/DepotDownloader --version && rm -r /tmp/tool
+COPY --link --from=maps / /opt/nostalgia-game-server/map-pack
+COPY --link --from=engine / /opt/nostalgia-game-server/engine-v1
+COPY --link --from=quake3-engine / /opt/nostalgia-game-server/quake3-engine-v1
+COPY --link --from=et-engine / /opt/nostalgia-game-server/et-engine-v1
+COPY --link --from=openarena-engine / /opt/nostalgia-game-server/openarena-engine-v1
+COPY --link --from=amxx / /opt/nostalgia-game-server/amxx-linux-x64
+COPY --link --from=runtime-deps /repo/apps/server/node_modules /opt/nostalgia-game-server/node_modules
+# Render the login symbols as PNGs using the same native renderer that builds the app icons.
+COPY --link --from=app /repo/apps/server/node_modules/@resvg /opt/nostalgia-game-server/node_modules/@resvg
+COPY --link LICENSE /opt/nostalgia-game-server/LICENSE
+# The two builds, in the parts scripts/image-parts.ts makes of them, with the code last.
+COPY --link --from=play /engines /opt/nostalgia-game-server/play
+COPY --link --from=app /parts/skies /opt/nostalgia-game-server
+COPY --link --from=play /maps /opt/nostalgia-game-server/play
+COPY --link --from=play /pictures /opt/nostalgia-game-server/play
+COPY --link --from=app /parts/pictures /opt/nostalgia-game-server
+COPY --link --from=play /code /opt/nostalgia-game-server/play
+COPY --link --from=app /parts/code /opt/nostalgia-game-server
 # The release's version, which the site's server list shows; CI passes it when it publishes the image.
 ARG VERSION=dev
 ENV NOSTALGIA_VERSION=$VERSION \
@@ -205,7 +217,8 @@ ENV NOSTALGIA_VERSION=$VERSION \
 VOLUME /data
 # Native games use UDP 27015-27022. All games share 27023 for WebTransport, status and downloads.
 EXPOSE 8080/tcp 27015-27023/udp 27023/tcp
+# Bash asks by itself: starting Node for it took far more work than the answer, twice a minute.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.NOSTALGIA_WEB_PORT}/`).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/$NOSTALGIA_WEB_PORT && printf 'GET /healthz HTTP/1.0\\r\\n\\r\\n' >&3 && read -r _ status _ <&3 && [ \"$status\" = 200 ]"]
 ENTRYPOINT ["tini", "--"]
 CMD ["node", "/opt/nostalgia-game-server/web.cjs"]

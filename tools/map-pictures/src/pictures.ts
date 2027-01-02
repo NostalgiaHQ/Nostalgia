@@ -1,10 +1,11 @@
 // A map's pictures at each size the manifest names (@nostalgia/protocol/maps): the map seen from above at an angle,
 // turned to fill a 16:10 frame, textured and lit, as JPEGs.
-import { MAP_PICTURE_SIZES, type MapPictureSize } from "@nostalgia/protocol/maps";
+import { MAP_PICTURE_SIZES, type MapPictureSize, MODE_MAPS } from "@nostalgia/protocol/maps";
 import { angledCamera, bestYaw } from "./camera";
 import { encodeJpeg } from "./jpeg";
 import { type Face, readLevel, unlit } from "./level";
-import { rasterize } from "./raster";
+import { RADAR_TWEAKS } from "./radar";
+import { type Frame, rasterize } from "./raster";
 import { type Fit, resample, type Rgb } from "./resample";
 import { loadTextures } from "./textures";
 
@@ -29,6 +30,8 @@ export type MapTweaks = {
   unseen?: readonly string[];
   /** The heights the play area spans: faces wholly above or below are left out. */
   heights?: readonly [low: number, high: number];
+  /** The play area from above: faces not wholly in it are left out. */
+  area?: readonly [west: number, south: number, east: number, north: number];
   /** Draw faces no light reaches at their textures' own brightness, for a map whose lightmaps leave rooms black. */
   lightUnlit?: boolean;
 };
@@ -36,13 +39,20 @@ export type MapTweaks = {
 /**
  * Each map's tweaks. de_inferno tops its out-of-bounds blocks, level with the roofs, with a blue wall texture;
  * zm_gorod_new's shaft runs thousands of units up and down; de_ancient's lightmaps leave its middle hall black;
- * fy_pool_day's hall roof covers the pool.
+ * fy_pool_day's hall roof covers the pool. Tower Defence's maps have a sealed store of turret parts beside them, and some
+ * have open land around their walls.
  */
 export const TWEAKS: Readonly<Record<string, MapTweaks>> = {
   de_inferno: { unseen: ["babtech_wall03"] },
   zm_gorod_new: { heights: [-200, 900] },
   de_ancient: { lightUnlit: true },
   fy_pool_day: { heights: [-Infinity, 170] },
+  ...Object.fromEntries(
+    MODE_MAPS.td.map((map) => {
+      const area = RADAR_TWEAKS[map]?.area;
+      return [map, area ? { area } : {}];
+    }),
+  ),
 };
 
 export type MapPictures = {
@@ -54,20 +64,22 @@ export type MapPictures = {
 };
 
 /**
- * Renders a map. `wads` are the WADs to search for the textures the map doesn't carry, in order: those its
+ * Draws a map. `wads` are the WADs to search for the textures the map doesn't carry, in order: those its
  * worldspawn names, then the game's own (see cli.ts). The map's tweaks say what else to leave out.
  */
-export function renderMap(
+export function drawMap(
   bsp: Uint8Array,
   wads: Iterable<Uint8Array>,
-  { unseen = [], heights = [-Infinity, Infinity], lightUnlit = false }: MapTweaks = {},
-): MapPictures {
+  { unseen = [], heights = [-Infinity, Infinity], area, lightUnlit = false }: MapTweaks = {},
+): { frame: Frame } & Omit<MapPictures, "pictures"> {
   const read = readLevel(bsp);
   const within = (face: Face) => face.points.some((point) => point[2] >= heights[0] && point[2] <= heights[1]);
+  const inArea = (face: Face) =>
+    !area || face.points.every(([x, y]) => x >= area[0] && y >= area[1] && x <= area[2] && y <= area[3]);
   const level = {
     ...read,
     faces: read.faces
-      .filter((face) => !unseen.includes(face.texture) && within(face))
+      .filter((face) => !unseen.includes(face.texture) && within(face) && inArea(face))
       .map((face) => (lightUnlit && unlit(face, read.lighting) ? { ...face, light: null } : face)),
   };
   const { textures, missing } = loadTextures(bsp, new Set(level.faces.map((face) => face.texture)), wads);
@@ -80,6 +92,12 @@ export function renderMap(
     LOOK.yawStep,
   );
   const frame = rasterize(level, textures, angledCamera(yaw, LOOK.pitch), LOOK.renderWidth);
+  return { frame, faces: level.faces.length, missing };
+}
+
+/** A map's pictures at each size, drawn as `drawMap` does. */
+export function renderMap(bsp: Uint8Array, wads: Iterable<Uint8Array>, tweaks?: MapTweaks): MapPictures {
+  const { frame, faces, missing } = drawMap(bsp, wads, tweaks);
   const picture = (size: MapPictureSize) => {
     const { width, height } = MAP_PICTURE_SIZES[size];
     return encodeJpeg(
@@ -89,5 +107,5 @@ export function renderMap(
       LOOK.quality[size],
     );
   };
-  return { pictures: { thumb: picture("thumb"), backdrop: picture("backdrop") }, faces: level.faces.length, missing };
+  return { pictures: { thumb: picture("thumb"), backdrop: picture("backdrop") }, faces, missing };
 }

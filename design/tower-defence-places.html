@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia · Tower Defence: a map with fixed places</title>
+<link rel="icon" href="../apps/site/public/favicon.svg">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#fafafa;--soft:#c9c9d1;--line:rgb(255 255 255 / 14%);--card:#14161b;--mint:#5cf0b8;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1380px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px) 64px}
+h1,h2,h3,p,ul,figure{margin:0}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-top:60px}
+h3{font-size:18px;font-weight:600}
+p{color:var(--soft);max-width:74ch}h1+p,h2+p,p+p,h3+p{margin-top:8px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:36px 24px;margin-top:20px}
+.turrets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:20px}
+img,canvas,svg{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.themes img+img{margin-top:8px}figcaption{margin-top:12px}
+.turrets figure{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 0 0 1px var(--line)}
+.turrets canvas{margin-top:8px;aspect-ratio:3/2;background:#1a1c22}
+.letter{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--mint);color:#10241b;font-weight:700;font-size:15px;margin-right:10px}
+.tag{font-size:12px;font-weight:600;color:#3a2600;background:var(--gold);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:1px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 36px;align-items:center;margin-top:18px}
+li+li{margin-top:8px}ul{color:var(--soft);padding-left:20px}li b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Tower Defence: a map with fixed turret places</h1>
+<p>Two things to pick: the look of the map (A to D) and its new turrets (1 to 4, two or three of them). The pictures are small test rooms built with the real map tools and drawn outside the game.</p>
+
+<h2>How it plays</h2>
+<div class="plan">
+<svg viewBox="0 0 440 400" role="img" aria-label="Plan: a way in three streets from the portal to the crystal, with 24 turret places beside it" id="plan"></svg>
+<ul>
+<li><b>Nobody can build on the way,</b> so no zigzags. Creatures always walk the same road.</li>
+<li><b>24 places beside it,</b> each for one turret. Some look over one street, a few over two: those are the ones to fight for.</li>
+<li><b>Creatures can't bite the turrets,</b> as they stand apart from the way. Those with guns still shoot at them.</li>
+<li><b>The way is the usual 8 squares wide,</b> and about 100 squares long.</li>
+<li><b>Its own balance.</b> A quick simulation with today's turrets and money stopped ordinary teams at wave 20, so money, prices and bosses need numbers for this map.</li>
+<li><b>8 players at most,</b> which is 3 places each. With 16 many would have nothing to build.</li>
+</ul>
+</div>
+
+<h2>The look</h2>
+<div class="themes">
+<figure><img src="tower-defence-places/xen-above.webp" alt="A bridge of rock in space with floating islands on both sides, glowing crystals and turrets"><img src="tower-defence-places/xen-ground.webp" alt="The Gargantua on the rock bridge, seen from the ground"><figcaption><h3><span class="letter">A</span>Borderworld<span class="tag">my pick</span></h3><p>A bridge of rock in space, where the creatures come from. Turrets stand on floating islands. It is unlike all four maps so far, and with nothing behind the way it should be light to draw.</p></figcaption></figure>
+<figure><img src="tower-defence-places/harbour-above.webp" alt="A quay at dusk between two container ships, with cranes and turrets on containers in the water"><img src="tower-defence-places/harbour-ground.webp" alt="The Gargantua on the quay, seen from the ground"><figcaption><h3><span class="letter">B</span>Harbour at dusk</h3><p>A quay between two container ships, under cranes. Turrets stand on containers that float on pontoons.</p></figcaption></figure>
+<figure><img src="tower-defence-places/tower-above.webp" alt="An unfinished floor of a skyscraper with steel beams, and turrets on scaffolds"><img src="tower-defence-places/tower-ground.webp" alt="The Gargantua on the building site, seen from the ground"><figcaption><h3><span class="letter">C</span>Skyscraper</h3><p>An unfinished floor high over a city, with steel beams and a tower crane. Turrets stand on scaffolds over the drop.</p></figcaption></figure>
+<figure><img src="tower-defence-places/lava-above.webp" alt="A stone bridge over lava with turrets on basalt columns"><img src="tower-defence-places/lava-ground.webp" alt="The Gargantua on the stone bridge, seen from the ground"><figcaption><h3><span class="letter">D</span>Volcano</h3><p>An old stone bridge over lava. Turrets stand on columns of basalt. The glow and the smoke are still missing here.</p></figcaption></figure>
+</div>
+
+<h2>The new turrets</h2>
+<p>On this map they come beside the gun, the cannon and the frost turret. The models are our own. Watch how each one works.</p>
+<div class="turrets">
+<figure><img src="tower-defence-places/coil.webp" alt="A mast with copper rings and a violet ball on top"><canvas data-kind="coil" width="600" height="400" role="img" aria-label="Lightning jumps from one creature to the next"></canvas><figcaption><h3><span class="letter">1</span>Coil<span class="tag">my pick</span></h3><p>Lightning that jumps to the four creatures nearest each other. Best against packs, at bends where they bunch up. Weak against a lone boss.</p></figcaption></figure>
+<figure><img src="tower-defence-places/rail.webp" alt="A long gun with two rails and a green light between them"><canvas data-kind="rail" width="600" height="400" role="img" aria-label="One shot goes through every creature in its line"></canvas><figcaption><h3><span class="letter">2</span>Rail gun<span class="tag">my pick</span></h3><p>One heavy shot every three seconds, through everyone in its line, as far as it can see. Best at the end of a street. It would suit the boulevard too.</p></figcaption></figure>
+<figure><img src="tower-defence-places/flamer.webp" alt="Two red tanks with a nozzle"><canvas data-kind="flamer" width="600" height="400" role="img" aria-label="Creatures near it catch fire and go on burning"></canvas><figcaption><h3><span class="letter">3</span>Flamethrower</h3><p>Reaches only what is near, but all of it, and they burn on for four seconds. Good right after the portal and together with frost.</p></figcaption></figure>
+<figure><img src="tower-defence-places/beacon.webp" alt="A mast with a round dish and a green lamp"><canvas data-kind="beacon" width="600" height="400" role="img" aria-label="The turrets beside it shoot faster"></canvas><figcaption><h3><span class="letter">4</span>Beacon</h3><p>Never shoots. Turrets near it do a third more damage and see further. It costs a place, and that is the choice: one more gun, or better ones around it.</p></figcaption></figure>
+</div>
+</main>
+<script>
+// The plan: three streets, and the places beside them.
+{
+  const places=[];
+  for(const x of [70,122,174,226,278,330])places.push([x,26],[x,374]);
+  for(const x of [96,160,224,284])places.push([x,154],[x,246]);
+  places.push([428,110],[428,200],[428,290],[284,200]);
+  document.getElementById('plan').innerHTML=`<rect width="440" height="400" fill="#14161b"/><path d="M20 90H358V310H20" fill="none" stroke="#4b4640" stroke-width="88"/><path d="M50 90H358V310H60" fill="none" stroke="#ffd27a" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="28" cy="90" r="17" fill="#b98cff"/><path d="M28 288l13 22-13 22-13-22z" fill="#5cf0b8"/>`+places.map(([x,y])=>`<rect x="${Math.min(x,426)-10}" y="${y-10}" width="20" height="20" rx="4" fill="#5cf0b8" fill-opacity=".25" stroke="#5cf0b8" stroke-width="1.5"/>`).join('');
+}
+// The turrets at work, seen from above: creatures walk to the right along a way.
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+for(const canvas of document.querySelectorAll('canvas')){
+  const c=canvas.getContext('2d'),kind=canvas.dataset.kind,herd=[],shots=[];
+  let clock=0,next=0,ready=0,ready2=0,last=0;
+  const rail=kind==='rail',home=rail?[556,212]:[300,72];
+  const near=(a,b)=>Math.hypot(a.x-b[0],a.y-b[1]);
+  const hurt=(m,n)=>{m.health-=n;m.hit=clock};
+  function step(dt){
+    clock+=dt;
+    if(clock>=next){const pack=kind==='beacon'?1:3+(Math.random()*2|0);for(let i=0;i<pack;i++)herd.push({x:-20-i*34,y:rail?212+(Math.random()-.5)*46:165+Math.random()*120,health:100,burn:0,hit:-9});next=clock+(kind==='beacon'?1.1:3.2)}
+    for(const m of herd){m.x+=62*dt;if(m.burn>clock)m.health-=17*dt}
+    const alive=herd.filter(m=>m.x>0&&m.x<(rail?530:600));
+    if(kind==='coil'&&clock>=ready){let from=home,left=alive.filter(m=>near(m,home)<230),line=[home];for(let i=0;i<4&&left.length;i++){left.sort((a,b)=>near(a,from)-near(b,from));if(i&&near(left[0],from)>150)break;const m=left.shift();hurt(m,34);from=[m.x,m.y];line.push(from)}if(line.length>1){shots.push({line,until:clock+.22,kind});ready=clock+1}}
+    if(rail&&clock>=ready&&alive.filter(m=>m.x>120).length>2){for(const m of alive)hurt(m,70);shots.push({line:[home,[0,212]],until:clock+.4,kind});ready=clock+3}
+    if(kind==='flamer')for(const m of alive)if(near(m,home)<165){m.burn=clock+4;m.hit=clock}
+    if(kind==='beacon')for(const [x,slot] of [[170,0],[430,1]]){const due=slot?ready2:ready;if(clock<due)continue;const m=alive.filter(m=>near(m,[x,72])<(slot?215:160)).sort((a,b)=>b.x-a.x)[0];if(!m)continue;hurt(m,slot?20:12);shots.push({line:[[x,72],[m.x,m.y]],until:clock+.07,kind});if(slot)ready2=clock+.3;else ready=clock+.3}
+    for(let i=herd.length;i--;)if(herd[i].health<=0||herd[i].x>630)herd.splice(i,1);
+    for(let i=shots.length;i--;)if(shots[i].until<clock)shots.splice(i,1);
+  }
+  const ring=(x,y,r,colour)=>{c.beginPath();c.arc(x,y,r,0,7);c.strokeStyle=colour;c.setLineDash([4,8]);c.lineWidth=2;c.stroke();c.setLineDash([])};
+  const turret=(x,y,colour,lit)=>{c.fillStyle='#2c3038';c.fillRect(x-24,y-24,48,48);c.beginPath();c.arc(x,y,14,0,7);c.fillStyle=colour;c.shadowColor=colour;c.shadowBlur=lit?22:0;c.fill();c.shadowBlur=0};
+  function draw(){
+    c.fillStyle='#1a1c22';c.fillRect(0,0,600,400);c.fillStyle='#3a3733';c.fillRect(0,130,rail?520:600,rail?164:190);
+    if(kind==='coil')ring(...home,230,'#b98cff66');if(kind==='flamer'){ring(...home,165,'#ff9a4a66');const g=c.createRadialGradient(...home,10,...home,165);g.addColorStop(0,'#ffb04acc');g.addColorStop(1,'#ff5a1e00');c.fillStyle=g;c.beginPath();c.moveTo(...home);c.arc(...home,160+Math.sin(clock*19)*6,.35,2.8);c.fill()}
+    if(kind==='beacon'){ring(430,72,215,'#5cf0b866');ring(170,72,160,'#ffffff44')}
+    for(const m of herd){c.beginPath();c.arc(m.x,m.y,13,0,7);c.fillStyle=clock-m.hit<.12&&kind!=='flamer'?'#fff':'#c9705a';c.fill();if(m.burn>clock){c.beginPath();c.arc(m.x,m.y-6,10+Math.sin(clock*24+m.x)*3,0,7);c.fillStyle='#ffb04abb';c.fill()}c.fillStyle='#0008';c.fillRect(m.x-15,m.y-25,30,4);c.fillStyle='#5cf0b8';c.fillRect(m.x-15,m.y-25,30*Math.max(0,m.health)/100,4)}
+    for(const s of shots){c.beginPath();s.line.forEach(([x,y],i)=>{if(!i)return c.moveTo(x,y);const [a,b]=s.line[i-1];if(s.kind==='coil')for(let k=1;k<5;k++)c.lineTo(a+(x-a)*k/5+(Math.random()-.5)*22,b+(y-b)*k/5+(Math.random()-.5)*22);c.lineTo(x,y)});c.strokeStyle={coil:'#d9c2ff',rail:'#8dffd0',beacon:'#ffe7a8'}[s.kind];c.lineWidth=s.kind==='rail'?9*(s.until-clock)/.4+1:3;c.shadowColor=c.strokeStyle;c.shadowBlur=14;c.stroke();c.shadowBlur=0}
+    if(kind==='beacon'){turret(170,72,'#a9adb8');turret(430,72,'#ffe7a8',1);turret(540,72,'#5cf0b8',1);c.strokeStyle='#5cf0b8';c.lineWidth=2;c.setLineDash([3,6]);c.beginPath();c.moveTo(514,72);c.lineTo(456,72);c.stroke();c.setLineDash([]);c.fillStyle='#c9c9d1';c.font='600 17px system-ui';c.textAlign='center';c.fillText('alone',170,32);c.fillText('with a beacon',470,32)}
+    else turret(...home,{coil:'#b98cff',rail:'#5cf0b8',flamer:'#ff9a4a'}[kind],1);
+  }
+  for(let i=0;i<260;i++)step(.033);draw();
+  if(!still)requestAnimationFrame(function go(t){step(Math.min(.05,(t-last)/1000||0));last=t;draw();requestAnimationFrame(go)});
+}
+</script>
+</body>
+</html>

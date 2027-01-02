@@ -7,7 +7,7 @@ import type { GameMode } from '../../shared/modes.ts'
 import { commonSettings } from '../settings.ts'
 import { validateBots } from './bots.ts'
 import { cs16 } from './game.ts'
-import { withMode } from './modes.ts'
+import { modeOf, TD_PLAYERS, withMode } from './modes.ts'
 import { validateRules } from './rules.ts'
 import type { Cs16Settings } from './settings.ts'
 
@@ -19,7 +19,7 @@ export function defaults(mode: GameMode = 'classic'): Cs16Settings {
     game: cs16.id,
     name: 'My CS 1.6 Server',
     ...startingMaps(mode),
-    slots: cs16.slots,
+    slots: mode === 'td' ? TD_PLAYERS : cs16.slots,
     port: cs16.port,
     lan: false,
     listed: false,
@@ -45,11 +45,13 @@ export function validate(data: Record<string, unknown>, pack: string | null = nu
   // make admins of players who reach the server through a tunnel on this computer.
   const localAdmin = data.localAdmin ?? false
   if (typeof localAdmin !== 'boolean') throw Error('Invalid admin setting.')
+  const amxx = validateAmxx(data.amxx)
   return fitMaps(
     {
       game: cs16.id,
       ...common,
-      amxx: validateAmxx(data.amxx),
+      slots: modeOf({ amxx }) === 'td' ? Math.min(common.slots, TD_PLAYERS) : common.slots,
+      amxx,
       rules: validateRules(data.rules),
       bots: validateBots(data.bots, common.slots),
       localAdmin

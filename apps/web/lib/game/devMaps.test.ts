@@ -3,7 +3,7 @@ import { devMapFileType } from "./devMaps";
 
 describe("the dev pages' map pictures", () => {
   it("serves a map's pictures by their type", () => {
-    expect(devMapFileType("de_dust2.radar.jpg")).toBe("image/jpeg");
+    expect(devMapFileType("de_dust2.radar.avif")).toBe("image/avif");
     expect(devMapFileType("de_dust2.radar-mask.png")).toBe("image/png");
     expect(devMapFileType("cs_italy.backdrop.JPG")).toBe("image/jpeg");
     expect(devMapFileType("war3-race.orc.webp")).toBe("image/webp");

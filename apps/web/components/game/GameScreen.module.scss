@@ -34,6 +34,17 @@ $corner-size: 34px;
   gap: 8px;
 }
 
+@mixin icon-alone {
+  inline-size: $corner-size;
+  justify-content: center;
+  padding: 0;
+
+  span,
+  kbd {
+    display: none;
+  }
+}
+
 .chip {
   display: flex;
   align-items: center;
@@ -81,15 +92,16 @@ $corner-size: 34px;
   // A narrow game (the HUD's own narrow width, the game filling the window): just the icons, clear of the score bar
   // in the middle. Each chip keeps its name for screen readers and in its tooltip.
   @media (max-width: 760px) {
-    inline-size: $corner-size;
-    justify-content: center;
-    padding: 0;
-
-    span,
-    kbd {
-      display: none;
-    }
+    @include icon-alone;
   }
+}
+
+// Tower Defence's road ahead is wide, so beside it the chips are always icons; its map from above takes the whole screen.
+.game:has([data-td-road]) .chip {
+  @include icon-alone;
+}
+.game:has([data-td-above]) > .corner {
+  display: none;
 }
 
 // While the game has the mouse, the chips can't be clicked: they stay, dimmer.

@@ -48,6 +48,7 @@ import type { MatchStore } from "@/lib/game/match/store";
 import type { RadarStyle } from "@/lib/game/setup/radarStyle";
 import { useMatch } from "@/lib/game/match/useMatch";
 import css from "./Overlay.module.scss";
+import { TdRadarMarks } from "./TdRadarMarks";
 import { teamClass } from "./teams";
 import { useShowing } from "./useShowing";
 
@@ -124,6 +125,8 @@ export function Radar({ store, me, view, picture, map: mapName, look: { size, sh
   const ticks = useRef<HTMLElement>(null);
   const fx = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<number, HTMLElement>());
+  /** The radar as last measured, for the marks a mode draws over it. */
+  const measured = useRef<{ side: number; rim: RadarRim }>({ side: 0, rim: radarRim(shape, 0, 0) });
   const shown = useRef({ mates, bomb, blast, shape, picture: shows ? picture : undefined });
   shown.current = { mates, bomb, blast, shape, picture: shows ? picture : undefined };
   useEffect(() => {
@@ -135,6 +138,7 @@ export function Radar({ store, me, view, picture, map: mapName, look: { size, sh
     const measure = () => {
       side = el.clientWidth;
       band = ring.current ? (side - ring.current.clientWidth) / 2 : 0;
+      measured.current = { side, rim: radarRim(shape, side, band) };
     };
     measure();
     const resized = new ResizeObserver(measure);
@@ -282,6 +286,7 @@ export function Radar({ store, me, view, picture, map: mapName, look: { size, sh
           )}
         </div>
       )}
+      <TdRadarMarks store={store} view={view} measure={() => measured.current} />
       <span className={css.radarCone} />
       {shape === "round" && (
         <>

@@ -32,6 +32,8 @@ interface Props {
   paused: boolean;
   /** The page's round buttons are in the corner of the picture. */
   corner: boolean;
+  /** Frames in the last second, or null while the player has the FPS counter off. */
+  fps: number | null;
   /** The wounded player holds the key that gives up. */
   givingUp: boolean;
   /** The chat box has the keyboard, or gives it back. */
@@ -41,7 +43,7 @@ interface Props {
 }
 
 export function EtMatch(props: Props) {
-  const { session, layers, setup, onSetup, paused, corner, givingUp, onTyping, onResume } = props;
+  const { session, layers, setup, onSetup, paused, corner, fps, givingUp, onTyping, onResume } = props;
   const { hud } = session;
   const { now, facts } = layers;
   const { open } = now;
@@ -60,6 +62,7 @@ export function EtMatch(props: Props) {
         covered={paused || coversHud(now, facts)}
         emotes={emotes}
         corner={corner}
+        fps={fps}
         givingUp={givingUp}
         onTyping={onTyping}
         onResume={onResume}

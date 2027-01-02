@@ -1,4 +1,4 @@
-// Tests' game files: minimal BSPs and WADs built in memory.
+// Tests' game files: minimal BSPs, WADs and packs built in memory.
 
 /** A minimal BSP v30: an entity lump and a texture lump with the given miptex names (pixel data or external). */
 export function bsp(entities: string, textures: { name: string; embedded?: boolean }[]): Uint8Array {
@@ -47,4 +47,43 @@ export function wad(names: string[]): Uint8Array {
     out.set(new TextEncoder().encode(name), entry + 16);
   });
   return out;
+}
+
+/** A pack (a zip file) holding the files given, uncompressed. Their checksums are left at 0. */
+export function pack(files: Readonly<Record<string, string>>): Uint8Array {
+  const enc = new TextEncoder();
+  const parts: Uint8Array[] = [];
+  const listed: Uint8Array[] = [];
+  let at = 0;
+  for (const [path, text] of Object.entries(files)) {
+    const [name, data] = [enc.encode(path), enc.encode(text)];
+    const header = (size: number, mark: number, sizes: number) => {
+      const out = new Uint8Array(size + name.length);
+      const v = new DataView(out.buffer);
+      v.setUint32(0, mark, true);
+      v.setUint32(sizes, data.length, true);
+      v.setUint32(sizes + 4, data.length, true);
+      v.setUint16(sizes + 8, name.length, true);
+      out.set(name, size);
+      return out;
+    };
+    const entry = header(46, 0x02014b50, 20);
+    new DataView(entry.buffer).setUint32(42, at, true);
+    const local = header(30, 0x04034b50, 18);
+    parts.push(local, data);
+    listed.push(entry);
+    at += local.length + data.length;
+  }
+  const end = new Uint8Array(22);
+  const v = new DataView(end.buffer);
+  v.setUint32(0, 0x06054b50, true);
+  v.setUint16(8, listed.length, true);
+  v.setUint16(10, listed.length, true);
+  v.setUint32(
+    12,
+    listed.reduce((sum, { length }) => sum + length, 0),
+    true,
+  );
+  v.setUint32(16, at, true);
+  return new Uint8Array(Buffer.concat([...parts, ...listed, end]));
 }

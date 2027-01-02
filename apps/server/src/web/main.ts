@@ -36,7 +36,7 @@ import { createServices, servicesPort } from '../main/services.ts'
 import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
 import { createWebServer } from './http.ts'
-import { loadPlay, playFolders, type PlayHost, playServer, webMod } from './play.ts'
+import { BUNDLES, loadPlay, playFolders, type PlayHost, playServer, webMod } from './play.ts'
 import { imageEngine, seedEngine } from './seed.ts'
 
 const data = process.env.NOSTALGIA_DATA ?? '/data'
@@ -118,7 +118,9 @@ function goldSrcPlay(id: number, controller: Controller, pack: string | null): P
         packFiles: pack && path.join(pack, PACK_FILES)
       }),
       skies: path.join(__dirname, 'direct', SKIES),
-      running: () => playServer(controller.snapshot())
+      bundles: path.join(data, BUNDLES),
+      running: () => playServer({ state: controller.server.state, settings: controller.settings() }),
+      run: () => controller.server.run
     })
   )
 }
@@ -138,8 +140,11 @@ function quake3Play(id: number, controller: Controller): PlayHost {
       }
     },
     running: () => {
-      const snapshot = controller.snapshot()
-      return snapshot.game === 'quake3' ? quake3PlayServer(snapshot) : null
+      const { state, run } = controller.server
+      const settings = controller.settings()
+      return settings.game === 'quake3'
+        ? quake3PlayServer({ state, settings, edition: editionPlayed(run, settings.folder) })
+        : null
     }
   })
 }
@@ -150,8 +155,8 @@ function etPlay(id: number, controller: Controller): PlayHost {
     page: path.join(__dirname, 'play', 'et'),
     where: () => ({ folder: controller.settings().folder, root: serverPaths(data, id).root }),
     running: () => {
-      const snapshot = controller.snapshot()
-      return snapshot.game === 'et' ? etPlayServer(snapshot) : null
+      const settings = controller.settings()
+      return settings.game === 'et' ? etPlayServer({ state: controller.server.state, settings }) : null
     }
   })
 }
@@ -166,8 +171,8 @@ function openArenaPlay(id: number, controller: Controller): PlayHost {
       return { folder: game === 'openarena' ? folder : '', root: serverPaths(data, id).root }
     },
     running: () => {
-      const snapshot = controller.snapshot()
-      return snapshot.game === 'openarena' ? openArenaPlayServer(snapshot) : null
+      const settings = controller.settings()
+      return settings.game === 'openarena' ? openArenaPlayServer({ state: controller.server.state, settings }) : null
     }
   })
 }

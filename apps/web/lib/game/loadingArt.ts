@@ -43,6 +43,13 @@ const scenes = {
     lettering: ["Zombie ", "Plague"],
     tagline: "Counter-Strike 1.6",
   },
+  td: {
+    name: "Tower Defence",
+    image: "turret-maze.webp",
+    frame: null,
+    lettering: ["Tower ", "Defence"],
+    tagline: "Counter-Strike 1.6",
+  },
   hlffa: {
     name: "Deathmatch",
     image: "canyon-base.webp",

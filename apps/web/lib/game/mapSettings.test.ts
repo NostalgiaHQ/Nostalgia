@@ -12,6 +12,7 @@ describe("what a map needs from the engine's settings", () => {
     "de_westwood",
     "ffa_mongs",
     "gg_adrenalin",
+    "td_dust",
   ])("draws %s from vertex buffers", (map) => {
     expect(mapCommands(map, "cstrike")).toEqual(["gl_vbo 1"]);
   });

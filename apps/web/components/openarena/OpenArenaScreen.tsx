@@ -4,7 +4,7 @@
 // characters, whose colour the page takes, and their settings; then waits, plays, and has the Esc menu. In glass, as every
 // page of Nostalgia's; a page whose root has data-costume="openarena" wears the select screen itself (_costume.scss).
 // What it does around the game is every id Tech 3 page's (components/shared/useGameScreen.ts).
-import { type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { PasswordDoor } from "@/lib/game/serverPassword";
 import { characterOf } from "@/lib/openarena/characters";
 import type { OpenArenaSession } from "@/lib/openarena/game";
@@ -23,6 +23,7 @@ import { GamePills } from "../shared/GamePills";
 import { type Licence, LicenceWindow } from "../shared/LicenceWindow";
 import { useGameScreen } from "../shared/useGameScreen";
 import { Cast } from "./Cast";
+import { coloursOf } from "./colours";
 import { Figure } from "./Figure";
 import { DialsHud } from "./hud/DialsHud";
 import { Menu } from "./Menu";
@@ -61,18 +62,6 @@ const FILES =
   "OpenArena is a free game: its code, art, sounds and maps are the OpenArena team’s, and come to you under this licence. " +
   "The sources, with Nostalgia’s changes, are at github.com/NostalgiaHQ/Nostalgia-openarena.";
 
-/** The chosen character's colours, for the styles. */
-export function coloursOf(character: string): CSSProperties {
-  const { colour, light, ink, height, name } = characterOf(character);
-  return {
-    "--c": colour,
-    "--c-light": light,
-    "--c-ink": ink,
-    "--figure": height,
-    "--letters": name.length,
-  } as CSSProperties;
-}
-
 export function OpenArenaScreen(props: OpenArenaScreenProps) {
   const { server, picture, art, licence, invite, exit, brand, client } = props;
   const screen = useGameScreen({
@@ -84,10 +73,12 @@ export function OpenArenaScreen(props: OpenArenaScreenProps) {
   });
   const { canvas, session, view, ask, setup, box, now, playing, menu, reading, read, corner } = screen;
   const hud = session?.hud;
-  const match = useSyncExternalStore(hud?.store.subscribe ?? nothing, () => hud?.store.get());
-  const ours = match !== undefined && OPENARENA.ours(match);
+  // Only what this screen shows of the match: its state changes with every message of the server.
+  const follow = hud?.store.subscribe ?? nothing;
+  const ours = useSyncExternalStore(follow, () => hud !== undefined && OPENARENA.ours(hud.store.get()));
+  const played = useSyncExternalStore(follow, () => hud?.store.get().rules?.map);
   /** The game knows a new map before the server's page does. */
-  const map = mapTitle((view.played && match?.rules?.map) || now.map);
+  const map = mapTitle((view.played && played) || now.map);
   const waiting = session !== null && !playing && view.step !== "ended";
   const between = waiting && view.played;
   // Until the server says which map comes, the game still names the one that ended.
@@ -207,7 +198,7 @@ export function OpenArenaScreen(props: OpenArenaScreenProps) {
       )}
       {playing && (
         <GamePills
-          fps={view.fps}
+          fps={setup.fps ? view.fps : null}
           ping={view.ping}
           hidden={menu}
           ours={ours && setup.hud}

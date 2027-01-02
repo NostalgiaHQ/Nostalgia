@@ -53,7 +53,7 @@ and click again to reverse the order. On a phone, use **Sort**. Hover over a fla
 it to see where the server is hosted. A globe means the location is unknown.
 
 The badge under the server name shows the [game mode](/docs/plugins/). Use the **Mode** filter to pick Classic,
-Zombie Plague, Warcraft 3, CSDM or GunGame, or a mode of another game. A server from a newer release than
+Zombie Plague, Warcraft 3, CSDM, GunGame or Tower Defence, or a mode of another game. A server from a newer release than
 the site shows as **Other mode** until the site knows its mode. The page's address keeps the mode and the sort, so you
 can share the list as you see it. Each server shows a small picture of its map: our own renders of the 25 stock maps
 and Nostalgia's map pack, or the map's name for any other. The same picture fills the play page's loading screen.

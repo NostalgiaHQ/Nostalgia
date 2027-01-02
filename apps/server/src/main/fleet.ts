@@ -32,6 +32,7 @@ import { driverOf } from './games.ts'
 import type { FullGameIntake, GameDriver, Log } from '../games/driver.ts'
 import { steamAccount, steamCode, type SteamDownload } from './steam-download.ts'
 import { createUpdates } from './updates.ts'
+import { BUNDLES } from '../web/play.ts'
 
 /** The most servers one host runs: as many as the site lists from one address. */
 export const MAX_SERVERS = 8
@@ -395,6 +396,7 @@ export function createFleet(options: FleetOptions) {
       folder,
       packs,
       adverts,
+      bundles: path.join(data, BUNDLES),
       portProblem: port => portProblem(port, users(id), webPort, host.services?.port),
       changed: () => {
         if (closing) return

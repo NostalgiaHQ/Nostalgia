@@ -17,6 +17,7 @@ import { FREEZE_MAX_MS } from "./radarTv";
 import { applySlot, isInfection, isZombieSlot, type Zombie } from "./zombie";
 import { applyGunGameSlot, type GunGame, isGunGameSlot } from "./gungame";
 import { applyGunGameScore, isGunGameScore, type GunGameRoster } from "./gungameScores";
+import { isTdLine, readTdLine, type Td } from "../td/feed";
 import { applyCsdmSlot, type Csdm, isCsdmSlot } from "./csdm";
 import { type ProgressBar, withBarTime } from "./keypad";
 
@@ -112,6 +113,8 @@ export type MatchState = {
   gunGameRoster: GunGameRoster;
   /** Our spawns, protection and the wait to come back, from Nostalgia Server's CSDM (see csdm.ts); null on other servers. */
   csdm: Csdm | null;
+  /** Tower Defence's match: its wave, turrets and creatures (see td/feed.ts); null on other servers. */
+  td: Td | null;
   /** The latest deaths and infections, oldest first, for the kill feed. */
   kills: readonly Kill[];
   /** The camera of a dead player or a spectator. */
@@ -202,6 +205,7 @@ export const initialState = (): MatchState => ({
   gunGame: null,
   gunGameRoster: {},
   csdm: null,
+  td: null,
   kills: [],
   spectator: { mode: 0, target: 0, health: {}, war3: {} },
   chat: [],
@@ -444,6 +448,7 @@ export function apply(state: MatchState, message: Message, now: number): MatchSt
       return withProgressBar(state, withBarTime(state.progressBar, message.data.seconds, message.data.percent, now));
     case "StatusText": {
       const { line, text } = message.data;
+      if (isTdLine(line)) return { ...state, td: readTdLine(state.td, line, text, now) };
       const war3 = line === 0 ? parseWar3(text) : null;
       if (war3) return JSON.stringify(war3) === JSON.stringify(state.war3) ? state : { ...state, war3 };
       return state.status.lines[line] === text

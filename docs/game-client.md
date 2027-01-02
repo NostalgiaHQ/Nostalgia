@@ -142,7 +142,11 @@ in the player profile, read back with Zod part by part.
   `cl_righthand` (Right hand mode) and `cl_bob` (Hand bob while running, 0 to 200% of its 0.01). The bob's amount is
   `cl_bob`; `cl_bobcycle` is only how long one bob takes, and cs16-client divides by it. Taste, so a preset leaves
   them as they are.
-- **FPS counter:** ours, a tag under the radar (`overlay/FpsCounter.tsx`; `design/hud-fps.html`, option A), not the
+- **FPS counter in Quake III Arena, OpenArena and Enemy Territory:** the setup's `fps`, kept in the browser (and with the
+  profile in the desktop client) like the rest of it; a switch in the settings and F8 (`lib/shared/keys.ts`) turn it on
+  or off. On from the start beside the ping in the first two, which always showed it; off in Enemy Territory, where it
+  stands beside the round map (`components/et/hud/Fps.tsx`).
+- **FPS counter in the games Xash3D runs:** ours, a tag under the radar (`overlay/FpsCounter.tsx`; `design/hud-fps.html`, option A), not the
   engine's `cl_showfps` text, which sat over the kill feed: every join sets `cl_showfps 0`, in every game. Shift+F or F8 turns it on or
   off in game, kept in the player profile. It counts the ticks of the engine's main loop (`Module.postMainLoop`) in
   which the engine drew, which its WebGL context's `clear` tells (`engine/display.ts`, `engine/frames.ts`): with an
@@ -297,6 +301,14 @@ server. Nostalgia Server serves the same manifest for both browser clients.
 2. `content/plan.ts` orders the work: engine modules first, then shared files, then the map and custom files,
    biggest first, skipping hashes already in Cache Storage (`content/store.ts`, `nostalgia-content-v1`).
 3. `content/download.ts` streams each file and checks size and SHA-256 before storing and using it.
+   **Bundles** (`packages/content` `bundles.ts`, `content/bundles.ts` in the page): the manifest also lists its files
+   as gzip downloads of about 4 MB, small files together and large ones alone. The page takes a bundle when at least
+   half of its bytes are missing on the device, unpacks it as it arrives, never past the sizes the manifest gave, and
+   checks every file as before. Whatever a bundle doesn't bring is fetched file by file, so pages and hosts of before
+   2027 work with newer ones. A first join on de_dust2: 76.9 → 41.1 MB of game files, 789 → 26 requests (2 January
+   2027). A host makes each bundle when it is first asked for (3 s for all of de_dust2's on an M1) and keeps up to
+   256 MB of them in `web-bundles` in its data folder, for all its servers; deleting that folder is harmless. The
+   game client reads its files from the same computer and has none.
 4. The engine boots from the module bytes once they are in and the join's `setup` promise has resolved
    (`engine/boot.ts`), while game files keep downloading; each file is written into the engine's file system as it
    arrives, or as soon as the engine is up for those that came first. The boot waits for Emscripten's run
@@ -646,6 +658,28 @@ any server, because they read what the server already sends every client:
   and ZP in other languages, stay the glass list. While dead, the player watched gets the same role card as our own
   (role, real health, armour, the bar), from the bridge's slots 57 to 61, in place of ZP's "Spectating" text, which
   `zp508.patch` leaves out for the web client.
+
+### Tower Defence's HUD
+
+`components/game/td` and `lib/game/td`, from `design/tower-defence.html` (W2, A1, X2, B3, T2, H1 and M1) and
+`design/tower-defence-turrets.html`. Health, ammunition, chat, the radar and the buy screen stay Counter-Strike's.
+
+- **Where it reads from:** the server's plugin tells the page the match, the turrets, the creatures, the plan, the puddles
+  and the crate in lines of the game's status text that no game uses (`TD_LINES`, read by `feed.ts`). The rules are
+  `packages/protocol/src/towerDefence`, which the plugin plays by too, so the page can say before the server does whether a
+  turret fits and what it costs (`build.ts`). The server decides.
+- **The road ahead** (`TdHud.tsx`) takes the score's place: the crystal's lives, this wave and the four after it, each with
+  its creature's face, and the time left to build. A banner names a wave as it comes.
+- **Building** (`TdBuilder.tsx`, `keys.ts`): N takes the tablet in hand, 1 to 6 or the wheel pick a turret, a click builds
+  it, E upgrades and X sells the one looked at, R is ready, and Tab brings up the map from above. The square and its reach
+  are drawn over the game (`TdGround.tsx`).
+- **The tablet** is a model the server makes from the host's own copy of the game. The page asks the engine for the corners
+  of its glass each frame and lays the live map on them (`tablet.ts`, `TdTablet.tsx`).
+- **The supply crate** (`TdCrate.tsx`, `crate.ts`) has a notice as it comes down, a mark with how far it is, at the side of
+  the screen while it is out of sight, and a place on the radar.
+- **Stuck:** F gets a player out, offered only when the server says they are stuck. Never Esc, which leaves full screen.
+- **Music** (`music.ts`): a song while creatures walk and another for a boss, played by the page so it can fade them. Its
+  volume is in the Esc menu.
 
 ### Half-Life's HUD
 

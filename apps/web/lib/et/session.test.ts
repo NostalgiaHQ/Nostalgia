@@ -72,6 +72,7 @@ function open(over: Partial<SessionDeps<HudGame>> = {}) {
   const setup = { ...startSetup(), name: "Mole" };
   const session = openSession<HudGame>({
     setup,
+    adminKey: "k3y",
     box: BOX,
     transport,
     openHud: (game) => ({ hud: game, hooks: ears }),

@@ -113,6 +113,10 @@ async function checkPlay(
 ): Promise<void> {
   const play = `http://127.0.0.1:${WEB}/servers/${id}/play/`
   assert.match(await (await fetch(play)).text(), /play\.js/, 'the play page is in the image')
+  const script = await fetch(play + 'play.js')
+  assert.equal(script.headers.get('content-encoding'), 'gzip', "the page's script comes compressed")
+  const again = await fetch(play + 'play.js', { headers: { 'If-None-Match': script.headers.get('etag')! } })
+  assert.equal(again.status, 304, 'and only once')
   // The page names the map the server's state has, which its next status check (every 2 s) brings up to date after a
   // map change: a query can answer with the new map first.
   await until(`the play page to name ${map}`, 10, async () => {
@@ -294,6 +298,19 @@ async function main(): Promise<void> {
     `import('@fails-components/webtransport-transport-http3-quiche')`
   )
   assert.ok('8080/tcp' in exposed, 'the image exposes the page')
+
+  // Each copy into the image is a layer of its own, which brings the folders above it too: none may change whose they are.
+  const owners = ['/opt', '/opt/steamcmd', '/opt/nostalgia-game-server', '/opt/nostalgia-game-server/map-pack', '/data']
+  assert.deepEqual(
+    (await docker('run', '--rm', '--entrypoint', 'stat', image!, '-c', '%n %U', ...owners)).split('\n'),
+    [
+      '/opt root',
+      '/opt/steamcmd node',
+      '/opt/nostalgia-game-server root',
+      '/opt/nostalgia-game-server/map-pack root',
+      '/data node'
+    ]
+  )
 
   // SteamCMD is a 32-bit program: it runs only if the image has its libraries. The image build already updated it, but
   // each run still asks Steam for updates, which sometimes fails on the first try.

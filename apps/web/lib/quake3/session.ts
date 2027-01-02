@@ -52,7 +52,7 @@ export type SessionDeps<Setup = Quake3Setup> = {
   setup: Setup;
   box: Box;
   /** This browser's secret for the server, by which it knows its admins again. */
-  adminKey?: string;
+  adminKey: string;
   /** The password of a server that has one. */
   serverPassword?: string;
   transport: Transport;

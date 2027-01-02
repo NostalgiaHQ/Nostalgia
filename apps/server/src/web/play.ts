@@ -40,8 +40,12 @@ export type PlayContext = {
   pack?: string
   /** Nostalgia's skies (packages/content skies.ts), laid out as cstrike/: Counter-Strike's players see them in place of the map pack's and the game's. */
   skies?: string
+  /** Where compressed downloads for players' browsers are kept, for every server of this computer (packages/content bundles.ts). */
+  bundles?: string
   /** The server players can join now, or null while it isn't running. */
   running(): PlayServer | null
+  /** The server's current run, another object each time it starts, for the Docker image's page to keep file lists by. */
+  run?(): object | null
 }
 
 /** The play page's server side, mounted at /play/. */
@@ -53,6 +57,9 @@ export type PlayHost = {
   /** Whether what a player at `address` typed is the server's password. */
   joinCheck?: PasswordCheck
 }
+
+/** The folder of those downloads in the app's own folder. Nothing is lost with it: they are made again. */
+export const BUNDLES = 'web-bundles'
 
 /** What host.cjs exports. */
 export type PlayModule = { createPlayHost(context: PlayContext): PlayHost }

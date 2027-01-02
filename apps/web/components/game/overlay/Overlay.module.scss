@@ -874,6 +874,14 @@ $feed-inset: 14;
     }
   }
 
+  // A mode's own marks (TdRadarMarks.tsx), over the map and under the player's.
+  .radarTd {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
   // What the camera faces: a soft wedge up from the centre.
   .radarCone {
     position: absolute;

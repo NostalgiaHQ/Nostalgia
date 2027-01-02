@@ -16,6 +16,8 @@ export type Look = {
   yaw?: number;
   /** "full" fits the whole model; "bust" fits its top part and cuts it at the bottom edge. */
   crop?: "full" | "bust";
+  /** Which variant of each part shows, as the game's `pev->body` has it (default: every part's first). */
+  body?: number;
 };
 
 export type Picture = { width: number; height: number; data: Uint8ClampedArray };
@@ -34,6 +36,12 @@ const DIFFUSE = 0.7;
 function normalize(v: number[]): [number, number, number] {
   const length = Math.hypot(v[0]!, v[1]!, v[2]!) || 1;
   return [v[0]! / length, v[1]! / length, v[2]! / length];
+}
+
+/** A part's variant in `body`, which counts through the parts like digits, the first part's the lowest. */
+function variantOf({ bodyParts }: StudioModel, part: number, body: number): number {
+  const below = bodyParts.slice(0, part).reduce((product, { models }) => product * Math.max(1, models.length), 1);
+  return Math.floor(body / below) % Math.max(1, bodyParts[part]!.models.length);
 }
 
 type Corner = { x: number; y: number; z: number; s: number; t: number; light: number };
@@ -63,7 +71,7 @@ export function drawModel(model: StudioModel, look: Look, held?: StudioModel): P
   const posed = skeletons
     .flatMap(([owner, matrices]) =>
       owner.bodyParts
-        .map((part) => part.models[0])
+        .map((part, i) => part.models[owner === model ? variantOf(model, i, look.body ?? 0) : 0])
         .filter((m) => m !== undefined)
         .map((m) => ({ owner, m, matrices })),
     )

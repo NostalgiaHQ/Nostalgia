@@ -7,7 +7,7 @@ lead: The free arena shooter with penguins, lizards and gargoyles in it, in a br
 playing: openarena
 art: oaffa
 shots: []
-order: 10
+order: 11
 ---
 
 ## Play OpenArena in a browser

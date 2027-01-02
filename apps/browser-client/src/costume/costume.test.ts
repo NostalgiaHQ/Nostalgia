@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GAME_SITES } from "@nostalgia/protocol/gameSites";
+import { GAME_SITES, LIST_SITE } from "@nostalgia/protocol/gameSites";
 import { compile } from "sass";
 import { describe, expect, it } from "vitest";
-import { exitTo, inviteLink } from "../place";
+import { cameFrom, exitTo, inviteLink } from "../place";
 import { costumeOf, titleOf, wear } from "./costume";
 
 const { cstrike, quake, halflife, dayofdefeat, enemyterritory, openarena } = GAME_SITES;
@@ -49,6 +49,20 @@ describe("the way back", () => {
     expect(link.searchParams.get("server")).toBe("203.0.113.7:27015");
     expect(costumeOf(link.search, ["hldm"])).toBe(halflife);
     expect(inviteLink(page, "203.0.113.7:27015")).toBe(`${page}?server=203.0.113.7:27015`);
+  });
+
+  it("leads to the page with every game's servers, in the page's own clothes", () => {
+    const search = "?server=203.0.113.7:27015&from=frag16";
+    expect(costumeOf(search, ["cs16"])).toBeUndefined();
+    const from = cameFrom(search);
+    expect(exitTo(from)).toEqual({ href: "https://frag16.com/", label: "Back to frag16.com", stays: true });
+    expect(inviteLink("https://example.com/play/", "203.0.113.7:27015", from)).toBe(
+      `https://example.com/play/${search}`,
+    );
+    expect(titleOf("Dust", from)).toBe("Dust · frag16.com");
+    expect(cameFrom("?from=quake", quake)).toBe(quake);
+    expect(cameFrom("?from=elsewhere")).toBeUndefined();
+    expect(LIST_SITE.host).toBe("frag16.com");
   });
 
   it("is under the site's name in the tab", () => {
