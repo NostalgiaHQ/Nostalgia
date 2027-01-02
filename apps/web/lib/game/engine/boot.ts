@@ -194,9 +194,12 @@ export function stopEngine(engine: Pick<Engine, "quit"> | undefined): void {
   }
 }
 
-/** Writes a game file into the engine's read-only root. */
-export function writeGameFile(fs: EngineFS, path: string, data: Uint8Array): void {
+/**
+ * Writes a game file into the engine's read-only root. With `own` the engine keeps `data` itself instead of a copy of it.
+ * It never writes there, and a new file at the same path takes the place of the old bytes, so they may be shared.
+ */
+export function writeGameFile(fs: EngineFS, path: string, data: Uint8Array, own = false): void {
   const full = `/rodir/${path}`;
   fs.mkdirTree(full.slice(0, full.lastIndexOf("/")));
-  fs.writeFile(full, data);
+  fs.writeFile(full, data, { canOwn: own });
 }

@@ -1,5 +1,5 @@
-// Fetches the files of a join plan with a few parallel downloads, verifies each against its SHA-256,
-// keeps it on the device, and hands the bytes on. Cached files come straight from the device.
+// Fetches the files of a join plan with a few parallel downloads, verifies each against its SHA-256, hands the bytes
+// on, and keeps them on the device meanwhile. Cached files come straight from the device.
 import type { Transport } from "../transport/types";
 import { canUnpack, type Unit, units, unpack } from "./bundles";
 import { IntegrityError, sha256Hex } from "./hash";
@@ -36,6 +36,9 @@ async function fetchVerified(
 
 const label = (item: Item) => (item.target.kind === "module" ? `${item.target.name} module` : item.target.path);
 
+/** How many bytes may wait for the device to keep them before the next download waits too: each is in memory till then. */
+const MAX_STORING = 32 * 1024 * 1024;
+
 export type DownloadOptions = {
   base: string;
   /** Compressed downloads that hold many of the items (plan.ts). Any that fails is made up for file by file. */
@@ -43,6 +46,7 @@ export type DownloadOptions = {
   store: ContentStore;
   signal: AbortSignal;
   concurrency?: number;
+  maxStoring?: number;
   fetchContent?: Transport["fetchContent"];
   /** Bytes became available for `item` (downloaded or read from the device); fewer than none when they have to come again. */
   onBytes: (item: Item, bytes: number) => void;
@@ -50,13 +54,47 @@ export type DownloadOptions = {
   onItem: (item: Item, data: Uint8Array) => Promise<void> | void;
 };
 
-/** Loads every item, `concurrency` downloads at a time, in plan order. Fails on the first error. */
+/**
+ * Loads every item, `concurrency` downloads at a time, in plan order. Fails on the first error. It doesn't wait for the
+ * device to keep the last files.
+ */
 export async function download(
   items: readonly Item[],
-  { base, bundles = [], store, signal, fetchContent, concurrency = 8, onBytes, onItem }: DownloadOptions,
+  {
+    base,
+    bundles = [],
+    store,
+    signal,
+    fetchContent,
+    concurrency = 8,
+    maxStoring = MAX_STORING,
+    onBytes,
+    onItem,
+  }: DownloadOptions,
 ): Promise<void> {
   const queue = units(items, canUnpack() ? bundles : []);
   const folder = (url: string) => (url.endsWith("/") ? url : url + "/");
+
+  const storing = new Set<Promise<void>>();
+  let waiting = 0;
+  /** Starts keeping a file on the device. */
+  function keep(sha256: string, data: Uint8Array): void {
+    waiting += data.length;
+    // A file that can't be kept is downloaded again next time.
+    const stored: Promise<void> = store
+      .put(sha256, data)
+      .catch(() => {})
+      .finally(() => {
+        waiting -= data.length;
+        storing.delete(stored);
+      });
+    storing.add(stored);
+  }
+  /** Waits while too much is still to be kept. */
+  async function roomToStore(): Promise<void> {
+    // oxlint-disable-next-line no-unmodified-loop-condition -- each file that is kept makes `waiting` smaller (keep)
+    while (waiting > maxStoring) await Promise.race(storing);
+  }
 
   async function single(item: Item): Promise<void> {
     let data = item.cached ? await store.get(item.sha256) : undefined;
@@ -70,7 +108,7 @@ export async function download(
         signal,
         fetchContent,
       );
-      await store.put(item.sha256, data);
+      keep(item.sha256, data);
     }
     await onItem(item, data);
   }
@@ -101,8 +139,9 @@ export async function download(
     try {
       for (let file = await next(); file; file = await next()) {
         left.delete(file.index);
-        await store.put(bundle.files[file.index]!.sha256, file.data);
+        keep(bundle.files[file.index]!.sha256, file.data);
         for (const item of wanted[file.index]!) await onItem(item, file.data);
+        if (left.size) await roomToStore();
         signal.throwIfAborted();
       }
     } finally {
@@ -115,8 +154,11 @@ export async function download(
   }
 
   async function worker(): Promise<void> {
-    for (let unit = queue.shift(); unit; unit = queue.shift()) {
+    while (queue.length) {
+      await roomToStore();
       signal.throwIfAborted();
+      const unit = queue.shift();
+      if (!unit) return;
       if ("item" in unit) await single(unit.item);
       else await several(unit);
     }
