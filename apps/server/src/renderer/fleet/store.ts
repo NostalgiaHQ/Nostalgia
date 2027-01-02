@@ -2,6 +2,7 @@
 import type { GameId } from '../../shared/games.ts'
 import type { PageFiles } from './files-view.ts'
 import type { Fleet, FleetServer, GameProgress, Progress, Updates } from '../../shared/types.ts'
+import { sameData } from '../same-data.ts'
 
 export type ListData = {
   fleet: Fleet
@@ -35,8 +36,10 @@ export function start(fleet: Fleet, selected: number): void {
 
 /** The whole list: after a change to it, the game data or the version check. */
 export const setFleet = (fleet: Fleet): void => set({ fleet })
-/** The servers alone, as one starts, stops, fills up or changes. */
-export const setServers = (servers: FleetServer[]): void => set({ fleet: { ...current().fleet, servers } })
+/** The servers alone, as one starts, stops, fills up or changes. They come every 2 seconds, mostly as they were. */
+export const setServers = (servers: FleetServer[]): void => {
+  if (!sameData(servers, current().fleet.servers)) set({ fleet: { ...current().fleet, servers } })
+}
 export const setUpdates = (updates: Updates): void => set({ fleet: { ...current().fleet, updates } })
 export const setProgress = ({ game, progress }: GameProgress): void =>
   set({ progress: { ...current().progress, [game]: progress ?? undefined } })

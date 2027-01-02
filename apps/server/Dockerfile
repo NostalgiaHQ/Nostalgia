@@ -217,7 +217,8 @@ ENV NOSTALGIA_VERSION=$VERSION \
 VOLUME /data
 # Native games use UDP 27015-27022. All games share 27023 for WebTransport, status and downloads.
 EXPOSE 8080/tcp 27015-27023/udp 27023/tcp
+# Bash asks by itself: starting Node for it took far more work than the answer, twice a minute.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.NOSTALGIA_WEB_PORT}/`).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/$NOSTALGIA_WEB_PORT && printf 'GET /healthz HTTP/1.0\\r\\n\\r\\n' >&3 && read -r _ status _ <&3 && [ \"$status\" = 200 ]"]
 ENTRYPOINT ["tini", "--"]
 CMD ["node", "/opt/nostalgia-game-server/web.cjs"]
