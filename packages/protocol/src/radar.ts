@@ -23,14 +23,14 @@ export type RadarPlacement = {
 export type RadarManifest = Readonly<Record<string, RadarPlacement>>;
 
 /**
- * A map's radar picture, ready to show: its colours (a JPEG, which keeps it small) and its mask (a PNG whose alpha is
+ * A map's radar picture, ready to show: its colours (an AVIF, which keeps it small) and its mask (a PNG whose alpha is
  * where the map is: everything else shows through), and where it lies.
  */
 export type RadarPicture = RadarPlacement & { src: string; mask: string };
 
 /** A map's radar files, named relative to the app's pictures folder. */
 export function radarFiles(map: string): { picture: string; mask: string } {
-  return { picture: `${map}.radar.jpg`, mask: `${map}.radar-mask.png` };
+  return { picture: `${map}.radar.avif`, mask: `${map}.radar-mask.png` };
 }
 
 /** A map's radar picture under `base` (the folder the app serves the pictures from), if the map has one. */

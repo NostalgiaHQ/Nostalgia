@@ -364,7 +364,7 @@ nothing over the mode's picture on its card. OpenArena's pictures show maps that
 
 The HUD's radar shows each map seen straight down with north up (`design/hud-radar-map.html`), from the same tool:
 the stock maps and Nostalgia's map pack, at 3 map units a pixel, drawn at twice that detail and averaged down, toned
-down so the radar's marks lead. Each map gets a JPEG of its colours (`<map>.radar.jpg`) and a PNG of where the map is
+down so the radar's marks lead. Each map gets an AVIF of its colours (`<map>.radar.avif`) and a PNG of where the map is
 (`<map>.radar-mask.png`), beside the other pictures, and its place in the map goes into
 `packages/protocol/src/radarPlacements.ts`, which the tool writes (keeping the maps it didn't draw).
 
@@ -375,7 +375,7 @@ npm run map-radar -- "/path/to/Half-Life" --pack /path/to/nostalgia-maps --map d
 
 `--pack` is the folder holding the pack's `cstrike/`. The look is `RADAR_LOOK` in
 `tools/map-pictures/src/radar.ts`; `RADAR_TWEAKS` there leaves out what would hide a map's play area from above
-(a roof, a sheet over it, a texture on tops no player sees). The 65 maps come to about 17 MB. Look at every picture
+(a roof, a sheet over it, a texture on tops no player sees). The 65 maps come to about 7 MB. Look at every picture
 before committing it, and commit them on their own, apart from code.
 
 ### Day of Defeat's field maps

@@ -118,10 +118,10 @@ describe("the play page's server side", () => {
 
   it("serves the radar's pictures: the map's colours and its mask", async () => {
     const base = await serve();
-    put("play/page/maps/de_dust2.radar.jpg", "colours");
+    put("play/page/maps/de_dust2.radar.avif", "colours");
     put("play/page/maps/de_dust2.radar-mask.png", "mask");
-    const colours = await fetch(`http://${base}maps/de_dust2.radar.jpg`);
-    expect(colours.headers.get("content-type")).toBe("image/jpeg");
+    const colours = await fetch(`http://${base}maps/de_dust2.radar.avif`);
+    expect(colours.headers.get("content-type")).toBe("image/avif");
     const mask = await fetch(`http://${base}maps/de_dust2.radar-mask.png`);
     expect(mask.status).toBe(200);
     expect(mask.headers.get("content-type")).toBe("image/png");

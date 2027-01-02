@@ -1,11 +1,11 @@
 // A map's radar picture: the map seen straight down with north up, which the HUD's radar moves and turns under the
 // players (apps/web overlay/Radar.tsx), and where it lies in the map (@nostalgia/protocol/radar). Drawn in tiles at twice
 // the detail and averaged down, so textures don't sparkle and a big map's frame stays small; toned as
-// design/hud-radar-map.html chose (look B); see-through where there is no map. Stored as a JPEG for the colours and a
-// PNG for where the map is, which together are a tenth of a PNG with both.
+// design/hud-radar-map.html chose (look B); see-through where there is no map. Stored as an AVIF for the colours and a
+// PNG for where the map is, which together are far smaller than a PNG with both.
 import type { RadarManifest, RadarPlacement } from "@nostalgia/protocol/radar";
+import sharp from "sharp";
 import { angledCamera } from "./camera";
-import { encodeJpeg } from "./jpeg";
 import type { Level } from "./level";
 import { encodePng } from "./png";
 import { rasterize } from "./raster";
@@ -31,9 +31,10 @@ export const RADAR_LOOK = {
   /** Look B: the colour turned down by a third (towards grey) and the picture a little darker, so the marks lead. */
   saturation: 0.7,
   brightness: 0.82,
-  /** The JPEG's colour where there's no map, under the mask's soft edge: the radar's own dark glass. */
+  /** The picture's colour where there's no map, under the mask's soft edge: the radar's own dark glass. */
   background: [18, 22, 16] as Rgb,
-  quality: 80,
+  /** The AVIF's. */
+  quality: 50,
 };
 
 export type RadarLook = typeof RADAR_LOOK;
@@ -183,13 +184,13 @@ export function tone([r, g, b]: Rgb, look: Pick<RadarLook, "saturation" | "brigh
 }
 
 /**
- * The picture's files: a JPEG of the toned colours, with the background wherever there's no map, and a PNG mask whose
+ * The picture's files: an AVIF of the toned colours, with the background wherever there's no map, and a PNG mask whose
  * alpha is how much of each pixel the map covers (soft along its edges). The mask's grey is white throughout.
  */
-export function encodeRadar(
+export async function encodeRadar(
   image: RadarImage,
   look: RadarLook = RADAR_LOOK,
-): { picture: Uint8Array; mask: Uint8Array } {
+): Promise<{ picture: Uint8Array; mask: Uint8Array }> {
   const { width, height } = image.placement;
   const rgb = new Uint8Array(width * height * 3);
   const mask = new Uint8Array(width * height * 2);
@@ -202,7 +203,10 @@ export function encodeRadar(
     mask[i * 2] = 255;
     mask[i * 2 + 1] = alpha;
   }
-  return { picture: encodeJpeg(rgb, width, height, look.quality), mask: encodePng(mask, width, height, 2) };
+  const picture = await sharp(rgb, { raw: { width, height, channels: 3 } })
+    .avif({ quality: look.quality })
+    .toBuffer();
+  return { picture, mask: encodePng(mask, width, height, 2) };
 }
 
 /** The source of packages/protocol/src/radarPlacements.ts: every placement, one map a line, in name order. */

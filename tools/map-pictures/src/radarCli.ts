@@ -75,7 +75,7 @@ for (const map of maps) {
     .filter((wad): wad is Uint8Array => wad !== undefined);
   const { textures, missing } = loadTextures(bsp, new Set(level.faces.map((face) => face.texture)), wads);
   const image = drawRadar(level, textures);
-  const { picture, mask } = encodeRadar(image);
+  const { picture, mask } = await encodeRadar(image);
   const files = radarFiles(map);
   writeFileSync(join(out, files.picture), picture);
   writeFileSync(join(out, files.mask), mask);

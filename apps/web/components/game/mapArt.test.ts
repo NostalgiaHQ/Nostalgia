@@ -26,13 +26,13 @@ describe("the loading screen's map picture", () => {
 describe("the radar's map picture", () => {
   it("is the map's view from above, and its mask, from the folder the page serves pictures from", () => {
     const picture = radarOf("DE_Dust2", "/play/maps/");
-    expect(picture?.src).toBe("/play/maps/de_dust2.radar.jpg");
+    expect(picture?.src).toBe("/play/maps/de_dust2.radar.avif");
     expect(picture?.mask).toBe("/play/maps/de_dust2.radar-mask.png");
     expect(picture?.unitsPerPixel).toBeGreaterThan(0);
   });
 
   it("has a radar for fy_snow, and none on a page that serves no pictures", () => {
-    expect(radarOf("fy_snow", "maps")?.src).toBe("maps/fy_snow.radar.jpg");
+    expect(radarOf("fy_snow", "maps")?.src).toBe("maps/fy_snow.radar.avif");
     expect(radarOf("de_dust2", undefined)).toBeUndefined();
   });
 });
