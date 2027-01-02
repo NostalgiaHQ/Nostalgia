@@ -8,6 +8,7 @@ import type http from 'node:http'
 import path from 'node:path'
 import { pipeline } from 'node:stream'
 import type { PlayHost } from '../../web/play.ts'
+import { sendStatic } from '../../web/static-files.ts'
 import { partStart, type PlayFiles, type SentFile } from './packs.ts'
 
 /** What a server answers the pages that play on it, as it is now. Each game makes it (games/<id>/play.ts). */
@@ -52,12 +53,11 @@ function stream(res: http.ServerResponse, file: string, start: number, end: numb
   pipeline(fs.createReadStream(file, { start, end: Math.max(end - 1, 0) }), res, () => {})
 }
 
-/** Sends a file: nothing but its tag when the browser already has that copy. */
-function sendFile(
+/** Sends a pack: nothing but its tag when the browser already has that copy. */
+function sendPack(
   req: http.IncomingMessage,
   res: http.ServerResponse,
   { file, size, tag }: SentFile,
-  type: string,
   version: string | null
 ): void {
   const etag = `"${tag}"`
@@ -67,7 +67,7 @@ function sendFile(
     res.end()
     return
   }
-  res.writeHead(200, { ...headers, 'Content-Type': type, 'Content-Length': size })
+  res.writeHead(200, { ...headers, 'Content-Type': PACK_TYPE, 'Content-Length': size })
   if (req.method === 'HEAD') {
     res.end()
     return
@@ -87,9 +87,6 @@ function sendRest(res: http.ServerResponse, { file, size }: SentFile, start: num
   stream(res, file, start, size)
 }
 
-/** The page's own files are the browser's to ask about each time, so their size and time are enough to know them by. */
-const tagOf = (stat: fs.Stats): string => `${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}`
-
 /** What the page is made of. A file of any other kind in its folder is not served. */
 const PAGE_TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -102,7 +99,7 @@ const PAGE_TYPES: Readonly<Record<string, string>> = {
   '.wasm': 'application/wasm'
 }
 
-type PageFile = SentFile & { type: string }
+type PageFile = { file: string; type: string }
 
 /**
  * The page's files by their path under play/, with the page itself at ''. They are listed once and only those are
@@ -115,9 +112,8 @@ export function pageFiles(dir: string): ReadonlyMap<string, PageFile> {
     const type = PAGE_TYPES[path.extname(entry.name)]
     if (!entry.isFile() || !type) continue
     const file = path.join(entry.parentPath, entry.name)
-    const stat = fs.statSync(file)
     const name = path.relative(dir, file).split(path.sep).join('/')
-    files.set(name === 'index.html' ? '' : name, { file, size: stat.size, tag: tagOf(stat), type })
+    files.set(name === 'index.html' ? '' : name, { file, type })
   }
   return files
 }
@@ -143,10 +139,10 @@ export function createPlay({ running, files, pack }: Served, folder?: string): P
       return packs ? json(res, 200, packs) : json(res, 503, { error: 'The server has no game files.' })
     }
     const own = page?.get(name)
-    if (own) return sendFile(req, res, own, own.type, null)
+    if (own && sendStatic(req, res, own.file, own.type, HEADERS)) return
     const sent = name.startsWith('files/') ? await pack(name.slice('files/'.length)) : undefined
     if (!sent) return text(res, 404, 'Not found')
-    if (!query.has('at')) return sendFile(req, res, sent, PACK_TYPE, query.get('v'))
+    if (!query.has('at')) return sendPack(req, res, sent, query.get('v'))
     const start = partStart(sent, query)
     if (start === undefined) return text(res, 404, 'Not found')
     sendRest(res, sent, start)

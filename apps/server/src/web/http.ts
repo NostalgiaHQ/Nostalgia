@@ -15,6 +15,7 @@ import { UPLOAD_PART, UPLOAD_PATH } from '../shared/upload.ts'
 import { adminRequest } from '../shared/admin.ts'
 import { type AdminLock, SESSION_MS } from './admin-lock.ts'
 import type { PlayHost } from './play.ts'
+import { sendStatic } from './static-files.ts'
 
 /** The part of a server's controller the web server drives. */
 export type ServerBackend = { handlers: Record<Channel, (arg: unknown) => unknown>; server: EventEmitter }
@@ -400,9 +401,11 @@ export function createWebServer(
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return text(res, 405, 'Method not allowed')
     const file = staticFile(ui, pathname, scope.page)
-    if (!file || path.basename(file) === scope.other || !fs.statSync(file, { throwIfNoEntry: false })?.isFile())
-      return text(res, 404, 'Not found')
-    send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] ?? 'application/octet-stream')
+    const type = TYPES[path.extname(file ?? '')] ?? 'application/octet-stream'
+    // The page itself is never kept: the same address is the sign-in page once the host has signed out.
+    const headers = { ...HEADERS, 'Cache-Control': type === TYPES['.html'] ? 'no-store' : 'no-cache' }
+    if (!file || path.basename(file) === scope.other || !sendStatic(req, res, file, type, headers))
+      text(res, 404, 'Not found')
   }
 
   /** The server a path under /servers/ names, with the rest of the path, or undefined for none. */

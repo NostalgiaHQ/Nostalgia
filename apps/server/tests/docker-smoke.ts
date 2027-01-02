@@ -113,6 +113,10 @@ async function checkPlay(
 ): Promise<void> {
   const play = `http://127.0.0.1:${WEB}/servers/${id}/play/`
   assert.match(await (await fetch(play)).text(), /play\.js/, 'the play page is in the image')
+  const script = await fetch(play + 'play.js')
+  assert.equal(script.headers.get('content-encoding'), 'gzip', "the page's script comes compressed")
+  const again = await fetch(play + 'play.js', { headers: { 'If-None-Match': script.headers.get('etag')! } })
+  assert.equal(again.status, 304, 'and only once')
   // The page names the map the server's state has, which its next status check (every 2 s) brings up to date after a
   // map change: a query can answer with the new map first.
   await until(`the play page to name ${map}`, 10, async () => {
