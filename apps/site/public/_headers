@@ -1,4 +1,18 @@
 # Headers the site's Worker adds to its files (Workers static assets read this file; it isn't served).
+# Files whose names change with what is in them: browsers keep them for good.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+# Files that keep their names: a day, and for a week more the old one shows while the browser gets the new one.
+/art/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/badge/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/flags/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/fonts/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/maps/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 # The web play page (/play/, built by apps/browser-client): never inside another site's frame.
 /play/*
   Content-Security-Policy: frame-ancestors 'none'
