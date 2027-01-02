@@ -175,24 +175,26 @@ FROM node:24-trixie-slim
 RUN apt-get update -qq \
   && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates lib32gcc-s1 libssl3t64 libstdc++6 tini \
   && rm -rf /var/lib/apt/lists/*
-COPY --from=steamcmd --chown=node:node /opt/steamcmd /opt/steamcmd
-COPY --from=depotdownloader /opt/depotdownloader /opt/depotdownloader
-COPY --from=amxx / /opt/nostalgia-game-server/amxx-linux-x64
-COPY --from=engine / /opt/nostalgia-game-server/engine-v1
-COPY --from=quake3-engine / /opt/nostalgia-game-server/quake3-engine-v1
-COPY --from=et-engine / /opt/nostalgia-game-server/et-engine-v1
-COPY --from=openarena-engine / /opt/nostalgia-game-server/openarena-engine-v1
-COPY --from=maps / /opt/nostalgia-game-server/map-pack
-COPY --from=runtime-deps /repo/apps/server/node_modules /opt/nostalgia-game-server/node_modules
-COPY --from=app /repo/apps/server/dist-web /opt/nostalgia-game-server
-# Render the login symbols as PNGs using the same native renderer that builds the app icons.
-COPY --from=app /repo/apps/server/node_modules/@resvg /opt/nostalgia-game-server/node_modules/@resvg
-COPY --from=play / /opt/nostalgia-game-server/play
-COPY LICENSE /opt/nostalgia-game-server/LICENSE
 RUN mkdir /data && chown node:node /data
+# Every copy is a layer of its own (--link), whatever the ones before it hold, so an update downloads only those that
+# changed. What changes least comes first. 1000 is the user node: a linked copy can't look names up.
+COPY --link --from=steamcmd --chown=1000:1000 /opt/steamcmd /opt/steamcmd
+COPY --link --from=depotdownloader /opt/depotdownloader /opt/depotdownloader
 USER node
 # It has to start as the user that runs it. What it keeps in its home isn't wanted in the image.
 RUN mkdir /tmp/tool && HOME=/tmp/tool XDG_DATA_HOME=/tmp/tool /opt/depotdownloader/DepotDownloader --version && rm -r /tmp/tool
+COPY --link --from=maps / /opt/nostalgia-game-server/map-pack
+COPY --link --from=engine / /opt/nostalgia-game-server/engine-v1
+COPY --link --from=quake3-engine / /opt/nostalgia-game-server/quake3-engine-v1
+COPY --link --from=et-engine / /opt/nostalgia-game-server/et-engine-v1
+COPY --link --from=openarena-engine / /opt/nostalgia-game-server/openarena-engine-v1
+COPY --link --from=amxx / /opt/nostalgia-game-server/amxx-linux-x64
+COPY --link --from=runtime-deps /repo/apps/server/node_modules /opt/nostalgia-game-server/node_modules
+# Render the login symbols as PNGs using the same native renderer that builds the app icons.
+COPY --link --from=app /repo/apps/server/node_modules/@resvg /opt/nostalgia-game-server/node_modules/@resvg
+COPY --link LICENSE /opt/nostalgia-game-server/LICENSE
+COPY --link --from=app /repo/apps/server/dist-web /opt/nostalgia-game-server
+COPY --link --from=play / /opt/nostalgia-game-server/play
 # The release's version, which the site's server list shows; CI passes it when it publishes the image.
 ARG VERSION=dev
 ENV NOSTALGIA_VERSION=$VERSION \

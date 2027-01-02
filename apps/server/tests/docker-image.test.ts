@@ -45,3 +45,20 @@ test('each early step of the image copies the shared code its script imports', a
     )
   }
 })
+
+// A plain COPY makes a new layer whenever one before it changed: an update of the app alone then sent the map pack again.
+test('each copy into the image is a layer of its own, with what changes least first', () => {
+  const last = fs
+    .readFileSync(path.join(APP, 'Dockerfile'), 'utf8')
+    .split(/^(?=FROM )/m)
+    .at(-1)!
+  const copies = last.split('\n').filter(line => line.startsWith('COPY '))
+  assert.deepEqual(
+    copies.filter(line => !line.startsWith('COPY --link ')),
+    []
+  )
+  const order = copies.map(line => / --from=(\S+)/.exec(line)?.[1]).filter(from => from !== undefined)
+  const at = (stage: string) => order.indexOf(stage)
+  assert.ok(at('steamcmd') < at('maps') && at('maps') < at('engine') && at('engine') < at('amxx'))
+  assert.ok(at('amxx') < at('app') && at('app') < at('play'))
+})
