@@ -6,10 +6,12 @@ import type { ControlHost, GameControl } from '../driver.ts'
 import { deskFile } from '../idtech3/desk-file.ts'
 import { openDesk } from '../idtech3/desk.ts'
 import { ask } from './bots.ts'
+import { installed, modFolder } from './engine.ts'
 import { checkData } from './game-folder.ts'
 import { plan } from './launch.ts'
 import { ALL_MAPS } from './maps.ts'
 import { type EtMode, TEAMS } from './modes.ts'
+import { checkOwnMap } from './own-maps.ts'
 import { playServer } from './play.ts'
 import type { EtRun } from './run.ts'
 import type { EtSettings } from './settings.ts'
@@ -57,7 +59,11 @@ export function control(host: ControlHost<EtSettings>): GameControl<EtSettings> 
   return {
     plan: settings => plan(settings, root, desk, bundle),
     maps: () => [...ALL_MAPS],
-    checkMap: ({ folder }) => checkData(folder),
+    checkMap: ({ folder }, map) => {
+      checkData(folder)
+      // Without an engine, its install brings them.
+      if (installed(root)) checkOwnMap(modFolder(root), map)
+    },
     served: () => ({ own: path.join(root, SERVED), pack: null }),
     view: () => ({}),
     site: () => ({

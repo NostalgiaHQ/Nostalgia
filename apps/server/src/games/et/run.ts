@@ -10,10 +10,12 @@ import { READ_PASSWORD } from '../password-file.ts'
 import type { Due } from '../rotation.ts'
 import { type BotNotes, fill } from './bots.ts'
 import { NEW_MAP } from './chat.ts'
+import { modFolder } from './engine.ts'
 import { checkData } from './game-folder.ts'
 import type { EtLaunch } from './launch.ts'
 import { follow, newRoster } from './lines.ts'
 import { ALL_MAPS, matchMinutes } from './maps.ts'
+import { checkOwnMap } from './own-maps.ts'
 import { changedLines } from './server-config.ts'
 import type { EtSettings } from './settings.ts'
 
@@ -83,13 +85,19 @@ export function configure(run: EtRun, next: EtSettings, rotationChanged: boolean
   return lines
 }
 
+/** Throws what keeps a running server from changing to `map`. */
+function checkMap({ settings, root }: Pick<EtRun, 'settings' | 'root'>, map: string): void {
+  checkData(settings.folder)
+  if (root) checkOwnMap(modFolder(root), map)
+}
+
 /**
  * The map goes in by way of what the game does after a match. A `map` sent to the remote console itself has everything the
  * server prints as it loads for its answer, each line cut short.
  */
 export function changeMap(run: EtRun, map: string): string {
   if (!ALL_MAPS.includes(map)) throw Error('Choose a map this server offers.')
-  checkData(run.settings.folder)
+  checkMap(run, map)
   run.notes.next = `map ${map}`
   run.link?.send(nextLine(run.notes.next))
   return 'vstr nextmap'
@@ -153,7 +161,7 @@ export function rotate(run: EtRun, { next, until }: Due, tools: RunTools, now = 
     const then = last ? `map ${next}` : AGAIN
     // Told once on each map, also that it is to stay: a vote may have left it another map to go to.
     if (notes.next === then) return
-    if (last) checkData(settings.folder)
+    if (last) checkMap(run, next)
     notes.next = then
     run.link?.send(nextLine(then))
   } catch (error) {
