@@ -166,10 +166,25 @@ $cut-run: 3.2s;
     opacity: 0.32;
   }
 
+  // The glow is two still ones that fade into each other: a shadow that changes is painted again for every frame.
   .slotReady {
-    box-shadow:
-      inset 0 0 0 hud(2) var(--race),
-      0 0 hud(12) color-mix(in srgb, var(--race) 45%, transparent);
+    isolation: isolate;
+    box-shadow: inset 0 0 0 hud(2) var(--race);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      box-shadow: 0 0 hud(12) color-mix(in srgb, var(--race) 45%, transparent);
+    }
+
+    &::after {
+      box-shadow: 0 0 hud(18) color-mix(in srgb, var(--race) 70%, transparent);
+      opacity: 0;
+    }
   }
 
   .slotKey {
@@ -690,8 +705,12 @@ $cut-run: 3.2s;
       }
     }
 
-    .slotReady {
-      animation: slot-ready 1.6s ease-in-out infinite;
+    .slotReady::before {
+      animation: glow-out 1.6s ease-in-out infinite;
+    }
+
+    .slotReady::after {
+      animation: glow-in 1.6s ease-in-out infinite;
     }
 
     .slice {
@@ -703,11 +722,15 @@ $cut-run: 3.2s;
     }
   }
 
-  @keyframes slot-ready {
+  @keyframes glow-out {
     50% {
-      box-shadow:
-        inset 0 0 0 hud(2) var(--race),
-        0 0 hud(18) color-mix(in srgb, var(--race) 70%, transparent);
+      opacity: 0;
+    }
+  }
+
+  @keyframes glow-in {
+    50% {
+      opacity: 1;
     }
   }
 }

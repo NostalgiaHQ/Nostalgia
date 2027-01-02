@@ -73,10 +73,12 @@ export function OpenArenaScreen(props: OpenArenaScreenProps) {
   });
   const { canvas, session, view, ask, setup, box, now, playing, menu, reading, read, corner } = screen;
   const hud = session?.hud;
-  const match = useSyncExternalStore(hud?.store.subscribe ?? nothing, () => hud?.store.get());
-  const ours = match !== undefined && OPENARENA.ours(match);
+  // Only what this screen shows of the match: its state changes with every message of the server.
+  const follow = hud?.store.subscribe ?? nothing;
+  const ours = useSyncExternalStore(follow, () => hud !== undefined && OPENARENA.ours(hud.store.get()));
+  const played = useSyncExternalStore(follow, () => hud?.store.get().rules?.map);
   /** The game knows a new map before the server's page does. */
-  const map = mapTitle((view.played && match?.rules?.map) || now.map);
+  const map = mapTitle((view.played && played) || now.map);
   const waiting = session !== null && !playing && view.step !== "ended";
   const between = waiting && view.played;
   // Until the server says which map comes, the game still names the one that ended.
