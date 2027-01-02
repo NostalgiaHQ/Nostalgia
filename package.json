@@ -31,7 +31,7 @@
     "td-balance": "tsx tools/td-maps/src/balance.ts",
     "map-cards": "npm run cards -w @nostalgia/map-pictures --",
     "readme-art": "npm run art -w @nostalgia/readme-art --",
-    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts && npm run typecheck --prefix apps/server && npm run typecheck --prefix apps/client",
+    "typecheck": "node scripts/typecheck.ts",
     "test": "vitest run",
     "build": "npm run build --workspaces --if-present",
     "dev:bridge": "npm run start -w @nostalgia/dev-bridge",
