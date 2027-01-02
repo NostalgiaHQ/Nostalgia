@@ -1,4 +1,5 @@
 import { inflateSync } from "node:zlib";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { fixtureBsp, floor } from "./fixture";
 import { readLevel } from "./level";
@@ -76,12 +77,15 @@ describe("drawing a radar picture", () => {
     expect(Buffer.from(tiled.rgba).equals(Buffer.from(rgba))).toBe(true);
   });
 
-  it("stores the toned colours as a JPEG and where the map is as the mask's alpha", () => {
-    const { picture, mask } = encodeRadar(image);
-    const sof = picture.findIndex((byte, i) => byte === 0xff && picture[i + 1] === 0xc0);
-    expect([(picture[sof + 5]! << 8) | picture[sof + 6]!, (picture[sof + 7]! << 8) | picture[sof + 8]!]).toEqual([
-      128, 86,
-    ]);
+  it("stores the toned colours as an AVIF and where the map is as the mask's alpha", async () => {
+    const { picture, mask } = await encodeRadar(image);
+    const { format, compression, width, height } = await sharp(picture).metadata();
+    expect({ format, compression, width, height }).toEqual({
+      format: "heif",
+      compression: "av1",
+      width: 86,
+      height: 128,
+    });
     const alpha = decodePng(mask);
     expect([alpha.width, alpha.height, alpha.channels]).toEqual([86, 128, 2]);
     for (const [x, y, a] of [

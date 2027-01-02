@@ -47,7 +47,7 @@ describe("the play page's map pictures", () => {
     }
     expect(existsSync(join(dir, "maps", "war3-race.orc.webp"))).toBe(true);
     expect(existsSync(join(dir, "maps", "de_dust2.backdrop.jpg"))).toBe(true);
-    expect(existsSync(join(dir, "maps", "de_dust2.radar.jpg"))).toBe(true);
+    expect(existsSync(join(dir, "maps", "de_dust2.radar.avif"))).toBe(true);
     expect(existsSync(join(dir, "maps", "de_dust2.radar-mask.png"))).toBe(true);
     expect(existsSync(join(dir, "maps", "dod_anzio.field.jpg"))).toBe(true);
     expect(readdirSync(join(dir, "maps"))).toHaveLength(count);
@@ -66,7 +66,7 @@ describe("the play page's map pictures", () => {
   it("stops the build if a radar picture's mask is missing", () => {
     dir = mkdtempSync(join(tmpdir(), "play-pictures-"));
     mkdirSync(join(dir, "from"));
-    writeFileSync(join(dir, "from", "de_dust2.radar.jpg"), "");
+    writeFileSync(join(dir, "from", "de_dust2.radar.avif"), "");
     const radars = { de_dust2: { left: 0, top: 0, unitsPerPixel: 3, width: 1, height: 1 } };
     expect(() => copyMapPictures(join(dir, "from"), join(dir, "to"), {}, radars, {}, [])).toThrow(
       /de_dust2\.radar-mask\.png/,

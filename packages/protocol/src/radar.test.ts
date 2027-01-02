@@ -13,7 +13,7 @@ describe("radar pictures", () => {
       unitsPerPixel: 3,
       width: 1536,
       height: 1814,
-      src: "/play/maps/de_dust2.radar.jpg",
+      src: "/play/maps/de_dust2.radar.avif",
       mask: "/play/maps/de_dust2.radar-mask.png",
     });
   });
@@ -35,7 +35,7 @@ describe("radar pictures", () => {
       expect(map).toBe(map.toLowerCase());
       expect(Math.max(p.width, p.height)).toBeLessThanOrEqual(4096);
       expect(p.unitsPerPixel).toBeGreaterThan(0);
-      expect(radarFiles(map).picture).toBe(`${map}.radar.jpg`);
+      expect(radarFiles(map).picture).toBe(`${map}.radar.avif`);
     }
   });
 });
