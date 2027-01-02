@@ -42,6 +42,8 @@ export type PlayContext = {
   skies?: string
   /** The server players can join now, or null while it isn't running. */
   running(): PlayServer | null
+  /** The server's current run, another object each time it starts, for the Docker image's page to keep file lists by. */
+  run?(): object | null
 }
 
 /** The play page's server side, mounted at /play/. */

@@ -118,7 +118,8 @@ function goldSrcPlay(id: number, controller: Controller, pack: string | null): P
         packFiles: pack && path.join(pack, PACK_FILES)
       }),
       skies: path.join(__dirname, 'direct', SKIES),
-      running: () => playServer(controller.snapshot())
+      running: () => playServer(controller.snapshot()),
+      run: () => controller.server.run
     })
   )
 }

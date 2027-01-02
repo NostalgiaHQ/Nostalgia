@@ -3,5 +3,6 @@ export * from "./client";
 export * from "./games";
 export * from "./host";
 export * from "./http";
+export * from "./kept";
 export * from "./plugins";
 export * from "./skies";
