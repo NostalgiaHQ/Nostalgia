@@ -2,12 +2,11 @@
 # tests, then a real server with bots on each. On both it also builds AMX Mod X and runs its checks in a server. Apple
 # Silicon is tested locally. It builds and checks Nostalgia Server's Docker image too.
 #
-# On develop, once all of that passed, it publishes a dev build: the image as dev, and the desktop apps on the one "dev"
-# pre-release, in place of the last build's. On main, which only gets releases (develop, merged) and urgent fixes, it
-# releases Nostalgia Server when the commits call for a new version (.releaserc.json): the desktop apps on a GitHub
-# release and the image, under one version, the image as latest too. Nostalgia's game client (apps/client) goes with the
-# server app on both, with the same version, for Windows, macOS and Linux. Last, main deploys the sites, also when
-# there was no new version.
+# On develop, once all of that passed, it publishes the image as dev, and nothing else: no desktop apps. On main, which
+# only gets releases (develop, merged) and urgent fixes, it releases Nostalgia Server when the commits call for a new
+# version (.releaserc.json): the desktop apps on a GitHub release and the image, under one version, the image as latest
+# too. Nostalgia's game client (apps/client) goes on the same release, with the same version, for Windows, macOS and
+# Linux. Last, main deploys the sites, also when there was no new version.
 name: CI
 
 on:
@@ -22,7 +21,8 @@ on:
         default: false
 
 # A newer push cancels a branch's run, but never main's or develop's: a release stopped half way would leave a draft
-# behind, and a dev build an image and apps of two versions. Of the pushes that wait meanwhile, only the newest runs.
+# behind, and merges close together would keep develop's image from being published. Of the pushes that wait meanwhile,
+# only the newest runs.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
@@ -332,8 +332,8 @@ jobs:
   # The version to publish. On main, Nostalgia Server's next one, from the commits since the last release that change
   # what it ships (scripts/server-release.ts): a v tag and a draft GitHub release with the notes. The desktop and publish
   # jobs add the apps and the image, and finish publishes the release. No new version, no release, and the image stays
-  # as it was, so latest is always the newest release. On develop, every run has one (scripts/dev-version.ts), and
-  # nothing is tagged with it.
+  # as it was, so latest is always the newest release. On develop, every run has one (scripts/dev-version.ts), which the
+  # dev image shows, and nothing is tagged with it.
   release:
     name: Version
     needs: [checks, server, live, docker]
@@ -370,12 +370,14 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-  # The desktop apps, with the version. On main they're added to the draft release. Everywhere else they're kept as
-  # workflow artifacts: on develop for the dev job, on another branch for a manual run with "desktop" ticked.
+  # The desktop apps, for a release on main, with its version: they're added to its draft. Anywhere else only a manual run
+  # with "desktop" ticked builds them, and keeps them as workflow artifacts.
   desktop:
     name: Nostalgia Server for ${{ matrix.system }}
     needs: [amxx, release]
-    if: ${{ !cancelled() && (needs.release.outputs.version != '' || inputs.desktop) }}
+    if: >-
+      ${{ !cancelled() && (inputs.desktop ||
+      (github.ref == 'refs/heads/main' && needs.release.outputs.version != '')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -445,7 +447,9 @@ jobs:
   client:
     name: Game client for ${{ matrix.system }}
     needs: release
-    if: ${{ !cancelled() && (needs.release.outputs.version != '' || inputs.desktop) }}
+    if: >-
+      ${{ !cancelled() && (inputs.desktop ||
+      (github.ref == 'refs/heads/main' && needs.release.outputs.version != '')) }}
     strategy:
       fail-fast: false
       matrix:
@@ -587,42 +591,6 @@ jobs:
       - run: gh release edit "v${{ needs.release.outputs.version }}" --draft=false --latest --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ github.token }}
-
-  # Develop's apps, on one pre-release that every dev build updates, so its download links never change. A pre-release is
-  # never GitHub's latest, and the apps' version checks skip it. One rather than one per build: those checks read only
-  # the ten newest releases.
-  dev:
-    name: Publish the dev build
-    needs: [release, desktop, client, publish]
-    if: github.ref == 'refs/heads/develop'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: nostalgia-*
-          path: apps
-          merge-multiple: true
-      - name: Put the apps on the dev pre-release
-        run: |
-          cat > notes.md <<EOF
-          The newest build of \`develop\`, for trying what comes next: version $VERSION, from $GITHUB_SHA. It may be broken, and the next build replaces it. [What's new since the last release]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...develop).
-
-          For everyday use, get [the latest release]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest). The Docker image of this build is \`ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nostalgia-game-server:dev\`.
-          EOF
-          if gh release view dev > /dev/null 2>&1; then
-            gh release upload dev apps/* --clobber
-            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/dev" -f sha="$GITHUB_SHA" -F force=true --silent
-            gh release edit dev --prerelease --title "Dev build $VERSION" --notes-file notes.md
-          else
-            gh release create dev apps/* --prerelease --target "$GITHUB_SHA" --title "Dev build $VERSION" --notes-file notes.md
-          fi
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
 
   # The sites, the registry Worker and the site it serves, are what main holds. Every run on main deploys them, after the
   # release if it makes one, so they never offer what can't be downloaded yet; a release that failed keeps them as they

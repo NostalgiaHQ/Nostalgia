@@ -150,7 +150,7 @@ Work goes to `develop`, the default branch, and `main` holds what is released.
 | --- | --- | --- |
 | Gets | every pull request | `develop` when it's time for a release, and hotfixes |
 | Docker image | `:dev` | `:latest`, `:2.30.0`, `:2.30`, `:2` |
-| Desktop apps and game client | the [`dev` pre-release](https://github.com/NostalgiaHQ/Nostalgia/releases/tag/dev), replaced by each build | a release of their own |
+| Desktop apps and game client | none | a release of their own |
 | Version | the last release's next patch and the commits since, `2.30.1-dev.4` (`scripts/dev-version.ts`) | from the commits |
 | The sites and the server list | no deploy | deployed after the release |
 
@@ -163,8 +163,8 @@ stays, and needs nothing merged back.
 
 A dev build may be broken. Try one beside your own server, on a volume of its own, as settings a newer build wrote may not
 suit an older one, and with `NOSTALGIA_LISTED=0` unless it should be on the public list, which knows only released
-games. The apps call it a dev build and don't look for updates. Pushes that arrive while develop builds wait, and only the
-newest of them is built.
+games. Pushes that arrive while develop builds wait, and only the newest of them is built. To try develop's desktop apps,
+start a CI run by hand with **desktop** ticked (below): they call themselves a dev build and don't look for updates.
 
 The server app's version comes from the commits on `main` (semantic-release, `.releaserc.json`), and only from those
 that change what it ships: `apps/server`, the play page (`apps/play`) and the browser client it builds from

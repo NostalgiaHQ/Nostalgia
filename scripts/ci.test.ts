@@ -149,13 +149,13 @@ describe("main and develop", () => {
       expect(steps(job).find((s) => s.run?.startsWith("gh release upload"))!.if).toContain(MAIN);
   });
 
-  it("put develop's apps on the one dev pre-release, once the apps and the image are there", () => {
-    const { dev } = ci.jobs;
-    expect(dev!.if).toBe(DEVELOP);
-    expect(dev!.needs).toEqual(["release", "desktop", "client", "publish"]);
-    const script = dev!.steps.at(-1)!.run!;
-    expect(script).toContain("gh release create dev apps/* --prerelease");
-    expect(script).toContain("gh release edit dev --prerelease");
+  it("build the apps only for main's releases, or when a manual run asks: develop publishes just its image", () => {
+    for (const job of ["desktop", "client"])
+      expect(ci.jobs[job]!.if).toBe(
+        `\${{ !cancelled() && (inputs.desktop || (${MAIN} && needs.release.outputs.version != '')) }}`,
+      );
+    const onDevelop = Object.keys(ci.jobs).filter((job) => ci.jobs[job]!.if?.includes(DEVELOP));
+    expect(onDevelop).toEqual(["release"]);
   });
 
   it("deploy the sites only from main, after its release", () => {

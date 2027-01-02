@@ -62,8 +62,8 @@ This is a request to agents, not a term of the licence. It takes away none of th
 
 - Conventional Commits (`feat|fix|refactor|docs|style|test|chore|perf|build|ci|revert(scope): subject`), with no
   AI attribution lines. The owner's git hooks reject commits that break either rule. Never use `--no-verify`.
-- **Branch from `develop` and open pull requests against `develop`.** Each merge publishes a dev build: the Docker
-  image `:dev` and the apps on the `dev` pre-release. `main` holds what is released: merging to it publishes `:latest`
+- **Branch from `develop` and open pull requests against `develop`.** Each merge publishes the Docker
+  image `:dev`, and no apps. `main` holds what is released: merging to it publishes `:latest`
   and deploys the sites. Only the owner decides when: never open or merge a pull request into `main` unless they asked
   for a release or a hotfix (`docs/DEVELOPMENT.md`, "Releases").
 - Commit types set Nostalgia Game Server's next version (`.releaserc.json`) when develop is merged into main: a `feat`
