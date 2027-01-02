@@ -12,6 +12,7 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { backupUrl, packFolder } from '../src/main/backup.ts'
 import { ET_ENGINE_PIN, ET_ENGINE_REPOSITORY, etBackupFolder } from '../src/games/et/engine-pin.ts'
+import { MAPS_REPOSITORY, mapsBackupFolder, OWN_MAPS } from '../src/games/et/own-maps.ts'
 import { QUAKE3_ENGINE_PIN, QUAKE3_ENGINE_REPOSITORY, quake3BackupFolder } from '../src/games/quake3/engine-pin.ts'
 import { ENGINE_PIN, type PinnedFile } from '../src/main/engine-pin.ts'
 import { MAP_PACK } from '../src/main/pack-archive.ts'
@@ -55,6 +56,13 @@ export const etEngineRelease = (tag: string): Release => ({
   repository: ET_ENGINE_REPOSITORY,
   tag,
   folder: etBackupFolder(tag)
+})
+
+/** A release of Nostalgia's own maps for Enemy Territory. */
+export const etMapsRelease = (tag: string): Release => ({
+  repository: MAPS_REPOSITORY,
+  tag,
+  folder: mapsBackupFolder(tag)
 })
 
 export const sourcesRelease = (tag: string): Release => ({
@@ -163,6 +171,7 @@ export function pinnedReleases(): Release[] {
     engineRelease(ENGINE_PIN.release),
     quake3EngineRelease(QUAKE3_ENGINE_PIN.release),
     etEngineRelease(ET_ENGINE_PIN.release),
+    ...[...new Set(OWN_MAPS.map(({ release }) => release))].map(etMapsRelease),
     engineRelease(HALFLIFE_CLIENT),
     engineRelease(DOD_CLIENT),
     packRelease(MAP_PACK.version),

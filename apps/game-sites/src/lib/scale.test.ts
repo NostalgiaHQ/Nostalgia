@@ -119,3 +119,14 @@ it("the drums show three digits, and 999 for more", () => {
   expect(digits(68)).toEqual(["0", "6", "8"]);
   expect(digits(4200)).toEqual(["9", "9", "9"]);
 });
+
+describe("a map's name", () => {
+  it("is the one people know, for Nostalgia's own map too, or else what the server gives", () => {
+    expect(["goldrush", "siauliai", "mp_ice", "constructor"].map(mapName)).toEqual([
+      "Gold Rush",
+      "Šiauliai",
+      "mp_ice",
+      "constructor",
+    ]);
+  });
+});

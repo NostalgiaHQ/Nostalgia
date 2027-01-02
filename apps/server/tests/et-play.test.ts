@@ -2,6 +2,7 @@
 // server as the page shows it, and the packs a player's game needs.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { defaults } from '../src/games/et/config.ts'
@@ -60,6 +61,18 @@ test("a player's game needs the engine's pack and the game's own, each in the fo
     file: path.join(modFolder(root), PACK),
     part: { start: 0, end: PACK.length }
   })
+  // Nostalgia's own maps are beside the engine's pack, and go to players as it does.
+  const map = path.join(modFolder(root), 'siauliai.pk3')
+  fs.writeFileSync(map, 'a map')
+  const more = await content('files.json', '')
+  assert.ok(more.kind === 'json')
+  assert.deepEqual(
+    (more.body as typeof files.body & { packs: { name: string; folder?: string }[] }).packs
+      .filter(({ folder }) => folder === 'legacy')
+      .map(({ name }) => name),
+    [PACK, 'siauliai.pk3']
+  )
+  fs.rmSync(map)
   // The files with the passwords are in the same folder.
   for (const name of ['nostalgia_server.cfg', 'nostalgia_password.cfg', '../nostalgia_server.cfg'])
     assert.deepEqual(await content(`files/${name}`, `?v=${tag}&at=0`), { kind: 'missing' }, name)

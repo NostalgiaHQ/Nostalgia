@@ -24,7 +24,8 @@ Joining goes step by step: your side, your class, your weapon, and where to star
 One side attacks and the other holds. The attackers blow up walls, steal gold or bring a tank through, one job after
 another, until the last one is done or the time is up. Everyone who falls comes back with the next wave of their side.
 
-It is played on the six maps the game comes with: Oasis, Battery, Gold Rush, Radar, Railgun and Fuel Dump.
+It is played on the six maps the game comes with: Oasis, Battery, Gold Rush, Radar, Railgun and Fuel Dump. Nostalgia adds
+one of its own: Šiauliai, the middle of a real Lithuanian city, where the Allies fight their way to a radio transmitter.
 
 ## The classes
 
