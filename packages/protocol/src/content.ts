@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { gameMods } from "./gameMods";
 
 /** A map's name, as a server sends it: letters, digits, `_`, `-` and `.`, at most 32. */

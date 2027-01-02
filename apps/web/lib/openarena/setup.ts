@@ -1,6 +1,6 @@
 // What a player chooses before a game of OpenArena, and may change during it (design/openarena-play.html, B Select
 // screen): Quake III Arena's choices, and who they are. Kept in the browser. Pure, so it is unit tested.
-import { z } from "zod";
+import * as z from "zod";
 import { type Range, snap } from "../game/setup/picture";
 import { Quake3Setup, startSetup as quakeStart } from "../quake3/setup";
 import { keep, readKept } from "../shared/keptSetup";

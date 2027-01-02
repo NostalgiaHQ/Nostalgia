@@ -1,7 +1,7 @@
 // Picture and mouse settings of the play setup (design/picture-settings.html, option A): brightness, gamma, the frame
 // rate and mouse sensitivity. They are taste, not speed against looks, so a graphics preset leaves them as they are. Each is
 // one of the engine's own settings, set at every join, and none costs anything per frame. Pure, so it is unit tested.
-import { z } from "zod";
+import * as z from "zod";
 
 /** A range a slider offers: its ends, its step, and where it starts. */
 export type Range = { readonly min: number; readonly max: number; readonly step: number; readonly start: number };

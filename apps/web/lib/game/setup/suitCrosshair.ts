@@ -1,6 +1,6 @@
 // How Half-Life's crosshair looks (design/half-life-crosshair.html, option C). The game has no settings for its own
 // crosshairs, so our HUD draws one in their place (lib/game/halflife/crosshair.ts). Pure.
-import { z } from "zod";
+import * as z from "zod";
 
 /** Each weapon's own shape, as the game has them, or one for them all. */
 export const SUIT_SHAPES = [

@@ -1,5 +1,5 @@
 // The OpenArena server the page joins, as it tells the page itself (server.json). Pure but for the fetch it is given.
-import { z } from "zod";
+import * as z from "zod";
 import type { Place } from "../shared/mapPacks";
 import { loadPlayServer, type OfflineWords, type ServerLoad as Load } from "../shared/playServer";
 

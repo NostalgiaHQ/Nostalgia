@@ -2,7 +2,7 @@
 // so the page writes one there before connecting: one of Nostalgia's sprays (sprays.ts), a Half-Life logo in a colour,
 // or the player's own picture. Pure: reading the game's 8-bit logos and colouring them.
 import type { WebMod } from "@nostalgia/protocol";
-import { z } from "zod";
+import * as z from "zod";
 import { nostalgiaSpray } from "./sprays";
 
 /** Half-Life's logos in valve/logos, each 64 by 64 with 256 greys. */

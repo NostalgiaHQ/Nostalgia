@@ -2,7 +2,7 @@
 // avatar, their own setup (setup.ts) and, for servers whose host made them an admin by name and password, that
 // password. The model, its Zod schemas and the rules a profile follows; profileStore.ts keeps them. Pure, so it is
 // unit tested.
-import { z } from "zod";
+import * as z from "zod";
 import { defaultSetup, parseSetup, type PlaySetup, storedSetup } from "./setup";
 import { nostalgiaSpray } from "./sprays";
 

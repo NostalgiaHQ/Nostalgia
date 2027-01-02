@@ -3,7 +3,7 @@
 // every join. Pure, so it is unit tested.
 import type { WebMod } from "@nostalgia/protocol";
 import { GAME_CLIENTS } from "../gameClients";
-import { z } from "zod";
+import * as z from "zod";
 import { type Range, snap, stepped } from "./picture";
 
 /** cs16-client's `cl_bob` when the slider is at 100%: how far the weapon and the view sway with running speed. */

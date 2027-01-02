@@ -2,7 +2,7 @@
 // their name, how many pixels the engine draws, their weapon, the field of view and the mouse. Kept in the browser.
 // Pure, so it is unit tested.
 import { guestNick } from "@nostalgia/protocol";
-import { z } from "zod";
+import * as z from "zod";
 import { type Range, snap } from "../game/setup/picture";
 import { nameInGame } from "../shared/gameName";
 import { keep, readKept } from "../shared/keptSetup";
