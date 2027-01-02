@@ -98,6 +98,25 @@ describe("the in-server checks", () => {
   });
 });
 
+describe("AMX Mod X's build", () => {
+  const action = parse(
+    readFileSync(join(import.meta.dirname, "..", ".github", "actions", "amxx", "action.yml"), "utf8"),
+  ) as { runs: { steps: Step[] } };
+  const restore = action.runs.steps.find((s) => s.uses?.startsWith("actions/cache/restore@"))!;
+
+  it("comes from the cache only while nothing it is built from changed", () => {
+    expect(restore.with!.key).toContain("hashFiles('apps/server/native/**', '.github/actions/amxx/action.yml')");
+    // Another key's build would be of other sources.
+    expect(restore.with!["restore-keys"]).toBeUndefined();
+  });
+
+  it("is made only when the cache has none, and then kept", () => {
+    const after = action.runs.steps.slice(action.runs.steps.indexOf(restore) + 1);
+    for (const s of after) expect(s.if).toContain("steps.cache.outputs.cache-hit != 'true'");
+    expect(after.at(-1)!.uses).toMatch(/^actions\/cache\/save@/);
+  });
+});
+
 describe("main and develop", () => {
   const steps = (job: string) => ci.jobs[job]!.steps;
 

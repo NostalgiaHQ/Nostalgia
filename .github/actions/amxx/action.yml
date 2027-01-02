@@ -1,0 +1,39 @@
+# AMX Mod X, the bundled plugins and the games' libraries for the runner's system, as native/build.py builds them into
+# apps/server/build, kept in the repository's cache until something in apps/server/native changes: the build reads
+# nothing else of the repository.
+name: AMX Mod X
+description: Builds AMX Mod X for the runner's system into apps/server/build, or takes the same build from the cache
+runs:
+  using: composite
+  steps:
+    - id: target
+      shell: bash
+      run: echo "name=$TARGET" >> "$GITHUB_OUTPUT"
+      env:
+        # The bundle's system, as native/build.py names it.
+        TARGET: ${{ runner.os == 'Windows' && 'win32-x64' || runner.os == 'macOS' && 'darwin-arm64' || 'linux-x64' }}
+    - id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: apps/server/build/amxx-${{ steps.target.outputs.name }}
+        key: amxx-build-${{ steps.target.outputs.name }}-${{ hashFiles('apps/server/native/**', '.github/actions/amxx/action.yml') }}
+    - if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Linux'
+      shell: bash
+      run: sudo apt-get update -qq && sudo apt-get install -y -qq clang zlib1g-dev
+    # Our copies of the plugins' sources and Zombie Plague's release archives, fetched once. A change to the pins starts
+    # from the last cache: the build fetches only the archives it lacks and checks each against its hash.
+    - if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache@v6
+      with:
+        path: apps/server/.runtime/amxx-cache
+        key: amxx-archives-${{ hashFiles('apps/server/native/sources.json', 'apps/server/native/zombie.py') }}
+        restore-keys: amxx-archives-
+    # Windows installs Python 3 as python, without a python3 command.
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} apps/server/native/build.py
+    - if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: apps/server/build/amxx-${{ steps.target.outputs.name }}
+        key: ${{ steps.cache.outputs.cache-primary-key }}

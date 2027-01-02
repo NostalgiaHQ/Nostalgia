@@ -194,17 +194,8 @@ jobs:
         working-directory: apps/server
     steps:
       - uses: actions/checkout@v7
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang zlib1g-dev
-      # Our copies of the plugins' sources and Zombie Plague's release archives, fetched once. A change to the pins starts
-      # from the last cache: the build fetches only the archives it lacks and checks each against its hash.
-      - uses: actions/cache@v6
-        with:
-          path: apps/server/.runtime/amxx-cache
-          key: amxx-archives-${{ hashFiles('apps/server/native/sources.json', 'apps/server/native/zombie.py') }}
-          restore-keys: amxx-archives-
-      # Windows installs Python 3 as python, without a python3 command.
-      - run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} native/build.py
+      # Built, or taken from the cache when nothing in native/ changed.
+      - uses: ./.github/actions/amxx
       - name: Libraries need only these C library versions
         if: runner.os == 'Linux'
         run: objdump -T build/amxx-linux-x64/*.so | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -3
