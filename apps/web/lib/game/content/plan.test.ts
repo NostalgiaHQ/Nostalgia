@@ -102,3 +102,24 @@ describe("join plan", () => {
     expect(overall("map", 7)).toBeCloseTo(5 / 6);
   });
 });
+
+describe("a plan's bundles", () => {
+  const at = (files: string[]) => ({ id: h("7"), files });
+  it("have their files' sizes from the list, and the host's path", () => {
+    const { bundles } = planJoin({ ...manifest, bundles: [at([h("a"), h("f"), h("0")])] }, new Set());
+    expect(bundles).toEqual([
+      {
+        url: `bundles/${h("7")}.bin`,
+        files: [
+          { sha256: h("a"), size: 300 },
+          { sha256: h("f"), size: 70 },
+          { sha256: h("0"), size: 10 },
+        ],
+      },
+    ]);
+  });
+  it("are none from a host that has none, and none with a file the list doesn't have", () => {
+    expect(planJoin(manifest, new Set()).bundles).toEqual([]);
+    expect(planJoin({ ...manifest, bundles: [at([h("a"), h("8")])] }, new Set()).bundles).toEqual([]);
+  });
+});

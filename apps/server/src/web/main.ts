@@ -36,7 +36,7 @@ import { createServices, servicesPort } from '../main/services.ts'
 import { registryUrl } from '../main/registry.ts'
 import { createAdminLock } from './admin-lock.ts'
 import { createWebServer } from './http.ts'
-import { loadPlay, playFolders, type PlayHost, playServer, webMod } from './play.ts'
+import { BUNDLES, loadPlay, playFolders, type PlayHost, playServer, webMod } from './play.ts'
 import { imageEngine, seedEngine } from './seed.ts'
 
 const data = process.env.NOSTALGIA_DATA ?? '/data'
@@ -118,6 +118,7 @@ function goldSrcPlay(id: number, controller: Controller, pack: string | null): P
         packFiles: pack && path.join(pack, PACK_FILES)
       }),
       skies: path.join(__dirname, 'direct', SKIES),
+      bundles: path.join(data, BUNDLES),
       running: () => playServer(controller.snapshot()),
       run: () => controller.server.run
     })

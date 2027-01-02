@@ -1,4 +1,5 @@
 // @nostalgia/content/node: serving content from a game server's folders, which needs Node's file system.
+export * from "./bundles";
 export * from "./client";
 export * from "./games";
 export * from "./host";

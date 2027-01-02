@@ -1,4 +1,4 @@
-// The content protocol over HTTP: manifest.json, engine/, files/ and custom/ under a content base URL, answered from a
+// The content protocol over HTTP: manifest.json, engine/, files/, custom/ and bundles/ under a content base URL, answered from a
 // ContentHost. Node only.
 import { createReadStream, statSync } from "node:fs";
 import type { OutgoingHttpHeaders, ServerResponse } from "node:http";
@@ -30,6 +30,9 @@ export function contentReply(host: ContentHost<unknown>, path: string, query: UR
   } else if (kind === "custom") file = host.serverFile(rest);
   return file ? { kind: "file", file } : { kind: "missing" };
 }
+
+/** The bundle a path under the content base names, or undefined when it names something else. */
+export const bundleIn = (path: string): string | undefined => /^bundles\/([0-9a-f]{64})\.bin$/.exec(path)?.[1];
 
 const TYPES: Record<string, string> = { ".wasm": "application/wasm" };
 
