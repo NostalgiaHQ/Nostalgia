@@ -88,9 +88,10 @@ test("a player is moved to one of the game's own teams, by its console's word fo
 test('a game whose console moves players and starts votes in its own way has its own lines', () => {
   const { said } = setUp('siege', {
     moveLine: (slot, team) => `march ${team} ${slot}`,
-    voteLine: (slot, map) => `ask ${map} ${slot}`
+    voteLine: (slot, map) => `ask ${map} ${slot}`,
+    newsLine: text => `cry ${text}`
   })
-  assert.deepEqual(said('oa_team 2 T'), ['march outside 1', 'say "Boss moved Bob to the attackers."'])
+  assert.deepEqual(said('oa_team 2 T'), ['march outside 1', 'cry "Boss moved Bob to the attackers."'])
   assert.deepEqual(said('oa_vote keep'), ['ask keep 0'])
   assert.deepEqual(setUp('siege').said('oa_vote keep'), ['oa_vote 0 keep'])
 })
