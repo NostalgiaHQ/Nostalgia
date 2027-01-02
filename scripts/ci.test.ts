@@ -81,6 +81,16 @@ describe("Nostalgia's game client", () => {
   });
 });
 
+describe("the image's layers", () => {
+  it("are read from the cache by every branch, and kept there only by main and develop", () => {
+    const build = ci.jobs.docker!.steps.find((s) => s.uses?.startsWith("docker/build-push-action@"))!.with!;
+    expect(build["cache-from"]).toBe("type=gha,scope=nostalgia-game-server");
+    expect(build["cache-to"]).toBe(
+      `\${{ (${MAIN} || ${DEVELOP}) && 'type=gha,mode=max,scope=nostalgia-game-server' || '' }}`,
+    );
+  });
+});
+
 describe("the in-server checks", () => {
   const { strategy, steps } = ci.jobs.live!;
   const { os, group } = strategy!.matrix;

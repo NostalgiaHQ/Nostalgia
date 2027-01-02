@@ -289,7 +289,8 @@ jobs:
           name: amxx-linux-x64
           path: ${{ runner.temp }}/amxx-linux-x64
       - uses: docker/setup-buildx-action@v4
-      # Layers are cached between runs.
+      # Layers are cached between runs. Every branch reads develop's, but only develop and main keep theirs: the layers of
+      # every branch filled the repository's 10 GB of cache, and GitHub then drops what was used longest ago.
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -302,7 +303,9 @@ jobs:
           load: true
           tags: nostalgia-game-server:ci
           cache-from: type=gha,scope=nostalgia-game-server
-          cache-to: type=gha,mode=max,scope=nostalgia-game-server
+          cache-to: >-
+            ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') &&
+            'type=gha,mode=max,scope=nostalgia-game-server' || '' }}
       - name: Install browser test dependencies
         run: npm ci --prefix apps/server --ignore-scripts --no-audit --no-fund
       - name: Image checks
