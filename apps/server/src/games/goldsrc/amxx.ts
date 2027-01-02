@@ -1,6 +1,6 @@
 // Metamod and AMX Mod X in a GoldSrc game's engine folder: the libraries, the gamedata that fits the game's own
 // library, and the lists of what they load. Which modules and plugins a server runs is its game's to say
-// (cs16/amxx.ts, hldm/amxx.ts).
+// (cs16/amxx.ts, built-launch.ts).
 import fs from 'node:fs'
 import path from 'node:path'
 import { managedAddons } from './addons.ts'

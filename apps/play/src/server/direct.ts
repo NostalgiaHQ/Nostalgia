@@ -12,7 +12,7 @@ import {
   withBundles,
 } from "@nostalgia/content/node";
 import type { GameManifest } from "@nostalgia/protocol";
-import { catalog } from "../../../server/src/games/cs16/amxx.ts";
+import { catalog } from "../../../server/src/games/cs16/catalog.ts";
 import { clientPath } from "../../../server/src/main/downloads.ts";
 import type { PlayContext } from "../../../server/src/web/play.ts";
 import { addOns } from "./addOns";

@@ -62,6 +62,27 @@ describe("what the pages take from the web app", () => {
   }, 60_000);
 });
 
+describe("the play page's server side", () => {
+  // It reads Counter-Strike's plugin catalog, which once brought the code that installs and starts servers along.
+  it("has nothing of what starts a server", async () => {
+    for (const entry of ["host.ts", "directWorker.ts"]) {
+      const { metafile } = await build({
+        entryPoints: [join(import.meta.dirname, "../src/server", entry)],
+        bundle: true,
+        format: "cjs",
+        platform: "node",
+        write: false,
+        metafile: true,
+      });
+      const files = Object.keys(metafile.inputs);
+      expect(files.some((file) => file.endsWith("games/cs16/catalog.ts"))).toBe(true);
+      expect(
+        files.filter((file) => /server\/src\/(main\/(runtime|advert|server)|games\/.*\/(amxx|launch))\.ts$/.test(file)),
+      ).toEqual([]);
+    }
+  }, 60_000);
+});
+
 describe("Quake III Arena's page", () => {
   it("has the glass look and nothing of Counter-Strike's page", async () => {
     const { outputFiles, metafile } = await build({

@@ -22,17 +22,20 @@ import { type ConsoleKind, consoleKind, logFile, tailLines } from '../src/main/c
 import { plan } from '../src/games/cs16/launch.ts'
 import { defaults as dodDefaults } from '../src/games/dod/config.ts'
 import { hasGameData as hasDod } from '../src/games/dod/game-folder.ts'
-import { plan as planDod } from '../src/games/dod/launch.ts'
+import { dodServer } from '../src/games/dod/driver.ts'
 import { catalog as dodCatalog } from '../src/games/dod/plugins.ts'
 import type { Launch } from '../src/games/driver.ts'
 import type { Mod } from '../src/games/goldsrc/query.ts'
 import { defaults as hldmDefaults } from '../src/games/hldm/config.ts'
-import { plan as planHldm } from '../src/games/hldm/launch.ts'
+import { hldmServer } from '../src/games/hldm/driver.ts'
 import { catalog as hldmCatalog } from '../src/games/hldm/plugins.ts'
 import { libraryNames } from '../src/games/goldsrc/libraries.ts'
 import { quickXp, savedXp } from '../src/games/cs16/war3.ts'
 import type { PluginOptions } from '../src/games/goldsrc/settings.ts'
 import { type CheckGroup, readGroup } from './check-groups.ts'
+
+const { plan: planDod } = dodServer
+const { plan: planHldm } = hldmServer
 
 const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const BUNDLE = path.join(SERVER_APP, 'build', bundleName)

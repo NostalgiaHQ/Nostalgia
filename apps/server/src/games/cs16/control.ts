@@ -6,6 +6,8 @@ import { adminControl } from '../goldsrc/admin-control.ts'
 import { advertControl } from '../goldsrc/advert-control.ts'
 import { advertSpots } from '../../main/advert.ts'
 import * as amxx from './amxx.ts'
+import { catalog } from './catalog.ts'
+import { gamedataMismatch } from './gamedata.ts'
 import { botsReady } from './bots.ts'
 import { extraMaps, PACK_FILES, runnable } from './map-pack.ts'
 import { installBots } from '../../main/runtime.ts'
@@ -31,7 +33,7 @@ export function pluginProblem(
 export function modeProblem(settings: Cs16Settings, bundle: string | null): string | undefined {
   const plugin = withMode([], modeOf(settings))
   if (!settings.amxx.enabled || !plugin.length || amxx.available(bundle, plugin)) return undefined
-  return `${amxx.catalog.find(entry => entry.id === plugin[0])?.name} is not in this build.`
+  return `${catalog.find(entry => entry.id === plugin[0])?.name} is not in this build.`
 }
 
 export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settings> {
@@ -53,9 +55,9 @@ export function control(host: ControlHost<Cs16Settings>): GameControl<Cs16Settin
       packFiles: folder ? path.join(folder, PACK_FILES) : undefined
     }),
     view: () => ({
-      catalog: amxx.catalog,
+      catalog,
       amxxAvailable: amxx.available(bundle),
-      gamedataMismatch: amxx.gamedataMismatch(root, bundle),
+      gamedataMismatch: gamedataMismatch(root, bundle),
       botsInstalled: botsReady(root, bundle),
       advertMaps: adverts.maps()
     }),

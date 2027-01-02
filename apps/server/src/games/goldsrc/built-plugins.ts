@@ -1,6 +1,6 @@
 // AMX Mod X on a server of a game whose library we build: its modules, with gamedata measured for that library
 // (native/build.py), and its plugins, which the bundle has beside the library. What else a mode of the game brings is in
-// the game's own amxx.ts.
+// built-launch.ts.
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin } from '../../shared/types.ts'

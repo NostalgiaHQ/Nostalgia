@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // The manifest reads Nostalgia Server's plugin catalog (apps/server/src/games/cs16/amxx.ts) directly.
+    // The manifest reads Nostalgia Server's plugin catalog (apps/server/src/games/cs16/catalog.ts) directly.
     "allowImportingTsExtensions": true
   },
   "include": ["src"]
