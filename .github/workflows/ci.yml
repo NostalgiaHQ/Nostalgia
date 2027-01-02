@@ -214,13 +214,16 @@ jobs:
           path: apps/server/build/amxx-${{ matrix.target }}
           retention-days: 7
 
+  # The checks wait on real servers' clocks, so each group of them (apps/server/tests/check-groups.ts) has a job of its
+  # own on each system.
   live:
-    name: Live server on ${{ matrix.os }}
+    name: Live server on ${{ matrix.os }} (${{ matrix.group }})
     needs: [game-data, amxx]
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        group: [counterstrike, rounds, halflife, dayofdefeat]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
@@ -250,16 +253,18 @@ jobs:
           NOSTALGIA_ENGINE: ${{ runner.temp }}/engine
           GAME_DATA_DIR: ${{ github.workspace }}/.cache/game-data
           CHECK_LOG: ${{ runner.temp }}/checks.log
+          CHECK_GROUP: ${{ matrix.group }}
       # A Counter-Strike server with bots, and with AMX Mod X where Nostalgia Server runs it, then a Half-Life one and
-      # a Day of Defeat one.
-      - run: node apps/server/tests/live-server.ts
+      # a Day of Defeat one. Once on each system, in the job whose checks are the shortest.
+      - if: matrix.group == 'halflife'
+        run: node apps/server/tests/live-server.ts
         env:
           NOSTALGIA_ENGINE: ${{ runner.temp }}/engine
           GAME_DATA_DIR: ${{ github.workspace }}/.cache/game-data
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: amxx-checks-log-${{ runner.os }}
+          name: amxx-checks-log-${{ runner.os }}-${{ matrix.group }}
           path: ${{ runner.temp }}/checks.log*
           if-no-files-found: ignore
 

@@ -6,14 +6,14 @@
 //   DOD_DATA_DIR or that folder         the one holding valve/ and dod/, for the Day of Defeat checks
 // The engine is copied to a temporary folder, so a running dev server is not touched. Set CHECK_LOG to a file path
 // to keep the whole server log (each game mode's server goes to the same path with its own ending, such as
-// .zombie-infection), and CHECK_CONSOLE=xrcon to read the server's output the Windows way (from the engine's log) on
-// another system.
+// .zombie-infection), CHECK_GROUP to run one group of the checks (check-groups.ts), and CHECK_CONSOLE=xrcon to read the
+// server's output the Windows way (from the engine's log) on another system.
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import test from 'node:test'
+import test, { type TestOptions } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { bundleName } from '../src/games/goldsrc/amxx.ts'
@@ -32,6 +32,7 @@ import { catalog as hldmCatalog } from '../src/games/hldm/plugins.ts'
 import { libraryNames } from '../src/games/goldsrc/libraries.ts'
 import { quickXp, savedXp } from '../src/games/cs16/war3.ts'
 import type { PluginOptions } from '../src/games/goldsrc/settings.ts'
+import { type CheckGroup, readGroup } from './check-groups.ts'
 
 const SERVER_APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const BUNDLE = path.join(SERVER_APP, 'build', bundleName)
@@ -227,39 +228,51 @@ function assertChecks({ log, checks, exit }: Run, problems: string[] = []): void
 
 const skip = missing.length ? `needs ${missing.join(', ')}` : false
 
-test('AMX Mod X runtime checks pass in a headless server', { skip, timeout: TIMEOUT + 15_000 }, async () => {
-  // Every module in the bundle is loaded, so checks can use them. The required plugins run, and the optional ones the
-  // checks test.
-  const run = await runChecks(['ping_kicker'], CHECKS, addons => {
-    // The advertisement plugin hangs a picture at the spots under the map's name (checks/check_advert.sma tests both).
-    const config = path.join(addons, 'configs', 'nostalgia_advert.ini')
-    const lines = fs.readFileSync(config, 'utf8').split('\n')
-    const head = (
-      lines.some(line => line.startsWith('['))
-        ? lines.slice(
-            0,
-            lines.findIndex(line => line.startsWith('['))
-          )
-        : lines
-    ).filter(Boolean)
-    fs.writeFileSync(
-      config,
-      [...head, '[de_dust2]', '100 200 300 0 90 0 256 128', '-50 20 64.5 0 180 0 128 128 181', ''].join('\n')
-    )
-    const suffix = libraryNames()?.moduleSuffix ?? '_amxx.dylib'
-    const modules = fs.readdirSync(BUNDLE).filter(file => file.endsWith(suffix))
-    for (const file of modules) fs.copyFileSync(path.join(BUNDLE, file), path.join(addons, 'modules', file))
-    fs.writeFileSync(
-      path.join(addons, 'configs', 'modules.ini'),
-      modules.map(file => file.slice(0, -suffix.length)).join('\n') + '\n'
-    )
-  })
-  if (process.env.CHECK_LOG) fs.writeFileSync(process.env.CHECK_LOG, run.log)
-  assertChecks(run)
-  assert.match(run.log, /\[Nostalgia\] Map change plugin ready/)
-})
+const only = readGroup(process.env.CHECK_GROUP)
+/** A check of a group, which runs unless CHECK_GROUP names another. */
+function check(group: CheckGroup, name: string, options: TestOptions, run: () => void | Promise<void>): void {
+  if (!only || only === group) test(name, options, run)
+}
 
-test(
+check(
+  'counterstrike',
+  'AMX Mod X runtime checks pass in a headless server',
+  { skip, timeout: TIMEOUT + 15_000 },
+  async () => {
+    // Every module in the bundle is loaded, so checks can use them. The required plugins run, and the optional ones the
+    // checks test.
+    const run = await runChecks(['ping_kicker'], CHECKS, addons => {
+      // The advertisement plugin hangs a picture at the spots under the map's name (checks/check_advert.sma tests both).
+      const config = path.join(addons, 'configs', 'nostalgia_advert.ini')
+      const lines = fs.readFileSync(config, 'utf8').split('\n')
+      const head = (
+        lines.some(line => line.startsWith('['))
+          ? lines.slice(
+              0,
+              lines.findIndex(line => line.startsWith('['))
+            )
+          : lines
+      ).filter(Boolean)
+      fs.writeFileSync(
+        config,
+        [...head, '[de_dust2]', '100 200 300 0 90 0 256 128', '-50 20 64.5 0 180 0 128 128 181', ''].join('\n')
+      )
+      const suffix = libraryNames()?.moduleSuffix ?? '_amxx.dylib'
+      const modules = fs.readdirSync(BUNDLE).filter(file => file.endsWith(suffix))
+      for (const file of modules) fs.copyFileSync(path.join(BUNDLE, file), path.join(addons, 'modules', file))
+      fs.writeFileSync(
+        path.join(addons, 'configs', 'modules.ini'),
+        modules.map(file => file.slice(0, -suffix.length)).join('\n') + '\n'
+      )
+    })
+    if (process.env.CHECK_LOG) fs.writeFileSync(process.env.CHECK_LOG, run.log)
+    assertChecks(run)
+    assert.match(run.log, /\[Nostalgia\] Map change plugin ready/)
+  }
+)
+
+check(
+  'counterstrike',
   'The advertisement editor places, moves, resizes, deletes and undoes spots in a headless server',
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -296,7 +309,8 @@ test(
   }
 )
 
-test(
+check(
+  'counterstrike',
   "Players on the server's own computer are admins in a headless server",
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -317,7 +331,8 @@ function modeProblems(log: string, name: string, ready: string): string[] {
 
 // With either choice of rounds: all seven game modes, or infection alone.
 for (const modes of ['all', 'infection']) {
-  test(
+  check(
+    'counterstrike',
     `Zombie Plague runs and infects a player in a headless server, with ${modes} rounds`,
     { skip, timeout: TIMEOUT + 15_000 },
     async () => {
@@ -336,7 +351,8 @@ for (const [name, plugin, folder] of [
   ['CSDM', 'nostalgia_csdm', 'csdm'],
   ['GunGame', 'nostalgia_gungame', 'gungame']
 ] as const) {
-  test(
+  check(
+    'counterstrike',
     `${name} arms players, counts kills and brings them back in a headless server`,
     {
       skip,
@@ -350,7 +366,8 @@ for (const [name, plugin, folder] of [
   )
 }
 
-test(
+check(
+  'counterstrike',
   "War3FT keeps saved XP in SQLite under Nostalgia Server's player keys in a headless server",
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -374,7 +391,7 @@ for (const [name, plugins, folder, setup] of [
   ],
   ['runs a warmup beside War3FT and then restarts the round once', ['war3ft'], 'war3ft_warmup', undefined]
 ] as const) {
-  test(`The warmup plugin ${name} in a headless server`, { skip, timeout: TIMEOUT + 15_000 }, async () => {
+  check('rounds', `The warmup plugin ${name} in a headless server`, { skip, timeout: TIMEOUT + 15_000 }, async () => {
     const run = await runChecks([...plugins], path.join(CHECKS, folder), setup)
     if (process.env.CHECK_LOG) fs.writeFileSync(`${process.env.CHECK_LOG}.${folder}`, run.log)
     assertChecks(run)
@@ -392,7 +409,8 @@ for (const [name, plugins, folder, setup] of [
   ],
   ['the last seconds of CSDM', ['nostalgia_csdm'], 'mapchange_csdm', undefined]
 ] as const) {
-  test(
+  check(
+    'rounds',
     `The map change plugin freezes ${name} and then changes the map in a headless server`,
     { skip, timeout: TIMEOUT + 15_000 },
     async () => {
@@ -403,7 +421,8 @@ for (const [name, plugins, folder, setup] of [
   )
 }
 
-test(
+check(
+  'halflife',
   "AMX Mod X's hooks and natives reach Half-Life's own library in a headless server",
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -417,7 +436,8 @@ test(
   }
 )
 
-test(
+check(
+  'halflife',
   "Nostalgia Server's plugins run a Half-Life team match: admins, teams, a vote kick, the announcer and a new game",
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -433,7 +453,8 @@ test(
   }
 )
 
-test(
+check(
+  'halflife',
   'Instagib runs on Half-Life: a clear map, one hit from the cannon, and a second between shots',
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -448,7 +469,8 @@ test(
   }
 )
 
-test(
+check(
+  'halflife',
   'Last Man Standing runs on Half-Life: rounds of one life, watching until the next, and radiation that ends a long one',
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -463,7 +485,8 @@ test(
   }
 )
 
-test(
+check(
+  'halflife',
   'Capture the Flag runs on Half-Life: teams and their starts, a flag taken, lost, returned and captured, and the end',
   { skip, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -480,7 +503,8 @@ test(
 
 const skipDod = skip || (hasDod(DOD) ? false : `Day of Defeat's files at ${DOD}`)
 
-test(
+check(
+  'dayofdefeat',
   "AMX Mod X's hooks and natives reach Day of Defeat's own library in a headless server",
   { skip: skipDod, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -494,7 +518,8 @@ test(
   }
 )
 
-test(
+check(
+  'dayofdefeat',
   "Nostalgia Server's plugins run a Day of Defeat match: admins, teams, a vote kick, the announcer and a new game",
   { skip: skipDod, timeout: TIMEOUT + 15_000 },
   async () => {
@@ -516,7 +541,7 @@ for (const [name, mode, folder, ready] of [
   ['Snipers Only', 'dodsnipers', 'dayofdefeat_snipers', ''],
   ['Realism', 'dodrealism', 'dayofdefeat_realism', '[Nostalgia] Realism ready']
 ] as const) {
-  test(`${name} runs on Day of Defeat`, { skip: skipDod, timeout: TIMEOUT + 15_000 }, async () => {
+  check('dayofdefeat', `${name} runs on Day of Defeat`, { skip: skipDod, timeout: TIMEOUT + 15_000 }, async () => {
     const made = dodDefaults(mode)
     const rules = { ...made.rules, kills: 3 }
     const map = process.env.DOD_MAP ?? 'dod_anzio'
@@ -540,7 +565,8 @@ export function pawnArray(source: string, name: string): number[] {
 // The Plugins tab draws War3FT's climbs from a copy of its XP tables (src/games/cs16/war3.ts). They must be the ones in the
 // source the bundle was built from. Needs only the bundle, not a server.
 const sources = path.join(BUNDLE, 'source', 'native-sources.tar.gz')
-test(
+check(
+  'counterstrike',
   "War3FT's XP tables are the ones in the source the bundle was built from",
   { skip: fs.existsSync(sources) ? false : 'the AMX Mod X bundle (npm run build:amxx)' },
   () => {

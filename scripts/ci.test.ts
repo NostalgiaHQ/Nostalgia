@@ -2,9 +2,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { checkGroups } from "../apps/server/tests/check-groups.ts";
 
-type Step = { if?: string; uses?: string; run?: string; with?: Record<string, string> };
-type Job = { needs?: string[]; if?: string; steps: Step[]; strategy?: { matrix: { include: { app: string }[] } } };
+type Step = {
+  if?: string;
+  uses?: string;
+  run?: string;
+  with?: Record<string, string>;
+  env?: Record<string, string>;
+};
+type Matrix = { include: { app: string }[]; os?: string[]; group?: string[] };
+type Job = { needs?: string[]; if?: string; steps: Step[]; strategy?: { matrix: Matrix } };
 const ci = parse(readFileSync(join(import.meta.dirname, "..", ".github", "workflows", "ci.yml"), "utf8")) as {
   concurrency: { "cancel-in-progress": string };
   jobs: Record<string, Job>;
@@ -70,6 +78,23 @@ describe("Nostalgia's game client", () => {
     expect(client.steps.some((s) => s.run?.includes('npm pkg set "version=$VERSION"'))).toBe(true);
     expect(client.steps.some((s) => s.run?.startsWith('gh release upload "v$VERSION"'))).toBe(true);
     expect(ci.jobs.finish!.needs).toContain("client");
+  });
+});
+
+describe("the in-server checks", () => {
+  const { strategy, steps } = ci.jobs.live!;
+  const { os, group } = strategy!.matrix;
+
+  it("run every group on Linux and Windows", () => {
+    expect(os).toEqual(["ubuntu-latest", "windows-latest"]);
+    expect(group).toEqual([...checkGroups]);
+    const checks = steps.find((s) => s.run?.endsWith("tests/amxx-runtime.ts"))!;
+    expect(checks.env!.CHECK_GROUP).toBe("${{ matrix.group }}");
+  });
+
+  it("run the live server test in one of the groups' jobs", () => {
+    const live = steps.find((s) => s.run?.endsWith("tests/live-server.ts"))!;
+    expect(group!.filter((name) => live.if === `matrix.group == '${name}'`)).toHaveLength(1);
   });
 });
 
