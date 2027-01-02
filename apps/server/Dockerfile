@@ -104,7 +104,7 @@ COPY packages/protocol /repo/packages/protocol
 COPY packages/content /repo/packages/content
 COPY apps/play/src/server /repo/apps/play/src/server
 COPY tsconfig.base.json /repo/tsconfig.base.json
-RUN npm run build:web
+RUN npm run build:web && node scripts/image-parts.ts dist-web /parts
 FROM app AS runtime-deps
 RUN npm prune --omit=dev --ignore-scripts --no-audit --no-fund
 
@@ -137,13 +137,14 @@ COPY apps/web/lib/openarena apps/web/lib/openarena
 COPY apps/web/lib/quake3 apps/web/lib/quake3
 COPY apps/web/lib/shared apps/web/lib/shared
 COPY apps/server/src apps/server/src
+COPY apps/server/scripts/entry.ts apps/server/scripts/image-parts.ts apps/server/scripts/
 COPY apps/play apps/play
 COPY apps/site/public/maps apps/site/public/maps
 COPY apps/site/src/assets/shots/game/classic-bomb-planted.webp apps/site/src/assets/shots/game/
-RUN npm run build --workspace @nostalgia/play -- /play
+RUN npm run build --workspace @nostalgia/play -- /play && node apps/server/scripts/image-parts.ts /play /parts
 
 FROM scratch AS play
-COPY --from=play-build /play /
+COPY --from=play-build /parts /
 
 # SteamCMD, which downloads the game data. Its first run updates it from Steam, which sometimes takes more than one try
 # (as in CI's game-data job), so the image ships it updated and a container's first run doesn't depend on that.
@@ -193,8 +194,14 @@ COPY --link --from=runtime-deps /repo/apps/server/node_modules /opt/nostalgia-ga
 # Render the login symbols as PNGs using the same native renderer that builds the app icons.
 COPY --link --from=app /repo/apps/server/node_modules/@resvg /opt/nostalgia-game-server/node_modules/@resvg
 COPY --link LICENSE /opt/nostalgia-game-server/LICENSE
-COPY --link --from=app /repo/apps/server/dist-web /opt/nostalgia-game-server
-COPY --link --from=play / /opt/nostalgia-game-server/play
+# The two builds, in the parts scripts/image-parts.ts makes of them, with the code last.
+COPY --link --from=play /engines /opt/nostalgia-game-server/play
+COPY --link --from=app /parts/skies /opt/nostalgia-game-server
+COPY --link --from=play /maps /opt/nostalgia-game-server/play
+COPY --link --from=play /pictures /opt/nostalgia-game-server/play
+COPY --link --from=app /parts/pictures /opt/nostalgia-game-server
+COPY --link --from=play /code /opt/nostalgia-game-server/play
+COPY --link --from=app /parts/code /opt/nostalgia-game-server
 # The release's version, which the site's server list shows; CI passes it when it publishes the image.
 ARG VERSION=dev
 ENV NOSTALGIA_VERSION=$VERSION \
