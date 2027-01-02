@@ -5,6 +5,7 @@ import { parse } from "yaml";
 import { checkGroups } from "../apps/server/tests/check-groups.ts";
 
 type Step = {
+  id?: string;
   if?: string;
   uses?: string;
   run?: string;
@@ -94,10 +95,21 @@ describe("Nostalgia's game client", () => {
 
 describe("the image's layers", () => {
   it("are read from the cache by every branch, and kept there only by main and develop", () => {
-    const build = ci.jobs.docker!.steps.find((s) => s.uses?.startsWith("docker/build-push-action@"))!.with!;
-    expect(build["cache-from"]).toBe("type=gha,scope=nostalgia-game-server");
+    const { steps } = ci.jobs.docker!;
+    const build = steps.find((s) => s.uses?.startsWith("docker/build-push-action@"))!.with!;
+    expect(steps.find((s) => s.id === "layers")!.run).toContain(
+      "type=registry,ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nostalgia-game-server-cache:layers",
+    );
+    expect(build["cache-from"]).toBe("${{ steps.layers.outputs.cache }}");
     expect(build["cache-to"]).toBe(
-      `\${{ (${MAIN} || ${DEVELOP}) && 'type=gha,mode=max,scope=nostalgia-game-server' || '' }}`,
+      `\${{ (${MAIN} || ${DEVELOP}) && ` +
+        "format('{0},mode=max,ignore-error=true', steps.layers.outputs.cache) || '' }}",
+    );
+  });
+
+  it("are in the same place for the image that is published", () => {
+    expect(step("docker/build-push-action@").with!["cache-from"]).toBe(
+      "type=registry,ref=${{ steps.image.outputs.name }}-cache:layers",
     );
   });
 });
